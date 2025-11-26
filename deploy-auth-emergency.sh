@@ -48,7 +48,7 @@ async function connectToMongoDB() {
   try {
     client = new MongoClient(process.env.MONGODB_URI)
     await client.connect()
-    db = client.db('ai-lab-main')
+    db = client.db('onelastai')
     console.log('Connected to MongoDB successfully')
   } catch (error) {
     console.error('MongoDB connection error:', error)
