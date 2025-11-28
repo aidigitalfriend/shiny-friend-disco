@@ -22,6 +22,8 @@ import rewardsCenterRoutes from './routes/rewardsCenter.js'
 import agentSubscriptionsRoutes from './routes/agentSubscriptions.js'
 import agentChatHistoryRoutes from './routes/agentChatHistory.js'
 import agentUsageRoutes from './routes/agentUsage.js'
+import adminAnalyticsRoutes from './routes/admin-analytics.js'
+import analyticsRoutes from './routes/analytics.js'
 
 
 dotenv.config()
@@ -74,6 +76,13 @@ setupAILabRoutes(app)
 setupUserDashboardRoutes(app)
 
 // ----------------------------
+// ----------------------------
+// ANALYTICS ROUTES
+// ----------------------------
+app.use('/api/analytics', analyticsRoutes)
+app.use('/api/admin/analytics', adminAnalyticsRoutes)
+
+
 // DASHBOARD SECTION ROUTES
 // ----------------------------
 app.use('/api/user/profile', userProfileRoutes)
