@@ -40,7 +40,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongodb": "^6.3.0",
     "mongoose": "^8.20.4",
-    "socket.io": "^4.6.1",
+    "socket.io": "^4.8.3",
     "stripe": "^20.1.0",
     "uuid": "^13.0.0"
   }
