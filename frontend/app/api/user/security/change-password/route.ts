@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import User from '@/models/User';
+import { getClientPromise } from '@/lib/mongodb';
 import bcrypt from 'bcryptjs';
+
+const DB_NAME = process.env.MONGODB_DB || 'onelastai';
 
 export async function POST(request: NextRequest) {
   try {
@@ -9,43 +10,41 @@ export async function POST(request: NextRequest) {
     const sessionId = request.cookies.get('session_id')?.value;
 
     if (!sessionId) {
-      return NextResponse.json({ message: 'No session ID' }, { status: 401 });
+      return NextResponse.json({ success: false, message: 'No session ID' }, { status: 401 });
     }
 
     // Connect to database
-    await dbConnect();
+    const client = await getClientPromise();
+    const db = client.db(DB_NAME);
+    const users = db.collection('users');
+    const userSecurities = db.collection('usersecurities');
 
     // Find user with valid session
-    const sessionUser = await User.findOne({
+    const sessionUser = await users.findOne({
       sessionId: sessionId,
       sessionExpiry: { $gt: new Date() },
     });
 
     if (!sessionUser) {
       return NextResponse.json(
-        { message: 'Invalid or expired session' },
+        { success: false, message: 'Invalid or expired session' },
         { status: 401 }
       );
     }
 
-    const { userId, currentPassword, newPassword } = await request.json();
-
-    // Check if user is changing their own password
-    if (sessionUser._id.toString() !== userId) {
-      return NextResponse.json({ message: 'Access denied' }, { status: 403 });
-    }
+    const { currentPassword, newPassword } = await request.json();
 
     // Validate input
     if (!currentPassword || !newPassword) {
       return NextResponse.json(
-        { message: 'Current password and new password are required' },
+        { success: false, message: 'Current password and new password are required' },
         { status: 400 }
       );
     }
 
     if (newPassword.length < 8) {
       return NextResponse.json(
-        { message: 'New password must be at least 8 characters long' },
+        { success: false, message: 'New password must be at least 8 characters long' },
         { status: 400 }
       );
     }
@@ -57,7 +56,7 @@ export async function POST(request: NextRequest) {
     );
     if (!isValidPassword) {
       return NextResponse.json(
-        { message: 'Current password is incorrect' },
+        { success: false, message: 'Current password is incorrect' },
         { status: 400 }
       );
     }
@@ -65,12 +64,30 @@ export async function POST(request: NextRequest) {
     // Hash new password
     const saltRounds = 12;
     const hashedNewPassword = await bcrypt.hash(newPassword, saltRounds);
+    const now = new Date();
 
-    // Update password in database
-    await User.findByIdAndUpdate(userId, {
-      password: hashedNewPassword,
-      updatedAt: new Date(),
-    });
+    // Update password in users collection
+    await users.updateOne(
+      { _id: sessionUser._id },
+      {
+        $set: {
+          password: hashedNewPassword,
+          updatedAt: now,
+        },
+      }
+    );
+
+    // Update passwordLastChanged in usersecurities collection
+    await userSecurities.updateOne(
+      { userId: sessionUser._id.toString() },
+      {
+        $set: {
+          passwordLastChanged: now,
+          updatedAt: now,
+        },
+      },
+      { upsert: true }
+    );
 
     return NextResponse.json(
       {
@@ -82,7 +99,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Password change error:', error);
     return NextResponse.json(
-      { message: 'Internal server error' },
+      { success: false, message: 'Internal server error' },
       { status: 500 }
     );
   }
