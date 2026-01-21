@@ -1,4 +1,4 @@
-# 🏗️ One Last AI - Complete System Structure
+# 🏗️ Maula AI - Complete System Structure
 
 > **Created:** December 15, 2025  
 > **Purpose:** Master reference for frontend, backend, and database architecture
@@ -150,8 +150,8 @@ Start Command: node server-simple.js
 # Application
 NODE_ENV=production
 PORT=3005
-API_URL=https://onelastai.co
-APP_DOMAIN=onelastai.co
+API_URL=https://maula.ai
+APP_DOMAIN=maula.ai
 
 # Authentication
 JWT_SECRET=872CMUf8STQzY5vohsjic9NkMKsOocZMQ/LD5Nx627k=
