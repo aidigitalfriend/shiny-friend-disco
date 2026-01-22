@@ -57,7 +57,7 @@
     "@types/natural": "^5.1.5",
     "@types/qrcode": "^1.5.6",
     "@types/react-window": "^1.8.8",
-    "@types/socket.io-client": "^1.4.36",
+    "@types/socket.io-client": "^3.0.0",
     "@vitest/ui": "^4.0.16",
     "ai-app-monorepo": "file:..",
     "allotment": "^1.20.5",
