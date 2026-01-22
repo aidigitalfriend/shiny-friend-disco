@@ -1175,27 +1175,62 @@ model UserFavorites {
 // ============================================
 
 enum ExperimentStatus {
-  draft
-  running
-  paused
+  pending
+  processing
+  completed
+  failed
+  cancelled
+}
+
+model LabExperiment {
+  id             String           @id @default(cuid())
+  experimentId   String           @unique
+  experimentType String
+  userId         String?
+  sessionId      String?
+  visitorId      String?
+  input          Json?            @default("{}")
+  output         Json?
+  status         ExperimentStatus @default(pending)
+  errorMessage   String?
+  processingTime Int?             @default(0)
+  tokensUsed     Int?             @default(0)
+  creditsUsed    Float?           @default(0)
+  startedAt      DateTime?
+  completedAt    DateTime?
+  feedback       Json?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([experimentId])
+  @@index([experimentType])
+  @@index([userId])
+  @@index([sessionId])
+  @@index([status])
+  @@map("lab_experiments")
+}
+
+enum DebateStatus {
+  active
   completed
   archived
 }
 
-model LabExperiment {
-  id          String           @id @default(cuid())
-  name        String
-  description String?
-  hypothesis  String?
-  status      ExperimentStatus @default(draft)
-  startDate   DateTime?
-  endDate     DateTime?
-  config      Json?            @default("{}")
-  results     Json?
-  createdBy   String
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+model Debate {
+  id          String       @id @default(cuid())
+  debateId    String       @unique
+  topic       String
+  status      DebateStatus @default(active)
+  agent1      Json         @default("{\"name\":\"Nova\",\"position\":\"Pro\",\"avatar\":\"⚡\",\"provider\":\"Nova\",\"response\":\"\",\"responseTime\":0,\"votes\":0}")
+  agent2      Json         @default("{\"name\":\"Blaze\",\"position\":\"Con\",\"avatar\":\"🔥\",\"provider\":\"Blaze\",\"response\":\"\",\"responseTime\":0,\"votes\":0}")
+  totalVotes  Int          @default(0)
+  viewers     Int          @default(0)
+  votedUsers  String[]     @default([])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
-  @@index([createdBy])
-  @@map("lab_experiments")
+  @@index([debateId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("debates")
 }
