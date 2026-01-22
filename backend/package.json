@@ -43,7 +43,7 @@
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.6",
     "@types/formidable": "^3.4.6",
-    "@types/html2canvas": "^0.5.35",
+    "@types/html2canvas": "^1.0.0",
     "@types/ioredis": "^5.0.0",
     "@types/lru-cache": "^7.10.9",
     "@types/multer": "^2.0.0",
