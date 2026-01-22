@@ -51,7 +51,7 @@
     "@testing-library/react": "^16.3.1",
     "@testing-library/user-event": "^14.6.1",
     "@types/canvas-confetti": "^1.9.0",
-    "@types/cypress": "^0.1.6",
+    "@types/cypress": "^1.1.6",
     "@types/html2canvas": "^0.5.35",
     "@types/lru-cache": "^7.10.9",
     "@types/natural": "^5.1.5",
