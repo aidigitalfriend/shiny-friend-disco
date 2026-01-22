@@ -47,7 +47,7 @@
     "@types/ioredis": "^5.0.0",
     "@types/lru-cache": "^7.10.9",
     "@types/multer": "^2.0.0",
-    "@types/natural": "^5.1.5",
+    "@types/natural": "^6.0.1",
     "@types/react-window": "^1.8.8",
     "@types/socket.io-client": "^1.4.36",
     "@types/uuid": "^11.0.0",
