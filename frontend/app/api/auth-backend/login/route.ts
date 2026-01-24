@@ -35,10 +35,15 @@ export async function POST(request: NextRequest) {
       
       if (setCookieHeader) {
         // Extract sessionId value from the cookie header
-        const sessionMatch = setCookieHeader.match(/sessionId=([^;]+)/);
+        // The backend may return multiple sessionId cookies - we need the LAST one (64-char hex)
+        // which is the real session saved in the database by the login handler
+        const allMatches = [...setCookieHeader.matchAll(/sessionId=([^;,\s]+)/g)];
+        // Get the last match, which is the actual session from the login handler
+        const sessionMatch = allMatches.length > 0 ? allMatches[allMatches.length - 1] : null;
         if (sessionMatch) {
           const sessionId = sessionMatch[1];
-          console.log('[auth-backend/login] Setting sessionId cookie:', sessionId.substring(0, 10) + '...');
+          console.log('[auth-backend/login] Found', allMatches.length, 'sessionId cookies');
+          console.log('[auth-backend/login] Using last sessionId:', sessionId.substring(0, 10) + '... (length:', sessionId.length + ')');
           
           // Determine if we're in production (HTTPS)
           const isProduction = request.headers.get('x-forwarded-proto') === 'https' || 
