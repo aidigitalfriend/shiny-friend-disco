@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "dev:3100": "cross-env PORT=3100 next dev",
+    "dev:3100": "cross-env PORT=3200 next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
@@ -21,6 +21,7 @@
     "@aws-sdk/s3-request-presigner": "^3.964.0",
     "@babel/standalone": "^7.28.5",
     "@google/generative-ai": "^0.24.1",
+    "@gsap/react": "^2.1.2",
     "@headlessui/react": "^2.2.9",
     "@heroicons/react": "^2.0.18",
     "@mistralai/mistralai": "^1.11.0",

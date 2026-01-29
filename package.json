@@ -5,9 +5,9 @@
   "description": "AI-powered web application with frontend and backend services",
   "private": true,
   "scripts": {
-    "dev": "concurrently \"npm run dev:frontend:3100\" \"npm run dev:backend:watch\"",
+    "dev": "concurrently \"npm run dev:frontend:3200\" \"npm run dev:backend:watch\"",
     "dev:frontend": "cd frontend && npm run dev",
-    "dev:frontend:3100": "cd frontend && npm run dev:3100",
+    "dev:frontend:3200": "cd frontend && npm run dev:3100",
     "dev:backend": "cd backend && npm run dev",
     "dev:backend:watch": "cd backend && npm run dev:watch",
     "build": "npm run build:frontend && npm run build:backend",

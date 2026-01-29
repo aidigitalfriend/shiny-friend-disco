@@ -45,7 +45,7 @@ const io = new Server(server, {
     credentials: true,
   },
 });
-const PORT = process.env.PORT || 3005;
+const PORT = process.env.PORT || 3006;
 
 // Security middleware
 app.use(helmet());
