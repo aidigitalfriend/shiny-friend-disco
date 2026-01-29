@@ -1,7 +1,11 @@
-export const dynamic = 'force-dynamic';
+import GettingStartedContent from './ClientContent'
+import { headers as nextHeaders } from 'next/headers'
 
-import ClientContent from './ClientContent';
+export const revalidate = 0
+export const dynamic = 'force-dynamic'
 
-export default function DocsAgentsGettingStartedPage() {
-  return <ClientContent />;
+export default function Page() {
+  // Force dynamic rendering
+  void nextHeaders()
+  return <GettingStartedContent />
 }

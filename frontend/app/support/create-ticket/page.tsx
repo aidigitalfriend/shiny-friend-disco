@@ -1,16 +1,9 @@
-'use client';
+'use client'
 
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { gsap, ScrollTrigger, SplitText, TextPlugin, Flip, Draggable, MotionPathPlugin, CustomWiggle, CustomEase, ScrollToPlugin, Observer } from '@/lib/gsap';
+import Link from 'next/link'
+import { useState } from 'react'
 
 export default function CreateTicketPage() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const subtitleRef = useRef<HTMLParagraphElement>(null);
-  const [animationsReady, setAnimationsReady] = useState(false);
-
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -22,95 +15,85 @@ export default function CreateTicketPage() {
     priority: 'medium',
     category: 'general',
     attachments: [] as File[]
-  });
+  })
 
-  const [submitted, setSubmitted] = useState(false);
-  const [ticketId, setTicketId] = useState<string>('');
-  const [ticketNumber, setTicketNumber] = useState<number>(0);
-  const [uploadProgress, setUploadProgress] = useState<number>(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string>('');
+  const [submitted, setSubmitted] = useState(false)
+  const [ticketId, setTicketId] = useState<string>('')
+  const [ticketNumber, setTicketNumber] = useState<number>(0)
+  const [uploadProgress, setUploadProgress] = useState<number>(0)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState<string>('')
 
   const categories = [
-    { value: 'general', label: 'General Support', icon: '💬', color: 'from-blue-500 to-cyan-500' },
-    { value: 'billing', label: 'Billing & Payment', icon: '💳', color: 'from-green-500 to-emerald-500' },
-    { value: 'technical', label: 'Technical Issue', icon: '🔧', color: 'from-orange-500 to-amber-500' },
-    { value: 'bug', label: 'Bug Report', icon: '🐛', color: 'from-red-500 to-pink-500' },
-    { value: 'feature', label: 'Feature Request', icon: '✨', color: 'from-purple-500 to-violet-500' },
-    { value: 'account', label: 'Account Issue', icon: '👤', color: 'from-indigo-500 to-blue-500' },
-    { value: 'integration', label: 'Integration Help', icon: '🔌', color: 'from-teal-500 to-cyan-500' },
-    { value: 'studio', label: 'Studio & Canvas', icon: '🎨', color: 'from-pink-500 to-rose-500' },
-    { value: 'agents', label: 'AI Agents', icon: '🤖', color: 'from-violet-500 to-purple-500' },
-    { value: 'other', label: 'Other', icon: '📋', color: 'from-gray-500 to-slate-500' }
-  ];
+    { value: 'general', label: 'General Support', icon: '💬' },
+    { value: 'billing', label: 'Billing & Payment', icon: '💳' },
+    { value: 'technical', label: 'Technical Issue', icon: '🔧' },
+    { value: 'bug', label: 'Bug Report', icon: '🐛' },
+    { value: 'feature', label: 'Feature Request', icon: '✨' },
+    { value: 'account', label: 'Account Issue', icon: '👤' },
+    { value: 'integration', label: 'Integration Help', icon: '🔌' },
+    { value: 'studio', label: 'Studio & Canvas', icon: '🎨' },
+    { value: 'agents', label: 'AI Agents', icon: '🤖' },
+    { value: 'other', label: 'Other', icon: '📋' }
+  ]
 
   const priorityLevels = [
-    { value: 'low', label: 'Low', sublabel: 'Can wait', icon: '🟢', color: 'text-green-400', bgColor: 'bg-green-500/20' },
-    { value: 'medium', label: 'Medium', sublabel: 'Normal', icon: '🟡', color: 'text-yellow-400', bgColor: 'bg-yellow-500/20' },
-    { value: 'high', label: 'High', sublabel: 'Urgent', icon: '🟠', color: 'text-orange-400', bgColor: 'bg-orange-500/20' },
-    { value: 'critical', label: 'Critical', sublabel: 'Emergency', icon: '🔴', color: 'text-red-400', bgColor: 'bg-red-500/20' }
-  ];
+    { value: 'low', label: 'Low - Can wait', icon: '🟢', color: 'text-green-600' },
+    { value: 'medium', label: 'Medium - Normal', icon: '🟡', color: 'text-yellow-600' },
+    { value: 'high', label: 'High - Urgent', icon: '🟠', color: 'text-orange-600' },
+    { value: 'critical', label: 'Critical - Emergency', icon: '🔴', color: 'text-red-600' }
+  ]
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (error) setError('');
-  };
+    const { name, value } = e.target
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }))
+    // Clear error when user starts typing
+    if (error) setError('')
+  }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+    const files = Array.from(e.target.files || [])
     setFormData(prev => ({
       ...prev,
       attachments: [...prev.attachments, ...files]
-    }));
-
-    // Animate progress bar
-    setUploadProgress(0);
-    gsap.to({ val: 0 }, {
-      val: 100,
-      duration: 1,
-      ease: 'power2.out',
-      onUpdate: function() {
-        setUploadProgress(Math.round(this.targets()[0].val));
-      }
-    });
-  };
+    }))
+    // Simulate upload progress
+    setUploadProgress(0)
+    const interval = setInterval(() => {
+      setUploadProgress(prev => {
+        if (prev >= 100) {
+          clearInterval(interval)
+          return 100
+        }
+        return prev + 10
+      })
+    }, 100)
+  }
 
   const removeAttachment = (index: number) => {
-    // Animate removal
-    const attachment = document.querySelectorAll('.attachment-item')[index];
-    gsap.to(attachment, {
-      x: 100,
-      opacity: 0,
-      duration: 0.3,
-      onComplete: () => {
-        setFormData(prev => ({
-          ...prev,
-          attachments: prev.attachments.filter((_, i) => i !== index)
-        }));
-      }
-    });
-  };
+    setFormData(prev => ({
+      ...prev,
+      attachments: prev.attachments.filter((_, i) => i !== index)
+    }))
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setError('');
-
-    // Submit animation
-    gsap.to('.submit-btn', {
-      scale: 0.95,
-      duration: 0.1,
-      yoyo: true,
-      repeat: 1
-    });
-
+    e.preventDefault()
+    setIsSubmitting(true)
+    setError('')
+    
     try {
-      const guestUserId = `guest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      // Generate a temporary userId for guest tickets
+      const guestUserId = `guest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
       
       const response = await fetch('/api/support/tickets', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           userId: guestUserId,
           userEmail: formData.email,
@@ -120,543 +103,489 @@ export default function CreateTicketPage() {
           subject: formData.subject,
           description: formData.description,
           category: formData.category,
-          priority: formData.priority
-        })
-      });
+          priority: formData.priority,
+        }),
+      })
 
-      const data = await response.json();
+      const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to create ticket');
+        throw new Error(data.error || 'Failed to create ticket')
       }
 
       if (data.success && data.ticket) {
-        setTicketId(data.ticket.ticketId);
-        setTicketNumber(data.ticket.ticketNumber || 0);
-        setSubmitted(true);
-
-        // Success animation
-        gsap.to('.form-container', {
-          opacity: 0,
-          y: -30,
-          scale: 0.95,
-          duration: 0.4,
-          onComplete: () => {
-            gsap.to('.success-container', {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.6,
-              ease: 'back.out(1.7)'
-            });
-          }
-        });
-
-        // Ticket flying animation
-        for (let i = 0; i < 30; i++) {
-          const ticket = document.createElement('div');
-          ticket.className = 'fixed w-6 h-6 pointer-events-none z-50 text-xl';
-          ticket.textContent = '🎫';
-          ticket.style.left = '50%';
-          ticket.style.top = '40%';
-          document.body.appendChild(ticket);
-
-          gsap.to(ticket, {
-            x: (Math.random() - 0.5) * 500,
-            y: (Math.random() - 0.5) * 500,
-            rotation: Math.random() * 720,
-            opacity: 0,
-            duration: 1.5,
-            ease: 'power2.out',
-            delay: i * 0.02,
-            onComplete: () => ticket.remove()
-          });
-        }
+        setTicketId(data.ticket.ticketId)
+        setTicketNumber(data.ticket.ticketNumber || 0)
+        setSubmitted(true)
+      } else {
+        throw new Error('Invalid response from server')
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to submit ticket');
-      // Error shake
-      const shakeTl = gsap.timeline();
-      shakeTl.to('.form-container', { x: -15, duration: 0.07 })
-        .to('.form-container', { x: 15, duration: 0.07 })
-        .to('.form-container', { x: -10, duration: 0.07 })
-        .to('.form-container', { x: 10, duration: 0.07 })
-        .to('.form-container', { x: -5, duration: 0.07 })
-        .to('.form-container', { x: 5, duration: 0.07 })
-        .to('.form-container', { x: 0, duration: 0.07 });
+      console.error('Error submitting ticket:', err)
+      setError(err instanceof Error ? err.message : 'Failed to submit ticket. Please try again.')
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   const handleCreateAnother = () => {
     setFormData({
-      firstName: '', lastName: '', email: '', username: '', phoneNumber: '',
-      subject: '', description: '', priority: 'medium', category: 'general', attachments: []
-    });
-    setSubmitted(false);
-    setTicketId('');
-    setTicketNumber(0);
-    setError('');
-
-    gsap.to('.success-container', {
-      opacity: 0,
-      scale: 0.95,
-      duration: 0.3,
-      onComplete: () => {
-        gsap.to('.form-container', {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.4
-        });
-      }
-    });
-  };
-
-  useEffect(() => {
-    setAnimationsReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!animationsReady || !containerRef.current) return;
-
-    const ctx = gsap.context(() => {
-      // Custom effects
-      CustomWiggle.create('ticketWiggle', { wiggles: 6, type: 'uniform' });
-      CustomEase.create('ticketBounce', 'M0,0 C0.2,0.8 0.3,1.2 0.5,1.1 C0.7,1 1,1 1,1');
-
-      // Hero orbs
-      gsap.set('.hero-orb', { scale: 0, opacity: 0 });
-      gsap.to('.hero-orb', {
-        scale: 1,
-        opacity: 0.4,
-        duration: 2,
-        ease: 'elastic.out(1, 0.5)',
-        stagger: 0.3
-      });
-
-      gsap.to('.hero-orb', {
-        borderRadius: '60% 40% 30% 70% / 40% 50% 60% 50%',
-        duration: 8,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        stagger: 1
-      });
-
-      // Floating ticket particles
-      const tickets = document.querySelectorAll('.ticket-particle');
-      tickets.forEach((ticket, i) => {
-        gsap.set(ticket, {
-          x: Math.random() * 200 - 100,
-          y: Math.random() * 200 - 100,
-          rotation: Math.random() * 30 - 15
-        });
-
-        gsap.to(ticket, {
-          y: `-=${Math.random() * 60 + 30}`,
-          rotation: `+=${Math.random() * 20 - 10}`,
-          duration: Math.random() * 4 + 3,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut'
-        });
-      });
-
-      // Title animation
-      if (titleRef.current) {
-        const titleSplit = new SplitText(titleRef.current, { type: 'chars, words' });
-        gsap.from(titleSplit.chars, {
-          opacity: 0,
-          y: 100,
-          rotationX: -90,
-          transformOrigin: '50% 100%',
-          duration: 0.8,
-          ease: 'back.out(1.7)',
-          stagger: { each: 0.03, from: 'center' }
-        });
-      }
-
-      // Subtitle typewriter
-      if (subtitleRef.current) {
-        const text = subtitleRef.current.textContent || '';
-        subtitleRef.current.textContent = '';
-        gsap.to(subtitleRef.current, {
-          duration: 2,
-          text: { value: text, delimiter: '' },
-          ease: 'none',
-          delay: 0.6
-        });
-      }
-
-      // Floating ticket icon with MotionPath
-      const ticketPath = [
-        { x: 0, y: 0 },
-        { x: 40, y: -30 },
-        { x: 80, y: 0 },
-        { x: 40, y: 30 },
-        { x: 0, y: 0 }
-      ];
-
-      gsap.to('.floating-ticket', {
-        motionPath: { path: ticketPath, curviness: 2 },
-        duration: 6,
-        repeat: -1,
-        ease: 'none'
-      });
-
-      // Category cards with 3D flip entrance
-      gsap.utils.toArray('.category-card').forEach((card: any, i) => {
-        gsap.from(card, {
-          opacity: 0,
-          rotationY: 90,
-          scale: 0.8,
-          transformPerspective: 1000,
-          duration: 0.6,
-          ease: 'back.out(1.5)',
-          scrollTrigger: { trigger: '.categories-grid', start: 'top 85%' },
-          delay: i * 0.05
-        });
-
-        // Hover effect
-        card.addEventListener('mouseenter', () => {
-          gsap.to(card, {
-            scale: 1.08,
-            y: -5,
-            boxShadow: '0 15px 30px rgba(139, 92, 246, 0.3)',
-            duration: 0.2
-          });
-          gsap.to(card.querySelector('.category-icon'), {
-            rotation: 15,
-            scale: 1.2,
-            duration: 0.3,
-            ease: 'ticketWiggle'
-          });
-        });
-
-        card.addEventListener('mouseleave', () => {
-          gsap.to(card, {
-            scale: 1,
-            y: 0,
-            boxShadow: 'none',
-            duration: 0.2
-          });
-          gsap.to(card.querySelector('.category-icon'), {
-            rotation: 0,
-            scale: 1,
-            duration: 0.2
-          });
-        });
-      });
-
-      // Priority buttons animation
-      gsap.utils.toArray('.priority-btn').forEach((btn: any, i) => {
-        gsap.from(btn, {
-          opacity: 0,
-          x: -30,
-          duration: 0.4,
-          scrollTrigger: { trigger: '.priority-section', start: 'top 85%' },
-          delay: i * 0.1
-        });
-      });
-
-      // Form fields stagger
-      gsap.utils.toArray('.form-field').forEach((field: any, i) => {
-        gsap.from(field, {
-          opacity: 0,
-          y: 30,
-          duration: 0.5,
-          scrollTrigger: { trigger: '.form-container', start: 'top 80%' },
-          delay: i * 0.08
-        });
-      });
-
-      // Submit button pulse
-      gsap.to('.submit-btn', {
-        boxShadow: '0 0 0 15px rgba(139, 92, 246, 0)',
-        duration: 2,
-        repeat: -1,
-        ease: 'power2.out'
-      });
-
-      // Progress indicator animation
-      gsap.to('.progress-indicator', {
-        width: '100%',
-        duration: 3,
-        ease: 'power2.inOut',
-        repeat: -1,
-        yoyo: true
-      });
-
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [animationsReady]);
+      firstName: '',
+      lastName: '',
+      email: '',
+      username: '',
+      phoneNumber: '',
+      subject: '',
+      description: '',
+      priority: 'medium',
+      category: 'general',
+      attachments: []
+    })
+    setSubmitted(false)
+    setTicketId('')
+    setTicketNumber(0)
+    setUploadProgress(0)
+    setError('')
+  }
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-gradient-to-br from-[#0a0a0f] via-[#13131a] to-[#0d0d12] text-white overflow-hidden">
-      {/* Ticket Particles */}
-      {[...Array(10)].map((_, i) => (
-        <div
-          key={i}
-          className="ticket-particle fixed text-2xl opacity-20 pointer-events-none z-0"
-          style={{ left: `${10 + Math.random() * 80}%`, top: `${10 + Math.random() * 60}%` }}
-        >
-          🎫
-        </div>
-      ))}
-
+    <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section ref={heroRef} className="relative min-h-[50vh] flex items-center justify-center py-20 px-4">
-        {/* Gradient Orbs */}
-        <div className="hero-orb absolute top-10 left-1/4 w-96 h-96 bg-gradient-to-br from-orange-600/30 to-red-600/30 rounded-full blur-3xl" />
-        <div className="hero-orb absolute bottom-10 right-1/4 w-80 h-80 bg-gradient-to-br from-violet-600/30 to-purple-600/30 rounded-full blur-3xl" />
-
-        {/* Floating Ticket */}
-        <div className="floating-ticket absolute top-20 right-24 text-6xl opacity-70">
-          🎫
-        </div>
-
-        <div className="relative z-10 text-center max-w-4xl mx-auto">
-          <h1 ref={titleRef} className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-orange-200 to-red-200 bg-clip-text text-transparent">
-            Create Support Ticket
-          </h1>
-          <p ref={subtitleRef} className="text-xl text-gray-300 max-w-2xl mx-auto">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+        <div className="container-custom text-center">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">Create Support Ticket</h1>
+          <p className="text-xl opacity-90 max-w-2xl mx-auto">
             Get help from our expert support team. We typically respond within 2-4 hours.
           </p>
         </div>
       </section>
 
       {/* Main Content */}
-      <section className="py-12 px-4">
-        <div className="max-w-4xl mx-auto">
-          {!submitted ? (
-            <div className="form-container p-8 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+      <section className="py-16">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          {submitted ? (
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-8">
+              {/* Success Header */}
+              <div className="text-center mb-8">
+                <div className="w-20 h-20 mx-auto mb-6 bg-green-100 rounded-full flex items-center justify-center">
+                  <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <h2 className="text-3xl font-bold text-gray-900 mb-2">Ticket Created Successfully!</h2>
+                <p className="text-gray-600 text-lg">
+                  Thank you for reaching out. Our support team will review your ticket shortly.
+                </p>
+              </div>
+
+              {/* Ticket Details Card */}
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 mb-8">
+                <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Your Ticket Information
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-white p-4 rounded-lg border border-gray-200">
+                    <p className="text-gray-500 text-sm mb-1">Ticket ID</p>
+                    <p className="text-xl font-mono font-bold text-blue-600">{ticketId}</p>
+                    <p className="text-xs text-gray-400 mt-2">Save this ID for reference</p>
+                  </div>
+                  <div className="bg-white p-4 rounded-lg border border-gray-200">
+                    <p className="text-gray-500 text-sm mb-1">Ticket Number</p>
+                    <p className="text-xl font-bold text-gray-900">#{ticketNumber}</p>
+                    <p className="text-xs text-gray-400 mt-2">For quick reference</p>
+                  </div>
+                  <div className="bg-white p-4 rounded-lg border border-gray-200">
+                    <p className="text-gray-500 text-sm mb-1">Status</p>
+                    <p className="text-xl font-bold text-amber-600 flex items-center gap-2">
+                      <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+                      Waiting for Review
+                    </p>
+                    <p className="text-xs text-gray-400 mt-2">Avg. response: 2-4 hours</p>
+                  </div>
+                  <div className="bg-white p-4 rounded-lg border border-gray-200">
+                    <p className="text-gray-500 text-sm mb-1">Priority</p>
+                    <p className="text-xl font-bold text-gray-900 capitalize flex items-center gap-2">
+                      {priorityLevels.find(p => p.value === formData.priority)?.icon}
+                      {formData.priority}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Next Steps */}
+              <div className="bg-white rounded-xl border border-gray-200 p-6 mb-8">
+                <h3 className="text-xl font-bold text-gray-900 mb-4">What Happens Next?</h3>
+                <div className="space-y-4">
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">1</div>
+                    <div>
+                      <p className="font-semibold text-gray-900">Confirmation Email</p>
+                      <p className="text-gray-600 text-sm">We&apos;ll send a confirmation email to {formData.email} with your ticket details.</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">2</div>
+                    <div>
+                      <p className="font-semibold text-gray-900">Team Review</p>
+                      <p className="text-gray-600 text-sm">Our support team will review your ticket and assign it to the appropriate specialist.</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">3</div>
+                    <div>
+                      <p className="font-semibold text-gray-900">Support Response</p>
+                      <p className="text-gray-600 text-sm">You&apos;ll receive updates via email. Track your ticket status anytime using your Ticket ID.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Link href="/support" className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition text-center">
+                  Back to Support
+                </Link>
+                <button onClick={handleCreateAnother} className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition">
+                  Create Another Ticket
+                </button>
+                <Link href="/support/help-center" className="flex-1 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold transition text-center">
+                  Browse Help Center
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-8">
+              {/* Error Message */}
               {error && (
-                <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-xl">
-                  <p className="text-red-400 font-medium flex items-center gap-2">
-                    <span>❌</span> {error}
-                  </p>
+                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
+                  <svg className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <div>
+                    <p className="font-semibold text-red-800">Error Submitting Ticket</p>
+                    <p className="text-red-700 text-sm">{error}</p>
+                  </div>
                 </div>
               )}
 
               <form onSubmit={handleSubmit} className="space-y-8">
-                {/* Category Selection */}
+                {/* Contact Information Section */}
                 <div>
-                  <label className="block text-lg font-semibold text-white mb-4">Select Category</label>
-                  <div className="categories-grid grid grid-cols-2 md:grid-cols-5 gap-3">
-                    {categories.map((cat) => (
-                      <button
-                        key={cat.value}
-                        type="button"
-                        onClick={() => setFormData(prev => ({ ...prev, category: cat.value }))}
-                        className={`category-card p-4 rounded-xl border text-center transition-all ${
-                          formData.category === cat.value
-                            ? 'bg-violet-500/20 border-violet-500'
-                            : 'bg-white/5 border-white/10 hover:border-white/30'
-                        }`}
-                      >
-                        <div className={`category-icon text-2xl mb-2`}>{cat.icon}</div>
-                        <div className="text-xs text-gray-300">{cat.label}</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Priority Selection */}
-                <div className="priority-section">
-                  <label className="block text-lg font-semibold text-white mb-4">Priority Level</label>
-                  <div className="flex flex-wrap gap-3">
-                    {priorityLevels.map((p) => (
-                      <button
-                        key={p.value}
-                        type="button"
-                        onClick={() => setFormData(prev => ({ ...prev, priority: p.value }))}
-                        className={`priority-btn flex items-center gap-2 px-4 py-3 rounded-xl border transition-all ${
-                          formData.priority === p.value
-                            ? `${p.bgColor} border-current ${p.color}`
-                            : 'bg-white/5 border-white/10 text-gray-400'
-                        }`}
-                      >
-                        <span>{p.icon}</span>
-                        <div className="text-left">
-                          <div className="font-medium">{p.label}</div>
-                          <div className="text-xs opacity-70">{p.sublabel}</div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Contact Info */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="form-field">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">First Name *</label>
-                    <input
-                      type="text"
-                      name="firstName"
-                      value={formData.firstName}
-                      onChange={handleInputChange}
-                      required
-                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-violet-500 transition-colors"
-                      placeholder="John"
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Last Name *</label>
-                    <input
-                      type="text"
-                      name="lastName"
-                      value={formData.lastName}
-                      onChange={handleInputChange}
-                      required
-                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-violet-500 transition-colors"
-                      placeholder="Doe"
-                    />
-                  </div>
-                </div>
-
-                <div className="form-field">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Email *</label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-violet-500 transition-colors"
-                    placeholder="john@example.com"
-                  />
-                </div>
-
-                <div className="form-field">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Subject *</label>
-                  <input
-                    type="text"
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-violet-500 transition-colors"
-                    placeholder="Brief description of your issue"
-                  />
-                </div>
-
-                <div className="form-field">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Description *</label>
-                  <textarea
-                    name="description"
-                    value={formData.description}
-                    onChange={handleInputChange}
-                    required
-                    rows={5}
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-violet-500 transition-colors resize-none"
-                    placeholder="Please describe your issue in detail..."
-                  />
-                </div>
-
-                {/* File Upload */}
-                <div className="form-field">
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Attachments (optional)</label>
-                  <div className="border-2 border-dashed border-white/20 rounded-xl p-6 text-center hover:border-violet-500/50 transition-colors">
-                    <input
-                      type="file"
-                      onChange={handleFileChange}
-                      multiple
-                      className="hidden"
-                      id="file-upload"
-                    />
-                    <label htmlFor="file-upload" className="cursor-pointer">
-                      <div className="text-4xl mb-2">📎</div>
-                      <p className="text-gray-400">Drop files here or click to upload</p>
-                    </label>
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                      <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900">Contact Information</h3>
+                      <p className="text-gray-500 text-sm">How can we reach you?</p>
+                    </div>
                   </div>
                   
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">First Name *</label>
+                      <input
+                        type="text"
+                        name="firstName"
+                        value={formData.firstName}
+                        onChange={handleInputChange}
+                        required
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        placeholder="John"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Last Name *</label>
+                      <input
+                        type="text"
+                        name="lastName"
+                        value={formData.lastName}
+                        onChange={handleInputChange}
+                        required
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        placeholder="Doe"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address *</label>
+                      <input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        required
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        placeholder="john@example.com"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Username *</label>
+                      <input
+                        type="text"
+                        name="username"
+                        value={formData.username}
+                        onChange={handleInputChange}
+                        required
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        placeholder="johndoe"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Phone Number <span className="text-gray-400 font-normal">(Optional)</span></label>
+                    <input
+                      type="tel"
+                      name="phoneNumber"
+                      value={formData.phoneNumber}
+                      onChange={handleInputChange}
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      placeholder="+1 (555) 123-4567"
+                    />
+                  </div>
+                </div>
+
+                {/* Ticket Details Section */}
+                <div>
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
+                      <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900">Ticket Details</h3>
+                      <p className="text-gray-500 text-sm">Describe your issue</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Category *</label>
+                      <select
+                        name="category"
+                        value={formData.category}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      >
+                        {categories.map((cat) => (
+                          <option key={cat.value} value={cat.value}>
+                            {cat.icon} {cat.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Priority *</label>
+                      <select
+                        name="priority"
+                        value={formData.priority}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      >
+                        {priorityLevels.map((level) => (
+                          <option key={level.value} value={level.value}>
+                            {level.icon} {level.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Subject *</label>
+                    <input
+                      type="text"
+                      name="subject"
+                      value={formData.subject}
+                      onChange={handleInputChange}
+                      required
+                      maxLength={100}
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      placeholder="Brief summary of your issue"
+                    />
+                    <p className="text-xs text-gray-400 mt-1">{formData.subject.length}/100 characters</p>
+                  </div>
+
+                  <div className="mt-4">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Description *</label>
+                    <textarea
+                      name="description"
+                      value={formData.description}
+                      onChange={handleInputChange}
+                      required
+                      maxLength={2000}
+                      rows={6}
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
+                      placeholder="Please provide detailed information about your issue. Include steps to reproduce, error messages, screenshots, etc."
+                    />
+                    <p className="text-xs text-gray-400 mt-1">{formData.description.length}/2000 characters</p>
+                  </div>
+                </div>
+
+                {/* File Attachments Section */}
+                <div>
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900">Attachments</h3>
+                      <p className="text-gray-500 text-sm">Optional - Add screenshots or files</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/50 transition">
+                    <label className="cursor-pointer">
+                      <input
+                        type="file"
+                        multiple
+                        onChange={handleFileChange}
+                        className="hidden"
+                        accept=".pdf,.doc,.docx,.txt,.jpg,.png,.gif,.zip"
+                      />
+                      <div>
+                        <div className="w-12 h-12 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+                          <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                          </svg>
+                        </div>
+                        <p className="font-semibold text-gray-700 mb-1">Click to upload or drag and drop</p>
+                        <p className="text-sm text-gray-500">PNG, JPG, PDF, DOC, ZIP up to 10MB</p>
+                      </div>
+                    </label>
+                  </div>
+
+                  {/* Upload Progress */}
+                  {uploadProgress > 0 && uploadProgress < 100 && (
+                    <div className="mt-4">
+                      <p className="text-sm font-semibold text-gray-700 mb-2">Uploading... {uploadProgress}%</p>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div
+                          className="bg-blue-600 h-2 rounded-full transition-all"
+                          style={{ width: `${uploadProgress}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Attached Files List */}
                   {formData.attachments.length > 0 && (
-                    <div className="mt-4 space-y-2">
-                      {formData.attachments.map((file, i) => (
-                        <div key={i} className="attachment-item flex items-center justify-between p-3 bg-white/5 rounded-lg">
-                          <span className="text-sm text-gray-300">📄 {file.name}</span>
-                          <button
-                            type="button"
-                            onClick={() => removeAttachment(i)}
-                            className="text-red-400 hover:text-red-300"
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      ))}
-                      {uploadProgress > 0 && uploadProgress < 100 && (
-                        <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-gradient-to-r from-violet-500 to-purple-500 transition-all"
-                            style={{ width: `${uploadProgress}%` }}
-                          />
-                        </div>
-                      )}
+                    <div className="mt-4">
+                      <p className="text-sm font-semibold text-gray-700 mb-2">Attached Files ({formData.attachments.length}):</p>
+                      <div className="space-y-2">
+                        {formData.attachments.map((file, idx) => (
+                          <div key={idx} className="bg-gray-50 p-3 rounded-xl border border-gray-200 flex items-center justify-between">
+                            <div className="flex items-center gap-3 flex-1">
+                              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                              </div>
+                              <div className="flex-1">
+                                <p className="font-semibold text-gray-900 text-sm">{file.name}</p>
+                                <p className="text-xs text-gray-500">{(file.size / 1024).toFixed(2)} KB</p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeAttachment(idx)}
+                              className="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-600 rounded-lg text-sm font-medium transition"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
 
+                {/* Terms & Submit */}
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                  <div className="flex items-start gap-3">
+                    <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div className="text-sm text-gray-600">
+                      <p>By submitting this ticket, you agree to our support terms and privacy policy.</p>
+                      <p className="mt-1">You&apos;ll receive a confirmation email with your ticket ID and status updates as we work on your issue.</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Submit Button */}
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="submit-btn w-full py-4 bg-gradient-to-r from-orange-600 to-red-600 rounded-xl text-lg font-semibold hover:from-orange-500 hover:to-red-500 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-500 text-white rounded-xl font-semibold transition-all transform hover:scale-[1.02] disabled:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? (
                     <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Creating Ticket...</span>
+                      <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                      </svg>
+                      Creating Ticket...
                     </>
                   ) : (
                     <>
-                      <span>🎫</span>
-                      <span>Submit Ticket</span>
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                      </svg>
+                      Create Support Ticket
                     </>
                   )}
                 </button>
               </form>
-            </div>
-          ) : (
-            <div className="success-container p-8 bg-white/5 backdrop-blur-sm rounded-2xl border border-green-500/30 opacity-0 transform scale-95">
-              <div className="text-center mb-8">
-                <div className="w-24 h-24 mx-auto mb-6 bg-green-500/20 rounded-full flex items-center justify-center">
-                  <span className="text-5xl">✅</span>
-                </div>
-                <h2 className="text-3xl font-bold text-white mb-2">Ticket Created Successfully!</h2>
-                <p className="text-gray-400">Our support team will review your ticket shortly.</p>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                <div className="p-4 bg-gradient-to-br from-blue-500/10 to-indigo-500/10 rounded-xl border border-blue-500/20">
-                  <p className="text-gray-400 text-sm mb-1">Ticket ID</p>
-                  <p className="text-2xl font-mono font-bold text-blue-400">{ticketId}</p>
+              {/* Additional Info */}
+              <div className="mt-10 pt-8 border-t border-gray-200">
+                <h3 className="text-xl font-bold text-gray-900 mb-6">Need Immediate Help?</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Link href="/support/live-support" className="bg-gray-50 p-5 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition text-center group">
+                    <div className="w-12 h-12 mx-auto mb-3 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition">
+                      <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                      </svg>
+                    </div>
+                    <p className="font-semibold text-gray-900">Live Chat</p>
+                    <p className="text-sm text-gray-500">Chat with support now</p>
+                  </Link>
+                  <Link href="/support/faqs" className="bg-gray-50 p-5 rounded-xl border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition text-center group">
+                    <div className="w-12 h-12 mx-auto mb-3 bg-indigo-100 rounded-xl flex items-center justify-center group-hover:bg-indigo-200 transition">
+                      <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <p className="font-semibold text-gray-900">Browse FAQs</p>
+                    <p className="text-sm text-gray-500">Find quick answers</p>
+                  </Link>
+                  <Link href="/resources/documentation" className="bg-gray-50 p-5 rounded-xl border border-gray-200 hover:border-purple-300 hover:bg-purple-50/50 transition text-center group">
+                    <div className="w-12 h-12 mx-auto mb-3 bg-purple-100 rounded-xl flex items-center justify-center group-hover:bg-purple-200 transition">
+                      <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                      </svg>
+                    </div>
+                    <p className="font-semibold text-gray-900">Documentation</p>
+                    <p className="text-sm text-gray-500">Learn how to use One Last AI</p>
+                  </Link>
                 </div>
-                <div className="p-4 bg-gradient-to-br from-violet-500/10 to-purple-500/10 rounded-xl border border-violet-500/20">
-                  <p className="text-gray-400 text-sm mb-1">Ticket Number</p>
-                  <p className="text-2xl font-bold text-violet-400">#{ticketNumber}</p>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-4">
-                <button
-                  onClick={handleCreateAnother}
-                  className="flex-1 px-6 py-3 bg-white/10 hover:bg-white/20 rounded-xl font-medium transition-colors"
-                >
-                  Create Another Ticket
-                </button>
-                <Link
-                  href="/support"
-                  className="flex-1 px-6 py-3 bg-violet-600 hover:bg-violet-500 rounded-xl font-medium text-center transition-colors"
-                >
-                  Back to Support
-                </Link>
               </div>
             </div>
           )}
         </div>
       </section>
     </div>
-  );
+  )
 }

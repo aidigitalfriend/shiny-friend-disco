@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import FooterGSAP from '@/components/FooterGSAP';
+import Footer from '@/components/Footer';
 
 export default function ConditionalFooter() {
   const pathname = usePathname();
@@ -32,5 +32,5 @@ export default function ConditionalFooter() {
     return null;
   }
 
-  return <FooterGSAP />;
+  return <Footer />;
 }

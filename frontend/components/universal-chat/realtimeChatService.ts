@@ -2,7 +2,7 @@
 const API_BASE =
   process.env.NODE_ENV === 'production'
     ? 'https://onelastai.co/api'
-    : '/api';  // Use relative path for local dev to avoid port issues
+    : 'http://localhost:3000/api';
 
 export interface ChatMessage {
   id: string;

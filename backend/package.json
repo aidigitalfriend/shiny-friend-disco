@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node -r dotenv/config server-simple.js",
-    "dev:watch": "nodemon --ext js --watch . -- -r dotenv/config server-simple.js",
+    "dev": "node server-simple.js",
+    "dev:watch": "nodemon --ext js --watch . server-simple.js",
     "build": "npx prisma generate",
-    "start": "node -r dotenv/config server-simple.js",
+    "start": "node server-simple.js",
     "lint": "eslint . --ext .js --fix",
     "db:generate": "npx prisma generate",
     "db:push": "npx prisma db push",
