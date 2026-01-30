@@ -950,20 +950,34 @@ export default function CanvasMode({
   const { state: authState } = useAuth();
   const userId = authState.user?.id ?? null;
 
-  // User-scoped localStorage key generators
-  const getMessagesStorageKey = useCallback(() => 
-    userId ? `canvasMessages_${userId}` : 'canvasMessages_guest', [userId]);
-  const getSidebarAnimatedKey = useCallback(() => 
-    userId ? `canvas_sidebar_animated_${userId}` : 'canvas_sidebar_animated_guest', [userId]);
-
-  // Canvas Projects Hook for persistent storage (user-scoped)
+  // Canvas Projects Hook for persistent storage (user/session-scoped)
+  // Now properly scoped: authenticated users by userId, guests by unique sessionId + agentId
   const {
     projects: canvasProjects,
     isLoading: isLoadingProjects,
     saveProject,
     deleteProject: deleteCanvasProject,
     updateProject,
-  } = useCanvasProjects(userId);
+    sessionId,
+  } = useCanvasProjects({ userId, agentId });
+
+  // User/session-scoped localStorage key generators
+  // Uses sessionId for guests to ensure isolation between browser sessions
+  const getMessagesStorageKey = useCallback(() => {
+    const baseId = userId || sessionId;
+    if (agentId && agentId !== 'default') {
+      return `canvasMessages_${agentId}_${baseId}`;
+    }
+    return `canvasMessages_${baseId}`;
+  }, [userId, sessionId, agentId]);
+  
+  const getSidebarAnimatedKey = useCallback(() => {
+    const baseId = userId || sessionId;
+    if (agentId && agentId !== 'default') {
+      return `canvas_sidebar_animated_${agentId}_${baseId}`;
+    }
+    return `canvas_sidebar_animated_${baseId}`;
+  }, [userId, sessionId, agentId]);
 
   // Convert projects to history entries format
   const historyEntries = useMemo<HistoryEntry[]>(() => 

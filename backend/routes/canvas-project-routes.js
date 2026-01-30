@@ -34,7 +34,15 @@ const requireAuth = async (req, res, next) => {
       return next();
     }
     
-    // For canvas operations, allow session-based access
+    // For canvas operations, allow canvas_session cookie (set by frontend)
+    const canvasSession = req.cookies?.canvas_session;
+    if (canvasSession && canvasSession.startsWith('session_')) {
+      req.userId = canvasSession;
+      req.isAuthenticated = false;
+      return next();
+    }
+    
+    // Fallback to legacy sessionId cookie
     const sessionId = req.cookies?.sessionId;
     if (sessionId) {
       req.userId = `session_${sessionId}`;
@@ -42,13 +50,11 @@ const requireAuth = async (req, res, next) => {
       return next();
     }
     
-    // Fallback: Use browser fingerprint for guest users
+    // Last fallback: Generate unique guest ID
     const crypto = await import('crypto');
-    const forwarded = req.headers['x-forwarded-for'];
-    const ip = forwarded ? forwarded.split(',')[0] : req.ip || 'unknown';
-    const userAgent = req.headers['user-agent'] || 'unknown';
-    const fingerprint = crypto.createHash('md5').update(`${ip}:${userAgent}`).digest('hex').slice(0, 16);
-    req.userId = `guest_${fingerprint}`;
+    const timestamp = Date.now().toString(36);
+    const randomPart = crypto.randomBytes(4).toString('hex');
+    req.userId = `guest_${timestamp}_${randomPart}`;
     req.isAuthenticated = false;
     next();
   } catch (error) {
@@ -71,8 +77,17 @@ const optionalAuth = async (req, res, next) => {
       return next();
     }
     
-    // For unauthenticated users, use session cookie for isolation
+    // For unauthenticated users, use canvas_session cookie first (set by frontend)
     // This ensures each browser session gets their own project space
+    const canvasSession = req.cookies?.canvas_session;
+    if (canvasSession && canvasSession.startsWith('session_')) {
+      req.userId = canvasSession;
+      req.isAuthenticated = false;
+      console.log(`[Canvas] Using canvas session: ${canvasSession}`);
+      return next();
+    }
+    
+    // Fallback to legacy sessionId cookie
     const sessionId = req.cookies?.sessionId;
     if (sessionId) {
       req.userId = `session_${sessionId}`;
@@ -80,14 +95,14 @@ const optionalAuth = async (req, res, next) => {
       return next();
     }
     
-    // Fallback: Use a combination of IP + User-Agent hash for uniqueness
+    // Last fallback: Generate unique guest ID for this request
+    // This prevents collisions from IP+UA fingerprinting
     const crypto = await import('crypto');
-    const forwarded = req.headers['x-forwarded-for'];
-    const ip = forwarded ? forwarded.split(',')[0] : req.ip || 'unknown';
-    const userAgent = req.headers['user-agent'] || 'unknown';
-    const fingerprint = crypto.createHash('md5').update(`${ip}:${userAgent}`).digest('hex').slice(0, 16);
-    req.userId = `guest_${fingerprint}`;
+    const timestamp = Date.now().toString(36);
+    const randomPart = crypto.randomBytes(4).toString('hex');
+    req.userId = `guest_${timestamp}_${randomPart}`;
     req.isAuthenticated = false;
+    console.log(`[Canvas] Generated guest session: ${req.userId}`);
     next();
   } catch (error) {
     console.error('optionalAuth error:', error);

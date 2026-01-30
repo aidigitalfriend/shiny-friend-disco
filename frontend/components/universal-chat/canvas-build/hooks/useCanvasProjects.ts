@@ -2,10 +2,16 @@
  * useCanvasProjects Hook
  * Manages canvas project persistence with backend API + localStorage fallback
  * All localStorage is user-scoped to prevent cross-user data leakage
+ * 
+ * Scoping Strategy:
+ * - Authenticated users: userId-based scoping
+ * - Guest users: Unique sessionId per browser session
+ * - Optional agentId for further isolation between agents
  */
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { getCanvasSessionId, getCanvasStorageKey } from '../../../../lib/sessionManager';
 
 export interface CanvasProject {
   id: string;
@@ -24,6 +30,11 @@ export interface ChatMessage {
   timestamp: string;
 }
 
+interface UseCanvasProjectsOptions {
+  userId?: string | null;
+  agentId?: string;
+}
+
 interface UseCanvasProjectsResult {
   projects: CanvasProject[];
   isLoading: boolean;
@@ -33,20 +44,49 @@ interface UseCanvasProjectsResult {
   deleteProject: (projectId: string) => Promise<boolean>;
   updateProject: (projectId: string, updates: Partial<CanvasProject>) => Promise<boolean>;
   syncToBackend: () => Promise<void>;
+  sessionId: string;  // Expose sessionId for debugging
 }
 
-// User-scoped storage key generators
-const getStorageKey = (userId: string | null) => userId ? `canvasHistory_${userId}` : 'canvasHistory_guest';
-const getChatStorageKey = (userId: string | null) => userId ? `canvasMessages_${userId}` : 'canvasMessages_guest';
+// User/session-scoped storage key generators
+// Now uses sessionId for guests instead of shared 'guest' key
+const getStorageKey = (userId: string | null, agentId?: string) => {
+  const baseId = userId || getCanvasSessionId();
+  if (agentId && agentId !== 'default') {
+    return `canvasHistory_${agentId}_${baseId}`;
+  }
+  return `canvasHistory_${baseId}`;
+};
+
+const getChatStorageKey = (userId: string | null, agentId?: string) => {
+  const baseId = userId || getCanvasSessionId();
+  if (agentId && agentId !== 'default') {
+    return `canvasMessages_${agentId}_${baseId}`;
+  }
+  return `canvasMessages_${baseId}`;
+};
 
 // Legacy key for migration
 const LEGACY_STORAGE_KEY = 'canvasHistory';
 const LEGACY_CHAT_STORAGE_KEY = 'canvasMessages';
 
-export function useCanvasProjects(userId?: string | null): UseCanvasProjectsResult {
-  const currentUserId = userId ?? null;
-  const STORAGE_KEY = getStorageKey(currentUserId);
-  const CHAT_STORAGE_KEY = getChatStorageKey(currentUserId);
+export function useCanvasProjects(
+  userIdOrOptions?: string | null | UseCanvasProjectsOptions
+): UseCanvasProjectsResult {
+  // Parse options - support both old signature (just userId) and new options object
+  const options = typeof userIdOrOptions === 'object' && userIdOrOptions !== null && 'agentId' in userIdOrOptions
+    ? userIdOrOptions
+    : { userId: userIdOrOptions as string | null | undefined };
+  
+  const currentUserId = options.userId ?? null;
+  const agentId = options.agentId;
+  
+  // Get sessionId for guests - this is stable per browser session
+  const sessionId = typeof window !== 'undefined' ? getCanvasSessionId() : '';
+  
+  // Storage keys now properly scoped to user OR session
+  const STORAGE_KEY = getStorageKey(currentUserId, agentId);
+  const CHAT_STORAGE_KEY = getChatStorageKey(currentUserId, agentId);
+  
   const [projects, setProjects] = useState<CanvasProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -334,13 +374,14 @@ export function useCanvasProjects(userId?: string | null): UseCanvasProjectsResu
     deleteProject,
     updateProject,
     syncToBackend,
+    sessionId,  // Expose for debugging/tracking
   };
 }
 
-// Export chat history helpers (user-scoped)
-export function loadChatHistory(userId?: string | null): ChatMessage[] {
+// Export chat history helpers (user/session-scoped)
+export function loadChatHistory(userId?: string | null, agentId?: string): ChatMessage[] {
   if (typeof window === 'undefined') return [];
-  const key = getChatStorageKey(userId ?? null);
+  const key = getChatStorageKey(userId ?? null, agentId);
   try {
     const stored = localStorage.getItem(key);
     if (stored) {
@@ -352,9 +393,9 @@ export function loadChatHistory(userId?: string | null): ChatMessage[] {
   return [];
 }
 
-export function saveChatHistory(messages: ChatMessage[], userId?: string | null): void {
+export function saveChatHistory(messages: ChatMessage[], userId?: string | null, agentId?: string): void {
   if (typeof window === 'undefined') return;
-  const key = getChatStorageKey(userId ?? null);
+  const key = getChatStorageKey(userId ?? null, agentId);
   try {
     localStorage.setItem(key, JSON.stringify(messages));
   } catch (err) {
