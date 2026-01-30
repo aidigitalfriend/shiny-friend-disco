@@ -1079,18 +1079,18 @@ model ContactMessage {
 
 // Newsletter & Early Access Subscribers
 model NewsletterSubscriber {
-  id              String              @id @default(cuid())
-  email           String              @unique
+  id              String                    @id @default(cuid())
+  email           String                    @unique
   name            String?
-  source          SubscriptionSource  @default(newsletter)
-  status          SubscriptionStatus  @default(active)
+  source          NewsletterSource          @default(newsletter)
+  status          NewsletterSubscriberStatus @default(active)
   ipAddress       String?
   userAgent       String?
   referrer        String?
   confirmedAt     DateTime?
   unsubscribedAt  DateTime?
-  createdAt       DateTime            @default(now())
-  updatedAt       DateTime            @updatedAt
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
 
   @@index([email])
   @@index([source])
@@ -1099,7 +1099,7 @@ model NewsletterSubscriber {
   @@map("newsletter_subscribers")
 }
 
-enum SubscriptionSource {
+enum NewsletterSource {
   newsletter      // Main newsletter form
   early_access    // Early access signup
   footer          // Footer signup
@@ -1108,7 +1108,7 @@ enum SubscriptionSource {
   other
 }
 
-enum SubscriptionStatus {
+enum NewsletterSubscriberStatus {
   pending         // Awaiting confirmation
   active          // Confirmed and active
   unsubscribed    // User unsubscribed
