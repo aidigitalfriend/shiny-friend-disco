@@ -17,7 +17,7 @@ import crypto from 'crypto';
 import cookieParser from 'cookie-parser';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
-import { authenticator } from 'otplib';
+import { TOTP } from 'otplib';
 
 // Prisma database connection
 import { prisma, connectDatabase, disconnectDatabase } from './lib/prisma.js';
@@ -1224,13 +1224,14 @@ app.post('/api/auth/verify-2fa', rateLimiters.auth, async (req, res) => {
         });
       }
 
-      // Verify TOTP code using otplib (same library as frontend)
-      // Configure authenticator for compatibility
-      authenticator.options = {
+      // Verify TOTP code using otplib v13 TOTP class
+      // Create TOTP instance with options for clock drift tolerance
+      const totp = new TOTP();
+      totp.options = {
         window: 2, // Allow 2 steps before/after for clock drift
       };
       
-      isValid = authenticator.verify({
+      isValid = totp.verify({
         token: code,
         secret: twoFactorSecret,
       });
