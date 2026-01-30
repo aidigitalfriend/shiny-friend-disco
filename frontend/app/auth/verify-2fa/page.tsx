@@ -29,6 +29,14 @@ function Verify2FAContent() {
     }
   }, [state.isAuthenticated, router]);
 
+  // Store credentials in session storage for recovery page
+  useEffect(() => {
+    if (tempToken && userId) {
+      sessionStorage.setItem('tempToken', tempToken);
+      sessionStorage.setItem('tempUserId', userId);
+    }
+  }, [tempToken, userId]);
+
   // Redirect if no token/userId
   useEffect(() => {
     if (!tempToken || !userId) {

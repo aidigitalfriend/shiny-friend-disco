@@ -17,6 +17,7 @@ import crypto from 'crypto';
 import cookieParser from 'cookie-parser';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
+import { authenticator } from 'otplib';
 
 // Prisma database connection
 import { prisma, connectDatabase, disconnectDatabase } from './lib/prisma.js';
@@ -1147,7 +1148,7 @@ app.post('/api/auth/logout', async (req, res) => {
 // Verify 2FA during login
 app.post('/api/auth/verify-2fa', rateLimiters.auth, async (req, res) => {
   try {
-    const { tempToken, userId, code } = req.body;
+    const { tempToken, userId, code, isBackupCode } = req.body;
 
     if (!tempToken || !userId || !code) {
       return res.status(400).json({
@@ -1156,7 +1157,8 @@ app.post('/api/auth/verify-2fa', rateLimiters.auth, async (req, res) => {
       });
     }
 
-    if (code.length !== 6 || !/^\d+$/.test(code)) {
+    // Different validation for backup codes vs TOTP
+    if (!isBackupCode && (code.length !== 6 || !/^\d+$/.test(code))) {
       return res.status(400).json({
         success: false,
         message: 'Invalid verification code format',
@@ -1183,28 +1185,56 @@ app.post('/api/auth/verify-2fa', rateLimiters.auth, async (req, res) => {
       });
     }
 
-    // Get secret from User table or UserSecurity table
-    const twoFactorSecret = user.twoFactorSecret || user.security?.twoFactorSecret;
-    
-    if (!twoFactorSecret) {
-      return res.status(400).json({
-        success: false,
-        message: '2FA is not properly configured. Please re-enable 2FA from security settings.',
+    let isValid = false;
+
+    // Handle backup code verification
+    if (isBackupCode) {
+      const backupCodes = user.backupCodes || user.security?.backupCodes || [];
+      const cleanCode = code.trim().toUpperCase();
+      
+      const codeIndex = backupCodes.findIndex(bc => bc.toUpperCase() === cleanCode);
+      
+      if (codeIndex !== -1) {
+        isValid = true;
+        // Remove the used backup code
+        const updatedCodes = [...backupCodes];
+        updatedCodes.splice(codeIndex, 1);
+        
+        // Update both User and UserSecurity tables
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { backupCodes: updatedCodes },
+        });
+        
+        if (user.security) {
+          await prisma.userSecurity.update({
+            where: { userId: user.id },
+            data: { backupCodes: updatedCodes },
+          });
+        }
+      }
+    } else {
+      // TOTP verification
+      const twoFactorSecret = user.twoFactorSecret || user.security?.twoFactorSecret;
+      
+      if (!twoFactorSecret) {
+        return res.status(400).json({
+          success: false,
+          message: '2FA is not properly configured. Please re-enable 2FA from security settings.',
+        });
+      }
+
+      // Verify TOTP code using otplib (same library as frontend)
+      // Configure authenticator for compatibility
+      authenticator.options = {
+        window: 2, // Allow 2 steps before/after for clock drift
+      };
+      
+      isValid = authenticator.verify({
+        token: code,
+        secret: twoFactorSecret,
       });
     }
-
-    // Verify TOTP code using otplib (same library as frontend)
-    const { authenticator } = require('otplib');
-    
-    // Configure authenticator for compatibility
-    authenticator.options = {
-      window: 2, // Allow 2 steps before/after for clock drift
-    };
-    
-    const isValid = authenticator.verify({
-      token: code,
-      secret: twoFactorSecret,
-    });
 
     if (!isValid) {
       return res.status(401).json({
