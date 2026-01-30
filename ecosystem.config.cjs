@@ -58,5 +58,32 @@ module.exports = {
       listen_timeout: 10000,
       shutdown_with_message: true,
     },
+
+    // Neural Link Backend (maula.onelastai.co)
+    {
+      name: 'neural-link-backend',
+      cwd: '/home/ubuntu/shiny-friend-disco/Onelastai-neural-link/backend',
+      script: 'server.js',
+      interpreter: '/usr/bin/node',
+      node_args: '-r dotenv/config',
+      env: {
+        NODE_ENV: 'production',
+        NEURAL_LINK_PORT: 3200,
+        DOTENV_CONFIG_PATH: '/home/ubuntu/shiny-friend-disco/Onelastai-neural-link/backend/.env',
+      },
+      instances: 1,
+      exec_mode: 'fork',
+      autorestart: true,
+      watch: false,
+      max_memory_restart: '500M',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      merge_logs: true,
+      min_uptime: '10s',
+      max_restarts: 10,
+      restart_delay: 4000,
+      kill_timeout: 5000,
+      listen_timeout: 10000,
+      shutdown_with_message: true,
+    },
   ],
 };

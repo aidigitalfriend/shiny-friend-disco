@@ -5,6 +5,7 @@ import { useState, useEffect, Suspense, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useAuth } from '@/contexts/AuthContext';
+import NeuralLinkCard from '@/components/NeuralLinkCard';
 import type { AnalyticsData } from '@/models/analytics';
 import {
   TrendingUp,
@@ -954,6 +955,49 @@ function DashboardContent() {
                 </ul>
               </Link>
             ))}
+          </div>
+
+          {/* Neural Link - Standalone AI Platform */}
+          <div className="mb-12">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-neural-800">Neural Link Platform</h2>
+                <p className="text-neural-600 text-sm mt-1">
+                  Access our standalone multi-provider AI platform with separate credits & billing
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <NeuralLinkCard variant="full" />
+              <div className="bg-gradient-to-br from-neural-50 to-white rounded-2xl p-6 border border-neural-200">
+                <h3 className="font-bold text-neural-800 mb-4">What is Neural Link?</h3>
+                <ul className="space-y-3 text-sm text-neural-600">
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-500 mt-0.5">✓</span>
+                    <span><strong>7 AI Providers</strong> - Anthropic, OpenAI, Gemini, Mistral, xAI, Groq, Cerebras</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-500 mt-0.5">✓</span>
+                    <span><strong>Unified Credits</strong> - One balance works across all providers</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-500 mt-0.5">✓</span>
+                    <span><strong>Live Voice</strong> - Real-time audio chat with Gemini Live</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-500 mt-0.5">✓</span>
+                    <span><strong>Canvas App</strong> - AI-powered code generation with live preview</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-500 mt-0.5">✓</span>
+                    <span><strong>Separate Billing</strong> - Independent credits & usage tracking</span>
+                  </li>
+                </ul>
+                <p className="text-xs text-neural-500 mt-4 pt-4 border-t border-neural-200">
+                  Neural Link uses your One Last AI account but has its own credit system and API usage tracking.
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Quick Actions */}
