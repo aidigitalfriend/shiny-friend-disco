@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import SettingsPanel from './components/SettingsPanel';
@@ -16,7 +16,6 @@ import {
   getCurrentUser,
   Providers 
 } from './services/apiService';
-import { GoogleGenAI, Modality, LiveServerMessage } from '@google/genai';
 
 const App: React.FC = () => {
   // UI State
@@ -34,12 +33,8 @@ const App: React.FC = () => {
   const [credits, setCredits] = useState<number>(0);
   const [providers, setProviders] = useState<Providers>({});
 
-  // Gemini Live and STT Refs
+  // STT Ref
   const recognitionRef = useRef<any>(null);
-  const liveSessionRef = useRef<any>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const sourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
-  const nextStartTimeRef = useRef<number>(0);
 
   // App Data State
   const [sessions, setSessions] = useState<ChatSession[]>(() => {
@@ -77,7 +72,7 @@ const App: React.FC = () => {
       }
       
       setProviders(providersInfo);
-      console.log('[Neural Link] Providers:', providersInfo);
+      console.log('[Neural Link] Available providers:', Object.keys(providersInfo));
     };
     
     init();
@@ -97,7 +92,7 @@ const App: React.FC = () => {
       const errorMsg: Message = {
         id: Date.now().toString(),
         sender: 'AGENT',
-        text: 'INSUFFICIENT CREDITS. Please purchase credits to continue using Neural Link. Use the Settings panel to access credit packages.',
+        text: '⚠️ INSUFFICIENT CREDITS. Please purchase credits to continue using Neural Link. Open Settings panel to buy credit packages.',
         timestamp: new Date().toLocaleTimeString()
       };
       setSessions(prev => prev.map(s =>
@@ -115,7 +110,7 @@ const App: React.FC = () => {
 
     setIsThinking(true);
 
-    // Get provider and model from settings
+    // Get provider and model from current session settings
     const provider = activeSession.settings.provider || 'anthropic';
     const model = activeSession.settings.model || 'claude-3-5-sonnet-20241022';
     const customPrompt = activeSession.settings.customPrompt;
@@ -128,7 +123,7 @@ const App: React.FC = () => {
     const placeholderMsg: Message = {
       id: responseId,
       sender: 'AGENT',
-      text: '...',
+      text: '▌',
       timestamp: new Date().toLocaleTimeString()
     };
     setSessions(prev => prev.map(s =>
@@ -150,7 +145,7 @@ const App: React.FC = () => {
               ...s, 
               messages: s.messages.map(m => 
                 m.id === responseId 
-                  ? { ...m, text: responseText }
+                  ? { ...m, text: responseText + '▌' }
                   : m
               )
             } : s
@@ -212,7 +207,7 @@ const App: React.FC = () => {
           ...s, 
           messages: s.messages.map(m => 
             m.id === responseId 
-              ? { ...m, text: 'Error: ' + (result.error || 'Unknown error') }
+              ? { ...m, text: '⚠️ Error: ' + (result.error || 'Unknown error') }
               : m
           )
         } : s
@@ -263,7 +258,7 @@ const App: React.FC = () => {
     } else {
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        alert("Speech Recognition not supported in this browser environment.");
+        alert("Speech Recognition not supported in this browser.");
         return;
       }
       const recognition = new SpeechRecognition();
@@ -275,6 +270,7 @@ const App: React.FC = () => {
         const transcript = Array.from(event.results)
           .map((result: any) => result[0].transcript)
           .join('');
+        // Could update an input field here
       };
 
       recognition.onend = () => setIsRecordingSTT(false);
@@ -285,84 +281,20 @@ const App: React.FC = () => {
   };
 
   const toggleLive = async () => {
-    if (isLiveActive) {
-      liveSessionRef.current?.close();
-      setIsLiveActive(false);
-    } else {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-      setIsLiveActive(true);
-
-      const inputCtx = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 16000 });
-      const outputCtx = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
-      audioContextRef.current = outputCtx;
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const sessionPromise = ai.live.connect({
-          model: 'gemini-2.5-flash-native-audio-preview-09-2025',
-          callbacks: {
-            onopen: () => {
-              const source = inputCtx.createMediaStreamSource(stream);
-              const scriptProcessor = inputCtx.createScriptProcessor(4096, 1, 1);
-              scriptProcessor.onaudioprocess = (e) => {
-                const inputData = e.inputBuffer.getChannelData(0);
-                const l = inputData.length;
-                const int16 = new Int16Array(l);
-                for (let i = 0; i < l; i++) int16[i] = inputData[i] * 32768;
-
-                const binary = new Uint8Array(int16.buffer);
-                let bStr = '';
-                for (let i = 0; i < binary.length; i++) bStr += String.fromCharCode(binary[i]);
-                const base64 = btoa(bStr);
-
-                sessionPromise.then(session => {
-                  session.sendRealtimeInput({ media: { data: base64, mimeType: 'audio/pcm;rate=16000' } });
-                });
-              };
-              source.connect(scriptProcessor);
-              scriptProcessor.connect(inputCtx.destination);
-            },
-            onmessage: async (message: LiveServerMessage) => {
-              const base64 = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
-              if (base64) {
-                const binStr = atob(base64);
-                const bytes = new Uint8Array(binStr.length);
-                for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-
-                const dataInt16 = new Int16Array(bytes.buffer);
-                const buffer = outputCtx.createBuffer(1, dataInt16.length, 24000);
-                const channelData = buffer.getChannelData(0);
-                for (let i = 0; i < dataInt16.length; i++) channelData[i] = dataInt16[i] / 32768.0;
-
-                const source = outputCtx.createBufferSource();
-                source.buffer = buffer;
-                source.connect(outputCtx.destination);
-
-                nextStartTimeRef.current = Math.max(nextStartTimeRef.current, outputCtx.currentTime);
-                source.start(nextStartTimeRef.current);
-                nextStartTimeRef.current += buffer.duration;
-                sourcesRef.current.add(source);
-              }
-              if (message.serverContent?.interrupted) {
-                sourcesRef.current.forEach(s => s.stop());
-                sourcesRef.current.clear();
-                nextStartTimeRef.current = 0;
-              }
-            },
-            onclose: () => setIsLiveActive(false),
-            onerror: () => setIsLiveActive(false)
-          },
-          config: {
-            responseModalities: [Modality.AUDIO],
-            systemInstruction: activeSession.settings.customPrompt
-          }
-        });
-        liveSessionRef.current = await sessionPromise;
-      } catch (err) {
-        console.error("Live failed:", err);
-        setIsLiveActive(false);
-      }
+    // Live audio feature - requires backend implementation
+    // For now, show a message that it's coming soon
+    if (!isLiveActive) {
+      const infoMsg: Message = {
+        id: Date.now().toString(),
+        sender: 'AGENT',
+        text: '🎙️ Live audio mode coming soon! This feature will enable real-time voice conversations with AI.',
+        timestamp: new Date().toLocaleTimeString()
+      };
+      setSessions(prev => prev.map(s =>
+        s.active ? { ...s, messages: [...s.messages, infoMsg] } : s
+      ));
     }
+    setIsLiveActive(!isLiveActive);
   };
 
   const deleteSession = (id: string) => {
