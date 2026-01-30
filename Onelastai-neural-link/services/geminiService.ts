@@ -67,7 +67,7 @@ If the user mentions a document, file, or media they want to "work on", push it 
     // Fix: Adjusted tool configuration logic. googleSearch is mutually exclusive with other tool categories.
     if (settings.activeTool === 'web_search' || settings.activeTool === 'browser' || settings.activeTool === 'deep_research') {
       config.tools = [{ googleSearch: {} }];
-      modelToUse = 'gemini-3-pro-preview'; 
+      modelToUse = 'gemini-1.5-pro'; 
     }
 
     // Fix: When using thinkingConfig, set thinkingBudget

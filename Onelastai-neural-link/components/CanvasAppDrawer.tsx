@@ -5,16 +5,36 @@ interface CanvasAppDrawerProps {
   onClose: () => void;
 }
 
+// Determine canvas app URL based on environment
+const getCanvasAppUrl = (): string => {
+  // In production (maula.onelastai.co), canvas is at /canvas/
+  if (typeof window !== 'undefined' && window.location.hostname === 'maula.onelastai.co') {
+    return '/canvas/';
+  }
+  // In development, we'll try localhost ports
+  return '';
+};
+
 const CanvasAppDrawer: React.FC<CanvasAppDrawerProps> = ({ isOpen, onClose }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [canvasAppUrl, setCanvasAppUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Try to find canvas-app on various ports
+  // Try to find canvas-app
   useEffect(() => {
     if (!isOpen) return;
     
+    const prodUrl = getCanvasAppUrl();
+    
+    // If in production, use the production URL directly
+    if (prodUrl) {
+      setCanvasAppUrl(prodUrl);
+      setIsLoading(false);
+      return;
+    }
+    
+    // In development, try to find canvas-app on various ports
     const ports = [3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008];
     let found = false;
     

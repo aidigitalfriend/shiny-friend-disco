@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
@@ -8,10 +7,15 @@ import NavigationDrawer from './components/NavigationDrawer';
 import CanvasAppDrawer from './components/CanvasAppDrawer';
 import Overlay from './components/Overlay';
 import Footer from './components/Footer';
-// Fix: Import WorkspaceMode which was missing and causing a reference error on line 312
 import { ChatSession, Message, SettingsState, NavItem, CanvasState, WorkspaceMode } from './types';
 import { DEFAULT_SETTINGS, NEURAL_PRESETS } from './constants';
-import { callGemini } from './services/geminiService';
+import { 
+  sendMessage, 
+  streamMessage, 
+  getProviders, 
+  getCurrentUser,
+  Providers 
+} from './services/apiService';
 import { GoogleGenAI, Modality, LiveServerMessage } from '@google/genai';
 
 const App: React.FC = () => {
@@ -25,7 +29,12 @@ const App: React.FC = () => {
   const [isRecordingSTT, setIsRecordingSTT] = useState(false);
   const [isLiveActive, setIsLiveActive] = useState(false);
 
-  // Gemini Live & STT Refs
+  // User and Credits State
+  const [user, setUser] = useState<any>(null);
+  const [credits, setCredits] = useState<number>(0);
+  const [providers, setProviders] = useState<Providers>({});
+
+  // Gemini Live and STT Refs
   const recognitionRef = useRef<any>(null);
   const liveSessionRef = useRef<any>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -44,15 +53,35 @@ const App: React.FC = () => {
         messages: [
           { 
             id: 'init-1', 
-            sender: 'AGENT', 
-            text: 'Uplink established. Secure line verified. Neural link at 100% capacity. Workspace synchronized.', 
-            timestamp: new Date().toLocaleTimeString() 
+            sender: 'AGENT',
+            text: 'Uplink established. Secure line verified. Neural link at 100% capacity. Workspace synchronized.',
+            timestamp: new Date().toLocaleTimeString()
           }
         ],
         settings: { ...DEFAULT_SETTINGS }
       }
     ];
   });
+
+  // Initialize user and providers on mount
+  useEffect(() => {
+    const init = async () => {
+      const [userInfo, providersInfo] = await Promise.all([
+        getCurrentUser(),
+        getProviders()
+      ]);
+      
+      if (userInfo) {
+        setUser(userInfo.user);
+        setCredits(userInfo.credits);
+      }
+      
+      setProviders(providersInfo);
+      console.log('[Neural Link] Providers:', providersInfo);
+    };
+    
+    init();
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('neural_sessions', JSON.stringify(sessions));
@@ -63,42 +92,134 @@ const App: React.FC = () => {
   const handleSend = async (text: string) => {
     if (isThinking) return;
 
+    // Check credits
+    if (credits <= 0) {
+      const errorMsg: Message = {
+        id: Date.now().toString(),
+        sender: 'AGENT',
+        text: 'INSUFFICIENT CREDITS. Please purchase credits to continue using Neural Link. Use the Settings panel to access credit packages.',
+        timestamp: new Date().toLocaleTimeString()
+      };
+      setSessions(prev => prev.map(s =>
+        s.active ? { ...s, messages: [...s.messages, errorMsg] } : s
+      ));
+      return;
+    }
+
     const timestamp = new Date().toLocaleTimeString();
     const userMsg: Message = { id: Date.now().toString(), sender: 'YOU', text, timestamp };
 
-    setSessions(prev => prev.map(s => 
+    setSessions(prev => prev.map(s =>
       s.active ? { ...s, messages: [...s.messages, userMsg] } : s
     ));
 
     setIsThinking(true);
-    const result = await callGemini(text, activeSession.settings);
-    setIsThinking(false);
 
-    const settingsUpdate: Partial<SettingsState> = {};
-    if (result.navigationUrl) {
-      settingsUpdate.portalUrl = result.navigationUrl;
-      settingsUpdate.workspaceMode = 'PORTAL';
-    }
-    if (result.canvasUpdate) {
-      settingsUpdate.canvas = { ...activeSession.settings.canvas, ...result.canvasUpdate };
-      settingsUpdate.workspaceMode = 'CANVAS';
-    }
-    if (Object.keys(settingsUpdate).length > 0) {
-      updateActiveSettings({ ...activeSession.settings, ...settingsUpdate } as SettingsState);
-    }
+    // Get provider and model from settings
+    const provider = activeSession.settings.provider || 'anthropic';
+    const model = activeSession.settings.model || 'claude-3-5-sonnet-20241022';
+    const customPrompt = activeSession.settings.customPrompt;
+    
+    // Use streaming for better UX
+    let responseText = '';
+    const responseId = (Date.now() + 1).toString();
 
-    const agentMsg: Message = { 
-      id: (Date.now() + 1).toString(), 
-      sender: 'AGENT', 
-      text: result.text, 
-      timestamp: new Date().toLocaleTimeString(),
-      isImage: result.isImage,
-      groundingUrls: result.urls
+    // Add placeholder message
+    const placeholderMsg: Message = {
+      id: responseId,
+      sender: 'AGENT',
+      text: '...',
+      timestamp: new Date().toLocaleTimeString()
     };
-
-    setSessions(prev => prev.map(s => 
-      s.active ? { ...s, messages: [...s.messages, agentMsg] } : s
+    setSessions(prev => prev.map(s =>
+      s.active ? { ...s, messages: [...s.messages, placeholderMsg] } : s
     ));
+
+    try {
+      await streamMessage(
+        text,
+        provider,
+        model,
+        activeSession.id,
+        customPrompt,
+        // onChunk
+        (chunk: string) => {
+          responseText += chunk;
+          setSessions(prev => prev.map(s =>
+            s.active ? { 
+              ...s, 
+              messages: s.messages.map(m => 
+                m.id === responseId 
+                  ? { ...m, text: responseText }
+                  : m
+              )
+            } : s
+          ));
+        },
+        // onDone
+        (response) => {
+          setSessions(prev => prev.map(s =>
+            s.active ? { 
+              ...s, 
+              messages: s.messages.map(m => 
+                m.id === responseId 
+                  ? { ...m, text: responseText || 'Response received.' }
+                  : m
+              )
+            } : s
+          ));
+          setCredits(response.balance);
+          setIsThinking(false);
+        },
+        // onError
+        (error: string) => {
+          console.error('[Neural Link] Stream error:', error);
+          handleNonStreamingFallback(text, provider, model, customPrompt, responseId);
+        }
+      );
+    } catch (error) {
+      console.error('[Neural Link] Chat error:', error);
+      handleNonStreamingFallback(text, provider, model, customPrompt, responseId);
+    }
+  };
+
+  const handleNonStreamingFallback = async (
+    text: string, 
+    provider: string, 
+    model: string, 
+    systemPrompt: string | undefined,
+    responseId: string
+  ) => {
+    const result = await sendMessage(text, provider, model, activeSession.id, systemPrompt);
+    
+    if (result.success && result.response) {
+      setSessions(prev => prev.map(s =>
+        s.active ? { 
+          ...s, 
+          messages: s.messages.map(m => 
+            m.id === responseId 
+              ? { ...m, text: result.response!.content }
+              : m
+          )
+        } : s
+      ));
+      if (result.credits !== undefined) {
+        setCredits(result.credits);
+      }
+    } else {
+      setSessions(prev => prev.map(s =>
+        s.active ? { 
+          ...s, 
+          messages: s.messages.map(m => 
+            m.id === responseId 
+              ? { ...m, text: 'Error: ' + (result.error || 'Unknown error') }
+              : m
+          )
+        } : s
+      ));
+    }
+    
+    setIsThinking(false);
   };
 
   const handleFileUpload = (file: File) => {
@@ -108,7 +229,7 @@ const App: React.FC = () => {
       const isImage = file.type.startsWith('image/');
       const isVideo = file.type.startsWith('video/');
       const isCode = file.name.endsWith('.js') || file.name.endsWith('.py') || file.name.endsWith('.html') || file.name.endsWith('.css');
-      
+
       let type: CanvasState['type'] = 'text';
       if (isImage) type = 'image';
       else if (isVideo) type = 'video';
@@ -121,11 +242,11 @@ const App: React.FC = () => {
           ...activeSession.settings.canvas,
           content: content,
           type: type,
-          title: `UPLOAD_${file.name.toUpperCase()}`
+          title: 'UPLOAD_' + file.name.toUpperCase()
         }
       });
 
-      handleSend(`I have uploaded a file: ${file.name}. Please analyze it in the workspace.`);
+      handleSend('I have uploaded a file: ' + file.name + '. Please analyze it in the workspace.');
     };
 
     if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
@@ -168,11 +289,9 @@ const App: React.FC = () => {
       liveSessionRef.current?.close();
       setIsLiveActive(false);
     } else {
-      // Fix: Use process.env.API_KEY directly and initialize inside the trigger to follow SDK guidelines
       const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
       setIsLiveActive(true);
 
-      // Audio setup
       const inputCtx = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 16000 });
       const outputCtx = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
       audioContextRef.current = outputCtx;
@@ -190,9 +309,8 @@ const App: React.FC = () => {
                 const l = inputData.length;
                 const int16 = new Int16Array(l);
                 for (let i = 0; i < l; i++) int16[i] = inputData[i] * 32768;
-                
+
                 const binary = new Uint8Array(int16.buffer);
-                // Fix: Implemented manual audio encoding following GenAI SDK guidelines
                 let bStr = '';
                 for (let i = 0; i < binary.length; i++) bStr += String.fromCharCode(binary[i]);
                 const base64 = btoa(bStr);
@@ -207,11 +325,10 @@ const App: React.FC = () => {
             onmessage: async (message: LiveServerMessage) => {
               const base64 = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
               if (base64) {
-                // Fix: Implemented manual audio decoding following GenAI SDK guidelines
                 const binStr = atob(base64);
                 const bytes = new Uint8Array(binStr.length);
                 for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-                
+
                 const dataInt16 = new Int16Array(bytes.buffer);
                 const buffer = outputCtx.createBuffer(1, dataInt16.length, 24000);
                 const channelData = buffer.getChannelData(0);
@@ -220,7 +337,7 @@ const App: React.FC = () => {
                 const source = outputCtx.createBufferSource();
                 source.buffer = buffer;
                 source.connect(outputCtx.destination);
-                
+
                 nextStartTimeRef.current = Math.max(nextStartTimeRef.current, outputCtx.currentTime);
                 source.start(nextStartTimeRef.current);
                 nextStartTimeRef.current += buffer.duration;
@@ -268,8 +385,10 @@ const App: React.FC = () => {
   const createNewSession = () => {
     const id = Date.now().toString();
     const newSession: ChatSession = {
-      id, name: `PROTOCOL_LOG_${id.slice(-4)}`, active: true, 
-      messages: [{ id: `init-${id}`, sender: 'AGENT', text: 'New neural channel opened. Workspace ready.', timestamp: new Date().toLocaleTimeString() }],
+      id, 
+      name: 'PROTOCOL_LOG_' + id.slice(-4), 
+      active: true,
+      messages: [{ id: 'init-' + id, sender: 'AGENT', text: 'New neural channel opened. Workspace ready.', timestamp: new Date().toLocaleTimeString() }],
       settings: { ...DEFAULT_SETTINGS }
     };
     setSessions(prev => prev.map(s => ({ ...s, active: false })).concat(newSession));
@@ -283,42 +402,70 @@ const App: React.FC = () => {
     setSessions(prev => prev.map(s => s.active ? { ...s, settings } : s));
   };
 
+  const leftPanelOrRightOpen = isLeftPanelOpen || isRightPanelOpen;
+  const navOrCanvasOpen = isNavDrawerOpen || isCanvasDrawerOpen;
+
   return (
     <div className="matrix-bg text-gray-300 h-screen flex flex-col overflow-hidden relative selection:bg-green-500/30 selection:text-white font-mono">
       <Overlay active={isOverlayActive} onActivate={() => setIsOverlayActive(false)} />
-      <div className={`flex flex-col h-full transition-opacity duration-300 ${(isNavDrawerOpen || isCanvasDrawerOpen) ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+      <div className={`flex flex-col h-full transition-opacity duration-300 ${navOrCanvasOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <Header 
-          onToggleLeft={() => setIsLeftPanelOpen(!isLeftPanelOpen)} 
+          onToggleLeft={() => setIsLeftPanelOpen(!isLeftPanelOpen)}
           onToggleRight={() => setIsRightPanelOpen(!isRightPanelOpen)}
           onToggleNav={() => setIsNavDrawerOpen(!isNavDrawerOpen)}
           onToggleCanvas={() => setIsCanvasDrawerOpen(true)}
           onClear={() => setSessions(prev => prev.map(s => s.active ? { ...s, messages: [] } : s))}
           onLock={() => setIsOverlayActive(true)}
-          leftOpen={isLeftPanelOpen} rightOpen={isRightPanelOpen}
+          leftOpen={isLeftPanelOpen} 
+          rightOpen={isRightPanelOpen}
+          credits={credits}
+          user={user}
         />
         <div className="flex-grow flex relative overflow-hidden z-10">
-          {(isLeftPanelOpen || isRightPanelOpen) && (
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[50] transition-opacity animate-in fade-in duration-300" onClick={() => { setIsLeftPanelOpen(false); setIsRightPanelOpen(false); }}></div>
+          {leftPanelOrRightOpen && (
+            <div 
+              className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[50] transition-opacity animate-in fade-in duration-300" 
+              onClick={() => { setIsLeftPanelOpen(false); setIsRightPanelOpen(false); }}
+            />
           )}
-          <Sidebar sessions={sessions} onSelect={selectSession} onCreate={createNewSession} onDelete={deleteSession} isOpen={isLeftPanelOpen} />
-          <ChatBox 
-            messages={activeSession.messages} isThinking={isThinking}
-            isRecordingSTT={isRecordingSTT} isLiveActive={isLiveActive}
-            onSend={handleSend} onFileUpload={handleFileUpload}
-            onToggleSTT={toggleSTT} onToggleLive={toggleLive}
-            agentSettings={activeSession.settings} onUpdateSettings={updateActiveSettings}
+          <Sidebar 
+            sessions={sessions} 
+            onSelect={selectSession} 
+            onCreate={createNewSession} 
+            onDelete={deleteSession} 
+            isOpen={isLeftPanelOpen} 
           />
-          <SettingsPanel settings={activeSession.settings} onChange={updateActiveSettings} onApplyPreset={handleApplyPreset} onReset={() => updateActiveSettings({ ...activeSession.settings, ...DEFAULT_SETTINGS })} isOpen={isRightPanelOpen} />
+          <ChatBox 
+            messages={activeSession.messages} 
+            isThinking={isThinking}
+            isRecordingSTT={isRecordingSTT} 
+            isLiveActive={isLiveActive}
+            onSend={handleSend} 
+            onFileUpload={handleFileUpload}
+            onToggleSTT={toggleSTT} 
+            onToggleLive={toggleLive}
+            agentSettings={activeSession.settings} 
+            onUpdateSettings={updateActiveSettings}
+          />
+          <SettingsPanel 
+            settings={activeSession.settings} 
+            onChange={updateActiveSettings} 
+            onApplyPreset={handleApplyPreset} 
+            onReset={() => updateActiveSettings({ ...activeSession.settings, ...DEFAULT_SETTINGS })} 
+            isOpen={isRightPanelOpen}
+            providers={providers}
+            credits={credits}
+            onCreditsChange={setCredits}
+          />
         </div>
         <Footer />
       </div>
       <NavigationDrawer 
-        isOpen={isNavDrawerOpen} 
-        onClose={() => setIsNavDrawerOpen(false)} 
+        isOpen={isNavDrawerOpen}
+        onClose={() => setIsNavDrawerOpen(false)}
         currentSettings={activeSession.settings}
         onSettingsChange={updateActiveSettings}
         onModuleSelect={(item: NavItem) => {
-          // Handle Canvas App - open the canvas drawer
           if (item.tool === 'canvas_app') {
             setIsNavDrawerOpen(false);
             setTimeout(() => setIsCanvasDrawerOpen(true), 300);
@@ -330,7 +477,8 @@ const App: React.FC = () => {
           else if (item.tool === 'canvas') mode = 'CANVAS';
           updateActiveSettings({ ...activeSession.settings, activeTool: item.tool, workspaceMode: mode });
           setIsNavDrawerOpen(false);
-      }} />
+        }} 
+      />
       <CanvasAppDrawer isOpen={isCanvasDrawerOpen} onClose={() => setIsCanvasDrawerOpen(false)} />
     </div>
   );
