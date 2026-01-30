@@ -19,20 +19,38 @@ export default function NewsletterSection() {
 
     setStatus('loading')
     
-    // Simulate API call - in production, this would call your newsletter API
     try {
-      // For now, just simulate success after a short delay
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      
-      setStatus('success')
-      setMessage('Thanks for subscribing! Check your inbox for confirmation.')
-      setEmail('')
-      
-      // Reset after 5 seconds
-      setTimeout(() => {
-        setStatus('idle')
-        setMessage('')
-      }, 5000)
+      const response = await fetch('/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          source: 'newsletter',
+        }),
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        setStatus('success')
+        setMessage(data.message || 'Thanks for subscribing! Check your inbox for confirmation.')
+        setEmail('')
+        
+        // Reset after 5 seconds
+        setTimeout(() => {
+          setStatus('idle')
+          setMessage('')
+        }, 5000)
+      } else {
+        setStatus('error')
+        setMessage(data.message || 'Something went wrong. Please try again.')
+        setTimeout(() => {
+          setStatus('idle')
+          setMessage('')
+        }, 3000)
+      }
     } catch {
       setStatus('error')
       setMessage('Something went wrong. Please try again.')

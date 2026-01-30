@@ -1077,6 +1077,44 @@ model ContactMessage {
   @@map("contact_messages")
 }
 
+// Newsletter & Early Access Subscribers
+model NewsletterSubscriber {
+  id              String              @id @default(cuid())
+  email           String              @unique
+  name            String?
+  source          SubscriptionSource  @default(newsletter)
+  status          SubscriptionStatus  @default(active)
+  ipAddress       String?
+  userAgent       String?
+  referrer        String?
+  confirmedAt     DateTime?
+  unsubscribedAt  DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([email])
+  @@index([source])
+  @@index([status])
+  @@index([createdAt])
+  @@map("newsletter_subscribers")
+}
+
+enum SubscriptionSource {
+  newsletter      // Main newsletter form
+  early_access    // Early access signup
+  footer          // Footer signup
+  popup           // Popup modal
+  blog            // Blog subscription
+  other
+}
+
+enum SubscriptionStatus {
+  pending         // Awaiting confirmation
+  active          // Confirmed and active
+  unsubscribed    // User unsubscribed
+  bounced         // Email bounced
+}
+
 // ============================================
 // CAREERS & CONSULTATIONS
 // ============================================

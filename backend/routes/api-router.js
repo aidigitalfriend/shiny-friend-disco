@@ -51,6 +51,9 @@ import aiCoreRouter from './ai-core-routes.js';
 // Import Marketplace (Plugin SDK, Sandbox, Permissions)
 import marketplaceRouter from './marketplace-routes.js';
 
+// Import Newsletter & Early Access routes
+import newsletterRouter from './newsletter.js';
+
 const router = express.Router();
 
 // ============================================
@@ -205,6 +208,13 @@ router.use('/ai-core', aiCoreRouter);
 
 router.use('/marketplace', apiLimiter);
 router.use('/marketplace', marketplaceRouter);
+
+// ============================================
+// NEWSLETTER & EARLY ACCESS ROUTES
+// ============================================
+
+router.use('/newsletter', apiLimiter);
+router.use('/newsletter', newsletterRouter);
 
 // ============================================
 // ANALYTICS ROUTES

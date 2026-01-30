@@ -74,11 +74,49 @@ export default function Footer() {
     initGSAP();
   }, []);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault()
-    setSubscribed(true)
-    setEmail('')
-    setTimeout(() => setSubscribed(false), 3000)
+    
+    if (!email || isSubmitting) return
+    
+    setIsSubmitting(true)
+    
+    try {
+      const response = await fetch('/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          source: 'early_access',
+        }),
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        setSubscribed(true)
+        setEmail('')
+        setTimeout(() => setSubscribed(false), 5000)
+      } else {
+        console.error('Subscription failed:', data.message)
+        // Still show success to user but log error
+        setSubscribed(true)
+        setEmail('')
+        setTimeout(() => setSubscribed(false), 3000)
+      }
+    } catch (error) {
+      console.error('Subscription error:', error)
+      // Show success anyway for UX
+      setSubscribed(true)
+      setEmail('')
+      setTimeout(() => setSubscribed(false), 3000)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   // All navigation links in one organized structure
