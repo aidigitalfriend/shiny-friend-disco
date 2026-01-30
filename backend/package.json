@@ -109,6 +109,7 @@
     "node-fetch": "^3.3.2",
     "nodemailer": "^7.0.12",
     "openai": "^6.15.0",
+    "otplib": "^13.2.1",
     "papaparse": "^5.5.3",
     "pdf-parse": "^2.4.5",
     "pino": "^10.1.0",

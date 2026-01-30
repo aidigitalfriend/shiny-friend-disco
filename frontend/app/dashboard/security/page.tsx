@@ -83,6 +83,7 @@ export default function SecuritySettingsPage() {
 
   // 2FA data
   const [qrCodeUrl, setQrCodeUrl] = useState('');
+  const [manualSecret, setManualSecret] = useState('');
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const [verificationCode, setVerificationCode] = useState('');
   const [verifying2FA, setVerifying2FA] = useState(false);
@@ -283,6 +284,7 @@ export default function SecuritySettingsPage() {
 
       if (data.success || data.qrCode) {
         setQrCodeUrl(data.qrCode);
+        setManualSecret(data.secret || data.manualEntryKey || '');
         setBackupCodes(data.backupCodes || []);
         setShowQRCode(true);
         setVerifying2FA(true);
@@ -329,6 +331,7 @@ export default function SecuritySettingsPage() {
           setShowQRCode(false);
           setShowBackupCodes(false);
           setQrCodeUrl('');
+          setManualSecret('');
           setBackupCodes([]);
           setVerifying2FA(false);
           setSetting2FA(false);
@@ -398,7 +401,9 @@ export default function SecuritySettingsPage() {
     setSetting2FA(false);
     setShowQRCode(false);
     setQrCodeUrl('');
+    setManualSecret('');
     setVerificationCode('');
+    setBackupCodes([]);
     setMessage({ type: '', text: '' });
   };
 
@@ -887,12 +892,67 @@ use one of these codes to sign in.
                               <p className="text-sm text-neural-600 mb-2">
                                 Scan this QR code with your authenticator app
                               </p>
-                              <p className="text-xs text-neural-500">
+                              <p className="text-xs text-neural-500 mb-4">
                                 (Google Authenticator, Authy, Microsoft
                                 Authenticator, etc.)
                               </p>
+                              
+                              {/* Manual Entry Code */}
+                              {manualSecret && (
+                                <div className="mt-4 p-4 bg-neural-50 rounded-lg border border-neural-200">
+                                  <p className="text-sm font-medium text-neural-700 mb-2">
+                                    Can&apos;t scan? Enter this code manually:
+                                  </p>
+                                  <div className="flex items-center justify-center gap-2">
+                                    <code className="px-4 py-2 bg-white border border-neural-300 rounded-lg font-mono text-lg tracking-wider select-all">
+                                      {manualSecret}
+                                    </code>
+                                    <button
+                                      onClick={() => {
+                                        navigator.clipboard.writeText(manualSecret);
+                                        setMessage({ type: 'success', text: 'Secret key copied to clipboard!' });
+                                      }}
+                                      className="p-2 hover:bg-neural-100 rounded-lg transition-colors"
+                                      title="Copy to clipboard"
+                                    >
+                                      <DocumentDuplicateIcon className="w-5 h-5 text-neural-600" />
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           </div>
+                          
+                          {/* Backup Codes - Show immediately during setup */}
+                          {backupCodes.length > 0 && (
+                            <div className="p-4 bg-amber-50 border-2 border-amber-200 rounded-lg">
+                              <div className="flex items-start mb-3">
+                                <ExclamationTriangleIcon className="w-5 h-5 text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
+                                <div>
+                                  <p className="font-medium text-amber-900">Save Your Backup Codes</p>
+                                  <p className="text-sm text-amber-700">Store these codes in a safe place. Each code can only be used once.</p>
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 mb-3">
+                                {backupCodes.map((code, index) => (
+                                  <div key={index} className="px-3 py-2 bg-white border border-amber-200 rounded font-mono text-sm text-center">
+                                    {code}
+                                  </div>
+                                ))}
+                              </div>
+                              <button
+                                onClick={() => {
+                                  const codesText = backupCodes.join('\n');
+                                  navigator.clipboard.writeText(codesText);
+                                  setMessage({ type: 'success', text: 'Backup codes copied to clipboard!' });
+                                }}
+                                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg transition-colors text-sm font-medium"
+                              >
+                                <DocumentDuplicateIcon className="w-4 h-4" />
+                                Copy All Backup Codes
+                              </button>
+                            </div>
+                          )}
 
                           <div className="space-y-3">
                             <div>

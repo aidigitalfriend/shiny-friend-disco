@@ -158,6 +158,8 @@ export async function PUT(request: NextRequest) {
       where: { id: sessionUser.id },
       data: {
         twoFactorEnabled: true,
+        twoFactorSecret: userSecurity.tempTwoFactorSecret,
+        backupCodes: userSecurity.tempBackupCodes || [],
         updatedAt: now,
       },
     });

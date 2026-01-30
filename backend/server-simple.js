@@ -1171,6 +1171,9 @@ app.post('/api/auth/verify-2fa', rateLimiters.auth, async (req, res) => {
         tempToken,
         tempTokenExpiry: { gt: new Date() },
       },
+      include: {
+        security: true, // Include UserSecurity relation
+      },
     });
 
     if (!user) {
@@ -1180,13 +1183,27 @@ app.post('/api/auth/verify-2fa', rateLimiters.auth, async (req, res) => {
       });
     }
 
-    // Verify TOTP code
-    const speakeasy = require('speakeasy');
-    const isValid = speakeasy.totp.verify({
-      secret: user.twoFactorSecret,
-      encoding: 'base32',
+    // Get secret from User table or UserSecurity table
+    const twoFactorSecret = user.twoFactorSecret || user.security?.twoFactorSecret;
+    
+    if (!twoFactorSecret) {
+      return res.status(400).json({
+        success: false,
+        message: '2FA is not properly configured. Please re-enable 2FA from security settings.',
+      });
+    }
+
+    // Verify TOTP code using otplib (same library as frontend)
+    const { authenticator } = require('otplib');
+    
+    // Configure authenticator for compatibility
+    authenticator.options = {
+      window: 2, // Allow 2 steps before/after for clock drift
+    };
+    
+    const isValid = authenticator.verify({
       token: code,
-      window: 1, // Allow 1 step before/after for clock drift
+      secret: twoFactorSecret,
     });
 
     if (!isValid) {

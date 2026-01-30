@@ -88,11 +88,13 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Also update the users table
+    // Also update the users table with the secret
     await prisma.user.update({
       where: { id: sessionUser.id },
       data: {
         twoFactorEnabled: true,
+        twoFactorSecret: userSecurity.tempTwoFactorSecret,
+        backupCodes: userSecurity.tempBackupCodes || [],
         updatedAt: now,
       },
     });
