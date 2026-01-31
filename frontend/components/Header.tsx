@@ -40,6 +40,7 @@ export default function Header() {
     name: string;
     href: string;
     hasDropdown?: boolean;
+    external?: boolean;
     items?: Array<{ name: string; href: string }>;
   }> = [
     { name: 'Agents', href: '/agents' },
@@ -48,6 +49,7 @@ export default function Header() {
     { name: 'AI Studio', href: '/studio' },
     { name: 'AI Lab', href: '/lab' },
     { name: 'AI Space', href: '/canvas-app' },
+    { name: 'AI Interface', href: 'https://maula.onelastai.co', external: true },
   ];
 
   return (
@@ -79,27 +81,38 @@ export default function Header() {
                 }
                 onMouseLeave={() => setActiveDropdown(null)}
               >
-                <Link
-                  href={item.href}
-                  className="px-4 py-2 text-neural-600 hover:text-brand-600 font-medium transition-colors rounded-lg hover:bg-brand-50"
-                >
-                  {item.name}
-                  {item.hasDropdown && (
-                    <svg
-                      className="w-4 h-4 ml-1 inline"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M19 9l-7 7-7-7"
-                      />
-                    </svg>
-                  )}
-                </Link>
+                {item.external ? (
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 text-green-600 hover:text-cyan-600 font-medium transition-colors rounded-lg hover:bg-green-50"
+                  >
+                    {item.name}
+                  </a>
+                ) : (
+                  <Link
+                    href={item.href}
+                    className="px-4 py-2 text-neural-600 hover:text-brand-600 font-medium transition-colors rounded-lg hover:bg-brand-50"
+                  >
+                    {item.name}
+                    {item.hasDropdown && (
+                      <svg
+                        className="w-4 h-4 ml-1 inline"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 9l-7 7-7-7"
+                        />
+                      </svg>
+                    )}
+                  </Link>
+                )}
 
                 {/* Dropdown Menu */}
                 {item.hasDropdown && activeDropdown === item.name && (
@@ -195,13 +208,25 @@ export default function Header() {
             <div className="space-y-2 w-full">
               {navigation.map((item) => (
                 <div key={item.name}>
-                  <Link
-                    href={item.href}
-                    className="block px-4 py-2 text-neural-600 hover:text-brand-600 font-medium transition-colors rounded-lg hover:bg-brand-50"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    {item.name}
-                  </Link>
+                  {item.external ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block px-4 py-2 text-green-600 hover:text-cyan-600 font-medium transition-colors rounded-lg hover:bg-green-50"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      {item.name}
+                    </a>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="block px-4 py-2 text-neural-600 hover:text-brand-600 font-medium transition-colors rounded-lg hover:bg-brand-50"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      {item.name}
+                    </Link>
+                  )}
                   {item.hasDropdown && (
                     <div className="ml-4 space-y-1">
                       {item.items?.map((subItem) => (
