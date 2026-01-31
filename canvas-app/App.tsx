@@ -83,9 +83,9 @@ const App: React.FC = () => {
     progressMessage: '',
   });
   
-  // User authentication and credits
+  // User authentication and subscription
   const [user, setUser] = useState<User | null>(null);
-  const [credits, setCredits] = useState<number>(0);
+  const [hasValidPlan, setHasValidPlan] = useState<boolean>(false);
   const [authChecked, setAuthChecked] = useState(false);
   
   // Sidebar discovery animation state
@@ -108,11 +108,15 @@ const App: React.FC = () => {
         const data = await res.json();
         if (data.success && data.user) {
           setUser(data.user);
-          // Fetch credits
-          const creditsRes = await fetch('/api/billing/credits', { credentials: 'include' });
-          const creditsData = await creditsRes.json();
-          if (creditsData.success) {
-            setCredits(creditsData.credits || 0);
+          // Fetch user's subscriptions to check for weekly/monthly plan
+          const subsRes = await fetch(`/api/subscriptions/user/${data.user.id}?status=active`, { credentials: 'include' });
+          const subsData = await subsRes.json();
+          if (subsData.success && subsData.subscriptions) {
+            // Check if user has any active weekly or monthly subscription
+            const hasWeeklyOrMonthly = subsData.subscriptions.some(
+              (sub: any) => sub.plan === 'weekly' || sub.plan === 'monthly'
+            );
+            setHasValidPlan(hasWeeklyOrMonthly);
           }
         }
       } catch (err) {
@@ -179,11 +183,11 @@ const App: React.FC = () => {
       return;
     }
 
-    // Check credits
-    if (credits <= 0) {
+    // Check for weekly/monthly subscription
+    if (!hasValidPlan) {
       setGenState({
         isGenerating: false,
-        error: '⚠️ Insufficient credits. Please purchase credits to continue using Canvas.',
+        error: '⭐ Canvas requires a Weekly or Monthly subscription. Daily plans do not include Canvas access. Please upgrade your plan at https://onelastai.co/pricing',
         progressMessage: '',
       });
       return;
