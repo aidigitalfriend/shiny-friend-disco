@@ -100,10 +100,9 @@ const App: React.FC = () => {
         setCredits(userInfo.credits);
         console.log('[Neural Link] User authenticated via shared session');
       } else {
-        // Not authenticated - redirect to main site login
-        // Using shared cookie, so just redirect to main site login page
-        window.location.href = 'https://onelastai.co/auth/login?redirect=' + encodeURIComponent(window.location.href);
-        return;
+        // Not authenticated - that's OK, user can still browse
+        // They'll need to login to use AI features (handled in handleSend)
+        console.log('[Neural Link] No session - user can browse but needs login to chat');
       }
       
       setProviders(providersInfo);
@@ -121,6 +120,20 @@ const App: React.FC = () => {
 
   const handleSend = async (text: string) => {
     if (isThinking) return;
+
+    // Check if user is logged in
+    if (!user) {
+      const loginPrompt: Message = {
+        id: Date.now().toString(),
+        sender: 'AGENT',
+        text: '🔐 Please log in to use Neural Link AI. [Click here to login](https://onelastai.co/auth/login?redirect=' + encodeURIComponent(window.location.href) + ')',
+        timestamp: new Date().toLocaleTimeString()
+      };
+      setSessions(prev => prev.map(s =>
+        s.active ? { ...s, messages: [...s.messages, loginPrompt] } : s
+      ));
+      return;
+    }
 
     // Check credits
     if (credits <= 0) {
