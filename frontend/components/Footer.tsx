@@ -124,6 +124,7 @@ export default function Footer() {
     { name: 'Agents', href: '/agents' },
     { name: 'AI Studio', href: '/studio' },
     { name: 'AI Lab', href: '/lab' },
+    { name: 'Neural Link', href: 'https://maula.onelastai.co', external: true },
     { name: 'Pricing', href: '/pricing/overview' },
     { name: 'Dashboard', href: '/dashboard/overview' },
     { name: 'Documentation', href: '/docs' },
@@ -193,14 +194,27 @@ export default function Footer() {
               <h3 className="text-sm font-bold bg-gradient-to-r from-brand-400 via-accent-400 to-brand-500 bg-clip-text text-transparent uppercase tracking-wider mb-5">Quick Links</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-3">
                 {footerLinks.map((link) => (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    className="group flex items-center text-neural-300 hover:text-white text-sm font-medium transition-all duration-300"
-                  >
-                    <span className="w-0 group-hover:w-2 h-0.5 bg-gradient-to-r from-brand-400 to-accent-400 mr-0 group-hover:mr-2 transition-all duration-300 rounded-full"></span>
-                    {link.name}
-                  </Link>
+                  link.external ? (
+                    <a
+                      key={link.name}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center text-green-400 hover:text-cyan-300 text-sm font-medium transition-all duration-300"
+                    >
+                      <span className="w-0 group-hover:w-2 h-0.5 bg-gradient-to-r from-green-400 to-cyan-400 mr-0 group-hover:mr-2 transition-all duration-300 rounded-full"></span>
+                      🧠 {link.name}
+                    </a>
+                  ) : (
+                    <Link
+                      key={link.name}
+                      href={link.href}
+                      className="group flex items-center text-neural-300 hover:text-white text-sm font-medium transition-all duration-300"
+                    >
+                      <span className="w-0 group-hover:w-2 h-0.5 bg-gradient-to-r from-brand-400 to-accent-400 mr-0 group-hover:mr-2 transition-all duration-300 rounded-full"></span>
+                      {link.name}
+                    </Link>
+                  )
                 ))}
               </div>
             </div>

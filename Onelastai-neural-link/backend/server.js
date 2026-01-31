@@ -1129,6 +1129,113 @@ app.get('/api/credits/packages', async (req, res) => {
 });
 
 // ============================================================================
+// CHAT ROUTES - Main Chat Endpoint
+// ============================================================================
+
+// Get available providers
+app.get('/api/chat/providers', (req, res) => {
+  const providers = [
+    { id: 'anthropic', name: 'Claude', models: ['claude-sonnet-4-20250514', 'claude-3-5-sonnet-20241022'], available: !!process.env.ANTHROPIC_API_KEY },
+    { id: 'openai', name: 'OpenAI', models: ['gpt-4o', 'gpt-4o-mini'], available: !!process.env.OPENAI_API_KEY },
+    { id: 'gemini', name: 'Gemini', models: ['gemini-2.0-flash', 'gemini-1.5-pro'], available: !!process.env.GEMINI_API_KEY },
+    { id: 'mistral', name: 'Mistral', models: ['mistral-large-latest'], available: !!process.env.MISTRAL_API_KEY },
+    { id: 'groq', name: 'Groq', models: ['llama-3.3-70b-versatile'], available: !!process.env.GROQ_API_KEY },
+  ];
+  res.json({ success: true, providers: providers.filter(p => p.available) });
+});
+
+// Main chat endpoint
+app.post('/api/chat', requireAuth, async (req, res) => {
+  try {
+    const { messages, provider = 'anthropic', model } = req.body;
+    
+    if (!messages || !Array.isArray(messages)) {
+      return res.status(400).json({ success: false, error: 'Messages required' });
+    }
+    
+    // Check credits
+    const credits = Number(req.user.credits?.balance) || 0;
+    if (credits <= 0) {
+      return res.status(402).json({ success: false, error: 'Insufficient credits' });
+    }
+    
+    // Route to provider
+    let response;
+    const selectedModel = model || (provider === 'anthropic' ? 'claude-sonnet-4-20250514' : 
+                                    provider === 'openai' ? 'gpt-4o' :
+                                    provider === 'gemini' ? 'gemini-2.0-flash' : 'gpt-4o');
+    
+    if (provider === 'anthropic') {
+      const anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.ANTHROPIC_API_KEY,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model: selectedModel,
+          max_tokens: 4096,
+          messages: messages.map(m => ({ role: m.role, content: m.content })),
+        }),
+      });
+      const data = await anthropicRes.json();
+      response = data.content?.[0]?.text || data.error?.message || 'No response';
+    } else if (provider === 'openai') {
+      const openaiRes = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: selectedModel,
+          messages: messages,
+        }),
+      });
+      const data = await openaiRes.json();
+      response = data.choices?.[0]?.message?.content || data.error?.message || 'No response';
+    } else if (provider === 'gemini') {
+      const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: messages.map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: m.content }],
+          })),
+        }),
+      });
+      const data = await geminiRes.json();
+      response = data.candidates?.[0]?.content?.parts?.[0]?.text || data.error?.message || 'No response';
+    } else {
+      return res.status(400).json({ success: false, error: 'Unsupported provider' });
+    }
+    
+    // Deduct credits (0.1 per message)
+    const creditCost = 0.1;
+    await prisma.userCredits.update({
+      where: { userId: req.user.id },
+      data: {
+        balance: { decrement: creditCost },
+        lifetimeSpent: { increment: creditCost },
+      },
+    });
+    
+    res.json({
+      success: true,
+      content: response,
+      message: response,
+      creditsRemaining: credits - creditCost,
+    });
+    
+  } catch (error) {
+    console.error('[Chat] Error:', error);
+    res.status(500).json({ success: false, error: 'Chat failed' });
+  }
+});
+
+// ============================================================================
 // USAGE ROUTES
 // ============================================================================
 
@@ -1219,17 +1326,70 @@ app.get('/api/billing/history', requireAuth, async (req, res) => {
   }
 });
 
+// Create checkout session for credit purchase
+app.post('/api/billing/checkout', requireAuth, async (req, res) => {
+  try {
+    const { packageId } = req.body;
+    
+    if (!stripeClient) {
+      return res.status(500).json({ success: false, error: 'Stripe not configured' });
+    }
+    
+    // Find the package
+    const pkg = await prisma.creditPackage.findUnique({
+      where: { id: packageId },
+    });
+    
+    if (!pkg) {
+      return res.status(404).json({ success: false, error: 'Package not found' });
+    }
+    
+    // Create Stripe checkout session
+    const session = await stripeClient.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: [{
+        price_data: {
+          currency: 'usd',
+          product_data: {
+            name: pkg.name,
+            description: `${pkg.credits} AI Credits for Neural Link`,
+          },
+          unit_amount: Math.round(Number(pkg.price) * 100), // Convert to cents
+        },
+        quantity: 1,
+      }],
+      mode: 'payment',
+      success_url: `${process.env.FRONTEND_URL || 'https://maula.onelastai.co'}/canvas?payment=success`,
+      cancel_url: `${process.env.FRONTEND_URL || 'https://maula.onelastai.co'}/canvas?payment=cancelled`,
+      client_reference_id: req.user.id,
+      metadata: {
+        userId: req.user.id,
+        packageId: pkg.id,
+        credits: pkg.credits.toString(),
+        source: 'neural_link',
+      },
+    });
+    
+    res.json({ success: true, url: session.url, sessionId: session.id });
+    
+  } catch (error) {
+    console.error('[Billing] Checkout error:', error);
+    res.status(500).json({ success: false, error: 'Failed to create checkout' });
+  }
+});
+
 // ============================================================================
 // CHAT ROUTES (placeholder - will be expanded)
 // ============================================================================
 
-// Import and mount chat routes
-import chatRoutes from './routes/chat.js';
-import canvasRoutes from './routes/canvas.js';
-import billingRoutes from './routes/billing.js';
-app.use('/api/chat', chatRoutes);
-app.use('/api/canvas', canvasRoutes);
-app.use('/api/billing', billingRoutes);
+// Note: Routes are defined inline above. Separate route files commented out
+// due to missing dependencies on the server.
+// import chatRoutes from './routes/chat.js';
+// import canvasRoutes from './routes/canvas.js';
+// import billingRoutes from './routes/billing.js';
+// app.use('/api/chat', chatRoutes);
+// app.use('/api/canvas', canvasRoutes);
+// app.use('/api/billing', billingRoutes);
 
 // ============================================================================
 // ERROR HANDLING
