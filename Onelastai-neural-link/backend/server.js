@@ -36,6 +36,7 @@ const SUBDOMAIN_SECRET = process.env.SUBDOMAIN_TOKEN_SECRET || process.env.JWT_S
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+  contentSecurityPolicy: false, // Disable CSP to allow inline scripts in HTML pages
 }));
 
 // CORS - Allow requests from main app and frontend
@@ -165,83 +166,328 @@ app.get('/', (req, res) => {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>One Last AI - AI Digital Friend Zone</title>
+  <title>Neural Link - AI Chat Interface</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; color: white; }
-    .container { text-align: center; padding: 2rem; max-width: 400px; width: 100%; }
-    .logo { font-size: 2.5rem; margin-bottom: 0.5rem; }
-    .logo .green { color: #4ade80; text-shadow: 0 0 20px rgba(74, 222, 128, 0.5); }
-    .logo .cyan { color: #22d3ee; text-shadow: 0 0 20px rgba(34, 211, 238, 0.5); margin-left: 0.5rem; }
-    .subtitle { font-size: 1rem; color: #a0aec0; margin-bottom: 2rem; }
-    .auth-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; padding: 2rem; margin-bottom: 1.5rem; }
-    .tabs { display: flex; margin-bottom: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: rgba(0,0,0,0.3); }
-    .tab { flex: 1; padding: 0.75rem; cursor: pointer; transition: all 0.2s; background: transparent; border: none; color: #a0aec0; font-size: 0.9rem; }
-    .tab.active { background: linear-gradient(90deg, #7c3aed, #3b82f6); color: white; }
-    .tab:hover:not(.active) { color: white; }
-    .form-group { margin-bottom: 1rem; text-align: left; }
-    .form-group label { display: block; font-size: 0.85rem; color: #a0aec0; margin-bottom: 0.5rem; }
-    .form-group input { width: 100%; padding: 0.875rem 1rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.5rem; color: white; font-size: 1rem; outline: none; transition: border-color 0.2s; }
-    .form-group input:focus { border-color: #7c3aed; }
-    .form-group input::placeholder { color: #64748b; }
-    .btn { display: block; width: 100%; padding: 1rem; background: linear-gradient(90deg, #7c3aed, #3b82f6); color: white; border: none; border-radius: 0.5rem; font-weight: 600; font-size: 1rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(124, 58, 237, 0.4); }
+    body { 
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+      background: #0a0a0f; 
+      min-height: 100vh; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Animated background */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(0, 212, 255, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(59, 130, 246, 0.1) 0%, transparent 40%);
+      animation: pulse 8s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+    
+    .container { 
+      text-align: center; 
+      padding: 2rem; 
+      max-width: 420px; 
+      width: 100%; 
+      position: relative; 
+      z-index: 1;
+    }
+    
+    .logo-container {
+      margin-bottom: 2rem;
+    }
+    
+    .brain-icon {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .logo { 
+      font-size: 2rem; 
+      font-weight: 700;
+      background: linear-gradient(90deg, #00d4ff, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .subtitle { 
+      font-size: 0.95rem; 
+      color: #64748b; 
+      margin-top: 0.5rem;
+    }
+    
+    .auth-box { 
+      background: rgba(15, 15, 25, 0.8); 
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08); 
+      border-radius: 1.25rem; 
+      padding: 2rem; 
+      margin-bottom: 1.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    
+    .tabs { 
+      display: flex; 
+      margin-bottom: 1.5rem; 
+      border-radius: 0.75rem; 
+      overflow: hidden; 
+      background: rgba(0,0,0,0.4);
+      padding: 0.25rem;
+    }
+    
+    .tab { 
+      flex: 1; 
+      padding: 0.75rem 1rem; 
+      cursor: pointer; 
+      transition: all 0.3s ease; 
+      background: transparent; 
+      border: none; 
+      color: #64748b; 
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: 0.5rem;
+    }
+    
+    .tab.active { 
+      background: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%); 
+      color: white;
+      box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+    }
+    
+    .tab:hover:not(.active) { color: #a0aec0; }
+    
+    .form-group { margin-bottom: 1.25rem; text-align: left; }
+    
+    .form-group label { 
+      display: block; 
+      font-size: 0.8rem; 
+      color: #94a3b8; 
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .form-group input { 
+      width: 100%; 
+      padding: 0.875rem 1rem; 
+      background: rgba(0,0,0,0.4); 
+      border: 1px solid rgba(255,255,255,0.08); 
+      border-radius: 0.75rem; 
+      color: white; 
+      font-size: 1rem; 
+      outline: none; 
+      transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus { 
+      border-color: #00d4ff;
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+    }
+    
+    .form-group input::placeholder { color: #475569; }
+    
+    .btn { 
+      display: block; 
+      width: 100%; 
+      padding: 1rem; 
+      background: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%); 
+      color: white; 
+      border: none; 
+      border-radius: 0.75rem; 
+      font-weight: 600; 
+      font-size: 1rem; 
+      cursor: pointer; 
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .btn:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 10px 40px rgba(0, 212, 255, 0.4);
+    }
+    
     .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-    .error { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 1rem; font-size: 0.875rem; }
-    .success { background: rgba(34, 197, 94, 0.2); border: 1px solid rgba(34, 197, 94, 0.5); color: #86efac; padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 1rem; font-size: 0.875rem; }
+    
+    .error { 
+      background: rgba(239, 68, 68, 0.15); 
+      border: 1px solid rgba(239, 68, 68, 0.3); 
+      color: #fca5a5; 
+      padding: 0.875rem; 
+      border-radius: 0.75rem; 
+      margin-bottom: 1rem; 
+      font-size: 0.875rem;
+    }
+    
+    .success { 
+      background: rgba(34, 197, 94, 0.15); 
+      border: 1px solid rgba(34, 197, 94, 0.3); 
+      color: #86efac; 
+      padding: 0.875rem; 
+      border-radius: 0.75rem; 
+      margin-bottom: 1rem; 
+      font-size: 0.875rem;
+    }
+    
     .hidden { display: none; }
-    .divider { display: flex; align-items: center; margin: 1.5rem 0; gap: 1rem; }
-    .divider span { color: #64748b; font-size: 0.85rem; }
-    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.1); }
-    .sso-btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.875rem; background: transparent; border: 1px solid rgba(255,255,255,0.2); border-radius: 0.5rem; color: #a0aec0; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; text-decoration: none; }
-    .sso-btn:hover { border-color: #7c3aed; color: white; }
-    .status { margin-top: 1.5rem; font-size: 0.8rem; color: #68d391; }
-    .free-credits { background: linear-gradient(90deg, rgba(124, 58, 237, 0.2), rgba(59, 130, 246, 0.2)); border: 1px solid rgba(124, 58, 237, 0.3); padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 1.5rem; font-size: 0.85rem; color: #c4b5fd; }
+    
+    .divider { 
+      display: flex; 
+      align-items: center; 
+      margin: 1.5rem 0; 
+      gap: 1rem; 
+    }
+    
+    .divider span { color: #475569; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+    
+    .sso-btn { 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: 0.5rem; 
+      width: 100%; 
+      padding: 0.875rem; 
+      background: rgba(255,255,255,0.03); 
+      border: 1px solid rgba(255,255,255,0.1); 
+      border-radius: 0.75rem; 
+      color: #94a3b8; 
+      font-size: 0.9rem; 
+      cursor: pointer; 
+      transition: all 0.3s ease; 
+      text-decoration: none;
+    }
+    
+    .sso-btn:hover { 
+      border-color: #00d4ff; 
+      color: white;
+      background: rgba(0, 212, 255, 0.05);
+    }
+    
+    .status { 
+      margin-top: 1.5rem; 
+      font-size: 0.8rem; 
+      color: #22c55e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      animation: blink 2s ease-in-out infinite;
+    }
+    
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .free-credits { 
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(124, 58, 237, 0.1)); 
+      border: 1px solid rgba(0, 212, 255, 0.2); 
+      padding: 0.875rem; 
+      border-radius: 0.75rem; 
+      margin-bottom: 1.5rem; 
+      font-size: 0.9rem; 
+      color: #7dd3fc;
+    }
+    
+    .features {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+    
+    .feature-icon {
+      font-size: 1rem;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="logo">
-      <span class="green">One Last</span><span class="cyan">AI</span>
+    <div class="logo-container">
+      <span class="brain-icon">🧠</span>
+      <div class="logo">Neural Link</div>
+      <p class="subtitle">Advanced AI Chat Interface</p>
     </div>
-    <p class="subtitle">AI Digital Friend Zone</p>
     
     <div class="auth-box">
       <div class="tabs">
-        <button class="tab active" onclick="showTab('login')">Login</button>
-        <button class="tab" onclick="showTab('signup')">Sign Up</button>
+        <button class="tab active" onclick="showTab('login')">Sign In</button>
+        <button class="tab" onclick="showTab('signup')">Create Account</button>
       </div>
       
       <div id="message"></div>
       
-      <div class="free-credits">🎁 Get 5 free credits when you sign up!</div>
+      <div class="free-credits">🎁 Get 5 free AI credits when you sign up!</div>
       
       <!-- Login Form -->
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="form-group">
-          <label for="loginEmail">Email</label>
-          <input type="email" id="loginEmail" placeholder="your@email.com" required>
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email">
         </div>
         <div class="form-group">
           <label for="loginPassword">Password</label>
-          <input type="password" id="loginPassword" placeholder="••••••••" required>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password">
         </div>
-        <button type="submit" class="btn" id="loginBtn">Login</button>
+        <button type="submit" class="btn" id="loginBtn">Sign In</button>
       </form>
       
       <!-- Signup Form -->
       <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
         <div class="form-group">
-          <label for="signupName">Name (optional)</label>
-          <input type="text" id="signupName" placeholder="Your name">
+          <label for="signupName">Full Name</label>
+          <input type="text" id="signupName" placeholder="Your name (optional)" autocomplete="name">
         </div>
         <div class="form-group">
-          <label for="signupEmail">Email</label>
-          <input type="email" id="signupEmail" placeholder="your@email.com" required>
+          <label for="signupEmail">Email Address</label>
+          <input type="email" id="signupEmail" placeholder="you@example.com" required autocomplete="email">
         </div>
         <div class="form-group">
           <label for="signupPassword">Password</label>
-          <input type="password" id="signupPassword" placeholder="At least 6 characters" required minlength="6">
+          <input type="password" id="signupPassword" placeholder="Minimum 6 characters" required minlength="6" autocomplete="new-password">
         </div>
         <button type="submit" class="btn" id="signupBtn">Create Account</button>
       </form>
@@ -253,7 +499,16 @@ app.get('/', (req, res) => {
       </a>
     </div>
     
-    <p class="status">✓ System Operational</p>
+    <div class="status">
+      <span class="status-dot"></span>
+      All Systems Operational
+    </div>
+    
+    <div class="features">
+      <div class="feature"><span class="feature-icon">⚡</span> GPT-4, Claude & Gemini</div>
+      <div class="feature"><span class="feature-icon">🔒</span> Secure & Private</div>
+      <div class="feature"><span class="feature-icon">💎</span> Pay-as-you-go</div>
+    </div>
   </div>
   
   <script>
@@ -273,7 +528,7 @@ app.get('/', (req, res) => {
       e.preventDefault();
       const btn = document.getElementById('loginBtn');
       btn.disabled = true;
-      btn.textContent = 'Logging in...';
+      btn.textContent = 'Signing in...';
       
       try {
         const res = await fetch('/api/auth/login', {
@@ -289,7 +544,8 @@ app.get('/', (req, res) => {
         const data = await res.json();
         
         if (data.success) {
-          window.location.href = '/app';
+          showMessage('Login successful! Redirecting...');
+          setTimeout(() => window.location.href = '/app', 500);
         } else {
           showMessage(data.error || 'Login failed', true);
         }
@@ -298,7 +554,7 @@ app.get('/', (req, res) => {
       }
       
       btn.disabled = false;
-      btn.textContent = 'Login';
+      btn.textContent = 'Sign In';
     }
     
     async function handleSignup(e) {
@@ -322,7 +578,8 @@ app.get('/', (req, res) => {
         const data = await res.json();
         
         if (data.success) {
-          window.location.href = '/app';
+          showMessage('Account created! Redirecting...');
+          setTimeout(() => window.location.href = '/app', 500);
         } else {
           showMessage(data.error || 'Signup failed', true);
         }
@@ -339,9 +596,9 @@ app.get('/', (req, res) => {
     const error = urlParams.get('error');
     if (error) {
       const messages = {
-        'not_authenticated': 'Please login to continue',
+        'not_authenticated': 'Please sign in to continue',
         'user_not_found': 'User account not found',
-        'session_expired': 'Your session has expired. Please login again.',
+        'session_expired': 'Your session has expired. Please sign in again.',
         'invalid_token': 'Invalid authentication token',
         'auth_failed': 'Authentication failed',
       };
