@@ -134,15 +134,6 @@ export default function Header() {
 
           {/* CTA Buttons */}
           <div className="hidden lg:flex items-center gap-3">
-            {/* Neural Link Button - Always visible */}
-            <a
-              href="https://maula.onelastai.co"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-green-500 to-cyan-500 rounded-lg hover:from-green-600 hover:to-cyan-600 transition-all shadow-sm hover:shadow-md"
-            >
-              🧠 Neural Link
-            </a>
             {state.isLoading ? (
               // Loading state
               <div className="flex items-center gap-2">
@@ -244,16 +235,6 @@ export default function Header() {
                 </div>
               ))}
               <div className="pt-4 space-y-2">
-                {/* Neural Link Button - Mobile */}
-                <a
-                  href="https://maula.onelastai.co"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block text-center px-4 py-2 text-white bg-gradient-to-r from-green-500 to-cyan-500 rounded-lg font-medium"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  🧠 Neural Link
-                </a>
                 {state.isLoading ? (
                   // Loading state for mobile
                   <div className="flex items-center justify-center gap-2 py-4">
