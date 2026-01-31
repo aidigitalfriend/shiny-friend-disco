@@ -105,6 +105,12 @@ type ActivePanel = 'workspace' | 'assistant' | 'dashboard' | 'files' | 'tools' |
 type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 type ConversationPhase = 'initial' | 'gathering' | 'confirming' | 'building' | 'editing';
 
+interface User {
+  id: string;
+  email: string;
+  name?: string;
+}
+
 const App: React.FC = () => {
   const [prompt, setPrompt] = useState('');
   const [selectedModel, setSelectedModel] = useState<ModelOption>(MODELS[0]);
@@ -131,6 +137,7 @@ const App: React.FC = () => {
   const [showNavDrawer, setShowNavDrawer] = useState(false);
   const [showCreditPurchase, setShowCreditPurchase] = useState(false);
   const [userCredits, setUserCredits] = useState(0);
+  const [user, setUser] = useState<User | null>(null);
   const [genState, setGenState] = useState<GenerationState>({
     isGenerating: false,
     error: null,
@@ -152,6 +159,14 @@ const App: React.FC = () => {
   useEffect(() => {
     const fetchCredits = async () => {
       try {
+        // First check auth
+        const authRes = await fetch('/api/auth/me', { credentials: 'include' });
+        const authData = await authRes.json();
+        if (authData.success && authData.user) {
+          setUser(authData.user);
+        }
+        
+        // Then fetch credits
         const res = await fetch('/api/billing/credits', { credentials: 'include' });
         const data = await res.json();
         if (data.success) {
@@ -249,6 +264,27 @@ const App: React.FC = () => {
     isInitial: boolean = false
   ) => {
     if (!instruction.trim() || genState.isGenerating) return;
+
+    // Check if user is logged in
+    if (!user) {
+      setGenState({
+        isGenerating: false,
+        error: '🔐 Please log in to use Canvas. Click here to login: ' + 'https://onelastai.co/auth/login?redirect=' + encodeURIComponent(window.location.href),
+        progressMessage: '',
+      });
+      return;
+    }
+
+    // Check credits
+    if (userCredits <= 0) {
+      setGenState({
+        isGenerating: false,
+        error: '⚠️ Insufficient credits. Please purchase credits to continue using Canvas.',
+        progressMessage: '',
+      });
+      setShowCreditPurchase(true);
+      return;
+    }
 
     setGenState({
       isGenerating: true,

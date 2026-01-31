@@ -64,6 +64,12 @@ const PRESET_TEMPLATES = [
 
 type ActivePanel = 'workspace' | 'assistant' | 'history' | null;
 
+interface User {
+  id: string;
+  email: string;
+  name?: string;
+}
+
 const App: React.FC = () => {
   const [prompt, setPrompt] = useState('');
   const [selectedModel, setSelectedModel] = useState<ModelOption>(MODELS[0]);
@@ -77,6 +83,11 @@ const App: React.FC = () => {
     progressMessage: '',
   });
   
+  // User authentication and credits
+  const [user, setUser] = useState<User | null>(null);
+  const [credits, setCredits] = useState<number>(0);
+  const [authChecked, setAuthChecked] = useState(false);
+  
   // Sidebar discovery animation state
   const [sidebarHighlightIndex, setSidebarHighlightIndex] = useState<number | null>(null);
   const [hasSeenSidebarAnimation, setHasSeenSidebarAnimation] = useState(false);
@@ -87,6 +98,30 @@ const App: React.FC = () => {
       try {
         setHistory(JSON.parse(saved));
       } catch (e) {}
+  }, []);
+
+  // Check authentication on load
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const data = await res.json();
+        if (data.success && data.user) {
+          setUser(data.user);
+          // Fetch credits
+          const creditsRes = await fetch('/api/billing/credits', { credentials: 'include' });
+          const creditsData = await creditsRes.json();
+          if (creditsData.success) {
+            setCredits(creditsData.credits || 0);
+          }
+        }
+      } catch (err) {
+        console.log('[Canvas] Not authenticated');
+      } finally {
+        setAuthChecked(true);
+      }
+    };
+    checkAuth();
   }, []);
 
   // Sidebar discovery animation - runs once on first load
@@ -133,6 +168,26 @@ const App: React.FC = () => {
     isInitial: boolean = false
   ) => {
     if (!instruction.trim() || genState.isGenerating) return;
+
+    // Check if user is logged in
+    if (!user) {
+      setGenState({
+        isGenerating: false,
+        error: '🔐 Please log in to use Canvas. Click here to login: ' + 'https://onelastai.co/auth/login?redirect=' + encodeURIComponent(window.location.href),
+        progressMessage: '',
+      });
+      return;
+    }
+
+    // Check credits
+    if (credits <= 0) {
+      setGenState({
+        isGenerating: false,
+        error: '⚠️ Insufficient credits. Please purchase credits to continue using Canvas.',
+        progressMessage: '',
+      });
+      return;
+    }
 
     setGenState({
       isGenerating: true,
