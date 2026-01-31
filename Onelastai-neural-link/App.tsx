@@ -69,6 +69,11 @@ const App: React.FC = () => {
       if (userInfo) {
         setUser(userInfo.user);
         setCredits(userInfo.credits);
+        setIsOverlayActive(false); // Hide overlay once authenticated
+      } else {
+        // Not authenticated - redirect to login
+        window.location.href = '/';
+        return;
       }
       
       setProviders(providersInfo);
