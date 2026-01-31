@@ -1070,8 +1070,78 @@ app.post('/api/auth/verify-handoff', async (req, res) => {
 });
 
 // Get current user
+// Supports both:
+// 1. Main site's shared session_id cookie (cross-subdomain)
+// 2. Neural Link's own neural_link_session cookie (legacy/fallback)
 app.get('/api/auth/me', async (req, res) => {
   try {
+    // PRIORITY 1: Check main site's shared session cookie
+    const mainSiteSessionId = req.cookies?.session_id || req.cookies?.sessionId;
+    
+    if (mainSiteSessionId) {
+      // Look up user in main database by session ID
+      // We need to connect to the main database to verify the session
+      const mainDbUrl = process.env.MAIN_DATABASE_URL || process.env.DATABASE_URL;
+      
+      // Use the same database since they share it
+      const mainUser = await prisma.$queryRaw`
+        SELECT id, email, name, "sessionId", "sessionExpiry" 
+        FROM "User" 
+        WHERE "sessionId" = ${mainSiteSessionId} 
+        AND ("sessionExpiry" IS NULL OR "sessionExpiry" > NOW())
+        LIMIT 1
+      `;
+      
+      if (mainUser && mainUser.length > 0) {
+        const foundUser = mainUser[0];
+        
+        // Find or create Neural Link user linked to main site user
+        let nlUser = await prisma.user.findUnique({
+          where: { onelastaiUserId: foundUser.id },
+          include: { credits: true },
+        });
+        
+        if (!nlUser) {
+          // Create new Neural Link user
+          nlUser = await prisma.user.create({
+            data: {
+              email: foundUser.email,
+              name: foundUser.name || null,
+              onelastaiUserId: foundUser.id,
+              isVerified: true,
+              credits: {
+                create: {
+                  balance: 5.0, // Start with 5 free credits
+                  freeCreditsMax: 5.0,
+                },
+              },
+            },
+            include: { credits: true },
+          });
+          console.log(`[Auth] Created Neural Link user from shared session: ${nlUser.email}`);
+        }
+        
+        // Update last login
+        await prisma.user.update({
+          where: { id: nlUser.id },
+          data: { lastLoginAt: new Date() },
+        });
+        
+        return res.json({
+          success: true,
+          user: {
+            id: nlUser.id,
+            email: nlUser.email,
+            name: nlUser.name,
+            credits: parseFloat(nlUser.credits?.balance || 0),
+            lifetimeSpent: parseFloat(nlUser.credits?.lifetimeSpent || 0),
+          },
+          source: 'shared_session',
+        });
+      }
+    }
+    
+    // PRIORITY 2: Check Neural Link's own session cookie (legacy/fallback)
     const sessionToken = req.cookies?.neural_link_session;
     
     if (!sessionToken) {
@@ -1096,9 +1166,10 @@ app.get('/api/auth/me', async (req, res) => {
         id: user.id,
         email: user.email,
         name: user.name,
-        credits: user.credits?.balance || 0,
-        lifetimeSpent: user.credits?.lifetimeSpent || 0,
+        credits: parseFloat(user.credits?.balance || 0),
+        lifetimeSpent: parseFloat(user.credits?.lifetimeSpent || 0),
       },
+      source: 'neural_link_session',
     });
 
   } catch (error) {

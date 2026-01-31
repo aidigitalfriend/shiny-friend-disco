@@ -19,6 +19,52 @@ const SUBDOMAIN_SECRET = process.env.SUBDOMAIN_TOKEN_SECRET || process.env.JWT_S
 
 const requireAuth = async (req, res, next) => {
   try {
+    // PRIORITY 1: Check main site's shared session cookie
+    const mainSiteSessionId = req.cookies?.session_id || req.cookies?.sessionId;
+    
+    if (mainSiteSessionId) {
+      // Look up user in main database by session ID
+      const mainUser = await prisma.$queryRaw`
+        SELECT id, email, name, "sessionId", "sessionExpiry" 
+        FROM "User" 
+        WHERE "sessionId" = ${mainSiteSessionId} 
+        AND ("sessionExpiry" IS NULL OR "sessionExpiry" > NOW())
+        LIMIT 1
+      `;
+      
+      if (mainUser && mainUser.length > 0) {
+        const foundUser = mainUser[0];
+        
+        // Find or create Neural Link user
+        let nlUser = await prisma.user.findUnique({
+          where: { onelastaiUserId: foundUser.id },
+          include: { credits: true },
+        });
+        
+        if (!nlUser) {
+          nlUser = await prisma.user.create({
+            data: {
+              email: foundUser.email,
+              name: foundUser.name || null,
+              onelastaiUserId: foundUser.id,
+              isVerified: true,
+              credits: {
+                create: {
+                  balance: 5.0,
+                  freeCreditsMax: 5.0,
+                },
+              },
+            },
+            include: { credits: true },
+          });
+        }
+        
+        req.user = nlUser;
+        return next();
+      }
+    }
+    
+    // PRIORITY 2: Neural Link's own session cookie (legacy/fallback)
     const sessionToken = req.cookies?.neural_link_session;
     
     if (!sessionToken) {
@@ -40,6 +86,7 @@ const requireAuth = async (req, res, next) => {
     req.user = user;
     next();
   } catch (error) {
+    console.error('[Auth] Error:', error);
     res.status(401).json({ success: false, error: 'Invalid session' });
   }
 };

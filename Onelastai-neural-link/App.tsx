@@ -64,7 +64,7 @@ const App: React.FC = () => {
   // Initialize user and providers on mount
   useEffect(() => {
     const init = async () => {
-      // Check if returning from SSO with token
+      // Check if returning from SSO with token (legacy flow - keep for compatibility)
       const urlParams = new URLSearchParams(window.location.search);
       const ssoToken = urlParams.get('sso_token');
       
@@ -87,20 +87,22 @@ const App: React.FC = () => {
         }
       }
       
+      // Try to get current user - backend checks shared cookie from main site
       const [userInfo, providersInfo] = await Promise.all([
         getCurrentUser(),
         getProviders()
       ]);
       
+      setIsAuthenticating(false);
+      
       if (userInfo) {
         setUser(userInfo.user);
         setCredits(userInfo.credits);
-        setIsAuthenticating(false);
+        console.log('[Neural Link] User authenticated via shared session');
       } else {
-        // Not authenticated - redirect to main site for SSO
-        // Main site will check if user is logged in and redirect back with token
-        const returnUrl = encodeURIComponent(window.location.origin);
-        window.location.href = `https://onelastai.co/api/auth/subdomain-redirect?return_url=${returnUrl}`;
+        // Not authenticated - redirect to main site login
+        // Using shared cookie, so just redirect to main site login page
+        window.location.href = 'https://onelastai.co/auth/login?redirect=' + encodeURIComponent(window.location.href);
         return;
       }
       

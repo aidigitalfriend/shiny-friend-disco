@@ -89,12 +89,16 @@ export async function POST(request: NextRequest) {
     
     // Set secure HttpOnly session cookies (not accessible to JavaScript)
     // Set both cookie names for compatibility (some code uses session_id, some uses sessionId)
+    // Domain set to .onelastai.co for cross-subdomain sharing (e.g., maula.onelastai.co)
+    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+    
     response.cookies.set('session_id', sessionId, {
       httpOnly: true, // Prevents XSS attacks
       secure: isProduction, // HTTPS in production only
       sameSite: 'lax', // Allow cookies for same-site navigation
       maxAge: 7 * 24 * 60 * 60, // 7 days in seconds
       path: '/',
+      domain: cookieDomain,
     });
     
     response.cookies.set('sessionId', sessionId, {
@@ -103,6 +107,7 @@ export async function POST(request: NextRequest) {
       sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60,
       path: '/',
+      domain: cookieDomain,
     });
 
     return response;
