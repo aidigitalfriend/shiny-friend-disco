@@ -27,7 +27,12 @@ function LoginPageContent() {
   useEffect(() => {
     if (state.isAuthenticated) {
       const redirectTo = searchParams.get('redirect') || '/dashboard/overview';
-      router.push(redirectTo);
+      // Use window.location for external URLs, router.push for internal
+      if (redirectTo.startsWith('http://') || redirectTo.startsWith('https://')) {
+        window.location.href = redirectTo;
+      } else {
+        router.push(redirectTo);
+      }
     }
   }, [state.isAuthenticated, router, searchParams]);
 
