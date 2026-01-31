@@ -175,12 +175,14 @@ const MOCK_BILLING: BillingRecord[] = [
 ];
 
 const CREDIT_PACKAGES = [
-  { credits: 50, price: 5.00, popular: false, savings: null },
-  { credits: 100, price: 9.99, popular: false, savings: '5% off' },
-  { credits: 350, price: 29.99, popular: true, savings: '15% off' },
-  { credits: 600, price: 49.99, popular: false, savings: '20% off' },
-  { credits: 1500, price: 99.99, popular: false, savings: '35% off' },
+  { id: 'pack-50', credits: 50, price: 5.00, popular: false, savings: null },
+  { id: 'pack-100', credits: 100, price: 9.99, popular: false, savings: '5% off' },
+  { id: 'pack-350', credits: 350, price: 29.99, popular: true, savings: '15% off' },
+  { id: 'pack-600', credits: 600, price: 49.99, popular: false, savings: '20% off' },
+  { id: 'pack-1500', credits: 1500, price: 99.99, popular: false, savings: '35% off' },
 ];
+
+const API_BASE = '/api';
 
 // Model colors for charts
 const MODEL_COLORS: Record<string, string> = {
@@ -328,8 +330,24 @@ const CanvasNavDrawer: React.FC<CanvasNavDrawerProps> = ({ isOpen, onClose, onNa
     return date.toLocaleDateString();
   };
 
-  const handlePurchase = (pkg: typeof CREDIT_PACKAGES[0]) => {
-    alert(`Redirecting to payment for ${pkg.credits} credits ($${pkg.price})...`);
+  const handlePurchase = async (pkg: typeof CREDIT_PACKAGES[0]) => {
+    try {
+      const res = await fetch(`${API_BASE}/billing/checkout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ packageId: pkg.id }),
+      });
+      const data = await res.json();
+      if (data.success && data.url) {
+        window.location.href = data.url;
+      } else {
+        alert('Failed to create checkout. Please try again.');
+      }
+    } catch (error) {
+      console.error('Checkout error:', error);
+      alert('Payment error. Please try again.');
+    }
   };
 
   return (

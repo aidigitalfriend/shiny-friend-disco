@@ -51,8 +51,9 @@ const Header: React.FC<HeaderProps> = ({
         </button>
 
         <button 
-          onClick={() => window.open('https://ai.google.dev', '_blank')}
+          onClick={() => window.open('https://onelastai.co/dashboard', '_blank')}
           className="text-cyan-400 hover:text-white p-1 transition-colors"
+          title="Open Dashboard"
         >
           <ExternalLink size={20} />
         </button>

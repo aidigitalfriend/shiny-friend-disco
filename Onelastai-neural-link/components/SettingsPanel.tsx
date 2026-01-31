@@ -274,7 +274,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   <div
                     key={pkg.id}
                     className={`p-4 rounded-xl border transition-all cursor-pointer hover:border-cyan-500/50 ${
-                      pkg.isPopular 
+                      pkg.popular 
                         ? 'border-yellow-500/50 bg-yellow-500/5' 
                         : 'border-gray-800 bg-gray-900/30'
                     }`}
@@ -284,7 +284,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                       <div>
                         <div className="text-white font-bold flex items-center gap-2">
                           {pkg.name}
-                          {pkg.isPopular && (
+                          {pkg.popular && (
                             <span className="text-[8px] bg-yellow-500 text-black px-2 py-0.5 rounded-full uppercase font-bold">
                               Popular
                             </span>
@@ -297,7 +297,14 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         <div className="text-gray-500 text-xs">credits</div>
                       </div>
                     </div>
-                    <div className="text-emerald-400 font-bold text-lg">${pkg.price}</div>
+                    <div className="flex justify-between items-center">
+                      <div className="text-emerald-400 font-bold text-lg">{pkg.priceDisplay}</div>
+                      {pkg.savings && (
+                        <span className="text-[9px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">
+                          {pkg.savings}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

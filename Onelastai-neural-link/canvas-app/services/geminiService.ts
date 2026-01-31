@@ -13,6 +13,17 @@ Rules for generated code:
 6. Return ONLY the code. No explanations, no markdown blocks.
 7. Always return the FULL updated file.`;
 
+// Map model IDs to actual Gemini model names
+function getGeminiModelName(modelId: string): string {
+  const modelMap: Record<string, string> = {
+    'gemini-1.5-flash': 'gemini-1.5-flash',
+    'gemini-1.5-pro': 'gemini-1.5-pro',
+    'gemini-2.0-flash': 'gemini-2.0-flash-exp',
+    'gemini-1.0-pro': 'gemini-1.0-pro',
+  };
+  return modelMap[modelId] || 'gemini-1.5-flash';
+}
+
 export async function generateAppCode(
   prompt: string, 
   modelId: string, 
@@ -21,6 +32,9 @@ export async function generateAppCode(
   history: any[] = []
 ): Promise<string> {
   const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || "" });
+  
+  // Get the proper Gemini model name
+  const geminiModel = getGeminiModelName(modelId);
   
   const contents: any[] = [];
   
@@ -49,7 +63,7 @@ export async function generateAppCode(
 
   try {
     const response = await ai.models.generateContent({
-      model: modelId,
+      model: geminiModel,
       contents,
       config,
     });

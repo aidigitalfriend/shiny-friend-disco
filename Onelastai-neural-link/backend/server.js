@@ -15,6 +15,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import * as jose from 'jose';
+import bcrypt from 'bcryptjs';
 import 'dotenv/config';
 
 import { PrismaClient } from '@prisma/client';
@@ -61,7 +62,86 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
 }));
 
-// Body parsing
+// Stripe webhook needs raw body - MUST be before express.json()
+import Stripe from 'stripe';
+const stripeClient = process.env.STRIPE_SECRET_KEY 
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2024-06-20' })
+  : null;
+
+app.post('/api/billing/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  if (!stripeClient) {
+    return res.status(500).json({ error: 'Stripe not configured' });
+  }
+
+  const sig = req.headers['stripe-signature'];
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+  let event;
+
+  try {
+    if (webhookSecret && sig) {
+      event = stripeClient.webhooks.constructEvent(req.body, sig, webhookSecret);
+    } else {
+      // For testing - parse raw body
+      event = JSON.parse(req.body.toString());
+    }
+  } catch (err) {
+    console.error('[Webhook] Error:', err.message);
+    return res.status(400).json({ error: `Webhook Error: ${err.message}` });
+  }
+
+  console.log(`[Webhook] Received event: ${event.type}`);
+
+  // Handle checkout.session.completed
+  if (event.type === 'checkout.session.completed') {
+    const session = event.data.object;
+    
+    // Only process neural-link payments
+    if (session.metadata?.source !== 'neural-link') {
+      console.log('[Webhook] Skipping non-neural-link payment');
+      return res.json({ received: true });
+    }
+
+    const userId = session.metadata?.userId || session.client_reference_id;
+    const credits = parseInt(session.metadata?.credits || '0', 10);
+    const packageId = session.metadata?.packageId;
+
+    console.log(`[Webhook] Payment completed: user=${userId}, credits=${credits}`);
+
+    if (userId && credits > 0) {
+      try {
+        await prisma.$transaction(async (tx) => {
+          const userCredits = await tx.userCredits.upsert({
+            where: { userId },
+            create: { userId, balance: credits, lifetimeSpent: 0 },
+            update: { balance: { increment: credits } },
+          });
+
+          await tx.creditTransaction.create({
+            data: {
+              userCreditsId: userCredits.id,
+              type: 'PURCHASE',
+              amount: credits,
+              balanceAfter: userCredits.balance,
+              description: `Purchased ${credits} credits (${packageId})`,
+              referenceId: session.id,
+              referenceType: 'stripe_checkout',
+            },
+          });
+
+          console.log(`[Webhook] Credits added: ${credits} to user ${userId}`);
+        });
+      } catch (error) {
+        console.error('[Webhook] Failed to add credits:', error);
+        return res.status(500).json({ error: 'Failed to process payment' });
+      }
+    }
+  }
+
+  res.json({ received: true });
+});
+
+// Body parsing (AFTER webhook route)
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -76,33 +156,198 @@ app.use((req, res, next) => {
 // ROUTES
 // ============================================================================
 
-// Landing page
+// Landing page with Login/Signup
 app.get('/', (req, res) => {
+  const error = req.query.error;
   res.send(`
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Neural Link - One Last AI</title>
+  <title>One Last AI - AI Digital Friend Zone</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; color: white; }
-    .container { text-align: center; padding: 2rem; }
-    h1 { font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(90deg, #00d4ff, #7c3aed, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-    p { font-size: 1.25rem; color: #a0aec0; margin-bottom: 2rem; }
-    .btn { display: inline-block; padding: 1rem 2rem; background: linear-gradient(90deg, #7c3aed, #3b82f6); color: white; text-decoration: none; border-radius: 0.5rem; font-weight: 600; transition: transform 0.2s, box-shadow 0.2s; }
+    .container { text-align: center; padding: 2rem; max-width: 400px; width: 100%; }
+    .logo { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .logo .green { color: #4ade80; text-shadow: 0 0 20px rgba(74, 222, 128, 0.5); }
+    .logo .cyan { color: #22d3ee; text-shadow: 0 0 20px rgba(34, 211, 238, 0.5); margin-left: 0.5rem; }
+    .subtitle { font-size: 1rem; color: #a0aec0; margin-bottom: 2rem; }
+    .auth-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem; padding: 2rem; margin-bottom: 1.5rem; }
+    .tabs { display: flex; margin-bottom: 1.5rem; border-radius: 0.5rem; overflow: hidden; background: rgba(0,0,0,0.3); }
+    .tab { flex: 1; padding: 0.75rem; cursor: pointer; transition: all 0.2s; background: transparent; border: none; color: #a0aec0; font-size: 0.9rem; }
+    .tab.active { background: linear-gradient(90deg, #7c3aed, #3b82f6); color: white; }
+    .tab:hover:not(.active) { color: white; }
+    .form-group { margin-bottom: 1rem; text-align: left; }
+    .form-group label { display: block; font-size: 0.85rem; color: #a0aec0; margin-bottom: 0.5rem; }
+    .form-group input { width: 100%; padding: 0.875rem 1rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.5rem; color: white; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+    .form-group input:focus { border-color: #7c3aed; }
+    .form-group input::placeholder { color: #64748b; }
+    .btn { display: block; width: 100%; padding: 1rem; background: linear-gradient(90deg, #7c3aed, #3b82f6); color: white; border: none; border-radius: 0.5rem; font-weight: 600; font-size: 1rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
     .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(124, 58, 237, 0.4); }
-    .status { margin-top: 2rem; font-size: 0.875rem; color: #68d391; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .error { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 1rem; font-size: 0.875rem; }
+    .success { background: rgba(34, 197, 94, 0.2); border: 1px solid rgba(34, 197, 94, 0.5); color: #86efac; padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 1rem; font-size: 0.875rem; }
+    .hidden { display: none; }
+    .divider { display: flex; align-items: center; margin: 1.5rem 0; gap: 1rem; }
+    .divider span { color: #64748b; font-size: 0.85rem; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.1); }
+    .sso-btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.875rem; background: transparent; border: 1px solid rgba(255,255,255,0.2); border-radius: 0.5rem; color: #a0aec0; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+    .sso-btn:hover { border-color: #7c3aed; color: white; }
+    .status { margin-top: 1.5rem; font-size: 0.8rem; color: #68d391; }
+    .free-credits { background: linear-gradient(90deg, rgba(124, 58, 237, 0.2), rgba(59, 130, 246, 0.2)); border: 1px solid rgba(124, 58, 237, 0.3); padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 1.5rem; font-size: 0.85rem; color: #c4b5fd; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>🧠 Neural Link</h1>
-    <p>Your AI-Powered Learning Companion</p>
-    <a href="https://onelastai.co/dashboard" class="btn">Launch from Dashboard →</a>
+    <div class="logo">
+      <span class="green">One Last</span><span class="cyan">AI</span>
+    </div>
+    <p class="subtitle">AI Digital Friend Zone</p>
+    
+    <div class="auth-box">
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('login')">Login</button>
+        <button class="tab" onclick="showTab('signup')">Sign Up</button>
+      </div>
+      
+      <div id="message"></div>
+      
+      <div class="free-credits">🎁 Get 5 free credits when you sign up!</div>
+      
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn" id="loginBtn">Login</button>
+      </form>
+      
+      <!-- Signup Form -->
+      <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label for="signupName">Name (optional)</label>
+          <input type="text" id="signupName" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label for="signupEmail">Email</label>
+          <input type="email" id="signupEmail" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" placeholder="At least 6 characters" required minlength="6">
+        </div>
+        <button type="submit" class="btn" id="signupBtn">Create Account</button>
+      </form>
+      
+      <div class="divider"><span>or</span></div>
+      
+      <a href="https://onelastai.co/dashboard" class="sso-btn">
+        Continue with One Last AI Account →
+      </a>
+    </div>
+    
     <p class="status">✓ System Operational</p>
   </div>
+  
+  <script>
+    function showTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelector('.tab:' + (tab === 'login' ? 'first-child' : 'last-child')).classList.add('active');
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('signupForm').classList.toggle('hidden', tab !== 'signup');
+      document.getElementById('message').innerHTML = '';
+    }
+    
+    function showMessage(text, isError = false) {
+      document.getElementById('message').innerHTML = '<div class="' + (isError ? 'error' : 'success') + '">' + text + '</div>';
+    }
+    
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Logging in...';
+      
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value,
+            password: document.getElementById('loginPassword').value,
+          }),
+        });
+        
+        const data = await res.json();
+        
+        if (data.success) {
+          window.location.href = '/app';
+        } else {
+          showMessage(data.error || 'Login failed', true);
+        }
+      } catch (err) {
+        showMessage('Connection error. Please try again.', true);
+      }
+      
+      btn.disabled = false;
+      btn.textContent = 'Login';
+    }
+    
+    async function handleSignup(e) {
+      e.preventDefault();
+      const btn = document.getElementById('signupBtn');
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+      
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            name: document.getElementById('signupName').value,
+            email: document.getElementById('signupEmail').value,
+            password: document.getElementById('signupPassword').value,
+          }),
+        });
+        
+        const data = await res.json();
+        
+        if (data.success) {
+          window.location.href = '/app';
+        } else {
+          showMessage(data.error || 'Signup failed', true);
+        }
+      } catch (err) {
+        showMessage('Connection error. Please try again.', true);
+      }
+      
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+    }
+    
+    // Show error from URL if any
+    const urlParams = new URLSearchParams(window.location.search);
+    const error = urlParams.get('error');
+    if (error) {
+      const messages = {
+        'not_authenticated': 'Please login to continue',
+        'user_not_found': 'User account not found',
+        'session_expired': 'Your session has expired. Please login again.',
+        'invalid_token': 'Invalid authentication token',
+        'auth_failed': 'Authentication failed',
+      };
+      showMessage(messages[error] || error, true);
+    }
+  </script>
 </body>
 </html>
   `);
@@ -610,6 +855,200 @@ app.post('/api/auth/logout', (req, res) => {
   res.json({ success: true });
 });
 
+// Direct Login (email + password)
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    
+    if (!email || !password) {
+      return res.status(400).json({ success: false, error: 'Email and password required' });
+    }
+    
+    // Find user by email
+    const user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase().trim() },
+      include: { credits: true },
+    });
+    
+    if (!user) {
+      return res.status(401).json({ success: false, error: 'Invalid email or password' });
+    }
+    
+    if (!user.passwordHash) {
+      return res.status(401).json({ 
+        success: false, 
+        error: 'This account was created via One Last AI. Please set a password first.',
+        needsPasswordSetup: true 
+      });
+    }
+    
+    // Verify password
+    const isValid = await bcrypt.compare(password, user.passwordHash);
+    if (!isValid) {
+      return res.status(401).json({ success: false, error: 'Invalid email or password' });
+    }
+    
+    // Update last login
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
+    
+    // Create session token
+    const secret = new TextEncoder().encode(SUBDOMAIN_SECRET);
+    const sessionToken = await new jose.SignJWT({
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+    })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuedAt()
+      .setExpirationTime('7d')
+      .sign(secret);
+    
+    // Set cookie
+    res.cookie('neural_link_session', sessionToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    });
+    
+    console.log(`[Auth] User ${user.email} logged in successfully`);
+    
+    res.json({
+      success: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        credits: Number(user.credits?.balance) || 0,
+      },
+    });
+    
+  } catch (error) {
+    console.error('[Auth] Login error:', error);
+    res.status(500).json({ success: false, error: 'Login failed' });
+  }
+});
+
+// Signup (create new account with password)
+app.post('/api/auth/signup', async (req, res) => {
+  try {
+    const { email, password, name } = req.body;
+    
+    if (!email || !password) {
+      return res.status(400).json({ success: false, error: 'Email and password required' });
+    }
+    
+    if (password.length < 6) {
+      return res.status(400).json({ success: false, error: 'Password must be at least 6 characters' });
+    }
+    
+    const normalizedEmail = email.toLowerCase().trim();
+    
+    // Check if user exists
+    const existingUser = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+    });
+    
+    if (existingUser) {
+      return res.status(400).json({ success: false, error: 'Email already registered' });
+    }
+    
+    // Hash password
+    const passwordHash = await bcrypt.hash(password, 12);
+    
+    // Create user with credits
+    const user = await prisma.user.create({
+      data: {
+        email: normalizedEmail,
+        passwordHash,
+        name: name?.trim() || null,
+        isVerified: true, // Auto-verify for simplicity
+        credits: {
+          create: {
+            balance: 5.0, // 5 free credits to start
+            freeCreditsMax: 5.0,
+          },
+        },
+      },
+      include: { credits: true },
+    });
+    
+    // Create session token
+    const secret = new TextEncoder().encode(SUBDOMAIN_SECRET);
+    const sessionToken = await new jose.SignJWT({
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+    })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuedAt()
+      .setExpirationTime('7d')
+      .sign(secret);
+    
+    // Set cookie
+    res.cookie('neural_link_session', sessionToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    });
+    
+    console.log(`[Auth] New user created: ${user.email}`);
+    
+    res.json({
+      success: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        credits: Number(user.credits?.balance) || 5,
+      },
+    });
+    
+  } catch (error) {
+    console.error('[Auth] Signup error:', error);
+    res.status(500).json({ success: false, error: 'Signup failed' });
+  }
+});
+
+// Set password (for SSO users who want direct login)
+app.post('/api/auth/set-password', async (req, res) => {
+  try {
+    const sessionToken = req.cookies?.neural_link_session;
+    
+    if (!sessionToken) {
+      return res.status(401).json({ success: false, error: 'Not authenticated' });
+    }
+    
+    const { password } = req.body;
+    
+    if (!password || password.length < 6) {
+      return res.status(400).json({ success: false, error: 'Password must be at least 6 characters' });
+    }
+    
+    const secret = new TextEncoder().encode(SUBDOMAIN_SECRET);
+    const { payload } = await jose.jwtVerify(sessionToken, secret);
+    
+    const passwordHash = await bcrypt.hash(password, 12);
+    
+    await prisma.user.update({
+      where: { id: payload.userId },
+      data: { passwordHash },
+    });
+    
+    console.log(`[Auth] Password set for user ${payload.email}`);
+    
+    res.json({ success: true, message: 'Password set successfully' });
+    
+  } catch (error) {
+    console.error('[Auth] Set password error:', error);
+    res.status(500).json({ success: false, error: 'Failed to set password' });
+  }
+});
+
 // ============================================================================
 // CREDITS ROUTES
 // ============================================================================
@@ -762,116 +1201,8 @@ app.get('/api/usage/stats', requireAuth, async (req, res) => {
 });
 
 // ============================================================================
-// BILLING ROUTES (Stripe)
+// BILLING ROUTES - Handled by routes/billing.js
 // ============================================================================
-
-import Stripe from 'stripe';
-
-const stripe = process.env.STRIPE_SECRET_KEY 
-  ? new Stripe(process.env.STRIPE_SECRET_KEY)
-  : null;
-
-// Create checkout session for credit purchase
-app.post('/api/billing/checkout', requireAuth, async (req, res) => {
-  if (!stripe) {
-    return res.status(500).json({ success: false, error: 'Stripe not configured' });
-  }
-
-  try {
-    const { packageId } = req.body;
-
-    const creditPackage = await prisma.creditPackage.findUnique({
-      where: { id: packageId },
-    });
-
-    if (!creditPackage || !creditPackage.stripePriceId) {
-      return res.status(400).json({ success: false, error: 'Invalid package' });
-    }
-
-    const session = await stripe.checkout.sessions.create({
-      mode: 'payment',
-      customer_email: req.user.email,
-      line_items: [{
-        price: creditPackage.stripePriceId,
-        quantity: 1,
-      }],
-      success_url: `${process.env.NEURAL_LINK_FRONTEND_URL || 'https://maula.onelastai.co'}/billing?success=true`,
-      cancel_url: `${process.env.NEURAL_LINK_FRONTEND_URL || 'https://maula.onelastai.co'}/billing?canceled=true`,
-      metadata: {
-        userId: req.user.id,
-        packageId: creditPackage.id,
-        credits: creditPackage.credits.toString(),
-      },
-    });
-
-    res.json({ success: true, url: session.url });
-  } catch (error) {
-    console.error('[Billing] Checkout error:', error);
-    res.status(500).json({ success: false, error: 'Failed to create checkout' });
-  }
-});
-
-// Stripe webhook
-app.post('/api/billing/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
-  if (!stripe) {
-    return res.status(500).json({ success: false, error: 'Stripe not configured' });
-  }
-
-  const sig = req.headers['stripe-signature'];
-  const webhookSecret = process.env.NEURAL_LINK_STRIPE_WEBHOOK_SECRET;
-
-  try {
-    const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
-
-    if (event.type === 'checkout.session.completed') {
-      const session = event.data.object;
-      const { userId, packageId, credits } = session.metadata;
-
-      // Add credits to user
-      await prisma.$transaction(async (tx) => {
-        const userCredits = await tx.userCredits.update({
-          where: { userId },
-          data: {
-            balance: { increment: parseFloat(credits) },
-            lifetimeEarned: { increment: parseFloat(credits) },
-          },
-        });
-
-        // Record transaction
-        await tx.creditTransaction.create({
-          data: {
-            userCreditsId: userCredits.id,
-            type: 'PURCHASE',
-            amount: parseFloat(credits),
-            balanceAfter: userCredits.balance,
-            description: `Purchased ${credits} credits`,
-            referenceId: session.payment_intent,
-            referenceType: 'stripe',
-          },
-        });
-
-        // Record billing history
-        await tx.billingHistory.create({
-          data: {
-            userId,
-            stripePaymentId: session.payment_intent,
-            stripeCustomerId: session.customer,
-            amount: session.amount_total / 100,
-            creditsAdded: parseFloat(credits),
-            status: 'SUCCEEDED',
-          },
-        });
-      });
-
-      console.log(`[Billing] Added ${credits} credits to user ${userId}`);
-    }
-
-    res.json({ received: true });
-  } catch (error) {
-    console.error('[Billing] Webhook error:', error);
-    res.status(400).json({ error: 'Webhook failed' });
-  }
-});
 
 // Get billing history
 app.get('/api/billing/history', requireAuth, async (req, res) => {
@@ -894,7 +1225,11 @@ app.get('/api/billing/history', requireAuth, async (req, res) => {
 
 // Import and mount chat routes
 import chatRoutes from './routes/chat.js';
+import canvasRoutes from './routes/canvas.js';
+import billingRoutes from './routes/billing.js';
 app.use('/api/chat', chatRoutes);
+app.use('/api/canvas', canvasRoutes);
+app.use('/api/billing', billingRoutes);
 
 // ============================================================================
 // ERROR HANDLING

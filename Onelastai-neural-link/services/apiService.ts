@@ -38,11 +38,12 @@ export interface Providers {
 export interface CreditPackage {
   id: string;
   name: string;
-  credits: string;
-  price: string;
+  credits: number;
+  price: number;
+  priceDisplay: string;
   description: string;
-  isPopular: boolean;
-  stripePriceId: string;
+  popular: boolean;
+  savings?: string;
 }
 
 // Get available providers and models
@@ -80,7 +81,7 @@ export const getCurrentUser = async (): Promise<{ user: any; credits: number } |
 // Get credit packages
 export const getCreditPackages = async (): Promise<CreditPackage[]> => {
   try {
-    const response = await fetch(`${API_BASE}/credits/packages`, {
+    const response = await fetch(`${API_BASE}/billing/packages`, {
       credentials: 'include',
     });
     const data = await response.json();
@@ -94,11 +95,11 @@ export const getCreditPackages = async (): Promise<CreditPackage[]> => {
 // Get credit balance
 export const getCreditBalance = async (): Promise<number> => {
   try {
-    const response = await fetch(`${API_BASE}/credits/balance`, {
+    const response = await fetch(`${API_BASE}/billing/credits`, {
       credentials: 'include',
     });
     const data = await response.json();
-    return data.balance || 0;
+    return data.credits || 0;
   } catch (error) {
     console.error('[API] Failed to get balance:', error);
     return 0;

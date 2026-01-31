@@ -27,11 +27,11 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 --- NEURAL INTERFACE ---`}
         </pre>
         <h1 className="text-4xl sm:text-6xl font-bold text-gray-200 text-center tracking-tighter">
-          <span className="text-green-400 glow-green">Neural</span> 
-          <span className="text-cyan-400 glow-cyan ml-2">Link</span>
+          <span className="text-green-400 glow-green">One Last</span>
+          <span className="text-cyan-400 glow-cyan ml-3">AI</span>
         </h1>
         <p className="text-gray-500 mt-6 italic font-mono text-xs sm:text-sm uppercase tracking-[0.3em] animate-pulse">
-          Standby for Core Initialization
+          AI Digital Friend Zone
         </p>
         
         <div className="mt-12 relative">

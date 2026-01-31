@@ -11,6 +11,7 @@ import CodeView from './components/CodeView';
 import ChatBox from './components/ChatBox';
 import CanvasNavDrawer from './components/CanvasNavDrawer';
 import Dashboard from './components/Dashboard';
+import CreditPurchase from './components/CreditPurchase';
 
 // AI Models - 5 Providers, 8 Models
 const MODELS: ModelOption[] = [
@@ -128,6 +129,8 @@ const App: React.FC = () => {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [sidebarHighlight, setSidebarHighlight] = useState(false);
   const [showNavDrawer, setShowNavDrawer] = useState(false);
+  const [showCreditPurchase, setShowCreditPurchase] = useState(false);
+  const [userCredits, setUserCredits] = useState(0);
   const [genState, setGenState] = useState<GenerationState>({
     isGenerating: false,
     error: null,
@@ -144,6 +147,33 @@ const App: React.FC = () => {
   useEffect(() => {
     localStorage.setItem('canvas_dark_mode', JSON.stringify(isDarkMode));
   }, [isDarkMode]);
+
+  // Fetch user credits on load
+  useEffect(() => {
+    const fetchCredits = async () => {
+      try {
+        const res = await fetch('/api/billing/credits', { credentials: 'include' });
+        const data = await res.json();
+        if (data.success) {
+          setUserCredits(data.credits);
+        }
+      } catch (err) {
+        console.log('Not authenticated or credits unavailable');
+      }
+    };
+    fetchCredits();
+
+    // Check for payment success in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('payment') === 'success') {
+      const credits = urlParams.get('credits');
+      if (credits) {
+        setUserCredits(prev => prev + parseInt(credits, 10));
+      }
+      // Clean URL
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   // Auto-scroll sidebar animation on page load to show users all options
   useEffect(() => {
@@ -763,7 +793,7 @@ const App: React.FC = () => {
               activePanel ? 'w-80' : 'w-0 border-l-0 opacity-0'
             }`}
           >
-            <div className="w-80 h-full max-h-full flex flex-col overflow-hidden">
+            <div className="w-80 h-full flex flex-col overflow-hidden">
               {activePanel === 'workspace' && (
                 <div className={`h-full flex flex-col ${isDarkMode ? 'bg-[#111]/95' : 'bg-white'}`}>
                   {/* Fixed Header */}
@@ -919,7 +949,7 @@ const App: React.FC = () => {
               )}
 
               {activePanel === 'dashboard' && (
-                <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
+                <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
                   <Dashboard 
                     isDarkMode={isDarkMode} 
                     onClose={() => setActivePanel(null)} 
@@ -1183,6 +1213,26 @@ const App: React.FC = () => {
                   </div>
                   {/* Scrollable Content */}
                   <div className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4">
+                    {/* Credits Section */}
+                    <div className="p-4 bg-gradient-to-br from-cyan-500/10 to-emerald-500/10 border border-cyan-500/30 rounded-lg">
+                      <div className="flex items-center justify-between mb-3">
+                        <div>
+                          <p className="text-xs font-bold text-cyan-400 uppercase tracking-wider">AI Credits</p>
+                          <p className="text-3xl font-bold text-white mt-1">{userCredits}</p>
+                        </div>
+                        <div className="w-12 h-12 rounded-full bg-cyan-500/20 flex items-center justify-center">
+                          <svg className="w-6 h-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                          </svg>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={() => setShowCreditPurchase(true)}
+                        className="w-full py-2.5 text-sm font-bold bg-gradient-to-r from-cyan-500 to-emerald-500 text-white rounded-lg hover:shadow-[0_0_20px_rgba(34,211,238,0.4)] transition-all"
+                      >
+                        ⚡ Buy More Credits
+                      </button>
+                    </div>
                     {/* Neural Mode Toggle */}
                     <div className="p-4 bg-black/30 border border-gray-800 rounded-lg">
                       <label className="flex items-center justify-between cursor-pointer">
@@ -1509,6 +1559,14 @@ const App: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {/* Credit Purchase Modal */}
+      <CreditPurchase 
+        isOpen={showCreditPurchase}
+        onClose={() => setShowCreditPurchase(false)}
+        currentCredits={userCredits}
+        onCreditsPurchased={(newBalance) => setUserCredits(newBalance)}
+      />
     </div>
   );
 };
