@@ -58,9 +58,35 @@ const App: React.FC = () => {
     ];
   });
 
+  // SSO State
+  const [isAuthenticating, setIsAuthenticating] = useState(true);
+
   // Initialize user and providers on mount
   useEffect(() => {
     const init = async () => {
+      // Check if returning from SSO with token
+      const urlParams = new URLSearchParams(window.location.search);
+      const ssoToken = urlParams.get('sso_token');
+      
+      if (ssoToken) {
+        // Exchange SSO token for session
+        try {
+          const response = await fetch('/api/auth/verify-handoff', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ token: ssoToken }),
+          });
+          
+          if (response.ok) {
+            // Clear URL params and reload
+            window.history.replaceState({}, '', '/');
+          }
+        } catch (error) {
+          console.error('[Neural Link] SSO token verification failed:', error);
+        }
+      }
+      
       const [userInfo, providersInfo] = await Promise.all([
         getCurrentUser(),
         getProviders()
@@ -69,6 +95,13 @@ const App: React.FC = () => {
       if (userInfo) {
         setUser(userInfo.user);
         setCredits(userInfo.credits);
+        setIsAuthenticating(false);
+      } else {
+        // Not authenticated - redirect to main site for SSO
+        // Main site will check if user is logged in and redirect back with token
+        const returnUrl = encodeURIComponent(window.location.origin);
+        window.location.href = `https://onelastai.co/api/auth/subdomain-redirect?return_url=${returnUrl}`;
+        return;
       }
       
       setProviders(providersInfo);

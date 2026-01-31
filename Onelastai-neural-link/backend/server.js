@@ -979,8 +979,8 @@ app.get('/auth/callback', async (req, res) => {
 
     console.log(`[Auth Callback] User ${user.email} authenticated successfully`);
 
-    // Redirect to the main app
-    res.redirect('/app');
+    // Redirect to the main app (root since React app is at /)
+    res.redirect('/');
   } catch (error) {
     console.error('[Auth Callback] Error:', error);
     res.redirect('/?error=auth_failed');
