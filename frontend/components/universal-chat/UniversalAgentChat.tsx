@@ -133,6 +133,19 @@ interface ExtractedImage {
   alt: string;
 }
 
+// Remove roleplay action text (like *shifts slightly*, *looks around*, etc.)
+// These are the AI's internal "brain" actions that shouldn't be shown to users
+const cleanRoleplayActions = (content: string): string => {
+  // Remove text wrapped in asterisks that looks like roleplay actions
+  // Matches: *action text* but not **bold text** or ***emphasis***
+  // Pattern: single asterisk, then text (not starting with asterisk), then single asterisk
+  return content
+    .replace(/(?<!\*)\*(?!\*)([^*\n]+?)(?<!\*)\*(?!\*)/g, '') // Remove *action text*
+    .replace(/\s{2,}/g, ' ')  // Clean up multiple spaces
+    .replace(/^\s+|\s+$/gm, '') // Trim each line
+    .trim();
+};
+
 const extractBase64Images = (content: string): { cleanContent: string; images: ExtractedImage[] } => {
   const images: ExtractedImage[] = [];
   // Match markdown images with data URLs: ![alt](data:image/...)
@@ -1300,14 +1313,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       await new Promise(resolve => setTimeout(resolve, 100));
     }
 
-    const cleanText = content
-      .replace(/\*\*(.*?)\*\*/g, '$1')
-      .replace(/\*(.*?)\*/g, '$1')
-      .replace(/```[\s\S]*?```/g, '')
-      .replace(/`(.*?)`/g, '$1')
-      .replace(/^#+\s/gm, '')
-      .replace(/^[•-]\s/gm, '')
-      .replace(/>\s/g, '');
+    const cleanText = cleanRoleplayActions(content)  // Remove *action text* first
+      .replace(/\*\*(.*?)\*\*/g, '$1')  // Bold to plain
+      .replace(/```[\s\S]*?```/g, '')    // Remove code blocks
+      .replace(/`(.*?)`/g, '$1')         // Inline code to plain
+      .replace(/^#+\s/gm, '')            // Remove headers
+      .replace(/^[•-]\s/gm, '')          // Remove bullet points
+      .replace(/>\s/g, '');              // Remove blockquotes
 
     if (!cleanText.trim()) {
       console.warn('No text to speak');
@@ -2311,7 +2323,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       },
                     }}
                   >
-                    {extractBase64Images(message.content).cleanContent}
+                    {message.role === 'assistant' 
+                      ? cleanRoleplayActions(extractBase64Images(message.content).cleanContent)
+                      : extractBase64Images(message.content).cleanContent}
                   </ReactMarkdown>
                   </div>
                   {/* Blinking cursor during streaming */}
