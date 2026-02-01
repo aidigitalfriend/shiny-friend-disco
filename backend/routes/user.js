@@ -859,12 +859,18 @@ router.get('/analytics', async (req, res) => {
   try {
     let userId = req.headers['x-user-id'];
     
+    // Debug logging
+    console.log('[analytics] cookies received:', JSON.stringify(req.cookies));
+    console.log('[analytics] x-user-id header:', userId);
+    
     // Check session cookie if no header
     // Support both cookie names for compatibility
     if (!userId) {
       const sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+      console.log('[analytics] sessionId from cookie:', sessionId);
       if (sessionId) {
         const sessionUser = await db.User.findBySessionId(sessionId);
+        console.log('[analytics] sessionUser:', sessionUser?.id, 'expiry:', sessionUser?.sessionExpiry);
         if (sessionUser && (!sessionUser.sessionExpiry || new Date(sessionUser.sessionExpiry) > new Date())) {
           userId = sessionUser.id;
         }
@@ -872,6 +878,7 @@ router.get('/analytics', async (req, res) => {
     }
 
     if (!userId) {
+      console.log('[analytics] No userId found - returning 401');
       return res.status(401).json({ success: false, error: 'Authentication required' });
     }
 
