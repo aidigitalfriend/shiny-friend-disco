@@ -25,7 +25,7 @@ import EnhancedChatLayout from './EnhancedChatLayout';
 import { useChatTheme } from './ThemeContext';
 import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
-import VoiceChat from './VoiceChat';
+import RealtimeVoiceChat from './RealtimeVoiceChat';
 import realtimeChatService, {
   ChatMessage as ServiceChatMessage,
   AgentConfig,
@@ -2752,19 +2752,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         </div>
       )}
 
-      {/* Voice Chat Modal (STS - Speech-to-Speech) */}
-      <VoiceChat
+      {/* Realtime Voice Chat (True Speech-to-Speech) */}
+      <RealtimeVoiceChat
         isOpen={isVoiceChatOpen}
         onClose={() => setIsVoiceChatOpen(false)}
-        onSendMessage={handleVoiceMessage}
         agentName={agent.name}
         agentIcon={agent.icon}
-        lastAssistantMessage={
-          activeSession?.messages
-            .filter(m => m.role === 'assistant' && !m.isStreaming)
-            .slice(-1)[0]?.content
-        }
-        isAIResponding={isLoading}
+        systemPrompt={agent.prompt || `You are ${agent.name}, a helpful AI assistant.`}
       />
     </EnhancedChatLayout>
   );

@@ -1,0 +1,546 @@
+'use client';
+
+import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { PhoneXMarkIcon } from '@heroicons/react/24/outline';
+
+interface RealtimeVoiceChatProps {
+  isOpen: boolean;
+  onClose: () => void;
+  agentName: string;
+  agentIcon?: string;
+  systemPrompt?: string;
+}
+
+type ConnectionState = 'disconnected' | 'connecting' | 'connected' | 'error';
+type SpeakingState = 'idle' | 'user_speaking' | 'ai_speaking';
+
+export default function RealtimeVoiceChat({
+  isOpen,
+  onClose,
+  agentName,
+  agentIcon,
+  systemPrompt = 'You are a helpful AI assistant. Be conversational and friendly.',
+}: RealtimeVoiceChatProps) {
+  const [connectionState, setConnectionState] = useState<ConnectionState>('disconnected');
+  const [speakingState, setSpeakingState] = useState<SpeakingState>('idle');
+  const [transcript, setTranscript] = useState<string>('');
+  const [aiResponse, setAiResponse] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState<string>('');
+  const [callDuration, setCallDuration] = useState<number>(0);
+  const [audioLevel, setAudioLevel] = useState<number>(0);
+
+  // Refs
+  const wsRef = useRef<WebSocket | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const workletNodeRef = useRef<AudioWorkletNode | null>(null);
+  const callTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const audioQueueRef = useRef<Int16Array[]>([]);
+  const isPlayingRef = useRef<boolean>(false);
+  const playbackContextRef = useRef<AudioContext | null>(null);
+
+  // Format call duration as MM:SS
+  const formatDuration = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Start call timer
+  useEffect(() => {
+    if (isOpen && connectionState === 'connected') {
+      callTimerRef.current = setInterval(() => {
+        setCallDuration(prev => prev + 1);
+      }, 1000);
+    } else {
+      if (callTimerRef.current) {
+        clearInterval(callTimerRef.current);
+        callTimerRef.current = null;
+      }
+      if (!isOpen) setCallDuration(0);
+    }
+
+    return () => {
+      if (callTimerRef.current) clearInterval(callTimerRef.current);
+    };
+  }, [isOpen, connectionState]);
+
+  // Connect to OpenAI Realtime API when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      connectToRealtime();
+    } else {
+      disconnect();
+    }
+
+    return () => {
+      disconnect();
+    };
+  }, [isOpen]);
+
+  // Audio level visualization
+  const updateAudioLevel = useCallback(() => {
+    if (!analyserRef.current) return;
+
+    const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
+    analyserRef.current.getByteFrequencyData(dataArray);
+    const average = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+    setAudioLevel(average / 255);
+
+    if (connectionState === 'connected') {
+      animationFrameRef.current = requestAnimationFrame(updateAudioLevel);
+    }
+  }, [connectionState]);
+
+  // Connect to OpenAI Realtime API via our backend proxy
+  const connectToRealtime = async () => {
+    try {
+      setConnectionState('connecting');
+      setErrorMessage('');
+      setTranscript('');
+      setAiResponse('');
+
+      // Get ephemeral token from our backend
+      const tokenResponse = await fetch('/api/realtime/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ systemPrompt }),
+      });
+
+      if (!tokenResponse.ok) {
+        throw new Error('Failed to get session token');
+      }
+
+      const { token, wsUrl } = await tokenResponse.json();
+
+      // Connect to OpenAI Realtime WebSocket
+      const ws = new WebSocket(wsUrl, [
+        'realtime',
+        `openai-insecure-api-key.${token}`,
+        'openai-beta.realtime-v1',
+      ]);
+
+      wsRef.current = ws;
+
+      ws.onopen = async () => {
+        console.log('[RealtimeVoice] WebSocket connected');
+        
+        // Configure the session
+        ws.send(JSON.stringify({
+          type: 'session.update',
+          session: {
+            modalities: ['text', 'audio'],
+            instructions: systemPrompt,
+            voice: 'alloy',
+            input_audio_format: 'pcm16',
+            output_audio_format: 'pcm16',
+            input_audio_transcription: {
+              model: 'whisper-1',
+            },
+            turn_detection: {
+              type: 'server_vad',
+              threshold: 0.5,
+              prefix_padding_ms: 300,
+              silence_duration_ms: 500,
+            },
+          },
+        }));
+
+        // Start capturing audio
+        await startAudioCapture();
+        setConnectionState('connected');
+      };
+
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        handleRealtimeEvent(data);
+      };
+
+      ws.onerror = (error) => {
+        console.error('[RealtimeVoice] WebSocket error:', error);
+        setErrorMessage('Connection error');
+        setConnectionState('error');
+      };
+
+      ws.onclose = () => {
+        console.log('[RealtimeVoice] WebSocket closed');
+        setConnectionState('disconnected');
+        stopAudioCapture();
+      };
+
+    } catch (error: any) {
+      console.error('[RealtimeVoice] Connection failed:', error);
+      setErrorMessage(error.message || 'Failed to connect');
+      setConnectionState('error');
+    }
+  };
+
+  // Handle events from OpenAI Realtime API
+  const handleRealtimeEvent = (event: any) => {
+    switch (event.type) {
+      case 'session.created':
+        console.log('[RealtimeVoice] Session created');
+        break;
+
+      case 'session.updated':
+        console.log('[RealtimeVoice] Session updated');
+        break;
+
+      case 'input_audio_buffer.speech_started':
+        setSpeakingState('user_speaking');
+        break;
+
+      case 'input_audio_buffer.speech_stopped':
+        setSpeakingState('idle');
+        break;
+
+      case 'conversation.item.input_audio_transcription.completed':
+        setTranscript(event.transcript || '');
+        break;
+
+      case 'response.audio_transcript.delta':
+        setAiResponse(prev => prev + (event.delta || ''));
+        break;
+
+      case 'response.audio_transcript.done':
+        // AI finished speaking text
+        break;
+
+      case 'response.audio.delta':
+        // Receive audio chunk from AI
+        if (event.delta) {
+          const audioData = base64ToInt16Array(event.delta);
+          audioQueueRef.current.push(audioData);
+          if (!isPlayingRef.current) {
+            playAudioQueue();
+          }
+        }
+        setSpeakingState('ai_speaking');
+        break;
+
+      case 'response.audio.done':
+        setSpeakingState('idle');
+        setAiResponse('');
+        break;
+
+      case 'response.done':
+        setSpeakingState('idle');
+        break;
+
+      case 'error':
+        console.error('[RealtimeVoice] API error:', event.error);
+        setErrorMessage(event.error?.message || 'API error');
+        break;
+
+      default:
+        // console.log('[RealtimeVoice] Event:', event.type);
+        break;
+    }
+  };
+
+  // Convert base64 to Int16Array for audio playback
+  const base64ToInt16Array = (base64: string): Int16Array => {
+    const binaryString = atob(base64);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    return new Int16Array(bytes.buffer);
+  };
+
+  // Play audio queue
+  const playAudioQueue = async () => {
+    if (isPlayingRef.current || audioQueueRef.current.length === 0) return;
+
+    isPlayingRef.current = true;
+
+    if (!playbackContextRef.current) {
+      playbackContextRef.current = new AudioContext({ sampleRate: 24000 });
+    }
+
+    while (audioQueueRef.current.length > 0) {
+      const audioData = audioQueueRef.current.shift()!;
+      
+      // Convert Int16 to Float32
+      const float32Data = new Float32Array(audioData.length);
+      for (let i = 0; i < audioData.length; i++) {
+        float32Data[i] = audioData[i] / 32768.0;
+      }
+
+      const audioBuffer = playbackContextRef.current.createBuffer(1, float32Data.length, 24000);
+      audioBuffer.copyToChannel(float32Data, 0);
+
+      const source = playbackContextRef.current.createBufferSource();
+      source.buffer = audioBuffer;
+      source.connect(playbackContextRef.current.destination);
+      
+      await new Promise<void>((resolve) => {
+        source.onended = () => resolve();
+        source.start();
+      });
+    }
+
+    isPlayingRef.current = false;
+  };
+
+  // Start capturing audio from microphone
+  const startAudioCapture = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          sampleRate: 24000,
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+        },
+      });
+      streamRef.current = stream;
+
+      audioContextRef.current = new AudioContext({ sampleRate: 24000 });
+      const source = audioContextRef.current.createMediaStreamSource(stream);
+
+      // Setup analyser for visualization
+      analyserRef.current = audioContextRef.current.createAnalyser();
+      analyserRef.current.fftSize = 256;
+      source.connect(analyserRef.current);
+      updateAudioLevel();
+
+      // Load audio worklet for processing
+      await audioContextRef.current.audioWorklet.addModule('/audio-processor.js');
+      
+      const workletNode = new AudioWorkletNode(audioContextRef.current, 'audio-processor');
+      workletNodeRef.current = workletNode;
+
+      workletNode.port.onmessage = (event) => {
+        if (wsRef.current?.readyState === WebSocket.OPEN && event.data) {
+          // Convert Float32 to Int16 and send
+          const float32Data = event.data;
+          const int16Data = new Int16Array(float32Data.length);
+          for (let i = 0; i < float32Data.length; i++) {
+            int16Data[i] = Math.max(-32768, Math.min(32767, float32Data[i] * 32768));
+          }
+          
+          // Convert to base64 and send
+          const base64 = btoa(String.fromCharCode(...new Uint8Array(int16Data.buffer)));
+          wsRef.current.send(JSON.stringify({
+            type: 'input_audio_buffer.append',
+            audio: base64,
+          }));
+        }
+      };
+
+      source.connect(workletNode);
+
+    } catch (error: any) {
+      console.error('[RealtimeVoice] Audio capture failed:', error);
+      setErrorMessage('Microphone access denied');
+      setConnectionState('error');
+    }
+  };
+
+  // Stop audio capture
+  const stopAudioCapture = () => {
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
+    }
+
+    if (workletNodeRef.current) {
+      workletNodeRef.current.disconnect();
+      workletNodeRef.current = null;
+    }
+
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+
+    if (audioContextRef.current) {
+      audioContextRef.current.close();
+      audioContextRef.current = null;
+    }
+
+    if (playbackContextRef.current) {
+      playbackContextRef.current.close();
+      playbackContextRef.current = null;
+    }
+
+    audioQueueRef.current = [];
+    isPlayingRef.current = false;
+    setAudioLevel(0);
+  };
+
+  // Disconnect from realtime API
+  const disconnect = () => {
+    if (wsRef.current) {
+      wsRef.current.close();
+      wsRef.current = null;
+    }
+    stopAudioCapture();
+    setConnectionState('disconnected');
+    setSpeakingState('idle');
+  };
+
+  // Handle close
+  const handleClose = () => {
+    disconnect();
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
+      <div className="relative w-full max-w-md mx-4">
+        {/* Phone-like interface */}
+        <div className="bg-gradient-to-b from-gray-900 to-black rounded-3xl p-8 shadow-2xl border border-gray-800">
+          
+          {/* Agent avatar and status */}
+          <div className="text-center mb-8">
+            <div className="relative inline-block">
+              {/* Animated rings when speaking */}
+              {speakingState !== 'idle' && (
+                <>
+                  <div className={`absolute inset-0 rounded-full animate-ping ${
+                    speakingState === 'user_speaking' ? 'bg-green-500/30' : 'bg-blue-500/30'
+                  }`} style={{ animationDuration: '1.5s' }} />
+                  <div className={`absolute inset-[-8px] rounded-full animate-pulse ${
+                    speakingState === 'user_speaking' ? 'bg-green-500/20' : 'bg-blue-500/20'
+                  }`} />
+                </>
+              )}
+              
+              {/* Avatar */}
+              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-4xl relative z-10 shadow-lg">
+                {agentIcon || '🤖'}
+              </div>
+              
+              {/* Audio level indicator */}
+              {connectionState === 'connected' && (
+                <div 
+                  className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 bg-green-500 rounded-full transition-all duration-100"
+                  style={{ width: `${Math.max(20, audioLevel * 100)}%` }}
+                />
+              )}
+            </div>
+            
+            <h2 className="text-xl font-semibold text-white mt-4">{agentName}</h2>
+            
+            {/* Connection status */}
+            <div className="flex items-center justify-center gap-2 mt-2">
+              <div className={`w-2 h-2 rounded-full ${
+                connectionState === 'connected' ? 'bg-green-500 animate-pulse' :
+                connectionState === 'connecting' ? 'bg-yellow-500 animate-pulse' :
+                connectionState === 'error' ? 'bg-red-500' : 'bg-gray-500'
+              }`} />
+              <span className="text-sm text-gray-400">
+                {connectionState === 'connected' ? 'Connected - Just talk!' :
+                 connectionState === 'connecting' ? 'Connecting...' :
+                 connectionState === 'error' ? 'Connection failed' : 'Disconnected'}
+              </span>
+            </div>
+
+            {/* Call duration */}
+            {connectionState === 'connected' && (
+              <p className="text-2xl font-mono text-white mt-4">
+                {formatDuration(callDuration)}
+              </p>
+            )}
+          </div>
+
+          {/* Transcription display */}
+          <div className="space-y-3 mb-8 min-h-[100px]">
+            {transcript && (
+              <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-3">
+                <p className="text-xs text-green-400 mb-1">You said:</p>
+                <p className="text-white text-sm">{transcript}</p>
+              </div>
+            )}
+            
+            {aiResponse && (
+              <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
+                <p className="text-xs text-blue-400 mb-1">{agentName}:</p>
+                <p className="text-white text-sm">{aiResponse}</p>
+              </div>
+            )}
+
+            {speakingState === 'user_speaking' && !transcript && (
+              <div className="flex items-center justify-center gap-2 text-green-400">
+                <div className="flex gap-1">
+                  <div className="w-2 h-4 bg-green-400 rounded animate-pulse" />
+                  <div className="w-2 h-6 bg-green-400 rounded animate-pulse" style={{ animationDelay: '0.1s' }} />
+                  <div className="w-2 h-3 bg-green-400 rounded animate-pulse" style={{ animationDelay: '0.2s' }} />
+                  <div className="w-2 h-5 bg-green-400 rounded animate-pulse" style={{ animationDelay: '0.3s' }} />
+                </div>
+                <span className="text-sm">Listening...</span>
+              </div>
+            )}
+
+            {speakingState === 'ai_speaking' && !aiResponse && (
+              <div className="flex items-center justify-center gap-2 text-blue-400">
+                <div className="flex gap-1">
+                  <div className="w-2 h-3 bg-blue-400 rounded animate-pulse" />
+                  <div className="w-2 h-5 bg-blue-400 rounded animate-pulse" style={{ animationDelay: '0.1s' }} />
+                  <div className="w-2 h-4 bg-blue-400 rounded animate-pulse" style={{ animationDelay: '0.2s' }} />
+                  <div className="w-2 h-6 bg-blue-400 rounded animate-pulse" style={{ animationDelay: '0.3s' }} />
+                </div>
+                <span className="text-sm">Speaking...</span>
+              </div>
+            )}
+          </div>
+
+          {/* Error message */}
+          {errorMessage && (
+            <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mb-4 text-center">
+              <p className="text-red-400 text-sm">{errorMessage}</p>
+            </div>
+          )}
+
+          {/* Action buttons */}
+          <div className="flex justify-center gap-4">
+            {connectionState === 'disconnected' || connectionState === 'error' ? (
+              <button
+                onClick={connectToRealtime}
+                className="w-16 h-16 rounded-full bg-green-500 hover:bg-green-600 flex items-center justify-center transition-all shadow-lg shadow-green-500/30"
+              >
+                <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              </button>
+            ) : connectionState === 'connecting' ? (
+              <div className="w-16 h-16 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-yellow-500 border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : (
+              <button
+                onClick={handleClose}
+                className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-all shadow-lg shadow-red-500/30"
+              >
+                <PhoneXMarkIcon className="w-8 h-8 text-white" />
+              </button>
+            )}
+          </div>
+
+          {/* Instructions */}
+          {connectionState === 'connected' && (
+            <p className="text-center text-gray-500 text-xs mt-6">
+              Just speak naturally. I'm listening and will respond automatically.
+            </p>
+          )}
+
+          {/* Close button (top right) */}
+          <button
+            onClick={handleClose}
+            className="absolute top-4 right-4 p-2 text-gray-400 hover:text-white transition-colors"
+          >
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
