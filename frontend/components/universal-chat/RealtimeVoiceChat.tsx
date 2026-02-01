@@ -9,47 +9,37 @@ type OpenAIVoice = 'alloy' | 'ash' | 'ballad' | 'coral' | 'echo' | 'sage' | 'shi
 
 // Voice mapping based on agent personality/character
 // alloy - Neutral, balanced (default)
-// ash - Confident, direct
-// ballad - Warm, storyteller
+// ash - Confident, direct male
+// ballad - Warm, storyteller male
 // coral - Friendly, conversational
 // echo - Male, warm, friendly
-// sage - Wise, thoughtful
+// sage - Wise, thoughtful male
 // shimmer - Female, soft, warm
-// verse - Expressive, dramatic
-// marin - Calm, professional
-// cedar - Deep, authoritative
+// verse - Expressive, dramatic female
+// marin - Calm, professional female
+// cedar - Deep, authoritative male
 const AGENT_VOICE_MAP: Record<string, OpenAIVoice> = {
-  // Companions & Romantic
+  // ===== FEMALE AGENTS (6) =====
   'julie-girlfriend': 'shimmer',     // Female, soft, intimate 🫦
   'emma-emotional': 'shimmer',       // Female, soft, empathetic
+  'drama-queen': 'verse',            // Female, expressive, dramatic
+  'mrs-boss': 'marin',               // Female, authoritative, professional
+  'chef-biew': 'coral',              // Female, friendly, warm
+  'professor-astrology': 'shimmer',  // Female, mystical, soft
   
-  // Educational & Intellectual
-  'einstein': 'sage',                // Wise, thoughtful
-  'chess-player': 'cedar',           // Deep, strategic
-  'knight-logic': 'sage',            // Thoughtful problem solver
-  
-  // Entertainment & Fun
+  // ===== MALE AGENTS (12) =====
+  'einstein': 'sage',                // Male, wise, thoughtful
+  'chess-player': 'cedar',           // Male, deep, strategic
+  'knight-logic': 'sage',            // Male, thoughtful problem solver
   'comedy-king': 'echo',             // Male, warm, playful
-  'drama-queen': 'verse',            // Expressive, dramatic
   'rook-jokey': 'echo',              // Male, witty, direct
-  'lazy-pawn': 'alloy',              // Laid-back, casual
-  
-  // Business & Professional
-  'mrs-boss': 'cedar',               // Authoritative, commanding
-  'tech-wizard': 'alloy',            // Tech-savvy, balanced
-  'ben-sega': 'coral',               // Friendly founder
-  
-  // Lifestyle & Wellness
-  'bishop-burger': 'ballad',         // Warm storyteller
-  'chef-biew': 'coral',              // Friendly chef
-  'fitness-guru': 'ash',             // Confident, motivating
-  'travel-buddy': 'coral',           // Friendly, adventurous
-  
-  // Gaming & Hobbies
-  'nid-gaming': 'alloy',             // Gamer, casual
-  
-  // Spiritual & Mystical
-  'professor-astrology': 'shimmer',  // Mystical, soft
+  'lazy-pawn': 'alloy',              // Male, laid-back, casual
+  'tech-wizard': 'alloy',            // Male, tech-savvy, balanced
+  'ben-sega': 'coral',               // Male, friendly founder
+  'bishop-burger': 'ballad',         // Male, warm storyteller
+  'fitness-guru': 'ash',             // Male, confident, motivating
+  'travel-buddy': 'echo',            // Male, friendly, adventurous
+  'nid-gaming': 'echo',              // Male, energetic gamer
 };
 
 // Get voice for agent, with fallback to 'alloy'

@@ -116,7 +116,7 @@ const AGENT_PERSONALITIES = {
       azure: { voiceName: 'en-US-GuyNeural' },
       google: { name: 'en-US-Wavenet-D', languageCode: 'en-US' },
       polly: { voiceId: 'Matthew', engine: 'neural' },
-      openai: { voice: 'onyx' },
+      openai: { voice: 'cedar' },
     },
   },
   'comedy-king': {
@@ -140,7 +140,7 @@ const AGENT_PERSONALITIES = {
       azure: { voiceName: 'en-US-ChristopherNeural' },
       google: { name: 'en-US-Wavenet-J', languageCode: 'en-US' },
       polly: { voiceId: 'Joey', engine: 'neural' },
-      openai: { voice: 'fable' },
+      openai: { voice: 'echo' },
     },
   },
   'fitness-guru': {
@@ -164,7 +164,7 @@ const AGENT_PERSONALITIES = {
       azure: { voiceName: 'en-US-TonyNeural' },
       google: { name: 'en-US-Wavenet-A', languageCode: 'en-US' },
       polly: { voiceId: 'Kevin', engine: 'neural' },
-      openai: { voice: 'fable' },
+      openai: { voice: 'ash' },
     },
   },
   'tech-wizard': {
@@ -217,7 +217,7 @@ const AGENT_PERSONALITIES = {
   },
   'nid-gaming': {
     agentId: 'nid-gaming',
-    gender: 'female',
+    gender: 'male',
     baseEmotion: 'excited',
     defaultStyle: 'conversational',
     voiceCharacteristics: {
@@ -232,11 +232,11 @@ const AGENT_PERSONALITIES = {
         stability: 0.4,
         similarityBoost: 0.8,
       },
-      // Matilda - energetic, youthful female
-      azure: { voiceName: 'en-US-AriaNeural' },
-      google: { name: 'en-US-Wavenet-C', languageCode: 'en-US' },
-      polly: { voiceId: 'Kimberly', engine: 'neural' },
-      openai: { voice: 'shimmer' },
+      // Young male gamer voice
+      azure: { voiceName: 'en-US-JacobNeural' },
+      google: { name: 'en-US-Wavenet-A', languageCode: 'en-US' },
+      polly: { voiceId: 'Justin', engine: 'neural' },
+      openai: { voice: 'echo' },
     },
   },
   'lazy-pawn': {
@@ -265,7 +265,7 @@ const AGENT_PERSONALITIES = {
   },
   'professor-astrology': {
     agentId: 'professor-astrology',
-    gender: 'male',
+    gender: 'female',
     baseEmotion: 'mysterious',
     defaultStyle: 'narration',
     voiceCharacteristics: {
@@ -280,11 +280,11 @@ const AGENT_PERSONALITIES = {
         stability: 0.75,
         similarityBoost: 0.65,
       },
-      // Bill - wise/mysterious
-      azure: { voiceName: 'en-US-AndrewNeural' },
-      google: { name: 'en-US-Wavenet-D', languageCode: 'en-US' },
-      polly: { voiceId: 'Matthew', engine: 'neural' },
-      openai: { voice: 'onyx' },
+      // Mystical female voice
+      azure: { voiceName: 'en-US-JennyNeural' },
+      google: { name: 'en-US-Wavenet-F', languageCode: 'en-US' },
+      polly: { voiceId: 'Joanna', engine: 'neural' },
+      openai: { voice: 'shimmer' },
     },
   },
   'travel-buddy': {
@@ -332,7 +332,7 @@ const AGENT_PERSONALITIES = {
       azure: { voiceName: 'en-US-AndrewNeural' },
       google: { name: 'en-US-Wavenet-B', languageCode: 'en-US' },
       polly: { voiceId: 'Matthew', engine: 'neural' },
-      openai: { voice: 'onyx' },
+      openai: { voice: 'coral' },
     },
   },
   'chess-player': {
@@ -356,7 +356,7 @@ const AGENT_PERSONALITIES = {
       azure: { voiceName: 'en-US-GuyNeural' },
       google: { name: 'en-US-Wavenet-D', languageCode: 'en-US' },
       polly: { voiceId: 'Matthew', engine: 'neural' },
-      openai: { voice: 'onyx' },
+      openai: { voice: 'cedar' },
     },
   },
   'knight-logic': {
