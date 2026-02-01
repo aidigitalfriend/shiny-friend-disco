@@ -12,10 +12,10 @@ type OpenAIVoice = 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
 // fable - British accent, sophisticated, storyteller
 // onyx - Deep male, authoritative
 // nova - Female, friendly, energetic
-// shimmer - Female, soft, warm
+// shimmer - Female, soft, warm, seductive
 const AGENT_VOICE_MAP: Record<string, OpenAIVoice> = {
   // Companions & Romantic
-  'julie-girlfriend': 'nova',        // Female, warm, intimate
+  'julie-girlfriend': 'shimmer',     // Female, soft, intimate, seductive 🫦
   'emma-emotional': 'shimmer',       // Female, soft, empathetic
   
   // Educational & Intellectual
@@ -94,6 +94,7 @@ export default function RealtimeVoiceChat({
   const audioQueueRef = useRef<Int16Array[]>([]);
   const isPlayingRef = useRef<boolean>(false);
   const playbackContextRef = useRef<AudioContext | null>(null);
+  const hasActiveResponseRef = useRef<boolean>(false);  // Track if AI is responding
 
   // Format call duration as MM:SS
   const formatDuration = (seconds: number): string => {
@@ -250,11 +251,12 @@ export default function RealtimeVoiceChat({
         // Stop any audio playback immediately
         stopAudioPlayback();
         
-        // Cancel the current AI response
-        if (wsRef.current?.readyState === WebSocket.OPEN) {
+        // Cancel the current AI response ONLY if there's an active response
+        if (hasActiveResponseRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
           wsRef.current.send(JSON.stringify({
             type: 'response.cancel',
           }));
+          hasActiveResponseRef.current = false;
         }
         break;
 
@@ -276,6 +278,7 @@ export default function RealtimeVoiceChat({
 
       case 'response.audio.delta':
         // Receive audio chunk from AI - only play if user is not speaking
+        hasActiveResponseRef.current = true;  // Mark that AI is responding
         if (event.delta && speakingState !== 'user_speaking') {
           const audioData = base64ToInt16Array(event.delta);
           audioQueueRef.current.push(audioData);
@@ -293,11 +296,13 @@ export default function RealtimeVoiceChat({
 
       case 'response.done':
         setSpeakingState('idle');
+        hasActiveResponseRef.current = false;  // Response complete
         break;
 
       case 'response.cancelled':
         console.log('[RealtimeVoice] Response cancelled (user interrupted)');
         setSpeakingState('idle');
+        hasActiveResponseRef.current = false;  // Response cancelled
         break;
 
       case 'error':
