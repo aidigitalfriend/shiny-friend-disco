@@ -189,7 +189,19 @@ export default function RealtimeVoiceChat({
         break;
 
       case 'input_audio_buffer.speech_started':
+        // User started speaking - INTERRUPT AI immediately
+        console.log('[RealtimeVoice] User started speaking - interrupting AI');
         setSpeakingState('user_speaking');
+        
+        // Stop any audio playback immediately
+        stopAudioPlayback();
+        
+        // Cancel the current AI response
+        if (wsRef.current?.readyState === WebSocket.OPEN) {
+          wsRef.current.send(JSON.stringify({
+            type: 'response.cancel',
+          }));
+        }
         break;
 
       case 'input_audio_buffer.speech_stopped':
@@ -209,15 +221,15 @@ export default function RealtimeVoiceChat({
         break;
 
       case 'response.audio.delta':
-        // Receive audio chunk from AI
-        if (event.delta) {
+        // Receive audio chunk from AI - only play if user is not speaking
+        if (event.delta && speakingState !== 'user_speaking') {
           const audioData = base64ToInt16Array(event.delta);
           audioQueueRef.current.push(audioData);
           if (!isPlayingRef.current) {
             playAudioQueue();
           }
+          setSpeakingState('ai_speaking');
         }
-        setSpeakingState('ai_speaking');
         break;
 
       case 'response.audio.done':
@@ -226,6 +238,11 @@ export default function RealtimeVoiceChat({
         break;
 
       case 'response.done':
+        setSpeakingState('idle');
+        break;
+
+      case 'response.cancelled':
+        console.log('[RealtimeVoice] Response cancelled (user interrupted)');
         setSpeakingState('idle');
         break;
 
@@ -238,6 +255,21 @@ export default function RealtimeVoiceChat({
         // console.log('[RealtimeVoice] Event:', event.type);
         break;
     }
+  };
+
+  // Stop audio playback immediately (for interruption)
+  const stopAudioPlayback = () => {
+    // Clear the audio queue
+    audioQueueRef.current = [];
+    isPlayingRef.current = false;
+    
+    // Stop and close the playback context
+    if (playbackContextRef.current) {
+      playbackContextRef.current.close().catch(() => {});
+      playbackContextRef.current = null;
+    }
+    
+    setAiResponse('');
   };
 
   // Convert base64 to Int16Array for audio playback
@@ -260,7 +292,12 @@ export default function RealtimeVoiceChat({
       playbackContextRef.current = new AudioContext({ sampleRate: 24000 });
     }
 
-    while (audioQueueRef.current.length > 0) {
+    while (audioQueueRef.current.length > 0 && isPlayingRef.current) {
+      // Check if we should stop (user interrupted)
+      if (!isPlayingRef.current) {
+        break;
+      }
+      
       const audioData = audioQueueRef.current.shift()!;
       
       // Convert Int16 to Float32
@@ -269,17 +306,27 @@ export default function RealtimeVoiceChat({
         float32Data[i] = audioData[i] / 32768.0;
       }
 
-      const audioBuffer = playbackContextRef.current.createBuffer(1, float32Data.length, 24000);
-      audioBuffer.copyToChannel(float32Data, 0);
+      // Check again before creating buffer
+      if (!isPlayingRef.current || !playbackContextRef.current) {
+        break;
+      }
 
-      const source = playbackContextRef.current.createBufferSource();
-      source.buffer = audioBuffer;
-      source.connect(playbackContextRef.current.destination);
-      
-      await new Promise<void>((resolve) => {
-        source.onended = () => resolve();
-        source.start();
-      });
+      try {
+        const audioBuffer = playbackContextRef.current.createBuffer(1, float32Data.length, 24000);
+        audioBuffer.copyToChannel(float32Data, 0);
+
+        const source = playbackContextRef.current.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(playbackContextRef.current.destination);
+        
+        await new Promise<void>((resolve) => {
+          source.onended = () => resolve();
+          source.start();
+        });
+      } catch (e) {
+        // Context was closed (interrupted)
+        break;
+      }
     }
 
     isPlayingRef.current = false;
