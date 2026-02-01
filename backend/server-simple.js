@@ -1290,7 +1290,23 @@ app.post('/api/auth/verify-2fa', rateLimiters.auth, async (req, res) => {
 app.get('/api/auth/session', async (req, res) => {
   try {
     // Support both cookie names for compatibility
-    const sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+    let sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+    
+    // If there are duplicate cookies, get the last one from raw header (most recent)
+    const rawCookie = req.headers.cookie || '';
+    const sessionIdMatches = rawCookie.match(/sessionId=([^;]+)/g);
+    const session_idMatches = rawCookie.match(/session_id=([^;]+)/g);
+    
+    if (sessionIdMatches && sessionIdMatches.length > 1) {
+      const lastMatch = sessionIdMatches[sessionIdMatches.length - 1];
+      sessionId = lastMatch.split('=')[1];
+      console.log('[auth/session] Found duplicate sessionId cookies, using last:', sessionId?.substring(0, 16) + '...');
+    } else if (session_idMatches && session_idMatches.length > 1) {
+      const lastMatch = session_idMatches[session_idMatches.length - 1];
+      sessionId = lastMatch.split('=')[1];
+      console.log('[auth/session] Found duplicate session_id cookies, using last:', sessionId?.substring(0, 16) + '...');
+    }
+    
     if (!sessionId) {
       return res.json({ success: true, user: null });
     }

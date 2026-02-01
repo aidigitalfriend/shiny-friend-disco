@@ -49,7 +49,21 @@ router.get('/profile', async (req, res) => {
     // Also check session cookie for authentication
     // Support both cookie names for compatibility
     if (!userId && !userEmail) {
-      const sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+      let sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+      
+      // If there are duplicate cookies, get the last one from raw header (most recent)
+      const rawCookie = req.headers.cookie || '';
+      const sessionIdMatches = rawCookie.match(/sessionId=([^;]+)/g);
+      const session_idMatches = rawCookie.match(/session_id=([^;]+)/g);
+      
+      if (sessionIdMatches && sessionIdMatches.length > 1) {
+        const lastMatch = sessionIdMatches[sessionIdMatches.length - 1];
+        sessionId = lastMatch.split('=')[1];
+      } else if (session_idMatches && session_idMatches.length > 1) {
+        const lastMatch = session_idMatches[session_idMatches.length - 1];
+        sessionId = lastMatch.split('=')[1];
+      }
+      
       if (sessionId) {
         const sessionUser = await db.User.findBySessionId(sessionId);
         if (sessionUser && (!sessionUser.sessionExpiry || new Date(sessionUser.sessionExpiry) > new Date())) {
@@ -135,7 +149,21 @@ router.put('/profile', async (req, res) => {
     // Also check session cookie for authentication
     // Support both cookie names for compatibility
     if (!userId && !userEmail) {
-      const sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+      let sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+      
+      // If there are duplicate cookies, get the last one from raw header (most recent)
+      const rawCookie = req.headers.cookie || '';
+      const sessionIdMatches = rawCookie.match(/sessionId=([^;]+)/g);
+      const session_idMatches = rawCookie.match(/session_id=([^;]+)/g);
+      
+      if (sessionIdMatches && sessionIdMatches.length > 1) {
+        const lastMatch = sessionIdMatches[sessionIdMatches.length - 1];
+        sessionId = lastMatch.split('=')[1];
+      } else if (session_idMatches && session_idMatches.length > 1) {
+        const lastMatch = session_idMatches[session_idMatches.length - 1];
+        sessionId = lastMatch.split('=')[1];
+      }
+      
       if (sessionId) {
         const sessionUser = await db.User.findBySessionId(sessionId);
         if (sessionUser && (!sessionUser.sessionExpiry || new Date(sessionUser.sessionExpiry) > new Date())) {
