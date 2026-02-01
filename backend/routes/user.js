@@ -861,12 +861,31 @@ router.get('/analytics', async (req, res) => {
     
     // Debug logging
     console.log('[analytics] cookies received:', JSON.stringify(req.cookies));
+    console.log('[analytics] raw cookie header:', req.headers.cookie);
     console.log('[analytics] x-user-id header:', userId);
     
     // Check session cookie if no header
     // Support both cookie names for compatibility
+    // When duplicate cookies exist, parse raw header to get the LAST value (most recent)
     if (!userId) {
-      const sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+      let sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+      
+      // If there are duplicate cookies, get the last one from raw header
+      const rawCookie = req.headers.cookie || '';
+      const sessionIdMatches = rawCookie.match(/sessionId=([^;]+)/g);
+      const session_idMatches = rawCookie.match(/session_id=([^;]+)/g);
+      
+      if (sessionIdMatches && sessionIdMatches.length > 1) {
+        // Get last match
+        const lastMatch = sessionIdMatches[sessionIdMatches.length - 1];
+        sessionId = lastMatch.split('=')[1];
+        console.log('[analytics] Found duplicate sessionId cookies, using last:', sessionId);
+      } else if (session_idMatches && session_idMatches.length > 1) {
+        const lastMatch = session_idMatches[session_idMatches.length - 1];
+        sessionId = lastMatch.split('=')[1];
+        console.log('[analytics] Found duplicate session_id cookies, using last:', sessionId);
+      }
+      
       console.log('[analytics] sessionId from cookie:', sessionId);
       if (sessionId) {
         const sessionUser = await db.User.findBySessionId(sessionId);

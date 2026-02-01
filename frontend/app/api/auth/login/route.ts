@@ -92,6 +92,16 @@ export async function POST(request: NextRequest) {
     // Domain set to .onelastai.co for cross-subdomain sharing (e.g., maula.onelastai.co)
     const cookieDomain = isProduction ? '.onelastai.co' : undefined;
     
+    // Clear any existing session cookies first to avoid duplicates
+    // Delete from both root domain and current domain
+    response.cookies.delete('session_id');
+    response.cookies.delete('sessionId');
+    if (isProduction) {
+      // Also try to clear cookies that might be set on onelastai.co without the dot
+      response.cookies.set('session_id', '', { maxAge: 0, path: '/', domain: 'onelastai.co' });
+      response.cookies.set('sessionId', '', { maxAge: 0, path: '/', domain: 'onelastai.co' });
+    }
+    
     response.cookies.set('session_id', sessionId, {
       httpOnly: true, // Prevents XSS attacks
       secure: isProduction, // HTTPS in production only
