@@ -3,10 +3,60 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { PhoneXMarkIcon } from '@heroicons/react/24/outline';
 
+// OpenAI Realtime API voices
+type OpenAIVoice = 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
+
+// Voice mapping based on agent personality/character
+// alloy - Neutral, balanced (default)
+// echo - Male, warm, friendly
+// fable - British accent, sophisticated, storyteller
+// onyx - Deep male, authoritative
+// nova - Female, friendly, energetic
+// shimmer - Female, soft, warm
+const AGENT_VOICE_MAP: Record<string, OpenAIVoice> = {
+  // Companions & Romantic
+  'julie-girlfriend': 'nova',        // Female, warm, intimate
+  'emma-emotional': 'shimmer',       // Female, soft, empathetic
+  
+  // Educational & Intellectual
+  'einstein': 'fable',               // Sophisticated, wise, storyteller
+  'chess-player': 'onyx',            // Deep, thoughtful, strategic
+  'knight-logic': 'fable',           // Sophisticated problem solver
+  
+  // Entertainment & Fun
+  'comedy-king': 'echo',             // Male, warm, playful
+  'drama-queen': 'nova',             // Female, expressive, dramatic
+  'rook-jokey': 'echo',              // Male, witty, direct
+  'lazy-pawn': 'alloy',              // Laid-back, casual
+  
+  // Business & Professional
+  'mrs-boss': 'onyx',                // Authoritative, commanding
+  'tech-wizard': 'alloy',            // Tech-savvy, balanced
+  'ben-sega': 'echo',                // Tech founder, warm
+  
+  // Lifestyle & Wellness
+  'bishop-burger': 'fable',          // Culinary storyteller
+  'chef-biew': 'shimmer',            // Female chef, warm
+  'fitness-guru': 'nova',            // Energetic, motivating
+  'travel-buddy': 'echo',            // Friendly, adventurous
+  
+  // Gaming & Hobbies
+  'nid-gaming': 'alloy',             // Gamer, casual
+  
+  // Spiritual & Mystical
+  'professor-astrology': 'shimmer',  // Mystical, soft
+};
+
+// Get voice for agent, with fallback to 'alloy'
+function getVoiceForAgent(agentId: string): OpenAIVoice {
+  return AGENT_VOICE_MAP[agentId] || 'alloy';
+}
+
 interface RealtimeVoiceChatProps {
   isOpen: boolean;
   onClose: () => void;
   agentName: string;
+  agentId?: string;  // Agent ID for voice selection
   agentIcon?: string;
   systemPrompt?: string;
 }
@@ -18,9 +68,13 @@ export default function RealtimeVoiceChat({
   isOpen,
   onClose,
   agentName,
+  agentId,
   agentIcon,
   systemPrompt = 'You are a helpful AI assistant. Be conversational and friendly.',
 }: RealtimeVoiceChatProps) {
+  // Determine voice based on agent personality
+  const selectedVoice = getVoiceForAgent(agentId || '');
+  
   const [connectionState, setConnectionState] = useState<ConnectionState>('disconnected');
   const [speakingState, setSpeakingState] = useState<SpeakingState>('idle');
   const [transcript, setTranscript] = useState<string>('');
@@ -125,15 +179,15 @@ export default function RealtimeVoiceChat({
       wsRef.current = ws;
 
       ws.onopen = async () => {
-        console.log('[RealtimeVoice] WebSocket connected');
+        console.log('[RealtimeVoice] WebSocket connected, using voice:', selectedVoice);
         
-        // Configure the session
+        // Configure the session with agent-specific voice
         ws.send(JSON.stringify({
           type: 'session.update',
           session: {
             modalities: ['text', 'audio'],
             instructions: systemPrompt,
-            voice: 'alloy',
+            voice: selectedVoice,
             input_audio_format: 'pcm16',
             output_audio_format: 'pcm16',
             input_audio_transcription: {

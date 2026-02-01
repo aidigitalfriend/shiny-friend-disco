@@ -2757,6 +2757,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         isOpen={isVoiceChatOpen}
         onClose={() => setIsVoiceChatOpen(false)}
         agentName={agent.name}
+        agentId={agent.id}
         agentIcon={agent.icon}
         systemPrompt={agent.prompt || `You are ${agent.name}, a helpful AI assistant.`}
       />
