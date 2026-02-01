@@ -3,33 +3,57 @@ import { SettingsState, NavItem } from './types';
 export const PROVIDER_CONFIG = [
   {
     id: 'anthropic',
-    name: 'Anthropic',
-    models: ['claude-3-5-sonnet-20241022', 'claude-3-opus-20240229', 'claude-3-haiku-20240307']
+    name: 'Maula AI',
+    models: [
+      { id: 'claude-3-5-sonnet-20241022', name: 'Code Expert Pro' },
+      { id: 'claude-3-opus-20240229', name: 'Deep Thinker' },
+      { id: 'claude-3-haiku-20240307', name: 'Quick Response' }
+    ]
   },
   {
     id: 'openai',
-    name: 'OpenAI',
-    models: ['gpt-4o', 'gpt-4-turbo', 'gpt-4o-mini', 'gpt-3.5-turbo']
+    name: 'One Last AI',
+    models: [
+      { id: 'gpt-4o', name: 'Vision Master' },
+      { id: 'gpt-4-turbo', name: 'Power Engine' },
+      { id: 'gpt-4o-mini', name: 'Fast Code' },
+      { id: 'gpt-3.5-turbo', name: 'Lightning' }
+    ]
   },
   {
     id: 'gemini',
-    name: 'Google Gemini',
-    models: ['gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-1.5-flash']
+    name: 'Planner',
+    models: [
+      { id: 'gemini-2.0-flash', name: 'Flash Think' },
+      { id: 'gemini-1.5-pro', name: 'Strategic Mind' },
+      { id: 'gemini-1.5-flash', name: 'Rapid Plan' }
+    ]
   },
   {
     id: 'mistral',
-    name: 'Mistral',
-    models: ['mistral-large-latest', 'mistral-medium-latest', 'mistral-small-latest']
+    name: 'Code Expert',
+    models: [
+      { id: 'mistral-large-latest', name: 'Master Coder' },
+      { id: 'mistral-medium-latest', name: 'Pro Coder' },
+      { id: 'mistral-small-latest', name: 'Quick Coder' }
+    ]
   },
   {
     id: 'xai',
-    name: 'xAI Grok',
-    models: ['grok-beta', 'grok-2']
+    name: 'Designer',
+    models: [
+      { id: 'grok-beta', name: 'Creative Studio' },
+      { id: 'grok-2', name: 'Design Pro' }
+    ]
   },
   {
     id: 'groq',
-    name: 'Groq',
-    models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768']
+    name: 'Speed AI',
+    models: [
+      { id: 'llama-3.3-70b-versatile', name: 'Ultra Fast' },
+      { id: 'llama-3.1-8b-instant', name: 'Instant Reply' },
+      { id: 'mixtral-8x7b-32768', name: 'Turbo Mix' }
+    ]
   }
 ];
 

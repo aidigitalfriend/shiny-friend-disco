@@ -1460,14 +1460,52 @@ app.get('/api/credits/packages', async (req, res) => {
 // CHAT ROUTES - Main Chat Endpoint
 // ============================================================================
 
-// Get available providers
+// Get available providers (Custom branded display names)
 app.get('/api/chat/providers', (req, res) => {
   const providers = [
-    { id: 'anthropic', name: 'Claude', models: ['claude-sonnet-4-20250514', 'claude-3-5-sonnet-20241022'], available: !!process.env.ANTHROPIC_API_KEY },
-    { id: 'openai', name: 'OpenAI', models: ['gpt-4o', 'gpt-4o-mini'], available: !!process.env.OPENAI_API_KEY },
-    { id: 'gemini', name: 'Gemini', models: ['gemini-2.0-flash', 'gemini-1.5-pro'], available: !!process.env.GEMINI_API_KEY },
-    { id: 'mistral', name: 'Mistral', models: ['mistral-large-latest'], available: !!process.env.MISTRAL_API_KEY },
-    { id: 'groq', name: 'Groq', models: ['llama-3.3-70b-versatile'], available: !!process.env.GROQ_API_KEY },
+    { 
+      id: 'anthropic', 
+      name: 'Maula AI', 
+      models: [
+        { id: 'claude-sonnet-4-20250514', name: 'Code Expert Pro' },
+        { id: 'claude-3-5-sonnet-20241022', name: 'Deep Thinker' }
+      ], 
+      available: !!process.env.ANTHROPIC_API_KEY 
+    },
+    { 
+      id: 'openai', 
+      name: 'One Last AI', 
+      models: [
+        { id: 'gpt-4o', name: 'Vision Master' },
+        { id: 'gpt-4o-mini', name: 'Fast Code' }
+      ], 
+      available: !!process.env.OPENAI_API_KEY 
+    },
+    { 
+      id: 'gemini', 
+      name: 'Planner', 
+      models: [
+        { id: 'gemini-2.0-flash', name: 'Flash Think' },
+        { id: 'gemini-1.5-pro', name: 'Strategic Mind' }
+      ], 
+      available: !!process.env.GEMINI_API_KEY 
+    },
+    { 
+      id: 'mistral', 
+      name: 'Code Expert', 
+      models: [
+        { id: 'mistral-large-latest', name: 'Master Coder' }
+      ], 
+      available: !!process.env.MISTRAL_API_KEY 
+    },
+    { 
+      id: 'groq', 
+      name: 'Speed AI', 
+      models: [
+        { id: 'llama-3.3-70b-versatile', name: 'Ultra Fast' }
+      ], 
+      available: !!process.env.GROQ_API_KEY 
+    },
   ];
   res.json({ success: true, providers: providers.filter(p => p.available) });
 });

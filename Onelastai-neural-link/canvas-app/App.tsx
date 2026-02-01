@@ -13,61 +13,61 @@ import CanvasNavDrawer from './components/CanvasNavDrawer';
 import Dashboard from './components/Dashboard';
 import CreditPurchase from './components/CreditPurchase';
 
-// AI Models - 5 Providers, 8 Models
+// AI Models - 5 Providers, 8 Models (Custom branded names)
 const MODELS: ModelOption[] = [
-  // Anthropic
+  // Maula AI (Anthropic)
   {
     id: 'claude-3-5-sonnet',
-    name: 'Claude 3.5 Sonnet',
-    provider: 'Anthropic',
+    name: 'Code Expert Pro',
+    provider: 'Maula AI',
     description: 'Best for coding - highly recommended.',
   },
   {
     id: 'claude-3-opus',
-    name: 'Claude 3 Opus',
-    provider: 'Anthropic',
+    name: 'Deep Thinker',
+    provider: 'Maula AI',
     description: 'Most powerful reasoning model.',
     isThinking: true,
   },
-  // OpenAI
+  // One Last AI (OpenAI)
   {
     id: 'gpt-4o',
-    name: 'GPT-4o',
-    provider: 'OpenAI',
-    description: 'Most capable OpenAI model.',
+    name: 'Vision Master',
+    provider: 'One Last AI',
+    description: 'Most capable multimodal model.',
   },
   {
     id: 'gpt-4o-mini',
-    name: 'GPT-4o Mini',
-    provider: 'OpenAI',
+    name: 'Fast Code',
+    provider: 'One Last AI',
     description: 'Fast and efficient.',
   },
-  // Gemini
+  // Planner (Gemini)
   {
     id: 'gemini-1.5-flash',
-    name: 'Gemini 1.5 Flash',
-    provider: 'Gemini',
+    name: 'Rapid Plan',
+    provider: 'Planner',
     description: 'Fast multimodal model.',
   },
   {
     id: 'gemini-1.5-pro',
-    name: 'Gemini 1.5 Pro',
-    provider: 'Gemini',
+    name: 'Strategic Mind',
+    provider: 'Planner',
     description: 'Advanced reasoning capabilities.',
     isThinking: true,
   },
-  // xAI
+  // Designer (xAI)
   {
     id: 'grok-3',
-    name: 'Grok 3',
-    provider: 'xAI',
+    name: 'Creative Studio',
+    provider: 'Designer',
     description: 'Strong reasoning and coding.',
   },
-  // Groq
+  // Speed AI (Groq)
   {
     id: 'llama-3.3-70b',
-    name: 'Llama 3.3 70B',
-    provider: 'Groq',
+    name: 'Ultra Fast',
+    provider: 'Speed AI',
     description: 'Ultra-fast inference.',
   },
 ];

@@ -11,35 +11,35 @@ import CodeView from './components/CodeView';
 import ChatBox from './components/ChatBox';
 
 const MODELS: ModelOption[] = [
-  // Best models for code generation
+  // Custom branded AI models
   {
     id: 'claude-3-5-sonnet',
-    name: 'Claude 3.5 Sonnet',
-    provider: 'Anthropic',
+    name: 'Code Expert Pro',
+    provider: 'Maula AI',
     description: 'Best for coding - highly recommended.',
   },
   {
     id: 'gpt-4o',
-    name: 'GPT-4o',
-    provider: 'OpenAI',
-    description: 'Most capable OpenAI model.',
+    name: 'Vision Master',
+    provider: 'One Last AI',
+    description: 'Most capable multimodal model.',
   },
   {
     id: 'grok-3',
-    name: 'Grok 3',
-    provider: 'xAI',
+    name: 'Creative Studio',
+    provider: 'Designer',
     description: 'Strong reasoning and coding.',
   },
   {
     id: 'codestral',
-    name: 'Codestral',
-    provider: 'Mistral',
+    name: 'Master Coder',
+    provider: 'Code Expert',
     description: 'Specialized for code generation.',
   },
   {
     id: 'llama-3.3-70b',
-    name: 'Llama 3.3 70B',
-    provider: 'Groq',
+    name: 'Ultra Fast',
+    provider: 'Speed AI',
     description: 'Ultra-fast inference.',
   },
 ];

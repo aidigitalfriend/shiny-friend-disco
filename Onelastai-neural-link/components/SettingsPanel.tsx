@@ -15,15 +15,15 @@ interface SettingsPanelProps {
   onCreditsChange?: (credits: number) => void;
 }
 
-// Provider display info
+// Provider display info (Custom branded names)
 const PROVIDER_INFO: Record<string, { name: string; icon: string; color: string }> = {
-  anthropic: { name: 'Anthropic', icon: '🧠', color: 'from-orange-500/20 to-orange-900/10' },
-  openai: { name: 'OpenAI', icon: '🤖', color: 'from-green-500/20 to-green-900/10' },
-  gemini: { name: 'Google Gemini', icon: '✨', color: 'from-blue-500/20 to-blue-900/10' },
-  mistral: { name: 'Mistral', icon: '🌀', color: 'from-purple-500/20 to-purple-900/10' },
-  xai: { name: 'xAI Grok', icon: '⚡', color: 'from-cyan-500/20 to-cyan-900/10' },
-  groq: { name: 'Groq', icon: '🚀', color: 'from-yellow-500/20 to-yellow-900/10' },
-  cerebras: { name: 'Cerebras', icon: '🔮', color: 'from-pink-500/20 to-pink-900/10' },
+  anthropic: { name: 'Maula AI', icon: '🧠', color: 'from-orange-500/20 to-orange-900/10' },
+  openai: { name: 'One Last AI', icon: '🤖', color: 'from-green-500/20 to-green-900/10' },
+  gemini: { name: 'Planner', icon: '✨', color: 'from-blue-500/20 to-blue-900/10' },
+  mistral: { name: 'Code Expert', icon: '🌀', color: 'from-purple-500/20 to-purple-900/10' },
+  xai: { name: 'Designer', icon: '⚡', color: 'from-cyan-500/20 to-cyan-900/10' },
+  groq: { name: 'Speed AI', icon: '🚀', color: 'from-yellow-500/20 to-yellow-900/10' },
+  cerebras: { name: 'Neural Core', icon: '🔮', color: 'from-pink-500/20 to-pink-900/10' },
 };
 
 const SettingsPanel: React.FC<SettingsPanelProps> = ({ 

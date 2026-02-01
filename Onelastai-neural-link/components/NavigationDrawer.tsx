@@ -12,15 +12,15 @@ interface NavigationDrawerProps {
   onSettingsChange: (settings: SettingsState) => void;
 }
 
-// AI Providers with their models - exported for use in SettingsPanel
+// AI Providers with their models (Custom branded names)
 export const AI_PROVIDERS = [
-  { id: 'anthropic', name: 'Anthropic', icon: '🅰️', color: 'from-orange-500 to-amber-600', models: ['Claude 3.5 Sonnet', 'Claude 3 Opus', 'Claude 3 Haiku'], status: 'active' },
-  { id: 'mistral', name: 'Mistral', icon: '🌀', color: 'from-blue-500 to-indigo-600', models: ['Mistral Large', 'Mistral Medium', 'Mixtral 8x7B'], status: 'active' },
-  { id: 'xai', name: 'xAI', icon: '✖️', color: 'from-gray-400 to-gray-600', models: ['Grok-2', 'Grok-2 Mini'], status: 'active' },
-  { id: 'cerebras', name: 'Cerebras', icon: '🧠', color: 'from-purple-500 to-pink-600', models: ['Cerebras-GPT', 'Cerebras-13B'], status: 'beta' },
-  { id: 'groq', name: 'Groq', icon: '⚡', color: 'from-green-500 to-emerald-600', models: ['Llama 3.3 70B', 'Mixtral', 'Gemma 7B'], status: 'active' },
-  { id: 'openai', name: 'OpenAI', icon: '🤖', color: 'from-teal-500 to-cyan-600', models: ['GPT-4o', 'GPT-4 Turbo', 'GPT-3.5'], status: 'active' },
-  { id: 'gemini', name: 'Gemini', icon: '💎', color: 'from-blue-400 to-violet-600', models: ['Gemini 2.0 Flash', 'Gemini 1.5 Pro', 'Gemini Ultra'], status: 'active' },
+  { id: 'anthropic', name: 'Maula AI', icon: '🅰️', color: 'from-orange-500 to-amber-600', models: ['Code Expert Pro', 'Deep Thinker', 'Quick Response'], status: 'active' },
+  { id: 'mistral', name: 'Code Expert', icon: '🌀', color: 'from-blue-500 to-indigo-600', models: ['Master Coder', 'Pro Coder', 'Turbo Mix'], status: 'active' },
+  { id: 'xai', name: 'Designer', icon: '✖️', color: 'from-gray-400 to-gray-600', models: ['Creative Studio', 'Design Pro'], status: 'active' },
+  { id: 'cerebras', name: 'Neural Core', icon: '🧠', color: 'from-purple-500 to-pink-600', models: ['Neural Prime', 'Neural Fast'], status: 'beta' },
+  { id: 'groq', name: 'Speed AI', icon: '⚡', color: 'from-green-500 to-emerald-600', models: ['Ultra Fast', 'Instant Reply', 'Turbo Mix'], status: 'active' },
+  { id: 'openai', name: 'One Last AI', icon: '🤖', color: 'from-teal-500 to-cyan-600', models: ['Vision Master', 'Power Engine', 'Fast Code'], status: 'active' },
+  { id: 'gemini', name: 'Planner', icon: '💎', color: 'from-blue-400 to-violet-600', models: ['Flash Think', 'Strategic Mind', 'Rapid Plan'], status: 'active' },
 ];
 
 // Dashboard types and mock data
@@ -47,14 +47,14 @@ interface BillingRecord {
 }
 
 const MOCK_USAGE: UsageRecord[] = [
-  { id: '1', type: 'chat', model: 'Claude 3.5 Sonnet', provider: 'Anthropic', credits: 3, tokens: { input: 850, output: 2100 }, timestamp: Date.now() - 180000, description: 'Neural chat conversation', duration: 3200, status: 'completed' },
-  { id: '2', type: 'chat', model: 'GPT-4o', provider: 'OpenAI', credits: 4, tokens: { input: 1200, output: 2800 }, timestamp: Date.now() - 600000, description: 'Code review discussion', duration: 4100, status: 'completed' },
-  { id: '3', type: 'voice', model: 'Gemini 2.0 Flash', provider: 'Gemini', credits: 5, tokens: { input: 500, output: 1500 }, timestamp: Date.now() - 1200000, description: 'Voice assistant query', duration: 2800, status: 'completed' },
-  { id: '4', type: 'chat', model: 'Grok-2', provider: 'xAI', credits: 3, tokens: { input: 650, output: 1800 }, timestamp: Date.now() - 2400000, description: 'Architecture planning', duration: 3600, status: 'completed' },
-  { id: '5', type: 'api_call', model: 'Llama 3.3 70B', provider: 'Groq', credits: 1, tokens: { input: 200, output: 600 }, timestamp: Date.now() - 3600000, description: 'Quick code completion', duration: 800, status: 'completed' },
-  { id: '6', type: 'chat', model: 'Claude 3 Opus', provider: 'Anthropic', credits: 6, tokens: { input: 1500, output: 4200 }, timestamp: Date.now() - 7200000, description: 'Deep research session', duration: 8200, status: 'completed' },
-  { id: '7', type: 'chat', model: 'Mistral Large', provider: 'Mistral', credits: 3, tokens: { input: 900, output: 2400 }, timestamp: Date.now() - 14400000, description: 'Debugging assistance', duration: 4500, status: 'completed' },
-  { id: '8', type: 'voice', model: 'Gemini 1.5 Pro', provider: 'Gemini', credits: 4, tokens: { input: 400, output: 1200 }, timestamp: Date.now() - 28800000, description: 'Voice brainstorming', duration: 5200, status: 'completed' },
+  { id: '1', type: 'chat', model: 'Code Expert Pro', provider: 'Maula AI', credits: 3, tokens: { input: 850, output: 2100 }, timestamp: Date.now() - 180000, description: 'Neural chat conversation', duration: 3200, status: 'completed' },
+  { id: '2', type: 'chat', model: 'Vision Master', provider: 'One Last AI', credits: 4, tokens: { input: 1200, output: 2800 }, timestamp: Date.now() - 600000, description: 'Code review discussion', duration: 4100, status: 'completed' },
+  { id: '3', type: 'voice', model: 'Flash Think', provider: 'Planner', credits: 5, tokens: { input: 500, output: 1500 }, timestamp: Date.now() - 1200000, description: 'Voice assistant query', duration: 2800, status: 'completed' },
+  { id: '4', type: 'chat', model: 'Creative Studio', provider: 'Designer', credits: 3, tokens: { input: 650, output: 1800 }, timestamp: Date.now() - 2400000, description: 'Architecture planning', duration: 3600, status: 'completed' },
+  { id: '5', type: 'api_call', model: 'Ultra Fast', provider: 'Speed AI', credits: 1, tokens: { input: 200, output: 600 }, timestamp: Date.now() - 3600000, description: 'Quick code completion', duration: 800, status: 'completed' },
+  { id: '6', type: 'chat', model: 'Deep Thinker', provider: 'Maula AI', credits: 6, tokens: { input: 1500, output: 4200 }, timestamp: Date.now() - 7200000, description: 'Deep research session', duration: 8200, status: 'completed' },
+  { id: '7', type: 'chat', model: 'Master Coder', provider: 'Code Expert', credits: 3, tokens: { input: 900, output: 2400 }, timestamp: Date.now() - 14400000, description: 'Debugging assistance', duration: 4500, status: 'completed' },
+  { id: '8', type: 'voice', model: 'Strategic Mind', provider: 'Planner', credits: 4, tokens: { input: 400, output: 1200 }, timestamp: Date.now() - 28800000, description: 'Voice brainstorming', duration: 5200, status: 'completed' },
 ];
 
 const MOCK_BILLING: BillingRecord[] = [

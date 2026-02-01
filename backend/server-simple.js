@@ -1013,12 +1013,13 @@ app.post('/api/auth/signup', rateLimiters.auth, async (req, res) => {
       lastLoginAt: new Date(),
     });
 
-    // Set cookie
+    // Set cookie with domain for cross-subdomain sharing (Neural Link)
     res.cookie('sessionId', sessionId, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
+      domain: process.env.NODE_ENV === 'production' ? '.onelastai.co' : undefined,
     });
 
     res.json({
@@ -1103,6 +1104,7 @@ app.post('/api/auth/login', rateLimiters.auth, async (req, res) => {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
+      domain: process.env.NODE_ENV === 'production' ? '.onelastai.co' : undefined,
     });
 
     res.json({
@@ -1261,6 +1263,7 @@ app.post('/api/auth/verify-2fa', rateLimiters.auth, async (req, res) => {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
+      domain: process.env.NODE_ENV === 'production' ? '.onelastai.co' : undefined,
     });
 
     res.json({
