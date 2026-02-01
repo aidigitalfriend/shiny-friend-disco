@@ -128,7 +128,7 @@ const App: React.FC = () => {
       const loginPrompt: Message = {
         id: Date.now().toString(),
         sender: 'AGENT',
-        text: '🔐 Please log in to use Neural Link AI. [Click here to login](https://onelastai.co/auth/login?redirect=' + encodeURIComponent(window.location.href) + ')',
+        text: '🔐 Please log in to use Maula AI. Click on the Login button at the top to sign in or create an account.',
         timestamp: new Date().toLocaleTimeString()
       };
       setSessions(prev => prev.map(s =>

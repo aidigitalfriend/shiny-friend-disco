@@ -1,5 +1,5 @@
 import React from 'react';
-import { Columns, Menu, Trash2, ExternalLink, Lock, ChevronRight, Coins } from 'lucide-react';
+import { Columns, Menu, Trash2, Lock, ChevronRight, Coins } from 'lucide-react';
 
 interface HeaderProps {
   onToggleLeft: () => void;
@@ -48,14 +48,6 @@ const Header: React.FC<HeaderProps> = ({
           className="text-red-400 hover:text-red-300 p-1 transition-colors"
         >
           <Trash2 size={20} />
-        </button>
-
-        <button 
-          onClick={() => window.open('https://onelastai.co/dashboard', '_blank')}
-          className="text-cyan-400 hover:text-white p-1 transition-colors"
-          title="Open Dashboard"
-        >
-          <ExternalLink size={20} />
         </button>
       </div>
 

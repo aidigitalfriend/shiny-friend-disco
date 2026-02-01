@@ -1,9 +1,9 @@
 /**
  * NEURAL LINK BACKEND SERVER
- * Standalone Express API for the Neural Link AI Platform
+ * Standalone Express API for the Neural Link AI Platform (maula.onelastai.co)
  * 
  * Features:
- * - Cross-domain auth from One Last AI
+ * - Independent authentication system (signup/login)
  * - Credits-based billing system
  * - Multi-provider AI chat (Anthropic, OpenAI, Gemini, Mistral, xAI, Groq, Cerebras)
  * - Usage tracking & analytics
@@ -26,7 +26,7 @@ const prisma = new PrismaClient();
 // Initialize Express
 const app = express();
 const PORT = process.env.NEURAL_LINK_PORT || 3200;
-const SUBDOMAIN_SECRET = process.env.SUBDOMAIN_TOKEN_SECRET || process.env.JWT_SECRET || 'neural-link-secret';
+const JWT_SECRET = process.env.NEURAL_LINK_JWT_SECRET || process.env.JWT_SECRET || 'neural-link-secret-key-2026';
 
 // ============================================================================
 // MIDDLEWARE
@@ -39,10 +39,8 @@ app.use(helmet({
   contentSecurityPolicy: false, // Disable CSP to allow inline scripts in HTML pages
 }));
 
-// CORS - Allow requests from main app and frontend
+// CORS - Allow only maula.onelastai.co (independent site)
 const allowedOrigins = [
-  'https://onelastai.co',
-  'https://www.onelastai.co',
   'https://maula.onelastai.co',
   process.env.FRONTEND_URL || 'http://localhost:3100',
   'http://localhost:3000',
@@ -900,255 +898,19 @@ app.get('/api/status', async (req, res) => {
 });
 
 // ============================================================================
-// AUTH ROUTES - Cross-domain authentication
+// AUTH ROUTES - Independent authentication (maula.onelastai.co)
 // ============================================================================
 
-// Auth callback - handles redirect from main app with token
-app.get('/auth/callback', async (req, res) => {
-  try {
-    const { token, source } = req.query;
-    
-    if (!token) {
-      return res.redirect('/?error=no_token');
-    }
-
-    // Verify the JWT
-    const secret = new TextEncoder().encode(SUBDOMAIN_SECRET);
-    let payload;
-    try {
-      const verified = await jose.jwtVerify(token, secret, {
-        issuer: 'onelastai.co',
-        audience: 'maula.onelastai.co',
-      });
-      payload = verified.payload;
-    } catch (jwtError) {
-      console.error('[Auth Callback] JWT verification failed:', jwtError.message);
-      return res.redirect('/?error=invalid_token');
-    }
-
-    // Check if user exists in Neural Link database
-    let user = await prisma.user.findUnique({
-      where: { onelastaiUserId: payload.userId },
-      include: { credits: true },
-    });
-
-    // Create user if first time
-    if (!user) {
-      user = await prisma.user.create({
-        data: {
-          email: payload.email,
-          name: payload.name || null,
-          onelastaiUserId: payload.userId,
-          isVerified: true,
-          credits: {
-            create: {
-              balance: 5.0, // Start with 5 free credits
-              freeCreditsMax: 5.0,
-            },
-          },
-        },
-        include: { credits: true },
-      });
-      console.log(`[Auth Callback] Created new Neural Link user: ${user.email}`);
-    }
-
-    // Update last login
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { lastLoginAt: new Date() },
-    });
-
-    // Create session token for Neural Link
-    const sessionToken = await new jose.SignJWT({
-      userId: user.id,
-      email: user.email,
-      name: user.name,
-    })
-      .setProtectedHeader({ alg: 'HS256' })
-      .setIssuedAt()
-      .setExpirationTime('7d')
-      .sign(secret);
-
-    // Set session cookie
-    res.cookie('neural_link_session', sessionToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-    });
-
-    console.log(`[Auth Callback] User ${user.email} authenticated successfully`);
-
-    // Redirect to the main app (root since React app is at /)
-    res.redirect('/');
-  } catch (error) {
-    console.error('[Auth Callback] Error:', error);
-    res.redirect('/?error=auth_failed');
-  }
-});
-
-// Verify handoff token from main app
-app.post('/api/auth/verify-handoff', async (req, res) => {
-  try {
-    const { token } = req.body;
-    
-    if (!token) {
-      return res.status(400).json({ success: false, error: 'Token required' });
-    }
-
-    // Verify the JWT
-    const secret = new TextEncoder().encode(SUBDOMAIN_SECRET);
-    const { payload } = await jose.jwtVerify(token, secret, {
-      issuer: 'onelastai.co',
-      audience: 'maula.onelastai.co',
-    });
-
-    // Check if user exists in Neural Link database
-    let user = await prisma.user.findUnique({
-      where: { onelastaiUserId: payload.userId },
-      include: { credits: true },
-    });
-
-    // Create user if first time
-    if (!user) {
-      user = await prisma.user.create({
-        data: {
-          email: payload.email,
-          name: payload.name || null,
-          onelastaiUserId: payload.userId,
-          isVerified: true,
-          credits: {
-            create: {
-              balance: 5.0, // Start with 5 free credits
-              freeCreditsMax: 5.0,
-            },
-          },
-        },
-        include: { credits: true },
-      });
-      console.log(`[Auth] Created new Neural Link user: ${user.email}`);
-    }
-
-    // Update last login
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { lastLoginAt: new Date() },
-    });
-
-    // Create session token for Neural Link
-    const sessionToken = await new jose.SignJWT({
-      userId: user.id,
-      email: user.email,
-    })
-      .setProtectedHeader({ alg: 'HS256' })
-      .setIssuedAt()
-      .setExpirationTime('7d')
-      .sign(secret);
-
-    // Set cookie
-    res.cookie('neural_link_session', sessionToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-    });
-
-    res.json({
-      success: true,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        credits: user.credits?.balance || 0,
-      },
-    });
-
-  } catch (error) {
-    console.error('[Auth] Handoff verification failed:', error);
-    res.status(401).json({ success: false, error: 'Invalid token' });
-  }
-});
-
-// Get current user
-// Supports both:
-// 1. Main site's shared session_id cookie (cross-subdomain)
-// 2. Neural Link's own neural_link_session cookie (legacy/fallback)
+// Get current user (uses only local session)
 app.get('/api/auth/me', async (req, res) => {
   try {
-    // PRIORITY 1: Check main site's shared session cookie
-    const mainSiteSessionId = req.cookies?.session_id || req.cookies?.sessionId;
-    
-    if (mainSiteSessionId) {
-      // Look up user in main database by session ID
-      // We need to connect to the main database to verify the session
-      const mainDbUrl = process.env.MAIN_DATABASE_URL || process.env.DATABASE_URL;
-      
-      // Use the same database since they share it
-      const mainUser = await prisma.$queryRaw`
-        SELECT id, email, name, "sessionId", "sessionExpiry" 
-        FROM "User" 
-        WHERE "sessionId" = ${mainSiteSessionId} 
-        AND ("sessionExpiry" IS NULL OR "sessionExpiry" > NOW())
-        LIMIT 1
-      `;
-      
-      if (mainUser && mainUser.length > 0) {
-        const foundUser = mainUser[0];
-        
-        // Find or create Neural Link user linked to main site user
-        let nlUser = await prisma.user.findUnique({
-          where: { onelastaiUserId: foundUser.id },
-          include: { credits: true },
-        });
-        
-        if (!nlUser) {
-          // Create new Neural Link user
-          nlUser = await prisma.user.create({
-            data: {
-              email: foundUser.email,
-              name: foundUser.name || null,
-              onelastaiUserId: foundUser.id,
-              isVerified: true,
-              credits: {
-                create: {
-                  balance: 5.0, // Start with 5 free credits
-                  freeCreditsMax: 5.0,
-                },
-              },
-            },
-            include: { credits: true },
-          });
-          console.log(`[Auth] Created Neural Link user from shared session: ${nlUser.email}`);
-        }
-        
-        // Update last login
-        await prisma.user.update({
-          where: { id: nlUser.id },
-          data: { lastLoginAt: new Date() },
-        });
-        
-        return res.json({
-          success: true,
-          user: {
-            id: nlUser.id,
-            email: nlUser.email,
-            name: nlUser.name,
-            credits: parseFloat(nlUser.credits?.balance || 0),
-            lifetimeSpent: parseFloat(nlUser.credits?.lifetimeSpent || 0),
-          },
-          source: 'shared_session',
-        });
-      }
-    }
-    
-    // PRIORITY 2: Check Neural Link's own session cookie (legacy/fallback)
     const sessionToken = req.cookies?.neural_link_session;
     
     if (!sessionToken) {
       return res.status(401).json({ success: false, error: 'Not authenticated' });
     }
 
-    const secret = new TextEncoder().encode(SUBDOMAIN_SECRET);
+    const secret = new TextEncoder().encode(JWT_SECRET);
     const { payload } = await jose.jwtVerify(sessionToken, secret);
 
     const user = await prisma.user.findUnique({
@@ -1169,7 +931,6 @@ app.get('/api/auth/me', async (req, res) => {
         credits: parseFloat(user.credits?.balance || 0),
         lifetimeSpent: parseFloat(user.credits?.lifetimeSpent || 0),
       },
-      source: 'neural_link_session',
     });
 
   } catch (error) {
@@ -1183,7 +944,7 @@ app.post('/api/auth/logout', (req, res) => {
   res.json({ success: true });
 });
 
-// Direct Login (email + password)
+// Login (email + password)
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -1205,7 +966,7 @@ app.post('/api/auth/login', async (req, res) => {
     if (!user.passwordHash) {
       return res.status(401).json({ 
         success: false, 
-        error: 'This account was created via One Last AI. Please set a password first.',
+        error: 'Please set a password for your account.',
         needsPasswordSetup: true 
       });
     }
@@ -1223,7 +984,7 @@ app.post('/api/auth/login', async (req, res) => {
     });
     
     // Create session token
-    const secret = new TextEncoder().encode(SUBDOMAIN_SECRET);
+    const secret = new TextEncoder().encode(JWT_SECRET);
     const sessionToken = await new jose.SignJWT({
       userId: user.id,
       email: user.email,
@@ -1260,7 +1021,7 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
-// Signup (create new account with password)
+// Signup (create new account)
 app.post('/api/auth/signup', async (req, res) => {
   try {
     const { email, password, name } = req.body;
@@ -1305,7 +1066,7 @@ app.post('/api/auth/signup', async (req, res) => {
     });
     
     // Create session token
-    const secret = new TextEncoder().encode(SUBDOMAIN_SECRET);
+    const secret = new TextEncoder().encode(JWT_SECRET);
     const sessionToken = await new jose.SignJWT({
       userId: user.id,
       email: user.email,
@@ -1342,7 +1103,7 @@ app.post('/api/auth/signup', async (req, res) => {
   }
 });
 
-// Set password (for SSO users who want direct login)
+// Set/Change password
 app.post('/api/auth/set-password', async (req, res) => {
   try {
     const sessionToken = req.cookies?.neural_link_session;
@@ -1357,7 +1118,7 @@ app.post('/api/auth/set-password', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Password must be at least 6 characters' });
     }
     
-    const secret = new TextEncoder().encode(SUBDOMAIN_SECRET);
+    const secret = new TextEncoder().encode(JWT_SECRET);
     const { payload } = await jose.jwtVerify(sessionToken, secret);
     
     const passwordHash = await bcrypt.hash(password, 12);
@@ -1390,7 +1151,7 @@ const requireAuth = async (req, res, next) => {
       return res.status(401).json({ success: false, error: 'Not authenticated' });
     }
 
-    const secret = new TextEncoder().encode(SUBDOMAIN_SECRET);
+    const secret = new TextEncoder().encode(JWT_SECRET);
     const { payload } = await jose.jwtVerify(sessionToken, secret);
 
     const user = await prisma.user.findUnique({
