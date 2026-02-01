@@ -1611,9 +1611,10 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 
-const openaiClient = process.env.OPENAI_API_KEY 
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-  : null;
+// Dedicated API key for voice features
+const VOICE_API_KEY = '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';
+
+const openaiClient = new OpenAI({ apiKey: VOICE_API_KEY });
 
 // Voice options for TTS
 const VOICE_OPTIONS = {
@@ -1630,16 +1631,12 @@ app.get('/api/speech/voices', (req, res) => {
   res.json({ 
     success: true, 
     voices: VOICE_OPTIONS,
-    available: !!openaiClient
+    available: true
   });
 });
 
 // Speech-to-Text (STT) - Transcribe audio
 app.post('/api/speech/transcribe', requireAuth, async (req, res) => {
-  if (!openaiClient) {
-    return res.status(500).json({ success: false, error: 'OpenAI not configured' });
-  }
-
   try {
     // Handle base64 audio or file upload
     const { audio, language = 'en' } = req.body;
@@ -1692,10 +1689,6 @@ app.post('/api/speech/transcribe', requireAuth, async (req, res) => {
 
 // Text-to-Speech (TTS) - Generate speech from text
 app.post('/api/speech/synthesize', requireAuth, async (req, res) => {
-  if (!openaiClient) {
-    return res.status(500).json({ success: false, error: 'OpenAI not configured' });
-  }
-
   try {
     const { text, voice = 'nova', speed = 1.0 } = req.body;
     
@@ -1742,10 +1735,6 @@ app.post('/api/speech/synthesize', requireAuth, async (req, res) => {
 
 // Full Speech-to-Speech (STS) - Complete voice conversation flow
 app.post('/api/speech/conversation', requireAuth, async (req, res) => {
-  if (!openaiClient) {
-    return res.status(500).json({ success: false, error: 'OpenAI not configured' });
-  }
-
   try {
     const { 
       audio, 
