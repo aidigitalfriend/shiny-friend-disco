@@ -54,6 +54,9 @@ import marketplaceRouter from './marketplace-routes.js';
 // Import Newsletter & Early Access routes
 import newsletterRouter from './newsletter.js';
 
+// Import Video Generation routes (RunwayML)
+import videoRouter from './video-router.js';
+
 const router = express.Router();
 
 // ============================================
@@ -215,6 +218,13 @@ router.use('/marketplace', marketplaceRouter);
 
 router.use('/newsletter', apiLimiter);
 router.use('/newsletter', newsletterRouter);
+
+// ============================================
+// VIDEO GENERATION ROUTES (RunwayML)
+// ============================================
+
+router.use('/video', apiLimiter);
+router.use('/video', videoRouter);
 
 // ============================================
 // ANALYTICS ROUTES
