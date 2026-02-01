@@ -25,6 +25,7 @@ import EnhancedChatLayout from './EnhancedChatLayout';
 import { useChatTheme } from './ThemeContext';
 import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
+import VoiceChat from './VoiceChat';
 import realtimeChatService, {
   ChatMessage as ServiceChatMessage,
   AgentConfig,
@@ -254,6 +255,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [userMenuOpenId, setUserMenuOpenId] = useState<string | null>(null);
   const [previewImage, setPreviewImage] = useState<{ src: string; alt: string } | null>(null);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
+  const [isVoiceChatOpen, setIsVoiceChatOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
@@ -1444,16 +1446,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     }
   }, [stopTTS]); // Removed speakingMessageId - using ref instead
 
-  const handleSendMessage = useCallback(async () => {
-    if (
-      (!inputValue.trim() && attachments.length === 0) ||
-      !activeSession ||
-      isLoading
-    )
-      return;
+  // Core message sending function - used by both typed input and voice
+  const sendMessageWithText = useCallback(async (messageText: string, messageAttachments: ChatAttachment[] = []) => {
+    if (!messageText.trim() && messageAttachments.length === 0) return;
+    if (!activeSession || isLoading) return;
 
     // Store attachments for display (images show as thumbnails)
-    const messageAttachments: MessageAttachment[] = attachments.map((file) => ({
+    const displayAttachments: MessageAttachment[] = messageAttachments.map((file) => ({
       name: file.name,
       type: file.type,
       url: file.url,
@@ -1464,13 +1463,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
     // Build display content (clean, without raw URLs/base64)
     const displayContent =
-      inputValue.trim() ||
-      (attachments.length > 0 ? '📎 Sent attachment(s)' : '');
+      messageText.trim() ||
+      (messageAttachments.length > 0 ? '📎 Sent attachment(s)' : '');
 
     // Build API content with attachment info for the AI
     const attachmentTextForApi =
-      attachments.length > 0
-        ? attachments
+      messageAttachments.length > 0
+        ? messageAttachments
             .map((file) => {
               const parts = [
                 `Attachment: ${file.name}${file.type ? ` (${file.type})` : ''}`,
@@ -1489,10 +1488,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     const userMessage: Message = {
       id: `user-${Date.now()}`,
       role: 'user',
-      content: displayContent, // Clean content for display
+      content: displayContent,
       timestamp: new Date(),
-      attachments:
-        messageAttachments.length > 0 ? messageAttachments : undefined,
+      attachments: displayAttachments.length > 0 ? displayAttachments : undefined,
     };
 
     setSessions((prev) =>
@@ -1509,14 +1507,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       )
     );
 
-    // Use full content with attachment data for API
-    const userInput = `${attachmentTextForApi}${inputValue}`.trim();
-    setInputValue('');
-    setAttachments([]);
+    const userInput = `${attachmentTextForApi}${messageText}`.trim();
     setIsLoading(true);
 
     const conversationHistory = activeSession.messages
-      .filter((m) => m.role !== 'assistant' || !m.isStreaming) // Exclude streaming messages
+      .filter((m) => m.role !== 'assistant' || !m.isStreaming)
       .map((m) => ({
         role: m.role,
         content: m.content,
@@ -1545,10 +1540,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     );
 
     try {
-      // Create abort controller for stop functionality
       abortControllerRef.current = new AbortController();
 
-      // Use streaming API for real-time token display
       const response = await fetch('/api/agent/chat-stream', {
         method: 'POST',
         headers: {
@@ -1564,7 +1557,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           maxTokens: settings.maxTokens,
           systemPrompt: settings.systemPrompt,
           mode: settings.mode,
-          attachments,
+          attachments: messageAttachments,
         }),
         signal: abortControllerRef.current.signal,
       });
@@ -1574,7 +1567,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         throw new Error(data.error || 'Failed to send message');
       }
 
-      // Handle streaming response
       const reader = response.body?.getReader();
       if (!reader) throw new Error('No response stream');
 
@@ -1601,105 +1593,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
               if (data.token) {
                 fullContent += data.token;
-                // Update message in real-time
-                setSessions((prev) =>
-                  prev.map((s) =>
-                    s.id === activeSessionId
-                      ? {
-                          ...s,
-                          messages: s.messages.map((m) =>
-                            m.id === assistantMessageId
-                              ? { ...m, content: fullContent }
-                              : m
-                          ),
-                        }
-                      : s
-                  )
-                );
-              }
-
-              // Handle tool call events
-              if (data.event === 'tool_call') {
-                const toolCallInfo = `\n\n🔧 **Tool Call:** ${data.tool_name}\n${data.tool_args ? JSON.stringify(data.tool_args, null, 2) : ''}`;
-                fullContent += toolCallInfo;
-                setSessions((prev) =>
-                  prev.map((s) =>
-                    s.id === activeSessionId
-                      ? {
-                          ...s,
-                          messages: s.messages.map((m) =>
-                            m.id === assistantMessageId
-                              ? { ...m, content: fullContent }
-                              : m
-                          ),
-                        }
-                      : s
-                  )
-                );
-              }
-
-              if (data.event === 'tool_execution_start') {
-                const executionInfo = `\n\n⚙️ **Executing:** ${data.tool_name}...`;
-                fullContent += executionInfo;
-                setSessions((prev) =>
-                  prev.map((s) =>
-                    s.id === activeSessionId
-                      ? {
-                          ...s,
-                          messages: s.messages.map((m) =>
-                            m.id === assistantMessageId
-                              ? { ...m, content: fullContent }
-                              : m
-                          ),
-                        }
-                      : s
-                  )
-                );
-              }
-
-              if (data.event === 'tool_results') {
-                const resultsInfo = `\n\n✅ **Tool Results:** ${data.tool_name}\n\`\`\`\n${data.results}\n\`\`\``;
-                fullContent += resultsInfo;
-                setSessions((prev) =>
-                  prev.map((s) =>
-                    s.id === activeSessionId
-                      ? {
-                          ...s,
-                          messages: s.messages.map((m) =>
-                            m.id === assistantMessageId
-                              ? { ...m, content: fullContent }
-                              : m
-                          ),
-                        }
-                      : s
-                  )
-                );
-              }
-
-              if (data.event === 'follow_up') {
-                const followUpInfo = `\n\n📝 **Follow-up:** ${data.content}`;
-                fullContent += followUpInfo;
-                setSessions((prev) =>
-                  prev.map((s) =>
-                    s.id === activeSessionId
-                      ? {
-                          ...s,
-                          messages: s.messages.map((m) =>
-                            m.id === assistantMessageId
-                              ? { ...m, content: fullContent }
-                              : m
-                          ),
-                        }
-                      : s
-                  )
-                );
-              }
-
-              if (data.event === 'error') {
-                // Use enhanced error info for streaming errors too
-                const streamErrorInfo = getErrorInfo(data.message || 'An error occurred');
-                const errorInfo = `\n\n${streamErrorInfo.message}`;
-                fullContent += errorInfo;
                 setSessions((prev) =>
                   prev.map((s) =>
                     s.id === activeSessionId
@@ -1717,7 +1610,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               }
 
               if (data.done) {
-                // Mark streaming as complete
                 setSessions((prev) =>
                   prev.map((s) =>
                     s.id === activeSessionId
@@ -1725,7 +1617,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           ...s,
                           messages: s.messages.map((m) =>
                             m.id === assistantMessageId
-                              ? { ...m, isStreaming: false }
+                              ? { ...m, content: fullContent, isStreaming: false }
                               : m
                           ),
                           lastMessage: fullContent.slice(0, 50),
@@ -1734,29 +1626,37 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   )
                 );
               }
-            } catch (e) {
+            } catch (parseError) {
               // Skip invalid JSON lines
             }
           }
         }
       }
 
-      // Create final assistant message for saving
-      const finalAssistantMessage: Message = {
-        id: assistantMessageId,
-        role: 'assistant',
-        content: fullContent,
-        timestamp: new Date(),
-        isStreaming: false,
-      };
+      // Save to database
+      if (authState.isAuthenticated && activeSession) {
+        try {
+          await fetch(`/api/chat/sessions/${activeSession.id}/messages`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              messages: [
+                { role: 'user', content: displayContent },
+                { role: 'assistant', content: fullContent },
+              ],
+            }),
+          });
+        } catch (saveError) {
+          console.error('Failed to save messages:', saveError);
+        }
+      }
 
-      // Save both messages to the session in database
-      await saveMessageToSession(activeSessionId, userMessage);
-      await saveMessageToSession(activeSessionId, finalAssistantMessage);
-    } catch (error) {
-      // Check if it was an abort (user stopped)
-      if (error instanceof Error && error.name === 'AbortError') {
-        // Mark message as stopped but keep content
+      return fullContent; // Return the response for voice chat to speak
+
+    } catch (error: any) {
+      if (error.name === 'AbortError') {
+        // Handle abort
         setSessions((prev) =>
           prev.map((s) =>
             s.id === activeSessionId
@@ -1764,12 +1664,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   ...s,
                   messages: s.messages.map((m) =>
                     m.id === assistantMessageId
-                      ? {
-                          ...m,
-                          content:
-                            m.content + '\n\n*[Response stopped by user]*',
-                          isStreaming: false,
-                        }
+                      ? { ...m, content: m.content + '\n\n[Generation stopped]', isStreaming: false }
                       : m
                   ),
                 }
@@ -1777,12 +1672,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           )
         );
       } else {
-        console.error('Chat error:', error);
-
-        // Get enhanced error info with actionable prompts
-        const errorInfo = getErrorInfo(error instanceof Error ? error : String(error));
-
-        // Update the message with enhanced error and suggestions
+        console.error('Send message error:', error);
+        const errorInfo = getErrorInfo(error);
         setSessions((prev) =>
           prev.map((s) =>
             s.id === activeSessionId
@@ -1790,11 +1681,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   ...s,
                   messages: s.messages.map((m) =>
                     m.id === assistantMessageId
-                      ? {
-                          ...m,
-                          content: errorInfo.message,
-                          isStreaming: false,
-                        }
+                      ? { ...m, content: errorInfo.message, isStreaming: false }
                       : m
                   ),
                 }
@@ -1805,29 +1692,30 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     } finally {
       setIsLoading(false);
       abortControllerRef.current = null;
-      // Legacy: also save to interactions for analytics
-      const updatedSession = sessions.find((s) => s.id === activeSessionId);
-      if (updatedSession) {
-        saveSession(updatedSession);
-      }
     }
-  }, [
-    inputValue,
-    attachments,
-    activeSession,
-    activeSessionId,
-    isLoading,
-    agent.id,
-    settings.provider,
-    settings.model,
-    settings.temperature,
-    settings.maxTokens,
-    settings.systemPrompt,
-    settings.mode,
-    sessions,
-    saveSession,
-    saveMessageToSession,
-  ]);
+  }, [activeSession, activeSessionId, isLoading, agent.id, settings, authState.isAuthenticated]);
+
+  // Send message from voice chat
+  const handleVoiceMessage = useCallback(async (text: string): Promise<void> => {
+    await sendMessageWithText(text, []);
+  }, [sendMessageWithText]);
+
+  const handleSendMessage = useCallback(async () => {
+    if (
+      (!inputValue.trim() && attachments.length === 0) ||
+      !activeSession ||
+      isLoading
+    )
+      return;
+
+    const text = inputValue.trim();
+    const currentAttachments = [...attachments];
+    
+    setInputValue('');
+    setAttachments([]);
+    
+    await sendMessageWithText(text, currentAttachments);
+  }, [inputValue, attachments, activeSession, isLoading, sendMessageWithText]);
 
   // Stop generation function
   const handleStopGeneration = useCallback(() => {
@@ -2715,7 +2603,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
             <button
               type="button"
-              onClick={() => alert('Voice-to-Voice coming soon!')}
+              onClick={() => setIsVoiceChatOpen(true)}
               className={`p-2.5 rounded-xl transition-all ${isNeural ? 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-300' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
               title="Voice Conversation"
             >
@@ -2863,6 +2751,21 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           </div>
         </div>
       )}
+
+      {/* Voice Chat Modal (STS - Speech-to-Speech) */}
+      <VoiceChat
+        isOpen={isVoiceChatOpen}
+        onClose={() => setIsVoiceChatOpen(false)}
+        onSendMessage={handleVoiceMessage}
+        agentName={agent.name}
+        agentIcon={agent.icon}
+        lastAssistantMessage={
+          activeSession?.messages
+            .filter(m => m.role === 'assistant' && !m.isStreaming)
+            .slice(-1)[0]?.content
+        }
+        isAIResponding={isLoading}
+      />
     </EnhancedChatLayout>
   );
 }
