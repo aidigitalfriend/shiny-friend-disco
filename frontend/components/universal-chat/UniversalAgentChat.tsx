@@ -20,6 +20,8 @@ import {
   ArrowPathIcon,
   PencilIcon,
   EllipsisVerticalIcon,
+  XMarkIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
 import EnhancedChatLayout from './EnhancedChatLayout';
 import { useChatTheme } from './ThemeContext';
@@ -32,6 +34,7 @@ import realtimeChatService, {
   CodeBlock,
 } from './realtimeChatService';
 import { useAuth } from '@/contexts/AuthContext';
+import { useSubscriptionStatus } from '@/hooks/useSubscriptionStatus';
 import Image from 'next/image';
 
 interface MessageAttachment {
@@ -256,6 +259,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [previewImage, setPreviewImage] = useState<{ src: string; alt: string } | null>(null);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [isVoiceChatOpen, setIsVoiceChatOpen] = useState(false);
+  const [showVoiceUpgradeModal, setShowVoiceUpgradeModal] = useState(false);
+  const { hasActiveSubscription } = useSubscriptionStatus();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
@@ -2603,9 +2608,15 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
             <button
               type="button"
-              onClick={() => setIsVoiceChatOpen(true)}
+              onClick={() => {
+                if (hasActiveSubscription) {
+                  setIsVoiceChatOpen(true);
+                } else {
+                  setShowVoiceUpgradeModal(true);
+                }
+              }}
               className={`p-2.5 rounded-xl transition-all ${isNeural ? 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-300' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
-              title="Voice Conversation"
+              title="Voice Conversation (Premium)"
             >
               <PhoneIcon className="w-5 h-5" />
             </button>
@@ -2748,6 +2759,71 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               </button>
             </div>
             <p className="text-center text-white/70 text-sm mt-3">Click outside or press close to exit preview</p>
+          </div>
+        </div>
+      )}
+
+      {/* Voice Chat Upgrade Modal */}
+      {showVoiceUpgradeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 border border-gray-700 shadow-2xl">
+            <div className="text-center">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+                <PhoneIcon className="w-10 h-10 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-white mb-3">
+                🎤 Real-time Voice Chat
+              </h2>
+              <p className="text-gray-300 mb-6">
+                Experience natural conversations with AI - just like a phone call! 
+                Speak naturally and get instant voice responses.
+              </p>
+              
+              <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
+                <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                  <SparklesIcon className="w-5 h-5 text-yellow-400" />
+                  Premium Features Include:
+                </h3>
+                <ul className="text-gray-300 text-sm space-y-2">
+                  <li className="flex items-center gap-2">
+                    <span className="text-green-400">✓</span> Real-time speech-to-speech
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="text-green-400">✓</span> Natural voice conversations
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="text-green-400">✓</span> Interrupt anytime (barge-in)
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="text-green-400">✓</span> Unique voices per agent
+                  </li>
+                </ul>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowVoiceUpgradeModal(false)}
+                  className="flex-1 px-4 py-3 rounded-xl border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all"
+                >
+                  Maybe Later
+                </button>
+                <a
+                  href="/pricing"
+                  className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center"
+                >
+                  View Plans 🚀
+                </a>
+              </div>
+            </div>
+            
+            <button
+              onClick={() => setShowVoiceUpgradeModal(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
+              title="Close"
+              aria-label="Close modal"
+            >
+              <XMarkIcon className="w-6 h-6" />
+            </button>
           </div>
         </div>
       )}
