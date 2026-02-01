@@ -1602,6 +1602,255 @@ app.post('/api/chat', requireAuth, async (req, res) => {
 });
 
 // ============================================================================
+// SPEECH-TO-SPEECH (STS) ROUTES
+// ============================================================================
+
+import OpenAI from 'openai';
+import { Readable } from 'stream';
+import fs from 'fs';
+import path from 'path';
+import os from 'os';
+
+const openaiClient = process.env.OPENAI_API_KEY 
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
+
+// Voice options for TTS
+const VOICE_OPTIONS = {
+  'nova': { name: 'Nova', description: 'Warm & conversational', gender: 'female' },
+  'alloy': { name: 'Alloy', description: 'Balanced & versatile', gender: 'neutral' },
+  'echo': { name: 'Echo', description: 'Smooth & clear', gender: 'male' },
+  'fable': { name: 'Fable', description: 'Expressive & dramatic', gender: 'male' },
+  'onyx': { name: 'Onyx', description: 'Deep & authoritative', gender: 'male' },
+  'shimmer': { name: 'Shimmer', description: 'Bright & energetic', gender: 'female' },
+};
+
+// Get available voices
+app.get('/api/speech/voices', (req, res) => {
+  res.json({ 
+    success: true, 
+    voices: VOICE_OPTIONS,
+    available: !!openaiClient
+  });
+});
+
+// Speech-to-Text (STT) - Transcribe audio
+app.post('/api/speech/transcribe', requireAuth, async (req, res) => {
+  if (!openaiClient) {
+    return res.status(500).json({ success: false, error: 'OpenAI not configured' });
+  }
+
+  try {
+    // Handle base64 audio or file upload
+    const { audio, language = 'en' } = req.body;
+    
+    if (!audio) {
+      return res.status(400).json({ success: false, error: 'Audio data required' });
+    }
+
+    // Check credits
+    const credits = Number(req.user.credits?.balance) || 0;
+    if (credits < 0.5) {
+      return res.status(402).json({ success: false, error: 'Insufficient credits for transcription' });
+    }
+
+    // Decode base64 audio to buffer
+    const audioBuffer = Buffer.from(audio.replace(/^data:audio\/\w+;base64,/, ''), 'base64');
+    
+    // Create temp file for OpenAI
+    const tempPath = path.join(os.tmpdir(), `audio_${Date.now()}.webm`);
+    fs.writeFileSync(tempPath, audioBuffer);
+
+    // Transcribe with Whisper
+    const transcription = await openaiClient.audio.transcriptions.create({
+      file: fs.createReadStream(tempPath),
+      model: 'whisper-1',
+      language,
+    });
+
+    // Clean up temp file
+    fs.unlinkSync(tempPath);
+
+    // Deduct credits
+    await prisma.userCredits.update({
+      where: { userId: req.user.id },
+      data: { balance: { decrement: 0.2 } },
+    });
+
+    res.json({ 
+      success: true, 
+      text: transcription.text,
+      language,
+      creditsUsed: 0.2
+    });
+
+  } catch (error) {
+    console.error('[STT] Error:', error);
+    res.status(500).json({ success: false, error: 'Transcription failed' });
+  }
+});
+
+// Text-to-Speech (TTS) - Generate speech from text
+app.post('/api/speech/synthesize', requireAuth, async (req, res) => {
+  if (!openaiClient) {
+    return res.status(500).json({ success: false, error: 'OpenAI not configured' });
+  }
+
+  try {
+    const { text, voice = 'nova', speed = 1.0 } = req.body;
+    
+    if (!text) {
+      return res.status(400).json({ success: false, error: 'Text required' });
+    }
+
+    // Check credits
+    const credits = Number(req.user.credits?.balance) || 0;
+    if (credits < 0.3) {
+      return res.status(402).json({ success: false, error: 'Insufficient credits for speech synthesis' });
+    }
+
+    // Generate speech
+    const response = await openaiClient.audio.speech.create({
+      model: 'tts-1',
+      voice,
+      input: text,
+      speed: Math.max(0.25, Math.min(4.0, speed)),
+    });
+
+    // Convert to base64
+    const buffer = Buffer.from(await response.arrayBuffer());
+    const audioBase64 = buffer.toString('base64');
+
+    // Deduct credits
+    await prisma.userCredits.update({
+      where: { userId: req.user.id },
+      data: { balance: { decrement: 0.3 } },
+    });
+
+    res.json({ 
+      success: true, 
+      audio: `data:audio/mp3;base64,${audioBase64}`,
+      voice,
+      creditsUsed: 0.3
+    });
+
+  } catch (error) {
+    console.error('[TTS] Error:', error);
+    res.status(500).json({ success: false, error: 'Speech synthesis failed' });
+  }
+});
+
+// Full Speech-to-Speech (STS) - Complete voice conversation flow
+app.post('/api/speech/conversation', requireAuth, async (req, res) => {
+  if (!openaiClient) {
+    return res.status(500).json({ success: false, error: 'OpenAI not configured' });
+  }
+
+  try {
+    const { 
+      audio, 
+      voice = 'nova', 
+      provider = 'openai', 
+      model,
+      systemPrompt,
+      conversationHistory = []
+    } = req.body;
+    
+    if (!audio) {
+      return res.status(400).json({ success: false, error: 'Audio data required' });
+    }
+
+    // Check credits (STT + Chat + TTS = ~1 credit)
+    const credits = Number(req.user.credits?.balance) || 0;
+    if (credits < 1) {
+      return res.status(402).json({ success: false, error: 'Insufficient credits for voice conversation' });
+    }
+
+    // Step 1: Transcribe audio (STT)
+    const audioBuffer = Buffer.from(audio.replace(/^data:audio\/\w+;base64,/, ''), 'base64');
+    const tempPath = path.join(os.tmpdir(), `sts_${Date.now()}.webm`);
+    fs.writeFileSync(tempPath, audioBuffer);
+
+    const transcription = await openaiClient.audio.transcriptions.create({
+      file: fs.createReadStream(tempPath),
+      model: 'whisper-1',
+    });
+    fs.unlinkSync(tempPath);
+
+    const userText = transcription.text;
+    console.log('[STS] Transcribed:', userText);
+
+    // Step 2: Get AI response (Chat)
+    const messages = [
+      ...(systemPrompt ? [{ role: 'system', content: systemPrompt }] : []),
+      ...conversationHistory,
+      { role: 'user', content: userText }
+    ];
+
+    let aiResponse;
+    const selectedModel = model || 'gpt-4o-mini';
+
+    if (provider === 'openai' || !process.env.ANTHROPIC_API_KEY) {
+      const completion = await openaiClient.chat.completions.create({
+        model: selectedModel,
+        messages,
+        max_tokens: 500, // Keep responses concise for voice
+      });
+      aiResponse = completion.choices[0].message.content;
+    } else if (provider === 'anthropic') {
+      const anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': process.env.ANTHROPIC_API_KEY,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify({
+          model: model || 'claude-3-5-sonnet-20241022',
+          max_tokens: 500,
+          messages: messages.filter(m => m.role !== 'system'),
+          system: systemPrompt,
+        }),
+      });
+      const data = await anthropicRes.json();
+      aiResponse = data.content?.[0]?.text || 'Sorry, I could not process that.';
+    }
+
+    console.log('[STS] AI Response:', aiResponse?.substring(0, 100));
+
+    // Step 3: Convert response to speech (TTS)
+    const speechResponse = await openaiClient.audio.speech.create({
+      model: 'tts-1',
+      voice,
+      input: aiResponse,
+      speed: 1.0,
+    });
+
+    const speechBuffer = Buffer.from(await speechResponse.arrayBuffer());
+    const speechBase64 = speechBuffer.toString('base64');
+
+    // Deduct credits (1 credit for full STS cycle)
+    await prisma.userCredits.update({
+      where: { userId: req.user.id },
+      data: { balance: { decrement: 1 } },
+    });
+
+    res.json({ 
+      success: true,
+      userText,
+      aiText: aiResponse,
+      audio: `data:audio/mp3;base64,${speechBase64}`,
+      voice,
+      creditsUsed: 1
+    });
+
+  } catch (error) {
+    console.error('[STS] Error:', error);
+    res.status(500).json({ success: false, error: 'Voice conversation failed' });
+  }
+});
+
+// ============================================================================
 // USAGE ROUTES
 // ============================================================================
 

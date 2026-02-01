@@ -5,6 +5,7 @@ import SettingsPanel from './components/SettingsPanel';
 import ChatBox from './components/ChatBox';
 import NavigationDrawer from './components/NavigationDrawer';
 import CanvasAppDrawer from './components/CanvasAppDrawer';
+import VoiceChat from './components/VoiceChat';
 import Overlay from './components/Overlay';
 import Footer from './components/Footer';
 import { ChatSession, Message, SettingsState, NavItem, CanvasState, WorkspaceMode } from './types';
@@ -24,6 +25,7 @@ const App: React.FC = () => {
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
   const [isCanvasDrawerOpen, setIsCanvasDrawerOpen] = useState(false);
+  const [isVoiceChatOpen, setIsVoiceChatOpen] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
   const [isRecordingSTT, setIsRecordingSTT] = useState(false);
   const [isLiveActive, setIsLiveActive] = useState(false);
@@ -329,20 +331,18 @@ const App: React.FC = () => {
   };
 
   const toggleLive = async () => {
-    // Live audio feature - requires backend implementation
-    // For now, show a message that it's coming soon
-    if (!isLiveActive) {
-      const infoMsg: Message = {
-        id: Date.now().toString(),
-        sender: 'AGENT',
-        text: '🎙️ Live audio mode coming soon! This feature will enable real-time voice conversations with AI.',
-        timestamp: new Date().toLocaleTimeString()
-      };
-      setSessions(prev => prev.map(s =>
-        s.active ? { ...s, messages: [...s.messages, infoMsg] } : s
-      ));
-    }
-    setIsLiveActive(!isLiveActive);
+    // Open Voice Chat modal for Speech-to-Speech
+    setIsVoiceChatOpen(true);
+    setIsLiveActive(true);
+  };
+
+  const handleVoiceChatClose = () => {
+    setIsVoiceChatOpen(false);
+    setIsLiveActive(false);
+  };
+
+  const handleCreditsUpdate = (creditsUsed: number) => {
+    setCredits(prev => Math.max(0, prev - creditsUsed));
   };
 
   const deleteSession = (id: string) => {
@@ -460,6 +460,12 @@ const App: React.FC = () => {
         }} 
       />
       <CanvasAppDrawer isOpen={isCanvasDrawerOpen} onClose={() => setIsCanvasDrawerOpen(false)} />
+      <VoiceChat 
+        isOpen={isVoiceChatOpen} 
+        onClose={handleVoiceChatClose}
+        onCreditsUpdate={handleCreditsUpdate}
+        systemPrompt={activeSession.settings.customPrompt}
+      />
     </div>
   );
 };
