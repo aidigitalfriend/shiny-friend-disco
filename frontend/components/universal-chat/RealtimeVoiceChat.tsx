@@ -3,42 +3,47 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { PhoneXMarkIcon } from '@heroicons/react/24/outline';
 
-// OpenAI Realtime API voices
-type OpenAIVoice = 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer';
+// OpenAI Realtime API voices (updated Dec 2024)
+// Valid: 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse', 'marin', 'cedar'
+type OpenAIVoice = 'alloy' | 'ash' | 'ballad' | 'coral' | 'echo' | 'sage' | 'shimmer' | 'verse' | 'marin' | 'cedar';
 
 // Voice mapping based on agent personality/character
 // alloy - Neutral, balanced (default)
+// ash - Confident, direct
+// ballad - Warm, storyteller
+// coral - Friendly, conversational
 // echo - Male, warm, friendly
-// fable - British accent, sophisticated, storyteller
-// onyx - Deep male, authoritative
-// nova - Female, friendly, energetic
-// shimmer - Female, soft, warm, seductive
+// sage - Wise, thoughtful
+// shimmer - Female, soft, warm
+// verse - Expressive, dramatic
+// marin - Calm, professional
+// cedar - Deep, authoritative
 const AGENT_VOICE_MAP: Record<string, OpenAIVoice> = {
   // Companions & Romantic
-  'julie-girlfriend': 'shimmer',     // Female, soft, intimate, seductive 🫦
+  'julie-girlfriend': 'shimmer',     // Female, soft, intimate 🫦
   'emma-emotional': 'shimmer',       // Female, soft, empathetic
   
   // Educational & Intellectual
-  'einstein': 'fable',               // Sophisticated, wise, storyteller
-  'chess-player': 'onyx',            // Deep, thoughtful, strategic
-  'knight-logic': 'fable',           // Sophisticated problem solver
+  'einstein': 'sage',                // Wise, thoughtful
+  'chess-player': 'cedar',           // Deep, strategic
+  'knight-logic': 'sage',            // Thoughtful problem solver
   
   // Entertainment & Fun
   'comedy-king': 'echo',             // Male, warm, playful
-  'drama-queen': 'nova',             // Female, expressive, dramatic
+  'drama-queen': 'verse',            // Expressive, dramatic
   'rook-jokey': 'echo',              // Male, witty, direct
   'lazy-pawn': 'alloy',              // Laid-back, casual
   
   // Business & Professional
-  'mrs-boss': 'onyx',                // Authoritative, commanding
+  'mrs-boss': 'cedar',               // Authoritative, commanding
   'tech-wizard': 'alloy',            // Tech-savvy, balanced
-  'ben-sega': 'echo',                // Tech founder, warm
+  'ben-sega': 'coral',               // Friendly founder
   
   // Lifestyle & Wellness
-  'bishop-burger': 'fable',          // Culinary storyteller
-  'chef-biew': 'shimmer',            // Female chef, warm
-  'fitness-guru': 'nova',            // Energetic, motivating
-  'travel-buddy': 'echo',            // Friendly, adventurous
+  'bishop-burger': 'ballad',         // Warm storyteller
+  'chef-biew': 'coral',              // Friendly chef
+  'fitness-guru': 'ash',             // Confident, motivating
+  'travel-buddy': 'coral',           // Friendly, adventurous
   
   // Gaming & Hobbies
   'nid-gaming': 'alloy',             // Gamer, casual
