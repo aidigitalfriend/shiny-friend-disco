@@ -1128,7 +1128,8 @@ app.post('/api/auth/login', rateLimiters.auth, async (req, res) => {
 // Logout
 app.post('/api/auth/logout', async (req, res) => {
   try {
-    const sessionId = req.cookies?.sessionId;
+    // Support both cookie names
+    const sessionId = req.cookies?.sessionId || req.cookies?.session_id;
     if (sessionId) {
       const user = await db.User.findBySessionId(sessionId);
       if (user) {
@@ -1140,6 +1141,7 @@ app.post('/api/auth/logout', async (req, res) => {
     }
 
     res.clearCookie('sessionId');
+    res.clearCookie('session_id');
     res.json({ success: true });
   } catch (error) {
     console.error('Logout error:', error);
@@ -1287,7 +1289,8 @@ app.post('/api/auth/verify-2fa', rateLimiters.auth, async (req, res) => {
 // Get current session
 app.get('/api/auth/session', async (req, res) => {
   try {
-    const sessionId = req.cookies?.sessionId;
+    // Support both cookie names for compatibility
+    const sessionId = req.cookies?.sessionId || req.cookies?.session_id;
     if (!sessionId) {
       return res.json({ success: true, user: null });
     }
@@ -1295,6 +1298,7 @@ app.get('/api/auth/session', async (req, res) => {
     const user = await db.User.findBySessionId(sessionId);
     if (!user || (user.sessionExpiry && new Date(user.sessionExpiry) < new Date())) {
       res.clearCookie('sessionId');
+      res.clearCookie('session_id');
       return res.json({ success: true, user: null });
     }
 
