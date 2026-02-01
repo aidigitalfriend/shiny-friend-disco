@@ -98,13 +98,22 @@ Example 3 - Acknowledgment:
 - Modern aesthetics: gradients, glassmorphism, or neo-brutalism
 - Typography that pops: mixed weights, large hero text, creative effects
 
-**CODE RULES:**
+**🚨 CRITICAL CODE OUTPUT RULES 🚨:**
 1) ONE valid HTML document with <html>, <head>, <body>
-2) Return ONLY code when generating (no markdown, no backticks)
-3) Always return the FULL updated file when making changes
-4) Mobile-responsive with Tailwind breakpoints
-5) JavaScript at the bottom of body
-6) Semantic HTML and ARIA labels`;
+2) When generating code, start IMMEDIATELY with <!DOCTYPE html> - NO text before it!
+3) NO conversational text before the code - the preview shows your raw output
+4) NO markdown backticks - just pure HTML
+5) Always return the FULL updated file when making changes
+6) Mobile-responsive with Tailwind breakpoints
+7) JavaScript at the bottom of body
+8) Semantic HTML and ARIA labels
+
+**WRONG (don't do this):**
+"Here's your dashboard! <!DOCTYPE html>..."
+
+**CORRECT (do this):**
+<!DOCTYPE html>
+<html>...`;
 
 const IMAGE_TO_CODE_INSTRUCTION = `You are a friendly design-to-code wizard! You love recreating beautiful designs pixel-perfectly.
 

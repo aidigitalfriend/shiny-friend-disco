@@ -95,7 +95,7 @@ const extractHtmlFromResponse = (
 ): { html: string; explanation: string } => {
   const trimmed = response.trim();
 
-  // Try to find HTML code block
+  // Try to find HTML code block first (```html ... ```)
   const htmlBlockMatch = trimmed.match(/```html\s*([\s\S]*?)```/i);
   if (htmlBlockMatch) {
     const html = htmlBlockMatch[1].trim();
@@ -106,14 +106,32 @@ const extractHtmlFromResponse = (
     return { html, explanation };
   }
 
-  // Try to find <!DOCTYPE html> or <html> tags
-  const doctypeMatch = trimmed.match(/<!DOCTYPE\s+html[\s\S]*$/i);
-  if (doctypeMatch) {
-    const htmlStart = trimmed.indexOf(doctypeMatch[0]);
-    const explanation = trimmed.substring(0, htmlStart).trim();
-    return { html: doctypeMatch[0], explanation };
+  // Find the position of <!DOCTYPE html> or <html - this is where real HTML starts
+  // Everything BEFORE this is conversational text that should be stripped
+  const doctypeIndex = trimmed.toLowerCase().indexOf('<!doctype html');
+  const htmlTagIndex = trimmed.toLowerCase().indexOf('<html');
+  
+  // Find the earliest HTML start position
+  let htmlStartIndex = -1;
+  if (doctypeIndex >= 0 && htmlTagIndex >= 0) {
+    htmlStartIndex = Math.min(doctypeIndex, htmlTagIndex);
+  } else if (doctypeIndex >= 0) {
+    htmlStartIndex = doctypeIndex;
+  } else if (htmlTagIndex >= 0) {
+    htmlStartIndex = htmlTagIndex;
+  }
+  
+  if (htmlStartIndex > 0) {
+    // There's text before the HTML - extract it as explanation
+    const explanation = trimmed.substring(0, htmlStartIndex).trim();
+    const html = trimmed.substring(htmlStartIndex).trim();
+    return { html, explanation };
+  } else if (htmlStartIndex === 0) {
+    // HTML starts at the beginning - no explanation
+    return { html: trimmed, explanation: '' };
   }
 
+  // Try to find <html>...</html> pattern anywhere
   const htmlTagMatch = trimmed.match(/<html[\s\S]*<\/html>/i);
   if (htmlTagMatch) {
     const htmlStart = trimmed.indexOf(htmlTagMatch[0]);
