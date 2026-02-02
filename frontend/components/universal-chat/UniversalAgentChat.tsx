@@ -1468,6 +1468,39 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     if (!messageText.trim() && messageAttachments.length === 0) return;
     if (!activeSession || isLoading) return;
 
+    // If user is authenticated and using a local session (not from DB), create a DB session first
+    let sessionIdToUse = activeSession.id;
+    if (authState.isAuthenticated && activeSession.id.startsWith('session-')) {
+      try {
+        const resp = await fetch('/api/chat/sessions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            name: activeSession.name || `Conversation with ${agent.name}`,
+            agentId: agent.id,
+          }),
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.success && data.session) {
+            sessionIdToUse = data.session.id;
+            // Update local session with the DB ID
+            setSessions((prev) =>
+              prev.map((s) =>
+                s.id === activeSession.id
+                  ? { ...s, id: data.session.id }
+                  : s
+              )
+            );
+            setActiveSessionId(data.session.id);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to create DB session:', err);
+      }
+    }
+
     // Store attachments for display (images show as thumbnails)
     const displayAttachments: MessageAttachment[] = messageAttachments.map((file) => ({
       name: file.name,
@@ -1651,9 +1684,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       }
 
       // Save to database
-      if (authState.isAuthenticated && activeSession) {
+      if (authState.isAuthenticated && sessionIdToUse) {
         try {
-          await fetch(`/api/chat/sessions/${activeSession.id}/messages`, {
+          await fetch(`/api/chat/sessions/${sessionIdToUse}/messages`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -1710,7 +1743,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       setIsLoading(false);
       abortControllerRef.current = null;
     }
-  }, [activeSession, activeSessionId, isLoading, agent.id, settings, authState.isAuthenticated]);
+  }, [activeSession, activeSessionId, isLoading, agent.id, agent.name, settings, authState.isAuthenticated]);
 
   // Send message from voice chat
   const handleVoiceMessage = useCallback(async (text: string): Promise<void> => {
