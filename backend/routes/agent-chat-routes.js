@@ -51,7 +51,7 @@ const requireAuth = async (req, res, next) => {
       
       if (sessionId) {
         // Import prisma dynamically to avoid circular dependencies
-        const { default: prisma } = await import('../lib/prisma.js');
+        const { prisma } = await import('../lib/prisma.js');
         
         // Look up user by session ID
         const user = await prisma.user.findFirst({

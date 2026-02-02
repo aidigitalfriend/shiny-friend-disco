@@ -48,6 +48,9 @@ const io = new Server(server, {
 });
 const PORT = process.env.PORT || 3005;
 
+// Trust proxy - required for rate limiting behind nginx/load balancers
+app.set('trust proxy', 1);
+
 // Security middleware
 app.use(helmet());
 

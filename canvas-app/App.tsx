@@ -63,6 +63,53 @@ const PRESET_TEMPLATES = [
   },
 ];
 
+// Entertaining loading content
+const LOADING_QUOTES = [
+  { text: "The best error message is the one that never shows up.", author: "Thomas Fuchs" },
+  { text: "First, solve the problem. Then, write the code.", author: "John Johnson" },
+  { text: "Code is like humor. When you have to explain it, it's bad.", author: "Cory House" },
+  { text: "Simplicity is the soul of efficiency.", author: "Austin Freeman" },
+  { text: "Make it work, make it right, make it fast.", author: "Kent Beck" },
+  { text: "Talk is cheap. Show me the code.", author: "Linus Torvalds" },
+];
+
+const LOADING_JOKES = [
+  "Why do programmers prefer dark mode? Because light attracts bugs! 🐛",
+  "There are only 10 types of people: those who understand binary and those who don't 🤓",
+  "A SQL query walks into a bar, walks up to two tables and asks... 'Can I join you?' 🍺",
+  "Why do Java developers wear glasses? Because they can't C#! 👓",
+  "!false — It's funny because it's true 😄",
+  "Why do programmers hate nature? It has too many bugs! 🌳",
+  "I would tell you a UDP joke, but you might not get it 📡",
+  "There's no place like 127.0.0.1 🏠",
+];
+
+const LOADING_FUN_FACTS = [
+  "The first computer bug was an actual moth stuck in a Harvard computer in 1947! 🦋",
+  "JavaScript was created in just 10 days by Brendan Eich in 1995! ⚡",
+  "There are over 700 programming languages in existence! 🗣️",
+  "Git was created by Linus Torvalds in just 2 weeks! 🚀",
+  "Python was named after Monty Python, not the snake! 🐍",
+  "The Apollo 11 guidance computer had less power than your calculator! 🚀",
+];
+
+const LOADING_TIPS = [
+  "Pro tip: Use semantic HTML for better accessibility and SEO! 🎯",
+  "Did you know? CSS Grid and Flexbox can be used together for powerful layouts! 💪",
+  "Tip: Always optimize images for web to improve load times! 🖼️",
+  "Remember: Mobile-first design leads to better responsive experiences! 📱",
+  "Pro tip: Use CSS variables for consistent theming! 🎨",
+];
+
+const LOADING_ENCOURAGEMENTS = [
+  "Your app is going to be amazing! ✨",
+  "Great ideas take shape one line at a time! 🌟",
+  "Building something awesome for you... 🛠️",
+  "Your creativity + AI = Magic! 🪄",
+  "Crafting pixel-perfect experiences... 💎",
+  "The AI is working its magic... 🔮",
+];
+
 type ActivePanel = 'workspace' | 'assistant' | 'history' | 'video' | null;
 
 interface User {
@@ -70,6 +117,49 @@ interface User {
   email: string;
   name?: string;
 }
+
+// Custom hook for rotating loading content
+const useLoadingContent = (isGenerating: boolean) => {
+  const [contentIndex, setContentIndex] = useState(0);
+  const [contentType, setContentType] = useState<'quote' | 'joke' | 'fact' | 'tip' | 'encouragement'>('encouragement');
+  
+  useEffect(() => {
+    if (!isGenerating) return;
+    
+    const contentTypes: ('quote' | 'joke' | 'fact' | 'tip' | 'encouragement')[] = ['quote', 'joke', 'fact', 'tip', 'encouragement'];
+    setContentType(contentTypes[Math.floor(Math.random() * contentTypes.length)]);
+    setContentIndex(0);
+    
+    const interval = setInterval(() => {
+      if (Math.random() > 0.7) {
+        setContentType(contentTypes[Math.floor(Math.random() * contentTypes.length)]);
+        setContentIndex(0);
+      } else {
+        setContentIndex(prev => prev + 1);
+      }
+    }, 5000);
+    
+    return () => clearInterval(interval);
+  }, [isGenerating]);
+  
+  const getContent = () => {
+    switch (contentType) {
+      case 'quote':
+        const quote = LOADING_QUOTES[contentIndex % LOADING_QUOTES.length];
+        return { type: 'quote' as const, text: quote.text, author: quote.author };
+      case 'joke':
+        return { type: 'joke' as const, text: LOADING_JOKES[contentIndex % LOADING_JOKES.length] };
+      case 'fact':
+        return { type: 'fact' as const, text: LOADING_FUN_FACTS[contentIndex % LOADING_FUN_FACTS.length] };
+      case 'tip':
+        return { type: 'tip' as const, text: LOADING_TIPS[contentIndex % LOADING_TIPS.length] };
+      case 'encouragement':
+        return { type: 'encouragement' as const, text: LOADING_ENCOURAGEMENTS[contentIndex % LOADING_ENCOURAGEMENTS.length] };
+    }
+  };
+  
+  return getContent();
+};
 
 const App: React.FC = () => {
   const [prompt, setPrompt] = useState('');
@@ -83,6 +173,9 @@ const App: React.FC = () => {
     error: null,
     progressMessage: '',
   });
+  
+  // Entertaining loading content hook
+  const loadingContent = useLoadingContent(genState.isGenerating);
   
   // User authentication and subscription
   const [user, setUser] = useState<User | null>(null);
@@ -551,15 +644,60 @@ const App: React.FC = () => {
         <main className="flex-1 relative flex">
           <div className="flex-1 relative overflow-hidden bg-gray-50/30">
             {genState.isGenerating && (
-              <div className="absolute inset-0 z-40 bg-white/60 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in">
-                <div className="w-16 h-16 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin mb-6 shadow-xl"></div>
-                <div className="text-center">
-                  <p className="text-lg font-bold text-gray-800 tracking-tight">
-                    {genState.progressMessage}
+              <div className="absolute inset-0 z-40 bg-white/90 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in">
+                {/* Main loading container */}
+                <div className="max-w-lg w-full px-8 text-center">
+                  {/* Animated icon with glow */}
+                  <div className="relative mb-8">
+                    <div className="w-20 h-20 mx-auto relative">
+                      <div className="absolute inset-0 rounded-full animate-ping opacity-20 bg-indigo-400"></div>
+                      <div className="absolute inset-0 border-4 border-indigo-200/30 border-t-indigo-600 rounded-full animate-spin"></div>
+                      <div className="absolute inset-2 border-4 border-purple-200/30 border-b-purple-500 rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-3xl animate-bounce">🌟</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Status header */}
+                  <p className="text-xl font-bold text-gray-800 tracking-tight mb-1">
+                    {genState.progressMessage || 'Building your application...'}
                   </p>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Refining UI components and logic...
+                  <p className="text-sm text-gray-500 mb-6">
+                    Using {selectedModel.name} • {selectedModel.provider}
                   </p>
+
+                  {/* Entertaining content card */}
+                  <div className="rounded-2xl p-6 mb-6 bg-gray-50 border border-gray-100 transition-all duration-500">
+                    {/* Content type badge */}
+                    <div className="flex items-center justify-center gap-2 mb-3">
+                      <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full ${
+                        loadingContent.type === 'quote' ? 'bg-blue-100 text-blue-600' :
+                        loadingContent.type === 'joke' ? 'bg-yellow-100 text-yellow-600' :
+                        loadingContent.type === 'fact' ? 'bg-green-100 text-green-600' :
+                        loadingContent.type === 'tip' ? 'bg-purple-100 text-purple-600' :
+                        'bg-pink-100 text-pink-600'
+                      }`}>
+                        {loadingContent.type === 'quote' ? '💬 Quote' :
+                         loadingContent.type === 'joke' ? '😄 Dev Humor' :
+                         loadingContent.type === 'fact' ? '🧠 Fun Fact' :
+                         loadingContent.type === 'tip' ? '💡 Pro Tip' :
+                         '✨ Building Magic'}
+                      </span>
+                    </div>
+                    
+                    {/* Content text */}
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      {loadingContent.type === 'quote' ? `"${loadingContent.text}"` : loadingContent.text}
+                    </p>
+                    
+                    {/* Author for quotes */}
+                    {loadingContent.type === 'quote' && 'author' in loadingContent && (
+                      <p className="text-xs text-gray-400 mt-2">
+                        — {loadingContent.author}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             )}

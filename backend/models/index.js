@@ -292,20 +292,33 @@ class ChatSessionAdapter {
 
   async save() {
     if (this._isNew) {
+      // Build settings JSON from individual fields
+      const settings = {
+        temperature: this.temperature || this.settings?.temperature || 0.7,
+        maxTokens: this.maxTokens || this.settings?.maxTokens || 2000,
+        mode: this.settings?.mode || 'balanced',
+        provider: this.settings?.provider || 'mistral',
+        model: this.model || this.settings?.model,
+        context: this.context || this.settings?.context || {},
+      };
+      
+      // Build stats JSON from individual fields
+      const stats = {
+        messageCount: this.stats?.messageCount || this.messageCount || 0,
+        totalTokens: this.stats?.totalTokens || this.totalTokens || 0,
+        durationMs: this.stats?.durationMs || 0,
+        lastMessageAt: this.stats?.lastMessageAt || this.lastMessageAt,
+      };
+      
       const createData = {
         sessionId: this.sessionId,
         userId: this.userId,
         agentId: this.agentId,
         name: this.name,
-        description: this.description,
+        description: this.description || '',
         tags: this.tags || [],
-        context: this.context || {},
-        model: this.model,
-        temperature: this.temperature,
-        maxTokens: this.maxTokens,
-        messageCount: this.stats?.messageCount || this.messageCount || 0,
-        totalTokens: this.stats?.totalTokens || this.totalTokens || 0,
-        lastMessageAt: this.stats?.lastMessageAt || this.lastMessageAt,
+        settings: settings,
+        stats: stats,
         isActive: this.isActive !== undefined ? this.isActive : true,
         isArchived: this.isArchived || false,
       };
@@ -314,17 +327,33 @@ class ChatSessionAdapter {
       this._isNew = false;
       return this;
     } else {
+      // Build updated settings/stats JSON
+      const settings = {
+        temperature: this.temperature || this.settings?.temperature,
+        maxTokens: this.maxTokens || this.settings?.maxTokens,
+        mode: this.settings?.mode,
+        provider: this.settings?.provider,
+        model: this.model || this.settings?.model,
+        context: this.context || this.settings?.context,
+      };
+      
+      const stats = {
+        messageCount: this.stats?.messageCount || this.messageCount,
+        totalTokens: this.stats?.totalTokens || this.totalTokens,
+        durationMs: this.stats?.durationMs,
+        lastMessageAt: this.stats?.lastMessageAt || this.lastMessageAt,
+      };
+      
       const result = await prisma.chatSession.update({
         where: { id: this.id },
         data: {
           name: this.name,
           description: this.description,
           tags: this.tags,
+          settings: settings,
+          stats: stats,
           isActive: this.isActive,
           isArchived: this.isArchived,
-          messageCount: this.stats?.messageCount || this.messageCount,
-          totalTokens: this.stats?.totalTokens || this.totalTokens,
-          lastMessageAt: this.stats?.lastMessageAt || this.lastMessageAt,
         },
       });
       Object.assign(this, result);
@@ -398,6 +427,56 @@ class ChatSessionAdapter {
       return { deletedCount: 1 };
     } catch (_error) {
       return { deletedCount: 0 };
+    }
+  }
+
+  // Mongoose-style updateOne for session stats updates
+  static async updateOne(query, update) {
+    try {
+      const where = {};
+      if (query.sessionId) where.sessionId = query.sessionId;
+      if (query.userId) where.userId = query.userId;
+      if (query.id) where.id = query.id;
+      
+      // Find the existing session first
+      const existing = await prisma.chatSession.findFirst({ where });
+      if (!existing) {
+        return { modifiedCount: 0 };
+      }
+      
+      // Handle MongoDB-style $set updates
+      const setData = update.$set || update;
+      const updateData = {};
+      
+      // Handle nested stats updates (e.g., 'stats.messageCount')
+      if (setData['stats.messageCount'] !== undefined || 
+          setData['stats.lastMessageAt'] !== undefined ||
+          setData['stats.totalTokens'] !== undefined) {
+        const currentStats = existing.stats || {};
+        updateData.stats = {
+          ...currentStats,
+          messageCount: setData['stats.messageCount'] ?? currentStats.messageCount,
+          lastMessageAt: setData['stats.lastMessageAt'] ?? currentStats.lastMessageAt,
+          totalTokens: setData['stats.totalTokens'] ?? currentStats.totalTokens,
+          durationMs: setData['stats.durationMs'] ?? currentStats.durationMs ?? 0,
+        };
+      }
+      
+      // Handle direct field updates
+      if (setData.updatedAt) updateData.updatedAt = setData.updatedAt;
+      if (setData.name) updateData.name = setData.name;
+      if (setData.isActive !== undefined) updateData.isActive = setData.isActive;
+      if (setData.isArchived !== undefined) updateData.isArchived = setData.isArchived;
+      
+      await prisma.chatSession.update({
+        where: { id: existing.id },
+        data: updateData,
+      });
+      
+      return { modifiedCount: 1 };
+    } catch (error) {
+      console.error('ChatSession.updateOne error:', error);
+      return { modifiedCount: 0 };
     }
   }
 }
@@ -1135,10 +1214,21 @@ class ChatInteractionAdapter {
 
   async save() {
     if (this._isNew) {
+      // If agentId is a slug (like "bishop-burger"), look up the actual agent id
+      let resolvedAgentId = this.agentId;
+      if (this.agentId && !this.agentId.startsWith('c')) {
+        // It's likely a slug, not a cuid - look up the agent
+        const agent = await prisma.agent.findUnique({ 
+          where: { agentId: this.agentId },
+          select: { id: true }
+        });
+        resolvedAgentId = agent?.id || null;
+      }
+      
       const createData = {
         conversationId: this.conversationId,
         userId: this.userId,
-        agentId: this.agentId,
+        agentId: resolvedAgentId, // Use resolved cuid
         channel: this.channel || 'web',
         language: this.language || 'en',
         messages: this.messages || [],

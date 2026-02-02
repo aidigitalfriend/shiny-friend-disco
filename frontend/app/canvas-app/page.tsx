@@ -258,6 +258,76 @@ const DEVICE_SIZES = {
   mobile: { width: '375px', height: '812px' },
 };
 
+// Entertaining loading content
+const LOADING_QUOTES = [
+  { text: "The best error message is the one that never shows up.", author: "Thomas Fuchs" },
+  { text: "First, solve the problem. Then, write the code.", author: "John Johnson" },
+  { text: "Code is like humor. When you have to explain it, it's bad.", author: "Cory House" },
+  { text: "Simplicity is the soul of efficiency.", author: "Austin Freeman" },
+  { text: "Make it work, make it right, make it fast.", author: "Kent Beck" },
+  { text: "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.", author: "Martin Fowler" },
+  { text: "The only way to go fast is to go well.", author: "Robert C. Martin" },
+  { text: "Programs must be written for people to read, and only incidentally for machines to execute.", author: "Harold Abelson" },
+  { text: "Walking on water and developing software from a specification are easy if both are frozen.", author: "Edward V. Berard" },
+  { text: "Talk is cheap. Show me the code.", author: "Linus Torvalds" },
+];
+
+const LOADING_JOKES = [
+  "Why do programmers prefer dark mode? Because light attracts bugs! 🐛",
+  "There are only 10 types of people in this world: those who understand binary and those who don't. 🤓",
+  "A SQL query walks into a bar, walks up to two tables and asks... 'Can I join you?' 🍺",
+  "Why do Java developers wear glasses? Because they can't C#! 👓",
+  "How many programmers does it take to change a light bulb? None, that's a hardware problem! 💡",
+  "!false — It's funny because it's true. 😄",
+  "A programmer's wife tells him: 'Go to the store and buy a loaf of bread. If they have eggs, buy a dozen.' He comes home with 12 loaves of bread. 🍞",
+  "Why do programmers hate nature? It has too many bugs! 🌳",
+  "I would tell you a UDP joke, but you might not get it. 📡",
+  "There's no place like 127.0.0.1 🏠",
+  "CSS is like a girlfriend: Doesn't matter how much you ask, she'll never center things for you. 😅",
+  "Why did the developer go broke? Because he used up all his cache! 💸",
+];
+
+const LOADING_FUN_FACTS = [
+  "The first computer bug was an actual bug — a moth stuck in a Harvard computer in 1947! 🦋",
+  "The first website ever created is still online at info.cern.ch 🌐",
+  "JavaScript was created in just 10 days by Brendan Eich in 1995! ⚡",
+  "There are over 700 programming languages in existence! 🗣️",
+  "The average developer writes about 10-50 lines of production code per day 📝",
+  "Git was created by Linus Torvalds in just 2 weeks! 🚀",
+  "The term 'debugging' came from Admiral Grace Hopper finding a literal bug! 🐛",
+  "Stack Overflow was founded in 2008 and has saved millions of developers since! 🛟",
+  "The first programmer in history was Ada Lovelace in the 1840s! 👩‍💻",
+  "Python was named after Monty Python, not the snake! 🐍",
+  "The Apollo 11 guidance computer had less power than your calculator! 🚀",
+  "The first computer game was created in 1962 — called Spacewar! 🎮",
+];
+
+const LOADING_TIPS = [
+  "Pro tip: Use semantic HTML for better accessibility and SEO! 🎯",
+  "Did you know? CSS Grid and Flexbox can be used together for powerful layouts! 💪",
+  "Tip: Always optimize images for web to improve load times! 🖼️",
+  "Remember: Mobile-first design leads to better responsive experiences! 📱",
+  "Pro tip: Use CSS variables for consistent theming across your app! 🎨",
+  "Did you know? Lazy loading images can significantly improve initial page load! ⚡",
+  "Tip: Use meaningful commit messages — your future self will thank you! 📝",
+  "Remember: Accessibility isn't optional, it's essential! ♿",
+  "Pro tip: Keep your functions small and focused on one task! 🎯",
+  "Did you know? The average user leaves a page if it takes more than 3 seconds to load! ⏱️",
+];
+
+const LOADING_ENCOURAGEMENTS = [
+  "Your app is going to be amazing! ✨",
+  "Great ideas take shape one line at a time! 🌟",
+  "Building something awesome for you... 🛠️",
+  "Your creativity + AI = Magic! 🪄",
+  "Almost there! Good things take a moment... ⏳",
+  "Turning your vision into reality... 🎨",
+  "Crafting pixel-perfect experiences... 💎",
+  "The AI is working its magic... 🔮",
+  "Creating something beautiful just for you... 🌈",
+  "Innovation in progress... 🚀",
+];
+
 // Helper function to create file structure from generated code
 const createFilesFromCode = (code: string, appName: string): FileNode[] => {
   // For now, canvas generates single HTML files with embedded CSS/JS
@@ -950,6 +1020,50 @@ function CanvasAppInner() {
     progressMessage: '',
     streamingCode: '',
   });
+
+  // Entertaining loading content states
+  const [loadingContentIndex, setLoadingContentIndex] = useState(0);
+  const [loadingContentType, setLoadingContentType] = useState<'quote' | 'joke' | 'fact' | 'tip' | 'encouragement'>('encouragement');
+  
+  // Rotate through entertaining content while generating
+  useEffect(() => {
+    if (!genState.isGenerating) return;
+    
+    // Pick a random starting content type
+    const contentTypes: ('quote' | 'joke' | 'fact' | 'tip' | 'encouragement')[] = ['quote', 'joke', 'fact', 'tip', 'encouragement'];
+    setLoadingContentType(contentTypes[Math.floor(Math.random() * contentTypes.length)]);
+    setLoadingContentIndex(0);
+    
+    // Rotate content every 5 seconds
+    const interval = setInterval(() => {
+      // Randomly switch content type sometimes
+      if (Math.random() > 0.7) {
+        setLoadingContentType(contentTypes[Math.floor(Math.random() * contentTypes.length)]);
+        setLoadingContentIndex(0);
+      } else {
+        setLoadingContentIndex(prev => prev + 1);
+      }
+    }, 5000);
+    
+    return () => clearInterval(interval);
+  }, [genState.isGenerating]);
+
+  // Get current loading content
+  const getLoadingContent = () => {
+    switch (loadingContentType) {
+      case 'quote':
+        const quote = LOADING_QUOTES[loadingContentIndex % LOADING_QUOTES.length];
+        return { type: 'quote' as const, text: quote.text, author: quote.author };
+      case 'joke':
+        return { type: 'joke' as const, text: LOADING_JOKES[loadingContentIndex % LOADING_JOKES.length] };
+      case 'fact':
+        return { type: 'fact' as const, text: LOADING_FUN_FACTS[loadingContentIndex % LOADING_FUN_FACTS.length] };
+      case 'tip':
+        return { type: 'tip' as const, text: LOADING_TIPS[loadingContentIndex % LOADING_TIPS.length] };
+      case 'encouragement':
+        return { type: 'encouragement' as const, text: LOADING_ENCOURAGEMENTS[loadingContentIndex % LOADING_ENCOURAGEMENTS.length] };
+    }
+  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -2006,31 +2120,108 @@ function CanvasAppInner() {
           {/* Preview/Code Area */}
           <div className={`relative overflow-hidden transition-all duration-300 ease-in-out ${activePanel ? 'flex-1' : 'w-full'} ${darkMode ? 'bg-gray-800/30' : 'bg-gray-50/30'}`}>
             {genState.isGenerating && (
-              <div className={`absolute inset-0 z-40 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in ${darkMode ? 'bg-gray-900/80' : 'bg-white/80'}`}>
-                <div className="relative mb-6">
-                  <div className="w-16 h-16 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-xl">{selectedModel.icon}</span>
+              <div className={`absolute inset-0 z-40 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in ${darkMode ? 'bg-gray-900/90' : 'bg-white/90'}`}>
+                {/* Main loading container */}
+                <div className="max-w-lg w-full px-8 text-center">
+                  {/* Animated icon with glow */}
+                  <div className="relative mb-8">
+                    <div className="w-20 h-20 mx-auto relative">
+                      <div className={`absolute inset-0 rounded-full animate-ping opacity-20 ${darkMode ? 'bg-indigo-500' : 'bg-indigo-400'}`}></div>
+                      <div className="absolute inset-0 border-4 border-indigo-200/30 border-t-indigo-600 rounded-full animate-spin"></div>
+                      <div className="absolute inset-2 border-4 border-purple-200/30 border-b-purple-500 rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-3xl animate-bounce">{selectedModel.icon}</span>
+                      </div>
+                    </div>
+                    {/* Floating particles */}
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-40 h-40 pointer-events-none">
+                      <div className="absolute top-0 left-0 w-2 h-2 bg-indigo-400 rounded-full animate-float opacity-60"></div>
+                      <div className="absolute top-4 right-0 w-1.5 h-1.5 bg-purple-400 rounded-full animate-float-delayed opacity-60"></div>
+                      <div className="absolute bottom-0 left-4 w-1 h-1 bg-pink-400 rounded-full animate-float opacity-40"></div>
+                    </div>
                   </div>
-                </div>
-                <div className="text-center max-w-md px-6">
-                  <p className={`text-lg font-bold tracking-tight ${darkMode ? 'text-white' : 'text-gray-800'}`}>{genState.progressMessage}</p>
-                  <p className="text-sm text-gray-500 mt-1">Using {selectedModel.name} • {selectedModel.provider}</p>
+
+                  {/* Status header */}
+                  <p className={`text-xl font-bold tracking-tight mb-1 ${darkMode ? 'text-white' : 'text-gray-800'}`}>
+                    {genState.progressMessage || 'Building your application...'}
+                  </p>
+                  <p className={`text-sm mb-6 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    Using {selectedModel.name} • {selectedModel.provider}
+                  </p>
+
+                  {/* Progress indicator */}
                   {genState.streamingCode && (
-                    <div className="mt-4 text-left">
-                      <p className="text-[10px] text-indigo-600 font-bold uppercase mb-2">
-                        Generating {genState.streamingCode.length.toLocaleString()} characters...
-                      </p>
-                      <div className={`h-1 rounded-full overflow-hidden ${darkMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
-                        <div className="h-full bg-indigo-600 rounded-full animate-pulse" style={{ width: '60%' }}></div>
+                    <div className="mb-8">
+                      <div className="flex items-center justify-center gap-2 mb-3">
+                        <span className="text-xs text-indigo-500 font-bold uppercase tracking-wider animate-pulse">
+                          ⚡ Generating
+                        </span>
+                        <span className={`text-lg font-mono font-bold ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`}>
+                          {genState.streamingCode.length.toLocaleString()}
+                        </span>
+                        <span className="text-xs text-gray-500">characters</span>
+                      </div>
+                      <div className={`h-2 rounded-full overflow-hidden ${darkMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
+                        <div 
+                          className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-300"
+                          style={{ 
+                            width: `${Math.min(95, Math.max(10, genState.streamingCode.length / 100))}%`,
+                            animation: 'shimmer 2s linear infinite'
+                          }}
+                        ></div>
                       </div>
                     </div>
                   )}
+
+                  {/* Entertaining content card */}
+                  {(() => {
+                    const content = getLoadingContent();
+                    return (
+                      <div className={`rounded-2xl p-6 mb-6 transition-all duration-500 animate-fade-in ${
+                        darkMode ? 'bg-gray-800/50 border border-gray-700/50' : 'bg-gray-50 border border-gray-100'
+                      }`}>
+                        {/* Content type badge */}
+                        <div className="flex items-center justify-center gap-2 mb-3">
+                          <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full ${
+                            content.type === 'quote' ? 'bg-blue-500/20 text-blue-400' :
+                            content.type === 'joke' ? 'bg-yellow-500/20 text-yellow-400' :
+                            content.type === 'fact' ? 'bg-green-500/20 text-green-400' :
+                            content.type === 'tip' ? 'bg-purple-500/20 text-purple-400' :
+                            'bg-pink-500/20 text-pink-400'
+                          }`}>
+                            {content.type === 'quote' ? '💬 Quote' :
+                             content.type === 'joke' ? '😄 Dev Humor' :
+                             content.type === 'fact' ? '🧠 Fun Fact' :
+                             content.type === 'tip' ? '💡 Pro Tip' :
+                             '✨ Building Magic'}
+                          </span>
+                        </div>
+                        
+                        {/* Content text */}
+                        <p className={`text-sm leading-relaxed ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+                          {content.type === 'quote' ? `"${content.text}"` : content.text}
+                        </p>
+                        
+                        {/* Author for quotes */}
+                        {content.type === 'quote' && 'author' in content && (
+                          <p className={`text-xs mt-2 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                            — {content.author}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  {/* Cancel button */}
                   <button
                     onClick={cancelGeneration}
-                    className={`mt-4 px-4 py-2 text-xs font-medium rounded-lg transition-all ${darkMode ? 'text-gray-400 hover:text-red-400 hover:bg-red-500/10' : 'text-gray-600 hover:text-red-600 hover:bg-red-50'}`}
+                    className={`px-6 py-2.5 text-sm font-medium rounded-xl transition-all border ${
+                      darkMode 
+                        ? 'text-gray-400 border-gray-700 hover:text-red-400 hover:border-red-500/50 hover:bg-red-500/10' 
+                        : 'text-gray-500 border-gray-200 hover:text-red-500 hover:border-red-300 hover:bg-red-50'
+                    }`}
                   >
-                    Cancel
+                    Cancel Generation
                   </button>
                 </div>
               </div>
