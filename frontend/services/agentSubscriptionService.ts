@@ -3,10 +3,8 @@
  * Handles subscription operations via API calls to backend
  */
 
-const API_BASE =
-  process.env.NODE_ENV === 'production'
-    ? 'https://onelastai.co/api'
-    : 'http://localhost:3005/api';
+// Always use relative path - let Next.js API routes handle proxying to backend
+const API_BASE = '/api';
 
 export interface AgentSubscription {
   _id: string;
@@ -122,7 +120,11 @@ class AgentSubscriptionService {
   async getUserSubscriptions(userId: string): Promise<AgentSubscription[]> {
     try {
       const response = await fetch(
-        `${API_BASE}/agent/subscriptions/user/${userId}`
+        `${API_BASE}/agent/subscriptions/user/${userId}`,
+        {
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+        }
       );
 
       if (!response.ok) {
