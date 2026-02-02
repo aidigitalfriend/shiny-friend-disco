@@ -17,7 +17,7 @@ interface ChatMessage {
   isSystemMessage?: boolean;
 }
 
-type ModelProvider = 'One Last AI' | 'Image Generator' | 'Maula AI' | 'Code Builder' | 'Fast Coding' | 'Planner' | 'Designer';
+type ModelProvider = 'Nova AI' | 'Vision AI' | 'Maula AI' | 'Design AI' | 'Architect AI' | 'Turbo AI' | 'Lightning AI';
 
 interface ModelOption {
   id: string;
@@ -70,11 +70,11 @@ type ActivePanel = 'workspace' | 'assistant' | 'history' | 'tools' | 'files' | n
 type ConversationPhase = 'initial' | 'gathering' | 'confirming' | 'building' | 'editing';
 
 const MODELS: ModelOption[] = [
-  // One Last AI - Anthropic Claude (Best for app building)
+  // Nova AI - Anthropic Claude (Best for app building)
   {
     id: 'claude-sonnet-4-20250514',
     name: 'Nova',
-    provider: 'One Last AI',
+    provider: 'Nova AI',
     description: 'Best for building apps - highly recommended.',
     icon: '🌟',
     backendProvider: 'anthropic',
@@ -82,7 +82,7 @@ const MODELS: ModelOption[] = [
   {
     id: 'claude-opus-4-20250514',
     name: 'Nova Pro',
-    provider: 'One Last AI',
+    provider: 'Nova AI',
     description: 'Most powerful AI for complex apps.',
     icon: '💫',
     backendProvider: 'anthropic',
@@ -90,42 +90,42 @@ const MODELS: ModelOption[] = [
   // Maula AI - Mistral (Platform Branding)
   {
     id: 'mistral-large-2501',
-    name: 'Maula Large',
+    name: 'Maula',
     provider: 'Maula AI',
     description: 'Creative and versatile AI assistant.',
     icon: '🔮',
     backendProvider: 'mistral',
   },
   {
-    id: 'codestral-latest',
+    id: 'codestral-2501',
     name: 'Maula Code',
     provider: 'Maula AI',
     description: 'Optimized for code generation.',
     icon: '💻',
     backendProvider: 'mistral',
   },
-  // Image Generator - OpenAI (Best for visual apps)
+  // Vision AI - OpenAI (Best for visual apps)
   {
     id: 'gpt-4o',
-    name: 'Vision Pro',
-    provider: 'Image Generator',
+    name: 'Vision',
+    provider: 'Vision AI',
     description: 'Best for visual and image-rich apps.',
     icon: '🎨',
     backendProvider: 'openai',
   },
   {
     id: 'gpt-4o-mini',
-    name: 'Vision Fast',
-    provider: 'Image Generator',
+    name: 'Vision Lite',
+    provider: 'Vision AI',
     description: 'Fast and cost-effective.',
     icon: '⚡',
     backendProvider: 'openai',
   },
-  // Designer - Gemini (Good for UI design)
+  // Design AI - Gemini (Good for UI design)
   {
     id: 'gemini-2.0-flash',
     name: 'Design Flash',
-    provider: 'Designer',
+    provider: 'Design AI',
     description: 'Fast UI design and layouts.',
     icon: '🎯',
     backendProvider: 'gemini',
@@ -133,16 +133,16 @@ const MODELS: ModelOption[] = [
   {
     id: 'gemini-2.5-pro-preview-05-06',
     name: 'Design Pro',
-    provider: 'Designer',
+    provider: 'Design AI',
     description: 'Advanced reasoning for complex UI.',
     icon: '🧠',
     backendProvider: 'gemini',
   },
-  // Planner - xAI Grok (Strategic planning)
+  // Architect AI - xAI Grok (Strategic planning)
   {
     id: 'grok-3',
     name: 'Architect',
-    provider: 'Planner',
+    provider: 'Architect AI',
     description: 'Strategic planning and architecture.',
     icon: '📐',
     backendProvider: 'xai',
@@ -150,16 +150,16 @@ const MODELS: ModelOption[] = [
   {
     id: 'grok-3-fast',
     name: 'Architect Fast',
-    provider: 'Planner',
+    provider: 'Architect AI',
     description: 'Quick planning and prototyping.',
     icon: '🚀',
     backendProvider: 'xai',
   },
-  // Code Builder - Groq (Ultra-fast inference)
+  // Turbo AI - Groq (Ultra-fast inference)
   {
     id: 'llama-3.3-70b-versatile',
-    name: 'Turbo Code',
-    provider: 'Code Builder',
+    name: 'Turbo',
+    provider: 'Turbo AI',
     description: 'Ultra-fast code generation.',
     icon: '⚡',
     backendProvider: 'groq',
@@ -167,16 +167,16 @@ const MODELS: ModelOption[] = [
   {
     id: 'llama-3.1-8b-instant',
     name: 'Turbo Instant',
-    provider: 'Code Builder',
+    provider: 'Turbo AI',
     description: 'Instant responses for quick edits.',
     icon: '💨',
     backendProvider: 'groq',
   },
-  // Fast Coding - Cerebras (Fastest for code)
+  // Lightning AI - Cerebras (Fastest for code)
   {
     id: 'llama-3.3-70b',
     name: 'Lightning',
-    provider: 'Fast Coding',
+    provider: 'Lightning AI',
     description: 'Fastest code generation available.',
     icon: '⚡',
     backendProvider: 'cerebras',
@@ -184,7 +184,7 @@ const MODELS: ModelOption[] = [
   {
     id: 'llama3.1-8b',
     name: 'Lightning Lite',
-    provider: 'Fast Coding',
+    provider: 'Lightning AI',
     description: 'Quick and efficient for small changes.',
     icon: '✨',
     backendProvider: 'cerebras',
@@ -898,12 +898,19 @@ function CanvasAppInner() {
   
   // Get user ID for scoped storage
   const userId = authState.user?.id ?? null;
+  const authLoading = authState.isLoading;
   
-  // User-scoped localStorage key generators
-  const getHistoryKey = useCallback(() => 
-    userId ? `canvas_builder_history_${userId}` : 'canvas_builder_history_guest', [userId]);
-  const getDarkModeKey = useCallback(() => 
-    userId ? `canvas_dark_mode_${userId}` : 'canvas_dark_mode_guest', [userId]);
+  // User-scoped localStorage key generators - use 'guest' until auth is confirmed
+  const getHistoryKey = useCallback(() => {
+    // Don't use user-scoped key until auth loading is complete
+    if (authLoading) return null; // Return null while loading to prevent premature reads
+    return userId ? `canvas_builder_history_${userId}` : 'canvas_builder_history_guest';
+  }, [userId, authLoading]);
+  
+  const getDarkModeKey = useCallback(() => {
+    if (authLoading) return null;
+    return userId ? `canvas_dark_mode_${userId}` : 'canvas_dark_mode_guest';
+  }, [userId, authLoading]);
   
   // Check AI access based on subscription
   const { canUseAI, isAuthenticated, loading: aiAccessLoading } = useAIAccess();
@@ -960,9 +967,11 @@ function CanvasAppInner() {
     return () => document.removeEventListener('click', handleClickOutside);
   }, [openMenuId]);
 
-  // Load history from user-scoped localStorage
+  // Load history from user-scoped localStorage - only after auth loads
   useEffect(() => {
     const historyKey = getHistoryKey();
+    if (!historyKey) return; // Don't load until auth is ready
+    
     const saved = localStorage.getItem(historyKey);
     if (saved)
       try {
@@ -976,6 +985,8 @@ function CanvasAppInner() {
   useEffect(() => {
     if (darkModeLoaded) return;
     const darkModeKey = getDarkModeKey();
+    if (!darkModeKey) return; // Don't load until auth is ready
+    
     const saved = localStorage.getItem(darkModeKey);
     if (saved) {
       try {
@@ -991,6 +1002,7 @@ function CanvasAppInner() {
   useEffect(() => {
     if (!darkModeLoaded) return; // Don't save until loaded
     const darkModeKey = getDarkModeKey();
+    if (!darkModeKey) return; // Don't save until auth is ready
     localStorage.setItem(darkModeKey, JSON.stringify(darkMode));
   }, [darkMode, getDarkModeKey, darkModeLoaded]);
 
@@ -1057,7 +1069,9 @@ function CanvasAppInner() {
   const saveHistory = useCallback((newHistory: GeneratedApp[]) => {
     setHistory(newHistory);
     const historyKey = getHistoryKey();
-    localStorage.setItem(historyKey, JSON.stringify(newHistory));
+    if (historyKey) {
+      localStorage.setItem(historyKey, JSON.stringify(newHistory));
+    }
   }, [getHistoryKey]);
 
   // Natural, conversational AI responses
@@ -1926,8 +1940,7 @@ function CanvasAppInner() {
               if (currentApp) {
                 if (confirm('Delete this project from history?')) {
                   const newHistory = history.filter((h) => h.id !== currentApp.id);
-                  localStorage.setItem('canvas_builder_history', JSON.stringify(newHistory));
-                  setHistory(newHistory);
+                  saveHistory(newHistory);
                   setCurrentApp(null);
                   setChatMessages([]);
                   setConversationPhase('initial');
@@ -2348,7 +2361,7 @@ function CanvasAppInner() {
                     
                     {/* Provider Tabs */}
                     <div className="flex flex-wrap gap-1 mb-3">
-                      {(['One Last AI', 'Maula AI', 'Image Generator', 'Designer', 'Planner', 'Code Builder', 'Fast Coding'] as ModelProvider[]).map((provider) => (
+                      {(['Nova AI', 'Maula AI', 'Vision AI', 'Design AI', 'Architect AI', 'Turbo AI', 'Lightning AI'] as ModelProvider[]).map((provider) => (
                         <button
                           key={provider}
                           onClick={() => {
@@ -2357,12 +2370,12 @@ function CanvasAppInner() {
                           }}
                           className={`px-2 py-1 text-[10px] font-bold rounded-lg transition-all ${
                             selectedModel.provider === provider
-                              ? provider === 'One Last AI' ? darkMode ? 'bg-purple-900/50 text-purple-300 ring-1 ring-purple-700' : 'bg-purple-100 text-purple-700 ring-1 ring-purple-300' :
-                                provider === 'Image Generator' ? darkMode ? 'bg-emerald-900/50 text-emerald-300 ring-1 ring-emerald-700' : 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300' :
-                                provider === 'Designer' ? darkMode ? 'bg-green-900/50 text-green-300 ring-1 ring-green-700' : 'bg-green-100 text-green-700 ring-1 ring-green-300' :
-                                provider === 'Planner' ? darkMode ? 'bg-blue-900/50 text-blue-300 ring-1 ring-blue-700' : 'bg-blue-100 text-blue-700 ring-1 ring-blue-300' :
+                              ? provider === 'Nova AI' ? darkMode ? 'bg-purple-900/50 text-purple-300 ring-1 ring-purple-700' : 'bg-purple-100 text-purple-700 ring-1 ring-purple-300' :
+                                provider === 'Vision AI' ? darkMode ? 'bg-emerald-900/50 text-emerald-300 ring-1 ring-emerald-700' : 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300' :
+                                provider === 'Design AI' ? darkMode ? 'bg-green-900/50 text-green-300 ring-1 ring-green-700' : 'bg-green-100 text-green-700 ring-1 ring-green-300' :
+                                provider === 'Architect AI' ? darkMode ? 'bg-blue-900/50 text-blue-300 ring-1 ring-blue-700' : 'bg-blue-100 text-blue-700 ring-1 ring-blue-300' :
                                 provider === 'Maula AI' ? darkMode ? 'bg-pink-900/50 text-pink-300 ring-1 ring-pink-700' : 'bg-pink-100 text-pink-700 ring-1 ring-pink-300' :
-                                provider === 'Code Builder' ? darkMode ? 'bg-orange-900/50 text-orange-300 ring-1 ring-orange-700' : 'bg-orange-100 text-orange-700 ring-1 ring-orange-300' :
+                                provider === 'Turbo AI' ? darkMode ? 'bg-orange-900/50 text-orange-300 ring-1 ring-orange-700' : 'bg-orange-100 text-orange-700 ring-1 ring-orange-300' :
                                 darkMode ? 'bg-yellow-900/50 text-yellow-300 ring-1 ring-yellow-700' : 'bg-yellow-100 text-yellow-700 ring-1 ring-yellow-300'
                               : darkMode ? 'bg-gray-800 text-gray-400 hover:bg-gray-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                           }`}
@@ -2413,6 +2426,115 @@ function CanvasAppInner() {
                           className="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
                         />
                       </label>
+                      <label className={`flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-all ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-50 hover:bg-gray-100'}`}>
+                        <div className="flex items-center gap-3">
+                          <span className={`w-2 h-2 rounded-full ${darkMode ? 'bg-purple-500' : 'bg-amber-500'}`}></span>
+                          <span className={`text-xs font-medium ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>Dark Mode</span>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={darkMode}
+                          onChange={() => setDarkMode(!darkMode)}
+                          className="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Subscription Status */}
+                  <div>
+                    <h4 className={`text-[10px] font-bold uppercase mb-3 ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>Subscription</h4>
+                    <div className={`rounded-xl p-4 border ${
+                      canUseAI 
+                        ? darkMode ? 'bg-green-900/20 border-green-800' : 'bg-green-50 border-green-200'
+                        : darkMode ? 'bg-amber-900/20 border-amber-800' : 'bg-amber-50 border-amber-200'
+                    }`}>
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                          canUseAI 
+                            ? 'bg-gradient-to-br from-green-400 to-emerald-600' 
+                            : 'bg-gradient-to-br from-amber-400 to-orange-600'
+                        }`}>
+                          {canUseAI ? (
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
+                          ) : (
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                          )}
+                        </div>
+                        <div>
+                          <p className={`font-semibold text-sm ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                            {canUseAI ? 'AI Enabled' : 'AI Locked'}
+                          </p>
+                          <p className={`text-[10px] ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                            {canUseAI ? 'All features unlocked' : 'Upgrade to unlock'}
+                          </p>
+                        </div>
+                      </div>
+                      {canUseAI ? (
+                        <div className={`text-[10px] ${darkMode ? 'text-green-300' : 'text-green-700'}`}>
+                          <p>✓ Unlimited AI generations</p>
+                          <p>✓ All 7 AI providers</p>
+                          <p>✓ Real-time streaming</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <p className={`text-[10px] ${darkMode ? 'text-amber-300' : 'text-amber-700'}`}>
+                            Subscribe to any AI Agent with Weekly or Monthly plan to unlock Canvas.
+                          </p>
+                          <Link
+                            href="/agents"
+                            className="block w-full text-center px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-semibold rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all"
+                          >
+                            Browse AI Agents
+                          </Link>
+                          <Link
+                            href="/pricing"
+                            className={`block w-full text-center px-3 py-2 text-xs font-medium rounded-lg transition-all ${
+                              darkMode ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                            }`}
+                          >
+                            View Pricing
+                          </Link>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Quick Links */}
+                  <div>
+                    <h4 className={`text-[10px] font-bold uppercase mb-3 ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>Quick Links</h4>
+                    <div className="space-y-2">
+                      <Link
+                        href="/dashboard"
+                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${darkMode ? 'bg-gray-800 hover:bg-gray-700 text-gray-300' : 'bg-gray-50 hover:bg-gray-100 text-gray-700'}`}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        <span className="text-xs font-medium">Dashboard</span>
+                      </Link>
+                      <Link
+                        href="/agents"
+                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${darkMode ? 'bg-gray-800 hover:bg-gray-700 text-gray-300' : 'bg-gray-50 hover:bg-gray-100 text-gray-700'}`}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <span className="text-xs font-medium">AI Agents</span>
+                      </Link>
+                      <Link
+                        href="/support"
+                        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${darkMode ? 'bg-gray-800 hover:bg-gray-700 text-gray-300' : 'bg-gray-50 hover:bg-gray-100 text-gray-700'}`}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span className="text-xs font-medium">Help & Support</span>
+                      </Link>
                     </div>
                   </div>
                 </div>

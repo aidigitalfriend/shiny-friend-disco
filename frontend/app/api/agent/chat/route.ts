@@ -357,7 +357,7 @@ const anthropicProvider: AIProvider = {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: model || 'claude-3-haiku-20240307',
+        model: model || 'claude-haiku-4-20250514',
         system: systemPrompt || 'You are a helpful AI assistant.',
         messages: [...userMessages, { role: 'user', content: userContent }],
         max_tokens: maxTokens,
@@ -476,7 +476,7 @@ const mistralProvider: AIProvider = {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: model || 'mistral-large-latest',
+        model: model || 'mistral-large-2501',
         messages,
         max_tokens: maxTokens,
         temperature,

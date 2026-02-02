@@ -324,7 +324,7 @@ export async function GET() {
       'embedding',
     ],
     models: {
-      chat: ['gpt-4o', 'gpt-4o-mini', 'gpt-3.5-turbo'],
+      chat: ['gpt-4o', 'gpt-4o-mini', 'gpt-4o-mini'],
       image: ['dall-e-3', 'dall-e-2'],
       transcription: ['whisper-1'],
       tts: ['tts-1', 'tts-1-hd'],

@@ -157,7 +157,7 @@ async function callLLM(messages, options = {}) {
   switch (selectedProvider) {
   case 'openai': {
     const response = await openai.chat.completions.create({
-      model: model || 'gpt-4-turbo',
+      model: model || 'gpt-4.1',
       messages: messages.map(m => ({
         role: m.role,
         content: m.content,
@@ -168,7 +168,7 @@ async function callLLM(messages, options = {}) {
     return {
       content: response.choices[0].message.content,
       provider: 'openai',
-      model: model || 'gpt-4-turbo',
+      model: model || 'gpt-4.1',
     };
   }
 
@@ -177,7 +177,7 @@ async function callLLM(messages, options = {}) {
     const otherMsgs = messages.filter(m => m.role !== 'system');
       
     const response = await anthropic.messages.create({
-      model: model || 'claude-3-5-sonnet-20241022',
+      model: model || 'claude-sonnet-4-20250514',
       max_tokens: maxTokens,
       system: systemMsg?.content || '',
       messages: otherMsgs.map(m => ({
@@ -188,7 +188,7 @@ async function callLLM(messages, options = {}) {
     return {
       content: response.content[0].text,
       provider: 'anthropic',
-      model: model || 'claude-3-5-sonnet-20241022',
+      model: model || 'claude-sonnet-4-20250514',
     };
   }
 
@@ -225,7 +225,7 @@ async function callLLM(messages, options = {}) {
 
   case 'xai': {
     const response = await xai.chat.completions.create({
-      model: model || 'grok-beta',
+      model: model || 'grok-3',
       messages: messages.map(m => ({
         role: m.role,
         content: m.content,
@@ -236,7 +236,7 @@ async function callLLM(messages, options = {}) {
     return {
       content: response.choices[0].message.content,
       provider: 'xai',
-      model: model || 'grok-beta',
+      model: model || 'grok-3',
     };
   }
 
@@ -264,7 +264,7 @@ async function callLLM(messages, options = {}) {
       baseURL: 'https://api.mistral.ai/v1',
     });
     const response = await mistralClient.chat.completions.create({
-      model: model || 'mistral-large-latest',
+      model: model || 'mistral-large-2501',
       messages: messages.map(m => ({
         role: m.role,
         content: m.content,
@@ -275,7 +275,7 @@ async function callLLM(messages, options = {}) {
     return {
       content: response.choices[0].message.content,
       provider: 'mistral',
-      model: model || 'mistral-large-latest',
+      model: model || 'mistral-large-2501',
     };
   }
 

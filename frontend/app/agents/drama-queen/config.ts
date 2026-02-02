@@ -64,7 +64,7 @@ export const dramaQueenConfig: AgentConfig = {
   aiProvider: {
     primary: 'mistral',
     fallbacks: ['anthropic', 'openai', 'xai'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     reasoning:
       'Mistral Large excels at creative expression, theatrical flair, and dramatic storytelling',
   },

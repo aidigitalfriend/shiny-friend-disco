@@ -408,14 +408,14 @@ export const LEGACY_PROVIDER_OPTIONS: ProviderModelOption[] = [
     label: 'OpenAI',
     models: [
       { value: 'gpt-4o-mini', label: 'GPT-4o Mini' },
-      { value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo' },
+      { value: 'gpt-4o', label: 'GPT-4o' },
     ],
   },
   {
     provider: 'anthropic',
     label: 'Anthropic',
     models: [
-      { value: 'claude-3-haiku-20240307', label: 'Claude 3 Haiku' },
+      { value: 'claude-haiku-4-20250514', label: 'Claude Haiku 4' },
       { value: 'claude-sonnet-4-20250514', label: 'Claude Sonnet 4' },
     ],
   },
@@ -423,39 +423,39 @@ export const LEGACY_PROVIDER_OPTIONS: ProviderModelOption[] = [
     provider: 'mistral',
     label: 'Mistral',
     models: [
-      { value: 'mistral-small-latest', label: 'Mistral Small' },
-      { value: 'mistral-medium-latest', label: 'Mistral Medium' },
+      { value: 'mistral-small-2501', label: 'Mistral Small' },
+      { value: 'mistral-large-2501', label: 'Mistral Large' },
     ],
   },
   {
     provider: 'groq',
     label: 'Groq',
     models: [
-      { value: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B' },
       { value: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B' },
+      { value: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B' },
     ],
   },
   {
     provider: 'cerebras',
     label: 'Cerebras',
     models: [
-      { value: 'llama3.1-8b', label: 'Llama 3.1 8B' },
       { value: 'llama-3.3-70b', label: 'Llama 3.3 70B' },
+      { value: 'llama3.1-8b', label: 'Llama 3.1 8B' },
     ],
   },
   {
     provider: 'xai',
     label: 'xAI',
     models: [
-      { value: 'grok-2', label: 'Grok-2' },
+      { value: 'grok-3', label: 'Grok 3' },
     ],
   },
   {
     provider: 'gemini',
     label: 'Google',
     models: [
-      { value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash' },
-      { value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro' },
+      { value: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash' },
+      { value: 'gemini-2.0-pro', label: 'Gemini 2.0 Pro' },
     ],
   },
 ];

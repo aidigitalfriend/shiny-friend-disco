@@ -114,6 +114,189 @@ const optionalAuth = async (req, res, next) => {
 };
 
 /**
+ * GET /api/canvas-projects
+ * List canvas projects for the user (root path - for canvas-app)
+ */
+router.get('/', optionalAuth, async (req, res) => {
+  try {
+    const userId = req.userId;
+    const result = await canvasManager.listProjects(userId);
+
+    if (result.success) {
+      res.json({
+        success: true,
+        projects: result.projects,
+      });
+    } else {
+      res.status(500).json({
+        success: false,
+        error: result.error,
+      });
+    }
+  } catch (error) {
+    console.error('[CanvasAPI] List projects error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to list projects',
+    });
+  }
+});
+
+/**
+ * POST /api/canvas-projects
+ * Save a canvas project (root path - for canvas-app)
+ */
+router.post('/', optionalAuth, [
+  body('name').optional().isString().isLength({ min: 1, max: 200 }),
+  body('description').optional().isString().isLength({ max: 1000 }),
+  body('code').optional().isString(),
+  body('thumbnail').optional().isString(),
+  body('tags').optional().isArray(),
+  body('metadata').optional().isObject(),
+], validateRequest, async (req, res) => {
+  try {
+    const { name, description, code, thumbnail, tags, metadata, ...otherData } = req.body;
+    const userId = req.userId;
+
+    const projectData = {
+      name: name || 'Untitled Project',
+      description: description || '',
+      code: code || '',
+      thumbnail,
+      tags: tags || [],
+      metadata: metadata || {},
+      ...otherData,
+      createdAt: new Date().toISOString(),
+    };
+
+    const result = await canvasManager.saveProject(projectData, userId);
+
+    if (result.success) {
+      res.json({
+        success: true,
+        projectId: result.projectId,
+        message: 'Project saved successfully',
+      });
+    } else {
+      res.status(500).json({
+        success: false,
+        error: result.error,
+      });
+    }
+  } catch (error) {
+    console.error('[CanvasAPI] Save project error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to save project',
+    });
+  }
+});
+
+/**
+ * GET /api/canvas-projects/:projectId
+ * Load a specific canvas project (root path - for canvas-app)
+ */
+router.get('/:projectId', optionalAuth, [
+  param('projectId').isString().isLength({ min: 1 }),
+], validateRequest, async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const userId = req.userId;
+    const result = await canvasManager.loadProject(projectId, userId);
+
+    if (result.success) {
+      res.json({
+        success: true,
+        project: result.project,
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        error: result.error || 'Project not found',
+      });
+    }
+  } catch (error) {
+    console.error('[CanvasAPI] Load project error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to load project',
+    });
+  }
+});
+
+/**
+ * PUT /api/canvas-projects/:projectId
+ * Update a canvas project (root path - for canvas-app)
+ */
+router.put('/:projectId', optionalAuth, [
+  param('projectId').isString().isLength({ min: 1 }),
+  body('name').optional().isString().isLength({ min: 1, max: 200 }),
+  body('description').optional().isString().isLength({ max: 1000 }),
+  body('code').optional().isString(),
+  body('thumbnail').optional().isString(),
+  body('tags').optional().isArray(),
+  body('metadata').optional().isObject(),
+], validateRequest, async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const userId = req.userId;
+    const updates = req.body;
+
+    const result = await canvasManager.updateProject(projectId, updates, userId);
+
+    if (result.success) {
+      res.json({
+        success: true,
+        message: 'Project updated successfully',
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        error: result.error || 'Project not found',
+      });
+    }
+  } catch (error) {
+    console.error('[CanvasAPI] Update project error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to update project',
+    });
+  }
+});
+
+/**
+ * DELETE /api/canvas-projects/:projectId
+ * Delete a canvas project (root path - for canvas-app)
+ */
+router.delete('/:projectId', optionalAuth, [
+  param('projectId').isString().isLength({ min: 1 }),
+], validateRequest, async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const userId = req.userId;
+    const result = await canvasManager.deleteProject(projectId, userId);
+
+    if (result.success) {
+      res.json({
+        success: true,
+        message: 'Project deleted successfully',
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        error: result.error || 'Project not found',
+      });
+    }
+  } catch (error) {
+    console.error('[CanvasAPI] Delete project error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to delete project',
+    });
+  }
+});
+
+/**
  * POST /api/canvas/projects
  * Save a canvas project (uses anonymous if not authenticated)
  */

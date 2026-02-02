@@ -7,16 +7,16 @@ import type { AgentState, AgentSession, ChatMessage, ModelOption } from '../type
 export const AVAILABLE_MODELS: ModelOption[] = [
   // Anthropic Claude Models
   {
-    id: 'claude-3-5-sonnet',
-    name: 'Claude 3.5 Sonnet',
+    id: 'claude-sonnet-4',
+    name: 'Claude Sonnet 4',
     provider: 'Anthropic',
     description: 'Best for coding - highly recommended',
     icon: '🎭',
     maxTokens: 8192,
   },
   {
-    id: 'claude-3-opus',
-    name: 'Claude 3 Opus',
+    id: 'claude-opus-4',
+    name: 'Claude Opus 4',
     provider: 'Anthropic',
     description: 'Most powerful Claude model',
     icon: '🎯',
@@ -43,19 +43,19 @@ export const AVAILABLE_MODELS: ModelOption[] = [
   
   // Google Gemini Models
   {
-    id: 'gemini-1.5-pro',
-    name: 'Gemini 1.5 Pro',
-    provider: 'Google',
-    description: 'High reasoning for complex apps',
-    icon: '🧠',
-    maxTokens: 8192,
-  },
-  {
-    id: 'gemini-1.5-flash',
-    name: 'Gemini 1.5 Flash',
+    id: 'gemini-2.0-flash',
+    name: 'Gemini 2.0 Flash',
     provider: 'Google',
     description: 'Fast and efficient',
     icon: '💨',
+    maxTokens: 8192,
+  },
+  {
+    id: 'gemini-2.0-pro',
+    name: 'Gemini 2.0 Pro',
+    provider: 'Google',
+    description: 'High reasoning for complex apps',
+    icon: '🧠',
     maxTokens: 8192,
   },
   

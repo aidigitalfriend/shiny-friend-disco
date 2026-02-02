@@ -181,8 +181,8 @@ async function generateWithMistral(
   messages.push({ role: 'user', content: prompt });
 
   // Map model IDs to Mistral models
-  let actualModel = 'mistral-large-latest';
-  if (modelId === 'mistral-small') actualModel = 'mistral-small-latest';
+  let actualModel = 'mistral-large-2501';
+  if (modelId === 'mistral-small') actualModel = 'mistral-small-2501';
   if (modelId === 'codestral') actualModel = 'codestral-latest';
 
   const response = await mistral.chat.completions.create({
@@ -520,7 +520,7 @@ async function generateWithOpenAI(
   // Map model IDs
   let actualModel = 'gpt-4o';
   if (modelId === 'gpt-4o-mini') actualModel = 'gpt-4o-mini';
-  if (modelId === 'gpt-4-turbo') actualModel = 'gpt-4-turbo';
+  if (modelId === 'gpt-4.1') actualModel = 'gpt-4.1';
   if (modelId === 'o1-preview') actualModel = 'o1-preview';
 
   const response = await openai.chat.completions.create({
@@ -598,9 +598,9 @@ async function generateWithAnthropic(
   messages.push({ role: 'user', content: prompt });
 
   // Map model IDs
-  let actualModel = 'claude-3-5-sonnet-20241022';
-  if (modelId === 'claude-3-opus') actualModel = 'claude-3-opus-20240229';
-  if (modelId === 'claude-3-haiku') actualModel = 'claude-3-haiku-20240307';
+  let actualModel = 'claude-sonnet-4-20250514';
+  if (modelId === 'claude-3-opus') actualModel = 'claude-opus-4-20250514';
+  if (modelId === 'claude-3-haiku') actualModel = 'claude-haiku-4-20250514';
 
   const response = await anthropic.messages.create({
     model: actualModel,

@@ -33,7 +33,7 @@ I'm your personal AI assistant, ready to help with anything you need.
   aiProvider: {
     primary: 'mistral',
     fallbacks: ['openai', 'anthropic', 'xai'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     reasoning: 'Mistral provides fast, high-quality responses for general assistance',
   },
 };

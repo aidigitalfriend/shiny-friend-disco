@@ -52,7 +52,7 @@ class AIProviderService {
     if (process.env.ANTHROPIC_API_KEY) {
       this.providers.set('anthropic', {
         provider: 'anthropic',
-        model: 'claude-3-5-sonnet-20241022',
+        model: 'claude-sonnet-4-20250514',
         apiKey: process.env.ANTHROPIC_API_KEY,
         baseURL: 'https://api.anthropic.com/v1',
       });
@@ -62,7 +62,7 @@ class AIProviderService {
     if (process.env.XAI_API_KEY) {
       this.providers.set('xai', {
         provider: 'xai',
-        model: 'grok-beta',
+        model: 'grok-3',
         apiKey: process.env.XAI_API_KEY,
         baseURL: 'https://api.x.ai/v1',
       });
@@ -72,7 +72,7 @@ class AIProviderService {
     if (process.env.MISTRAL_API_KEY) {
       this.providers.set('mistral', {
         provider: 'mistral',
-        model: 'mistral-large-latest',
+        model: 'mistral-large-2501',
         apiKey: process.env.MISTRAL_API_KEY,
         baseURL: 'https://api.mistral.ai/v1',
       });
@@ -82,7 +82,7 @@ class AIProviderService {
     if (process.env.GEMINI_API_KEY) {
       this.providers.set('gemini', {
         provider: 'gemini',
-        model: 'gemini-1.5-pro',
+        model: 'gemini-2.0-flash',
         apiKey: process.env.GEMINI_API_KEY,
         baseURL: 'https://generativelanguage.googleapis.com/v1beta',
       });

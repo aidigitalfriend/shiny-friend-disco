@@ -142,17 +142,41 @@ router.get(
         });
       }
 
-      // Get associated chat interactions
+      // Import prisma to get messages from PostgreSQL
+      const { prisma } = await import('../lib/prisma.js');
+
+      // Get messages from ChatMessage table (PostgreSQL)
+      const chatMessages = await prisma.chatMessage.findMany({
+        where: { sessionId },
+        orderBy: { createdAt: 'asc' },
+      });
+
+      // Also check ChatInteraction for legacy messages
       const interactions = await ChatInteraction.find({
         conversationId: sessionId,
         userId,
       }).sort({ createdAt: 1 });
 
-      // Combine all messages from interactions
-      const allMessages = [];
+      // Combine messages from both sources
+      const interactionMessages = [];
       interactions.forEach((interaction) => {
-        allMessages.push(...interaction.messages);
+        interactionMessages.push(...interaction.messages);
       });
+
+      // Merge and deduplicate (prefer ChatMessage as source of truth)
+      const allMessages = chatMessages.length > 0 
+        ? chatMessages.map(msg => ({
+            id: msg.id,
+            role: msg.role,
+            content: msg.content,
+            createdAt: msg.createdAt,
+          }))
+        : interactionMessages.map(msg => ({
+            id: msg._id?.toString() || `legacy-${Date.now()}-${Math.random()}`,
+            role: msg.role,
+            content: msg.content,
+            createdAt: msg.createdAt,
+          }));
 
       const sessionData = {
         id: session.sessionId,
@@ -165,9 +189,9 @@ router.get(
         isArchived: session.isArchived,
         messages: allMessages,
         messageCount: allMessages.length,
-        totalTokens: session.stats.totalTokens,
-        durationMs: session.stats.durationMs,
-        lastMessageAt: session.stats.lastMessageAt,
+        totalTokens: session.stats?.totalTokens || 0,
+        durationMs: session.stats?.durationMs || 0,
+        lastMessageAt: session.stats?.lastMessageAt,
         createdAt: session.createdAt,
         updatedAt: session.updatedAt,
         settings: session.settings,
@@ -274,6 +298,160 @@ router.post(
       res.status(500).json({
         success: false,
         error: 'Failed to create chat session',
+      });
+    }
+  },
+);
+
+// POST /api/chat/sessions/:sessionId - Add message to session
+router.post(
+  '/sessions/:sessionId',
+  requireAuth,
+  [
+    param('sessionId').isString().notEmpty(),
+    body('role').isIn(['user', 'assistant', 'system']),
+    body('content').isString().notEmpty(),
+    body('agentId').optional().isString(),
+  ],
+  validateRequest,
+  async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const { role, content, agentId } = req.body;
+      const userId = req.user._id;
+
+      // Verify session belongs to user
+      const session = await ChatSession.findOne({ sessionId, userId });
+      if (!session) {
+        return res.status(404).json({
+          success: false,
+          error: 'Session not found',
+        });
+      }
+
+      // Import prisma for direct message insertion
+      const { prisma } = await import('../lib/prisma.js');
+
+      // Create the message in database
+      const message = await prisma.chatMessage.create({
+        data: {
+          sessionId,
+          role,
+          content,
+          metadata: agentId ? { agentId } : {},
+          createdAt: new Date(),
+        },
+      });
+
+      // Update session stats
+      const currentStats = session.stats || { messageCount: 0, totalTokens: 0, durationMs: 0 };
+      await ChatSession.updateOne(
+        { sessionId },
+        {
+          $set: {
+            'stats.messageCount': (currentStats.messageCount || 0) + 1,
+            'stats.lastMessageAt': new Date(),
+            updatedAt: new Date(),
+          },
+        }
+      );
+
+      console.log(`[Chat] Message saved to session ${sessionId}: ${role} - ${content.slice(0, 50)}...`);
+
+      res.status(201).json({
+        success: true,
+        message: {
+          id: message.id,
+          sessionId: message.sessionId,
+          role: message.role,
+          content: message.content,
+          createdAt: message.createdAt,
+        },
+      });
+    } catch (error) {
+      console.error('Error saving message to session:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to save message',
+      });
+    }
+  },
+);
+
+// POST /api/chat/sessions/:sessionId/messages - Save multiple messages to session (bulk)
+router.post(
+  '/sessions/:sessionId/messages',
+  requireAuth,
+  [
+    param('sessionId').isString().notEmpty(),
+    body('messages').isArray().notEmpty(),
+    body('messages.*.role').isIn(['user', 'assistant', 'system']),
+    body('messages.*.content').isString().notEmpty(),
+  ],
+  validateRequest,
+  async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const { messages } = req.body;
+      const userId = req.user._id;
+
+      // Verify session belongs to user
+      const session = await ChatSession.findOne({ sessionId, userId });
+      if (!session) {
+        return res.status(404).json({
+          success: false,
+          error: 'Session not found',
+        });
+      }
+
+      // Import prisma for direct message insertion
+      const { prisma } = await import('../lib/prisma.js');
+
+      // Create all messages in database
+      const savedMessages = [];
+      for (const msg of messages) {
+        const savedMsg = await prisma.chatMessage.create({
+          data: {
+            sessionId,
+            role: msg.role,
+            content: msg.content,
+            metadata: {},
+            createdAt: new Date(),
+          },
+        });
+        savedMessages.push(savedMsg);
+      }
+
+      // Update session stats
+      const currentStats = session.stats || { messageCount: 0, totalTokens: 0, durationMs: 0 };
+      await ChatSession.updateOne(
+        { sessionId },
+        {
+          $set: {
+            'stats.messageCount': (currentStats.messageCount || 0) + messages.length,
+            'stats.lastMessageAt': new Date(),
+            updatedAt: new Date(),
+          },
+        }
+      );
+
+      console.log(`[Chat] ${messages.length} messages saved to session ${sessionId}`);
+
+      res.status(201).json({
+        success: true,
+        savedCount: savedMessages.length,
+        messages: savedMessages.map(m => ({
+          id: m.id,
+          sessionId: m.sessionId,
+          role: m.role,
+          createdAt: m.createdAt,
+        })),
+      });
+    } catch (error) {
+      console.error('Error saving messages to session:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to save messages',
       });
     }
   },

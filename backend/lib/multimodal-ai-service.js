@@ -362,7 +362,7 @@ You can make multiple tool calls if needed. After receiving tool results, provid
       }));
 
       const response = await this.anthropic.messages.create({
-        model: config.model || 'claude-3-sonnet-20240229',
+        model: config.model || 'claude-sonnet-4-20250514',
         max_tokens: config.maxTokens,
         temperature: config.temperature,
         system: systemPrompt,

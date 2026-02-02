@@ -69,7 +69,7 @@ const FALLBACK_MODELS: Record<string, string[]> = {
     'gpt-4.5-preview',
     'gpt-4o',
     'gpt-4o-mini',
-    'gpt-4-turbo',
+    'gpt-4.1',
     'o3-mini',
   ],
   // Anthropic fallback chain (2026)
@@ -77,13 +77,13 @@ const FALLBACK_MODELS: Record<string, string[]> = {
     'claude-opus-4-20250514',
     'claude-sonnet-4-20250514',
     'claude-3-7-sonnet-20250219',
-    'claude-3-5-sonnet-20241022',
+    'claude-sonnet-4-20250514',
     'claude-3-5-haiku-20241022',
   ],
   // Mistral fallback chain (2026)
   mistral: [
     'mistral-large-2501',
-    'mistral-large-latest',
+    'mistral-large-2501',
     'mistral-small-2501',
     'codestral-latest',
   ],
@@ -1306,7 +1306,7 @@ Do NOT say you cannot create or edit images. Do NOT suggest using external tools
             hadError = await streamOpenAICompatible(
               'https://api.mistral.ai/v1/chat/completions',
               apiKeys.mistral,
-              'mistral-large-latest',  // Default to latest large
+              'mistral-large-2501',  // Default to latest large
               true,  // Mistral supports vision with pixtral models
               'mistral'  // Provider name for fallback lookup
             );
@@ -1399,7 +1399,7 @@ Do NOT say you cannot create or edit images. Do NOT suggest using external tools
             hadError = await streamOpenAICompatible(
               'https://api.mistral.ai/v1/chat/completions',
               apiKeys.mistral,
-              'mistral-large-latest',  // Best quality
+              'mistral-large-2501',  // Best quality
               true,
               'mistral'
             );

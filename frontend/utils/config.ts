@@ -98,17 +98,17 @@ export const getAIConfig = (): AIConfig => {
   return {
     openai: {
       apiKey: '', // ✅ REMOVED: API key now only on backend
-      model: process.env.NEXT_PUBLIC_OPENAI_MODEL || 'gpt-3.5-turbo',
+      model: process.env.NEXT_PUBLIC_OPENAI_MODEL || 'gpt-4o-mini',
       enabled: true // Backend handles availability
     },
     anthropic: {
       apiKey: '', // ✅ REMOVED: API key now only on backend
-      model: process.env.NEXT_PUBLIC_ANTHROPIC_MODEL || 'claude-3-sonnet-20240229',
+      model: process.env.NEXT_PUBLIC_ANTHROPIC_MODEL || 'claude-sonnet-4-20250514',
       enabled: true // Backend handles availability
     },
     gemini: {
       apiKey: '', // ✅ REMOVED: API key now only on backend
-      model: process.env.NEXT_PUBLIC_GEMINI_MODEL || 'gemini-pro',
+      model: process.env.NEXT_PUBLIC_GEMINI_MODEL || 'gemini-2.0-flash',
       enabled: true // Backend handles availability
     },
     cohere: {

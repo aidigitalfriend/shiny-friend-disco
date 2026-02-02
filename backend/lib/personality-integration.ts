@@ -179,7 +179,7 @@ export function createPersonalityEnforcedPayload(
   const prepared = preparePersonalizedRequest(request)
 
   return {
-    model: 'gpt-4-turbo',
+    model: 'gpt-4.1',
     messages: prepared.messages,
     system: prepared.systemPrompt,
     temperature: prepared.config.temperature,

@@ -152,7 +152,7 @@ export class SecureAPIClient {
           body: JSON.stringify({
             agentId: request.agentId || 'tech-wizard',
             message: request.message,
-            model: request.model || 'gpt-3.5-turbo',
+            model: request.model || 'gpt-4o-mini',
             conversationHistory: [],
           }),
         });
@@ -181,7 +181,7 @@ export class SecureAPIClient {
         body: JSON.stringify({
           message: request.message,
           agentId: request.agentId,
-          model: request.model || 'gpt-3.5-turbo',
+          model: request.model || 'gpt-4o-mini',
           provider: request.provider,
           conversationId: request.conversationId,
           systemPrompt: request.systemPrompt,

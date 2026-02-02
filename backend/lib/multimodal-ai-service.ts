@@ -507,7 +507,7 @@ export class MultiModalAIService {
     if (!this.mistral) throw new Error('Mistral not initialized');
 
     const response = await this.mistral.chat.complete({
-      model: config.model || 'mistral-large-latest',
+      model: config.model || 'mistral-large-2501',
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: message },
@@ -535,7 +535,7 @@ export class MultiModalAIService {
     if (!this.anthropic) throw new Error('Anthropic not initialized');
 
     const response = await this.anthropic.messages.create({
-      model: config.model || 'claude-3-5-sonnet-20241022',
+      model: config.model || 'claude-sonnet-4-20250514',
       max_tokens: config.maxTokens || 2000,
       temperature: config.temperature,
       system: systemPrompt,

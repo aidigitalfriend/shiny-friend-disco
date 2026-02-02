@@ -213,7 +213,7 @@ async function getModelResponse(model: string, prompt: string, round: number) {
               Authorization: `Bearer ${process.env.MISTRAL_API_KEY}`,
             },
             body: JSON.stringify({
-              model: 'mistral-large-latest',
+              model: 'mistral-large-2501',
               messages: [
                 {
                   role: 'system',

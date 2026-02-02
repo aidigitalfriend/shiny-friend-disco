@@ -59,7 +59,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'ben-sega',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: [
       'Retro gaming',
       'Classic console knowledge',
@@ -70,7 +70,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'tech-wizard',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'xai', 'mistral', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: ['Programming', 'Web development', 'Debugging'],
   },
 
@@ -79,7 +79,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'einstein',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: [
       'Theoretical physics',
       'Mathematics',
@@ -92,14 +92,14 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'comedy-king',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: ['Stand-up comedy', 'Joke writing', 'Entertainment'],
   },
   'chef-biew': {
     agentId: 'chef-biew',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: [
       'Cooking techniques',
       'Recipe creation',
@@ -110,14 +110,14 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'travel-buddy',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: ['Travel planning', 'Cultural knowledge', 'Adventure tips'],
   },
   'drama-queen': {
     agentId: 'drama-queen',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: ['Theater', 'Performing arts', 'Dramatic expression'],
   },
 
@@ -135,7 +135,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'mrs-boss',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: ['Business strategy', 'Leadership', 'Management'],
   },
 
@@ -144,7 +144,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'chess-player',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: ['Chess strategy', 'Game analysis', 'Strategic thinking'],
   },
 
@@ -166,7 +166,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'nid-gaming',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: ['Modern gaming', 'Game strategy', 'Gaming culture'],
   },
 
@@ -175,7 +175,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'knight-logic',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: [
       'Logic puzzles',
       'Creative problem solving',
@@ -186,7 +186,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'lazy-pawn',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: [
       'Efficiency',
       'Minimal effort solutions',
@@ -197,14 +197,14 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'bishop-burger',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: ['Food metaphors', 'Creative analogies', 'Culinary wisdom'],
   },
   'rook-jokey': {
     agentId: 'rook-jokey',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: [
       'Business humor',
       'Witty commentary',
@@ -228,7 +228,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'neural-demo',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: ['Neural networks', 'AI concepts', 'Technical education'],
   },
   'enhanced-demo': {
@@ -246,14 +246,14 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'einstein',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: ['Physics', 'Scientific research', 'Mathematical concepts'],
   },
   'professor-astrology': {
     agentId: 'professor-astrology',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: ['Astronomy', 'Space science', 'Research data'],
   },
 
@@ -263,14 +263,14 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     primaryProvider: 'mistral',
     // Mistral primary, then OpenAI → Anthropic → xAI → Gemini
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: ['Humor generation', 'Entertainment', 'Creative comedy'],
   },
   'drama-queen': {
     agentId: 'drama-queen',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: [
       'Dramatic storytelling',
       'Theater arts',
@@ -281,7 +281,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'nid-gaming',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: ['Gaming advice', 'Game strategies', 'Gaming culture'],
   },
 
@@ -290,14 +290,14 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'mrs-boss',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: ['Leadership', 'Business strategy', 'Management'],
   },
   'chess-player': {
     agentId: 'chess-player',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: [
       'Strategic thinking',
       'Game analysis',
@@ -319,7 +319,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'rook-jokey',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: [
       'Business humor',
       'Light business advice',
@@ -332,7 +332,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'fitness-guru',
     primaryProvider: 'anthropic',
     fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',
+    model: 'claude-sonnet-4-20250514',
     specializedFor: ['Fitness training', 'Health advice', 'Wellness coaching'],
   },
 
@@ -341,14 +341,14 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'chef-biew',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: ['Cooking recipes', 'Culinary creativity', 'Food culture'],
   },
   'travel-buddy': {
     agentId: 'travel-buddy',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: [
       'Travel planning',
       'Destination information',
@@ -361,7 +361,7 @@ const AGENT_AI_ASSIGNMENTS: Record<string, AgentAIConfig> = {
     agentId: 'bishop-burger',
     primaryProvider: 'mistral',
     fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',
+    model: 'mistral-large-2501',
     specializedFor: [
       'Creative projects',
       'Artistic inspiration',
@@ -483,8 +483,8 @@ export class AgentAIProviderService {
    */
   private getFallbackModel(provider: AIProvider): string {
     const fallbackModels: Record<AIProvider, string> = {
-      mistral: 'mistral-large-latest',
-      anthropic: 'claude-3-5-sonnet-20241022',
+      mistral: 'mistral-large-2501',
+      anthropic: 'claude-sonnet-4-20250514',
       openai: 'gpt-4o-mini',
       gemini: 'gemini-1.5-flash-latest',
       cohere: 'command-nightly',

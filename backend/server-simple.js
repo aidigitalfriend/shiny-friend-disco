@@ -299,7 +299,7 @@ async function checkAIProviders() {
     providers.push({
       name: 'Google Gemini',
       status: 'operational',
-      model: 'gemini-pro',
+      model: 'gemini-2.0-flash',
       configured: true,
       responseTime: 320,
       uptime: 99.75,

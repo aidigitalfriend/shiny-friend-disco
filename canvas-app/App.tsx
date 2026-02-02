@@ -14,7 +14,7 @@ import VideoGenerator from './components/VideoGenerator';
 const MODELS: ModelOption[] = [
   // Custom branded AI models
   {
-    id: 'claude-3-5-sonnet',
+    id: 'claude-sonnet-4',
     name: 'Code Expert Pro',
     provider: 'Maula AI',
     description: 'Best for coding - highly recommended.',
@@ -32,7 +32,7 @@ const MODELS: ModelOption[] = [
     description: 'Strong reasoning and coding.',
   },
   {
-    id: 'codestral',
+    id: 'codestral-2501',
     name: 'Master Coder',
     provider: 'Code Expert',
     description: 'Specialized for code generation.',

@@ -411,8 +411,8 @@ async function streamWithMistral(
 
     messages.push({ role: 'user', content: prompt });
 
-    let actualModel = 'mistral-large-latest';
-    if (modelId === 'mistral-small') actualModel = 'mistral-small-latest';
+    let actualModel = 'mistral-large-2501';
+    if (modelId === 'mistral-small') actualModel = 'mistral-small-2501';
     if (modelId === 'codestral') actualModel = 'codestral-latest';
 
     const stream = await mistral.chat.completions.create({
@@ -481,7 +481,7 @@ async function streamWithXAI(
 
     messages.push({ role: 'user', content: prompt });
 
-    const actualModel = modelId && modelId !== 'auto' ? modelId : 'grok-beta';
+    const actualModel = modelId && modelId !== 'auto' ? modelId : 'grok-3';
 
     const stream = await xai.chat.completions.create({
       model: actualModel,

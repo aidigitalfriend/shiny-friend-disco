@@ -100,7 +100,7 @@ class EnhancedAIProviderService {
         agentId: 'julie-girlfriend',
         primaryProvider: 'mistral',
         fallbackProviders: ['anthropic', 'openai', 'gemini', 'cohere'],
-        model: 'mistral-large-latest',
+        model: 'mistral-large-2501',
         specializedFor: ['Emotional support', 'Relationship advice', 'Conversational companionship'],
         capabilities: {
           supportsVision: true,
@@ -121,7 +121,7 @@ class EnhancedAIProviderService {
         agentId: 'ben-sega',
         primaryProvider: 'anthropic',
         fallbackProviders: ['openai', 'mistral', 'gemini', 'cohere'],
-        model: 'claude-3-5-sonnet-20241022',
+        model: 'claude-sonnet-4-20250514',
         specializedFor: ['Code generation', 'Software development', 'Technical architecture'],
         capabilities: {
           supportsVision: true,
@@ -142,7 +142,7 @@ class EnhancedAIProviderService {
         agentId: 'einstein',
         primaryProvider: 'anthropic',
         fallbackProviders: ['gemini', 'openai', 'mistral', 'cohere'],
-        model: 'claude-3-5-sonnet-20241022',
+        model: 'claude-sonnet-4-20250514',
         specializedFor: ['Physics', 'Scientific research', 'Mathematical concepts'],
         capabilities: {
           supportsVision: true,
@@ -163,7 +163,7 @@ class EnhancedAIProviderService {
         agentId: 'comedy-king',
         primaryProvider: 'mistral',
         fallbackProviders: ['openai', 'anthropic', 'gemini', 'cohere'],
-        model: 'mistral-large-latest',
+        model: 'mistral-large-2501',
         specializedFor: ['Humor generation', 'Entertainment', 'Creative comedy'],
         capabilities: {
           supportsVision: true,

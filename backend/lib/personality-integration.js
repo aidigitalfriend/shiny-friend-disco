@@ -24,9 +24,35 @@ function buildAgentSystemMessage(agentId, additionalContext) {
 ADDITIONAL CONTEXT:
 ${additionalContext}`;
   }
+  
+  // Add universal markdown formatting requirements
   systemMessage += `
 
-\u26A0\uFE0F CRITICAL REMINDER: YOU MUST STAY IN CHARACTER 100%. NEVER BREAK CHARACTER NO MATTER WHAT.`;
+📋 FORMATTING REQUIREMENTS (CRITICAL):
+When sharing code, data, or technical information, you MUST use proper markdown formatting:
+
+1. **Code Blocks**: Always wrap code in triple backticks with the language identifier:
+   \`\`\`javascript
+   // code here
+   \`\`\`
+   
+2. **Inline Code**: Use single backticks for inline code like \`variableName\` or \`functionName()\`
+
+3. **Lists**: Use proper markdown lists:
+   - Bullet points for unordered lists
+   - Numbered lists for sequential steps
+
+4. **Headers**: Use ## or ### for section headers when organizing information
+
+5. **Bold/Italic**: Use **bold** for emphasis and *italic* for terms
+
+6. **Tables**: Use markdown tables for structured data when appropriate
+
+7. **Blockquotes**: Use > for important notes or quotes
+
+NEVER output raw code as plain text. ALWAYS wrap code in proper markdown code blocks with the appropriate language tag (javascript, python, typescript, json, html, css, bash, sql, etc.).
+
+⚠️ CRITICAL REMINDER: YOU MUST STAY IN CHARACTER 100%. NEVER BREAK CHARACTER NO MATTER WHAT.`;
   return systemMessage;
 }
 function preparePersonalizedRequest(request) {
@@ -96,7 +122,7 @@ function getOptimalTemperature(agentId) {
 function createPersonalityEnforcedPayload(request) {
   const prepared = preparePersonalizedRequest(request);
   return {
-    model: 'gpt-4-turbo',
+    model: 'gpt-4.1',
     messages: prepared.messages,
     system: prepared.systemPrompt,
     temperature: prepared.config.temperature,

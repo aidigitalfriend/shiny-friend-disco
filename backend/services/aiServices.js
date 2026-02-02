@@ -62,7 +62,7 @@ export const getOpenAIResponse = async (
 
   try {
     const response = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-4-turbo',
+      model: process.env.OPENAI_MODEL || 'gpt-4.1',
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: message },
@@ -98,7 +98,7 @@ export const getAnthropicResponse = async (
 
   try {
     const response = await anthropic.messages.create({
-      model: process.env.ANTHROPIC_MODEL || 'claude-3-sonnet-20240229',
+      model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-20250514',
       max_tokens: 2000,
       system: systemPrompt,
       messages: [
@@ -134,7 +134,7 @@ export const getGeminiResponse = async (
 
   try {
     const model = gemini.getGenerativeModel({ 
-      model: process.env.GEMINI_MODEL || 'gemini-pro',
+      model: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
       generationConfig: {
         temperature: config.temperature,
         topP: config.topP,
@@ -192,7 +192,7 @@ export const detectWithOpenAI = async (text) => {
 
   try {
     const response = await openai.chat.completions.create({
-      model: 'gpt-3.5-turbo',
+      model: 'gpt-4o-mini',
       messages: [
         {
           role: 'system',
