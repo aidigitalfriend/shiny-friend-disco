@@ -1683,20 +1683,29 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       }
 
-      // Save to database
-      if (authState.isAuthenticated && sessionIdToUse) {
+      // Save to database - only if we have valid content and a proper DB session
+      if (authState.isAuthenticated && sessionIdToUse && !sessionIdToUse.startsWith('session-')) {
         try {
-          await fetch(`/api/chat/sessions/${sessionIdToUse}/messages`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({
-              messages: [
-                { role: 'user', content: displayContent },
-                { role: 'assistant', content: fullContent },
-              ],
-            }),
-          });
+          // Only save messages with actual content
+          const messagesToSave = [];
+          if (displayContent && displayContent.trim()) {
+            messagesToSave.push({ role: 'user', content: displayContent.trim() });
+          }
+          if (fullContent && fullContent.trim()) {
+            messagesToSave.push({ role: 'assistant', content: fullContent.trim() });
+          }
+          
+          if (messagesToSave.length > 0) {
+            const saveResp = await fetch(`/api/chat/sessions/${sessionIdToUse}/messages`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({ messages: messagesToSave }),
+            });
+            if (!saveResp.ok) {
+              console.error('Failed to save messages:', await saveResp.text());
+            }
+          }
         } catch (saveError) {
           console.error('Failed to save messages:', saveError);
         }
