@@ -423,6 +423,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   const fetchSessionMessages = useCallback(
     async (sessionId: string) => {
+      // Skip API call for local sessions (not saved to database yet)
+      if (sessionId.startsWith('session-')) {
+        return;
+      }
+      
       try {
         const resp = await fetch(`/api/chat/sessions/${sessionId}`, {
           credentials: 'include',
@@ -663,14 +668,17 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const handleDeleteSession = useCallback(
     async (id: string) => {
       try {
-        const response = await fetch(`/api/chat/sessions?sessionId=${id}`, {
-          method: 'DELETE',
-          credentials: 'include',
-        });
+        // Only call API for database sessions (not local sessions)
+        if (!id.startsWith('session-')) {
+          const response = await fetch(`/api/chat/sessions?sessionId=${id}`, {
+            method: 'DELETE',
+            credentials: 'include',
+          });
 
-        if (!response.ok) {
-          console.error('Failed to delete session');
-          return;
+          if (!response.ok) {
+            console.error('Failed to delete session');
+            return;
+          }
         }
 
         // Update local state after successful deletion
