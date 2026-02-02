@@ -353,11 +353,17 @@ async function getChatWithToolCalling(message, agentId, systemPrompt, config, us
   } catch (error) {
     console.error('[ToolChat] Agent AI service error:', error);
     // Fallback to basic multimodal service
-    const multiModalService = new MultiModalAIService();
-    return await multiModalService.getChatResponse(message, agentId, {
-      ...config,
-      systemPrompt,
-    });
+    try {
+      const multiModalService = new MultiModalAIService();
+      const fallbackResponse = await multiModalService.getChatResponse(message, agentId, {
+        ...config,
+        systemPrompt,
+      });
+      return fallbackResponse || 'I apologize, but I encountered an issue processing your request.';
+    } catch (fallbackError) {
+      console.error('[ToolChat] Fallback also failed:', fallbackError);
+      return 'I apologize, but I encountered an issue processing your request. Please try again.';
+    }
   }
 }
 
@@ -367,6 +373,16 @@ async function getChatWithToolCalling(message, agentId, systemPrompt, config, us
 async function getStreamingChatWithTools(message, agentId, systemPrompt, config, userId) {
   // Get the AI response
   const response = await getChatWithToolCalling(message, agentId, systemPrompt, config, userId);
+
+  // Safety check - if response is undefined/null, return error stream
+  if (!response || typeof response !== 'string') {
+    console.error('[getStreamingChatWithTools] No response received from AI service');
+    return {
+      async *[Symbol.asyncIterator]() {
+        yield { type: 'content', content: 'Sorry, I encountered an error processing your request. Please try again.' };
+      },
+    };
+  }
 
   // Parse tool calls from the response
   const toolCalls = detectToolCalls(response);
@@ -396,6 +412,11 @@ async function getStreamingChatWithTools(message, agentId, systemPrompt, config,
  */
 function detectToolCalls(response) {
   const toolCalls = [];
+
+  // Safety check
+  if (!response || typeof response !== 'string') {
+    return toolCalls;
+  }
 
   try {
     // Look for JSON tool call objects in the response
