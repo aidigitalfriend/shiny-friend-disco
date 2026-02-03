@@ -1214,15 +1214,23 @@ class ChatInteractionAdapter {
 
   async save() {
     if (this._isNew) {
-      // If agentId is a slug (like "bishop-burger"), look up the actual agent id
-      let resolvedAgentId = this.agentId;
-      if (this.agentId && !this.agentId.startsWith('c')) {
-        // It's likely a slug, not a cuid - look up the agent
-        const agent = await prisma.agent.findUnique({ 
-          where: { agentId: this.agentId },
-          select: { id: true }
-        });
-        resolvedAgentId = agent?.id || null;
+      // If agentId is a slug (like "chess-player"), look up the actual agent id
+      // cuid always starts with 'c' and is 25 chars, slugs are different format
+      let resolvedAgentId = null;
+      if (this.agentId) {
+        // Check if it looks like a cuid (starts with 'c' + random chars, ~25 chars)
+        const isCuid = /^c[a-z0-9]{20,}$/i.test(this.agentId);
+        if (isCuid) {
+          // It's already a cuid, use it directly
+          resolvedAgentId = this.agentId;
+        } else {
+          // It's a slug like "chess-player", look up the agent's id
+          const agent = await prisma.agent.findUnique({ 
+            where: { agentId: this.agentId },
+            select: { id: true }
+          });
+          resolvedAgentId = agent?.id || null;
+        }
       }
       
       const createData = {
