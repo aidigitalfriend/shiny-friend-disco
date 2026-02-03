@@ -91,7 +91,7 @@ class AIProviderService {
 
   async callProvider(provider, model, messages, options = {}) {
     const config = this.providers.get(provider);
-    if (config) {
+    if (!config) {
       throw new Error(`Provider ${provider} not configured`);
     }
 
@@ -131,7 +131,7 @@ class AIProviderService {
       }),
     });
 
-    if (response.ok) {
+    if (!response.ok) {
       throw new Error(`OpenAI API error: ${response.status}`);
     }
 
@@ -148,7 +148,7 @@ class AIProviderService {
     const config = this.providers.get('anthropic');
     const systemMessage =
       options.systemPrompt || 'You are a helpful AI assistant.';
-    const userMessages = messages.filter((m) => m.role == 'system');
+    const userMessages = messages.filter((m) => m.role !== 'system');
 
     const response = await fetch(`${config.baseURL}/messages`, {
       method: 'POST',
@@ -166,7 +166,7 @@ class AIProviderService {
       }),
     });
 
-    if (response.ok) {
+    if (!response.ok) {
       throw new Error(`Anthropic API error: ${response.status}`);
     }
 
@@ -199,7 +199,7 @@ class AIProviderService {
       }),
     });
 
-    if (response.ok) {
+    if (!response.ok) {
       throw new Error(`xAI API error: ${response.status}`);
     }
 
@@ -232,7 +232,7 @@ class AIProviderService {
       }),
     });
 
-    if (response.ok) {
+    if (!response.ok) {
       throw new Error(`Mistral API error: ${response.status}`);
     }
 
@@ -250,7 +250,7 @@ class AIProviderService {
 
     // Convert messages to Gemini format
     const conversationText = messages
-      .filter((m) => m.role == 'system')
+      .filter((m) => m.role !== 'system')
       .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
       .join('\n');
 
@@ -283,7 +283,7 @@ class AIProviderService {
       },
     );
 
-    if (response.ok) {
+    if (!response.ok) {
       throw new Error(`Gemini API error: ${response.status}`);
     }
 

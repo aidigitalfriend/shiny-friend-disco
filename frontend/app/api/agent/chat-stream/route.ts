@@ -206,14 +206,18 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
+    
+    // Extract settings from nested object if provided (from UniversalAgentChat)
+    // or from top-level properties for backwards compatibility
+    const settings = body.settings || {};
     const {
       message,
       conversationHistory = [],
-      provider = 'openai',
-      model,
-      temperature = 0.7,
-      maxTokens = 1200,
-      systemPrompt,
+      provider = settings.provider || 'openai',
+      model = settings.model,
+      temperature = settings.temperature || 0.7,
+      maxTokens = settings.maxTokens || 1200,
+      systemPrompt = settings.systemPrompt,
       attachments = [],
       userId: requestUserId,
       agentId,
@@ -229,8 +233,9 @@ export async function POST(request: NextRequest) {
     // Get API keys at request time
     const apiKeys = getApiKeys();
     
-    // Log available providers for debugging
-    console.log(`[chat-stream] Request provider: ${provider}, model: ${model}`);
+    // Log request details for debugging
+    console.log(`[chat-stream] Request received - agentId: ${agentId}, provider: ${provider}, model: ${model}`);
+    console.log(`[chat-stream] Settings from body:`, JSON.stringify(settings));
     console.log(`[chat-stream] Available providers: openai=${!!apiKeys.openai}, anthropic=${!!apiKeys.anthropic}, mistral=${!!apiKeys.mistral}, xai=${!!apiKeys.xai}, groq=${!!apiKeys.groq}, cerebras=${!!apiKeys.cerebras}`);
 
     // Check if user is requesting image generation - flexible patterns
