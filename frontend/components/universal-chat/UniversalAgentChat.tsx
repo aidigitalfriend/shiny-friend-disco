@@ -423,8 +423,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   const fetchSessionMessages = useCallback(
     async (sessionId: string) => {
-      // Skip API call for local sessions (not saved to database yet)
-      if (sessionId.startsWith('session-')) {
+      // Skip API call for the default local session that hasn't been saved to database
+      if (sessionId === 'session-1') {
         return;
       }
       
