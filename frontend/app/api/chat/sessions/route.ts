@@ -11,9 +11,15 @@ async function authenticateUser(
   const sessionId = request.cookies.get('session_id')?.value ||
                     request.cookies.get('sessionId')?.value;
 
+  // Debug: log all cookies to see what's being sent
+  const allCookies = request.cookies.getAll();
   console.log(
-    '[chat/sessions] Auth check - session_id cookie:',
-    sessionId ? 'present' : 'missing'
+    '[chat/sessions] All cookies received:',
+    allCookies.map(c => ({ name: c.name, value: c.value.substring(0, 20) + '...' }))
+  );
+  console.log(
+    '[chat/sessions] Auth check - sessionId value:',
+    sessionId ? sessionId.substring(0, 20) + '...' : 'missing'
   );
 
   if (!sessionId) {
