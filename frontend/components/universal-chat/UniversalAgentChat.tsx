@@ -476,6 +476,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   // Load sessions from database
   const loadSessions = useCallback(async () => {
+    // Wait for authentication to be determined
+    if (authState.isLoading) {
+      return;
+    }
+
     if (!authState.isAuthenticated || !authState.user) {
       // For non-authenticated users, keep default session
       return;
@@ -523,6 +528,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   }, [
     authState.isAuthenticated,
     authState.user,
+    authState.isLoading,
     agent.id,
     fetchSessionMessages,
   ]);
@@ -593,7 +599,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     [authState.isAuthenticated, authState.user, agent.id, isValidObjectId]
   );
 
-  // Load sessions on mount and when auth changes
+  // Load sessions on mount and when auth state changes
   useEffect(() => {
     loadSessions();
   }, [loadSessions]);
