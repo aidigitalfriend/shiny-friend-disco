@@ -69,7 +69,7 @@ export const chessPlayerConfig: AgentConfig = {
   aiProvider: {
     primary: 'anthropic',
     fallbacks: ['openai', 'mistral', 'xai'],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-3-5-sonnet-20241022',
     reasoning:
       'Claude 3.5 Sonnet excels at strategic analysis, pattern recognition, and deep logical thinking - perfect for chess mastery',
   },

@@ -149,7 +149,7 @@ async function getModelResponse(model: string, prompt: string, round: number) {
 
       case 'claude-3': {
         const message = await anthropic.messages.create({
-          model: 'claude-sonnet-4-20250514',
+          model: 'claude-3-5-sonnet-20241022',
           max_tokens: 500,
           temperature: 0.8,
           system: `You are participating in an AI Battle Arena (Round ${round}/3). Give your best, most impressive response to win the user's vote. Be creative, accurate, and engaging.`,
@@ -213,7 +213,7 @@ async function getModelResponse(model: string, prompt: string, round: number) {
               Authorization: `Bearer ${process.env.MISTRAL_API_KEY}`,
             },
             body: JSON.stringify({
-              model: 'mistral-large-2501',
+              model: 'mistral-large-latest',
               messages: [
                 {
                   role: 'system',

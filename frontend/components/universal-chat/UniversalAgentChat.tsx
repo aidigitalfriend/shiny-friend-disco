@@ -289,7 +289,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     mode: 'balanced',
     systemPrompt: '',
     provider: 'anthropic',
-    model: 'claude-opus-4-20250514',
+    model: 'claude-3-opus-20240229',
   });
 
   // Load persisted settings per agent
@@ -327,7 +327,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       mode: 'balanced',
       systemPrompt: '',
       provider: 'anthropic',
-      model: 'claude-opus-4-20250514',
+      model: 'claude-3-opus-20240229',
     });
   }, []);
 

@@ -64,49 +64,45 @@ setInterval(cleanupFailedCache, 60 * 1000);
 // 32K max tokens maintained across all providers
 // ============================================================================
 const FALLBACK_MODELS: Record<string, string[]> = {
-  // OpenAI fallback chain (2026)
+  // OpenAI fallback chain
   openai: [
-    'gpt-4.5-preview',
     'gpt-4o',
     'gpt-4o-mini',
-    'gpt-4.1',
-    'o3-mini',
+    'gpt-4-turbo',
+    'gpt-3.5-turbo',
   ],
-  // Anthropic fallback chain (2026)
+  // Anthropic fallback chain
   anthropic: [
-    'claude-opus-4-20250514',
-    'claude-sonnet-4-20250514',
-    'claude-3-7-sonnet-20250219',
-    'claude-sonnet-4-20250514',
+    'claude-3-5-sonnet-20241022',
     'claude-3-5-haiku-20241022',
+    'claude-3-opus-20240229',
+    'claude-3-sonnet-20240229',
   ],
-  // Mistral fallback chain (2026)
+  // Mistral fallback chain
   mistral: [
-    'mistral-large-2501',
-    'mistral-large-2501',
-    'mistral-small-2501',
+    'mistral-large-latest',
+    'mistral-medium-latest',
+    'mistral-small-latest',
     'codestral-latest',
   ],
-  // Groq fallback chain (2026)
+  // Groq fallback chain
   groq: [
-    'meta-llama/llama-4-scout-17b-16e-instruct',
-    'meta-llama/llama-4-maverick-17b-128e-instruct',
     'llama-3.3-70b-versatile',
     'llama-3.1-70b-versatile',
-    'deepseek-r1-distill-llama-70b',
+    'llama-3.1-8b-instant',
+    'mixtral-8x7b-32768',
   ],
-  // Cerebras fallback chain (2026)
+  // Cerebras fallback chain
   cerebras: [
-    'llama-4-scout-17b-16e-instruct',
     'llama-3.3-70b',
     'llama3.1-70b',
+    'llama3.1-8b',
   ],
-  // xAI fallback chain (2026)
+  // xAI fallback chain
   xai: [
-    'grok-3-beta',
-    'grok-3-mini-beta',
     'grok-2-latest',
     'grok-2-vision-1212',
+    'grok-beta',
   ],
 };
 
@@ -1177,7 +1173,7 @@ Do NOT say you cannot create or edit images. Do NOT suggest using external tools
             };
 
             // Get the first available model (skipping cached failures)
-            const requestedModel = model || 'claude-sonnet-4-20250514';
+            const requestedModel = model || 'claude-3-5-sonnet-20241022';
             const firstAvailable = isModelFailed('anthropic', requestedModel) 
               ? getFirstAvailableModel('anthropic') 
               : requestedModel;
@@ -1311,7 +1307,7 @@ Do NOT say you cannot create or edit images. Do NOT suggest using external tools
             hadError = await streamOpenAICompatible(
               'https://api.mistral.ai/v1/chat/completions',
               apiKeys.mistral,
-              'mistral-large-2501',  // Default to latest large
+              'mistral-large-latest',  // Default to latest large
               true,  // Mistral supports vision with pixtral models
               'mistral'  // Provider name for fallback lookup
             );
@@ -1320,7 +1316,7 @@ Do NOT say you cannot create or edit images. Do NOT suggest using external tools
             hadError = await streamOpenAICompatible(
               'https://api.x.ai/v1/chat/completions',
               apiKeys.xai,
-              'grok-3',  // Latest Grok 3
+              'grok-2-latest',  // Latest Grok 3
               true,  // Grok supports vision
               'xai'  // Provider name for fallback lookup
             );
@@ -1404,7 +1400,7 @@ Do NOT say you cannot create or edit images. Do NOT suggest using external tools
             hadError = await streamOpenAICompatible(
               'https://api.mistral.ai/v1/chat/completions',
               apiKeys.mistral,
-              'mistral-large-2501',  // Best quality
+              'mistral-large-latest',  // Best quality
               true,
               'mistral'
             );

@@ -132,7 +132,7 @@ They're just pretending they don't.`,
   aiProvider: {
     primary: 'anthropic',
     fallbacks: ['groq', 'mistral', 'openai'],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-3-5-sonnet-20241022',
     reasoning:
       'Anthropic Claude captures the philosophical, self-aware laziness with perfect deadpan delivery',
   },

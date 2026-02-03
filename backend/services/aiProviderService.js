@@ -52,7 +52,7 @@ class AIProviderService {
     if (process.env.ANTHROPIC_API_KEY) {
       this.providers.set('anthropic', {
         provider: 'anthropic',
-        model: 'claude-sonnet-4-20250514',
+        model: 'claude-3-5-sonnet-20241022',
         apiKey: process.env.ANTHROPIC_API_KEY,
         baseURL: 'https://api.anthropic.com/v1',
       });
@@ -62,7 +62,7 @@ class AIProviderService {
     if (process.env.XAI_API_KEY) {
       this.providers.set('xai', {
         provider: 'xai',
-        model: 'grok-3',
+        model: 'grok-2-latest',
         apiKey: process.env.XAI_API_KEY,
         baseURL: 'https://api.x.ai/v1',
       });
@@ -72,7 +72,7 @@ class AIProviderService {
     if (process.env.MISTRAL_API_KEY) {
       this.providers.set('mistral', {
         provider: 'mistral',
-        model: 'mistral-large-2501',
+        model: 'mistral-large-latest',
         apiKey: process.env.MISTRAL_API_KEY,
         baseURL: 'https://api.mistral.ai/v1',
       });

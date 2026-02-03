@@ -362,7 +362,7 @@ You can make multiple tool calls if needed. After receiving tool results, provid
       }));
 
       const response = await this.anthropic.messages.create({
-        model: config.model || 'claude-sonnet-4-20250514',
+        model: config.model || 'claude-3-5-sonnet-20241022',
         max_tokens: config.maxTokens,
         temperature: config.temperature,
         system: systemPrompt,
@@ -519,7 +519,7 @@ You can make multiple tool calls if needed. After receiving tool results, provid
   async getChatOpenAI(message, systemPrompt, config, startTime) {
     if (!this.openai) throw new Error('OpenAI not initialized');
     const response = await this.openai.chat.completions.create({
-      model: config.model || 'gpt-4.1',  // Latest GPT-4.1
+      model: config.model || 'gpt-4o',  // Latest GPT-4o
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: message },
@@ -531,7 +531,7 @@ You can make multiple tool calls if needed. After receiving tool results, provid
     return {
       text: response.choices[0]?.message?.content || '',
       provider: 'openai',
-      model: config.model || 'gpt-4.1',
+      model: config.model || 'gpt-4o',
       tokensUsed: response.usage?.total_tokens,
       latency: Date.now() - startTime,
     };
@@ -539,7 +539,7 @@ You can make multiple tool calls if needed. After receiving tool results, provid
   async getChatMistral(message, systemPrompt, config, startTime) {
     if (!this.mistral) throw new Error('Mistral not initialized');
     const response = await this.mistral.chat.complete({
-      model: config.model || 'mistral-large-2411',  // Latest Mistral Large 2
+      model: config.model || 'mistral-large-latest',  // Latest Mistral Large
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: message },
@@ -551,7 +551,7 @@ You can make multiple tool calls if needed. After receiving tool results, provid
     return {
       text: response.choices?.[0]?.message?.content || '',
       provider: 'mistral',
-      model: config.model || 'mistral-large-2411',
+      model: config.model || 'mistral-large-latest',
       tokensUsed: response.usage?.totalTokens,
       latency: Date.now() - startTime,
     };
@@ -559,7 +559,7 @@ You can make multiple tool calls if needed. After receiving tool results, provid
   async getChatAnthropic(message, systemPrompt, config, startTime) {
     if (!this.anthropic) throw new Error('Anthropic not initialized');
     const response = await this.anthropic.messages.create({
-      model: config.model || 'claude-sonnet-4-20250514',  // Latest Claude Sonnet 4
+      model: config.model || 'claude-3-5-sonnet-20241022',  // Latest Claude Sonnet 4
       max_tokens: config.maxTokens || 4096,  // Increased max tokens
       temperature: config.temperature,
       system: systemPrompt,
@@ -620,7 +620,7 @@ You can make multiple tool calls if needed. After receiving tool results, provid
    */
   async getChatXAI(message, systemPrompt, config, startTime) {
     if (!this.xaiApiKey) throw new Error('xAI not initialized');
-    const model = config.model || 'grok-3';  // Latest Grok 3
+    const model = config.model || 'grok-2-latest';  // Latest Grok 3
     const response = await fetch('https://api.x.ai/v1/chat/completions', {
       method: 'POST',
       headers: {

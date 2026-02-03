@@ -37,7 +37,7 @@ export interface AgentConfig {
   model: string;
   temperature: number;
   maxTokens: number;
-  provider: 'mistral' | 'gemini' | 'openai';
+  provider: 'openai' | 'anthropic' | 'gemini' | 'cohere' | 'mistral' | 'xai' | 'huggingface' | 'groq' | 'cerebras';
 }
 
 export interface StreamCallbacks {

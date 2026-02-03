@@ -103,7 +103,7 @@ export const getAIConfig = (): AIConfig => {
     },
     anthropic: {
       apiKey: '', // ✅ REMOVED: API key now only on backend
-      model: process.env.NEXT_PUBLIC_ANTHROPIC_MODEL || 'claude-sonnet-4-20250514',
+      model: process.env.NEXT_PUBLIC_ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022',
       enabled: true // Backend handles availability
     },
     gemini: {

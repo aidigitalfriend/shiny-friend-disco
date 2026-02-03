@@ -37,7 +37,7 @@ function createAgentOptions(agentName: string): ProviderModelOption[] {
       provider: 'anthropic',
       label: agentName,
       models: [
-        { value: 'claude-opus-4-20250514', label: 'Claude Opus 4' },
+        { value: 'claude-3-5-sonnet-20241022', label: 'Claude 3.5 Sonnet' },
       ],
     },
     // 2. Maula AI - Mistral
@@ -45,7 +45,7 @@ function createAgentOptions(agentName: string): ProviderModelOption[] {
       provider: 'mistral',
       label: 'Maula AI',
       models: [
-        { value: 'mistral-large-2501', label: 'Mistral Large 2501' },
+        { value: 'mistral-large-latest', label: 'Mistral Large' },
       ],
     },
     // 3. Image Generator - OpenAI
@@ -53,7 +53,7 @@ function createAgentOptions(agentName: string): ProviderModelOption[] {
       provider: 'openai',
       label: 'Image Generator',
       models: [
-        { value: 'gpt-4.5-preview', label: 'GPT-4.5 Preview' },
+        { value: 'gpt-4o', label: 'GPT-4o' },
       ],
     },
     // 4. Code Builder - Cerebras
@@ -61,7 +61,7 @@ function createAgentOptions(agentName: string): ProviderModelOption[] {
       provider: 'cerebras',
       label: 'Code Builder',
       models: [
-        { value: 'llama-4-scout-17b-16e-instruct', label: 'Llama 4 Scout' },
+        { value: 'llama-3.3-70b', label: 'Llama 3.3 70B' },
       ],
     },
     // 5. Fast Response - Groq
@@ -69,7 +69,7 @@ function createAgentOptions(agentName: string): ProviderModelOption[] {
       provider: 'groq',
       label: 'Fast Response',
       models: [
-        { value: 'meta-llama/llama-4-scout-17b-16e-instruct', label: 'Llama 4 Scout' },
+        { value: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B' },
       ],
     },
     // 6. Planner - xAI Grok
@@ -77,7 +77,7 @@ function createAgentOptions(agentName: string): ProviderModelOption[] {
       provider: 'xai',
       label: 'Planner',
       models: [
-        { value: 'grok-3-beta', label: 'Grok 3 Beta' },
+        { value: 'grok-2-latest', label: 'Grok 2' },
       ],
     },
     // 7. Research Helper - xAI Grok
@@ -85,7 +85,7 @@ function createAgentOptions(agentName: string): ProviderModelOption[] {
       provider: 'xai',
       label: 'Research Helper',
       models: [
-        { value: 'grok-3', label: 'Grok 3' },
+        { value: 'grok-2-latest', label: 'Grok 2' },
       ],
     },
   ];
@@ -264,21 +264,21 @@ export function getAgentCanvasProviders(agentId: string, agentName?: string): Re
     xai: {
       name: '🧠 Planner',
       models: [
-        { id: 'grok-3', name: 'Grok 3' },
+        { id: 'grok-2-latest', name: 'Grok 2' },
       ],
     },
     // 3. Gemini - Google (multimodal, good for UI)
     gemini: {
       name: '🎨 Designer',
       models: [
-        { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash' },
+        { id: 'gemini-2.0-flash-exp', name: 'Gemini 2.0 Flash' },
       ],
     },
     // 4. Anthropic - Claude (fallback, high quality)
     anthropic: {
       name: '✨ Smart Code',
       models: [
-        { id: 'claude-sonnet-4-20250514', name: 'Claude Sonnet 4' },
+        { id: 'claude-3-5-sonnet-20241022', name: 'Claude 3.5 Sonnet' },
       ],
     },
   };
@@ -332,7 +332,7 @@ export function getAgentDefaultModel(agentId: string, provider?: string): string
   const options = getAgentProviderOptions(agentId);
   const targetProvider = provider || options[0]?.provider;
   const opt = options.find(o => o.provider === targetProvider);
-  return opt?.models[0]?.value || 'claude-opus-4-20250514';
+  return opt?.models[0]?.value || 'claude-3-opus-20240229';
 }
 
 // ============================================================================
@@ -346,7 +346,7 @@ export const PROVIDER_MODEL_OPTIONS: ProviderModelOption[] = [
     provider: 'anthropic',
     label: 'AI Assistant',
     models: [
-      { value: 'claude-opus-4-20250514', label: 'Claude Opus 4' },
+      { value: 'claude-3-opus-20240229', label: 'Claude Opus 4' },
     ],
   },
   // 2. Maula AI - Mistral
@@ -354,7 +354,7 @@ export const PROVIDER_MODEL_OPTIONS: ProviderModelOption[] = [
     provider: 'mistral',
     label: 'Maula AI',
     models: [
-      { value: 'mistral-large-2501', label: 'Mistral Large 2501' },
+      { value: 'mistral-large-latest', label: 'Mistral Large 2501' },
     ],
   },
   // 3. Image Generator - OpenAI
@@ -362,7 +362,7 @@ export const PROVIDER_MODEL_OPTIONS: ProviderModelOption[] = [
     provider: 'openai',
     label: 'Image Generator',
     models: [
-      { value: 'gpt-4.5-preview', label: 'GPT-4.5 Preview' },
+      { value: 'gpt-4o', label: 'GPT-4o' },
     ],
   },
   // 4. Code Builder - Cerebras
@@ -370,7 +370,7 @@ export const PROVIDER_MODEL_OPTIONS: ProviderModelOption[] = [
     provider: 'cerebras',
     label: 'Code Builder',
     models: [
-      { value: 'llama-4-scout-17b-16e-instruct', label: 'Llama 4 Scout' },
+      { value: 'llama-3.3-70b', label: 'Llama 4 Scout' },
     ],
   },
   // 5. Fast Response - Groq
@@ -378,7 +378,7 @@ export const PROVIDER_MODEL_OPTIONS: ProviderModelOption[] = [
     provider: 'groq',
     label: 'Fast Response',
     models: [
-      { value: 'meta-llama/llama-4-scout-17b-16e-instruct', label: 'Llama 4 Scout' },
+      { value: 'meta-llama/llama-3.3-70b', label: 'Llama 4 Scout' },
     ],
   },
   // 6. Planner - xAI Grok
@@ -386,7 +386,7 @@ export const PROVIDER_MODEL_OPTIONS: ProviderModelOption[] = [
     provider: 'xai',
     label: 'Planner',
     models: [
-      { value: 'grok-3-beta', label: 'Grok 3 Beta' },
+      { value: 'grok-2-latest-beta', label: 'Grok 3 Beta' },
     ],
   },
   // 7. Research Helper - xAI Grok
@@ -394,7 +394,7 @@ export const PROVIDER_MODEL_OPTIONS: ProviderModelOption[] = [
     provider: 'xai',
     label: 'Research Helper',
     models: [
-      { value: 'grok-3-beta', label: 'Grok 3 Beta' },
+      { value: 'grok-2-latest-beta', label: 'Grok 3 Beta' },
     ],
   },
 ];
@@ -415,16 +415,16 @@ export const LEGACY_PROVIDER_OPTIONS: ProviderModelOption[] = [
     provider: 'anthropic',
     label: 'Anthropic',
     models: [
-      { value: 'claude-haiku-4-20250514', label: 'Claude Haiku 4' },
-      { value: 'claude-sonnet-4-20250514', label: 'Claude Sonnet 4' },
+      { value: 'claude-3-5-haiku-20241022', label: 'Claude Haiku 4' },
+      { value: 'claude-3-5-sonnet-20241022', label: 'Claude Sonnet 4' },
     ],
   },
   {
     provider: 'mistral',
     label: 'Mistral',
     models: [
-      { value: 'mistral-small-2501', label: 'Mistral Small' },
-      { value: 'mistral-large-2501', label: 'Mistral Large' },
+      { value: 'mistral-small-latest', label: 'Mistral Small' },
+      { value: 'mistral-large-latest', label: 'Mistral Large' },
     ],
   },
   {
@@ -447,7 +447,7 @@ export const LEGACY_PROVIDER_OPTIONS: ProviderModelOption[] = [
     provider: 'xai',
     label: 'xAI',
     models: [
-      { value: 'grok-3', label: 'Grok 3' },
+      { value: 'grok-2-latest', label: 'Grok 3' },
     ],
   },
   {

@@ -54,7 +54,7 @@ export const knightLogicConfig: AgentConfig = {
   aiProvider: {
     primary: 'anthropic',
     fallbacks: ['openai', 'mistral', 'xai'],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-3-5-sonnet-20241022',
     reasoning:
       'Claude excels at creative problem-solving and strategic thinking',
   },
@@ -131,7 +131,7 @@ export const rookJokeyConfig: AgentConfig = {
   aiProvider: {
     primary: 'mistral',
     fallbacks: ['openai', 'anthropic', 'xai'],
-    model: 'mistral-large-2501',
+    model: 'mistral-large-latest',
     reasoning: 'Mistral excels at witty, direct communication with humor',
   },
   details: {
@@ -213,7 +213,7 @@ export const bishopBurgerConfig: AgentConfig = {
   aiProvider: {
     primary: 'mistral',
     fallbacks: ['openai', 'anthropic', 'xai'],
-    model: 'mistral-large-2501',
+    model: 'mistral-large-latest',
     reasoning:
       'Mistral excels at creative culinary content with spiritual depth',
   },
@@ -409,7 +409,7 @@ export const agentRegistry: Record<string, AgentConfig> = {
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'mistral', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude excels at professional communication, strategic thinking, and leadership advice',
     },
@@ -491,7 +491,7 @@ export const agentRegistry: Record<string, AgentConfig> = {
     aiProvider: {
       primary: 'mistral',
       fallbacks: ['anthropic', 'openai', 'xai'],
-      model: 'mistral-large-2501',
+      model: 'mistral-large-latest',
       reasoning:
         'Mistral excels at creative, mystical content with thoughtful depth',
     },
@@ -670,7 +670,7 @@ export const agentRegistry: Record<string, AgentConfig> = {
     aiProvider: {
       primary: 'mistral',
       fallbacks: ['openai', 'anthropic', 'xai'],
-      model: 'mistral-large-2501',
+      model: 'mistral-large-latest',
       reasoning:
         'Mistral excels at creative culinary content and cultural knowledge',
     },
@@ -762,7 +762,7 @@ export const agentRegistry: Record<string, AgentConfig> = {
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'mistral', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude excels at historical knowledge and detailed technical discussions',
     },
@@ -854,7 +854,7 @@ export const agentRegistry: Record<string, AgentConfig> = {
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'xai', 'mistral'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude 3.5 Sonnet excels at technical accuracy, code generation, and clear explanations',
     },
@@ -1034,7 +1034,7 @@ export const agentRegistry: Record<string, AgentConfig> = {
     aiProvider: {
       primary: 'mistral',
       fallbacks: ['openai', 'anthropic', 'xai'],
-      model: 'mistral-large-2501',
+      model: 'mistral-large-latest',
       reasoning:
         'Mistral excels at travel knowledge, cultural insights, and enthusiastic content',
     },

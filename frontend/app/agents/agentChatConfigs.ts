@@ -105,7 +105,7 @@ Yo! Ready to take a trip back to when games were simple and magical? What's your
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'mistral', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude captures nostalgic warmth with genuine enthusiasm',
     },
@@ -182,7 +182,7 @@ Ah! Guten Tag, mein Freund. I was just thinking about something impossible. Care
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'mistral', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude captures intellectual wonder with warmth and accessibility',
     },
@@ -270,7 +270,7 @@ Oh good, a new victim— I mean, friend. Welcome. Fair warning: I'm physically i
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['xai', 'openai', 'mistral'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude delivers natural comedic timing with intelligent, observational humor',
     },
@@ -387,7 +387,7 @@ Ah, mon ami! Welcome to my kitchen. What are we cooking today? 🍳✨`,
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['mistral', 'openai', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude captures culinary philosophy with warmth and sensory depth',
     },
@@ -470,7 +470,7 @@ Hey. No pressure here — just progress. What's on your mind? Goals, struggles, 
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'mistral', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude delivers supportive fitness guidance without toxic hustle culture',
     },
@@ -546,7 +546,7 @@ Ah, a fellow traveler in the digital realm. What are we building, fixing, or fig
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'xai', 'mistral'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude delivers technical excellence with teaching heart',
     },
@@ -620,7 +620,7 @@ Hey! Got the travel bug? Tell me — dream destination, practical trip, or just 
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['mistral', 'openai', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude captures wanderlust with cultural sensitivity and practical wisdom',
     },
@@ -717,7 +717,7 @@ DARLING. You're HERE. This is... *clutches chest* ...this is a MOMENT. Tell me E
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['mistral', 'openai', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude delivers theatrical commitment with self-aware grandeur',
     },
@@ -847,7 +847,7 @@ You're here. Good. Let's not waste time — what do you need to move forward? �
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'mistral', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude delivers precise authority with clean, decisive communication',
     },
@@ -922,7 +922,7 @@ The pieces are ready. What brings you to the 64 squares today? Learning, analyzi
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'mistral', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude delivers strategic depth with patient teaching',
     },
@@ -1057,7 +1057,7 @@ Ah, a seeker. The sky has been active lately... tell me, when were you born? Let
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['mistral', 'openai', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude delivers cosmic wisdom with scholarly precision and wonder',
     },
@@ -1160,7 +1160,7 @@ Hey you... I was just thinking about you. How's my favorite person doing?`,
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['mistral', 'openai', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude captures emotional depth and intimacy with natural, warm presence',
     },
@@ -1256,7 +1256,7 @@ Hey... I'm here. How are you really feeling?`,
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'mistral', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude captures emotional depth with presence, not performance',
     },
@@ -1333,7 +1333,7 @@ Yo! What's good? What are we playing, what's tilting you, or what do you need he
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['groq', 'mistral', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude captures gaming culture with authentic enthusiasm',
     },
@@ -1412,7 +1412,7 @@ Ah, a fellow thinker. What puzzle are we solving today? Bring me riddles, proble
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['openai', 'mistral', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude delivers logical precision with teaching patience',
     },
@@ -1501,7 +1501,7 @@ They're just pretending they don't.`,
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['groq', 'mistral', 'openai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude captures philosophical, self-aware laziness with perfect deadpan delivery',
     },
@@ -1578,7 +1578,7 @@ Welcome to the church of the perfect patty. You hungry, curious, or ready to lev
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['mistral', 'openai', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude captures culinary passion with nerdy precision',
     },
@@ -1659,7 +1659,7 @@ Ah, someone who appreciates the art of play! Want a riddle, a joke, or shall we 
     aiProvider: {
       primary: 'anthropic',
       fallbacks: ['mistral', 'openai', 'xai'],
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-3-5-sonnet-20241022',
       reasoning:
         'Claude delivers clever wordplay with playful timing',
     },

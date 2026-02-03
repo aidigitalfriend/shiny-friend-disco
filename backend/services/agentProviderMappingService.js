@@ -25,46 +25,46 @@ class AgentProviderMappingService {
     // High creativity + empathy (storytelling, creative writing)
     creative: {
       primary: 'anthropic',
-      models: ['claude-sonnet-4-20250514', 'claude-opus-4-20250514'],
+      models: ['claude-3-5-sonnet-20241022', 'claude-3-opus-20240229'],
       fallbacks: [
         { provider: 'openai', model: 'gpt-4o', priority: 1 },
-        { provider: 'gemini', model: 'gemini-2.0-flash', priority: 2 },
+        { provider: 'gemini', model: 'gemini-2.0-flash-exp', priority: 2 },
       ],
     },
 
     // High technical + precision (coding, analysis)
     technical: {
       primary: 'openai',
-      models: ['gpt-4o', 'gpt-4.1'],
+      models: ['gpt-4o', 'gpt-4o-mini'],
       fallbacks: [
         {
           provider: 'anthropic',
-          model: 'claude-sonnet-4-20250514',
+          model: 'claude-3-5-sonnet-20241022',
           priority: 1,
         },
-        { provider: 'mistral', model: 'mistral-large-2501', priority: 2 },
+        { provider: 'mistral', model: 'mistral-large-latest', priority: 2 },
       ],
     },
 
     // High empathy + conversational (girlfriend, emotional support)
     empathetic: {
       primary: 'anthropic',
-      models: ['claude-sonnet-4-20250514', 'claude-opus-4-20250514'],
+      models: ['claude-3-5-sonnet-20241022', 'claude-3-opus-20240229'],
       fallbacks: [
         { provider: 'openai', model: 'gpt-4o', priority: 1 },
-        { provider: 'gemini', model: 'gemini-2.0-flash', priority: 2 },
+        { provider: 'gemini', model: 'gemini-2.0-flash-exp', priority: 2 },
       ],
     },
 
     // High humor + casual (comedy, entertainment)
     humorous: {
       primary: 'xai',
-      models: ['grok-3'],
+      models: ['grok-2-latest'],
       fallbacks: [
         { provider: 'openai', model: 'gpt-4o', priority: 1 },
         {
           provider: 'anthropic',
-          model: 'claude-haiku-4-20250514',
+          model: 'claude-3-5-haiku-20241022',
           priority: 2,
         },
       ],
@@ -73,12 +73,12 @@ class AgentProviderMappingService {
     // Balanced general purpose
     general: {
       primary: 'mistral',
-      models: ['mistral-large-2501'],
+      models: ['mistral-large-latest'],
       fallbacks: [
         { provider: 'openai', model: 'gpt-4o-mini', priority: 1 },
         {
           provider: 'anthropic',
-          model: 'claude-haiku-4-20250514',
+          model: 'claude-3-5-haiku-20241022',
           priority: 2,
         },
       ],
@@ -90,10 +90,10 @@ class AgentProviderMappingService {
     // Girlfriend Agent - High empathy, conversational
     'julie-girlfriend': {
       primaryProvider: 'anthropic',
-      primaryModel: 'claude-sonnet-4-20250514',
+      primaryModel: 'claude-3-5-sonnet-20241022',
       fallbackProviders: [
         { provider: 'openai', model: 'gpt-4o', priority: 1 },
-        { provider: 'gemini', model: 'gemini-2.0-flash', priority: 2 },
+        { provider: 'gemini', model: 'gemini-2.0-flash-exp', priority: 2 },
       ],
       personalityMatch: {
         creativity: 7,
@@ -111,10 +111,10 @@ class AgentProviderMappingService {
     // Chef Agent - Creative, technical
     'chef-biew': {
       primaryProvider: 'anthropic',
-      primaryModel: 'claude-sonnet-4-20250514',
+      primaryModel: 'claude-3-5-sonnet-20241022',
       fallbackProviders: [
         { provider: 'openai', model: 'gpt-4o', priority: 1 },
-        { provider: 'mistral', model: 'mistral-large-2501', priority: 2 },
+        { provider: 'mistral', model: 'mistral-large-latest', priority: 2 },
       ],
       personalityMatch: {
         creativity: 9,
@@ -132,12 +132,12 @@ class AgentProviderMappingService {
     // Comedy King - High humor
     'comedy-king': {
       primaryProvider: 'xai',
-      primaryModel: 'grok-3',
+      primaryModel: 'grok-2-latest',
       fallbackProviders: [
         { provider: 'openai', model: 'gpt-4o', priority: 1 },
         {
           provider: 'anthropic',
-          model: 'claude-haiku-4-20250514',
+          model: 'claude-3-5-haiku-20241022',
           priority: 2,
         },
       ],
@@ -161,10 +161,10 @@ class AgentProviderMappingService {
       fallbackProviders: [
         {
           provider: 'anthropic',
-          model: 'claude-sonnet-4-20250514',
+          model: 'claude-3-5-sonnet-20241022',
           priority: 1,
         },
-        { provider: 'mistral', model: 'mistral-large-2501', priority: 2 },
+        { provider: 'mistral', model: 'mistral-large-latest', priority: 2 },
       ],
       personalityMatch: {
         creativity: 6,
@@ -182,10 +182,10 @@ class AgentProviderMappingService {
     // Fitness Guru - Motivational, technical
     'fitness-guru': {
       primaryProvider: 'anthropic',
-      primaryModel: 'claude-sonnet-4-20250514',
+      primaryModel: 'claude-3-5-sonnet-20241022',
       fallbackProviders: [
         { provider: 'openai', model: 'gpt-4o', priority: 1 },
-        { provider: 'mistral', model: 'mistral-large-2501', priority: 2 },
+        { provider: 'mistral', model: 'mistral-large-latest', priority: 2 },
       ],
       personalityMatch: {
         creativity: 5,
@@ -207,10 +207,10 @@ class AgentProviderMappingService {
       fallbackProviders: [
         {
           provider: 'anthropic',
-          model: 'claude-sonnet-4-20250514',
+          model: 'claude-3-5-sonnet-20241022',
           priority: 1,
         },
-        { provider: 'mistral', model: 'mistral-large-2501', priority: 2 },
+        { provider: 'mistral', model: 'mistral-large-latest', priority: 2 },
       ],
       personalityMatch: {
         creativity: 7,
@@ -228,7 +228,7 @@ class AgentProviderMappingService {
     // Drama Queen - Creative, emotional
     'drama-queen': {
       primaryProvider: 'anthropic',
-      primaryModel: 'claude-opus-4-20250514',
+      primaryModel: 'claude-3-opus-20240229',
       fallbackProviders: [
         { provider: 'openai', model: 'gpt-4o', priority: 1 },
         { provider: 'gemini', model: 'gemini-2.0-flash', priority: 2 },
@@ -249,11 +249,11 @@ class AgentProviderMappingService {
     // Travel Buddy - Adventurous, informative
     'travel-buddy': {
       primaryProvider: 'mistral',
-      primaryModel: 'mistral-large-2501',
+      primaryModel: 'mistral-large-latest',
       fallbackProviders: [
         {
           provider: 'anthropic',
-          model: 'claude-sonnet-4-20250514',
+          model: 'claude-3-5-sonnet-20241022',
           priority: 1,
         },
         { provider: 'openai', model: 'gpt-4o', priority: 2 },
@@ -274,12 +274,12 @@ class AgentProviderMappingService {
     // Default fallback for unmapped agents
     default: {
       primaryProvider: 'mistral',
-      primaryModel: 'mistral-large-2501',
+      primaryModel: 'mistral-large-latest',
       fallbackProviders: [
         { provider: 'openai', model: 'gpt-4o-mini', priority: 1 },
         {
           provider: 'anthropic',
-          model: 'claude-haiku-4-20250514',
+          model: 'claude-3-5-haiku-20241022',
           priority: 2,
         },
       ],

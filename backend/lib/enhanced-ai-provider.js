@@ -19,7 +19,7 @@ class EnhancedAIProviderService {
         agentId: 'julie-girlfriend',
         primaryProvider: 'openai',
         fallbackProviders: ['anthropic', 'mistral', 'gemini', 'cohere'],
-        model: 'gpt-4.1',  // Latest GPT-4.1
+        model: 'gpt-4o',  // Latest GPT-4.1
         specializedFor: ['Emotional support', 'Relationship advice', 'Conversational companionship'],
         capabilities: {
           supportsVision: true,
@@ -40,7 +40,7 @@ class EnhancedAIProviderService {
         agentId: 'ben-sega',
         primaryProvider: 'anthropic',
         fallbackProviders: ['openai', 'mistral', 'gemini', 'cohere'],
-        model: 'claude-sonnet-4-20250514',  // Latest Claude Sonnet 4
+        model: 'claude-3-5-sonnet-20241022',  // Latest Claude Sonnet 4
         specializedFor: ['Code generation', 'Software development', 'Technical architecture'],
         capabilities: {
           supportsVision: true,
@@ -61,7 +61,7 @@ class EnhancedAIProviderService {
         agentId: 'einstein',
         primaryProvider: 'anthropic',
         fallbackProviders: ['gemini', 'openai', 'mistral', 'cohere'],
-        model: 'claude-sonnet-4-20250514',  // Latest Claude Sonnet 4
+        model: 'claude-3-5-sonnet-20241022',  // Latest Claude Sonnet 4
         specializedFor: ['Physics', 'Scientific research', 'Mathematical concepts'],
         capabilities: {
           supportsVision: true,

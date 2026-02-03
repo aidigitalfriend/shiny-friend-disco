@@ -122,7 +122,7 @@ function getOptimalTemperature(agentId) {
 function createPersonalityEnforcedPayload(request) {
   const prepared = preparePersonalizedRequest(request);
   return {
-    model: 'gpt-4.1',
+    model: 'gpt-4o',
     messages: prepared.messages,
     system: prepared.systemPrompt,
     temperature: prepared.config.temperature,

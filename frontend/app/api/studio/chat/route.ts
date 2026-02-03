@@ -87,7 +87,7 @@ const openaiProvider: AIProvider = {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4.1',
+        model: 'gpt-4o',
         messages,
         max_tokens: 4096,
         temperature: 0.7,
@@ -130,7 +130,7 @@ const anthropicProvider: AIProvider = {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
+        model: 'claude-3-5-sonnet-20241022',
         system: systemPrompt || 'You are a helpful AI assistant.',
         messages: [...userMessages, { role: 'user', content: message }],
         max_tokens: 4096,
@@ -186,7 +186,7 @@ const xaiProvider: AIProvider = {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'grok-3',
+        model: 'grok-2-latest',
         messages,
         max_tokens: 4096,
         temperature: 0.7,
@@ -241,7 +241,7 @@ const mistralProvider: AIProvider = {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'mistral-large-2411',
+        model: 'mistral-large-latest',
         messages,
         max_tokens: 4096,
         temperature: 0.7,

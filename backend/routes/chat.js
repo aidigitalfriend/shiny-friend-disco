@@ -264,18 +264,19 @@ router.post(
       const { agentId, name, description, tags, settings } = req.body;
       const userId = req.user._id;
 
-      const agent = agentId ? await Agent.findById(agentId) : null;
+      // Look up agent by agentId string (e.g., "chess-player", "julie-girlfriend")
+      const agent = agentId ? await Agent.findOne({ agentId: agentId }) : null;
 
       // Generate session ID
       const sessionId = `session-${Date.now()}-${Math.random()
         .toString(36)
         .substr(2, 9)}`;
 
-      // Create chat session
+      // Create chat session - use agentId string directly (not validated as ObjectId)
       const session = new ChatSession({
         sessionId,
         userId,
-        agentId: isValidId(agentId) ? agentId : undefined,
+        agentId: agentId || undefined, // Store the string agentId like "chess-player"
         name:
           name || (agent?.name ? `Chat with ${agent.name}` : 'Chat session'),
         description: description || '',
@@ -296,7 +297,7 @@ router.post(
       const welcomeInteraction = new ChatInteraction({
         conversationId,
         userId,
-        agentId: isValidId(agentId) ? agentId : undefined,
+        agentId: agentId || undefined, // Store the string agentId
         messages: [
           {
             role: 'assistant',

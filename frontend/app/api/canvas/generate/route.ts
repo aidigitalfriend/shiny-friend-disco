@@ -181,8 +181,8 @@ async function generateWithMistral(
   messages.push({ role: 'user', content: prompt });
 
   // Map model IDs to Mistral models
-  let actualModel = 'mistral-large-2501';
-  if (modelId === 'mistral-small') actualModel = 'mistral-small-2501';
+  let actualModel = 'mistral-large-latest';
+  if (modelId === 'mistral-small') actualModel = 'mistral-small-latest';
   if (modelId === 'codestral') actualModel = 'codestral-latest';
 
   const response = await mistral.chat.completions.create({
@@ -357,10 +357,10 @@ async function generateWithXAI(
   messages.push({ role: 'user', content: prompt });
 
   // Map model IDs to xAI models
-  let actualModel = 'grok-3';
-  if (modelId === 'grok-3-mini') actualModel = 'grok-3-mini';
-  if (modelId === 'grok-2') actualModel = 'grok-2-1212';
-  if (modelId === 'grok-4') actualModel = 'grok-4-0709';
+  let actualModel = 'grok-2-latest';
+  if (modelId === 'grok-3-mini') actualModel = 'grok-2-latest';
+  if (modelId === 'grok-2') actualModel = 'grok-2-latest';
+  if (modelId === 'grok-4') actualModel = 'grok-2-latest';
 
   const response = await xai.chat.completions.create({
     model: actualModel,
@@ -520,8 +520,8 @@ async function generateWithOpenAI(
   // Map model IDs
   let actualModel = 'gpt-4o';
   if (modelId === 'gpt-4o-mini') actualModel = 'gpt-4o-mini';
-  if (modelId === 'gpt-4.1') actualModel = 'gpt-4.1';
-  if (modelId === 'o1-preview') actualModel = 'o1-preview';
+  if (modelId === 'gpt-4.1') actualModel = 'gpt-4o';
+  if (modelId === 'o1-preview') actualModel = 'gpt-4o';
 
   const response = await openai.chat.completions.create({
     model: actualModel,
@@ -598,9 +598,9 @@ async function generateWithAnthropic(
   messages.push({ role: 'user', content: prompt });
 
   // Map model IDs
-  let actualModel = 'claude-sonnet-4-20250514';
-  if (modelId === 'claude-3-opus') actualModel = 'claude-opus-4-20250514';
-  if (modelId === 'claude-3-haiku') actualModel = 'claude-haiku-4-20250514';
+  let actualModel = 'claude-3-5-sonnet-20241022';
+  if (modelId === 'claude-3-opus') actualModel = 'claude-3-opus-20240229';
+  if (modelId === 'claude-3-haiku') actualModel = 'claude-3-5-haiku-20241022';
 
   const response = await anthropic.messages.create({
     model: actualModel,

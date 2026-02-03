@@ -72,7 +72,7 @@ type ConversationPhase = 'initial' | 'gathering' | 'confirming' | 'building' | '
 const MODELS: ModelOption[] = [
   // Nova AI - Anthropic Claude (Best for app building)
   {
-    id: 'claude-sonnet-4-20250514',
+    id: 'claude-3-5-sonnet-20241022',
     name: 'Nova',
     provider: 'Nova AI',
     description: 'Best for building apps - highly recommended.',
@@ -80,7 +80,7 @@ const MODELS: ModelOption[] = [
     backendProvider: 'anthropic',
   },
   {
-    id: 'claude-opus-4-20250514',
+    id: 'claude-3-opus-20240229',
     name: 'Nova Pro',
     provider: 'Nova AI',
     description: 'Most powerful AI for complex apps.',
@@ -89,7 +89,7 @@ const MODELS: ModelOption[] = [
   },
   // Maula AI - Mistral (Platform Branding)
   {
-    id: 'mistral-large-2501',
+    id: 'mistral-large-latest',
     name: 'Maula',
     provider: 'Maula AI',
     description: 'Creative and versatile AI assistant.',
@@ -140,7 +140,7 @@ const MODELS: ModelOption[] = [
   },
   // Architect AI - xAI Grok (Strategic planning)
   {
-    id: 'grok-3',
+    id: 'grok-2-latest',
     name: 'Architect',
     provider: 'Architect AI',
     description: 'Strategic planning and architecture.',
@@ -148,7 +148,7 @@ const MODELS: ModelOption[] = [
     backendProvider: 'xai',
   },
   {
-    id: 'grok-3-fast',
+    id: 'grok-2-latest-fast',
     name: 'Architect Fast',
     provider: 'Architect AI',
     description: 'Quick planning and prototyping.',

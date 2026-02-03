@@ -29,7 +29,7 @@ I'm your AI assistant, ready to help with anything you need.
 ---
 
 *How can I assist you today?*`,
-  model: 'mistral-large-2501',
+  model: 'mistral-large-latest',
   provider: 'mistral',
   color: '#6366f1',
   capabilities: ['Coding', 'Writing', 'Research', 'Analysis'],

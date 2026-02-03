@@ -307,7 +307,7 @@ class AIProvider {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
+        model: 'claude-3-5-sonnet-20241022',
         max_tokens: 500,
         system: systemMessage?.content || getDoctorNetworkPrompt('en'),
         messages: conversationMessages.map((msg) => ({
@@ -371,7 +371,7 @@ class AIProvider {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'mistral-small-2501',
+            model: 'mistral-small-latest',
             messages: messages.map((msg) => ({
               role: msg.role,
               content: msg.content,

@@ -26,7 +26,7 @@ const MODELS: ModelOption[] = [
     description: 'Most capable multimodal model.',
   },
   {
-    id: 'grok-3',
+    id: 'grok-2-latest',
     name: 'Creative Studio',
     provider: 'Designer',
     description: 'Strong reasoning and coding.',

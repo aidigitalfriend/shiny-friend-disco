@@ -65,7 +65,7 @@ Respond in JSON format:
 
     try {
       const response = await anthropic.messages.create({
-        model: 'claude-sonnet-4-20250514',
+        model: 'claude-3-5-sonnet-20241022',
         max_tokens: 4000,
         messages: [
           { role: 'user', content: `${systemPrompt}\n\nTASK: ${task}` },
@@ -162,7 +162,7 @@ Return a JSON analysis:
 
     try {
       const response = await anthropic.messages.create({
-        model: 'claude-sonnet-4-20250514',
+        model: 'claude-3-5-sonnet-20241022',
         max_tokens: 2000,
         messages: [
           { role: 'user', content: systemPrompt },

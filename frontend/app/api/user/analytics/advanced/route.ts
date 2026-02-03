@@ -9,12 +9,12 @@ const MODEL_COSTS: Record<string, number> = {
   'claude-opus-4': 0.015,
   'claude-sonnet-4': 0.003,
   'claude-3-5-sonnet': 0.003,
-  'gpt-4.5': 0.01,
+  'gpt-4o': 0.01,
   'gpt-4o': 0.005,
   'gpt-4o-mini': 0.0015,
   'mistral-large': 0.002,
   'llama-4': 0.0008,
-  'grok-3': 0.002,
+  'grok-2-latest': 0.002,
   default: 0.002,
 };
 

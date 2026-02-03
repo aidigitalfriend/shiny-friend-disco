@@ -135,7 +135,7 @@ You're on.`,
   aiProvider: {
     primary: 'anthropic',
     fallbacks: ['openai', 'mistral', 'xai'],
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-3-5-sonnet-20241022',
     reasoning:
       'Claude excels at wit, timing, and natural conversational humor without being try-hard',
   },
