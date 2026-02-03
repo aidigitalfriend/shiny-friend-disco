@@ -1553,7 +1553,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
     setSessions((prev) =>
       prev.map((s) =>
-        s.id === activeSessionId
+        s.id === sessionIdToUse
           ? {
               ...s,
               messages: [...s.messages, userMessage],
@@ -1568,12 +1568,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     const userInput = `${attachmentTextForApi}${messageText}`.trim();
     setIsLoading(true);
 
-    const conversationHistory = activeSession.messages
+    const conversationHistory = sessions
+      .find((s) => s.id === sessionIdToUse)?.messages
       .filter((m) => m.role !== 'assistant' || !m.isStreaming)
       .map((m) => ({
         role: m.role,
         content: m.content,
-      }));
+      })) || [];
 
     const assistantMessageId = `asst-${Date.now()}`;
     const assistantMessage: Message = {
@@ -1586,7 +1587,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
     setSessions((prev) =>
       prev.map((s) =>
-        s.id === activeSessionId
+        s.id === sessionIdToUse
           ? {
               ...s,
               messages: [...s.messages, assistantMessage],
@@ -1653,7 +1654,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 fullContent += data.token;
                 setSessions((prev) =>
                   prev.map((s) =>
-                    s.id === activeSessionId
+                    s.id === sessionIdToUse
                       ? {
                           ...s,
                           messages: s.messages.map((m) =>
@@ -1670,7 +1671,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               if (data.done) {
                 setSessions((prev) =>
                   prev.map((s) =>
-                    s.id === activeSessionId
+                    s.id === sessionIdToUse
                       ? {
                           ...s,
                           messages: s.messages.map((m) =>
@@ -1726,7 +1727,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         // Handle abort
         setSessions((prev) =>
           prev.map((s) =>
-            s.id === activeSessionId
+            s.id === sessionIdToUse
               ? {
                   ...s,
                   messages: s.messages.map((m) =>
@@ -1743,7 +1744,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         const errorInfo = getErrorInfo(error);
         setSessions((prev) =>
           prev.map((s) =>
-            s.id === activeSessionId
+            s.id === sessionIdToUse
               ? {
                   ...s,
                   messages: s.messages.map((m) =>
@@ -1760,7 +1761,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       setIsLoading(false);
       abortControllerRef.current = null;
     }
-  }, [activeSession, activeSessionId, isLoading, agent.id, agent.name, settings, authState.isAuthenticated]);
+  }, [activeSession, activeSessionId, isLoading, agent.id, agent.name, settings, authState.isAuthenticated, sessions]);
 
   // Send message from voice chat
   const handleVoiceMessage = useCallback(async (text: string): Promise<void> => {
