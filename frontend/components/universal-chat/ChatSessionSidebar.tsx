@@ -17,6 +17,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import Image from 'next/image';
+import { FormattedDate } from '@/components/FormattedDateTime';
 
 interface ChatSession {
   id: string;
@@ -413,15 +414,7 @@ export default function ChatSessionSidebar({
                           {session.updatedAt && (
                             <span className="flex items-center space-x-1">
                               <ClockIcon className="w-3 h-3" />
-                              <span>
-                                {new Date(session.updatedAt).toLocaleDateString(
-                                  undefined,
-                                  {
-                                    month: 'short',
-                                    day: 'numeric',
-                                  }
-                                )}
-                              </span>
+                              <FormattedDate date={session.updatedAt} />
                             </span>
                           )}
                         </div>

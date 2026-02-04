@@ -36,6 +36,7 @@ import realtimeChatService, {
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscriptionStatus } from '@/hooks/useSubscriptionStatus';
 import Image from 'next/image';
+import { FormattedTime } from '@/components/FormattedDateTime';
 
 interface MessageAttachment {
   name: string;
@@ -2456,10 +2457,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         : 'text-gray-400'
                   }`}
                 >
-                  {message.timestamp.toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                  <FormattedTime date={message.timestamp} />
                 </div>
 
                 {message.role === 'assistant' && (
