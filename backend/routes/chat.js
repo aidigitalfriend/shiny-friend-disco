@@ -313,27 +313,28 @@ router.post(
 
       await session.save();
 
+      // Remove automatic welcome message creation - let frontend handle this
       // Create initial interaction with welcome message
-      const conversationId = sessionId; // align interactions with session id for retrieval
-      const welcomeInteraction = new ChatInteraction({
-        conversationId,
-        userId,
-        agentId: agentId || undefined, // Store the string agentId
-        messages: [
-          {
-            role: 'assistant',
-            content:
-              agent?.systemPrompt ||
-              `Hello! I am ${
-                agent?.name || 'your assistant'
-              }. How can I help you today?`,
-            createdAt: new Date(),
-          },
-        ],
-        status: 'active',
-      });
+      // const conversationId = sessionId; // align interactions with session id for retrieval
+      // const welcomeInteraction = new ChatInteraction({
+      //   conversationId,
+      //   userId,
+      //   agentId: agentId || undefined, // Store the string agentId
+      //   messages: [
+      //     {
+      //       role: 'assistant',
+      //       content:
+      //         agent?.systemPrompt ||
+      //         `Hello! I am ${
+      //           agent?.name || 'your assistant'
+      //         }. How can I help you today?`,
+      //       createdAt: new Date(),
+      //     },
+      //   ],
+      //   status: 'active',
+      // });
 
-      await welcomeInteraction.save();
+      // await welcomeInteraction.save();
 
       res.status(201).json({
         success: true,

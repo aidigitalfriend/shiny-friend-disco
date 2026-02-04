@@ -442,7 +442,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             timestamp: new Date(msg.timestamp || msg.createdAt),
           }));
 
-          // If no messages, add welcome message locally (don't save to DB)
+          // Ensure there's always a welcome message
+          // If no messages, add welcome message
+          // If first message is from assistant and looks like a system prompt, replace it with welcome message
           if (msgs.length === 0) {
             msgs = [
               {
@@ -452,6 +454,21 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 timestamp: new Date(),
               },
             ];
+          } else if (msgs.length === 1 && msgs[0].role === 'assistant') {
+            // Check if it's a system prompt (longer content or contains system-like text)
+            const content = msgs[0].content;
+            const isSystemPrompt = content.length > 100 || 
+              content.toLowerCase().includes('you are') || 
+              content.toLowerCase().includes('system') ||
+              content.toLowerCase().includes('prompt');
+            
+            if (isSystemPrompt) {
+              // Replace system prompt with proper welcome message
+              msgs[0] = {
+                ...msgs[0],
+                content: agent.welcomeMessage,
+              };
+            }
           }
 
           setSessions((prev) =>
@@ -650,8 +667,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         setSessions((prev) => [session, ...prev]);
         setActiveSessionId(session.id);
 
-        // Save welcome message to database
-        await saveMessageToSession(session.id, welcomeMessage);
+        // Don't save welcome message to database - keep it local only
+        // await saveMessageToSession(session.id, welcomeMessage);
       }
     } catch (err) {
       console.error('Error creating session', err);
@@ -1482,9 +1499,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     if (!messageText.trim() && messageAttachments.length === 0) return;
     if (!activeSession || isLoading) return;
 
-    // If user is authenticated and using a local session (not from DB), create a DB session first
+    // Check if this session already exists in database (has been loaded from API)
+    // If not, it means it's a new session that needs to be created
+    const existingSession = sessions.find(s => s.id === activeSession.id);
+    const isNewLocalSession = !existingSession || existingSession.messages.length === 0;
+
     let sessionIdToUse = activeSession.id;
-    if (authState.isAuthenticated && activeSession.id.startsWith('session-')) {
+    if (authState.isAuthenticated && isNewLocalSession) {
       try {
         const resp = await fetch('/api/chat/sessions', {
           method: 'POST',
