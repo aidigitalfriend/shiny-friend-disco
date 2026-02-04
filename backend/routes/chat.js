@@ -11,6 +11,7 @@ import ChatQuickAction from '../models/ChatQuickAction.js';
 import ChatCanvasProject from '../models/ChatCanvasProject.js';
 import ChatCanvasFile from '../models/ChatCanvasFile.js';
 import ChatCanvasHistory from '../models/ChatCanvasHistory.js';
+import { prisma } from '../lib/prisma.js';
 
 const router = express.Router();
 
@@ -43,7 +44,7 @@ const requireAuth = async (req, res, next) => {
       
       if (sessionId) {
         // Import prisma for user lookup
-        const { prisma } = await import('../lib/prisma.js');
+      // const { prisma } = await import('../lib/prisma.js');
         
         // Look up user by session ID
         const user = await prisma.user.findFirst({
@@ -114,7 +115,7 @@ router.get('/sessions', requireAuth, async (req, res) => {
     console.log(`[Chat] Getting sessions for userId: ${userId}`);
 
     // Import prisma for direct query
-    const { prisma } = await import('../lib/prisma.js');
+    // const { prisma } = await import('../lib/prisma.js');
 
     // First, let's see ALL sessions to debug
     const allSessions = await prisma.chatSession.findMany({
@@ -188,7 +189,7 @@ router.get(
       console.log(`[DEBUG] Getting session ${sessionId} for userId: ${userId}`);
 
       // Import prisma for direct query
-      const { prisma } = await import('../lib/prisma.js');
+      // const { prisma } = await import('../lib/prisma.js');
 
       const session = await prisma.chatSession.findFirst({
         where: {
@@ -211,7 +212,7 @@ router.get(
       }
 
       // Import prisma to get messages from PostgreSQL
-      const { prisma } = await import('../lib/prisma.js');
+      // const { prisma } = await import('../lib/prisma.js');
 
       // Get messages from ChatMessage table (PostgreSQL)
       const chatMessages = await prisma.chatMessage.findMany({
@@ -398,9 +399,6 @@ router.post(
         });
       }
 
-      // Import prisma for direct message insertion
-      const { prisma } = await import('../lib/prisma.js');
-
       // Create the message in database
       const message = await prisma.chatMessage.create({
         data: {
@@ -472,9 +470,6 @@ router.post(
           error: 'Session not found',
         });
       }
-
-      // Import prisma for direct message insertion
-      const { prisma } = await import('../lib/prisma.js');
 
       // Create all messages in database
       const savedMessages = [];
