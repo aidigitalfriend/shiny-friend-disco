@@ -107,35 +107,54 @@ const validateRequest = (req, res, next) => {
 router.get('/sessions', requireAuth, async (req, res) => {
   try {
     const userId = req.user._id;
+    console.log(`[DEBUG] req.user:`, req.user);
+    console.log(`[DEBUG] userId: ${userId}`);
     const { agentId, limit = 20, offset = 0, active = true } = req.query;
 
-    const query = { userId };
+    console.log(`[Chat] Getting sessions for userId: ${userId}`);
+
+    // Import prisma for direct query
+    const { prisma } = await import('../lib/prisma.js');
+
+    // First, let's see ALL sessions to debug
+    const allSessions = await prisma.chatSession.findMany({
+      take: 10,
+    });
+    console.log(`[DEBUG] All sessions in DB:`, allSessions.map(s => ({ id: s.sessionId, userId: s.userId, agentId: s.agentId })));
+
+    const where = { userId };
     if (agentId) {
-      query.agentId = agentId;
+      where.agentId = agentId;
     }
     if (active !== undefined) {
-      query.isActive = active === 'true';
+      where.isActive = active === 'true';
     }
 
-    const sessions = await ChatSession.find(query)
-      .populate('agentId', 'name emoji specialty')
-      .sort({ updatedAt: -1 })
-      .limit(parseInt(limit))
-      .skip(parseInt(offset));
+    console.log(`[Chat] Query where clause:`, where);
+
+    const sessions = await prisma.chatSession.findMany({
+      where,
+      include: { agent: true },
+      orderBy: { updatedAt: 'desc' },
+      take: parseInt(limit),
+      skip: parseInt(offset),
+    });
+
+    console.log(`[Chat] Found ${sessions.length} sessions`);
 
     const sessionList = sessions.map((session) => ({
       id: session.sessionId,
       name: session.name,
       description: session.description,
-      agentId: session.agentId,
-      agentName: session.agentId?.name || 'Unknown Agent',
+      agentId: session.agent,
+      agentName: session.agent?.name || 'Unknown Agent',
       tags: session.tags,
       isActive: session.isActive,
       isArchived: session.isArchived,
-      messageCount: session.stats.messageCount,
-      totalTokens: session.stats.totalTokens,
-      durationMs: session.stats.durationMs,
-      lastMessageAt: session.stats.lastMessageAt,
+      messageCount: session.stats?.messageCount || 0,
+      totalTokens: session.stats?.totalTokens || 0,
+      durationMs: session.stats?.durationMs || 0,
+      lastMessageAt: session.stats?.lastMessageAt,
       createdAt: session.createdAt,
       updatedAt: session.updatedAt,
       settings: session.settings,
@@ -166,10 +185,23 @@ router.get(
       const { sessionId } = req.params;
       const userId = req.user._id;
 
-      const session = await ChatSession.findOne({
-        sessionId,
-        userId,
-      }).populate('agentId', 'name emoji specialty systemPrompt');
+      console.log(`[DEBUG] Getting session ${sessionId} for userId: ${userId}`);
+
+      // Import prisma for direct query
+      const { prisma } = await import('../lib/prisma.js');
+
+      const session = await prisma.chatSession.findFirst({
+        where: {
+          sessionId,
+          userId,
+        },
+        include: { agent: true },
+      });
+
+      console.log(`[DEBUG] Found session:`, session ? 'YES' : 'NO');
+      if (session) {
+        console.log(`[DEBUG] Session userId: ${session.userId}`);
+      }
 
       if (!session) {
         return res.status(404).json({
