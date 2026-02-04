@@ -692,8 +692,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const handleDeleteSession = useCallback(
     async (id: string) => {
       try {
-        // Only call API for database sessions (not local sessions)
-        if (!id.startsWith('session-')) {
+        // Call API to delete database session
+        if (id.startsWith('session-')) {
           const response = await fetch(`/api/chat/sessions?sessionId=${id}`, {
             method: 'DELETE',
             credentials: 'include',
@@ -1728,8 +1728,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       }
 
-      // Save to database - only if we have valid content and a proper DB session
-      if (authState.isAuthenticated && sessionIdToUse && !sessionIdToUse.startsWith('session-')) {
+      // Save to database - only if we have valid content and authenticated
+      if (authState.isAuthenticated && sessionIdToUse) {
         try {
           // Only save messages with actual content
           const messagesToSave = [];
