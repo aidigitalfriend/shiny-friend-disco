@@ -176,10 +176,10 @@ const SyntaxHighlighter: React.FC<CodeBlockProps> = ({
 
       {/* Code content */}
       <div className="p-4 overflow-x-auto">
-        <pre className="text-sm text-gray-100 font-mono leading-relaxed">
+        <pre className="text-sm text-gray-100 font-mono leading-relaxed whitespace-pre-wrap break-words">
           <code 
             dangerouslySetInnerHTML={{ __html: highlightedCode }}
-            className="whitespace-pre"
+            className="whitespace-pre-wrap break-words"
           />
         </pre>
       </div>

@@ -2332,11 +2332,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                 backgroundColor: '#0f0f0f',
                                 borderColor: 'rgba(255, 255, 255, 0.1)',
                                 boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
-                                color: '#E5E7EB'
+                                color: '#E5E7EB',
+                                whiteSpace: 'pre-wrap',
+                                wordBreak: 'break-word'
                               }}
                             >
                               <code
                                 className={match ? `language-${match[1]}` : ''}
+                                style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
                                 {...props}
                               >
                                 {children}
