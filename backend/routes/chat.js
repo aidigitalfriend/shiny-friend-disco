@@ -108,20 +108,9 @@ const validateRequest = (req, res, next) => {
 router.get('/sessions', requireAuth, async (req, res) => {
   try {
     const userId = req.user._id;
-    console.log(`[DEBUG] req.user:`, req.user);
-    console.log(`[DEBUG] userId: ${userId}`);
     const { agentId, limit = 20, offset = 0, active = true } = req.query;
 
     console.log(`[Chat] Getting sessions for userId: ${userId}`);
-
-    // Import prisma for direct query
-    // const { prisma } = await import('../lib/prisma.js');
-
-    // First, let's see ALL sessions to debug
-    const allSessions = await prisma.chatSession.findMany({
-      take: 10,
-    });
-    console.log(`[DEBUG] All sessions in DB:`, allSessions.map(s => ({ id: s.sessionId, userId: s.userId, agentId: s.agentId })));
 
     const where = { userId };
     if (agentId) {
@@ -134,8 +123,6 @@ router.get('/sessions', requireAuth, async (req, res) => {
       where.isActive = true; // Default to active sessions
     }
 
-    console.log(`[Chat] Query where clause:`, where);
-
     const sessions = await prisma.chatSession.findMany({
       where,
       include: { agent: true },
@@ -143,8 +130,6 @@ router.get('/sessions', requireAuth, async (req, res) => {
       take: parseInt(limit),
       skip: parseInt(offset),
     });
-
-    console.log(`[Chat] Found ${sessions.length} sessions`);
 
     const sessionList = sessions.map((session) => ({
       id: session.sessionId,
