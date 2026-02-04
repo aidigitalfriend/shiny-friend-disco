@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
     const { systemPrompt } = await request.json();
 
     // Create ephemeral token for client-side Realtime API access
+    // Using the latest gpt-4o-realtime-preview model
     const response = await fetch('https://api.openai.com/v1/realtime/sessions', {
       method: 'POST',
       headers: {
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-realtime-preview-2024-12-17',
+        model: 'gpt-4o-realtime-preview',
         voice: 'alloy',
         instructions: systemPrompt || 'You are a helpful AI assistant. Be conversational, friendly, and concise.',
         input_audio_format: 'pcm16',
@@ -58,7 +59,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       token: session.client_secret?.value || apiKey,
-      wsUrl: 'wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview-2024-12-17',
+      wsUrl: 'wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview',
       sessionId: session.id,
     });
 
