@@ -2262,9 +2262,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           </h3>
                         );
                       },
-                      code({ inline, className, children, ...props }) {
+                      code({ className, children, node, ...props }) {
                         const match = /language-(\w+)/.exec(className || '');
                         const codeString = extractTextFromChildren(children).replace(/\n$/, '');
+                        
+                        // In react-markdown v9+, check if code is inside a pre tag (block code)
+                        // If no language class and content doesn't have newlines, it's likely inline
+                        const isInline = !match && !String(children).includes('\n');
 
                         const handleCopy = async () => {
                           try {
@@ -2274,7 +2278,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           }
                         };
 
-                        if (inline) {
+                        if (isInline) {
                           return (
                             <code
                               className={`px-1.5 py-0.5 rounded ${className || ''}`}
@@ -2339,13 +2343,33 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                             >
                               <code
                                 className={match ? `language-${match[1]}` : ''}
-                                style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+                                style={{ whiteSpace: 'pre', wordBreak: 'break-word', display: 'block' }}
                                 {...props}
                               >
                                 {children}
                               </code>
                             </pre>
                           </div>
+                        );
+                      },
+                      // Custom pre element styling to preserve code formatting
+                      pre({ children, ...props }) {
+                        return (
+                          <pre
+                            className="rounded-lg border overflow-x-auto p-3"
+                            style={{
+                              backgroundColor: '#0f0f0f',
+                              borderColor: 'rgba(255, 255, 255, 0.1)',
+                              boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
+                              color: '#E5E7EB',
+                              whiteSpace: 'pre',
+                              wordWrap: 'break-word',
+                              overflowWrap: 'break-word'
+                            }}
+                            {...props}
+                          >
+                            {children}
+                          </pre>
                         );
                       },
                       // Custom table styling for theme awareness
