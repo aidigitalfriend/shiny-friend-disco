@@ -127,8 +127,11 @@ router.get('/sessions', requireAuth, async (req, res) => {
     if (agentId) {
       where.agentId = agentId;
     }
+    // Handle active filter - default to showing active sessions
     if (active !== undefined) {
-      where.isActive = active === 'true';
+      where.isActive = active === 'true' || active === true;
+    } else {
+      where.isActive = true; // Default to active sessions
     }
 
     console.log(`[Chat] Query where clause:`, where);
