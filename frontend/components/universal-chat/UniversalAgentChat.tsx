@@ -630,6 +630,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   // Handlers
   const handleNewSession = useCallback(async () => {
+    console.log('[DEBUG] handleNewSession called, current sessions:', sessions.length);
     try {
       const body: Record<string, any> = {
         name: `Conversation ${sessions.length + 1}`,
@@ -1503,6 +1504,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     // If not, it means it's a new session that needs to be created
     const existingSession = sessions.find(s => s.id === activeSession.id);
     const isNewLocalSession = !existingSession || existingSession.messages.length === 0;
+    
+    console.log('[DEBUG] sendMessageWithText:', {
+      activeSessionId: activeSession.id,
+      existingSession: !!existingSession,
+      existingSessionMessages: existingSession?.messages?.length || 0,
+      isNewLocalSession,
+      sessionsCount: sessions.length
+    });
 
     let sessionIdToUse = activeSession.id;
     if (authState.isAuthenticated && isNewLocalSession) {
