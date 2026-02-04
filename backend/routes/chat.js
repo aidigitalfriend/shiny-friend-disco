@@ -125,7 +125,10 @@ router.get('/sessions', requireAuth, async (req, res) => {
 
     const sessions = await prisma.chatSession.findMany({
       where,
-      include: { agent: true },
+      include: { 
+        agent: true,
+        _count: { select: { messages: true } }, // Get actual message count from database
+      },
       orderBy: { updatedAt: 'desc' },
       take: parseInt(limit),
       skip: parseInt(offset),
@@ -140,7 +143,7 @@ router.get('/sessions', requireAuth, async (req, res) => {
       tags: session.tags,
       isActive: session.isActive,
       isArchived: session.isArchived,
-      messageCount: session.stats?.messageCount || 0,
+      messageCount: session._count?.messages || session.stats?.messageCount || 0, // Use actual count from DB
       totalTokens: session.stats?.totalTokens || 0,
       durationMs: session.stats?.durationMs || 0,
       lastMessageAt: session.stats?.lastMessageAt,
