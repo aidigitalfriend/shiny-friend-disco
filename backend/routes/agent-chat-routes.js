@@ -214,7 +214,7 @@ router.post('/chat-stream', requireAuth, [
     for await (const chunk of stream) {
       if (chunk.type === 'content') {
         accumulatedResponse += chunk.content;
-        res.write(`data: ${JSON.stringify({ content: chunk.content })}\n\n`);
+        res.write(`data: ${JSON.stringify({ token: chunk.content })}\n\n`);
       } else if (chunk.type === 'tool_call') {
         toolCalls.push(chunk.toolCall);
         res.write(`data: ${JSON.stringify({ 
@@ -256,7 +256,7 @@ router.post('/chat-stream', requireAuth, [
       );
 
       for await (const chunk of followUpStream) {
-        res.write(`data: ${JSON.stringify({ event: 'follow_up', content: chunk.content })}\n\n`);
+        res.write(`data: ${JSON.stringify({ token: chunk.content })}\n\n`);
       }
     }
 
@@ -336,6 +336,9 @@ NEVER output raw code as plain text. ALWAYS wrap code in proper markdown code bl
  * Get chat response with tool calling capability
  */
 async function getChatWithToolCalling(message, agentId, systemPrompt, config, userId) {
+  const startTime = Date.now();
+  console.log(`[ToolChat] Starting request for ${agentId} at ${new Date().toISOString()}`);
+  
   try {
     // Use the agent AI service with tool calling support
     const response = await agentAIService.sendAgentMessageWithTools(
@@ -349,19 +352,22 @@ async function getChatWithToolCalling(message, agentId, systemPrompt, config, us
       },
     );
 
+    console.log(`[ToolChat] ${agentId} response received in ${Date.now() - startTime}ms, length: ${response.response?.length || 0}`);
     return response.response;
   } catch (error) {
-    console.error('[ToolChat] Agent AI service error:', error);
+    console.error(`[ToolChat] Agent AI service error for ${agentId}:`, error.message);
     // Fallback to basic multimodal service
     try {
+      console.log(`[ToolChat] Trying fallback for ${agentId}...`);
       const multiModalService = new MultiModalAIService();
       const fallbackResponse = await multiModalService.getChatResponse(message, agentId, {
         ...config,
         systemPrompt,
       });
-      return fallbackResponse || 'I apologize, but I encountered an issue processing your request.';
+      console.log(`[ToolChat] Fallback succeeded for ${agentId}, length: ${fallbackResponse?.text?.length || 0}`);
+      return fallbackResponse?.text || 'I apologize, but I encountered an issue processing your request.';
     } catch (fallbackError) {
-      console.error('[ToolChat] Fallback also failed:', fallbackError);
+      console.error(`[ToolChat] Fallback also failed for ${agentId}:`, fallbackError.message);
       return 'I apologize, but I encountered an issue processing your request. Please try again.';
     }
   }

@@ -234,11 +234,28 @@ class MultiModalAIService {
         );
       default:
         // Fallback to regular chat for providers that don't support tools
-        return await this.getChatResponse(message, agentId, config);
+        // Convert response format to match tool calling interface
+        const regularResponse = await this.getChatResponse(message, agentId, config);
+        return {
+          content: regularResponse.text,
+          toolCalls: [],
+          provider: regularResponse.provider,
+          model: regularResponse.model,
+          usage: { total_tokens: regularResponse.tokensUsed },
+          duration: regularResponse.latency,
+        };
       }
     } catch (error) {
       console.error(`${provider} tool calling failed, falling back to regular chat...`, error);
-      return await this.getChatResponse(message, agentId, config);
+      const fallbackResponse = await this.getChatResponse(message, agentId, config);
+      return {
+        content: fallbackResponse.text,
+        toolCalls: [],
+        provider: fallbackResponse.provider,
+        model: fallbackResponse.model,
+        usage: { total_tokens: fallbackResponse.tokensUsed },
+        duration: fallbackResponse.latency,
+      };
     }
   }
 
