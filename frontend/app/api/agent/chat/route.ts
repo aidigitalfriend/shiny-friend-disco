@@ -12,6 +12,57 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const COHERE_API_KEY = process.env.COHERE_API_KEY;
 
+// ═══════════════════════════════════════════════════════════════════
+// STRICT PROMPTS CACHE - Fetch from backend (single source of truth)
+// ═══════════════════════════════════════════════════════════════════
+interface AgentPromptConfig {
+  systemPrompt: string;
+  temperature: number;
+}
+
+// Cache for backend prompts (refreshed every 5 minutes)
+let cachedPrompts: Record<string, AgentPromptConfig> | null = null;
+let cacheTimestamp = 0;
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+// Fetch all agent prompts from backend (uses STRICT_AGENT_PROMPTS)
+async function fetchAgentPrompts(): Promise<Record<string, AgentPromptConfig>> {
+  const now = Date.now();
+  
+  // Return cached if still valid
+  if (cachedPrompts && (now - cacheTimestamp) < CACHE_TTL) {
+    return cachedPrompts;
+  }
+  
+  try {
+    const response = await fetch(`${BACKEND_API_URL}/api/agent/prompts`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      if (data.success && data.data) {
+        cachedPrompts = data.data;
+        cacheTimestamp = now;
+        console.log('[AgentChat] Loaded STRICT_AGENT_PROMPTS from backend');
+        return cachedPrompts;
+      }
+    }
+  } catch (error) {
+    console.error('[AgentChat] Failed to fetch prompts from backend:', error);
+  }
+  
+  // Return empty if fetch fails (will use fallback prompts)
+  return cachedPrompts || {};
+}
+
+// Get agent config from backend prompts
+async function getBackendAgentConfig(agentId: string): Promise<AgentPromptConfig | null> {
+  const prompts = await fetchAgentPrompts();
+  return prompts[agentId] || null;
+}
+
 // Helper function to strip base64 image data from content to prevent token overflow
 function stripBase64FromContent(content: string): string {
   if (!content || typeof content !== 'string') return content;
@@ -987,13 +1038,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Try to get STRICT_AGENT_PROMPTS from backend (single source of truth)
+    const backendConfig = await getBackendAgentConfig(agentId);
+    
+    // Use backend prompt if available, otherwise fall back to local config
     const temperature =
       typeof requestedTemperature === 'number'
         ? requestedTemperature
-        : agentConfig.temperature;
+        : (backendConfig?.temperature || agentConfig.temperature);
     
     // Build enhanced system prompt with memory context and tool instructions
-    let systemPrompt = requestedSystemPrompt || agentConfig.systemPrompt;
+    // Priority: requestedSystemPrompt > backend STRICT_AGENT_PROMPTS > local fallback
+    let systemPrompt = requestedSystemPrompt || backendConfig?.systemPrompt || agentConfig.systemPrompt;
     
     // Add tool descriptions if tools are enabled
     if (enableTools) {

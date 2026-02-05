@@ -10,6 +10,7 @@ import agentAIService from '../lib/agent-ai-provider-service.js';
 import orchestrator from '../services/agent-system/orchestrator.js';
 import { MultiModalAIService } from '../lib/multimodal-ai-service.js';
 import { getToolsForAgent } from '../lib/agent-tools.js';
+import { getAgentPersonalityConfig, buildAgentSystemMessage } from '../lib/personality-integration.js';
 
 const router = express.Router();
 
@@ -763,12 +764,81 @@ async function executeCanvasExportTool(args, context) {
   return await canvasManager.exportProject(args.projectId, context.userId, args.format || 'html');
 }
 
-// Helper function to get agent personality
-function getAgentPersonality(_agentId) {
-  // This would integrate with the personality system
+// Helper function to get agent personality (uses STRICT_AGENT_PROMPTS)
+function getAgentPersonality(agentId) {
+  // Use the full STRICT_AGENT_PROMPTS from personality-integration
+  const config = getAgentPersonalityConfig(agentId);
   return {
-    systemPrompt: 'You are a helpful AI assistant with access to various tools and capabilities.',
+    systemPrompt: config.systemPrompt,
+    temperature: config.temperature,
+    maxTokens: config.maxTokens,
   };
 }
+
+/**
+ * GET /api/agent/config/:agentId
+ * Get agent configuration including system prompt (for frontend to use)
+ * This ensures STRICT_AGENT_PROMPTS is the single source of truth
+ */
+router.get('/config/:agentId', async (req, res) => {
+  try {
+    const { agentId } = req.params;
+    
+    if (!agentId) {
+      return res.status(400).json({
+        success: false,
+        error: 'Agent ID is required',
+      });
+    }
+    
+    const config = getAgentPersonalityConfig(agentId);
+    
+    res.json({
+      success: true,
+      data: {
+        agentId,
+        systemPrompt: config.systemPrompt,
+        temperature: config.temperature,
+        maxTokens: config.maxTokens,
+      },
+    });
+  } catch (error) {
+    console.error('[AgentConfig] Error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to get agent configuration',
+    });
+  }
+});
+
+/**
+ * GET /api/agent/prompts
+ * Get all agent prompts (for frontend batch loading)
+ */
+router.get('/prompts', async (req, res) => {
+  try {
+    // Import STRICT_AGENT_PROMPTS directly for batch response
+    const { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } = await import('../lib/agent-strict-prompts.js');
+    
+    const prompts = {};
+    for (const agentId of Object.keys(STRICT_AGENT_PROMPTS)) {
+      prompts[agentId] = {
+        systemPrompt: STRICT_AGENT_PROMPTS[agentId],
+        temperature: AGENT_TEMPERATURES[agentId] || 0.7,
+      };
+    }
+    
+    res.json({
+      success: true,
+      data: prompts,
+    });
+  } catch (error) {
+    console.error('[AgentPrompts] Error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to get agent prompts',
+    });
+  }
+});
 
 export default router;
