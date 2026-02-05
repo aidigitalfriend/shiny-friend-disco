@@ -49,6 +49,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
+    site: '@onelastai',
+    creator: '@onelastai',
     title: 'One Last AI - Your AI Dream Team',
     description:
       'Transform your workflow with 18 specialized AI personalities.',

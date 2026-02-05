@@ -57,6 +57,9 @@ import newsletterRouter from './newsletter.js';
 // Import Video Generation routes (RunwayML)
 import videoRouter from './video-router.js';
 
+// Import Canvas Builder routes (AI App Builder)
+import canvasBuilderRouter from './canvas-builder-routes.js';
+
 const router = express.Router();
 
 // ============================================
@@ -225,6 +228,13 @@ router.use('/newsletter', newsletterRouter);
 
 router.use('/video', apiLimiter);
 router.use('/video', videoRouter);
+
+// ============================================
+// CANVAS BUILDER ROUTES (AI App Builder)
+// ============================================
+
+router.use('/canvas-builder', apiLimiter);
+router.use('/canvas-builder', canvasBuilderRouter);
 
 // ============================================
 // ANALYTICS ROUTES

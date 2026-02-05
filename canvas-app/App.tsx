@@ -10,6 +10,7 @@ import Preview from './components/Preview';
 import CodeView from './components/CodeView';
 import ChatBox from './components/ChatBox';
 import VideoGenerator from './components/VideoGenerator';
+import BuilderMode from './components/BuilderMode';
 
 const MODELS: ModelOption[] = [
   // Custom branded AI models
@@ -110,7 +111,7 @@ const LOADING_ENCOURAGEMENTS = [
   "The AI is working its magic... 🔮",
 ];
 
-type ActivePanel = 'workspace' | 'assistant' | 'history' | 'video' | null;
+type ActivePanel = 'workspace' | 'assistant' | 'history' | 'video' | 'builder' | null;
 
 interface User {
   id: string;
@@ -518,10 +519,38 @@ const App: React.FC = () => {
           </svg>
         </button>
 
+        {/* App Builder Button */}
+        <button
+          onClick={() => togglePanel('builder')}
+          className={getSidebarItemClass(
+            5,
+            'p-3 rounded-xl transition-all duration-300',
+            'bg-green-600/20 text-green-400',
+            'text-gray-400 hover:text-white hover:bg-white/5',
+            activePanel === 'builder'
+          )}
+          title="App Builder (Multi-page)"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+            />
+          </svg>
+        </button>
+
         <div className="mt-auto flex flex-col gap-6">
           <div className="w-2 h-2 rounded-full bg-green-500 mx-auto animate-pulse shadow-sm shadow-green-500/50"></div>
           <button className={getSidebarItemClass(
-            5,
+            6,
             'p-3 transition-all duration-300',
             'text-indigo-400',
             'text-gray-500 hover:text-white',
@@ -889,6 +918,29 @@ const App: React.FC = () => {
                   <VideoGenerator
                     isAuthenticated={!!user}
                     hasValidPlan={hasValidPlan}
+                  />
+                </div>
+              )}
+
+              {/* App Builder Panel (Multi-page) */}
+              {activePanel === 'builder' && (
+                <div className="flex-1 flex flex-col h-full overflow-hidden">
+                  <BuilderMode
+                    user={user || undefined}
+                    onBack={() => setActivePanel('workspace')}
+                    onPreview={(code) => {
+                      // Create a temporary app for preview
+                      setCurrentApp({
+                        id: 'builder-preview',
+                        name: 'Builder Preview',
+                        code,
+                        prompt: '',
+                        timestamp: Date.now(),
+                        history: [],
+                      });
+                      setViewMode(ViewMode.PREVIEW);
+                      setActivePanel('workspace');
+                    }}
                   />
                 </div>
               )}

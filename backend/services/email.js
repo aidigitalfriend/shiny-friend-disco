@@ -321,10 +321,12 @@ export function getWelcomeEmailTemplate(userName) {
     <!-- Footer -->
     <div class="footer">
       <div class="social-links">
-        <a href="https://twitter.com/onelastai" class="social-link" title="Twitter">🐦</a>
-        <a href="https://linkedin.com/company/onelastai" class="social-link" title="LinkedIn">💼</a>
-        <a href="https://github.com/onelastai" class="social-link" title="GitHub">💻</a>
-        <a href="https://discord.gg/EXH6w9CH" class="social-link" title="Discord">💬</a>
+        <a href="https://x.com/onelastai" class="social-link" title="X (Twitter)">🐦</a>
+        <a href="https://t.me/onelastai" class="social-link" title="Telegram">💬</a>
+        <a href="https://github.com/aidigitalfriend" class="social-link" title="GitHub">💻</a>
+        <a href="https://instagram.com/onelastai" class="social-link" title="Instagram">📸</a>
+        <a href="https://tiktok.com/@onelastai" class="social-link" title="TikTok">🎵</a>
+        <a href="https://facebook.com/onelastai" class="social-link" title="Facebook">👍</a>
       </div>
 
       <div class="signature">
@@ -622,10 +624,12 @@ export function getPasswordResetEmailTemplate(userName, resetUrl) {
     <!-- Footer -->
     <div class="footer">
       <div class="social-links">
-        <a href="https://twitter.com/onelastai" class="social-link" title="Twitter">🐦</a>
-        <a href="https://linkedin.com/company/onelastai" class="social-link" title="LinkedIn">💼</a>
-        <a href="https://github.com/onelastai" class="social-link" title="GitHub">💻</a>
-        <a href="https://discord.gg/EXH6w9CH" class="social-link" title="Discord">💬</a>
+        <a href="https://x.com/onelastai" class="social-link" title="X (Twitter)">🐦</a>
+        <a href="https://t.me/onelastai" class="social-link" title="Telegram">💬</a>
+        <a href="https://github.com/aidigitalfriend" class="social-link" title="GitHub">💻</a>
+        <a href="https://instagram.com/onelastai" class="social-link" title="Instagram">📸</a>
+        <a href="https://tiktok.com/@onelastai" class="social-link" title="TikTok">🎵</a>
+        <a href="https://facebook.com/onelastai" class="social-link" title="Facebook">👍</a>
       </div>
 
       <div class="signature">

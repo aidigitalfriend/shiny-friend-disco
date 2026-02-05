@@ -80,6 +80,7 @@ model User {
   apiUsages            ApiUsage[]
   chatInteractions     ChatAnalyticsInteraction[]
   security             UserSecurity?
+  canvasProjects       CanvasProject[]
 
   @@index([email])
   @@index([sessionId])
@@ -1296,4 +1297,204 @@ model Debate {
   @@index([status])
   @@index([createdAt])
   @@map("debates")
+}
+
+// ============================================
+// CANVAS BUILDER - AI App Generation
+// ============================================
+
+enum CanvasFramework {
+  vite_react
+  nextjs
+  html
+  express
+  fastapi
+}
+
+enum CanvasProjectStatus {
+  draft
+  building
+  deployed
+  error
+}
+
+enum CanvasBuildStatus {
+  pending
+  building
+  success
+  failed
+}
+
+enum CanvasDeploymentStatus {
+  pending
+  deploying
+  live
+  failed
+  stopped
+}
+
+model CanvasProject {
+  id              String               @id @default(cuid())
+  userId          String
+  name            String               @db.VarChar(200)
+  description     String?              @db.VarChar(1000)
+  framework       CanvasFramework      @default(vite_react)
+  
+  // Project structure stored as JSON
+  files           Json                 @default("[]")
+  pages           Json                 @default("[]")
+  routes          Json                 @default("[]")
+  apiRoutes       Json                 @default("[]")
+  
+  // i18n configuration
+  languages       String[]             @default(["en"])
+  defaultLanguage String               @default("en")
+  translations    Json                 @default("{}")
+  
+  // Backend settings
+  hasBackend      Boolean              @default(false)
+  database        Json?
+  
+  // Deployment info
+  subdomain       String?              @unique
+  deploymentUrl   String?
+  status          CanvasProjectStatus  @default(draft)
+  
+  // Build info
+  lastBuildId     String?
+  lastBuildStatus CanvasBuildStatus?
+  lastBuildAt     DateTime?
+  
+  // Metadata
+  thumbnail       String?
+  tags            String[]             @default([])
+  isPublic        Boolean              @default(false)
+  viewCount       Int                  @default(0)
+  forkCount       Int                  @default(0)
+  forkedFromId    String?
+  
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  
+  // Relations
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  builds          CanvasBuild[]
+  deployments     CanvasDeployment[]
+  forkedFrom      CanvasProject?       @relation("ProjectForks", fields: [forkedFromId], references: [id])
+  forks           CanvasProject[]      @relation("ProjectForks")
+  
+  @@index([userId])
+  @@index([subdomain])
+  @@index([status])
+  @@index([isPublic])
+  @@index([createdAt])
+  @@map("canvas_projects")
+}
+
+model CanvasBuild {
+  id              String             @id @default(cuid())
+  projectId       String
+  version         Int                @default(1)
+  status          CanvasBuildStatus  @default(pending)
+  
+  // Build configuration
+  framework       CanvasFramework
+  buildCommand    String?
+  
+  // Build outputs
+  logs            String?            @db.Text
+  artifactUrl     String?
+  containerImage  String?
+  
+  // Timing
+  duration        Int?               // seconds
+  createdAt       DateTime           @default(now())
+  startedAt       DateTime?
+  completedAt     DateTime?
+  
+  // Error info
+  errorMessage    String?
+  errorStack      String?            @db.Text
+  
+  // Relations
+  project         CanvasProject      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  @@index([projectId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("canvas_builds")
+}
+
+model CanvasDeployment {
+  id              String                  @id @default(cuid())
+  projectId       String
+  buildId         String?
+  
+  // Deployment info
+  subdomain       String
+  url             String
+  status          CanvasDeploymentStatus  @default(pending)
+  type            String                  @default("static") // static, container, serverless
+  
+  // Container/server info
+  containerImage  String?
+  containerPort   Int?
+  healthCheckUrl  String?
+  
+  // SSL
+  sslEnabled      Boolean                 @default(true)
+  sslExpiresAt    DateTime?
+  
+  // Environment variables (encrypted)
+  envVars         Json?                   @default("{}")
+  
+  // Traffic & analytics
+  requestCount    Int                     @default(0)
+  bandwidthUsed   BigInt                  @default(0)
+  lastAccessedAt  DateTime?
+  
+  // Timing
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  deployedAt      DateTime?
+  
+  // Relations
+  project         CanvasProject           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  @@index([projectId])
+  @@index([subdomain])
+  @@index([status])
+  @@map("canvas_deployments")
+}
+
+model CanvasTemplate {
+  id              String          @id @default(cuid())
+  name            String          @db.VarChar(100)
+  description     String?         @db.VarChar(500)
+  category        String          @default("landing") // landing, ecommerce, dashboard, blog, portfolio, saas
+  framework       CanvasFramework @default(vite_react)
+  
+  // Template content
+  files           Json            @default("[]")
+  pages           Json            @default("[]")
+  thumbnail       String?
+  previewUrl      String?
+  
+  // Metadata
+  features        String[]        @default([])
+  tags            String[]        @default([])
+  isPremium       Boolean         @default(false)
+  price           Float?
+  
+  // Stats
+  usageCount      Int             @default(0)
+  rating          Float           @default(0)
+  
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  
+  @@index([category])
+  @@index([framework])
+  @@index([isPremium])
+  @@map("canvas_templates")
 }
