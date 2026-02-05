@@ -443,33 +443,22 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             timestamp: new Date(msg.timestamp || msg.createdAt),
           }));
 
-          // Ensure there's always a welcome message
-          // If no messages, add welcome message
-          // If first message is from assistant and looks like a system prompt, replace it with welcome message
-          if (msgs.length === 0) {
-            msgs = [
-              {
-                id: `welcome-${Date.now()}`,
-                role: 'assistant' as const,
-                content: agent.welcomeMessage,
-                timestamp: new Date(),
-              },
-            ];
-          } else if (msgs.length === 1 && msgs[0].role === 'assistant') {
-            // Check if it's a system prompt (longer content or contains system-like text)
-            const content = msgs[0].content;
-            const isSystemPrompt = content.length > 100 || 
-              content.toLowerCase().includes('you are') || 
-              content.toLowerCase().includes('system') ||
-              content.toLowerCase().includes('prompt');
-            
-            if (isSystemPrompt) {
-              // Replace system prompt with proper welcome message
-              msgs[0] = {
-                ...msgs[0],
-                content: agent.welcomeMessage,
-              };
-            }
+          // Ensure there's always a welcome message at the start
+          // Check if first message is already a welcome/greeting from assistant
+          const hasWelcomeMessage = msgs.length > 0 && 
+            msgs[0].role === 'assistant' && 
+            !msgs[0].content.toLowerCase().includes('you are') &&
+            !msgs[0].content.toLowerCase().includes('system');
+          
+          if (!hasWelcomeMessage) {
+            // Prepend welcome message
+            const welcomeMsg = {
+              id: `welcome-${sessionId}`,
+              role: 'assistant' as const,
+              content: agent.welcomeMessage,
+              timestamp: new Date(data.session.createdAt || Date.now()),
+            };
+            msgs = [welcomeMsg, ...msgs];
           }
 
           setSessions((prev) =>
