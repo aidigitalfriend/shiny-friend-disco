@@ -60,30 +60,18 @@ async function trackVisitor(data) {
 }
 
 /**
- * Create or update session
+ * Create or update session (atomic upsert to avoid race conditions)
  */
 async function createSession(data) {
   try {
-    // Check for existing session
-    const existingSession = await prisma.session.findUnique({
+    // Use upsert for atomic create-or-update (avoids race conditions)
+    const session = await prisma.session.upsert({
       where: { sessionId: data.sessionId },
-    });
-
-    if (existingSession) {
-      // Update existing session
-      const updated = await prisma.session.update({
-        where: { sessionId: data.sessionId },
-        data: {
-          lastActivity: new Date(),
-          ...(data.userId && !existingSession.userId && { userId: data.userId }),
-        },
-      });
-      return updated;
-    }
-
-    // Create new session
-    const session = await prisma.session.create({
-      data: {
+      update: {
+        lastActivity: new Date(),
+        ...(data.userId && { userId: data.userId }),
+      },
+      create: {
         sessionId: data.sessionId,
         visitorId: data.visitorId,
         userId: data.userId || null,
@@ -97,14 +85,7 @@ async function createSession(data) {
     });
     return session;
   } catch (error) {
-    // Handle unique constraint violation gracefully
-    if (error.code === 'P2002') {
-      const existingSession = await prisma.session.findUnique({
-        where: { sessionId: data.sessionId },
-      });
-      return existingSession;
-    }
-    console.error('Error creating session:', error);
+    console.error('Error creating/updating session:', error);
     return null;
   }
 }
