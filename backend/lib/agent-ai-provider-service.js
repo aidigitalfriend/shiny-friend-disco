@@ -1,186 +1,141 @@
 import { MultiModalAIService } from './multimodal-ai-service.js';
+
+// ALL AGENTS USE: OpenAI (primary) → Anthropic → Mistral → xAI
+// Unified provider strategy for consistent quality
 const AGENT_AI_ASSIGNMENTS = {
-  // Companion Category - OpenAI (Conversational & Empathetic)
+  // Companion Category
   'julie-girlfriend': {
     agentId: 'julie-girlfriend',
-    // OpenAI primary for girlfriend-style companion
     primaryProvider: 'openai',
-    // Fallback: Anthropic → xAI → Mistral → Gemini
-    fallbackProviders: ['anthropic', 'xai', 'mistral', 'gemini'],
-    model: 'gpt-4o',  // Latest GPT-4o model
-    specializedFor: [
-      'Emotional support',
-      'Relationship advice',
-      'Conversational companionship',
-    ],
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Emotional support', 'Relationship advice', 'Conversational companionship'],
   },
   'emma-emotional': {
     agentId: 'emma-emotional',
     primaryProvider: 'openai',
-    fallbackProviders: ['anthropic', 'xai', 'mistral', 'gemini'],
-    model: 'gpt-4o',  // Latest GPT-4o model
-    specializedFor: [
-      'Emotional support',
-      'Mental wellness',
-      'Empathetic conversations',
-    ],
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Emotional support', 'Mental wellness', 'Empathetic conversations'],
   },
-  // Technology Category - Anthropic (Technical & Analytical)
+  // Technology Category
   'ben-sega': {
     agentId: 'ben-sega',
-    primaryProvider: 'anthropic',
-    // Anthropic primary, then OpenAI → Mistral → xAI → Gemini
-    fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',  // Latest Claude 3.5 Sonnet
-    specializedFor: [
-      'Code generation',
-      'Software development',
-      'Technical architecture',
-    ],
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Code generation', 'Software development', 'Technical architecture'],
   },
   'tech-wizard': {
     agentId: 'tech-wizard',
-    primaryProvider: 'anthropic',
-    fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',  // Latest Claude 3.5 Sonnet
-    specializedFor: [
-      'Advanced programming',
-      'System architecture',
-      'Technology consulting',
-    ],
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Advanced programming', 'System architecture', 'Technology consulting'],
   },
   'knight-logic': {
     agentId: 'knight-logic',
-    primaryProvider: 'anthropic',
-    fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',  // Latest Claude 3.5 Sonnet
-    specializedFor: [
-      'Logic puzzles',
-      'Creative problem solving',
-      'Strategic thinking',
-    ],
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Logic puzzles', 'Creative problem solving', 'Strategic thinking'],
   },
-  // Education Category - Anthropic First
+  // Education Category
   einstein: {
     agentId: 'einstein',
-    primaryProvider: 'anthropic',
-    fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',  // Latest Claude 3.5 Sonnet
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
     specializedFor: ['Physics', 'Scientific research', 'Mathematical concepts'],
   },
   'professor-astrology': {
     agentId: 'professor-astrology',
-    primaryProvider: 'mistral',
-    fallbackProviders: ['anthropic', 'openai', 'xai'],
-    model: 'mistral-large-latest',  // Latest Mistral Large
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
     specializedFor: ['Astrology', 'Mystical guidance', 'Cosmic wisdom'],
   },
-  // Entertainment Category - Mistral (Creative & Fun)
+  // Entertainment Category
   'comedy-king': {
     agentId: 'comedy-king',
-    primaryProvider: 'mistral',
-    // Mistral primary, then OpenAI → Anthropic → xAI → Gemini
-    fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',  // Latest Mistral Large
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
     specializedFor: ['Humor generation', 'Entertainment', 'Creative comedy'],
   },
   'drama-queen': {
     agentId: 'drama-queen',
-    primaryProvider: 'mistral',
-    fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',  // Latest Mistral Large
-    specializedFor: [
-      'Dramatic storytelling',
-      'Theater arts',
-      'Creative expression',
-    ],
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Dramatic storytelling', 'Theater arts', 'Creative expression'],
   },
   'nid-gaming': {
     agentId: 'nid-gaming',
-    primaryProvider: 'groq',
-    fallbackProviders: ['mistral', 'xai', 'openai'],
-    model: 'llama-3.3-70b-specdec',  // Speculative decoding for ultra-fast responses
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
     specializedFor: ['Gaming advice', 'Game strategies', 'Gaming culture'],
   },
-  // Business Category - Mix of Anthropic & Mistral
+  // Business Category
   'mrs-boss': {
     agentId: 'mrs-boss',
-    primaryProvider: 'anthropic',
-    fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',  // Latest Claude 3.5 Sonnet
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
     specializedFor: ['Leadership', 'Business strategy', 'Management'],
   },
   'chess-player': {
     agentId: 'chess-player',
-    primaryProvider: 'anthropic',
-    fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',  // Latest Claude 3.5 Sonnet
-    specializedFor: [
-      'Strategic thinking',
-      'Game analysis',
-      'Pattern recognition',
-    ],
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Strategic thinking', 'Game analysis', 'Pattern recognition'],
   },
   'lazy-pawn': {
     agentId: 'lazy-pawn',
-    primaryProvider: 'groq',
-    fallbackProviders: ['mistral', 'openai', 'anthropic'],
-    model: 'llama-3.3-70b-specdec',  // Speculative decoding for ultra-fast responses
-    specializedFor: [
-      'Efficient solutions',
-      'Productivity hacks',
-      'Smart shortcuts',
-    ],
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Efficient solutions', 'Productivity hacks', 'Smart shortcuts'],
   },
   'rook-jokey': {
     agentId: 'rook-jokey',
-    primaryProvider: 'mistral',
-    fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',  // Latest Mistral Large
-    specializedFor: [
-      'Business humor',
-      'Light business advice',
-      'Workplace comedy',
-    ],
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Business humor', 'Light business advice', 'Workplace comedy'],
   },
-  // Health & Wellness - Anthropic (Safety-focused)
+  // Health & Wellness
   'fitness-guru': {
     agentId: 'fitness-guru',
-    primaryProvider: 'anthropic',
-    fallbackProviders: ['openai', 'mistral', 'xai', 'gemini'],
-    model: 'claude-3-5-sonnet-20241022',  // Latest Claude 3.5 Sonnet
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
     specializedFor: ['Fitness training', 'Health advice', 'Wellness coaching'],
   },
-  // Home & Lifestyle - Mistral First
+  // Home & Lifestyle
   'chef-biew': {
     agentId: 'chef-biew',
-    primaryProvider: 'mistral',
-    fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',  // Latest Mistral Large
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
     specializedFor: ['Cooking recipes', 'Culinary creativity', 'Food culture'],
   },
   'travel-buddy': {
     agentId: 'travel-buddy',
-    primaryProvider: 'gemini',  // Gemini excels at travel with visual and location data
-    fallbackProviders: ['mistral', 'openai', 'anthropic', 'xai'],
-    model: 'gemini-2.0-flash',  // Latest Gemini 2.0
-    specializedFor: [
-      'Travel planning',
-      'Destination information',
-      'Cultural insights',
-    ],
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Travel planning', 'Destination information', 'Cultural insights'],
   },
-  // Creative - Mistral (Creative Excellence)
+  // Creative
   'bishop-burger': {
     agentId: 'bishop-burger',
-    primaryProvider: 'mistral',
-    fallbackProviders: ['openai', 'anthropic', 'xai', 'gemini'],
-    model: 'mistral-large-latest',  // Latest Mistral Large
-    specializedFor: [
-      'Creative projects',
-      'Artistic inspiration',
-      'Creative problem solving',
-    ],
+    primaryProvider: 'openai',
+    fallbackProviders: ['anthropic', 'mistral', 'xai'],
+    model: 'gpt-4o',
+    specializedFor: ['Creative projects', 'Artistic inspiration', 'Creative problem solving'],
   },
 };
 class AgentAIProviderService {
