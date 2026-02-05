@@ -8,6 +8,8 @@ import { LoadingProvider } from '@/lib/loading-context';
 import SplashScreenWrapper from '@/components/SplashScreenWrapper';
 import PerformanceInitializer from './components/PerformanceInitializer';
 import '@/styles/globals.css';
+// Syntax highlighting theme for code blocks
+import 'highlight.js/styles/github-dark.css';
 
 // Metadata for SEO and browser tabs
 export const metadata: Metadata = {
