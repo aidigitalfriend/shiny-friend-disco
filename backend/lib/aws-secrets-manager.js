@@ -4,10 +4,18 @@
  * Falls back to environment variables for local development
  */
 
-import {
-  SecretsManagerClient,
-  GetSecretValueCommand,
-} from "@aws-sdk/client-secrets-manager";
+let SecretsManagerClient, GetSecretValueCommand;
+let awsSdkAvailable = false;
+
+// Try to load AWS SDK - it's optional
+try {
+  const awsSecretsManager = await import("@aws-sdk/client-secrets-manager");
+  SecretsManagerClient = awsSecretsManager.SecretsManagerClient;
+  GetSecretValueCommand = awsSecretsManager.GetSecretValueCommand;
+  awsSdkAvailable = true;
+} catch (e) {
+  console.log('[AWS Secrets] @aws-sdk/client-secrets-manager not installed - using env vars only');
+}
 
 const SECRET_NAME = process.env.AWS_SECRET_NAME || "onelastai";
 const AWS_REGION = process.env.AWS_REGION || "ap-southeast-1";
@@ -21,6 +29,9 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 let client = null;
 
 const getClient = () => {
+  if (!awsSdkAvailable) {
+    return null;
+  }
   if (!client) {
     client = new SecretsManagerClient({
       region: AWS_REGION,
@@ -34,6 +45,12 @@ const getClient = () => {
  * @returns {Promise<Object>} Parsed secrets object
  */
 export async function fetchSecrets() {
+  // If AWS SDK not available, just return null (use env vars)
+  if (!awsSdkAvailable) {
+    console.log("[Secrets] AWS SDK not available - using environment variables");
+    return null;
+  }
+
   // Check cache first
   if (cachedSecrets && secretsLoadedAt) {
     const age = Date.now() - secretsLoadedAt;
@@ -61,13 +78,9 @@ export async function fetchSecrets() {
   } catch (error) {
     console.error(`[Secrets] Failed to fetch from AWS:`, error.message);
     
-    // In development, fall back to environment variables
-    if (process.env.NODE_ENV !== "production") {
-      console.log("[Secrets] Using environment variables as fallback");
-      return null;
-    }
-    
-    throw error;
+    // Fall back to environment variables
+    console.log("[Secrets] Using environment variables as fallback");
+    return null;
   }
 }
 
