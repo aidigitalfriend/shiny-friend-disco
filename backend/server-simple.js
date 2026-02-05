@@ -9,7 +9,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 // Load AWS Secrets Manager secrets (if configured)
-import { loadSecretsToEnv } from './lib/secrets.js';
+import { loadSecretsToEnv } from './lib/aws-secrets-manager.js';
 await loadSecretsToEnv();
 
 import express from 'express';
