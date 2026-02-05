@@ -9,40 +9,28 @@ import {
   buildAgentSystemMessage,
 } from './personality-integration.js';
 const AGENT_VOICE_MAP = {
-  // Female Voices
-  'julie-girlfriend': 'nova',
-  // Warm, friendly female
-  'drama-queen': 'shimmer',
-  // Dramatic, expressive female
-  'emma-emotional': 'nova',
-  // Empathetic female
-  'mrs-boss': 'alloy',
-  // Professional, authoritative female
-  // Male Voices
-  einstein: 'onyx',
-  // Deep, thoughtful male
-  'tech-wizard': 'echo',
-  // Tech-savvy male
-  'fitness-guru': 'fable',
-  // Energetic male
-  'chess-player': 'onyx',
-  // Strategic male
-  'knight-logic': 'echo',
-  // Tactical male
-  'comedy-king': 'fable',
-  // Funny, expressive male
-  'rook-jokey': 'echo',
-  // Witty male
-  'lazy-pawn': 'alloy',
-  // Casual male
-  'chef-biew': 'fable',
-  // Passionate male
-  'professor-astrology': 'onyx',
-  // Wise male
-  'travel-buddy': 'echo',
-  // Adventurous male
-  'ben-sega': 'onyx',
-  // Professional male
+  // ========== FEMALE AGENTS (6) - Use nova/shimmer ==========
+  'julie-girlfriend': 'nova',     // Warm, friendly girlfriend
+  'emma-emotional': 'nova',       // Empathetic, caring
+  'drama-queen': 'shimmer',       // Dramatic, expressive
+  'mrs-boss': 'nova',             // Professional, authoritative
+  'chef-biew': 'shimmer',         // Asian cuisine expert (FEMALE)
+  'professor-astrology': 'shimmer', // Mystical, wise (FEMALE)
+  
+  // ========== MALE AGENTS (12) - Use onyx/echo/fable ==========
+  'einstein': 'onyx',             // Deep, thoughtful genius
+  'chess-player': 'onyx',         // Strategic, analytical
+  'knight-logic': 'echo',         // Tactical problem solver
+  'comedy-king': 'fable',         // Funny, expressive comedian
+  'rook-jokey': 'echo',           // Witty, direct humor
+  'lazy-pawn': 'fable',           // Casual, laid-back
+  'tech-wizard': 'echo',          // Tech-savvy, clear
+  'ben-sega': 'onyx',             // Retro gaming expert
+  'bishop-burger': 'fable',       // Creative culinary chef
+  'fitness-guru': 'echo',         // Energetic, motivational
+  'travel-buddy': 'fable',        // Adventurous, enthusiastic
+  'nid-gaming': 'echo',           // Pro gamer, competitive
+  
   // Default
   default: 'alloy',
 };

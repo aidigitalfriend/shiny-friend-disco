@@ -92,7 +92,7 @@ const AGENT_PERSONALITIES = {
       azure: { voiceName: 'en-US-SaraNeural' },
       google: { name: 'en-US-Wavenet-H', languageCode: 'en-US' },
       polly: { voiceId: 'Ruth', engine: 'neural' },
-      openai: { voice: 'alloy' },
+      openai: { voice: 'nova' },
     },
   },
   einstein: {
@@ -212,7 +212,7 @@ const AGENT_PERSONALITIES = {
       azure: { voiceName: 'en-US-JennyNeural' },
       google: { name: 'en-US-Wavenet-F', languageCode: 'en-US' },
       polly: { voiceId: 'Joanna', engine: 'neural' },
-      openai: { voice: 'nova' },
+      openai: { voice: 'shimmer' },
     },
   },
   'nid-gaming': {
@@ -260,7 +260,7 @@ const AGENT_PERSONALITIES = {
       azure: { voiceName: 'en-US-BrandonNeural' },
       google: { name: 'en-US-Wavenet-J', languageCode: 'en-US' },
       polly: { voiceId: 'Justin', engine: 'neural' },
-      openai: { voice: 'alloy' },
+      openai: { voice: 'fable' },
     },
   },
   'professor-astrology': {

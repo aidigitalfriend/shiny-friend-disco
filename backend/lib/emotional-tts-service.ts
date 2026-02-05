@@ -163,7 +163,7 @@ export const AGENT_PERSONALITIES: Record<string, VoicePersonality> = {
       azure: { voiceName: 'en-US-SaraNeural' },
       google: { name: 'en-US-Wavenet-H', languageCode: 'en-US' },
       polly: { voiceId: 'Ruth', engine: 'neural' },
-      openai: { voice: 'alloy' }
+      openai: { voice: 'nova' }
     }
   },
 
@@ -223,7 +223,7 @@ export const AGENT_PERSONALITIES: Record<string, VoicePersonality> = {
       azure: { voiceName: 'en-US-TonyNeural' },
       google: { name: 'en-US-Wavenet-A', languageCode: 'en-US' },
       polly: { voiceId: 'Kevin', engine: 'neural' },
-      openai: { voice: 'fable' }
+      openai: { voice: 'echo' }
     }
   },
 
@@ -263,13 +263,13 @@ export const AGENT_PERSONALITIES: Record<string, VoicePersonality> = {
       azure: { voiceName: 'en-US-JennyNeural' },
       google: { name: 'en-US-Wavenet-F', languageCode: 'en-US' },
       polly: { voiceId: 'Joanna', engine: 'neural' },
-      openai: { voice: 'nova' }
+      openai: { voice: 'shimmer' }
     }
   },
 
   'nid-gaming': {
     agentId: 'nid-gaming',
-    gender: 'female',
+    gender: 'male',
     baseEmotion: 'excited',
     defaultStyle: 'conversational',
     voiceCharacteristics: {
@@ -279,11 +279,11 @@ export const AGENT_PERSONALITIES: Record<string, VoicePersonality> = {
       playfulness: 0.9
     },
     providers: {
-      elevenlabs: { voiceId: 'XrExE9yKIg1WjnnlVkGX', stability: 0.4, similarityBoost: 0.8 }, // Matilda - energetic, youthful female
-      azure: { voiceName: 'en-US-AriaNeural' },
-      google: { name: 'en-US-Wavenet-C', languageCode: 'en-US' },
-      polly: { voiceId: 'Kimberly', engine: 'neural' },
-      openai: { voice: 'shimmer' }
+      elevenlabs: { voiceId: 'VR6AewLTigWG4xSOukaG', stability: 0.4, similarityBoost: 0.8 }, // Antoni - energetic male gamer
+      azure: { voiceName: 'en-US-JacobNeural' },
+      google: { name: 'en-US-Wavenet-A', languageCode: 'en-US' },
+      polly: { voiceId: 'Joey', engine: 'neural' },
+      openai: { voice: 'echo' }
     }
   },
 
@@ -303,13 +303,13 @@ export const AGENT_PERSONALITIES: Record<string, VoicePersonality> = {
       azure: { voiceName: 'en-US-BrandonNeural' },
       google: { name: 'en-US-Wavenet-J', languageCode: 'en-US' },
       polly: { voiceId: 'Justin', engine: 'neural' },
-      openai: { voice: 'alloy' }
+      openai: { voice: 'fable' }
     }
   },
 
   'professor-astrology': {
     agentId: 'professor-astrology',
-    gender: 'male',
+    gender: 'female',
     baseEmotion: 'mysterious',
     defaultStyle: 'narration',
     voiceCharacteristics: {
@@ -319,11 +319,11 @@ export const AGENT_PERSONALITIES: Record<string, VoicePersonality> = {
       playfulness: 0.4
     },
     providers: {
-      elevenlabs: { voiceId: 'pqHfZKP75CvOlQylNhV4', stability: 0.75, similarityBoost: 0.65 }, // Bill - wise/mysterious
-      azure: { voiceName: 'en-US-AndrewNeural' },
-      google: { name: 'en-US-Wavenet-D', languageCode: 'en-US' },
-      polly: { voiceId: 'Matthew', engine: 'neural' },
-      openai: { voice: 'onyx' }
+      elevenlabs: { voiceId: 'jsCqWAovK2LkecY7zXl4', stability: 0.75, similarityBoost: 0.65 }, // Freya - mystical wise female
+      azure: { voiceName: 'en-US-EmmaNeural' },
+      google: { name: 'en-US-Wavenet-F', languageCode: 'en-US' },
+      polly: { voiceId: 'Ruth', engine: 'neural' },
+      openai: { voice: 'shimmer' }
     }
   },
 
