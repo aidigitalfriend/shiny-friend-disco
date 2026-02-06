@@ -23,11 +23,15 @@ interface UseFilesState {
   expandedFolders: Set<string>;
   searchQuery: string;
   renamingId: string | null;
+  isCreatingFile: boolean;
+  isCreatingFolder: boolean;
+  renameValue: string;
 }
 
 interface UseFilesActions {
   // Selection
   selectFile: (fileId: string | null) => void;
+  setSelectedFileId: (fileId: string | null) => void;
   
   // Folders
   toggleFolder: (folderId: string) => void;
@@ -43,6 +47,13 @@ interface UseFilesActions {
   // Rename
   startRenaming: (fileId: string) => void;
   cancelRenaming: () => void;
+  startRename: (fileId: string, currentName?: string) => void;
+  confirmRename: (newName: string) => string;
+  cancelRename: () => void;
+  
+  // Create
+  setIsCreatingFile: (value: boolean) => void;
+  setIsCreatingFolder: (value: boolean) => void;
   
   // Tree helpers
   getFileTree: (files: ProjectFile[]) => FileTreeNode[];
@@ -62,6 +73,9 @@ const initialState: UseFilesState = {
   expandedFolders: new Set(['src', 'src/pages', 'src/components']),
   searchQuery: '',
   renamingId: null,
+  isCreatingFile: false,
+  isCreatingFolder: false,
+  renameValue: '',
 };
 
 // ============================================
@@ -178,8 +192,40 @@ export function useFiles(): UseFilesReturn {
     setState(prev => ({
       ...prev,
       renamingId: null,
+      renameValue: '',
     }));
   }, []);
+  
+  // Aliases for BuilderMode compatibility
+  const setSelectedFileId = selectFile;
+  
+  const setIsCreatingFile = useCallback((value: boolean) => {
+    setState(prev => ({ ...prev, isCreatingFile: value }));
+  }, []);
+  
+  const setIsCreatingFolder = useCallback((value: boolean) => {
+    setState(prev => ({ ...prev, isCreatingFolder: value }));
+  }, []);
+  
+  const startRename = useCallback((fileId: string, currentName: string = '') => {
+    setState(prev => ({
+      ...prev,
+      renamingId: fileId,
+      renameValue: currentName,
+    }));
+  }, []);
+  
+  const confirmRename = useCallback((newName: string) => {
+    // This just clears the rename state - actual rename is handled by useProject.renameFile
+    setState(prev => ({
+      ...prev,
+      renamingId: null,
+      renameValue: '',
+    }));
+    return newName;
+  }, []);
+  
+  const cancelRename = cancelRenaming;
   
   // ==========================================
   // TREE HELPERS
@@ -235,6 +281,13 @@ export function useFiles(): UseFilesReturn {
     getFilteredTree,
     findFileByPath,
     getSelectedFile,
+    // BuilderMode compatibility aliases
+    setSelectedFileId,
+    setIsCreatingFile,
+    setIsCreatingFolder,
+    startRename,
+    confirmRename,
+    cancelRename,
   };
 }
 
@@ -252,6 +305,8 @@ export interface EditorTab {
   fileId: string;
   fileName: string;
   filePath: string;
+  language?: string;
+  content?: string;
   isDirty: boolean;
 }
 
@@ -261,37 +316,52 @@ interface UseEditorTabsState {
 }
 
 interface UseEditorTabsActions {
-  openFile: (file: ProjectFile) => void;
+  openFile: (file: ProjectFile | EditorTab) => void;
   closeTab: (tabId: string) => void;
   closeOtherTabs: (tabId: string) => void;
   closeAllTabs: () => void;
   setActiveTab: (tabId: string) => void;
-  markTabDirty: (tabId: string, isDirty: boolean) => void;
+  markTabDirty: (tabId: string, isDirty?: boolean) => void;
   reorderTabs: (fromIndex: number, toIndex: number) => void;
 }
 
-type UseEditorTabsReturn = UseEditorTabsState & UseEditorTabsActions;
+type UseEditorTabsReturn = UseEditorTabsState & UseEditorTabsActions & {
+  closeTabsToRight: (tabId: string) => void;
+  markTabClean: (tabId: string) => void;
+};
 
 export function useEditorTabs(): UseEditorTabsReturn {
   const [tabs, setTabs] = useState<EditorTab[]>([]);
   const [activeTabId, setActiveTabId] = useState<string | null>(null);
   
-  const openFile = useCallback((file: ProjectFile) => {
+  const openFile = useCallback((file: ProjectFile | EditorTab) => {
     setTabs(prev => {
-      // Check if already open
-      const existing = prev.find(t => t.fileId === file.id);
+      // Check if already open by fileId or id
+      const fileId = 'fileId' in file ? file.fileId : file.id;
+      const existing = prev.find(t => t.fileId === fileId);
       if (existing) {
         setActiveTabId(existing.id);
+        // Update content if provided (only for EditorTab type)
+        if ('content' in file && file.content !== undefined) {
+          const isDirtyValue = 'isDirty' in file ? file.isDirty : false;
+          return prev.map(t => 
+            t.id === existing.id 
+              ? { ...t, content: file.content, isDirty: isDirtyValue ?? t.isDirty } 
+              : t
+          );
+        }
         return prev;
       }
       
       // Add new tab
       const newTab: EditorTab = {
-        id: `tab_${Date.now()}`,
-        fileId: file.id,
-        fileName: file.name,
-        filePath: file.path,
-        isDirty: false,
+        id: 'fileId' in file ? file.id : `tab_${Date.now()}`,
+        fileId: 'fileId' in file ? file.fileId : file.id,
+        fileName: 'fileName' in file ? file.fileName : file.name,
+        filePath: 'filePath' in file ? file.filePath : file.path,
+        language: 'language' in file ? file.language : undefined,
+        content: 'content' in file ? file.content : undefined,
+        isDirty: 'isDirty' in file ? file.isDirty : false,
       };
       
       setActiveTabId(newTab.id);
@@ -345,6 +415,20 @@ export function useEditorTabs(): UseEditorTabsReturn {
     });
   }, []);
   
+  const closeTabsToRight = useCallback((tabId: string) => {
+    setTabs(prev => {
+      const index = prev.findIndex(t => t.id === tabId);
+      if (index === -1) return prev;
+      return prev.slice(0, index + 1);
+    });
+  }, []);
+  
+  const markTabClean = useCallback((tabId: string) => {
+    setTabs(prev => prev.map(t =>
+      t.id === tabId ? { ...t, isDirty: false } : t
+    ));
+  }, []);
+  
   return {
     tabs,
     activeTabId,
@@ -352,8 +436,10 @@ export function useEditorTabs(): UseEditorTabsReturn {
     closeTab,
     closeOtherTabs,
     closeAllTabs,
+    closeTabsToRight,
     setActiveTab,
     markTabDirty,
+    markTabClean,
     reorderTabs,
   };
 }

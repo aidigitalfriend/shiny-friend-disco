@@ -11,6 +11,7 @@ import CodeView from './components/CodeView';
 import ChatBox from './components/ChatBox';
 import VideoGenerator from './components/VideoGenerator';
 import BuilderMode from './components/BuilderMode';
+import ErrorBoundary from './components/ErrorBoundary';
 
 const MODELS: ModelOption[] = [
   // Custom branded AI models
@@ -377,6 +378,7 @@ const App: React.FC = () => {
   };
 
   return (
+    <ErrorBoundary>
     <div className="flex h-screen bg-white text-gray-900">
       {/* CSS for sidebar discovery animation */}
       <style>{`
@@ -1000,6 +1002,7 @@ const App: React.FC = () => {
         </div>
       </div>
     </div>
+    </ErrorBoundary>
   );
 };
 

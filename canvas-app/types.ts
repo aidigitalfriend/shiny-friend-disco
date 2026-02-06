@@ -12,7 +12,12 @@ export type ModelProvider =
   | 'Mistral'
   | 'Cohere'
   | 'xAI'
-  | 'Gemini';
+  | 'Gemini'
+  | 'Maula AI'
+  | 'One Last AI'
+  | 'Designer'
+  | 'Code Expert'
+  | 'Speed AI';
 
 export interface ModelOption {
   id: string;

@@ -26,6 +26,8 @@ interface UseProjectState {
   isSaving: boolean;
   error: string | null;
   isDirty: boolean;
+  buildStatus: 'idle' | 'building' | 'success' | 'error';
+  deploymentStatus: 'idle' | 'deploying' | 'success' | 'error';
 }
 
 interface UseProjectActions {
@@ -36,6 +38,7 @@ interface UseProjectActions {
   deleteProject: (projectId: string) => Promise<void>;
   
   // Project updates
+  updateProject: (updates: Partial<CanvasProject>) => void;
   updateProjectName: (name: string) => void;
   updateProjectDescription: (description: string) => void;
   updateFramework: (framework: Framework) => void;
@@ -71,6 +74,7 @@ interface UseProjectActions {
   // Build & Deploy
   triggerBuild: () => Promise<string>;
   deploy: (subdomain: string) => Promise<void>;
+  deployProject: (subdomain: string) => Promise<void>;
   
   // Utilities
   resetProject: () => void;
@@ -90,6 +94,8 @@ const initialState: UseProjectState = {
   isSaving: false,
   error: null,
   isDirty: false,
+  buildStatus: 'idle',
+  deploymentStatus: 'idle',
 };
 
 // ============================================
@@ -127,8 +133,30 @@ function createDefaultProject(name: string, framework: Framework): CanvasProject
 // HOOK IMPLEMENTATION
 // ============================================
 
-export function useProject(): UseProjectReturn {
+export function useProject(projectId?: string): UseProjectReturn {
   const [state, setState] = useState<UseProjectState>(initialState);
+  
+  // Load project if projectId provided
+  useEffect(() => {
+    if (projectId) {
+      loadProjectById(projectId);
+    }
+  }, [projectId]);
+  
+  const loadProjectById = async (id: string) => {
+    setState(prev => ({ ...prev, isLoading: true, error: null }));
+    try {
+      const project = await projectService.getProject(id);
+      setState(prev => ({ ...prev, project, isLoading: false, isDirty: false }));
+    } catch (error) {
+      const stored = localStorage.getItem(`canvas_project_${id}`);
+      if (stored) {
+        setState(prev => ({ ...prev, project: JSON.parse(stored), isLoading: false, isDirty: false }));
+      } else {
+        setState(prev => ({ ...prev, isLoading: false, error: 'Project not found' }));
+      }
+    }
+  };
   
   // Auto-save to localStorage when project changes
   useEffect(() => {
@@ -615,28 +643,48 @@ export function useProject(): UseProjectReturn {
   const triggerBuild = useCallback(async (): Promise<string> => {
     if (!state.project) throw new Error('No project loaded');
     
-    const buildId = await projectService.triggerBuild(state.project.id);
+    setState(prev => ({ ...prev, buildStatus: 'building' }));
     
-    updateProject({
-      lastBuildId: buildId,
-      lastBuildStatus: 'building',
-      status: 'building',
-    });
-    
-    return buildId;
+    try {
+      const buildId = await projectService.triggerBuild(state.project.id);
+      
+      updateProject({
+        lastBuildId: buildId,
+        lastBuildStatus: 'building',
+        status: 'building',
+      });
+      
+      setState(prev => ({ ...prev, buildStatus: 'success' }));
+      return buildId;
+    } catch (error) {
+      setState(prev => ({ ...prev, buildStatus: 'error' }));
+      throw error;
+    }
   }, [state.project, updateProject]);
   
   const deploy = useCallback(async (subdomain: string): Promise<void> => {
     if (!state.project) throw new Error('No project loaded');
     
-    await projectService.deployProject(state.project.id, subdomain);
+    setState(prev => ({ ...prev, deploymentStatus: 'deploying' }));
     
-    updateProject({
-      subdomain,
-      deploymentUrl: `https://${subdomain}.apps.onelastai.co`,
-      status: 'deployed',
-    });
+    try {
+      await projectService.deployProject(state.project.id, subdomain);
+      
+      updateProject({
+        subdomain,
+        deploymentUrl: `https://${subdomain}.apps.onelastai.co`,
+        status: 'deployed',
+      });
+      
+      setState(prev => ({ ...prev, deploymentStatus: 'success' }));
+    } catch (error) {
+      setState(prev => ({ ...prev, deploymentStatus: 'error' }));
+      throw error;
+    }
   }, [state.project, updateProject]);
+  
+  // Alias for deployProject
+  const deployProject = deploy;
   
   // ==========================================
   // UTILITIES
@@ -699,6 +747,8 @@ export function useProject(): UseProjectReturn {
     deleteApiRoute,
     triggerBuild,
     deploy,
+    deployProject,
+    updateProject,
     resetProject,
     importProject,
     exportProject,

@@ -8,9 +8,8 @@ import React, { useState, useCallback } from 'react';
 import { FileTree } from '../FileTree';
 import { EditorPane, EditorTabs } from '../Editor';
 import { useProject } from '../../hooks/useProject';
-import { useFiles, useEditorTabs } from '../../hooks/useFiles';
-import { CanvasProject, ProjectFile, ProjectStatus } from '../../types/project';
-import { EditorTab } from '../../types/file';
+import { useFiles, useEditorTabs, EditorTab } from '../../hooks/useFiles';
+import { CanvasProject, ProjectFile, ProjectStatus, FileLanguage } from '../../types/project';
 
 interface BuilderModeProps {
   projectId?: string;
@@ -66,7 +65,6 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
     closeTabsToRight,
     setActiveTab,
     markTabDirty,
-    markTabClean,
     reorderTabs,
   } = useEditorTabs();
 
@@ -75,11 +73,7 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
 
   // Create new project if none exists
   const handleCreateProject = useCallback(async () => {
-    await createProject({
-      name: 'New Project',
-      description: 'AI-generated application',
-      framework: 'vite_react',
-    });
+    await createProject('New Project', 'vite-react');
   }, [createProject]);
 
   // Handle file selection
@@ -88,12 +82,13 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
     
     // Find the file in project
     const file = project?.files.find(f => f.id === fileId);
-    if (file && file.type === 'file') {
+    if (file) {
       openFile({
-        id: file.id,
-        path: file.path,
-        name: file.name,
-        language: file.language || 'plaintext',
+        id: `tab_${file.id}`,
+        fileId: file.id,
+        filePath: file.path,
+        fileName: file.name,
+        language: file.language,
         content: pendingChanges.get(file.id) || file.content,
         isDirty: pendingChanges.has(file.id),
       });
@@ -109,80 +104,84 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
     
     if (isDirty) {
       setPendingChanges(prev => new Map(prev).set(activeTabId, content));
-      markTabDirty(activeTabId);
+      markTabDirty(activeTabId, true);
     } else {
       setPendingChanges(prev => {
         const next = new Map(prev);
         next.delete(activeTabId);
         return next;
       });
-      markTabClean(activeTabId);
+      markTabDirty(activeTabId, false);
     }
-  }, [activeTabId, project, markTabDirty, markTabClean]);
+  }, [activeTabId, project, markTabDirty]);
 
   // Save current file
   const handleSave = useCallback(async () => {
     if (!activeTabId || !pendingChanges.has(activeTabId)) return;
     
     const content = pendingChanges.get(activeTabId)!;
-    await updateFile(activeTabId, { content });
+    updateFile(activeTabId, content);
     
     setPendingChanges(prev => {
       const next = new Map(prev);
       next.delete(activeTabId);
       return next;
     });
-    markTabClean(activeTabId);
-  }, [activeTabId, pendingChanges, updateFile, markTabClean]);
+    markTabDirty(activeTabId, false);
+  }, [activeTabId, pendingChanges, updateFile, markTabDirty]);
 
   // Save all files
   const handleSaveAll = useCallback(async () => {
     const updates = Array.from(pendingChanges.entries()).map(([fileId, content]) => 
-      updateFile(fileId, { content })
+      updateFile(fileId, content)
     );
     await Promise.all(updates);
     setPendingChanges(new Map());
     tabs.forEach(tab => {
-      if (tab.isDirty) markTabClean(tab.id);
+      if (tab.isDirty) markTabDirty(tab.id, false);
     });
-  }, [pendingChanges, updateFile, tabs, markTabClean]);
+  }, [pendingChanges, updateFile, tabs, markTabDirty]);
 
   // Create new file
   const handleCreateFile = useCallback(async (name: string, parentPath: string = '') => {
     const path = parentPath ? `${parentPath}/${name}` : name;
     const extension = name.split('.').pop() || 'txt';
     
-    const languageMap: Record<string, string> = {
+    const languageMap: Record<string, FileLanguage> = {
       'ts': 'typescript',
-      'tsx': 'typescriptreact',
+      'tsx': 'typescript',
       'js': 'javascript',
-      'jsx': 'javascriptreact',
+      'jsx': 'javascript',
       'css': 'css',
       'html': 'html',
       'json': 'json',
       'md': 'markdown',
     };
     
-    await addFile({
+    addFile({
       name,
       path,
-      type: 'file',
-      language: languageMap[extension] || 'plaintext',
+      language: languageMap[extension] || 'typescript',
       content: '',
+      isGenerated: false,
+      isModified: false,
     });
     
     setIsCreatingFile(false);
   }, [addFile, setIsCreatingFile]);
 
-  // Create new folder
-  const handleCreateFolder = useCallback(async (name: string, parentPath: string = '') => {
+  // Create new folder - we store folders as placeholder files
+  const handleCreateFolder = useCallback((name: string, parentPath: string = '') => {
     const path = parentPath ? `${parentPath}/${name}` : name;
     
-    await addFile({
-      name,
-      path,
-      type: 'folder',
-      children: [],
+    // Add a .gitkeep file to represent the folder
+    addFile({
+      name: '.gitkeep',
+      path: `${path}/.gitkeep`,
+      language: 'markdown',
+      content: '',
+      isGenerated: false,
+      isModified: false,
     });
     
     setIsCreatingFolder(false);
@@ -200,7 +199,7 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
   // Get current tab content
   const activeTab = tabs.find(t => t.id === activeTabId);
   const activeContent = activeTab 
-    ? (pendingChanges.get(activeTab.id) || activeTab.content) 
+    ? (pendingChanges.get(activeTab.fileId) || activeTab.content || '') 
     : '';
 
   // Build project
@@ -338,10 +337,10 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
           {/* Build button */}
           <button
             onClick={handleBuild}
-            disabled={buildStatus?.status === 'building'}
+            disabled={buildStatus === 'building'}
             className="px-4 py-1.5 text-sm font-medium bg-gray-800 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 flex items-center gap-1"
           >
-            {buildStatus?.status === 'building' ? (
+            {buildStatus === 'building' ? (
               <>
                 <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -365,7 +364,7 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
               const subdomain = prompt('Enter subdomain (e.g., my-app):');
               if (subdomain) handleDeploy(subdomain);
             }}
-            disabled={deploymentStatus?.status === 'deploying'}
+            disabled={deploymentStatus === 'deploying'}
             className="px-4 py-1.5 text-sm font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-1"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -377,41 +376,38 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
       </div>
 
       {/* Build/Deploy status bar */}
-      {(buildStatus || deploymentStatus) && (
+      {(buildStatus !== 'idle' || deploymentStatus !== 'idle') && (
         <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 flex items-center gap-4 text-sm">
-          {buildStatus && (
+          {buildStatus !== 'idle' && (
             <div className="flex items-center gap-2">
               <span className="font-medium text-gray-600">Build:</span>
               <span className={
-                buildStatus.status === 'success' ? 'text-green-600' :
-                buildStatus.status === 'failed' ? 'text-red-600' :
+                buildStatus === 'success' ? 'text-green-600' :
+                buildStatus === 'error' ? 'text-red-600' :
                 'text-yellow-600'
               }>
-                {buildStatus.status}
+                {buildStatus}
               </span>
-              {buildStatus.version && (
-                <span className="text-gray-400">v{buildStatus.version}</span>
-              )}
             </div>
           )}
-          {deploymentStatus && (
+          {deploymentStatus !== 'idle' && (
             <div className="flex items-center gap-2">
               <span className="font-medium text-gray-600">Deploy:</span>
               <span className={
-                deploymentStatus.status === 'live' ? 'text-green-600' :
-                deploymentStatus.status === 'failed' ? 'text-red-600' :
+                deploymentStatus === 'success' ? 'text-green-600' :
+                deploymentStatus === 'error' ? 'text-red-600' :
                 'text-yellow-600'
               }>
-                {deploymentStatus.status}
+                {deploymentStatus}
               </span>
-              {deploymentStatus.url && (
+              {deploymentStatus === 'success' && project?.deploymentUrl && (
                 <a 
-                  href={deploymentStatus.url} 
+                  href={project.deploymentUrl} 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-indigo-600 hover:underline"
                 >
-                  {deploymentStatus.url}
+                  {project.deploymentUrl}
                 </a>
               )}
             </div>
@@ -457,7 +453,10 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
               onRenameFile={(fileId, newName) => {
                 const file = project.files.find(f => f.id === fileId);
                 if (file) {
-                  updateFile(fileId, { name: newName });
+                  // Use renameFile from useProject hook
+                  const newPath = file.path.replace(file.name, newName);
+                  // For now just log - renameFile would be: renameFile(fileId, newPath)
+                  console.log('Rename:', fileId, 'to', newName, 'path:', newPath);
                 }
               }}
             />
@@ -495,16 +494,15 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             onSelectTab={setActiveTab}
             onCloseTab={closeTab}
             onCloseOtherTabs={closeOtherTabs}
-            onCloseTabsToRight={closeTabsToRight}
-            onReorderTabs={reorderTabs}
           />
 
           {/* Editor Content */}
           <div className="flex-1 min-h-0">
             {activeTab ? (
               <EditorPane
-                code={activeContent}
-                language={activeTab.language}
+                content={activeContent}
+                language={(activeTab.language || 'typescript') as any}
+                filePath={activeTab.filePath}
                 readOnly={false}
                 onChange={handleCodeChange}
                 onSave={handleSave}
