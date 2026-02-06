@@ -356,64 +356,337 @@ const LOADING_ENCOURAGEMENTS = [
   "Innovation in progress... 🚀",
 ];
 
+// =============================================================================
+// VIRTUAL FILE SYSTEM
+// =============================================================================
+
+class VirtualFileSystem {
+  private files: Map<string, { content: string; type: string }> = new Map();
+  private listeners: Set<() => void> = new Set();
+
+  constructor(initialFiles?: FileNode[]) {
+    if (initialFiles) {
+      this.loadFromFileNodes(initialFiles);
+    }
+  }
+
+  private loadFromFileNodes(nodes: FileNode[], basePath: string = '') {
+    for (const node of nodes) {
+      const fullPath = basePath ? `${basePath}/${node.name}` : node.name;
+      if (node.type === 'file' && node.content !== undefined) {
+        this.files.set(fullPath, { 
+          content: node.content, 
+          type: this.getFileType(node.name) 
+        });
+      }
+      if (node.children) {
+        this.loadFromFileNodes(node.children, fullPath);
+      }
+    }
+  }
+
+  private getFileType(filename: string): string {
+    const ext = filename.split('.').pop()?.toLowerCase() || '';
+    const typeMap: Record<string, string> = {
+      html: 'html', htm: 'html',
+      css: 'css', scss: 'css', less: 'css',
+      js: 'javascript', jsx: 'javascript',
+      ts: 'typescript', tsx: 'typescript',
+      json: 'json',
+      md: 'markdown',
+      svg: 'svg', png: 'image', jpg: 'image', gif: 'image',
+    };
+    return typeMap[ext] || 'text';
+  }
+
+  readFile(path: string): string | null {
+    return this.files.get(path)?.content || null;
+  }
+
+  writeFile(path: string, content: string): void {
+    const type = this.getFileType(path);
+    this.files.set(path, { content, type });
+    this.notifyListeners();
+  }
+
+  deleteFile(path: string): boolean {
+    const result = this.files.delete(path);
+    if (result) this.notifyListeners();
+    return result;
+  }
+
+  renameFile(oldPath: string, newPath: string): boolean {
+    const file = this.files.get(oldPath);
+    if (!file) return false;
+    this.files.delete(oldPath);
+    this.files.set(newPath, { ...file, type: this.getFileType(newPath) });
+    this.notifyListeners();
+    return true;
+  }
+
+  listFiles(): string[] {
+    return Array.from(this.files.keys());
+  }
+
+  toFileNodes(): FileNode[] {
+    const root: FileNode = { name: 'project', type: 'folder', path: '', children: [] };
+    
+    for (const [path, file] of this.files) {
+      const parts = path.split('/');
+      let current = root;
+      
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        const isFile = i === parts.length - 1;
+        
+        if (isFile) {
+          current.children!.push({
+            name: part,
+            type: 'file',
+            path: path,
+            content: file.content,
+          });
+        } else {
+          let folder = current.children!.find(c => c.name === part && c.type === 'folder');
+          if (!folder) {
+            folder = { name: part, type: 'folder', path: parts.slice(0, i + 1).join('/'), children: [] };
+            current.children!.push(folder);
+          }
+          current = folder;
+        }
+      }
+    }
+    
+    return root.children || [];
+  }
+
+  // Extract CSS and JS from HTML into separate files
+  extractEmbeddedCode(): void {
+    const htmlPath = this.listFiles().find(f => f.endsWith('.html'));
+    if (!htmlPath) return;
+    
+    let html = this.readFile(htmlPath) || '';
+    
+    // Extract and externalize CSS
+    const styleMatches = html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi);
+    let cssContent = '';
+    for (const match of styleMatches) {
+      cssContent += match[1].trim() + '\n\n';
+    }
+    if (cssContent) {
+      this.writeFile('styles.css', cssContent.trim());
+      html = html.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
+      html = html.replace('</head>', '  <link rel="stylesheet" href="styles.css">\n</head>');
+    }
+    
+    // Extract and externalize JS
+    const scriptMatches = html.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/gi);
+    let jsContent = '';
+    for (const match of scriptMatches) {
+      const content = match[1].trim();
+      if (content && !content.startsWith('//') && content.length > 10) {
+        jsContent += content + '\n\n';
+      }
+    }
+    if (jsContent) {
+      this.writeFile('main.js', jsContent.trim());
+      html = html.replace(/<script(?![^>]*src=)[^>]*>[\s\S]*?<\/script>/gi, '');
+      html = html.replace('</body>', '  <script src="main.js"></script>\n</body>');
+    }
+    
+    this.writeFile(htmlPath, html);
+  }
+
+  private notifyListeners(): void {
+    this.listeners.forEach(listener => listener());
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  // Combine all files into a single HTML for preview
+  toBundledHTML(): string {
+    const htmlPath = this.listFiles().find(f => f.endsWith('.html')) || 'index.html';
+    let html = this.readFile(htmlPath) || '';
+    
+    const cssPath = this.listFiles().find(f => f.endsWith('.css'));
+    if (cssPath) {
+      const css = this.readFile(cssPath);
+      if (css) {
+        html = html.replace(/<link[^>]*href=["']styles\.css["'][^>]*>/gi, `<style>\n${css}\n</style>`);
+      }
+    }
+    
+    const jsPath = this.listFiles().find(f => f.endsWith('.js'));
+    if (jsPath) {
+      const js = this.readFile(jsPath);
+      if (js) {
+        html = html.replace(/<script[^>]*src=["']main\.js["'][^>]*><\/script>/gi, `<script>\n${js}\n</script>`);
+      }
+    }
+    
+    return html;
+  }
+}
+
 // Helper function to create file structure from generated code
 const createFilesFromCode = (code: string, appName: string): FileNode[] => {
-  // For now, canvas generates single HTML files with embedded CSS/JS
-  // We can parse and show the structure
-  const files: FileNode[] = [];
-  
-  // Main project folder
-  const projectFolder: FileNode = {
-    name: appName.replace(/[^a-zA-Z0-9-_]/g, '-').toLowerCase().substring(0, 30) || 'my-app',
-    type: 'folder',
-    path: 'project',
-    children: []
-  };
-  
-  // Always add index.html with the full code
-  projectFolder.children!.push({
-    name: 'index.html',
-    type: 'file',
-    path: 'project/index.html',
-    content: code
-  });
-  
-  // Check if code has embedded styles - show as info
-  if (code.includes('<style>') || code.includes('<style ')) {
-    projectFolder.children!.push({
-      name: 'styles (embedded)',
-      type: 'file',
-      path: 'project/styles-embedded',
-      content: '/* Styles are embedded in index.html */'
-    });
-  }
-  
-  // Check if code has embedded scripts
-  if (code.includes('<script>') || code.includes('<script ')) {
-    projectFolder.children!.push({
-      name: 'scripts (embedded)',
-      type: 'file',
-      path: 'project/scripts-embedded',
-      content: '// Scripts are embedded in index.html'
-    });
-  }
-  
-  files.push(projectFolder);
-  return files;
+  const vfs = new VirtualFileSystem();
+  vfs.writeFile('index.html', code);
+  return vfs.toFileNodes();
 };
 
-// Preview Component with device sizing
-const Preview: React.FC<{ code: string; deviceMode: DeviceMode }> = ({ code, deviceMode }) => {
+// =============================================================================
+// SECURE SANDBOX UTILITIES
+// =============================================================================
+
+// Content Security Policy for sandboxed iframe
+const generateSecureHTML = (userCode: string): string => {
+  // Inject CSP meta tag into the HTML
+  const cspMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https: http:; connect-src 'self' https:; frame-src 'none';">`;
+  
+  // Add postMessage bridge script for parent communication
+  const bridgeScript = `
+<script>
+(function() {
+  // Bridge for secure parent-iframe communication
+  const ALLOWED_ORIGIN = window.location.origin || '*';
+  
+  // Report errors to parent
+  window.onerror = function(msg, url, line, col, error) {
+    window.parent.postMessage({
+      type: 'CANVAS_ERROR',
+      payload: { message: String(msg), line: line, column: col }
+    }, ALLOWED_ORIGIN);
+    return true;
+  };
+  
+  // Report console logs to parent
+  const originalConsole = { log: console.log, warn: console.warn, error: console.error };
+  console.log = function(...args) {
+    originalConsole.log.apply(console, args);
+    window.parent.postMessage({ type: 'CANVAS_LOG', payload: { level: 'log', args: args.map(String) } }, ALLOWED_ORIGIN);
+  };
+  console.warn = function(...args) {
+    originalConsole.warn.apply(console, args);
+    window.parent.postMessage({ type: 'CANVAS_LOG', payload: { level: 'warn', args: args.map(String) } }, ALLOWED_ORIGIN);
+  };
+  console.error = function(...args) {
+    originalConsole.error.apply(console, args);
+    window.parent.postMessage({ type: 'CANVAS_LOG', payload: { level: 'error', args: args.map(String) } }, ALLOWED_ORIGIN);
+  };
+  
+  // Notify parent when loaded
+  window.addEventListener('DOMContentLoaded', function() {
+    window.parent.postMessage({ type: 'CANVAS_READY', payload: { url: window.location.href } }, ALLOWED_ORIGIN);
+  });
+  
+  // Listen for messages from parent
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'CANVAS_COMMAND') {
+      // Handle commands from parent (future use)
+      console.log('Received command:', event.data.payload);
+    }
+  });
+})();
+</script>`;
+
+  // Check if code has <head> tag
+  if (userCode.includes('<head>')) {
+    return userCode.replace('<head>', `<head>\n${cspMeta}\n${bridgeScript}`);
+  } else if (userCode.includes('<html>') || userCode.includes('<html ')) {
+    // Insert after opening html tag
+    return userCode.replace(/<html[^>]*>/i, (match) => `${match}\n<head>\n${cspMeta}\n${bridgeScript}\n</head>`);
+  } else if (userCode.includes('<!DOCTYPE') || userCode.includes('<!doctype')) {
+    // Insert after doctype
+    return userCode.replace(/<!doctype[^>]*>/i, (match) => `${match}\n<html><head>\n${cspMeta}\n${bridgeScript}\n</head><body>`) + '</body></html>';
+  } else {
+    // Wrap in full HTML structure
+    return `<!DOCTYPE html>
+<html>
+<head>
+${cspMeta}
+${bridgeScript}
+</head>
+<body>
+${userCode}
+</body>
+</html>`;
+  }
+};
+
+// Validate code for potentially dangerous patterns
+const validateCode = (code: string): { isValid: boolean; warnings: string[] } => {
+  const warnings: string[] = [];
+  
+  // Check for dangerous patterns
+  const dangerousPatterns = [
+    { pattern: /localStorage\s*\.\s*clear\s*\(/gi, warning: 'Code attempts to clear localStorage' },
+    { pattern: /document\s*\.\s*cookie\s*=/gi, warning: 'Code attempts to modify cookies' },
+    { pattern: /eval\s*\(/gi, warning: 'Code uses eval() which can be dangerous' },
+    { pattern: /new\s+Function\s*\(/gi, warning: 'Code uses Function constructor' },
+    { pattern: /window\s*\.\s*parent\s*\.\s*(?!postMessage)/gi, warning: 'Code attempts to access parent window' },
+    { pattern: /window\s*\.\s*top\s*\./gi, warning: 'Code attempts to access top window' },
+    { pattern: /document\s*\.\s*domain\s*=/gi, warning: 'Code attempts to modify document.domain' },
+  ];
+  
+  for (const { pattern, warning } of dangerousPatterns) {
+    if (pattern.test(code)) {
+      warnings.push(warning);
+    }
+  }
+  
+  // Always valid but with warnings - we sandbox anyway
+  return { isValid: true, warnings };
+};
+
+// Preview Component with device sizing and secure sandbox
+const Preview: React.FC<{ code: string; deviceMode: DeviceMode; onLog?: (log: { level: string; args: string[] }) => void }> = ({ code, deviceMode, onLog }) => {
   const iframeRef = React.useRef<HTMLIFrameElement>(null);
+  const [isReady, setIsReady] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  // Listen for postMessage from iframe
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (!event.data || typeof event.data !== 'object') return;
+      
+      switch (event.data.type) {
+        case 'CANVAS_READY':
+          setIsReady(true);
+          setError(null);
+          break;
+        case 'CANVAS_ERROR':
+          setError(`Error: ${event.data.payload?.message || 'Unknown error'}`);
+          break;
+        case 'CANVAS_LOG':
+          onLog?.(event.data.payload);
+          break;
+      }
+    };
+    
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [onLog]);
 
   useEffect(() => {
     if (iframeRef.current && code) {
-      const doc = iframeRef.current.contentWindow?.document;
-      if (doc) {
-        doc.open();
-        doc.write(code);
-        doc.close();
+      setIsReady(false);
+      setError(null);
+      
+      // Validate code first
+      const { warnings } = validateCode(code);
+      if (warnings.length > 0) {
+        console.warn('Code validation warnings:', warnings);
       }
+      
+      // Generate secure HTML with CSP and bridge
+      const secureCode = generateSecureHTML(code);
+      
+      // Use srcdoc for better security (no same-origin access)
+      iframeRef.current.srcdoc = secureCode;
     }
   }, [code]);
 
@@ -464,14 +737,21 @@ const Preview: React.FC<{ code: string; deviceMode: DeviceMode }> = ({ code, dev
             <div className="flex-1 text-center font-mono opacity-60 truncate">
               {deviceMode === 'tablet' ? 'iPad Preview' : 'iPhone Preview'}
             </div>
+            {/* Status indicator */}
+            <div className={`w-2 h-2 rounded-full ${isReady ? 'bg-green-500' : error ? 'bg-red-500' : 'bg-yellow-500 animate-pulse'}`} title={isReady ? 'Ready' : error || 'Loading...'} />
+          </div>
+        )}
+        {error && (
+          <div className="absolute top-0 left-0 right-0 bg-red-500/90 text-white text-xs px-3 py-1.5 z-10">
+            {error}
           </div>
         )}
         <iframe
           ref={iframeRef}
-          title="App Preview"
+          title="App Preview (Sandboxed)"
           className="w-full h-full border-none bg-white"
           style={!isFullWidth ? { height: 'calc(100% - 36px)' } : {}}
-          sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads allow-same-origin"
+          sandbox="allow-scripts allow-forms allow-popups allow-modals"
         />
       </div>
     </div>
@@ -1120,19 +1400,63 @@ function CanvasAppInner() {
     return () => document.removeEventListener('click', handleClickOutside);
   }, [openMenuId]);
 
-  // Load history from user-scoped localStorage - only after auth loads
+  // Load history from database or user-scoped localStorage - only after auth loads
   useEffect(() => {
-    const historyKey = getHistoryKey();
-    if (!historyKey) return; // Don't load until auth is ready
-    
-    const saved = localStorage.getItem(historyKey);
-    if (saved)
-      try {
-        setHistory(JSON.parse(saved));
-      } catch (e) {
-        console.error(e);
+    const loadHistory = async () => {
+      const historyKey = getHistoryKey();
+      if (!historyKey) return; // Don't load until auth is ready
+      
+      // Try database first if authenticated
+      if (isAuthenticated) {
+        try {
+          const response = await fetch('/api/canvas-projects');
+          const data = await response.json();
+          
+          if (data.success && data.projects?.length > 0) {
+            // Convert database projects to GeneratedApp format
+            const dbProjects: GeneratedApp[] = data.projects.map((p: any) => ({
+              id: p.id,
+              title: p.name,
+              prompt: p.description || '',
+              code: typeof p.files === 'string' 
+                ? JSON.parse(p.files)?.[0]?.content || ''
+                : p.files?.[0]?.content || '',
+              timestamp: new Date(p.createdAt).getTime(),
+              history: [],
+            }));
+            
+            // Merge with localStorage (localStorage might have unsaved changes)
+            const localSaved = localStorage.getItem(historyKey);
+            const localProjects: GeneratedApp[] = localSaved ? JSON.parse(localSaved) : [];
+            
+            // Combine: prioritize local for same IDs, add db-only projects
+            const dbIds = new Set(dbProjects.map(p => p.id));
+            const mergedHistory = [
+              ...localProjects,
+              ...dbProjects.filter(p => !localProjects.some(lp => lp.id === p.id))
+            ].slice(0, 50);
+            
+            setHistory(mergedHistory);
+            return;
+          }
+        } catch (error) {
+          console.warn('Failed to load from database, falling back to localStorage:', error);
+        }
       }
-  }, [getHistoryKey]);
+      
+      // Fallback to localStorage
+      const saved = localStorage.getItem(historyKey);
+      if (saved) {
+        try {
+          setHistory(JSON.parse(saved));
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    };
+    
+    loadHistory();
+  }, [getHistoryKey, isAuthenticated]);
 
   // Load dark mode preference from user-scoped localStorage
   useEffect(() => {
@@ -1219,13 +1543,40 @@ function CanvasAppInner() {
     }
   }, [sidebarAnimating]);
 
-  const saveHistory = useCallback((newHistory: GeneratedApp[]) => {
+  const saveHistory = useCallback(async (newHistory: GeneratedApp[]) => {
     setHistory(newHistory);
     const historyKey = getHistoryKey();
+    
+    // Always save to localStorage as fallback
     if (historyKey) {
       localStorage.setItem(historyKey, JSON.stringify(newHistory));
     }
-  }, [getHistoryKey]);
+    
+    // If authenticated, also save to database
+    if (isAuthenticated && newHistory.length > 0) {
+      try {
+        // Save the most recent project to the database
+        const latestApp = newHistory[0];
+        await fetch('/api/canvas-projects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: latestApp.title || 'Untitled Project',
+            description: latestApp.prompt,
+            files: JSON.stringify([{
+              name: 'index.html',
+              path: '/index.html',
+              type: 'html',
+              content: latestApp.code,
+            }]),
+            status: 'draft',
+          }),
+        });
+      } catch (error) {
+        console.warn('Failed to sync project to database, using localStorage:', error);
+      }
+    }
+  }, [getHistoryKey, isAuthenticated]);
 
   // AI-powered conversational responses through the bridge
   const getAIResponse = async (userMessage: string, context: string): Promise<string> => {
