@@ -1227,54 +1227,57 @@ function CanvasAppInner() {
     }
   }, [getHistoryKey]);
 
-  // Natural, conversational AI responses
-  const getInitialResponse = (userMessage: string) => {
-    const greetings = [
-      `Love it! 🎨 That sounds like a great project. Before I start building, let me ask a few quick questions:\n\n• What color palette are you thinking? (dark theme, light, colorful?)\n• Any must-have features or sections?\n• Who's the target audience?\n\nOr if you're ready to see some magic, just say "build it!" ✨`,
-      
-      `Ooh, I'm excited about this one! 🚀 Let me make sure I nail it for you:\n\n• Any specific style in mind? (modern, minimal, playful?)\n• What's the main goal - conversions, info, portfolio?\n• Any colors or brands to match?\n\nNo pressure - just drop a "let's go" if you want me to use my best judgment!`,
-      
-      `Nice! I can already picture it 🌟 Quick questions to make this perfect:\n\n• Vibe check: sleek & professional or fun & creative?\n• Key content you want highlighted?\n• Dark mode, light mode, or both?\n\nOr just say "surprise me" and I'll work my magic!`,
-    ];
-    return greetings[Math.floor(Math.random() * greetings.length)];
-  };
+  // AI-powered conversational responses through the bridge
+  const getAIResponse = async (userMessage: string, context: string): Promise<string> => {
+    try {
+      const systemPrompt = `You are a friendly, creative AI app builder assistant. You help users design and build web applications.
+Your personality: enthusiastic, helpful, creative, and concise. Use occasional emojis naturally.
+Context: ${context}
+Guidelines:
+- Keep responses under 150 words
+- Be conversational and friendly, not robotic
+- Ask clarifying questions to understand what they want to build
+- If they say "build it", "yes", "go", "start", "ready" - acknowledge and confirm you're starting
+- Suggest features and improvements naturally
+- Never use bullet points with asterisks, use • or → instead`;
 
-  const getConfirmResponse = (requirements: string[]) => {
-    const confirms = [
-      `Perfect, I've got everything I need! 🎯\n\nHere's the plan:\n${requirements.map(r => `• ${r}`).join('\n')}\n\nI'll create something modern with smooth animations and a polished feel.\n\nReady? Just say "yes" or "build it" and watch the magic happen! ✨`,
-      
-      `Awesome, I'm locked in! 💪\n\nBuilding you:\n${requirements.map(r => `✓ ${r}`).join('\n')}\n\nExpect a clean, responsive design with that professional touch.\n\nDrop a "go" or "yes" when you're ready!`,
-      
-      `Got it all! 📝\n\nYour app will include:\n${requirements.map(r => `→ ${r}`).join('\n')}\n\nI'll add beautiful animations and make it mobile-ready.\n\nSay the word and I'll start creating!`,
-    ];
-    return confirms[Math.floor(Math.random() * confirms.length)];
-  };
+      const response = await fetch('/api/studio/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: userMessage,
+          conversationHistory: chatMessages.map(m => ({
+            role: m.role === 'user' ? 'user' : 'assistant',
+            content: m.text,
+          })),
+          systemPrompt,
+          provider: 'openai', // Use OpenAI for consistency
+        }),
+      });
 
-  const getContinueGatheringResponse = () => {
-    const continues = [
-      `Nice, noted! 📝 Anything else you'd like to add? Or say "build it" when you're ready!`,
-      `Got it! Feel free to add more details, or just say "let's go" to start building!`,
-      `Perfect! Any other requirements? Otherwise, just say "yes" and I'll get started!`,
-    ];
-    return continues[Math.floor(Math.random() * continues.length)];
+      if (!response.ok) throw new Error('Failed to get AI response');
+      const data = await response.json();
+      return data.response || "I'm having trouble responding right now. Try describing what you'd like to build!";
+    } catch (error) {
+      console.error('AI response error:', error);
+      return "Let me help you build something amazing! What kind of app are you thinking about?";
+    }
   };
 
   const getSuccessResponse = (isInitial: boolean, modelName: string) => {
     if (isInitial) {
       const success = [
-        `✅ Boom! Your app is ready! 🎉\n\nBuilt with ${modelName} - check out the preview on the left!\n\nWant to tweak anything? Just tell me:\n• "Make the header bigger"\n• "Add a contact form"\n• "Change to dark mode"\n\nI'm here to iterate until it's perfect!`,
-        
-        `🎨 Done! Your app is live in the preview!\n\nPowered by ${modelName} ⚡\n\nNow the fun part - tell me what to change:\n• Colors, fonts, layout\n• Add new sections\n• Animations & effects\n\nLet's make it exactly what you envision!`,
-        
-        `✨ Ta-da! Check out your new app!\n\nCreated with ${modelName} magic.\n\nThis is just the start - I can:\n• Add features\n• Tweak the design\n• Make it mobile-perfect\n\nWhat would you like to adjust?`,
+        `✅ Your app is ready! Built with ${modelName}.\n\nCheck the preview and tell me what to tweak - colors, layout, new features - I'm here to iterate!`,
+        `🎨 Done! Powered by ${modelName}. Take a look at the preview!\n\nWant changes? Just tell me naturally what to adjust.`,
+        `✨ Your app is live in the preview! Created with ${modelName}.\n\nThis is version 1 - let's refine it together!`,
       ];
       return success[Math.floor(Math.random() * success.length)];
     }
     
     const edits = [
-      `✅ Done! Changes applied - check the preview!\n\nWhat's next on the list?`,
-      `Updated! 🔄 Take a look at the preview.\n\nAnything else you'd like me to adjust?`,
-      `Changes are in! ✨ How does that look?\n\nKeep the requests coming - I love iterating!`,
+      `✅ Changes applied! Check the preview. What's next?`,
+      `Updated! 🔄 How does that look?`,
+      `Done! ✨ Anything else to adjust?`,
     ];
     return edits[Math.floor(Math.random() * edits.length)];
   };
@@ -1310,7 +1313,7 @@ function CanvasAppInner() {
       return;
     }
 
-    // Phase-based conversation flow
+    // Phase-based conversation flow with AI responses
     if (conversationPhase === 'initial' || conversationPhase === 'gathering') {
       // Gather requirements
       setGatheredRequirements((prev) => [...prev, userMessage]);
@@ -1318,61 +1321,75 @@ function CanvasAppInner() {
       // Show thinking state
       setGenState({ ...genState, isGenerating: true, progressMessage: 'Thinking...' });
       
-      // Simple heuristic: after 1-2 messages, move to confirmation
+      // Check if user wants to build now
+      const wantsToBuild = /\b(build|yes|ready|go|start|surprise|let'?s go|do it)\b/i.test(userMessage);
       const totalRequirements = gatheredRequirements.length + 1;
       
-      setTimeout(() => {
-        let aiResponse: ChatMessage;
+      // Get AI response
+      const contextInfo = wantsToBuild || totalRequirements >= 2
+        ? `User wants to build. Requirements gathered so far: ${[...gatheredRequirements, userMessage].join('. ')}. Confirm you understand and will start building now.`
+        : `First message from user. They want to build: "${userMessage}". Ask 1-2 quick clarifying questions about style, colors, or features. Keep it conversational.`;
+      
+      try {
+        const aiResponseText = await getAIResponse(userMessage, contextInfo);
         
-        if (totalRequirements === 1) {
-          // First message - ask clarifying questions with natural tone
-          setConversationPhase('gathering');
-          aiResponse = {
-            role: 'model',
-            text: getInitialResponse(userMessage),
-            timestamp: Date.now(),
-          };
-        } else if (totalRequirements >= 2 || userMessage.toLowerCase().includes('build') || userMessage.toLowerCase().includes('yes') || userMessage.toLowerCase().includes('ready') || userMessage.toLowerCase().includes('go') || userMessage.toLowerCase().includes('surprise')) {
-          // Ready to build
+        if (wantsToBuild || totalRequirements >= 2) {
           setConversationPhase('confirming');
-          const allRequirements = [...gatheredRequirements, userMessage];
-          aiResponse = {
-            role: 'model',
-            text: getConfirmResponse(allRequirements),
-            timestamp: Date.now(),
-            isSystemMessage: true,
-          };
         } else {
-          // Continue gathering with natural response
-          aiResponse = {
-            role: 'model',
-            text: getContinueGatheringResponse(),
-            timestamp: Date.now(),
-          };
+          setConversationPhase('gathering');
         }
         
+        const aiResponse: ChatMessage = {
+          role: 'model',
+          text: aiResponseText,
+          timestamp: Date.now(),
+          isSystemMessage: wantsToBuild,
+        };
+        
         setChatMessages((prev) => [...prev, aiResponse]);
+      } catch (error) {
+        console.error('AI response error:', error);
+      } finally {
         setGenState({ ...genState, isGenerating: false, progressMessage: '' });
-      }, 800 + Math.random() * 400); // Slight randomness for natural feel
+      }
       
       return;
     }
     
     if (conversationPhase === 'confirming') {
-      if (userMessage.toLowerCase().includes('yes') || userMessage.toLowerCase().includes('build') || userMessage.toLowerCase().includes('go') || userMessage.toLowerCase().includes('start')) {
+      const wantsToBuild = /\b(yes|build|go|start|do it|let'?s go|ready)\b/i.test(userMessage);
+      
+      if (wantsToBuild) {
         // Start building
         setConversationPhase('building');
         const fullPrompt = gatheredRequirements.join('. ');
         handleGenerate(fullPrompt, true);
       } else {
-        // User wants changes
+        // User wants changes - get AI response
         setGatheredRequirements((prev) => [...prev, userMessage]);
-        const aiResponse: ChatMessage = {
-          role: 'model',
-          text: `Got it, I've added that! 📝\n\nReady when you are - just say "build" or "yes"!`,
-          timestamp: Date.now(),
-        };
-        setChatMessages((prev) => [...prev, aiResponse]);
+        setGenState({ ...genState, isGenerating: true, progressMessage: 'Thinking...' });
+        
+        try {
+          const aiResponseText = await getAIResponse(
+            userMessage, 
+            `User is adding more requirements. Current requirements: ${gatheredRequirements.join('. ')}. Acknowledge their addition and ask if they're ready to build.`
+          );
+          const aiResponse: ChatMessage = {
+            role: 'model',
+            text: aiResponseText,
+            timestamp: Date.now(),
+          };
+          setChatMessages((prev) => [...prev, aiResponse]);
+        } catch (error) {
+          const aiResponse: ChatMessage = {
+            role: 'model',
+            text: `Got it! 📝 Ready when you are - just say "build"!`,
+            timestamp: Date.now(),
+          };
+          setChatMessages((prev) => [...prev, aiResponse]);
+        } finally {
+          setGenState({ ...genState, isGenerating: false, progressMessage: '' });
+        }
       }
     }
   };
