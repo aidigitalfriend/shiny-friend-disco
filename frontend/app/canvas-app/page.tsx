@@ -30,6 +30,33 @@ interface ModelOption {
   backendProvider: string;
 }
 
+// Hosting & Deployment Types
+type DeploymentStatus = 'draft' | 'deploying' | 'live' | 'failed' | 'updating';
+type HostingType = 'static' | 'fullstack';
+
+interface DeployedApp {
+  id: string;
+  appId: string;
+  name: string;
+  subdomain: string;
+  fullUrl: string;
+  status: DeploymentStatus;
+  hostingType: HostingType;
+  deployedAt: number;
+  lastUpdated: number;
+  viewCount?: number;
+  code: string;
+  hasBackend?: boolean;
+  backendEndpoint?: string;
+}
+
+interface DeploymentConfig {
+  subdomain: string;
+  hostingType: HostingType;
+  enableBackend: boolean;
+  customDomain?: string;
+}
+
 interface GeneratedApp {
   id: string;
   name: string;
@@ -38,6 +65,7 @@ interface GeneratedApp {
   timestamp: number;
   history: ChatMessage[];
   files?: FileNode[];
+  deployment?: DeployedApp;
 }
 
 interface FileNode {
@@ -64,7 +92,7 @@ interface GenerationState {
   streamingCode?: string;
 }
 
-type ActivePanel = 'workspace' | 'assistant' | 'history' | 'tools' | 'files' | null;
+type ActivePanel = 'workspace' | 'assistant' | 'history' | 'tools' | 'files' | 'deploy' | null;
 
 // Conversation Phase for AI Agent
 type ConversationPhase = 'initial' | 'gathering' | 'confirming' | 'building' | 'editing';
@@ -1009,6 +1037,17 @@ function CanvasAppInner() {
   const [gatheredRequirements, setGatheredRequirements] = useState<string[]>([]);
   const abortControllerRef = useRef<AbortController | null>(null);
   
+  // Deployment & Hosting States
+  const [deployedApps, setDeployedApps] = useState<DeployedApp[]>([]);
+  const [deploymentConfig, setDeploymentConfig] = useState<DeploymentConfig>({
+    subdomain: '',
+    hostingType: 'static',
+    enableBackend: false,
+  });
+  const [isDeploying, setIsDeploying] = useState(false);
+  const [deployError, setDeployError] = useState<string | null>(null);
+  const [deploySuccess, setDeploySuccess] = useState<string | null>(null);
+  
   // Sidebar animation states
   const [sidebarAnimating, setSidebarAnimating] = useState(true);
   const [sidebarGlowIndex, setSidebarGlowIndex] = useState(0);
@@ -1700,6 +1739,158 @@ function CanvasAppInner() {
     setActivePanel(activePanel === panel ? null : panel);
   };
 
+  // Generate subdomain from app name
+  const generateSubdomain = useCallback((name: string): string => {
+    return name
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .substring(0, 30)
+      .replace(/^-|-$/g, '') || `app-${Date.now().toString(36)}`;
+  }, []);
+
+  // Load deployed apps from localStorage
+  useEffect(() => {
+    if (authLoading) return;
+    const key = userId ? `deployed_apps_${userId}` : 'deployed_apps_guest';
+    const saved = localStorage.getItem(key);
+    if (saved) {
+      try {
+        setDeployedApps(JSON.parse(saved));
+      } catch (e) {
+        console.error('Failed to load deployed apps:', e);
+      }
+    }
+  }, [userId, authLoading]);
+
+  // Save deployed apps to localStorage
+  const saveDeployedApps = useCallback((apps: DeployedApp[]) => {
+    setDeployedApps(apps);
+    const key = userId ? `deployed_apps_${userId}` : 'deployed_apps_guest';
+    localStorage.setItem(key, JSON.stringify(apps));
+  }, [userId]);
+
+  // Deploy app handler
+  const handleDeploy = async () => {
+    if (!currentApp?.code || isDeploying) return;
+    
+    const subdomain = deploymentConfig.subdomain || generateSubdomain(currentApp.name);
+    
+    // Validate subdomain
+    if (!/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(subdomain) && subdomain.length > 2) {
+      setDeployError('Invalid subdomain. Use 3-30 lowercase letters, numbers, and hyphens.');
+      return;
+    }
+
+    // Check if subdomain is already taken by another app
+    const existingApp = deployedApps.find(app => app.subdomain === subdomain && app.appId !== currentApp.id);
+    if (existingApp) {
+      setDeployError(`Subdomain "${subdomain}" is already in use. Choose a different one.`);
+      return;
+    }
+
+    setIsDeploying(true);
+    setDeployError(null);
+    setDeploySuccess(null);
+
+    try {
+      // Simulate deployment API call (replace with actual API when ready)
+      const response = await fetch('/api/apps/deploy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          appId: currentApp.id,
+          name: currentApp.name,
+          code: currentApp.code,
+          subdomain,
+          hostingType: deploymentConfig.hostingType,
+          enableBackend: deploymentConfig.enableBackend,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Deployment failed');
+      }
+
+      const data = await response.json();
+      
+      const deployedApp: DeployedApp = {
+        id: data.deploymentId || `deploy-${Date.now()}`,
+        appId: currentApp.id,
+        name: currentApp.name,
+        subdomain,
+        fullUrl: data.url || `https://${subdomain}.onelastai.co`,
+        status: 'live',
+        hostingType: deploymentConfig.hostingType,
+        deployedAt: Date.now(),
+        lastUpdated: Date.now(),
+        code: currentApp.code,
+        hasBackend: deploymentConfig.enableBackend,
+        backendEndpoint: deploymentConfig.enableBackend ? `https://${subdomain}-api.onelastai.co` : undefined,
+      };
+
+      // Update or add deployment
+      const existingIndex = deployedApps.findIndex(app => app.appId === currentApp.id);
+      let newDeployedApps: DeployedApp[];
+      if (existingIndex >= 0) {
+        newDeployedApps = [...deployedApps];
+        newDeployedApps[existingIndex] = deployedApp;
+      } else {
+        newDeployedApps = [deployedApp, ...deployedApps];
+      }
+      saveDeployedApps(newDeployedApps);
+
+      // Update current app with deployment info
+      const updatedApp = { ...currentApp, deployment: deployedApp };
+      setCurrentApp(updatedApp);
+      saveHistory(history.map(a => a.id === currentApp.id ? updatedApp : a));
+
+      setDeploySuccess(`🚀 Deployed successfully! Your app is live at ${deployedApp.fullUrl}`);
+      
+      // Reset config
+      setDeploymentConfig(prev => ({ ...prev, subdomain: '' }));
+
+    } catch (err) {
+      console.error('Deployment error:', err);
+      setDeployError(err instanceof Error ? err.message : 'Deployment failed. Please try again.');
+    } finally {
+      setIsDeploying(false);
+    }
+  };
+
+  // Unpublish/Take down app
+  const handleUnpublish = async (deploymentId: string) => {
+    if (!confirm('Are you sure you want to take down this app? It will no longer be accessible.')) return;
+
+    try {
+      await fetch('/api/apps/unpublish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deploymentId }),
+      });
+
+      const newDeployedApps = deployedApps.filter(app => app.id !== deploymentId);
+      saveDeployedApps(newDeployedApps);
+
+      // Update current app if it was the unpublished one
+      if (currentApp?.deployment?.id === deploymentId) {
+        const updatedApp = { ...currentApp };
+        delete updatedApp.deployment;
+        setCurrentApp(updatedApp);
+        saveHistory(history.map(a => a.id === currentApp.id ? updatedApp : a));
+      }
+
+      setDeploySuccess('App taken down successfully.');
+    } catch (err) {
+      setDeployError('Failed to unpublish app. Please try again.');
+    }
+  };
+
+  // Get deployment status for current app
+  const currentDeployment = currentApp ? deployedApps.find(d => d.appId === currentApp.id) : null;
+
   return (
     <div className={`h-screen overflow-hidden flex transition-colors duration-300 ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
       {/* Sidebar Animation Styles */}
@@ -1827,6 +2018,20 @@ function CanvasAppInner() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
+          </button>
+
+          {/* Deploy Button */}
+          <button
+            onClick={() => togglePanel('deploy')}
+            className={`p-3 rounded-xl transition-all relative ${activePanel === 'deploy' ? 'bg-green-600/20 text-green-400' : currentDeployment?.status === 'live' ? 'text-green-400 hover:text-green-300 hover:bg-green-500/10' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+            title={currentDeployment?.status === 'live' ? `Live at ${currentDeployment.fullUrl}` : 'Deploy & Host'}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+            </svg>
+            {currentDeployment?.status === 'live' && (
+              <span className="absolute top-1 right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+            )}
           </button>
 
           <div className="w-8 h-px bg-gray-600 my-1"></div>
@@ -2488,6 +2693,263 @@ function CanvasAppInner() {
                       </button>
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* Deploy Panel */}
+              {activePanel === 'deploy' && (
+                <div className="flex-1 flex flex-col p-6 overflow-y-auto custom-scrollbar">
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className={`text-xs font-bold uppercase tracking-widest ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>Deploy & Host</h3>
+                    <button onClick={() => setActivePanel(null)} className={`${darkMode ? 'text-gray-500 hover:text-gray-300' : 'text-gray-400 hover:text-gray-600'}`}>
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {/* Success/Error Messages */}
+                  {deploySuccess && (
+                    <div className={`mb-4 p-3 rounded-xl text-xs flex items-start gap-2 ${darkMode ? 'bg-green-900/30 border border-green-800 text-green-300' : 'bg-green-50 border border-green-200 text-green-700'}`}>
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <div className="flex-1">
+                        <p>{deploySuccess}</p>
+                        {currentDeployment && (
+                          <a href={currentDeployment.fullUrl} target="_blank" rel="noopener noreferrer" className="underline hover:no-underline mt-1 inline-block">
+                            Visit your app →
+                          </a>
+                        )}
+                      </div>
+                      <button onClick={() => setDeploySuccess(null)} className="opacity-60 hover:opacity-100">×</button>
+                    </div>
+                  )}
+                  {deployError && (
+                    <div className={`mb-4 p-3 rounded-xl text-xs flex items-start gap-2 ${darkMode ? 'bg-red-900/30 border border-red-800 text-red-300' : 'bg-red-50 border border-red-200 text-red-700'}`}>
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <p className="flex-1">{deployError}</p>
+                      <button onClick={() => setDeployError(null)} className="opacity-60 hover:opacity-100">×</button>
+                    </div>
+                  )}
+
+                  {/* Current App Status */}
+                  {currentDeployment?.status === 'live' ? (
+                    <div className={`mb-6 p-4 rounded-2xl border ${darkMode ? 'bg-gradient-to-br from-green-900/30 to-emerald-900/30 border-green-800' : 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-200'}`}>
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                          </svg>
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                            <span className={`font-bold text-sm ${darkMode ? 'text-white' : 'text-gray-900'}`}>Live</span>
+                          </div>
+                          <p className={`text-[10px] ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                            Deployed {new Date(currentDeployment.deployedAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <a 
+                        href={currentDeployment.fullUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className={`block w-full text-center px-4 py-2 rounded-xl text-xs font-medium transition-all mb-2 ${darkMode ? 'bg-green-900/50 text-green-300 hover:bg-green-900/70' : 'bg-green-100 text-green-700 hover:bg-green-200'}`}
+                      >
+                        🌐 {currentDeployment.fullUrl}
+                      </a>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={handleDeploy}
+                          disabled={isDeploying}
+                          className={`flex-1 px-3 py-2 rounded-xl text-[10px] font-medium transition-all ${darkMode ? 'bg-indigo-900/50 text-indigo-300 hover:bg-indigo-900/70' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'}`}
+                        >
+                          {isDeploying ? 'Updating...' : '🔄 Update'}
+                        </button>
+                        <button
+                          onClick={() => handleUnpublish(currentDeployment.id)}
+                          className={`px-3 py-2 rounded-xl text-[10px] font-medium transition-all ${darkMode ? 'bg-red-900/50 text-red-300 hover:bg-red-900/70' : 'bg-red-100 text-red-700 hover:bg-red-200'}`}
+                        >
+                          ⬇️ Unpublish
+                        </button>
+                      </div>
+                      {currentDeployment.hasBackend && (
+                        <p className={`mt-2 text-[10px] ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                          Backend: {currentDeployment.backendEndpoint}
+                        </p>
+                      )}
+                    </div>
+                  ) : currentApp ? (
+                    <div className={`mb-6 p-4 rounded-2xl border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-200'}`}>
+                      <h4 className={`text-sm font-bold mb-4 ${darkMode ? 'text-white' : 'text-gray-800'}`}>Deploy Your App</h4>
+                      
+                      {/* Subdomain Input */}
+                      <div className="mb-4">
+                        <label className={`block text-[10px] font-bold uppercase mb-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                          Subdomain
+                        </label>
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="text"
+                            value={deploymentConfig.subdomain}
+                            onChange={(e) => setDeploymentConfig(prev => ({ ...prev, subdomain: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') }))}
+                            placeholder={generateSubdomain(currentApp.name)}
+                            className={`flex-1 px-3 py-2 text-xs border rounded-l-xl outline-none focus:ring-2 focus:ring-indigo-500 ${darkMode ? 'bg-gray-900 border-gray-700 text-white placeholder-gray-600' : 'bg-white border-gray-200 text-gray-800'}`}
+                          />
+                          <span className={`px-3 py-2 text-xs border border-l-0 rounded-r-xl ${darkMode ? 'bg-gray-700 border-gray-700 text-gray-400' : 'bg-gray-100 border-gray-200 text-gray-500'}`}>
+                            .onelastai.co
+                          </span>
+                        </div>
+                        <p className={`mt-1 text-[10px] ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                          Your app will be live at https://{deploymentConfig.subdomain || generateSubdomain(currentApp.name)}.onelastai.co
+                        </p>
+                      </div>
+
+                      {/* Hosting Type */}
+                      <div className="mb-4">
+                        <label className={`block text-[10px] font-bold uppercase mb-2 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                          Hosting Type
+                        </label>
+                        <div className="space-y-2">
+                          <label className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${deploymentConfig.hostingType === 'static' ? (darkMode ? 'bg-indigo-900/30 ring-1 ring-indigo-700' : 'bg-indigo-50 ring-1 ring-indigo-200') : (darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-100 hover:bg-gray-200')}`}>
+                            <input
+                              type="radio"
+                              name="hostingType"
+                              value="static"
+                              checked={deploymentConfig.hostingType === 'static'}
+                              onChange={() => setDeploymentConfig(prev => ({ ...prev, hostingType: 'static', enableBackend: false }))}
+                              className="w-4 h-4 text-indigo-600"
+                            />
+                            <div>
+                              <p className={`text-xs font-medium ${darkMode ? 'text-gray-200' : 'text-gray-800'}`}>Static Hosting</p>
+                              <p className={`text-[10px] ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>Fast, CDN-powered hosting for frontend apps</p>
+                            </div>
+                          </label>
+                          <label className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${deploymentConfig.hostingType === 'fullstack' ? (darkMode ? 'bg-indigo-900/30 ring-1 ring-indigo-700' : 'bg-indigo-50 ring-1 ring-indigo-200') : (darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-100 hover:bg-gray-200')}`}>
+                            <input
+                              type="radio"
+                              name="hostingType"
+                              value="fullstack"
+                              checked={deploymentConfig.hostingType === 'fullstack'}
+                              onChange={() => setDeploymentConfig(prev => ({ ...prev, hostingType: 'fullstack' }))}
+                              className="w-4 h-4 text-indigo-600"
+                            />
+                            <div>
+                              <p className={`text-xs font-medium ${darkMode ? 'text-gray-200' : 'text-gray-800'}`}>Fullstack Hosting</p>
+                              <p className={`text-[10px] ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>Frontend + Backend API support</p>
+                            </div>
+                          </label>
+                        </div>
+                      </div>
+
+                      {/* Backend Toggle for Fullstack */}
+                      {deploymentConfig.hostingType === 'fullstack' && (
+                        <div className="mb-4">
+                          <label className={`flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-all ${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-100 hover:bg-gray-200'}`}>
+                            <div className="flex items-center gap-3">
+                              <span className={`w-2 h-2 rounded-full ${deploymentConfig.enableBackend ? 'bg-green-500' : 'bg-gray-400'}`}></span>
+                              <span className={`text-xs font-medium ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>Enable Backend API</span>
+                            </div>
+                            <input
+                              type="checkbox"
+                              checked={deploymentConfig.enableBackend}
+                              onChange={() => setDeploymentConfig(prev => ({ ...prev, enableBackend: !prev.enableBackend }))}
+                              className="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
+                            />
+                          </label>
+                        </div>
+                      )}
+
+                      {/* Deploy Button */}
+                      <button
+                        onClick={handleDeploy}
+                        disabled={isDeploying || !currentApp?.code}
+                        className={`w-full py-3 text-sm font-bold rounded-2xl transition-all flex items-center justify-center gap-2 ${isDeploying ? 'bg-gray-500 cursor-not-allowed' : 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700'} text-white shadow-lg`}
+                      >
+                        {isDeploying ? (
+                          <>
+                            <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Deploying...
+                          </>
+                        ) : (
+                          <>
+                            🚀 Deploy Now
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className={`mb-6 p-6 rounded-2xl border text-center ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-200'}`}>
+                      <div className={`w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center ${darkMode ? 'bg-gray-700' : 'bg-gray-200'}`}>
+                        <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+                        </svg>
+                      </div>
+                      <p className={`text-sm font-medium ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>No App to Deploy</p>
+                      <p className={`text-xs mt-1 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>Build an app first to deploy it</p>
+                    </div>
+                  )}
+
+                  {/* Deployed Apps List */}
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className={`text-[10px] font-bold uppercase ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>Your Deployed Apps</h4>
+                      <Link href="/dashboard/apps" className={`text-[10px] font-medium ${darkMode ? 'text-indigo-400 hover:text-indigo-300' : 'text-indigo-600 hover:text-indigo-700'}`}>
+                        Manage All →
+                      </Link>
+                    </div>
+                    {deployedApps.length > 0 ? (
+                      <div className="space-y-2">
+                        {deployedApps.slice(0, 5).map((app) => (
+                          <div
+                            key={app.id}
+                            className={`p-3 rounded-xl border transition-all ${darkMode ? 'bg-gray-800 border-gray-700 hover:border-gray-600' : 'bg-white border-gray-200 hover:border-gray-300'}`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <span className={`w-2 h-2 rounded-full ${app.status === 'live' ? 'bg-green-500' : app.status === 'deploying' ? 'bg-amber-500 animate-pulse' : 'bg-gray-400'}`}></span>
+                                <span className={`text-xs font-medium truncate ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>{app.name}</span>
+                              </div>
+                              <a
+                                href={app.fullUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`text-[10px] ${darkMode ? 'text-indigo-400' : 'text-indigo-600'}`}
+                              >
+                                ↗
+                              </a>
+                            </div>
+                            <p className={`text-[10px] mt-1 truncate ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                              {app.subdomain}.onelastai.co
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className={`text-center py-4 text-xs italic ${darkMode ? 'text-gray-600' : 'text-gray-400'}`}>
+                        No deployed apps yet
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Hosting Info */}
+                  <div className={`mt-6 p-4 rounded-2xl border ${darkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-gray-50 border-gray-200'}`}>
+                    <h4 className={`text-xs font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>✨ Free Hosting Includes:</h4>
+                    <ul className={`text-[10px] space-y-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <li>• Subdomain on onelastai.co</li>
+                      <li>• SSL/HTTPS security</li>
+                      <li>• Global CDN delivery</li>
+                      <li>• Unlimited updates</li>
+                      <li>• Basic analytics</li>
+                    </ul>
+                  </div>
                 </div>
               )}
 

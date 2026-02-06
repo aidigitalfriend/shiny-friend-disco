@@ -60,6 +60,9 @@ import videoRouter from './video-router.js';
 // Import Canvas Builder routes (AI App Builder)
 import canvasBuilderRouter from './canvas-builder-routes.js';
 
+// Import Apps Deployment routes (AI App Hosting)
+import appsRouter from './apps-routes.js';
+
 const router = express.Router();
 
 // ============================================
@@ -235,6 +238,13 @@ router.use('/video', videoRouter);
 
 router.use('/canvas-builder', apiLimiter);
 router.use('/canvas-builder', canvasBuilderRouter);
+
+// ============================================
+// APPS DEPLOYMENT ROUTES (AI App Hosting)
+// ============================================
+
+router.use('/apps', apiLimiter);
+router.use('/apps', appsRouter);
 
 // ============================================
 // ANALYTICS ROUTES
