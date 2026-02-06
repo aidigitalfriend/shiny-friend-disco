@@ -471,66 +471,101 @@ function DashboardContent() {
           )}
 
           {/* Agent Status Summary Card */}
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-12 gap-6">
-            <div>
+          <div className="mb-12">
+            <div className="mb-6">
               <h2 className="text-2xl font-bold text-gray-800 mb-2">Quick Overview</h2>
               <p className="text-gray-600">
                 Your current agent status and resource summary at a glance.
               </p>
             </div>
 
-            {/* Agent Status Summary */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 min-w-[280px]">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <p className="text-sm text-gray-600">Agent Status</p>
-                  <p className="text-2xl font-bold text-gray-800">
-                    {isAgentActive ? 'Active' : 'Inactive'}
-                  </p>
-                  {/* Real-time Agent Status */}
-                  <p className="text-xs mt-2">
-                    <span
-                      className={`inline-block px-2 py-1 rounded-full font-semibold text-xs ${
-                        isAgentActive
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-red-100 text-red-700'
-                      }`}
-                    >
-                      {isAgentActive ? 'Active' : 'No Active'}
-                    </span>
-                  </p>
-                </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                    isAgentActive
-                      ? 'bg-green-100 text-green-700'
-                      : 'bg-red-100 text-red-700'
-                  }`}
-                >
-                  {isAgentActive ? 'ACTIVE' : 'INACTIVE'}
-                </span>
-              </div>
-              <div className="mt-2 mb-4 text-sm text-gray-600">
-                {hasActiveAgents ? (
-                  <>
-                    You currently have{' '}
-                    <span className="font-semibold text-gray-900">
-                      {analyticsData.usage.agents.current} active agent
-                      {analyticsData.usage.agents.current === 1 ? '' : 's'}
-                    </span>
-                    .
-                  </>
-                ) : (
-                  'You have no active agent plans. Activate an agent to start tracking usage.'
-                )}
-              </div>
-
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* AI App Hosting Card */}
               <Link
-                href="/dashboard/agent-management"
-                className="mt-4 w-full btn-secondary text-center block text-sm"
+                href="/dashboard/apps"
+                className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all group relative overflow-hidden"
               >
-                Manage Agents
+                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                        </svg>
+                      </div>
+                      <p className="text-sm text-white/80">AI App Hosting</p>
+                    </div>
+                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-white/20 text-white uppercase">
+                      New
+                    </span>
+                  </div>
+                  <p className="text-2xl font-bold text-white mb-2">
+                    Build & Deploy
+                  </p>
+                  <p className="text-sm text-white/80 mb-4">
+                    Create AI-powered apps and launch them instantly with free hosting on onelastai.co
+                  </p>
+                  <div className="flex items-center gap-2 text-white font-semibold text-sm group-hover:gap-3 transition-all">
+                    Open AI Builder
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
+                </div>
               </Link>
+
+              {/* Agent Status Summary */}
+              <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <p className="text-sm text-gray-600">Agent Status</p>
+                    <p className="text-2xl font-bold text-gray-800">
+                      {isAgentActive ? 'Active' : 'Inactive'}
+                    </p>
+                    {/* Real-time Agent Status */}
+                    <p className="text-xs mt-2">
+                      <span
+                        className={`inline-block px-2 py-1 rounded-full font-semibold text-xs ${
+                          isAgentActive
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-red-100 text-red-700'
+                        }`}
+                      >
+                        {isAgentActive ? 'Active' : 'No Active'}
+                      </span>
+                    </p>
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      isAgentActive
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-red-100 text-red-700'
+                    }`}
+                  >
+                    {isAgentActive ? 'ACTIVE' : 'INACTIVE'}
+                  </span>
+                </div>
+                <div className="mt-2 mb-4 text-sm text-gray-600">
+                  {hasActiveAgents ? (
+                    <>
+                      You currently have{' '}
+                      <span className="font-semibold text-gray-900">
+                        {analyticsData.usage.agents.current} active agent
+                        {analyticsData.usage.agents.current === 1 ? '' : 's'}
+                      </span>
+                      .
+                    </>
+                  ) : (
+                    'You have no active agent plans. Activate an agent to start tracking usage.'
+                  )}
+                </div>
+
+                <Link
+                  href="/dashboard/agent-management"
+                  className="mt-4 w-full btn-secondary text-center block text-sm"
+                >
+                  Manage Agents
+                </Link>
+              </div>
             </div>
           </div>
 
