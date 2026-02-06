@@ -124,7 +124,7 @@ export default function Footer() {
     { name: 'Agents', href: '/agents' },
     { name: 'AI Studio', href: '/studio' },
     { name: 'AI Lab', href: '/lab' },
-    { name: 'Neural Link', href: 'https://maula.onelastai.co', external: true },
+    { name: 'AI Interface', href: 'https://maula.onelastai.co', external: true },
     { name: 'Pricing', href: '/pricing/overview' },
     { name: 'Dashboard', href: '/dashboard/overview' },
     { name: 'Documentation', href: '/docs' },
@@ -203,7 +203,7 @@ export default function Footer() {
                       className="group flex items-center text-green-400 hover:text-cyan-300 text-sm font-medium transition-all duration-300"
                     >
                       <span className="w-0 group-hover:w-2 h-0.5 bg-gradient-to-r from-green-400 to-cyan-400 mr-0 group-hover:mr-2 transition-all duration-300 rounded-full"></span>
-                      🧠 {link.name}
+                      {link.name}
                     </a>
                   ) : (
                     <Link
