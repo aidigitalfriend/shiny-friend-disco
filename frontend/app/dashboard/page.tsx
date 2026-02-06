@@ -300,20 +300,6 @@ function DashboardContent() {
       badge: 'NEW',
     },
     {
-      title: 'AI App Hosting',
-      description:
-        'Build apps with AI agents, launch instantly, and share subdomain links with managed hosting for frontend and backend.',
-      icon: '🚀',
-      href: '/dashboard/apps',
-      stats: [
-        'AI App Builder',
-        'One-click Launch',
-        'Custom Subdomains',
-        'Static + Backend Hosting',
-      ],
-      badge: 'NEW',
-    },
-    {
       title: 'Analytics & Insights',
       description:
         'Monitor performance metrics, user interactions, and get actionable insights.',

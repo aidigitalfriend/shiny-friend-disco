@@ -273,8 +273,8 @@ export default function DashboardOverviewPage() {
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* User Profile Section */}
-            <Link href="/dashboard/profile" className="group">
-              <div className="p-8 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl hover:border-blue-300 transition-all">
+            <Link href="/dashboard/profile" className="group h-full">
+              <div className="p-8 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl hover:border-blue-300 transition-all h-full flex flex-col">
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-blue-500/25">
                     <UserIcon className="w-6 h-6 text-white" />
@@ -317,15 +317,15 @@ export default function DashboardOverviewPage() {
                   </div>
                 )}
 
-                <div className="mt-4 text-sm font-medium bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent group-hover:from-blue-700 group-hover:to-indigo-700">
+                <div className="mt-auto pt-4 text-sm font-medium bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent group-hover:from-blue-700 group-hover:to-indigo-700">
                   View and edit profile →
                 </div>
               </div>
             </Link>
 
             {/* Security Settings Section */}
-            <Link href="/dashboard/security" className="group">
-              <div className="p-8 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl hover:border-green-300 transition-all">
+            <Link href="/dashboard/security" className="group h-full">
+              <div className="p-8 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl hover:border-green-300 transition-all h-full flex flex-col">
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-green-500/25">
                     <ShieldCheckIcon className="w-6 h-6 text-white" />
@@ -373,15 +373,15 @@ export default function DashboardOverviewPage() {
                   </div>
                 )}
 
-                <div className="mt-4 text-sm font-medium bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent group-hover:from-green-700 group-hover:to-emerald-700">
+                <div className="mt-auto pt-4 text-sm font-medium bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent group-hover:from-green-700 group-hover:to-emerald-700">
                   Manage security settings →
                 </div>
               </div>
             </Link>
 
             {/* Preferences Section */}
-            <Link href="/dashboard/preferences" className="group">
-              <div className="p-8 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl hover:border-purple-300 transition-all">
+            <Link href="/dashboard/preferences" className="group h-full">
+              <div className="p-8 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl hover:border-purple-300 transition-all h-full flex flex-col">
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-purple-500/25">
                     <CogIcon className="w-6 h-6 text-white" />
@@ -419,15 +419,15 @@ export default function DashboardOverviewPage() {
                   </div>
                 )}
 
-                <div className="mt-4 text-sm font-medium bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent group-hover:from-purple-700 group-hover:to-pink-700">
+                <div className="mt-auto pt-4 text-sm font-medium bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent group-hover:from-purple-700 group-hover:to-pink-700">
                   Customize preferences →
                 </div>
               </div>
             </Link>
 
             {/* Rewards Center Section */}
-            <Link href="/dashboard/rewards" className="group">
-              <div className="p-8 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl hover:border-yellow-300 transition-all relative overflow-hidden">
+            <Link href="/dashboard/rewards" className="group h-full">
+              <div className="p-8 bg-white rounded-2xl border border-gray-200 shadow-lg hover:shadow-xl hover:border-yellow-300 transition-all relative overflow-hidden h-full flex flex-col">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-bl-[4rem] opacity-10"></div>
 
                 <div className="flex items-center mb-6">
@@ -497,7 +497,7 @@ export default function DashboardOverviewPage() {
                   </div>
                 )}
 
-                <div className="mt-4 text-sm font-medium bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent group-hover:from-yellow-700 group-hover:to-orange-700">
+                <div className="mt-auto pt-4 text-sm font-medium bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent group-hover:from-yellow-700 group-hover:to-orange-700">
                   Explore rewards →
                 </div>
               </div>
