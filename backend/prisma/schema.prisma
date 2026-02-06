@@ -300,7 +300,7 @@ model ChatSession {
   tags        String[]      @default([])
   
   // Settings (JSON)
-  settings    Json?         @default("{\"temperature\":0.7,\"maxTokens\":2000,\"mode\":\"balanced\",\"provider\":\"mistral\"}")
+  settings    Json?         @default("{\"temperature\":0.7,\"maxTokens\":2000,\"mode\":\"balanced\",\"provider\":\"openai\"}")
   
   // Stats (JSON)
   stats       Json?         @default("{\"messageCount\":0,\"totalTokens\":0,\"durationMs\":0}")
@@ -378,7 +378,7 @@ enum FeedbackType {
 model ChatSettings {
   id              String   @id @default(cuid())
   userId          String
-  defaultProvider String   @default("mistral")
+  defaultProvider String   @default("openai")
   defaultModel    String?
   temperature     Float    @default(0.7)
   maxTokens       Int      @default(2000)
