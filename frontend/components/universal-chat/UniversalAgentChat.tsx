@@ -28,11 +28,7 @@ import { useChatTheme } from './ThemeContext';
 import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
 import RealtimeVoiceChat from './RealtimeVoiceChat';
-import realtimeChatService, {
-  ChatMessage as ServiceChatMessage,
-  AgentConfig,
-  CodeBlock,
-} from './realtimeChatService';
+import { CodeBlock } from './realtimeChatService';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscriptionStatus } from '@/hooks/useSubscriptionStatus';
 import Image from 'next/image';
