@@ -781,6 +781,84 @@ router.get('/templates', async (req, res) => {
 });
 
 /**
+ * GET /api/canvas-builder/templates/:templateId
+ * Get template details
+ */
+router.get('/templates/:templateId', [
+  param('templateId').isString(),
+], validateRequest, async (req, res) => {
+  try {
+    const template = await prisma.canvasTemplate.findUnique({
+      where: { id: req.params.templateId },
+    });
+
+    if (!template) {
+      return res.status(404).json({ success: false, error: 'Template not found' });
+    }
+
+    res.json({ success: true, template });
+  } catch (error) {
+    console.error('[CanvasBuilder] Get template error:', error);
+    res.status(500).json({ success: false, error: 'Failed to get template' });
+  }
+});
+
+/**
+ * GET /api/canvas-builder/projects/:projectId/export
+ * Export project files as JSON download
+ */
+router.get('/projects/:projectId/export', optionalAuth, [
+  param('projectId').isString(),
+], validateRequest, async (req, res) => {
+  try {
+    const project = await prisma.canvasProject.findUnique({
+      where: { id: req.params.projectId },
+    });
+
+    if (!project) {
+      return res.status(404).json({ success: false, error: 'Project not found' });
+    }
+
+    // Check access
+    if (project.userId !== req.userId && !project.isPublic) {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    const format = req.query.format || 'json';
+
+    if (format === 'json') {
+      const exportData = {
+        name: project.name,
+        description: project.description,
+        framework: project.framework,
+        files: project.files || [],
+        pages: project.pages || [],
+        exportedAt: new Date().toISOString(),
+        version: '1.0',
+      };
+
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', `attachment; filename="${project.name.replace(/[^a-z0-9]/gi, '-')}-export.json"`);
+      return res.json(exportData);
+    }
+
+    // ZIP format — serialize files as a simple archive JSON
+    const files = (project.files || []).map(f => ({
+      path: f.path,
+      content: f.content,
+    }));
+
+    const zipData = JSON.stringify({ files, name: project.name }, null, 2);
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${project.name.replace(/[^a-z0-9]/gi, '-')}-export.zip"`);
+    res.send(zipData);
+  } catch (error) {
+    console.error('[CanvasBuilder] Export error:', error);
+    res.status(500).json({ success: false, error: 'Failed to export project' });
+  }
+});
+
+/**
  * POST /api/canvas-builder/projects/from-template
  * Create project from template
  */

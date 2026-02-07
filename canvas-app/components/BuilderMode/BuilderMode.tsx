@@ -9,6 +9,9 @@ import { FileTree } from '../FileTree';
 import { EditorTabs } from '../Editor';
 import MonacoEditorWrapper from '../MonacoEditor';
 import { PreviewFrame } from './PreviewFrame';
+import { PageManager } from './PageManager';
+import { SubdomainPicker } from './SubdomainPicker';
+import { TemplateGallery } from './TemplateGallery';
 import { useProject } from '../../hooks/useProject';
 import { useFiles, useEditorTabs, EditorTab } from '../../hooks/useFiles';
 import { usePreview, type PreviewLayout } from '../../hooks/usePreview';
@@ -69,6 +72,9 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
   const [showAiPanel, setShowAiPanel] = useState(false);
   const [recentProjects, setRecentProjects] = useState<CanvasProject[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(false);
+  const [activePage, setActivePage] = useState<string | undefined>(undefined);
+  const [showDeployModal, setShowDeployModal] = useState(false);
+  const [showTemplateGallery, setShowTemplateGallery] = useState(false);
 
   // Live preview hook
   const {
@@ -252,6 +258,181 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
     setLayout(preview.layout === 'split' ? 'editor' : 'split');
   }, [preview.layout, setLayout]);
 
+  // ── Page AI Generation ──
+  const handleGeneratePage = useCallback(async (pageName: string, route: string, prompt: string) => {
+    if (isGenerating || !project) return;
+
+    setIsGenerating(true);
+    setGenMessage(`Generating ${pageName} page...`);
+
+    try {
+      const result = await projectService.generate({
+        projectId: project.id,
+        prompt: `${prompt}\n\nIMPORTANT: This is a new page "${pageName}" at route "${route}". Match the existing project's design system. Include the page component and update any shared navigation to include a link to "${route}".`,
+        mode: 'add-page',
+        model: 'mistral/codestral-latest',
+        context: {
+          framework: project.framework,
+          existingFiles: project.files,
+          languages: project.languages,
+        },
+      });
+
+      if (result.success && result.files) {
+        // Merge new files with existing (add new, update existing by path)
+        const existingPaths = new Set(project.files.map(f => f.path));
+        const newFiles: ProjectFile[] = [];
+        const updatedFiles = [...project.files];
+
+        for (const file of result.files as ProjectFile[]) {
+          if (existingPaths.has(file.path)) {
+            // Update existing file (e.g., nav component)
+            const idx = updatedFiles.findIndex(f => f.path === file.path);
+            if (idx >= 0) updatedFiles[idx] = { ...updatedFiles[idx], content: file.content, isModified: true };
+          } else {
+            newFiles.push(file);
+          }
+        }
+
+        updateProject({ files: [...updatedFiles, ...newFiles] });
+        setGenMessage(`✓ ${pageName} page created with ${result.files.length} file(s)`);
+        setLayout('split');
+        setTimeout(refreshPreview, 100);
+
+        // Open the new page file
+        const pageFile = (result.files as ProjectFile[]).find(
+          f => f.path.includes(pageName.toLowerCase().replace(/\s+/g, '-')) ||
+               f.path.includes(pageName.toLowerCase().replace(/\s+/g, ''))
+        ) || result.files[0] as ProjectFile;
+
+        if (pageFile) {
+          setSelectedFileId(pageFile.id);
+          openFile({
+            id: `tab_${pageFile.id}`,
+            fileId: pageFile.id,
+            filePath: pageFile.path,
+            fileName: pageFile.name,
+            language: pageFile.language,
+            content: pageFile.content,
+            isDirty: false,
+          });
+        }
+      } else {
+        setGenMessage(result.error || `Failed to generate ${pageName} page`);
+      }
+    } catch (err: any) {
+      console.error('[BuilderMode] Page generation error:', err);
+      setGenMessage(err.message || `Failed to generate ${pageName} page`);
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [isGenerating, project, updateProject, setLayout, refreshPreview, setSelectedFileId, openFile]);
+
+  // ── Select page → open its file ──
+  const handleSelectPage = useCallback((pageId: string) => {
+    setActivePage(pageId);
+    const page = project?.pages.find(p => p.id === pageId);
+    if (page) {
+      const file = project?.files.find(f => f.path === page.filePath);
+      if (file) handleFileSelect(file.id);
+    }
+  }, [project, handleFileSelect]);
+
+  // ── Download project as client-side ZIP ──
+  const handleDownload = useCallback(async () => {
+    if (!project || project.files.length === 0) return;
+
+    try {
+      // Build a simple downloadable HTML file containing all project code
+      const fileContents = project.files.map(f =>
+        `<!-- FILE: ${f.path} -->\n${f.content}`
+      ).join('\n\n');
+
+      const blob = new Blob([fileContents], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${project.name.replace(/\s+/g, '-').toLowerCase()}-export.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setGenMessage('✓ Project exported');
+    } catch (err: any) {
+      setGenMessage('Export failed: ' + (err.message || 'Unknown error'));
+    }
+  }, [project]);
+
+  // ── Create from template ──
+  const handleCreateFromTemplate = useCallback(async (preset: { id: string; name: string; prompt: string; framework: string; pages: string[] }) => {
+    setShowTemplateGallery(false);
+    setIsGenerating(true);
+    setGenMessage(`Creating ${preset.name}...`);
+
+    try {
+      const fw = (preset.framework as any) || 'vite-react';
+      const newProject = await createProject(preset.name, fw);
+
+      // Generate multi-page app from preset
+      const result = await projectService.generate({
+        projectId: newProject.id,
+        prompt: `${preset.prompt}\n\nPages to include: ${preset.pages.join(', ')}. Create a complete multi-page application with routing/navigation between all pages.`,
+        mode: 'create',
+        model: 'mistral/codestral-latest',
+        context: {
+          framework: fw,
+          existingFiles: [],
+          languages: ['en'],
+        },
+      });
+
+      if (result.success && result.files) {
+        updateProject({ files: result.files as ProjectFile[] });
+        
+        // Auto-create page definitions from preset
+        preset.pages.forEach((pageName, i) => {
+          const slug = pageName.toLowerCase().replace(/\s+/g, '-');
+          const route = i === 0 ? '/' : `/${slug}`;
+          addPage({
+            name: pageName,
+            route,
+            filePath: `src/pages/${i === 0 ? 'index' : slug}.tsx`,
+            title: pageName,
+            description: '',
+            components: [],
+            hasI18n: false,
+            isDynamic: false,
+          });
+        });
+
+        setGenMessage(`✓ ${preset.name} created with ${result.files.length} files!`);
+        setLayout('split');
+        setTimeout(refreshPreview, 100);
+
+        if (result.files.length > 0) {
+          const f = result.files[0] as ProjectFile;
+          setSelectedFileId(f.id);
+          openFile({
+            id: `tab_${f.id}`,
+            fileId: f.id,
+            filePath: f.path,
+            fileName: f.name,
+            language: f.language,
+            content: f.content,
+            isDirty: false,
+          });
+        }
+      } else {
+        setGenMessage(result.error || 'Template generation failed');
+      }
+    } catch (err: any) {
+      console.error('[BuilderMode] Template create error:', err);
+      setGenMessage(err.message || 'Failed to create from template');
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [createProject, updateProject, addPage, setLayout, refreshPreview, setSelectedFileId, openFile]);
+
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -392,6 +573,15 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
               Empty Project
             </button>
             <button
+              onClick={() => setShowTemplateGallery(true)}
+              className="px-5 py-2.5 bg-white/[0.06] text-gray-300 font-medium rounded-xl hover:bg-white/[0.1] border border-white/[0.08] transition-all flex items-center gap-2"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+              </svg>
+              Templates
+            </button>
+            <button
               onClick={handleCreateAndGenerate}
               disabled={!aiPrompt.trim() || isGenerating}
               className="px-6 py-2.5 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold rounded-xl hover:from-violet-500 hover:to-purple-500 shadow-lg shadow-violet-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
@@ -469,6 +659,15 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             <button onClick={onBack} className="mt-6 text-sm text-gray-500 hover:text-gray-300 transition-colors">
               ← Back to Quick Mode
             </button>
+          )}
+
+          {/* Template Gallery Modal */}
+          {showTemplateGallery && (
+            <TemplateGallery
+              onSelect={handleCreateFromTemplate}
+              onClose={() => setShowTemplateGallery(false)}
+              isLoading={isGenerating}
+            />
           )}
         </div>
       </div>
@@ -614,10 +813,7 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
 
           {/* Deploy */}
           <button
-            onClick={() => {
-              const subdomain = prompt('Enter subdomain (e.g., my-app):');
-              if (subdomain) handleDeploy(subdomain);
-            }}
+            onClick={() => setShowDeployModal(true)}
             disabled={deploymentStatus === 'deploying'}
             className="px-4 py-1.5 text-sm font-semibold bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-lg hover:from-violet-500 hover:to-purple-500 disabled:opacity-50 flex items-center gap-1.5 shadow-lg shadow-violet-500/20 transition-all"
           >
@@ -625,6 +821,17 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
             Deploy
+          </button>
+
+          {/* Download / Export */}
+          <button
+            onClick={handleDownload}
+            className="p-1.5 text-gray-400 hover:text-white hover:bg-white/[0.06] rounded-lg transition-colors"
+            title="Export project"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
           </button>
         </div>
       </div>
@@ -722,6 +929,31 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
                 Folder
               </button>
             </div>
+
+            {/* ── Page Manager ── */}
+            <PageManager
+              pages={project.pages}
+              onAddPage={addPage}
+              onDeletePage={(pageId) => {
+                const page = project.pages.find(p => p.id === pageId);
+                if (page) {
+                  // Also delete the page's file
+                  const file = project.files.find(f => f.path === page.filePath);
+                  if (file) deleteFile(file.id);
+                }
+                // deletePage from useProject
+                updateProject({ pages: project.pages.filter(p => p.id !== pageId) });
+              }}
+              onUpdatePage={(pageId, updates) => {
+                updateProject({
+                  pages: project.pages.map(p => p.id === pageId ? { ...p, ...updates } : p),
+                });
+              }}
+              onGeneratePage={handleGeneratePage}
+              isGenerating={isGenerating}
+              activePage={activePage}
+              onSelectPage={handleSelectPage}
+            />
           </div>
         )}
 
@@ -842,6 +1074,20 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
           </div>
         )}
       </div>
+
+      {/* ── Subdomain Picker Modal ── */}
+      {showDeployModal && (
+        <SubdomainPicker
+          projectName={project.name}
+          currentSubdomain={project.subdomain}
+          isDeploying={deploymentStatus === 'deploying'}
+          onDeploy={(subdomain) => {
+            handleDeploy(subdomain);
+            setShowDeployModal(false);
+          }}
+          onClose={() => setShowDeployModal(false)}
+        />
+      )}
     </div>
   );
 };
