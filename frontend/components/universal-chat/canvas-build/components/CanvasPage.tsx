@@ -6,12 +6,13 @@ import dynamic from 'next/dynamic';
 import { getAgentCanvasProviders, getCanvasDefaultProvider, getCanvasDefaultModel } from '../../../../lib/aiProviders';
 import { useCanvasProjects, type CanvasProject } from '../hooks/useCanvasProjects';
 import { useDeployment } from '../hooks/useDeployment';
+import { useCanvasAgent, type ProcessedResult } from '../hooks/useCanvasAgent';
 import { useAuth } from '../../../../contexts/AuthContext';
 import ProjectFileTree from './ProjectFileTree';
 import DeploymentPanel from './DeploymentPanel';
 import DeployCredentialsPanel from './DeployCredentialsPanel';
-import type { ProjectFile as CanvasFile, FileLanguage } from '../types/canvas-types';
-import { getFileLanguage } from '../types/canvas-types';
+import type { ProjectFile, ProjectPage, FileLanguage, AgentAction } from '../types/canvas-types';
+import { getFileLanguage, getMonacoLanguage, FILE_ICONS } from '../types/canvas-types';
 import {
   XMarkIcon,
   PaperAirplaneIcon,
@@ -97,62 +98,7 @@ const renderMarkdown = (text: string): string => {
   );
 };
 
-// Extract only HTML code from mixed response (strips explanatory text)
-const extractHtmlFromResponse = (
-  response: string
-): { html: string; explanation: string } => {
-  const trimmed = response.trim();
-
-  // Try to find HTML code block first (```html ... ```)
-  const htmlBlockMatch = trimmed.match(/```html\s*([\s\S]*?)```/i);
-  if (htmlBlockMatch) {
-    const html = htmlBlockMatch[1].trim();
-    const explanation = trimmed
-      .replace(htmlBlockMatch[0], '')
-      .trim()
-      .replace(/^[\s\n]+|[\s\n]+$/g, '');
-    return { html, explanation };
-  }
-
-  // Find the position of <!DOCTYPE html> or <html - this is where real HTML starts
-  // Everything BEFORE this is conversational text that should be stripped
-  const doctypeIndex = trimmed.toLowerCase().indexOf('<!doctype html');
-  const htmlTagIndex = trimmed.toLowerCase().indexOf('<html');
-  
-  // Find the earliest HTML start position
-  let htmlStartIndex = -1;
-  if (doctypeIndex >= 0 && htmlTagIndex >= 0) {
-    htmlStartIndex = Math.min(doctypeIndex, htmlTagIndex);
-  } else if (doctypeIndex >= 0) {
-    htmlStartIndex = doctypeIndex;
-  } else if (htmlTagIndex >= 0) {
-    htmlStartIndex = htmlTagIndex;
-  }
-  
-  if (htmlStartIndex > 0) {
-    // There's text before the HTML - extract it as explanation
-    const explanation = trimmed.substring(0, htmlStartIndex).trim();
-    const html = trimmed.substring(htmlStartIndex).trim();
-    return { html, explanation };
-  } else if (htmlStartIndex === 0) {
-    // HTML starts at the beginning - no explanation
-    return { html: trimmed, explanation: '' };
-  }
-
-  // Try to find <html>...</html> pattern anywhere
-  const htmlTagMatch = trimmed.match(/<html[\s\S]*<\/html>/i);
-  if (htmlTagMatch) {
-    const htmlStart = trimmed.indexOf(htmlTagMatch[0]);
-    const htmlEnd = htmlStart + htmlTagMatch[0].length;
-    const beforeText = trimmed.substring(0, htmlStart).trim();
-    const afterText = trimmed.substring(htmlEnd).trim();
-    const explanation = [beforeText, afterText].filter(Boolean).join('\n\n');
-    return { html: htmlTagMatch[0], explanation };
-  }
-
-  // No HTML found, return as explanation
-  return { html: '', explanation: trimmed };
-};
+// HTML extraction now handled by useCanvasAgent hook's processAgentResponse()
 
 // =============================================================================
 // TYPES
@@ -175,14 +121,7 @@ interface FileAttachment {
   size: number;
 }
 
-interface GeneratedFile {
-  id: string;
-  name: string;
-  path: string;
-  type: 'html' | 'css' | 'js' | 'tsx' | 'json' | 'image' | 'other';
-  content: string;
-  size: number;
-}
+// GeneratedFile is now ProjectFile from canvas-types.ts
 
 interface HistoryEntry {
   id: string;
@@ -945,16 +884,7 @@ const BUILTIN_TEMPLATES = [
 
 const BUILTIN_TEMPLATE_CATEGORIES = ['All', ...Array.from(new Set(BUILTIN_TEMPLATES.map((t) => t.category)))];
 
-const FILE_ICONS: Record<string, string> = {
-  html: '🌐',
-  css: '🎨',
-  js: '📜',
-  tsx: '⚛️',
-  json: '📋',
-  image: '🖼️',
-  folder: '📁',
-  other: '📄',
-};
+// FILE_ICONS imported from canvas-types.ts
 
 // =============================================================================
 // MAIN COMPONENT
@@ -1003,6 +933,26 @@ export default function CanvasMode({
     clearError: clearDeployError,
   } = useDeployment(userId);
 
+  // Canvas Agent Hook for structured file operations and multi-file projects
+  const {
+    processAgentResponse,
+    applyFileOps,
+    extractFilesFromHtml,
+    validateBuild,
+    requestDeploy,
+    autoFixErrors,
+    isProcessing: isAgentProcessing,
+    lastActions: agentActions,
+    currentBuild,
+  } = useCanvasAgent({
+    agentId,
+    agentName,
+    onPreviewUpdate: (html: string) => {
+      // Update the iframe preview when agent produces HTML
+      updatePreview(html);
+    },
+  });
+
   // User/session-scoped localStorage key generators
   // Uses sessionId for guests to ensure isolation between browser sessions
   const getMessagesStorageKey = useCallback(() => {
@@ -1038,7 +988,8 @@ export default function CanvasMode({
   const [chatInput, setChatInput] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedCode, setGeneratedCode] = useState<string>('');
-  const [generatedFiles, setGeneratedFiles] = useState<GeneratedFile[]>([]);
+  const [generatedFiles, setGeneratedFiles] = useState<ProjectFile[]>([]);
+  const [projectPages, setProjectPages] = useState<ProjectPage[]>([]);
   const [uploadedFiles, setUploadedFiles] = useState<FileAttachment[]>([]);
 
   // UI State
@@ -1052,7 +1003,7 @@ export default function CanvasMode({
   const [generationStatus, setGenerationStatus] = useState<
     'idle' | 'generating' | 'success' | 'error'
   >('idle');
-  const [selectedFile, setSelectedFile] = useState<GeneratedFile | null>(null);
+  const [selectedFile, setSelectedFile] = useState<ProjectFile | null>(null);
   const [showChatPanel, setShowChatPanel] = useState(true);
   const [showFilesPanel, setShowFilesPanel] = useState(true);
   const [showHistoryPanel, setShowHistoryPanel] = useState(false);
@@ -1436,68 +1387,16 @@ export default function CanvasMode({
   useEffect(() => {
     if (viewMode !== 'preview' && !splitView) return;
     const htmlContent =
-      selectedFile?.type === 'html' ? selectedFile.content : generatedCode;
+      selectedFile?.language === 'html' ? selectedFile.content : generatedCode;
     if (htmlContent) {
       updatePreview(htmlContent);
     }
   }, [viewMode, selectedFile, generatedCode, updatePreview, splitView]);
 
-  // Extract files from generated code
-  const extractFiles = useCallback((code: string): GeneratedFile[] => {
-    const files: GeneratedFile[] = [];
-
-    // Main HTML file
-    if (code.includes('<html') || code.includes('<!DOCTYPE')) {
-      files.push({
-        id: 'f-html',
-        name: 'index.html',
-        path: '/index.html',
-        type: 'html',
-        content: code,
-        size: new Blob([code]).size,
-      });
-    }
-
-    // Extract inline CSS
-    const styleMatches = code.match(/<style[^>]*>([\s\S]*?)<\/style>/gi);
-    if (styleMatches && styleMatches.length > 0) {
-      const cssContent = styleMatches
-        .map((m) => m.replace(/<\/?style[^>]*>/gi, ''))
-        .join('\n');
-      if (cssContent.trim().length > 50) {
-        files.push({
-          id: 'f-css',
-          name: 'styles.css',
-          path: '/styles.css',
-          type: 'css',
-          content: cssContent.trim(),
-          size: new Blob([cssContent]).size,
-        });
-      }
-    }
-
-    // Extract inline JS
-    const scriptMatches = code.match(
-      /<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/gi
-    );
-    if (scriptMatches && scriptMatches.length > 0) {
-      const jsContent = scriptMatches
-        .map((m) => m.replace(/<\/?script[^>]*>/gi, ''))
-        .join('\n');
-      if (jsContent.trim().length > 50) {
-        files.push({
-          id: 'f-js',
-          name: 'script.js',
-          path: '/script.js',
-          type: 'js',
-          content: jsContent.trim(),
-          size: new Blob([jsContent]).size,
-        });
-      }
-    }
-
-    return files;
-  }, []);
+  // Extract files from generated code - delegates to useCanvasAgent hook
+  const extractFiles = useCallback((code: string): ProjectFile[] => {
+    return extractFilesFromHtml(code);
+  }, [extractFilesFromHtml]);
 
   const handleTemplateSelect = useCallback(
     (template: (typeof TEMPLATES)[0]) => {
@@ -1630,32 +1529,34 @@ export default function CanvasMode({
                 if (chunkContent) {
                   fullResponse += chunkContent;
 
-                  // Extract HTML from potentially mixed response
-                  const { html } = extractHtmlFromResponse(fullResponse);
-                  const hasHtmlCode =
-                    html &&
-                    (html.includes('<!DOCTYPE') ||
-                      html.includes('<html') ||
-                      html.includes('<body'));
+                  // Real-time streaming: check for agent structured commands or HTML
+                  const streamResult = processAgentResponse(fullResponse, generatedFiles);
+                  const hasFiles = streamResult.files.length > 0;
+                  const hasHtmlFile = streamResult.files.some(f => 
+                    f.language === 'html' && (f.content.includes('<!DOCTYPE') || f.content.includes('<html') || f.content.includes('<body'))
+                  );
 
-                  if (hasHtmlCode) {
-                    // It's code - update the preview with only the HTML
-                    const cleaned = normalizeCode(html);
-                    setGeneratedCode(cleaned);
+                  if (hasFiles && hasHtmlFile) {
+                    // We have code files - update preview and file state in real-time
+                    const entryFile = streamResult.files.find(f => f.isEntryPoint) || streamResult.files.find(f => f.language === 'html');
+                    if (entryFile) {
+                      const cleaned = normalizeCode(entryFile.content);
+                      setGeneratedCode(cleaned);
+                      setGeneratedFiles(streamResult.files);
+                      if (streamResult.pages.length > 0) {
+                        setProjectPages(streamResult.pages);
+                      }
 
-                    // Update files in real-time
-                    const files = extractFiles(cleaned);
-                    setGeneratedFiles(files);
-
-                    // Update preview in real-time (throttled)
-                    if (
-                      html.includes('</body>') ||
-                      html.includes('</html>') ||
-                      fullResponse.length % 500 < 50
-                    ) {
-                      updatePreview(cleaned);
+                      // Update preview in real-time (throttled)
+                      if (
+                        entryFile.content.includes('</body>') ||
+                        entryFile.content.includes('</html>') ||
+                        fullResponse.length % 500 < 50
+                      ) {
+                        updatePreview(cleaned);
+                      }
                     }
-                  } else {
+                  } else if (!hasFiles) {
                     // It's conversational text - update the chat message
                     setMessages((prev) =>
                       prev.map((m) =>
@@ -1684,32 +1585,37 @@ export default function CanvasMode({
         }
       }
 
-      // Final update - extract HTML and separate explanatory text
+      // Final update - process complete response through agent hook
       if (fullResponse) {
-        const { html, explanation } = extractHtmlFromResponse(fullResponse);
+        const result = processAgentResponse(fullResponse, generatedFiles);
+        const hasFiles = result.files.length > 0;
+        const hasHtmlFile = result.files.some(f => 
+          f.language === 'html' && (f.content.includes('<!DOCTYPE') || f.content.includes('<html') || f.content.includes('<body'))
+        );
 
-        // Check if we found actual HTML code
-        const hasHtmlCode =
-          html &&
-          (html.includes('<!DOCTYPE') ||
-            html.includes('<html') ||
-            html.includes('<body'));
-
-        if (hasHtmlCode) {
-          // We have HTML code - clean and display it
-          const cleaned = normalizeCode(html);
-          setGeneratedCode(cleaned);
-          updatePreview(cleaned);
+        if (hasFiles) {
+          // We have structured files from agent or backward-compat HTML
+          setGeneratedFiles(result.files);
+          if (result.pages.length > 0) {
+            setProjectPages(result.pages);
+          }
+          
+          // Find entry point for preview
+          const entryFile = result.files.find(f => f.isEntryPoint) || result.files.find(f => f.language === 'html');
+          if (entryFile) {
+            const cleaned = normalizeCode(entryFile.content);
+            setGeneratedCode(cleaned);
+            updatePreview(cleaned);
+          }
+          
           setViewMode('preview');
-          const files = extractFiles(cleaned);
-          setGeneratedFiles(files);
           setGenerationStatus('success');
 
           // Save to backend via hook
           saveProject({
             name: summarizePrompt(userPrompt),
             prompt: userPrompt,
-            code: cleaned,
+            code: entryFile ? normalizeCode(entryFile.content) : result.files[0]?.content || '',
             timestamp: Date.now(),
             chatHistory: messages.map(m => ({
               id: m.id,
@@ -1719,29 +1625,36 @@ export default function CanvasMode({
             })),
           });
 
-          // Show explanation in chat if any, otherwise default message
-          const chatMessage = explanation
-            ? explanation
-            : '✨ Done! Your design is ready.\n\nCheck the Preview or Code tab. Want changes? Just describe them!';
+          // Build action summary for chat message
+          const actionSummary = result.actions.length > 0
+            ? '\n\n**Actions performed:**\n' + result.actions.map(a => `• ${a.description}`).join('\n')
+            : '';
+          const chatMessage = result.message || '✨ Done! Your design is ready.\n\nCheck the Preview or Code tab. Want changes? Just describe them!';
 
           setMessages((prev) =>
             prev.map((m) =>
               m.id === streamingMsgId
                 ? {
                     ...m,
-                    content: chatMessage,
+                    content: chatMessage + actionSummary,
                     isStreaming: false,
                   }
                 : m
             )
           );
+
+          // Handle deploy command if agent issued one
+          if (result.deployCommand) {
+            console.log('[Canvas] Agent requested deploy:', result.deployCommand);
+            // Auto-deploy could be triggered here if credentials exist
+          }
         } else {
           // It's conversational - just finalize the message
           setGenerationStatus('idle');
           setMessages((prev) =>
             prev.map((m) =>
               m.id === streamingMsgId
-                ? { ...m, content: fullResponse, isStreaming: false }
+                ? { ...m, content: result.message || fullResponse, isStreaming: false }
                 : m
             )
           );
@@ -1780,6 +1693,7 @@ export default function CanvasMode({
     isGenerating,
     uploadedFiles,
     generatedCode,
+    generatedFiles,
     messages,
     updatePreview,
     extractFiles,
@@ -1790,6 +1704,7 @@ export default function CanvasMode({
     maxTokens,
     normalizeCode,
     saveProject,
+    processAgentResponse,
   ]);
 
   const handleStopGeneration = useCallback(() => {
@@ -1861,6 +1776,7 @@ export default function CanvasMode({
     ]);
     setGeneratedCode('');
     setGeneratedFiles([]);
+    setProjectPages([]);
     setSelectedFile(null);
     setUploadedFiles([]);
     setChatInput('');
@@ -3081,7 +2997,7 @@ export default function CanvasMode({
                       }`}
                     >
                       <span className="text-sm group-hover:scale-110 transition-transform">
-                        {FILE_ICONS[file.type] || FILE_ICONS.other}
+                        {FILE_ICONS[file.language] || FILE_ICONS.plaintext}
                       </span>
                       <span
                         className={`text-xs truncate ${selectedFile?.id === file.id ? 'text-white' : brandColors.text}`}
@@ -3114,16 +3030,7 @@ export default function CanvasMode({
         {activePane === 'deploy' && showDeployPanel && (
           <div className="flex-1 overflow-hidden">
             <DeploymentPanel
-              files={generatedFiles.map(f => ({
-                id: f.id,
-                name: f.name,
-                path: f.path,
-                language: getFileLanguage(f.name),
-                content: f.content,
-                size: f.size,
-                createdAt: Date.now(),
-                updatedAt: Date.now(),
-              }))}
+              files={generatedFiles}
               projectName={historyEntries[0]?.name || 'canvas-project'}
               framework="html"
               credentials={deployCredentials}
@@ -3232,17 +3139,7 @@ export default function CanvasMode({
                     <MonacoEditor
                       height="100%"
                       defaultLanguage="html"
-                      language={
-                        selectedFile?.type === 'css'
-                          ? 'css'
-                          : selectedFile?.type === 'js'
-                            ? 'javascript'
-                            : selectedFile?.type === 'json'
-                              ? 'json'
-                              : selectedFile?.type === 'tsx'
-                                ? 'typescript'
-                                : 'html'
-                      }
+                      language={selectedFile ? getMonacoLanguage(selectedFile.language) : 'html'}
                       theme="vs-dark"
                       value={selectedFile?.content || generatedCode}
                       options={{
@@ -3346,17 +3243,7 @@ export default function CanvasMode({
                   <MonacoEditor
                     height="100%"
                     defaultLanguage="html"
-                    language={
-                      selectedFile?.type === 'css'
-                        ? 'css'
-                        : selectedFile?.type === 'js'
-                          ? 'javascript'
-                          : selectedFile?.type === 'json'
-                            ? 'json'
-                            : selectedFile?.type === 'tsx'
-                              ? 'typescript'
-                              : 'html'
-                    }
+                    language={selectedFile ? getMonacoLanguage(selectedFile.language) : 'html'}
                     theme="vs-dark"
                     value={selectedFile?.content || generatedCode}
                     options={{
