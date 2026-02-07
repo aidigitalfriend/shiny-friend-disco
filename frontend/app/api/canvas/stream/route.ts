@@ -431,14 +431,14 @@ async function streamWithMistral(
 
     messages.push({ role: 'user', content: prompt });
 
-    let actualModel = 'mistral-large-latest';
+    let actualModel = 'codestral-latest';
     if (modelId && modelId !== 'auto') actualModel = modelId;
 
     const stream = await mistral.chat.completions.create({
       model: actualModel,
       messages,
-      temperature: 0.72,
-      max_tokens: 8192,
+      temperature: 0.7,
+      max_tokens: 16384,
       stream: true,
     });
 

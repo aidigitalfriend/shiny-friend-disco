@@ -179,15 +179,15 @@ async function generateWithMistral(
 
   messages.push({ role: 'user', content: prompt });
 
-  // Use auto model resolution - default to latest
-  let actualModel = 'mistral-large-latest';
+  // Use codestral for code generation - much better for HTML/CSS/JS
+  let actualModel = 'codestral-latest';
   if (modelId && modelId !== 'auto') actualModel = modelId;
 
   const response = await mistral.chat.completions.create({
     model: actualModel,
     messages,
     temperature: 0.7,
-    max_tokens: 8192,
+    max_tokens: 16384,
   });
 
   return cleanCode(response.choices[0]?.message?.content || '');
@@ -636,7 +636,12 @@ export async function POST(request: NextRequest) {
         code = await generateWithGroq(prompt, modelId, currentCode, history);
         break;
       case 'mistral':
-        code = await generateWithMistral(prompt, modelId, currentCode, history);
+        try {
+          code = await generateWithMistral(prompt, modelId, currentCode, history);
+        } catch {
+          // Fallback to Anthropic if Mistral fails
+          code = await generateWithAnthropic(prompt, modelId, currentCode, history);
+        }
         break;
       case 'cohere':
         code = await generateWithCohere(prompt, modelId, currentCode, history);

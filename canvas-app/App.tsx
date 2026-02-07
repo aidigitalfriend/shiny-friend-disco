@@ -190,10 +190,12 @@ const App: React.FC = () => {
                 if (d === '[DONE]') continue;
                 try {
                   const p = JSON.parse(d);
-                  if (p.content) { acc += p.content; setStreamingCode(acc); }
+                  const text = p.chunk || p.content;
+                  if (text) { acc += text; setStreamingCode(acc); }
                   if (p.error) throw new Error(p.error);
+                  if (p.done) continue;
                 } catch {
-                  if (d !== '[DONE]') { acc += d; setStreamingCode(acc); }
+                  // Only accumulate if it looks like actual content, not JSON errors
                 }
               }
             }
