@@ -8,8 +8,10 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { FileTree } from '../FileTree';
 import { EditorTabs } from '../Editor';
 import MonacoEditorWrapper from '../MonacoEditor';
+import { PreviewFrame } from './PreviewFrame';
 import { useProject } from '../../hooks/useProject';
 import { useFiles, useEditorTabs, EditorTab } from '../../hooks/useFiles';
+import { usePreview, type PreviewLayout } from '../../hooks/usePreview';
 import { CanvasProject, ProjectFile, ProjectStatus, FileLanguage, GenerationMode } from '../../types/project';
 import { projectService } from '../../services/projectService';
 
@@ -68,6 +70,15 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
   const [recentProjects, setRecentProjects] = useState<CanvasProject[]>([]);
   const [loadingProjects, setLoadingProjects] = useState(false);
 
+  // Live preview hook
+  const {
+    preview,
+    setLayout,
+    setDeviceSize,
+    refreshPreview,
+    isPreviewVisible,
+  } = usePreview(project?.files || [], project?.framework || 'html', pendingChanges);
+
   // Load recent projects for the project list
   useEffect(() => {
     const loadProjects = async () => {
@@ -120,6 +131,9 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
         updateProject({ files: result.files as ProjectFile[] });
         setGenMessage(result.message || `Generated ${result.files.length} file(s)!`);
         setAiPrompt('');
+        // Switch to split view to show the result
+        setLayout('split');
+        setTimeout(refreshPreview, 100);
 
         // Auto-open first file
         if (result.files.length > 0) {
@@ -234,9 +248,9 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
   }, [project, handleSaveAll, deployProject]);
 
   const handlePreview = useCallback(() => {
-    const indexFile = project?.files.find(f => f.name === 'index.html');
-    if (indexFile && onPreview) onPreview(pendingChanges.get(indexFile.id) || indexFile.content);
-  }, [project, pendingChanges, onPreview]);
+    // Toggle between editor-only and split view
+    setLayout(preview.layout === 'split' ? 'editor' : 'split');
+  }, [preview.layout, setLayout]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -280,6 +294,8 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
         updateProject({ files: result.files as ProjectFile[] });
         setGenMessage(result.message || `Generated ${result.generated || result.files.length} file(s)`);
         setAiPrompt('');
+        // Refresh preview to show changes
+        setTimeout(refreshPreview, 100);
 
         // Auto-open the first generated file
         if (result.files.length > 0) {
@@ -513,14 +529,49 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             </button>
           )}
 
-          {/* Preview */}
-          <button onClick={handlePreview} className="px-3 py-1.5 text-sm font-medium text-gray-300 hover:bg-white/[0.06] rounded-lg flex items-center gap-1.5 transition-colors">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-            Preview
-          </button>
+          {/* Layout toggle: Editor / Split / Preview */}
+          <div className="flex items-center bg-white/[0.04] rounded-lg border border-white/[0.06] p-0.5">
+            <button
+              onClick={() => setLayout('editor')}
+              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                preview.layout === 'editor'
+                  ? 'bg-white/[0.1] text-white'
+                  : 'text-gray-500 hover:text-gray-300'
+              }`}
+              title="Editor only"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+            </button>
+            <button
+              onClick={() => setLayout('split')}
+              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                preview.layout === 'split'
+                  ? 'bg-white/[0.1] text-white'
+                  : 'text-gray-500 hover:text-gray-300'
+              }`}
+              title="Split view"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7" />
+              </svg>
+            </button>
+            <button
+              onClick={() => setLayout('preview')}
+              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                preview.layout === 'preview'
+                  ? 'bg-white/[0.1] text-white'
+                  : 'text-gray-500 hover:text-gray-300'
+              }`}
+              title="Preview only"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
 
           {/* AI Generate */}
           <button
@@ -616,7 +667,7 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
       {/* ── Main content area ── */}
       <div className="flex-1 flex min-h-0">
         {/* File Tree Sidebar */}
-        {!sidebarCollapsed && (
+        {!sidebarCollapsed && preview.layout !== 'preview' && (
           <div className="w-64 bg-[#0f0f19] border-r border-white/[0.06] flex flex-col">
             <div className="p-3 border-b border-white/[0.04]">
               <div className="relative">
@@ -674,8 +725,9 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
           </div>
         )}
 
-        {/* Editor Area */}
-        <div className="flex-1 flex flex-col min-w-0">
+        {/* Editor Area — hidden when preview-only */}
+        {preview.layout !== 'preview' && (
+        <div className={`flex flex-col min-w-0 ${preview.layout === 'split' ? 'flex-1' : 'flex-1'}`}>
           {/* Editor Tabs */}
           <EditorTabs
             tabs={tabs}
@@ -774,6 +826,21 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             </div>
           )}
         </div>
+        )}
+
+        {/* Live Preview Panel */}
+        {(preview.layout === 'split' || preview.layout === 'preview') && (
+          <div className={`flex flex-col border-l border-white/[0.06] ${preview.layout === 'preview' ? 'flex-1' : 'flex-1'}`}>
+            <PreviewFrame
+              html={preview.html}
+              isLoading={preview.isBundling}
+              errors={preview.errors}
+              warnings={preview.warnings}
+              deviceSize={preview.deviceSize}
+              onDeviceChange={setDeviceSize}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
