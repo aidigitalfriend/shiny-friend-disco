@@ -263,7 +263,7 @@ function SubscriptionSuccessContent() {
           </Link>
           {agentSlug === 'gencraft-pro' ? (
             <a
-              href="https://gencraft.onelastai.co"
+              href="https://onelastai.co/canvas-app/"
               className="flex-1 py-3 px-6 rounded-lg font-semibold border border-purple-600 text-purple-600 hover:bg-purple-50 transition-colors text-center"
             >
               Open GenCraft Pro →
