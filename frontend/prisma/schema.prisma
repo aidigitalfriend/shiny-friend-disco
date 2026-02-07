@@ -200,6 +200,7 @@ enum SubscriptionPlan {
   daily
   weekly
   monthly
+  yearly
 }
 
 enum SubscriptionStatus {

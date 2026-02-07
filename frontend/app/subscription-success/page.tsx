@@ -239,29 +239,46 @@ function SubscriptionSuccessContent() {
           <h2 className="text-2xl font-semibold text-neural-900 mb-4">
             What's next?
           </h2>
-          <ul className="text-left space-y-3 text-neural-600">
-            <li>• Enjoy unlimited conversations with your subscribed agent.</li>
-            <li>• Manage billing or cancel anytime from your dashboard.</li>
-            <li>• Need help? Visit the support center for quick assistance.</li>
-          </ul>
+          {agentSlug === 'gencraft-pro' ? (
+            <ul className="text-left space-y-3 text-neural-600">
+              <li>• Start building apps instantly with GenCraft Pro.</li>
+              <li>• Generate full-stack applications from natural language.</li>
+              <li>• Manage billing or check status from your dashboard.</li>
+            </ul>
+          ) : (
+            <ul className="text-left space-y-3 text-neural-600">
+              <li>• Enjoy unlimited conversations with your subscribed agent.</li>
+              <li>• Manage billing or cancel anytime from your dashboard.</li>
+              <li>• Need help? Visit the support center for quick assistance.</li>
+            </ul>
+          )}
         </div>
 
         <div className="flex flex-col md:flex-row gap-4 justify-center w-full max-w-xl">
           <Link
             href="/dashboard"
-            className="flex-1 py-3 px-6 rounded-lg font-semibold text-white bg-brand-600 hover:bg-brand-700 transition-colors"
+            className="flex-1 py-3 px-6 rounded-lg font-semibold text-white bg-brand-600 hover:bg-brand-700 transition-colors text-center"
           >
             Go to Dashboard
           </Link>
-          <button
-            onClick={handleAgentRedirect}
-            disabled={!agentSlug}
-            className={`flex-1 py-3 px-6 rounded-lg font-semibold border border-brand-600 text-brand-600 hover:bg-brand-50 transition-colors ${
-              agentSlug ? '' : 'opacity-60 cursor-not-allowed'
-            }`}
-          >
-            Open Agent Chat
-          </button>
+          {agentSlug === 'gencraft-pro' ? (
+            <a
+              href="https://gencraft.onelastai.co"
+              className="flex-1 py-3 px-6 rounded-lg font-semibold border border-purple-600 text-purple-600 hover:bg-purple-50 transition-colors text-center"
+            >
+              Open GenCraft Pro →
+            </a>
+          ) : (
+            <button
+              onClick={handleAgentRedirect}
+              disabled={!agentSlug}
+              className={`flex-1 py-3 px-6 rounded-lg font-semibold border border-brand-600 text-brand-600 hover:bg-brand-50 transition-colors ${
+                agentSlug ? '' : 'opacity-60 cursor-not-allowed'
+              }`}
+            >
+              Open Agent Chat
+            </button>
+          )}
         </div>
 
         {!agentSlug && (
