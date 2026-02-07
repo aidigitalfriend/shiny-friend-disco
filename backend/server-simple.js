@@ -1341,6 +1341,52 @@ app.get('/api/auth/session', async (req, res) => {
   }
 });
 
+// Verify auth session (alias for /api/auth/session with { valid } field)
+// Used by frontend AuthContext, secure-auth-storage, and validateAuth
+const handleAuthVerify = async (req, res) => {
+  try {
+    let sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+    
+    const rawCookie = req.headers.cookie || '';
+    const sessionIdMatches = rawCookie.match(/sessionId=([^;]+)/g);
+    const session_idMatches = rawCookie.match(/session_id=([^;]+)/g);
+    
+    if (sessionIdMatches && sessionIdMatches.length > 1) {
+      sessionId = sessionIdMatches[sessionIdMatches.length - 1].split('=')[1];
+    } else if (session_idMatches && session_idMatches.length > 1) {
+      sessionId = session_idMatches[session_idMatches.length - 1].split('=')[1];
+    }
+    
+    if (!sessionId) {
+      return res.json({ valid: false, success: true, user: null });
+    }
+
+    const user = await db.User.findBySessionId(sessionId);
+    if (!user || (user.sessionExpiry && new Date(user.sessionExpiry) < new Date())) {
+      res.clearCookie('sessionId');
+      res.clearCookie('session_id');
+      return res.json({ valid: false, success: true, user: null });
+    }
+
+    res.json({
+      valid: true,
+      success: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        avatar: user.avatar,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    console.error('Auth verify error:', error);
+    res.json({ valid: false, success: false, user: null });
+  }
+};
+app.get('/api/auth/verify', handleAuthVerify);
+app.post('/api/auth/verify', handleAuthVerify);
+
 // ============================================
 // AGENTS ENDPOINTS
 // ============================================
