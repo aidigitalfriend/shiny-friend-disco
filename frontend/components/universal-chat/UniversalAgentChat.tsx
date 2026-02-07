@@ -1489,13 +1489,17 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     // Check if this session already exists in database (has been loaded from API)
     // If not, it means it's a new session that needs to be created
     const existingSession = sessions.find(s => s.id === activeSession.id);
-    const isNewLocalSession = !existingSession || existingSession.messages.length === 0;
+    // Treat session as "new local" if it doesn't exist, has no real messages,
+    // or still has the default local ID (session-1, session-2, etc.)
+    const hasLocalId = /^session-\d+$/.test(activeSession.id);
+    const isNewLocalSession = !existingSession || existingSession.messages.length <= 1 || hasLocalId;
     
     console.log('[DEBUG] sendMessageWithText:', {
       activeSessionId: activeSession.id,
       existingSession: !!existingSession,
       existingSessionMessages: existingSession?.messages?.length || 0,
       isNewLocalSession,
+      hasLocalId,
       sessionsCount: sessions.length
     });
 
@@ -1714,8 +1718,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       }
 
-      // Save to database - only if we have valid content and authenticated
-      if (authState.isAuthenticated && sessionIdToUse) {
+      // Save to database - only if we have valid content, authenticated, and a real session ID
+      if (authState.isAuthenticated && sessionIdToUse && !/^session-\d+$/.test(sessionIdToUse)) {
         try {
           // Only save messages with actual content
           const messagesToSave = [];
