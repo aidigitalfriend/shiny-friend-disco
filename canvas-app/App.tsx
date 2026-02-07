@@ -19,7 +19,7 @@ import VoiceInput from './components/VoiceInput';
 import ImageToCode from './components/ImageToCode';
 import DeployPanel from './components/DeployPanel';
 import PricingPaywall from './components/PricingPaywall';
-import PlanStatusBar, { PlanInfo } from './components/PlanStatusBar';
+import { PlanInfo } from './components/PlanStatusBar';
 import canvasAppsService from './services/canvasAppsService';
 import { editorBridge, useEditorStore } from './services/editorBridge';
 import { buildEditorContextForAgent, processAgentResponse, getSurgicalEditPrompt } from './services/agentProcessor';
@@ -1048,7 +1048,6 @@ const App: React.FC = () => {
                 <span className="text-xs font-semibold text-gray-200 capitalize">{sidebarTab === 'database' ? 'Database' : sidebarTab}</span>
               </div>
               <div className="flex items-center gap-1">
-                {activePlan && <PlanStatusBar plan={activePlan} />}
                 <button onClick={() => setLeftPanelOpen(false)} className="p-1 rounded-md text-gray-500 hover:text-gray-300 hover:bg-white/[0.04] transition-all" title="Close panel">
                   <X className="w-3.5 h-3.5" />
                 </button>
