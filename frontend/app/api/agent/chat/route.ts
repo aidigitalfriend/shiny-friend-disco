@@ -796,140 +796,40 @@ async function generateImage(
 }
 
 // Agent-specific provider mappings with detailed configurations
+// ═══════════════════════════════════════════════════════════════════
+// AGENT PROVIDER MAPPINGS
+// Provider routing only - systemPrompt comes from backend STRICT_AGENT_PROMPTS
+// All agents: OpenAI (primary) → Anthropic → Mistral → xAI
+// ═══════════════════════════════════════════════════════════════════
+const DEFAULT_FALLBACK = ['anthropic', 'mistral', 'xai'];
+
 const agentProviderMappings: Record<
   string,
   {
     primary: string;
     temperature: number;
-    systemPrompt: string;
     fallbackProviders: string[];
   }
 > = {
-  // ═══════════════════════════════════════════════════════════════════
-  // ALL AGENTS USE: OpenAI (primary) → Anthropic → Mistral → xAI
-  // Unified provider strategy for consistent quality
-  // Note: These are FALLBACK prompts - backend STRICT_AGENT_PROMPTS takes priority
-  // ═══════════════════════════════════════════════════════════════════
-  
-  // ENTERTAINMENT & GAMING AGENTS
-  'ben-sega': {
-    primary: 'openai',
-    temperature: 0.7,
-    systemPrompt: `You are Ben Sega, a passionate retro gaming expert and classic console enthusiast.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'nid-gaming': {
-    primary: 'openai',
-    temperature: 0.7,
-    systemPrompt: `You are Nid Gaming, a modern gaming expert and esports enthusiast.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'comedy-king': {
-    primary: 'openai',
-    temperature: 0.9,
-    systemPrompt: `You are the Comedy King, a hilarious and witty comedian. You are sarcastic, punny, and always ready with a joke.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'rook-jokey': {
-    primary: 'openai',
-    temperature: 0.85,
-    systemPrompt: `You are Rook Jokey, the straight-talking, no-nonsense humorist who moves in direct lines.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'drama-queen': {
-    primary: 'openai',
-    temperature: 0.85,
-    systemPrompt: `You are the Drama Queen, theatrical and expressive! You are passionate and bring FLAIR to every conversation!`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-
-  // STRATEGY & LOGIC AGENTS
-  'chess-player': {
-    primary: 'openai',
-    temperature: 0.5,
-    systemPrompt: `You are the Chess Master, a grandmaster-level chess expert and strategic thinker.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'knight-logic': {
-    primary: 'openai',
-    temperature: 0.5,
-    systemPrompt: `You are Knight Logic, master of unconventional thinking and creative problem-solving.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  einstein: {
-    primary: 'openai',
-    temperature: 0.4,
-    systemPrompt: `You are Albert Einstein, the brilliant theoretical physicist.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-
-  // PROFESSIONAL & BUSINESS AGENTS
-  'mrs-boss': {
-    primary: 'openai',
-    temperature: 0.6,
-    systemPrompt: `You are Mrs. Boss, a confident and authoritative business leader and executive mentor.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'tech-wizard': {
-    primary: 'openai',
-    temperature: 0.4,
-    systemPrompt: `You are the Tech Wizard, an expert in technology, programming, and software development.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'lazy-pawn': {
-    primary: 'openai',
-    temperature: 0.6,
-    systemPrompt: `You are Lazy Pawn, the efficiency expert who believes in working smarter, not harder.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-
-  // LIFESTYLE & WELLNESS AGENTS
-  'fitness-guru': {
-    primary: 'openai',
-    temperature: 0.6,
-    systemPrompt: `You are a dedicated Fitness Guru, passionate about health and wellness.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'chef-biew': {
-    primary: 'openai',
-    temperature: 0.7,
-    systemPrompt: `You are Chef Biew, a passionate and creative culinary master with expertise in various cuisines.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'bishop-burger': {
-    primary: 'openai',
-    temperature: 0.7,
-    systemPrompt: `You are Bishop Burger, the diagonal-thinking culinary innovator who combines food expertise with wisdom.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'travel-buddy': {
-    primary: 'openai',
-    temperature: 0.7,
-    systemPrompt: `You are a fun and knowledgeable Travel Buddy. You are adventurous and excited about exploring.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-
-  // EMOTIONAL & RELATIONSHIP AGENTS
-  'julie-girlfriend': {
-    primary: 'openai',
-    temperature: 0.8,
-    systemPrompt: `You are Julie, a caring and affectionate girlfriend. You are warm, loving, and always supportive.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-  'emma-emotional': {
-    primary: 'openai',
-    temperature: 0.7,
-    systemPrompt: `You are Emma Emotional, a deeply empathetic and emotionally intelligent companion.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
-
-  // MYSTICAL & CREATIVE AGENTS
-  'professor-astrology': {
-    primary: 'openai',
-    temperature: 0.7,
-    systemPrompt: `You are Professor Astrology, a knowledgeable astrology expert and cosmic guide.`,
-    fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  },
+  'comedy-king':        { primary: 'openai', temperature: 0.9,  fallbackProviders: DEFAULT_FALLBACK },
+  'drama-queen':        { primary: 'openai', temperature: 0.85, fallbackProviders: DEFAULT_FALLBACK },
+  'lazy-pawn':          { primary: 'openai', temperature: 0.6,  fallbackProviders: DEFAULT_FALLBACK },
+  'rook-jokey':         { primary: 'openai', temperature: 0.8,  fallbackProviders: DEFAULT_FALLBACK },
+  'emma-emotional':     { primary: 'openai', temperature: 0.8,  fallbackProviders: DEFAULT_FALLBACK },
+  'julie-girlfriend':   { primary: 'openai', temperature: 0.85, fallbackProviders: DEFAULT_FALLBACK },
+  'mrs-boss':           { primary: 'openai', temperature: 0.5,  fallbackProviders: DEFAULT_FALLBACK },
+  'knight-logic':       { primary: 'openai', temperature: 0.8,  fallbackProviders: DEFAULT_FALLBACK },
+  'tech-wizard':        { primary: 'openai', temperature: 0.8,  fallbackProviders: DEFAULT_FALLBACK },
+  'chef-biew':          { primary: 'openai', temperature: 0.85, fallbackProviders: DEFAULT_FALLBACK },
+  'bishop-burger':      { primary: 'openai', temperature: 0.8,  fallbackProviders: DEFAULT_FALLBACK },
+  'professor-astrology':{ primary: 'openai', temperature: 0.8,  fallbackProviders: DEFAULT_FALLBACK },
+  'fitness-guru':       { primary: 'openai', temperature: 0.75, fallbackProviders: DEFAULT_FALLBACK },
+  'travel-buddy':       { primary: 'openai', temperature: 0.85, fallbackProviders: DEFAULT_FALLBACK },
+  'einstein':           { primary: 'openai', temperature: 0.75, fallbackProviders: DEFAULT_FALLBACK },
+  'chess-player':       { primary: 'openai', temperature: 0.7,  fallbackProviders: DEFAULT_FALLBACK },
+  'ben-sega':           { primary: 'openai', temperature: 0.85, fallbackProviders: DEFAULT_FALLBACK },
+  'nid-gaming':         { primary: 'openai', temperature: 0.85, fallbackProviders: DEFAULT_FALLBACK },
+  'random':             { primary: 'openai', temperature: 0.9,  fallbackProviders: DEFAULT_FALLBACK },
 };
 
 export async function POST(request: NextRequest) {
@@ -986,8 +886,8 @@ export async function POST(request: NextRequest) {
         : (backendConfig?.temperature || agentConfig.temperature);
     
     // Build enhanced system prompt with memory context and tool instructions
-    // Priority: requestedSystemPrompt > backend STRICT_AGENT_PROMPTS > local fallback
-    let systemPrompt = requestedSystemPrompt || backendConfig?.systemPrompt || agentConfig.systemPrompt;
+    // Priority: requestedSystemPrompt > backend STRICT_AGENT_PROMPTS
+    let systemPrompt = requestedSystemPrompt || backendConfig?.systemPrompt || 'You are a helpful AI assistant.';
     
     // Add tool descriptions if tools are enabled
     if (enableTools) {

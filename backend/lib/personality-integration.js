@@ -178,6 +178,7 @@ function getAllAgentConfigs() {
     einstein: 'Einstein',
     'chess-player': 'Chess Player',
     'ben-sega': 'Ben Sega',
+    'nid-gaming': 'Nid Gaming',
     random: 'Random',
   };
   for (const [agentId, _prompt] of Object.entries(STRICT_AGENT_PROMPTS)) {
