@@ -1,6 +1,7 @@
 /**
  * FileTree Component
  * Displays project file structure as a navigable tree
+ * Dark theme matching GenCraft Pro
  */
 
 import React, { useState, useCallback } from 'react';
@@ -57,44 +58,26 @@ const FileTreeItem: React.FC<FileTreeItemProps> = ({
     }
   };
   
-  const handleDoubleClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!isFolder) {
-      onSelect();
-    }
-  };
-  
   return (
     <div
       className={`
         flex items-center gap-2 px-2 py-1.5 cursor-pointer rounded-lg
         transition-all duration-150 text-sm
         ${isSelected 
-          ? 'bg-indigo-100 text-indigo-900' 
-          : 'hover:bg-gray-100 text-gray-700'
+          ? 'bg-violet-500/15 text-violet-300' 
+          : 'hover:bg-white/[0.04] text-gray-400 hover:text-gray-200'
         }
       `}
       style={{ paddingLeft: `${node.depth * 16 + 8}px` }}
       onClick={handleClick}
-      onDoubleClick={handleDoubleClick}
       onContextMenu={onContextMenu}
     >
-      {/* Expand/Collapse Arrow for Folders */}
       {isFolder && (
-        <span 
-          className={`
-            text-gray-400 transition-transform duration-200 text-xs
-            ${isExpanded ? 'rotate-90' : ''}
-          `}
-        >
+        <span className={`text-gray-500 transition-transform duration-200 text-xs ${isExpanded ? 'rotate-90' : ''}`}>
           ▶
         </span>
       )}
-      
-      {/* File/Folder Icon */}
       <span className="flex-shrink-0 w-5 text-center">{icon}</span>
-      
-      {/* Name */}
       <span className="truncate flex-1">{node.name}</span>
     </div>
   );
@@ -116,55 +99,31 @@ interface ContextMenuProps {
 }
 
 const ContextMenu: React.FC<ContextMenuProps> = ({
-  x,
-  y,
-  isFolder,
-  onNewFile,
-  onNewFolder,
-  onRename,
-  onDelete,
-  onClose,
+  x, y, isFolder,
+  onNewFile, onNewFolder, onRename, onDelete, onClose,
 }) => {
   return (
     <>
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 z-40" 
-        onClick={onClose}
-      />
-      
-      {/* Menu */}
+      <div className="fixed inset-0 z-40" onClick={onClose} />
       <div
-        className="fixed z-50 bg-white rounded-xl shadow-xl border border-gray-200 py-2 min-w-[160px]"
+        className="fixed z-50 bg-[#1a1a2e] rounded-xl shadow-2xl border border-white/[0.08] py-2 min-w-[160px]"
         style={{ left: x, top: y }}
       >
         {isFolder && (
           <>
-            <button
-              className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2"
-              onClick={onNewFile}
-            >
+            <button className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-white/[0.06] flex items-center gap-2" onClick={onNewFile}>
               <span>📄</span> New File
             </button>
-            <button
-              className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2"
-              onClick={onNewFolder}
-            >
+            <button className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-white/[0.06] flex items-center gap-2" onClick={onNewFolder}>
               <span>📁</span> New Folder
             </button>
-            <div className="border-t border-gray-100 my-1" />
+            <div className="border-t border-white/[0.06] my-1" />
           </>
         )}
-        <button
-          className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 flex items-center gap-2"
-          onClick={onRename}
-        >
+        <button className="w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-white/[0.06] flex items-center gap-2" onClick={onRename}>
           <span>✏️</span> Rename
         </button>
-        <button
-          className="w-full px-4 py-2 text-left text-sm hover:bg-red-50 text-red-600 flex items-center gap-2"
-          onClick={onDelete}
-        >
+        <button className="w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-red-500/10 flex items-center gap-2" onClick={onDelete}>
           <span>🗑️</span> Delete
         </button>
       </div>
@@ -189,35 +148,25 @@ export const FileTree: React.FC<FileTreeProps> = ({
   searchQuery = '',
 }) => {
   const [contextMenu, setContextMenu] = useState<{
-    x: number;
-    y: number;
-    nodeId: string;
-    isFolder: boolean;
-    path: string;
+    x: number; y: number; nodeId: string; isFolder: boolean; path: string;
   } | null>(null);
   
   const [newItemInput, setNewItemInput] = useState<{
-    parentPath: string;
-    type: 'file' | 'folder';
-    name: string;
+    parentPath: string; type: 'file' | 'folder'; name: string;
   } | null>(null);
   
-  // Convert flat files to tree structure
   const buildTree = useCallback((files: ProjectFile[]): FileTreeNode[] => {
     const root: FileTreeNode[] = [];
     const pathMap = new Map<string, FileTreeNode>();
     
-    // Filter by search query
     let filteredFiles = files;
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
-      filteredFiles = files.filter(f => 
-        f.name.toLowerCase().includes(query) ||
-        f.path.toLowerCase().includes(query)
+      filteredFiles = files.filter(f =>
+        f.name.toLowerCase().includes(query) || f.path.toLowerCase().includes(query)
       );
     }
     
-    // Sort files by path
     const sortedFiles = [...filteredFiles].sort((a, b) => a.path.localeCompare(b.path));
     
     for (const file of sortedFiles) {
@@ -235,21 +184,17 @@ export const FileTree: React.FC<FileTreeProps> = ({
         if (!node) {
           node = {
             id: isLast ? file.id : `folder-${currentPath}`,
-            name: part,
-            path: currentPath,
+            name: part, path: currentPath,
             type: isLast ? 'file' : 'folder',
             language: isLast ? file.language : undefined,
             children: isLast ? undefined : [],
             depth: i,
           };
-          
           pathMap.set(currentPath, node);
           currentLevel.push(node);
         }
         
-        if (!isLast && node.children) {
-          currentLevel = node.children;
-        }
+        if (!isLast && node.children) currentLevel = node.children;
       }
     }
     
@@ -258,57 +203,28 @@ export const FileTree: React.FC<FileTreeProps> = ({
   
   const tree = buildTree(files);
   
-  // Handle context menu
-  const handleContextMenu = useCallback((
-    e: React.MouseEvent,
-    node: FileTreeNode
-  ) => {
+  const handleContextMenu = useCallback((e: React.MouseEvent, node: FileTreeNode) => {
     e.preventDefault();
     e.stopPropagation();
-    
-    setContextMenu({
-      x: e.clientX,
-      y: e.clientY,
-      nodeId: node.id,
-      isFolder: node.type === 'folder',
-      path: node.path,
-    });
+    setContextMenu({ x: e.clientX, y: e.clientY, nodeId: node.id, isFolder: node.type === 'folder', path: node.path });
   }, []);
   
-  const closeContextMenu = useCallback(() => {
-    setContextMenu(null);
-  }, []);
+  const closeContextMenu = useCallback(() => setContextMenu(null), []);
   
-  // Handle new file/folder input
   const handleNewItem = useCallback((type: 'file' | 'folder') => {
     if (!contextMenu) return;
-    
-    setNewItemInput({
-      parentPath: contextMenu.path,
-      type,
-      name: '',
-    });
+    setNewItemInput({ parentPath: contextMenu.path, type, name: '' });
     closeContextMenu();
   }, [contextMenu, closeContextMenu]);
   
   const handleNewItemSubmit = useCallback(() => {
-    if (!newItemInput || !newItemInput.name.trim()) {
-      setNewItemInput(null);
-      return;
-    }
-    
+    if (!newItemInput || !newItemInput.name.trim()) { setNewItemInput(null); return; }
     const newPath = `${newItemInput.parentPath}/${newItemInput.name}`;
-    
-    if (newItemInput.type === 'file') {
-      onCreateFile?.(newPath);
-    } else {
-      onCreateFolder?.(newPath);
-    }
-    
+    if (newItemInput.type === 'file') onCreateFile?.(newPath);
+    else onCreateFolder?.(newPath);
     setNewItemInput(null);
   }, [newItemInput, onCreateFile, onCreateFolder]);
   
-  // Recursive tree renderer
   const renderNode = (node: FileTreeNode): React.ReactNode => {
     const isExpanded = expandedFolders.has(node.path);
     const isSelected = node.id === selectedFileId;
@@ -316,34 +232,26 @@ export const FileTree: React.FC<FileTreeProps> = ({
     return (
       <div key={node.id}>
         <FileTreeItem
-          node={node}
-          isSelected={isSelected}
-          isExpanded={isExpanded}
+          node={node} isSelected={isSelected} isExpanded={isExpanded}
           onSelect={() => onSelectFile(node.id)}
           onToggle={() => onToggleFolder(node.path)}
           onContextMenu={(e) => handleContextMenu(e, node)}
         />
-        
-        {/* Children */}
         {node.type === 'folder' && isExpanded && node.children && (
-          <div>
-            {node.children.map(child => renderNode(child))}
-          </div>
+          <div>{node.children.map(child => renderNode(child))}</div>
         )}
       </div>
     );
   };
   
   return (
-    <div className="h-full flex flex-col bg-white">
+    <div className="h-full flex flex-col bg-[#0f0f19]">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-        <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-          Files
-        </h3>
+      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.04]">
+        <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider">Files</h3>
         <div className="flex items-center gap-1">
           <button
-            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600"
+            className="p-1.5 rounded-lg hover:bg-white/[0.06] text-gray-500 hover:text-gray-300 transition-colors"
             title="New File"
             onClick={() => onCreateFile?.('src/untitled.tsx')}
           >
@@ -352,7 +260,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
             </svg>
           </button>
           <button
-            className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600"
+            className="p-1.5 rounded-lg hover:bg-white/[0.06] text-gray-500 hover:text-gray-300 transition-colors"
             title="New Folder"
             onClick={() => onCreateFolder?.('src/new-folder')}
           >
@@ -366,9 +274,9 @@ export const FileTree: React.FC<FileTreeProps> = ({
       {/* Tree */}
       <div className="flex-1 overflow-y-auto py-2">
         {tree.length === 0 ? (
-          <div className="px-4 py-8 text-center text-gray-400 text-sm">
+          <div className="px-4 py-8 text-center text-gray-600 text-sm">
             <p>No files yet</p>
-            <p className="mt-1 text-xs">Generate your first app!</p>
+            <p className="mt-1 text-xs text-gray-700">Generate your first app!</p>
           </div>
         ) : (
           tree.map(node => renderNode(node))
@@ -378,33 +286,25 @@ export const FileTree: React.FC<FileTreeProps> = ({
       {/* Context Menu */}
       {contextMenu && (
         <ContextMenu
-          x={contextMenu.x}
-          y={contextMenu.y}
-          isFolder={contextMenu.isFolder}
+          x={contextMenu.x} y={contextMenu.y} isFolder={contextMenu.isFolder}
           onNewFile={() => handleNewItem('file')}
           onNewFolder={() => handleNewItem('folder')}
-          onRename={() => {
-            // TODO: Implement rename UI
-            closeContextMenu();
-          }}
-          onDelete={() => {
-            onDeleteFile?.(contextMenu.nodeId);
-            closeContextMenu();
-          }}
+          onRename={() => closeContextMenu()}
+          onDelete={() => { onDeleteFile?.(contextMenu.nodeId); closeContextMenu(); }}
           onClose={closeContextMenu}
         />
       )}
       
       {/* New Item Input Modal */}
       {newItemInput && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl p-6 w-80 shadow-2xl">
-            <h3 className="text-lg font-bold mb-4">
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+          <div className="bg-[#1a1a2e] rounded-2xl p-6 w-80 shadow-2xl border border-white/[0.08]">
+            <h3 className="text-lg font-bold text-white mb-4">
               New {newItemInput.type === 'file' ? 'File' : 'Folder'}
             </h3>
             <input
               type="text"
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-2 bg-white/[0.04] border border-white/[0.08] rounded-xl text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500/40"
               placeholder={newItemInput.type === 'file' ? 'filename.tsx' : 'folder-name'}
               value={newItemInput.name}
               onChange={(e) => setNewItemInput({ ...newItemInput, name: e.target.value })}
@@ -414,20 +314,14 @@ export const FileTree: React.FC<FileTreeProps> = ({
               }}
               autoFocus
             />
-            <p className="text-xs text-gray-400 mt-2">
+            <p className="text-xs text-gray-600 mt-2">
               Path: {newItemInput.parentPath}/{newItemInput.name || '...'}
             </p>
             <div className="flex justify-end gap-2 mt-4">
-              <button
-                className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl"
-                onClick={() => setNewItemInput(null)}
-              >
+              <button className="px-4 py-2 text-sm text-gray-400 hover:bg-white/[0.06] rounded-xl transition-colors" onClick={() => setNewItemInput(null)}>
                 Cancel
               </button>
-              <button
-                className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-xl hover:bg-indigo-700"
-                onClick={handleNewItemSubmit}
-              >
+              <button className="px-4 py-2 text-sm bg-violet-600 text-white rounded-xl hover:bg-violet-500 transition-colors" onClick={handleNewItemSubmit}>
                 Create
               </button>
             </div>

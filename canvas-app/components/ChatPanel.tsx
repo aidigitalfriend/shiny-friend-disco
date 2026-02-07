@@ -52,6 +52,8 @@ interface ChatPanelProps {
   onStarterClick: (prompt: string) => void;
   // Error dismiss
   onDismissError: () => void;
+  // Optional children (e.g. mode toggle button)
+  children?: React.ReactNode;
 }
 
 // ============================================
@@ -78,6 +80,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   onSelectHistory,
   onStarterClick,
   onDismissError,
+  children,
 }) => {
   const chatEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -184,6 +187,13 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
           onDismissError={onDismissError}
           inputRef={inputRef}
         />
+      )}
+
+      {/* Extra actions (e.g. builder mode toggle) */}
+      {children && (
+        <div className="px-3 pb-3">
+          {children}
+        </div>
       )}
     </div>
   );

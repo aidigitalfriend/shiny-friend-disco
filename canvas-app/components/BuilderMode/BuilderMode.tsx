@@ -1,12 +1,13 @@
 /**
  * BUILDER MODE LAYOUT
  * Full-featured app builder with file tree, multi-tab editor, and preview
- * Integrates with existing canvas-app functionality
+ * Dark theme matching GenCraft Pro's design language
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { FileTree } from '../FileTree';
-import { EditorPane, EditorTabs } from '../Editor';
+import { EditorTabs } from '../Editor';
+import MonacoEditorWrapper from '../MonacoEditor';
 import { useProject } from '../../hooks/useProject';
 import { useFiles, useEditorTabs, EditorTab } from '../../hooks/useFiles';
 import { CanvasProject, ProjectFile, ProjectStatus, FileLanguage } from '../../types/project';
@@ -18,6 +19,18 @@ interface BuilderModeProps {
   user?: { id: string; email: string; name?: string };
 }
 
+// Language extension map
+const LANG_MAP: Record<string, FileLanguage> = {
+  ts: 'typescript', tsx: 'typescript', js: 'javascript', jsx: 'javascript',
+  css: 'css', html: 'html', json: 'json', md: 'markdown',
+};
+
+// Map our FileLanguage to Monaco language IDs
+const MONACO_LANG: Record<string, string> = {
+  typescript: 'typescript', javascript: 'javascript', css: 'css',
+  html: 'html', json: 'json', python: 'python', markdown: 'markdown', prisma: 'prisma',
+};
+
 export const BuilderMode: React.FC<BuilderModeProps> = ({
   projectId,
   onBack,
@@ -25,62 +38,38 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
   user,
 }) => {
   const {
-    project,
-    isLoading,
-    error,
-    createProject,
-    updateProject,
-    addFile,
-    updateFile,
-    deleteFile,
-    addPage,
-    triggerBuild,
-    deployProject,
-    buildStatus,
-    deploymentStatus,
+    project, isLoading, error,
+    createProject, updateProject, addFile, updateFile, deleteFile,
+    addPage, triggerBuild, deployProject, buildStatus, deploymentStatus,
   } = useProject(projectId);
 
   const {
-    selectedFileId,
-    expandedFolders,
-    searchQuery,
-    isCreatingFile,
-    isCreatingFolder,
-    setSelectedFileId,
-    toggleFolder,
-    setSearchQuery,
-    setIsCreatingFile,
-    setIsCreatingFolder,
-    startRename,
-    confirmRename,
-    cancelRename,
+    selectedFileId, expandedFolders, searchQuery,
+    isCreatingFile, isCreatingFolder,
+    setSelectedFileId, toggleFolder, setSearchQuery,
+    setIsCreatingFile, setIsCreatingFolder,
+    startRename, confirmRename, cancelRename,
   } = useFiles();
 
   const {
-    tabs,
-    activeTabId,
-    openFile,
-    closeTab,
-    closeOtherTabs,
-    closeTabsToRight,
-    setActiveTab,
-    markTabDirty,
-    reorderTabs,
+    tabs, activeTabId,
+    openFile, closeTab, closeOtherTabs, closeTabsToRight,
+    setActiveTab, markTabDirty, reorderTabs,
   } = useEditorTabs();
 
-  // Local state for editor content changes
   const [pendingChanges, setPendingChanges] = useState<Map<string, string>>(new Map());
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  // Create new project if none exists
+  // ============================================
+  // HANDLERS
+  // ============================================
+
   const handleCreateProject = useCallback(async () => {
     await createProject('New Project', 'vite-react');
   }, [createProject]);
 
-  // Handle file selection
   const handleFileSelect = useCallback((fileId: string) => {
     setSelectedFileId(fileId);
-    
-    // Find the file in project
     const file = project?.files.find(f => f.id === fileId);
     if (file) {
       openFile({
@@ -95,142 +84,102 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
     }
   }, [project, setSelectedFileId, openFile, pendingChanges]);
 
-  // Handle editor content change
   const handleCodeChange = useCallback((content: string) => {
     if (!activeTabId) return;
-    
-    const originalFile = project?.files.find(f => f.id === activeTabId);
+    const tab = tabs.find(t => t.id === activeTabId);
+    if (!tab) return;
+    const originalFile = project?.files.find(f => f.id === tab.fileId);
     const isDirty = originalFile?.content !== content;
-    
     if (isDirty) {
-      setPendingChanges(prev => new Map(prev).set(activeTabId, content));
+      setPendingChanges(prev => new Map(prev).set(tab.fileId, content));
       markTabDirty(activeTabId, true);
     } else {
-      setPendingChanges(prev => {
-        const next = new Map(prev);
-        next.delete(activeTabId);
-        return next;
-      });
+      setPendingChanges(prev => { const n = new Map(prev); n.delete(tab.fileId); return n; });
       markTabDirty(activeTabId, false);
     }
-  }, [activeTabId, project, markTabDirty]);
+  }, [activeTabId, tabs, project, markTabDirty]);
 
-  // Save current file
   const handleSave = useCallback(async () => {
-    if (!activeTabId || !pendingChanges.has(activeTabId)) return;
-    
-    const content = pendingChanges.get(activeTabId)!;
-    updateFile(activeTabId, content);
-    
-    setPendingChanges(prev => {
-      const next = new Map(prev);
-      next.delete(activeTabId);
-      return next;
-    });
+    if (!activeTabId) return;
+    const tab = tabs.find(t => t.id === activeTabId);
+    if (!tab || !pendingChanges.has(tab.fileId)) return;
+    updateFile(tab.fileId, pendingChanges.get(tab.fileId)!);
+    setPendingChanges(prev => { const n = new Map(prev); n.delete(tab.fileId); return n; });
     markTabDirty(activeTabId, false);
-  }, [activeTabId, pendingChanges, updateFile, markTabDirty]);
+  }, [activeTabId, tabs, pendingChanges, updateFile, markTabDirty]);
 
-  // Save all files
   const handleSaveAll = useCallback(async () => {
-    const updates = Array.from(pendingChanges.entries()).map(([fileId, content]) => 
+    const updates = Array.from(pendingChanges.entries()).map(([fileId, content]) =>
       updateFile(fileId, content)
     );
     await Promise.all(updates);
     setPendingChanges(new Map());
-    tabs.forEach(tab => {
-      if (tab.isDirty) markTabDirty(tab.id, false);
-    });
+    tabs.forEach(tab => { if (tab.isDirty) markTabDirty(tab.id, false); });
   }, [pendingChanges, updateFile, tabs, markTabDirty]);
 
-  // Create new file
   const handleCreateFile = useCallback(async (name: string, parentPath: string = '') => {
     const path = parentPath ? `${parentPath}/${name}` : name;
-    const extension = name.split('.').pop() || 'txt';
-    
-    const languageMap: Record<string, FileLanguage> = {
-      'ts': 'typescript',
-      'tsx': 'typescript',
-      'js': 'javascript',
-      'jsx': 'javascript',
-      'css': 'css',
-      'html': 'html',
-      'json': 'json',
-      'md': 'markdown',
-    };
-    
-    addFile({
-      name,
-      path,
-      language: languageMap[extension] || 'typescript',
-      content: '',
-      isGenerated: false,
-      isModified: false,
-    });
-    
+    const ext = name.split('.').pop() || 'txt';
+    addFile({ name, path, language: LANG_MAP[ext] || 'typescript', content: '', isGenerated: false, isModified: false });
     setIsCreatingFile(false);
   }, [addFile, setIsCreatingFile]);
 
-  // Create new folder - we store folders as placeholder files
   const handleCreateFolder = useCallback((name: string, parentPath: string = '') => {
     const path = parentPath ? `${parentPath}/${name}` : name;
-    
-    // Add a .gitkeep file to represent the folder
-    addFile({
-      name: '.gitkeep',
-      path: `${path}/.gitkeep`,
-      language: 'markdown',
-      content: '',
-      isGenerated: false,
-      isModified: false,
-    });
-    
+    addFile({ name: '.gitkeep', path: `${path}/.gitkeep`, language: 'markdown', content: '', isGenerated: false, isModified: false });
     setIsCreatingFolder(false);
   }, [addFile, setIsCreatingFolder]);
 
-  // Delete file
   const handleDeleteFile = useCallback(async (fileId: string) => {
     await deleteFile(fileId);
     closeTab(fileId);
-    if (selectedFileId === fileId) {
-      setSelectedFileId(null);
-    }
+    if (selectedFileId === fileId) setSelectedFileId(null);
   }, [deleteFile, closeTab, selectedFileId, setSelectedFileId]);
 
-  // Get current tab content
   const activeTab = tabs.find(t => t.id === activeTabId);
-  const activeContent = activeTab 
-    ? (pendingChanges.get(activeTab.fileId) || activeTab.content || '') 
+  const activeContent = activeTab
+    ? (pendingChanges.get(activeTab.fileId) || activeTab.content || '')
     : '';
 
-  // Build project
   const handleBuild = useCallback(async () => {
     if (!project) return;
     await handleSaveAll();
     await triggerBuild();
   }, [project, handleSaveAll, triggerBuild]);
 
-  // Deploy project
   const handleDeploy = useCallback(async (subdomain: string) => {
     if (!project) return;
     await handleSaveAll();
     await deployProject(subdomain);
   }, [project, handleSaveAll, deployProject]);
 
-  // Preview current state
   const handlePreview = useCallback(() => {
-    // Find index.html or generate combined preview
     const indexFile = project?.files.find(f => f.name === 'index.html');
-    if (indexFile && onPreview) {
-      onPreview(pendingChanges.get(indexFile.id) || indexFile.content);
-    }
+    if (indexFile && onPreview) onPreview(pendingChanges.get(indexFile.id) || indexFile.content);
   }, [project, pendingChanges, onPreview]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleSave]);
+
+  // ============================================
+  // LOADING / ERROR / EMPTY STATES
+  // ============================================
 
   if (isLoading) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-gray-50">
+      <div className="flex-1 flex items-center justify-center bg-[#0a0a12]">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading project...</p>
+          <div className="w-12 h-12 border-4 border-violet-900/40 border-t-violet-400 rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-gray-400">Loading project...</p>
         </div>
       </div>
     );
@@ -238,15 +187,12 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
 
   if (error) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-gray-50">
+      <div className="flex-1 flex items-center justify-center bg-[#0a0a12]">
         <div className="text-center max-w-md">
           <div className="text-4xl mb-4">⚠️</div>
-          <h2 className="text-xl font-bold text-gray-800 mb-2">Error</h2>
-          <p className="text-gray-600 mb-4">{error}</p>
-          <button
-            onClick={onBack}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-          >
+          <h2 className="text-xl font-bold text-gray-200 mb-2">Error</h2>
+          <p className="text-gray-400 mb-4">{error}</p>
+          <button onClick={onBack} className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors">
             Go Back
           </button>
         </div>
@@ -256,16 +202,14 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
 
   if (!project) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-gray-50">
+      <div className="flex-1 flex items-center justify-center bg-[#0a0a12]">
         <div className="text-center max-w-md">
           <div className="text-6xl mb-4">🚀</div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Start Building</h2>
-          <p className="text-gray-600 mb-6">
-            Create a new project to start building with AI assistance.
-          </p>
+          <h2 className="text-2xl font-bold text-white mb-2">Start Building</h2>
+          <p className="text-gray-400 mb-6">Create a new project to start building with AI assistance.</p>
           <button
             onClick={handleCreateProject}
-            className="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 shadow-lg"
+            className="px-6 py-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold rounded-xl hover:from-violet-500 hover:to-purple-500 shadow-lg shadow-violet-500/25 transition-all"
           >
             Create New Project
           </button>
@@ -274,59 +218,62 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
     );
   }
 
+  // ============================================
+  // MAIN BUILDER RENDER
+  // ============================================
+
   return (
-    <div className="flex-1 flex flex-col bg-gray-50">
-      {/* Builder Toolbar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-white border-b border-gray-200">
+    <div className="flex-1 flex flex-col bg-[#0a0a12] text-white">
+      {/* ── Builder Toolbar ── */}
+      <div className="flex items-center justify-between px-4 py-2 bg-[#0f0f19] border-b border-white/[0.06]">
         <div className="flex items-center gap-3">
-          <button
-            onClick={onBack}
-            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-          >
+          <button onClick={onBack} className="p-2 text-gray-400 hover:text-white hover:bg-white/[0.06] rounded-lg transition-colors">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
+          <button
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            className="p-2 text-gray-400 hover:text-white hover:bg-white/[0.06] rounded-lg transition-colors"
+            title={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
+            </svg>
+          </button>
           <div>
-            <h2 className="font-semibold text-gray-800">{project.name}</h2>
+            <h2 className="font-semibold text-gray-200">{project.name}</h2>
             <p className="text-xs text-gray-500">{project.framework}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Status indicator */}
+          {/* Status */}
           <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-            project.status === 'deployed' ? 'bg-green-100 text-green-700' :
-            project.status === 'building' ? 'bg-yellow-100 text-yellow-700' :
-            'bg-gray-100 text-gray-700'
+            project.status === 'deployed' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+            project.status === 'building' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+            'bg-white/[0.04] text-gray-400 border border-white/[0.06]'
           }`}>
             {project.status}
           </span>
 
-          {/* Save button */}
+          {/* Save */}
           <button
             onClick={handleSave}
-            disabled={!activeTabId || !pendingChanges.has(activeTabId)}
-            className="px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={!activeTabId || !activeTab || !pendingChanges.has(activeTab?.fileId || '')}
+            className="px-3 py-1.5 text-sm font-medium text-gray-300 hover:bg-white/[0.06] rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             Save
           </button>
 
-          {/* Save All button */}
           {pendingChanges.size > 0 && (
-            <button
-              onClick={handleSaveAll}
-              className="px-3 py-1.5 text-sm font-medium text-indigo-600 hover:bg-indigo-50 rounded-lg"
-            >
+            <button onClick={handleSaveAll} className="px-3 py-1.5 text-sm font-medium text-violet-400 hover:bg-violet-500/10 rounded-lg transition-colors">
               Save All ({pendingChanges.size})
             </button>
           )}
 
-          {/* Preview button */}
-          <button
-            onClick={handlePreview}
-            className="px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg flex items-center gap-1"
-          >
+          {/* Preview */}
+          <button onClick={handlePreview} className="px-3 py-1.5 text-sm font-medium text-gray-300 hover:bg-white/[0.06] rounded-lg flex items-center gap-1.5 transition-colors">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -334,11 +281,11 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             Preview
           </button>
 
-          {/* Build button */}
+          {/* Build */}
           <button
             onClick={handleBuild}
             disabled={buildStatus === 'building'}
-            className="px-4 py-1.5 text-sm font-medium bg-gray-800 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 flex items-center gap-1"
+            className="px-4 py-1.5 text-sm font-medium bg-white/[0.08] text-white rounded-lg hover:bg-white/[0.12] disabled:opacity-50 flex items-center gap-1.5 transition-colors"
           >
             {buildStatus === 'building' ? (
               <>
@@ -358,14 +305,14 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             )}
           </button>
 
-          {/* Deploy button */}
+          {/* Deploy */}
           <button
             onClick={() => {
               const subdomain = prompt('Enter subdomain (e.g., my-app):');
               if (subdomain) handleDeploy(subdomain);
             }}
             disabled={deploymentStatus === 'deploying'}
-            className="px-4 py-1.5 text-sm font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-1"
+            className="px-4 py-1.5 text-sm font-semibold bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-lg hover:from-violet-500 hover:to-purple-500 disabled:opacity-50 flex items-center gap-1.5 shadow-lg shadow-violet-500/20 transition-all"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -375,16 +322,16 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
         </div>
       </div>
 
-      {/* Build/Deploy status bar */}
+      {/* ── Build/Deploy status bar ── */}
       {(buildStatus !== 'idle' || deploymentStatus !== 'idle') && (
-        <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 flex items-center gap-4 text-sm">
+        <div className="px-4 py-2 bg-[#0f0f19]/60 border-b border-white/[0.04] flex items-center gap-4 text-sm">
           {buildStatus !== 'idle' && (
             <div className="flex items-center gap-2">
-              <span className="font-medium text-gray-600">Build:</span>
+              <span className="font-medium text-gray-500">Build:</span>
               <span className={
-                buildStatus === 'success' ? 'text-green-600' :
-                buildStatus === 'error' ? 'text-red-600' :
-                'text-yellow-600'
+                buildStatus === 'success' ? 'text-emerald-400' :
+                buildStatus === 'error' ? 'text-red-400' :
+                'text-amber-400'
               }>
                 {buildStatus}
               </span>
@@ -392,21 +339,16 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
           )}
           {deploymentStatus !== 'idle' && (
             <div className="flex items-center gap-2">
-              <span className="font-medium text-gray-600">Deploy:</span>
+              <span className="font-medium text-gray-500">Deploy:</span>
               <span className={
-                deploymentStatus === 'success' ? 'text-green-600' :
-                deploymentStatus === 'error' ? 'text-red-600' :
-                'text-yellow-600'
+                deploymentStatus === 'success' ? 'text-emerald-400' :
+                deploymentStatus === 'error' ? 'text-red-400' :
+                'text-amber-400'
               }>
                 {deploymentStatus}
               </span>
               {deploymentStatus === 'success' && project?.deploymentUrl && (
-                <a 
-                  href={project.deploymentUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-indigo-600 hover:underline"
-                >
+                <a href={project.deploymentUrl} target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300 hover:underline">
                   {project.deploymentUrl}
                 </a>
               )}
@@ -415,75 +357,66 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
         </div>
       )}
 
-      {/* Main content area */}
+      {/* ── Main content area ── */}
       <div className="flex-1 flex min-h-0">
         {/* File Tree Sidebar */}
-        <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
-          <div className="p-3 border-b border-gray-100">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search files..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-3 py-1.5 pl-8 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+        {!sidebarCollapsed && (
+          <div className="w-64 bg-[#0f0f19] border-r border-white/[0.06] flex flex-col">
+            <div className="p-3 border-b border-white/[0.04]">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search files..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full px-3 py-1.5 pl-8 text-sm bg-white/[0.04] border border-white/[0.06] rounded-lg text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-transparent"
+                />
+                <svg className="w-4 h-4 text-gray-500 absolute left-2 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-auto">
+              <FileTree
+                files={project.files}
+                selectedFileId={selectedFileId || undefined}
+                expandedFolders={expandedFolders}
+                onSelectFile={handleFileSelect}
+                onToggleFolder={toggleFolder}
+                onCreateFile={() => setIsCreatingFile(true)}
+                onCreateFolder={() => setIsCreatingFolder(true)}
+                onDeleteFile={handleDeleteFile}
+                onRenameFile={(fileId, newName) => {
+                  const file = project.files.find(f => f.id === fileId);
+                  if (file) console.log('Rename:', fileId, 'to', newName);
+                }}
               />
-              <svg className="w-4 h-4 text-gray-400 absolute left-2 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+            </div>
+
+            {/* Quick actions */}
+            <div className="p-2 border-t border-white/[0.04] flex gap-1">
+              <button
+                onClick={() => setIsCreatingFile(true)}
+                className="flex-1 px-2 py-1.5 text-xs font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] rounded flex items-center justify-center gap-1 transition-colors"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                File
+              </button>
+              <button
+                onClick={() => setIsCreatingFolder(true)}
+                className="flex-1 px-2 py-1.5 text-xs font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] rounded flex items-center justify-center gap-1 transition-colors"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                </svg>
+                Folder
+              </button>
             </div>
           </div>
-          
-          <div className="flex-1 overflow-auto">
-            <FileTree
-              files={project.files}
-              selectedFileId={selectedFileId || undefined}
-              expandedFolders={expandedFolders}
-              onSelectFile={handleFileSelect}
-              onToggleFolder={toggleFolder}
-              onCreateFile={(parentPath) => {
-                setIsCreatingFile(true);
-                // Handle creation in parent path
-              }}
-              onCreateFolder={(parentPath) => {
-                setIsCreatingFolder(true);
-                // Handle creation in parent path  
-              }}
-              onDeleteFile={handleDeleteFile}
-              onRenameFile={(fileId, newName) => {
-                const file = project.files.find(f => f.id === fileId);
-                if (file) {
-                  // Use renameFile from useProject hook
-                  const newPath = file.path.replace(file.name, newName);
-                  // For now just log - renameFile would be: renameFile(fileId, newPath)
-                  console.log('Rename:', fileId, 'to', newName, 'path:', newPath);
-                }
-              }}
-            />
-          </div>
-
-          {/* Quick actions */}
-          <div className="p-2 border-t border-gray-100 flex gap-1">
-            <button
-              onClick={() => setIsCreatingFile(true)}
-              className="flex-1 px-2 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded flex items-center justify-center gap-1"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              File
-            </button>
-            <button
-              onClick={() => setIsCreatingFolder(true)}
-              className="flex-1 px-2 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded flex items-center justify-center gap-1"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-              </svg>
-              Folder
-            </button>
-          </div>
-        </div>
+        )}
 
         {/* Editor Area */}
         <div className="flex-1 flex flex-col min-w-0">
@@ -496,25 +429,23 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             onCloseOtherTabs={closeOtherTabs}
           />
 
-          {/* Editor Content */}
+          {/* Editor Content — Monaco */}
           <div className="flex-1 min-h-0">
             {activeTab ? (
-              <EditorPane
-                content={activeContent}
-                language={(activeTab.language || 'typescript') as any}
-                filePath={activeTab.filePath}
+              <MonacoEditorWrapper
+                code={activeContent}
+                language={MONACO_LANG[activeTab.language] || 'typescript'}
                 readOnly={false}
                 onChange={handleCodeChange}
-                onSave={handleSave}
               />
             ) : (
-              <div className="h-full flex items-center justify-center bg-gray-50">
+              <div className="h-full flex items-center justify-center bg-[#12121e]">
                 <div className="text-center text-gray-500">
-                  <svg className="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-16 h-16 mx-auto mb-4 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
-                  <p className="font-medium">No file selected</p>
-                  <p className="text-sm mt-1">Select a file from the sidebar to edit</p>
+                  <p className="font-medium text-gray-400">No file selected</p>
+                  <p className="text-sm mt-1 text-gray-600">Select a file from the sidebar to edit</p>
                 </div>
               </div>
             )}

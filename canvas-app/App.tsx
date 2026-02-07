@@ -8,6 +8,7 @@ import {
 import ChatPanel from './components/ChatPanel';
 import PreviewPanel from './components/PreviewPanel';
 import { DeployState } from './components/DeployDrawer';
+import { BuilderMode } from './components/BuilderMode';
 
 // ============================================
 // CONSTANTS
@@ -22,6 +23,8 @@ const MODELS: ModelOption[] = [
 ];
 
 interface User { id: string; email: string; name?: string; }
+
+type AppMode = 'quick' | 'builder';
 
 // ============================================
 // MAIN APP SHELL
@@ -40,6 +43,7 @@ const App: React.FC = () => {
   const [showHistory, setShowHistory] = useState(false);
   const [showDeploy, setShowDeploy] = useState(false);
   const [selectedModel, setSelectedModel] = useState<ModelOption>(MODELS[0]);
+  const [appMode, setAppMode] = useState<AppMode>('quick');
 
   // Auth state
   const [user, setUser] = useState<User | null>(null);
@@ -303,6 +307,32 @@ const App: React.FC = () => {
   // RENDER
   // ============================================
 
+  // Builder Mode — full-screen multi-file editor
+  if (appMode === 'builder') {
+    return (
+      <div className="flex h-screen bg-[#0a0a12] text-white overflow-hidden">
+        <BuilderMode
+          user={user || undefined}
+          onBack={() => setAppMode('quick')}
+          onPreview={(code) => {
+            // Switch back to quick mode with the preview code loaded
+            setCurrentApp({
+              id: Date.now().toString(),
+              name: 'Builder Preview',
+              code,
+              prompt: 'Builder project preview',
+              timestamp: Date.now(),
+              history: [],
+            });
+            setAppMode('quick');
+            setActiveView('preview');
+          }}
+        />
+      </div>
+    );
+  }
+
+  // Quick Generate Mode — chat + preview (default)
   return (
     <div className="flex h-screen bg-[#0a0a12] text-white overflow-hidden">
       {/* Left: Chat Panel */}
@@ -326,7 +356,24 @@ const App: React.FC = () => {
         onSelectHistory={(app) => { setCurrentApp(app); setShowHistory(false); }}
         onStarterClick={setChatInput}
         onDismissError={() => setGenState(s => ({ ...s, error: null }))}
-      />
+      >
+        {/* Mode toggle injected into ChatPanel bottom */}
+        {user && hasValidPlan && (
+          <button
+            onClick={() => setAppMode('builder')}
+            className="w-full mt-2 px-4 py-2.5 rounded-xl text-sm font-medium
+              bg-gradient-to-r from-violet-600/20 to-purple-600/20
+              border border-violet-500/20 text-violet-300
+              hover:from-violet-600/30 hover:to-purple-600/30 hover:text-violet-200
+              flex items-center justify-center gap-2 transition-all"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+            Open Builder Mode
+          </button>
+        )}
+      </ChatPanel>
 
       {/* Right: Preview Panel */}
       <PreviewPanel
