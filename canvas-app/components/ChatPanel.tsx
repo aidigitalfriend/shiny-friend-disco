@@ -48,6 +48,9 @@ interface ChatPanelProps {
   showHistory: boolean;
   onToggleHistory: () => void;
   onSelectHistory: (app: GeneratedApp) => void;
+  onDeleteHistory: (appId: string) => void;
+  // Session
+  onNewSession: () => void;
   // Starter prompts
   onStarterClick: (prompt: string) => void;
   // Error dismiss
@@ -78,6 +81,8 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   showHistory,
   onToggleHistory,
   onSelectHistory,
+  onDeleteHistory,
+  onNewSession,
   onStarterClick,
   onDismissError,
   children,
@@ -96,6 +101,16 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       {/* ===== Header ===== */}
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.06]">
         <div className="flex items-center gap-2.5">
+          {/* Exit to main site */}
+          <a
+            href="https://onelastai.co"
+            className="p-1.5 text-gray-500 hover:text-white hover:bg-white/[0.06] rounded-lg transition-all"
+            title="Back to One Last AI"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </a>
           <div className="w-8 h-8 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-violet-500/25">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -108,7 +123,20 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
             <p className="text-[10px] text-gray-500">AI App Builder</p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
+          {/* New Session */}
+          {user && hasValidPlan && (
+            <button
+              onClick={onNewSession}
+              className="p-2 rounded-lg text-gray-500 hover:text-gray-300 hover:bg-white/5 transition-all"
+              title="New session"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+          )}
+          {/* History */}
           <button
             onClick={onToggleHistory}
             className={`p-2 rounded-lg transition-all ${
@@ -122,6 +150,18 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </button>
+          {/* External link */}
+          <a
+            href="https://onelastai.co"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2 rounded-lg text-gray-500 hover:text-gray-300 hover:bg-white/5 transition-all"
+            title="Open onelastai.co"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
           {user && (
             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-400 to-indigo-500 flex items-center justify-center text-[10px] font-bold ml-1">
               {(user.name || user.email)?.[0]?.toUpperCase() || 'U'}
@@ -143,6 +183,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
             history={history}
             currentAppId={currentApp?.id}
             onSelect={onSelectHistory}
+            onDelete={onDeleteHistory}
             onClose={onToggleHistory}
           />
         )}
@@ -207,8 +248,9 @@ const HistoryOverlay: React.FC<{
   history: GeneratedApp[];
   currentAppId?: string;
   onSelect: (app: GeneratedApp) => void;
+  onDelete?: (appId: string) => void;
   onClose: () => void;
-}> = ({ history, currentAppId, onSelect, onClose }) => (
+}> = ({ history, currentAppId, onSelect, onDelete, onClose }) => (
   <div className="p-4 space-y-1">
     <div className="flex items-center justify-between mb-3">
       <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest">Recent Projects</h3>
@@ -220,20 +262,37 @@ const HistoryOverlay: React.FC<{
     </div>
     {history.length > 0 ? (
       history.map((app) => (
-        <button
+        <div
           key={app.id}
-          onClick={() => onSelect(app)}
-          className={`w-full text-left px-3 py-3 rounded-lg transition-all border ${
+          className={`group flex items-center gap-1 rounded-lg transition-all border ${
             currentAppId === app.id
-              ? 'bg-violet-500/10 border-violet-500/20 text-violet-300'
-              : 'border-transparent text-gray-400 hover:bg-white/[0.04] hover:text-gray-200'
+              ? 'bg-violet-500/10 border-violet-500/20'
+              : 'border-transparent hover:bg-white/[0.04]'
           }`}
         >
-          <div className="text-xs font-medium truncate">{app.name}</div>
-          <div className="text-[10px] opacity-50 mt-0.5">
-            {new Date(app.timestamp).toLocaleDateString()} &middot; {app.history.length} messages
-          </div>
-        </button>
+          <button
+            onClick={() => onSelect(app)}
+            className={`flex-1 text-left px-3 py-3 ${
+              currentAppId === app.id ? 'text-violet-300' : 'text-gray-400 hover:text-gray-200'
+            }`}
+          >
+            <div className="text-xs font-medium truncate">{app.name}</div>
+            <div className="text-[10px] opacity-50 mt-0.5">
+              {new Date(app.timestamp).toLocaleDateString()} &middot; {app.history.length} messages
+            </div>
+          </button>
+          {onDelete && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onDelete(app.id); }}
+              className="p-1.5 mr-1 rounded-md text-gray-600 opacity-0 group-hover:opacity-100 hover:text-red-400 hover:bg-red-500/10 transition-all"
+              title="Delete project"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          )}
+        </div>
       ))
     ) : (
       <p className="text-center py-8 text-xs text-gray-600">No projects yet. Start building!</p>
@@ -339,6 +398,15 @@ const PlanGate: React.FC<{ user: { name?: string; email: string } }> = ({ user }
   </div>
 );
 
+const QUICK_TEMPLATES = [
+  { name: 'Landing Page', icon: '🌐', prompt: 'Build a modern SaaS landing page with hero section, features grid, pricing cards, testimonials, and a call-to-action footer. Use a clean dark theme with gradients.' },
+  { name: 'Dashboard', icon: '📊', prompt: 'Build an admin dashboard with sidebar navigation, stats cards showing revenue/users/orders, a line chart area, recent activity table, and a notification bell. Dark theme.' },
+  { name: 'Portfolio', icon: '🎨', prompt: 'Build a creative portfolio website with a hero intro, project gallery with hover effects, about section, skills progress bars, and a contact form. Minimalist design.' },
+  { name: 'E-Commerce', icon: '🛒', prompt: 'Build a product listing page with a search bar, filter sidebar, product cards with images/price/rating, a shopping cart drawer, and responsive grid layout.' },
+  { name: 'Blog', icon: '📝', prompt: 'Build a blog homepage with a featured post hero, article cards with thumbnails and read time, category tags, newsletter signup, and a clean typography-focused design.' },
+  { name: 'Chat App', icon: '💬', prompt: 'Build a messaging app UI with a contacts sidebar, chat window with message bubbles, typing indicator, message input with emoji button, and online status dots.' },
+];
+
 const WelcomeScreen: React.FC<{
   onStarterClick: (prompt: string) => void;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
@@ -356,8 +424,25 @@ const WelcomeScreen: React.FC<{
       </p>
     </div>
 
+    {/* Quick Templates */}
+    <div className="space-y-2">
+      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-1">Templates</p>
+      <div className="grid grid-cols-3 gap-1.5">
+        {QUICK_TEMPLATES.map((t) => (
+          <button
+            key={t.name}
+            onClick={() => { onStarterClick(t.prompt); inputRef.current?.focus(); }}
+            className="flex flex-col items-center gap-1.5 px-2 py-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.04] hover:border-violet-500/20 transition-all group"
+          >
+            <span className="text-lg">{t.icon}</span>
+            <span className="text-[10px] font-medium text-gray-400 group-hover:text-gray-200 transition-colors">{t.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
     <div className="space-y-1.5">
-      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-1">Try one of these</p>
+      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-1">Or try one of these</p>
       {STARTER_PROMPTS.map((s) => (
         <button
           key={s.title}

@@ -300,6 +300,37 @@ const App: React.FC = () => {
 
   const handleCopy = () => { if (currentApp?.code) navigator.clipboard.writeText(currentApp.code); };
 
+  const handleNewSession = () => {
+    setCurrentApp(null);
+    setStreamingCode('');
+    setChatInput('');
+    setShowHistory(false);
+    setActiveView('preview');
+    setGenState({ isGenerating: false, error: null, progressMessage: '' });
+  };
+
+  const handleDeleteHistory = (appId: string) => {
+    const updated = history.filter(a => a.id !== appId);
+    saveHistory(updated);
+    if (currentApp?.id === appId) {
+      setCurrentApp(null);
+      setStreamingCode('');
+    }
+  };
+
+  const handleShare = async () => {
+    if (!currentApp?.code) return;
+    // If deployed, copy deployed URL
+    if (deploy.deployedUrl) {
+      await navigator.clipboard.writeText(deploy.deployedUrl);
+      return;
+    }
+    // Otherwise copy a data-URI encoded share (basic)
+    const encoded = btoa(unescape(encodeURIComponent(currentApp.code)));
+    const shareUrl = `${window.location.origin}/canvas-app/?shared=${encoded.slice(0, 100)}`;
+    await navigator.clipboard.writeText(deploy.deployedUrl || shareUrl);
+  };
+
   const displayCode = streamingCode || currentApp?.code || '';
   const hasApp = !!(currentApp && currentApp.code);
 
@@ -356,6 +387,8 @@ const App: React.FC = () => {
         onSelectHistory={(app) => { setCurrentApp(app); setShowHistory(false); }}
         onStarterClick={setChatInput}
         onDismissError={() => setGenState(s => ({ ...s, error: null }))}
+        onNewSession={handleNewSession}
+        onDeleteHistory={handleDeleteHistory}
       >
         {/* Mode toggle injected into ChatPanel bottom */}
         {user && hasValidPlan && (
@@ -383,6 +416,7 @@ const App: React.FC = () => {
         hasApp={hasApp}
         onCopy={handleCopy}
         onDownload={handleDownload}
+        onShare={handleShare}
         showDeploy={showDeploy}
         onToggleDeploy={() => { setShowDeploy(!showDeploy); setShowHistory(false); }}
         deploy={deploy}

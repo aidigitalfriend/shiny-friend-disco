@@ -1,6 +1,7 @@
 import React from 'react';
 import DeployDrawer, { DeployState } from './DeployDrawer';
 import MonacoEditorWrapper from './MonacoEditor';
+import SandpackPreview from './SandpackPreview';
 
 // ============================================
 // TYPES
@@ -16,6 +17,7 @@ interface PreviewPanelProps {
   // Actions
   onCopy: () => void;
   onDownload: () => void;
+  onShare?: () => void;
   // Deploy
   showDeploy: boolean;
   onToggleDeploy: () => void;
@@ -30,17 +32,6 @@ interface PreviewPanelProps {
 }
 
 // ============================================
-// CSP INJECTION
-// ============================================
-
-function injectCSP(html: string): string {
-  const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdn.tailwindcss.com https://unpkg.com https://fonts.googleapis.com https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https: http:; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https:;">`;
-  if (html.includes('<head>')) return html.replace('<head>', `<head>\n${csp}`);
-  if (html.includes('<html')) return html.replace(/<html[^>]*>/, `$&\n<head>${csp}</head>`);
-  return `<!DOCTYPE html><html><head>${csp}</head><body>${html}</body></html>`;
-}
-
-// ============================================
 // MAIN COMPONENT
 // ============================================
 
@@ -51,6 +42,7 @@ const PreviewPanel: React.FC<PreviewPanelProps> = ({
   hasApp,
   onCopy,
   onDownload,
+  onShare,
   showDeploy,
   onToggleDeploy,
   deploy,
@@ -104,6 +96,17 @@ const PreviewPanel: React.FC<PreviewPanelProps> = ({
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
               </button>
+              {onShare && (
+                <button
+                  onClick={onShare}
+                  className="p-2 text-gray-500 hover:text-gray-300 hover:bg-white/5 rounded-lg transition-all"
+                  title="Share"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                  </svg>
+                </button>
+              )}
             </>
           )}
           <button
@@ -139,13 +142,8 @@ const PreviewPanel: React.FC<PreviewPanelProps> = ({
           <EmptyState />
         ) : activeView === 'split' ? (
           <div className="flex-1 flex">
-            <div className="flex-1 border-r border-white/[0.06]">
-              <iframe
-                title="Preview"
-                className="w-full h-full border-none bg-white"
-                sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads"
-                srcDoc={injectCSP(displayCode)}
-              />
+            <div className="flex-1 border-r border-white/[0.06] overflow-hidden">
+              <SandpackPreview code={displayCode} />
             </div>
             <div className="flex-1">
               <MonacoEditorWrapper code={displayCode} readOnly />
@@ -156,14 +154,7 @@ const PreviewPanel: React.FC<PreviewPanelProps> = ({
             <MonacoEditorWrapper code={displayCode} readOnly />
           </div>
         ) : (
-          <div className="flex-1">
-            <iframe
-              title="Preview"
-              className="w-full h-full border-none bg-white"
-              sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads"
-              srcDoc={injectCSP(displayCode)}
-            />
-          </div>
+          <SandpackPreview code={displayCode} />
         )}
       </main>
 
