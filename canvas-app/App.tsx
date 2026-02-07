@@ -1,163 +1,549 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   GeneratedApp,
+  ViewMode as LegacyViewMode,
   GenerationState,
   ChatMessage,
   ModelOption,
+  ProgrammingLanguage,
+  Template,
+  FileNode,
 } from './types';
-import ChatPanel from './components/ChatPanel';
-import PreviewPanel from './components/PreviewPanel';
-import { DeployState } from './components/DeployDrawer';
-import { BuilderMode } from './components/BuilderMode';
+import SandpackPreview from './components/SandpackPreview';
+import CodeView from './components/CodeView';
+import CodeEditor from './components/CodeEditor';
+import FileTree from './components/FileTree';
+import ChatBox from './components/ChatBox';
+import TemplatesPanel, { LANGUAGES } from './components/TemplatesPanel';
+import VoiceInput from './components/VoiceInput';
+import ImageToCode from './components/ImageToCode';
+import DeployPanel from './components/DeployPanel';
+import PricingPaywall from './components/PricingPaywall';
+import PlanStatusBar, { PlanInfo } from './components/PlanStatusBar';
+import canvasAppsService from './services/canvasAppsService';
+import { editorBridge, useEditorStore } from './services/editorBridge';
+import { buildEditorContextForAgent, processAgentResponse, getSurgicalEditPrompt } from './services/agentProcessor';
+import deploymentService from './services/deploymentService';
+import { DeploymentPlatform } from './types';
+import { Monitor, Tablet, Smartphone, Code, Columns, Mic, Image, Rocket, Edit, Eye, MessageSquare, FolderTree, Clock, LayoutTemplate, Settings, Sparkles, ChevronDown, ChevronLeft, ChevronRight, PanelLeftClose, PanelRightClose, Play, CheckCircle, Hammer, FolderOpen, Database, Activity, Bot, X } from 'lucide-react';
+import BuildPanel from './components/editor/BuildPanel';
+import AssetBrowser from './components/sidebar/AssetBrowser';
+import DatabasePanel from './components/sidebar/DatabasePanel';
+import MonitoringDashboard from './components/deploy/MonitoringDashboard';
+import AgentPanel from './components/sidebar/AgentPanel';
 
-// ============================================
-// CONSTANTS
-// ============================================
+// Preview view mode type (separate from legacy ViewMode)
+type PreviewViewMode = 'desktop' | 'tablet' | 'mobile' | 'code' | 'split';
+
+// Left sidebar tab type
+type SidebarTab = 'chat' | 'files' | 'templates' | 'history' | 'build' | 'assets' | 'database' | 'monitor' | 'agent';
 
 const MODELS: ModelOption[] = [
-  { id: 'auto', name: 'Master Coder', provider: 'mistral', description: 'Code specialist (Primary)' },
-  { id: 'auto', name: 'Code Expert Pro', provider: 'anthropic', description: 'Best for complex apps' },
-  { id: 'auto', name: 'Creative Studio', provider: 'xai', description: 'Strong reasoning' },
-  { id: 'auto', name: 'Vision Master', provider: 'openai', description: 'Multimodal power' },
-  { id: 'auto', name: 'Ultra Fast', provider: 'groq', description: 'Lightning fast' },
+  // Best models for code generation
+  {
+    id: 'claude-3-5-sonnet',
+    name: 'Claude 3.5 Sonnet',
+    provider: 'Anthropic',
+    description: 'Best for coding - highly recommended.',
+  },
+  {
+    id: 'gpt-4o',
+    name: 'GPT-4o',
+    provider: 'OpenAI',
+    description: 'Most capable OpenAI model.',
+  },
+  {
+    id: 'grok-3',
+    name: 'Grok 3',
+    provider: 'xAI',
+    description: 'Strong reasoning and coding.',
+  },
+  {
+    id: 'codestral',
+    name: 'Codestral',
+    provider: 'Mistral',
+    description: 'Specialized for code generation.',
+  },
+  {
+    id: 'llama-3.3-70b',
+    name: 'Llama 3.3 70B',
+    provider: 'Groq',
+    description: 'Ultra-fast inference.',
+  },
 ];
 
-interface User { id: string; email: string; name?: string; }
+const PRESET_TEMPLATES = [
+  {
+    name: 'SaaS Page',
+    prompt:
+      'Build a modern SaaS landing page for a CRM tool with features, pricing, and hero.',
+  },
+  {
+    name: 'Analytics',
+    prompt:
+      'Create a dark-themed analytics dashboard with 3 chart placeholders and a sidebar.',
+  },
+  {
+    name: 'Storefront',
+    prompt:
+      'Generate an elegant minimal furniture store with a grid of items and cart icon.',
+  },
+];
 
-type AppMode = 'quick' | 'builder';
-
-// ============================================
-// MAIN APP SHELL
-// ============================================
+type ActivePanel = 'workspace' | 'assistant' | 'history' | 'voice' | 'image' | 'deploy' | 'files' | null;
+type EditorMode = 'view' | 'edit'; // Toggle between read-only and editable code
 
 const App: React.FC = () => {
-  // Core state
+  const [prompt, setPrompt] = useState('');
+  const [selectedModel, setSelectedModel] = useState<ModelOption>(MODELS[0]);
+  const [viewMode, setViewMode] = useState<PreviewViewMode>('desktop');
   const [currentApp, setCurrentApp] = useState<GeneratedApp | null>(null);
   const [history, setHistory] = useState<GeneratedApp[]>([]);
-  const [genState, setGenState] = useState<GenerationState>({ isGenerating: false, error: null, progressMessage: '' });
-  const [streamingCode, setStreamingCode] = useState('');
-  const [chatInput, setChatInput] = useState('');
-
-  // UI state
-  const [activeView, setActiveView] = useState<'preview' | 'code' | 'split'>('preview');
-  const [showHistory, setShowHistory] = useState(false);
-  const [showDeploy, setShowDeploy] = useState(false);
-  const [selectedModel, setSelectedModel] = useState<ModelOption>(MODELS[0]);
-  const [appMode, setAppMode] = useState<AppMode>('quick');
-
-  // Auth state
-  const [user, setUser] = useState<User | null>(null);
-  const [hasValidPlan, setHasValidPlan] = useState(false);
-  const [authChecked, setAuthChecked] = useState(false);
-
-  // Deploy state
-  const [deploy, setDeploy] = useState<DeployState>({
-    subdomain: '', checking: false, available: null,
-    suggestion: '', deploying: false, deployedUrl: null, error: null,
+  const [activePanel, setActivePanel] = useState<ActivePanel>('workspace');
+  const [sidebarTab, setSidebarTab] = useState<SidebarTab>('chat');
+  const [genState, setGenState] = useState<GenerationState>({
+    isGenerating: false,
+    error: null,
+    progressMessage: '',
   });
+  
+  // New state for templates and languages
+  const [isTemplatesPanelOpen, setIsTemplatesPanelOpen] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState<ProgrammingLanguage | 'all'>('all');
+  const [currentLanguage, setCurrentLanguage] = useState<ProgrammingLanguage>('html');
+  
+  // New feature modals
+  const [showVoiceInput, setShowVoiceInput] = useState(false);
+  const [showImageToCode, setShowImageToCode] = useState(false);
+  const [showDeployPanel, setShowDeployPanel] = useState(false);
+  
+  // Editor Bridge state
+  const [editorMode, setEditorMode] = useState<EditorMode>('view');
+  const [projectFiles, setProjectFiles] = useState<FileNode[]>([]);
+  const [activeFilePath, setActiveFilePath] = useState<string | null>(null);
+  const [useSurgicalEdits, setUseSurgicalEdits] = useState(true);
+  
+  // Sidebar collapse state
+  const [leftToolbarOpen, setLeftToolbarOpen] = useState(false);
+  const [rightToolbarOpen, setRightToolbarOpen] = useState(false);
+  const [leftPanelOpen, setLeftPanelOpen] = useState(false);
+  const [rightPanelOpen, setRightPanelOpen] = useState(false);
 
-  // ============================================
-  // INIT
-  // ============================================
+  // Sidebar discovery animation state
+  const [sidebarHighlightIndex, setSidebarHighlightIndex] = useState<number | null>(null);
+  const [hasSeenSidebarAnimation, setHasSeenSidebarAnimation] = useState(false);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(true);
 
+  // Auth & Plan state
+  const [authUser, setAuthUser] = useState<{ id: string; email: string } | null>(null);
+  const [activePlan, setActivePlan] = useState<PlanInfo | null>(null);
+  const [showPricing, setShowPricing] = useState(false);
+  const [isCheckingPlan, setIsCheckingPlan] = useState(true);
+  const [showThankYou, setShowThankYou] = useState(false);
+
+  // Check auth & plan status on mount
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('gencraft_v4_history');
-      if (saved) setHistory(JSON.parse(saved));
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    (async () => {
+    const checkAuthAndPlan = async () => {
+      setIsCheckingPlan(true);
       try {
-        const res = await fetch('/api/auth/session', { credentials: 'include' });
-        const data = await res.json();
-        if (data.success && data.user) {
-          setUser(data.user);
-          try {
-            const sr = await fetch(`/api/agent/subscriptions/user/${data.user.id}?status=active`, { credentials: 'include' });
-            const sd = await sr.json();
-            if (sd.success && sd.subscriptions) {
-              setHasValidPlan(sd.subscriptions.some((s: any) =>
-                (s.agentId === 'gencraft-pro' || s.plan === 'weekly' || s.plan === 'monthly' || s.plan === 'yearly')
-              ));
-            }
-          } catch {
-            setHasValidPlan(false);
-          }
+        // 1. Verify user session via existing backend endpoint
+        const authRes = await fetch('/api/auth/session', {
+          credentials: 'include',
+        });
+        
+        if (!authRes.ok) {
+          setIsCheckingPlan(false);
+          setShowPricing(true);
+          return;
         }
-      } catch {}
-      setAuthChecked(true);
-    })();
+        
+        const authData = await authRes.json();
+        if (!authData.success || !authData.user) {
+          setIsCheckingPlan(false);
+          setShowPricing(true);
+          return;
+        }
+
+        setAuthUser({ id: authData.user.id, email: authData.user.email });
+
+        // 2. Check for post-checkout redirect (verify purchase)
+        const params = new URLSearchParams(window.location.search);
+        const purchaseStatus = params.get('purchase');
+        const sessionId = params.get('session_id');
+
+        if (purchaseStatus === 'success' && sessionId) {
+          // Verify the subscription via existing agent subscriptions endpoint
+          try {
+            const verifyRes = await fetch('/api/agent/subscriptions/verify-session', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sessionId, userId: authData.user.id }),
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              console.log('✅ Canvas plan activated');
+              setShowThankYou(true);
+              setTimeout(() => setShowThankYou(false), 6000);
+            }
+          } catch (e) {
+            console.error('Plan verification error:', e);
+          }
+          // Clean URL params
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+
+        // 3. Check plan status via existing agent subscriptions
+        const planRes = await fetch(`/api/agent/subscriptions/user/${authData.user.id}?status=active`, {
+          credentials: 'include',
+        });
+        const planData = await planRes.json();
+
+        if (planData.success && planData.subscriptions) {
+          // Check for gencraft-pro or canvas plan
+          const canvasSub = planData.subscriptions.find((s: any) =>
+            s.agentId === 'gencraft-pro' || s.plan === 'weekly' || s.plan === 'monthly' || s.plan === 'yearly'
+          );
+          if (canvasSub) {
+            const startDate = new Date(canvasSub.startDate || canvasSub.createdAt);
+            const expiryDate = canvasSub.expiryDate ? new Date(canvasSub.expiryDate) : null;
+            const now = new Date();
+            const daysRemaining = expiryDate ? Math.max(0, Math.ceil((expiryDate.getTime() - now.getTime()) / 86400000)) : null;
+            const hoursRemaining = expiryDate ? Math.max(0, Math.ceil((expiryDate.getTime() - now.getTime()) / 3600000)) : null;
+            setActivePlan({
+              type: canvasSub.plan || 'monthly',
+              price: canvasSub.price || 19,
+              startDate: startDate.toISOString(),
+              expiryDate: expiryDate?.toISOString() || null,
+              isLifetime: canvasSub.plan === 'yearly',
+              daysRemaining,
+              hoursRemaining,
+            });
+            setShowPricing(false);
+          } else {
+            setShowPricing(true);
+          }
+        } else {
+          setShowPricing(true);
+        }
+      } catch (e) {
+        console.error('Auth/plan check error:', e);
+        setShowPricing(true);
+      } finally {
+        setIsCheckingPlan(false);
+      }
+    };
+
+    checkAuthAndPlan();
   }, []);
 
-  // ============================================
-  // HISTORY
-  // ============================================
-
-  const saveHistory = useCallback((h: GeneratedApp[]) => {
-    setHistory(h);
-    localStorage.setItem('gencraft_v4_history', JSON.stringify(h));
+  // Load apps from database (with localStorage fallback)
+  useEffect(() => {
+    const loadApps = async () => {
+      setIsLoadingHistory(true);
+      try {
+        const apps = await canvasAppsService.getApps();
+        setHistory(apps);
+        
+        // Try to migrate localStorage data to database if user is logged in
+        const localApps = canvasAppsService.getLocalApps();
+        if (localApps.length > 0 && apps.length === 0) {
+          // User has local apps but no DB apps - try migration
+          await canvasAppsService.migrateFromLocalStorage();
+          const migratedApps = await canvasAppsService.getApps();
+          setHistory(migratedApps.length > 0 ? migratedApps : localApps);
+        }
+      } catch (e) {
+        console.error('[App] Failed to load apps:', e);
+        // Fallback to localStorage
+        setHistory(canvasAppsService.getLocalApps());
+      } finally {
+        setIsLoadingHistory(false);
+      }
+    };
+    loadApps();
   }, []);
 
-  // ============================================
-  // GENERATION
-  // ============================================
+  // Sync editorBridge with currentApp code
+  useEffect(() => {
+    if (currentApp?.code) {
+      editorBridge.loadFromCode(currentApp.code, currentLanguage);
+      setProjectFiles(editorBridge.getProjectTree());
+      // Set active file to first file if not set
+      if (!activeFilePath) {
+        const paths = editorBridge.getAllFilePaths();
+        if (paths.length > 0) {
+          setActiveFilePath(paths[0]);
+        }
+      }
+    }
+  }, [currentApp?.code, currentLanguage]);
 
-  const handleGenerate = useCallback(async (instruction: string, isInitial: boolean = false) => {
+  // Listen to editorBridge file changes
+  useEffect(() => {
+    const handleFileChange = (path: string, content: string) => {
+      setProjectFiles(editorBridge.getProjectTree());
+      // Sync back to currentApp if in edit mode
+      if (editorMode === 'edit' && currentApp) {
+        const newCode = editorBridge.toCode();
+        setCurrentApp(prev => prev ? { ...prev, code: newCode } : null);
+      }
+    };
+    editorBridge.onFileChange(handleFileChange);
+  }, [editorMode, currentApp]);
+
+  // Sidebar discovery animation - runs once on first load
+  useEffect(() => {
+    // Check if user has already seen the animation
+    const hasSeen = localStorage.getItem('gencraft_sidebar_animated');
+    if (hasSeen) {
+      setHasSeenSidebarAnimation(true);
+      return;
+    }
+
+    // Animation sequence: highlight each sidebar item with delay
+    const sidebarItems = ['logo', 'workspace', 'assistant', 'history', 'settings'];
+    let currentIndex = 0;
+    
+    const animateNext = () => {
+      if (currentIndex < sidebarItems.length) {
+        setSidebarHighlightIndex(currentIndex);
+        currentIndex++;
+        setTimeout(animateNext, 600);
+      } else {
+        // Animation complete
+        setSidebarHighlightIndex(null);
+        setHasSeenSidebarAnimation(true);
+        localStorage.setItem('gencraft_sidebar_animated', 'true');
+      }
+    };
+
+    // Start animation after a short delay
+    const startTimer = setTimeout(() => {
+      animateNext();
+    }, 1000);
+
+    return () => clearTimeout(startTimer);
+  }, []);
+
+  // Save app to database (with localStorage fallback)
+  const saveApp = useCallback(async (app: GeneratedApp, isNew: boolean = false) => {
+    try {
+      if (isNew) {
+        const savedApp = await canvasAppsService.saveApp(app);
+        if (savedApp) {
+          setHistory(prev => [savedApp, ...prev.filter(a => a.id !== savedApp.id)]);
+        } else {
+          // Fallback - just update state
+          setHistory(prev => [app, ...prev.filter(a => a.id !== app.id)]);
+        }
+      } else {
+        const updatedApp = await canvasAppsService.updateApp(app.id, app);
+        if (updatedApp) {
+          setHistory(prev => prev.map(a => a.id === updatedApp.id ? updatedApp : a));
+        } else {
+          // Fallback - just update state
+          setHistory(prev => prev.map(a => a.id === app.id ? app : a));
+        }
+      }
+    } catch (error) {
+      console.error('[App] Save error:', error);
+      // Fallback to just updating state
+      if (isNew) {
+        setHistory(prev => [app, ...prev.filter(a => a.id !== app.id)]);
+      } else {
+        setHistory(prev => prev.map(a => a.id === app.id ? app : a));
+      }
+    }
+  }, []);
+
+  // Legacy saveHistory for compatibility (no longer writes directly to localStorage)
+  const saveHistory = useCallback((newHistory: GeneratedApp[]) => {
+    setHistory(newHistory);
+  }, []);
+
+  const handleGenerate = async (
+    instruction: string,
+    isInitial: boolean = false
+  ) => {
     if (!instruction.trim() || genState.isGenerating) return;
-    if (!user) {
-      setGenState({ isGenerating: false, error: '__LOGIN_REQUIRED__', progressMessage: '' });
-      return;
-    }
-    if (!hasValidPlan) {
-      setGenState({ isGenerating: false, error: '__PLAN_REQUIRED__', progressMessage: '' });
+
+    // Auth gate — if not logged in, show sign-in screen
+    if (!authUser) {
+      setShowPricing(true);
       return;
     }
 
-    // Add user message to history immediately
-    const userMsg: ChatMessage = { role: 'user', text: instruction, timestamp: Date.now() };
-    if (isInitial) {
-      const newApp: GeneratedApp = {
-        id: Date.now().toString(),
-        name: instruction.substring(0, 50) + (instruction.length > 50 ? '...' : ''),
-        code: '', prompt: instruction, timestamp: Date.now(),
-        history: [userMsg],
-      };
-      setCurrentApp(newApp);
-    } else if (currentApp) {
-      setCurrentApp({ ...currentApp, history: [...currentApp.history, userMsg] });
+    // Plan gate — if no active plan, show pricing
+    if (!activePlan) {
+      setShowPricing(true);
+      return;
     }
 
-    setGenState({ isGenerating: true, error: null, progressMessage: 'Building your app...' });
-    setStreamingCode('');
-    setChatInput('');
+    setGenState({
+      isGenerating: true,
+      error: null,
+      progressMessage: `Generating ${LANGUAGES.find(l => l.id === currentLanguage)?.name || 'code'} with ${selectedModel.name}...`,
+      isThinking: selectedModel.isThinking,
+    });
 
     try {
+      // Add language context to the prompt
+      const languageContext = getLanguagePromptAddition(currentLanguage);
+      const enhancedInstruction = languageContext 
+        ? `[Language: ${currentLanguage.toUpperCase()}] ${languageContext}\n\nUser Request: ${instruction}`
+        : instruction;
+
+      // Call the backend API instead of direct SDK
+      const response = await fetch('/api/canvas/generate', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: enhancedInstruction,
+          provider: selectedModel.provider,
+          modelId: selectedModel.id,
+          isThinking: selectedModel.isThinking || false,
+          currentCode: isInitial ? undefined : currentApp?.code,
+          history: isInitial ? [] : currentApp?.history,
+        }),
+      });
+
+      // Handle auth/plan errors with actionable prompts
+      if (response.status === 401) {
+        setGenState({ isGenerating: false, error: null, progressMessage: '' });
+        setAuthUser(null);
+        setShowPricing(true);
+        return;
+      }
+      if (response.status === 403) {
+        setGenState({ isGenerating: false, error: null, progressMessage: '' });
+        setShowPricing(true);
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Failed to generate application');
+      }
+
+      const code = data.code;
+
+      const userMsg: ChatMessage = {
+        role: 'user',
+        text: instruction,
+        timestamp: Date.now(),
+      };
+      const modelMsg: ChatMessage = {
+        role: 'model',
+        text: isInitial ? 'Application built!' : 'Changes applied.',
+        timestamp: Date.now(),
+      };
+
+      if (isInitial) {
+        const newApp: GeneratedApp = {
+          id: Date.now().toString(),
+          name: instruction.substring(0, 30) + '...',
+          code,
+          prompt: instruction,
+          timestamp: Date.now(),
+          history: [modelMsg],
+          language: currentLanguage,
+          provider: selectedModel.provider,
+          modelId: selectedModel.id,
+        };
+        setCurrentApp(newApp);
+        // Save new app to database
+        saveApp(newApp, true);
+      } else if (currentApp) {
+        const updatedApp = {
+          ...currentApp,
+          code,
+          history: [...currentApp.history, userMsg, modelMsg],
+        };
+        setCurrentApp(updatedApp);
+        // Update existing app in database
+        saveApp(updatedApp, false);
+      }
+
+      setGenState({ isGenerating: false, error: null, progressMessage: '' });
+      setViewMode('desktop');
+    } catch (err: any) {
+      setGenState({
+        isGenerating: false,
+        error: err.message,
+        progressMessage: '',
+      });
+    }
+  };
+
+  const togglePanel = (panel: ActivePanel) => {
+    setActivePanel(activePanel === panel ? null : panel);
+  };
+
+  // Handle messages from AI Assistant chat - uses /api/canvas/stream endpoint
+  // with fallback to /api/canvas/generate for non-streaming responses
+  const handleChatMessage = async (text: string) => {
+    if (!text.trim() || genState.isGenerating) return;
+
+    // Auth gate — if not logged in, show sign-in screen
+    if (!authUser) {
+      setShowPricing(true);
+      return;
+    }
+
+    // Plan gate — if no active plan, show pricing
+    if (!activePlan) {
+      setShowPricing(true);
+      return;
+    }
+
+    setGenState({
+      isGenerating: true,
+      error: null,
+      progressMessage: 'Master Coder is thinking...',
+    });
+
+    try {
+      // Use the existing /api/canvas/stream endpoint (same as production)
       const response = await fetch('/api/canvas/stream', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prompt: instruction, provider: selectedModel.provider, modelId: selectedModel.id,
-          currentCode: isInitial ? undefined : currentApp?.code,
-          history: isInitial ? [] : (currentApp?.history || []).filter(m => m.role !== 'user' || m.text !== instruction).map(m => ({
-            role: m.role === 'user' ? 'user' : 'assistant', content: m.text,
-          })),
+          prompt: text,
+          provider: selectedModel.provider,
+          modelId: selectedModel.id,
+          currentCode: currentApp?.code || '',
+          history: currentApp?.history?.slice(-10)?.map(m => ({
+            role: m.role === 'user' ? 'user' : 'assistant',
+            content: m.text,
+          })) || [],
           mode: 'html-single',
         }),
       });
 
-      if (!response.ok) {
-        const errBody = await response.json().catch(() => ({ error: 'Request failed' }));
-        throw new Error(errBody.error || `HTTP ${response.status}`);
+      // Handle auth/plan errors with actionable prompts
+      if (response.status === 401) {
+        setGenState({ isGenerating: false, error: null, progressMessage: '' });
+        setAuthUser(null);
+        setShowPricing(true);
+        return;
+      }
+      if (response.status === 403) {
+        setGenState({ isGenerating: false, error: null, progressMessage: '' });
+        setShowPricing(true);
+        return;
       }
 
+      // Handle SSE streaming response (same pattern as production)
       const ct = response.headers.get('content-type') || '';
+      let code = '';
+
       if (ct.includes('text/event-stream')) {
         const reader = response.body?.getReader();
         const decoder = new TextDecoder();
-        let acc = '';
         if (reader) {
           while (true) {
             const { done, value } = await reader.read();
@@ -168,265 +554,672 @@ const App: React.FC = () => {
                 if (d === '[DONE]') continue;
                 try {
                   const p = JSON.parse(d);
-                  const text = p.chunk || p.content;
-                  if (text) { acc += text; setStreamingCode(acc); }
+                  if (p.chunk) code += p.chunk;
                   if (p.error) throw new Error(p.error);
-                  if (p.done) continue;
-                } catch {
-                  // Only accumulate if it looks like actual content, not JSON errors
-                }
+                  if (p.done && p.fullCode) code = p.fullCode;
+                } catch {}
               }
             }
           }
         }
-        finishGeneration(extractCode(acc), instruction, isInitial);
       } else {
+        // Fallback to JSON response
         const data = await response.json();
-        if (!data.success) throw new Error(data.error || 'Generation failed');
-        finishGeneration(data.code || extractCode(data.content || ''), instruction, isInitial);
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || 'Failed to process message');
+        }
+        code = data.code || '';
       }
+
+      if (!code.trim()) {
+        throw new Error('No code generated');
+      }
+
+      const userMsg: ChatMessage = { role: 'user', text, timestamp: Date.now() };
+      const modelMsg: ChatMessage = { role: 'model', text: 'Changes applied!', timestamp: Date.now() };
+
+      // Update the current app with new code
+      if (currentApp) {
+        const updatedApp = {
+          ...currentApp,
+          code,
+          history: [...currentApp.history, userMsg, modelMsg],
+        };
+        setCurrentApp(updatedApp);
+        saveApp(updatedApp, false);
+        
+        // Update editor bridge files
+        editorBridge.loadFromCode(code, currentLanguage);
+        setProjectFiles(editorBridge.getProjectTree());
+      } else {
+        const newApp: GeneratedApp = {
+          id: Date.now().toString(),
+          name: text.substring(0, 30) + '...',
+          code,
+          prompt: text,
+          timestamp: Date.now(),
+          history: [modelMsg],
+          language: currentLanguage,
+        };
+        setCurrentApp(newApp);
+        saveApp(newApp, true);
+      }
+
+      setGenState({ isGenerating: false, error: null, progressMessage: '' });
     } catch (err: any) {
-      // Fallback to non-streaming
-      try {
-        const r = await fetch('/api/canvas/generate', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-          body: JSON.stringify({ prompt: instruction, provider: selectedModel.provider, modelId: selectedModel.id, currentCode: isInitial ? undefined : currentApp?.code }),
-        });
-        const d = await r.json();
-        if (!r.ok || !d.success) throw new Error(d.error || 'Failed');
-        finishGeneration(d.code, instruction, isInitial);
-      } catch (e2: any) {
-        setGenState({ isGenerating: false, error: e2.message || err.message, progressMessage: '' });
-      }
+      setGenState({
+        isGenerating: false,
+        error: err.message,
+        progressMessage: '',
+      });
     }
-  }, [genState.isGenerating, user, hasValidPlan, selectedModel, currentApp]);
+  };
 
-  function extractCode(text: string): string {
-    const m = text.match(/```html\n?([\s\S]*?)```/) || text.match(/```\n?([\s\S]*?)```/);
-    if (m) return m[1].trim();
-    if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) return text.trim();
-    return text.trim();
-  }
-
-  function finishGeneration(code: string, instruction: string, isInitial: boolean) {
-    const aiMsg: ChatMessage = { role: 'model', text: getSuccessMessage(isInitial), timestamp: Date.now() };
-
-    if (isInitial) {
-      const app: GeneratedApp = {
-        id: currentApp?.id || Date.now().toString(),
-        name: instruction.substring(0, 50) + (instruction.length > 50 ? '...' : ''),
-        code, prompt: instruction, timestamp: Date.now(),
-        history: [...(currentApp?.history || []), aiMsg],
+  // Handle deploy completion callback from DeployPanel
+  const handleDeployComplete = (url: string, platform: DeploymentPlatform) => {
+    if (currentApp) {
+      const deployMsg: ChatMessage = {
+        role: 'model',
+        text: `🚀 Deployed successfully to ${platform}!\n${url}`,
+        timestamp: Date.now(),
       };
-      setCurrentApp(app);
-      saveHistory([app, ...history].slice(0, 30));
-    } else if (currentApp) {
-      const up = { ...currentApp, code, history: [...currentApp.history, aiMsg] };
-      setCurrentApp(up);
-      saveHistory(history.map(a => a.id === up.id ? up : a));
+      const updatedApp = {
+        ...currentApp,
+        history: [...currentApp.history, deployMsg],
+      };
+      setCurrentApp(updatedApp);
+      saveApp(updatedApp, false);
     }
-    setStreamingCode('');
-    setGenState({ isGenerating: false, error: null, progressMessage: '' });
-    setActiveView('preview');
-  }
+  };
 
-  function getSuccessMessage(isInitial: boolean): string {
-    if (isInitial) return "I've built your app! You can see the live preview on the right. Tell me what changes you'd like \u2014 I can modify styles, add features, or restructure the layout.";
-    return "Done! I've applied your changes. Check the preview to see the updates. What else would you like to modify?";
-  }
+  // Handle build error fix request from DeployPanel
+  const handleFixBuildError = async (error: string, buildLogs: string[]) => {
+    if (!currentApp) return;
 
-  // ============================================
-  // DEPLOY
-  // ============================================
+    setGenState({
+      isGenerating: true,
+      error: null,
+      progressMessage: 'AI is analyzing and fixing build errors...',
+    });
 
-  const checkSubdomain = useCallback(async (sub: string) => {
-    if (!sub || sub.length < 3) return;
-    setDeploy(p => ({ ...p, checking: true, available: null }));
     try {
-      const r = await fetch(`/api/canvas-builder/subdomains/check?subdomain=${encodeURIComponent(sub)}`, { credentials: 'include' });
-      const d = await r.json();
-      setDeploy(p => ({ ...p, checking: false, available: d.available ?? false, suggestion: d.suggestion || '' }));
-    } catch { setDeploy(p => ({ ...p, checking: false, available: null })); }
-  }, []);
+      const files = useEditorStore.getState().files;
+      const fix = await deploymentService.requestBuildFix(error, buildLogs, files);
 
-  const handleDeploy = useCallback(async () => {
-    if (!currentApp?.code || !deploy.subdomain) return;
-    setDeploy(p => ({ ...p, deploying: true, error: null }));
-    try {
-      const cr = await fetch('/api/canvas-builder/projects', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-        body: JSON.stringify({
-          name: currentApp.name || 'GenCraft App', description: currentApp.prompt || '', framework: 'html',
-          files: [{ path: 'index.html', name: 'index.html', content: currentApp.code, language: 'html', isGenerated: true, isModified: false }],
-          pages: [], routes: [], languages: ['en'], defaultLanguage: 'en', translations: {}, hasBackend: false, apiRoutes: [], status: 'draft',
-        }),
+      if (fix && fix.fixedFiles) {
+        // Apply all fixes
+        for (const [path, content] of Object.entries(fix.fixedFiles)) {
+          const filePath = path.startsWith('/') ? path : `/${path}`;
+          const exists = editorBridge.getFile(filePath) !== undefined;
+          if (exists) {
+            editorBridge.updateFile(filePath, content);
+          } else {
+            editorBridge.createFile(filePath, content);
+          }
+        }
+        setProjectFiles(editorBridge.getProjectTree());
+
+        const newCode = editorBridge.toCode();
+        const fixMsg: ChatMessage = {
+          role: 'model',
+          text: `🔧 ${fix.explanation}`,
+          timestamp: Date.now(),
+        };
+        const updatedApp = {
+          ...currentApp,
+          code: newCode,
+          history: [...currentApp.history, fixMsg],
+        };
+        setCurrentApp(updatedApp);
+        saveApp(updatedApp, false);
+      } else {
+        throw new Error('AI could not generate a fix. Try deploying again or modifying the code manually.');
+      }
+
+      setGenState({ isGenerating: false, error: null, progressMessage: '' });
+    } catch (err: any) {
+      setGenState({
+        isGenerating: false,
+        error: err.message,
+        progressMessage: '',
       });
-      const cd = await cr.json();
-      if (!cd.success) throw new Error(cd.error || 'Project creation failed');
-      const pid = cd.project?.id || cd.id;
-
-      const dr = await fetch(`/api/canvas-builder/deploy/${pid}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-        body: JSON.stringify({ subdomain: deploy.subdomain }),
-      });
-      const dd = await dr.json();
-      if (!dd.success) throw new Error(dd.error || 'Deployment failed');
-      setDeploy(p => ({ ...p, deploying: false, deployedUrl: dd.deployment?.url || `https://${deploy.subdomain}.onelastai.co` }));
-    } catch (e: any) { setDeploy(p => ({ ...p, deploying: false, error: e.message })); }
-  }, [currentApp, deploy.subdomain]);
-
-  // ============================================
-  // HELPERS
-  // ============================================
-
-  const handleSubmit = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!chatInput.trim()) return;
-    handleGenerate(chatInput.trim(), !currentApp || !currentApp.code);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); }
-  };
-
-  const handleDownload = () => {
-    if (!currentApp?.code) return;
-    const b = new Blob([currentApp.code], { type: 'text/html' });
-    const u = URL.createObjectURL(b);
-    const a = document.createElement('a'); a.href = u;
-    a.download = `${(currentApp.name || 'app').replace(/[^a-z0-9]/gi, '-').toLowerCase()}.html`;
-    a.click(); URL.revokeObjectURL(u);
-  };
-
-  const handleCopy = () => { if (currentApp?.code) navigator.clipboard.writeText(currentApp.code); };
-
-  const handleNewSession = () => {
-    setCurrentApp(null);
-    setStreamingCode('');
-    setChatInput('');
-    setShowHistory(false);
-    setActiveView('preview');
-    setGenState({ isGenerating: false, error: null, progressMessage: '' });
-  };
-
-  const handleDeleteHistory = (appId: string) => {
-    const updated = history.filter(a => a.id !== appId);
-    saveHistory(updated);
-    if (currentApp?.id === appId) {
-      setCurrentApp(null);
-      setStreamingCode('');
     }
   };
 
-  const handleShare = async () => {
-    if (!currentApp?.code) return;
-    // If deployed, copy deployed URL
-    if (deploy.deployedUrl) {
-      await navigator.clipboard.writeText(deploy.deployedUrl);
-      return;
-    }
-    // Otherwise copy a data-URI encoded share (basic)
-    const encoded = btoa(unescape(encodeURIComponent(currentApp.code)));
-    const shareUrl = `${window.location.origin}/canvas-app/?shared=${encoded.slice(0, 100)}`;
-    await navigator.clipboard.writeText(deploy.deployedUrl || shareUrl);
+  // Handle template selection from templates panel
+  const handleUseTemplate = (template: Template) => {
+    setPrompt(template.prompt);
+    setCurrentLanguage(template.language);
+    setIsTemplatesPanelOpen(false);
+    setActivePanel('workspace');
   };
 
-  const displayCode = streamingCode || currentApp?.code || '';
-  const hasApp = !!(currentApp && currentApp.code);
+  // Get language-specific system prompt addition
+  const getLanguagePromptAddition = (lang: ProgrammingLanguage): string => {
+    const languagePrompts: Partial<Record<ProgrammingLanguage, string>> = {
+      html: 'Generate a complete, self-contained HTML file with embedded CSS and JavaScript. The output should start with <!DOCTYPE html>.',
+      javascript: 'Generate clean, modern JavaScript code with ES6+ syntax. Include comments explaining key parts.',
+      typescript: 'Generate TypeScript code with proper type annotations and interfaces. Include JSDoc comments.',
+      python: 'Generate clean Python 3 code following PEP 8 style guidelines. Include docstrings and type hints.',
+      react: 'Generate a React functional component with hooks. Use TypeScript and Tailwind CSS classes. Export the component.',
+      nextjs: 'Generate Next.js 14 code using App Router with TypeScript. Use Server Components where appropriate.',
+      vue: 'Generate a Vue 3 component using Composition API with TypeScript and <script setup> syntax.',
+      svelte: 'Generate a Svelte component with TypeScript support.',
+      css: 'Generate modern CSS with custom properties, flexbox/grid, and responsive design.',
+      tailwind: 'Generate HTML with Tailwind CSS classes. Use utility-first approach with proper responsive classes.',
+      nodejs: 'Generate Node.js code with ES modules (import/export). Include error handling and async/await.',
+      express: 'Generate Express.js code with proper middleware, routing, and error handling.',
+      sql: 'Generate SQL code compatible with PostgreSQL. Include proper constraints and indexes.',
+      bash: 'Generate a Bash script with proper shebang, error handling, and comments.',
+      json: 'Generate properly formatted JSON with appropriate structure.',
+      markdown: 'Generate well-structured Markdown with proper headings, lists, and formatting.',
+      angular: 'Generate Angular component with TypeScript. Use standalone components and signals where appropriate.',
+      sass: 'Generate SCSS/Sass code with proper nesting, variables, and mixins.',
+      fastapi: 'Generate FastAPI code with type hints, Pydantic models, and async endpoints.',
+      django: 'Generate Django code following Django best practices with models, views, and templates.',
+      flask: 'Generate Flask application code with proper blueprints and error handling.',
+      java: 'Generate Java code following modern Java conventions with proper OOP patterns.',
+      spring: 'Generate Spring Boot code with annotations, dependency injection, and REST controllers.',
+      go: 'Generate Go code following Go idioms with proper error handling and goroutines.',
+      rust: 'Generate Rust code with proper ownership, borrowing, and error handling patterns.',
+      csharp: 'Generate C# code with modern .NET conventions, async/await, and LINQ.',
+      dotnet: 'Generate .NET code with proper project structure and dependency injection.',
+      php: 'Generate modern PHP 8+ code with type declarations and named arguments.',
+      laravel: 'Generate Laravel code with Eloquent models, controllers, and blade templates.',
+      ruby: 'Generate Ruby code following Ruby style conventions and best practices.',
+      rails: 'Generate Ruby on Rails code with proper MVC structure and Active Record.',
+      postgresql: 'Generate PostgreSQL-specific SQL with advanced features like CTEs and window functions.',
+      mongodb: 'Generate MongoDB queries and aggregation pipelines with proper indexing.',
+      prisma: 'Generate Prisma schema and client code with proper relations and types.',
+      graphql: 'Generate GraphQL schema definitions with resolvers and type definitions.',
+      reactnative: 'Generate React Native code with proper native components and navigation.',
+      flutter: 'Generate Flutter/Dart code with proper widget composition and state management.',
+      swift: 'Generate Swift code with proper protocols, optionals, and SwiftUI patterns.',
+      kotlin: 'Generate Kotlin code with coroutines, data classes, and null safety.',
+      docker: 'Generate Dockerfile and docker-compose.yml with proper multi-stage builds.',
+      kubernetes: 'Generate Kubernetes YAML manifests with proper resource definitions.',
+      terraform: 'Generate Terraform HCL code with proper provider configuration and modules.',
+      powershell: 'Generate PowerShell script with proper cmdlets and error handling.',
+      yaml: 'Generate properly structured YAML with appropriate indentation.',
+      xml: 'Generate well-formed XML with proper namespaces and schema.',
+      jupyter: 'Generate Jupyter notebook cells with proper markdown and code cells.',
+      r: 'Generate R code with tidyverse conventions and proper data manipulation.',
+    };
+    return languagePrompts[lang] || '';
+  };
 
-  // ============================================
-  // RENDER
-  // ============================================
+  // Helper function for sidebar animation classes
+  const getSidebarItemClass = (index: number, baseClass: string, activeClass: string, inactiveClass: string, isActive: boolean) => {
+    const isHighlighted = sidebarHighlightIndex === index && !hasSeenSidebarAnimation;
+    const highlightClass = isHighlighted 
+      ? 'animate-pulse ring-2 ring-indigo-400 ring-opacity-75 scale-110 bg-indigo-600/30 text-indigo-300' 
+      : '';
+    return `${baseClass} ${isActive ? activeClass : inactiveClass} ${highlightClass}`;
+  };
 
-  // Builder Mode — full-screen multi-file editor
-  if (appMode === 'builder') {
-    return (
-      <div className="flex h-screen bg-[#0a0a12] text-white overflow-hidden">
-        <BuilderMode
-          user={user || undefined}
-          onBack={() => setAppMode('quick')}
-          onPreview={(code) => {
-            // Switch back to quick mode with the preview code loaded
-            setCurrentApp({
-              id: Date.now().toString(),
-              name: 'Builder Preview',
-              code,
-              prompt: 'Builder project preview',
-              timestamp: Date.now(),
-              history: [],
-            });
-            setAppMode('quick');
-            setActiveView('preview');
-          }}
-        />
-      </div>
-    );
-  }
 
-  // Quick Generate Mode — chat + preview (default)
   return (
-    <div className="flex h-screen bg-[#0a0a12] text-white overflow-hidden">
-      {/* Left: Chat Panel */}
-      <ChatPanel
-        user={user}
-        hasValidPlan={hasValidPlan}
-        authChecked={authChecked}
-        currentApp={currentApp}
-        genState={genState}
-        streamingCode={streamingCode}
-        chatInput={chatInput}
-        onChatInputChange={setChatInput}
-        onSubmit={handleSubmit}
-        onKeyDown={handleKeyDown}
-        models={MODELS}
-        selectedModel={selectedModel}
-        onModelSelect={setSelectedModel}
-        history={history}
-        showHistory={showHistory}
-        onToggleHistory={() => { setShowHistory(!showHistory); setShowDeploy(false); }}
-        onSelectHistory={(app) => { setCurrentApp(app); setShowHistory(false); }}
-        onStarterClick={setChatInput}
-        onDismissError={() => setGenState(s => ({ ...s, error: null }))}
-        onNewSession={handleNewSession}
-        onDeleteHistory={handleDeleteHistory}
-      >
-        {/* Mode toggle injected into ChatPanel bottom */}
-        {user && hasValidPlan && (
-          <button
-            onClick={() => setAppMode('builder')}
-            className="w-full mt-2 px-4 py-2.5 rounded-xl text-sm font-medium
-              bg-gradient-to-r from-violet-600/20 to-purple-600/20
-              border border-violet-500/20 text-violet-300
-              hover:from-violet-600/30 hover:to-purple-600/30 hover:text-violet-200
-              flex items-center justify-center gap-2 transition-all"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-            </svg>
-            Open Builder Mode
-          </button>
-        )}
-      </ChatPanel>
+    <div className="flex flex-col h-screen bg-[#0a0a0a] text-gray-300 overflow-hidden">
+      {/* Loading state */}
+      {isCheckingPlan && (
+        <div className="fixed inset-0 z-[100] bg-[#0a0a0a] flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-10 h-10 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-white/50 text-sm">Loading GenCraft Pro...</p>
+          </div>
+        </div>
+      )}
 
-      {/* Right: Preview Panel */}
-      <PreviewPanel
-        activeView={activeView}
-        onViewChange={setActiveView}
-        displayCode={displayCode}
-        hasApp={hasApp}
-        onCopy={handleCopy}
-        onDownload={handleDownload}
-        onShare={handleShare}
-        showDeploy={showDeploy}
-        onToggleDeploy={() => { setShowDeploy(!showDeploy); setShowHistory(false); }}
-        deploy={deploy}
-        onSubdomainChange={(v) => setDeploy(p => ({ ...p, subdomain: v, available: null, deployedUrl: null, error: null }))}
-        onCheckSubdomain={checkSubdomain}
-        onDeploy={handleDeploy}
-        isGenerating={genState.isGenerating}
-        codeLength={currentApp?.code?.length || 0}
-        modelName={selectedModel.name}
-      />
+      {/* Auth Gate — if not authenticated, show sign-in screen */}
+      {!isCheckingPlan && !authUser && showPricing && (
+        <div className="fixed inset-0 z-[100] bg-[#0a0a0a] flex items-center justify-center">
+          <div className="w-full max-w-md mx-auto px-6 text-center">
+            <div className="w-16 h-16 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-2xl flex items-center justify-center text-white mx-auto mb-6 shadow-xl shadow-violet-500/20">
+              <Sparkles className="w-8 h-8" />
+            </div>
+            <h1 className="text-3xl font-bold text-white mb-2">GenCraft Pro</h1>
+            <p className="text-gray-400 mb-1">AI App Builder</p>
+            <div className="w-12 h-0.5 bg-gradient-to-r from-violet-500 to-cyan-500 mx-auto my-6 rounded-full" />
+            <h2 className="text-xl font-semibold text-white mb-2">Sign in to start building</h2>
+            <p className="text-gray-500 text-sm mb-8">Create a free account to use GenCraft AI App Builder. Build full-stack apps with AI in seconds.</p>
+            <div className="flex flex-col gap-3 mb-8">
+              <a href="/auth/login?redirect=/canvas-app" className="w-full py-3 px-6 bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-semibold rounded-xl hover:from-violet-600 hover:to-cyan-600 transition-all shadow-lg shadow-violet-500/20 text-center">Log In</a>
+              <a href="/auth/signup?redirect=/canvas-app" className="w-full py-3 px-6 bg-white/5 border border-white/10 text-white font-semibold rounded-xl hover:bg-white/10 transition-all text-center">Create Free Account</a>
+            </div>
+            <div className="flex items-center justify-center gap-6 text-gray-500">
+              <div className="flex items-center gap-1.5 text-xs"><div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />Free to sign up</div>
+              <div className="flex items-center gap-1.5 text-xs"><div className="w-1.5 h-1.5 rounded-full bg-violet-400" />AI-powered</div>
+              <div className="flex items-center gap-1.5 text-xs"><div className="w-1.5 h-1.5 rounded-full bg-cyan-400" />Secure</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Pricing Paywall — user is authenticated but has no plan */}
+      {!isCheckingPlan && authUser && showPricing && (
+        <PricingPaywall userId={authUser?.id || null} userEmail={authUser?.email || null} isOverlay={true} />
+      )}
+
+      {/* Thank You Toast — shows after successful Stripe checkout */}
+      {showThankYou && (
+        <div className="fixed top-6 right-6 z-[200] animate-in slide-in-from-top-4 fade-in duration-300">
+          <div className="bg-[#1a1a2e] border border-emerald-500/30 rounded-2xl p-5 shadow-2xl shadow-emerald-500/10 max-w-sm">
+            <div className="flex items-start gap-4">
+              <div className="w-11 h-11 bg-gradient-to-br from-emerald-400 to-cyan-500 rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
+                <CheckCircle className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-white font-bold text-sm mb-1">🎉 Welcome to GenCraft Pro!</h3>
+                <p className="text-gray-400 text-xs leading-relaxed">Your plan is now active. Start building amazing apps with AI — describe what you want below!</p>
+              </div>
+            </div>
+            <div className="mt-3 w-full bg-white/5 rounded-full h-1 overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-emerald-400 to-cyan-500 rounded-full animate-[shrink_6s_linear_forwards]" style={{ width: '100%' }} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* CORNER LOGO BUTTONS — Top-left & Top-right, always visible */}
+      {/* ============================================================ */}
+
+      {/* LEFT CORNER LOGO — Opens left header bar */}
+      <button
+        onClick={() => { const opening = !leftToolbarOpen; setLeftToolbarOpen(opening); if (!opening) setLeftPanelOpen(false); if (opening) { setRightToolbarOpen(false); } }}
+        className={`fixed top-1.5 left-1.5 z-[80] w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+          leftToolbarOpen
+            ? 'bg-gradient-to-br from-violet-500 to-cyan-500 shadow-violet-500/25 scale-95'
+            : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
+        }`}
+        title="Panel Tools"
+      >
+        <Sparkles className={`w-5 h-5 transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`} />
+      </button>
+
+      {/* RIGHT CORNER LOGO — Opens right header bar */}
+      <button
+        onClick={() => { const opening = !rightToolbarOpen; setRightToolbarOpen(opening); if (opening) { setLeftToolbarOpen(false); setLeftPanelOpen(false); } }}
+        className={`fixed top-1.5 right-1.5 z-[80] w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+          rightToolbarOpen
+            ? 'bg-gradient-to-br from-cyan-500 to-violet-500 shadow-cyan-500/25 scale-95'
+            : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-cyan-500/30 hover:shadow-cyan-500/15 hover:scale-105'
+        }`}
+        title="Editor Tools"
+      >
+        <Settings className={`w-5 h-5 transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`} />
+      </button>
+
+      {/* ============================================================ */}
+      {/* LEFT HEADER BAR — Slides from left to right across the top */}
+      {/* ============================================================ */}
+      <div className={`fixed top-0 left-14 right-14 h-11 z-[70] transition-all duration-400 ease-in-out ${
+        leftToolbarOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-full pointer-events-none'
+      }`}>
+        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-1 px-3 rounded-xl shadow-2xl shadow-black/30">
+          {/* Brand */}
+          <div className="flex items-center gap-1.5 pr-2 border-r border-white/[0.06] mr-1">
+            <div className="w-6 h-6 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-md flex items-center justify-center">
+              <Sparkles className="w-3 h-3 text-white" />
+            </div>
+            <div className="hidden lg:block">
+              <h1 className="text-[10px] font-bold text-white leading-none">GenCraft</h1>
+              <p className="text-[7px] text-gray-500">Pro</p>
+            </div>
+          </div>
+
+          {/* Panel Tab Buttons — horizontal row */}
+          {([
+            { id: 'chat' as SidebarTab, label: 'Chat', icon: MessageSquare },
+            { id: 'files' as SidebarTab, label: 'Files', icon: FolderTree },
+            { id: 'templates' as SidebarTab, label: 'Tmpls', icon: LayoutTemplate },
+            { id: 'history' as SidebarTab, label: 'History', icon: Clock },
+            { id: 'build' as SidebarTab, label: 'Build', icon: Hammer },
+            { id: 'assets' as SidebarTab, label: 'Assets', icon: FolderOpen },
+            { id: 'database' as SidebarTab, label: 'DB', icon: Database },
+            { id: 'monitor' as SidebarTab, label: 'Monitor', icon: Activity },
+            { id: 'agent' as SidebarTab, label: 'Agent', icon: Bot },
+          ]).map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => {
+                if (sidebarTab === tab.id && leftPanelOpen) {
+                  setLeftPanelOpen(false);
+                } else {
+                  setSidebarTab(tab.id);
+                  setLeftPanelOpen(true);
+                }
+              }}
+              className={`flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-medium transition-all whitespace-nowrap ${
+                sidebarTab === tab.id && leftPanelOpen
+                  ? 'bg-violet-500/20 text-violet-300 ring-1 ring-violet-500/25'
+                  : 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
+              }`}
+            >
+              <tab.icon className="w-3 h-3 shrink-0" />
+              <span className="hidden sm:inline">{tab.label}</span>
+            </button>
+          ))}
+
+          {/* Compact prompt input */}
+          <div className="ml-auto flex items-center gap-1 flex-1 max-w-[220px]">
+            <input
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && prompt.trim()) { handleGenerate(prompt, true); } }}
+              placeholder="Describe app..."
+              className="flex-1 px-2 py-1 text-[10px] border border-white/[0.08] rounded-md focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none bg-white/[0.03] text-gray-300 placeholder-gray-600 min-w-0"
+            />
+            <button
+              onClick={() => handleGenerate(prompt, true)}
+              disabled={genState.isGenerating || !prompt.trim()}
+              className="w-6 h-6 bg-gradient-to-r from-violet-500 to-cyan-500 text-white rounded-md flex items-center justify-center hover:from-violet-600 hover:to-cyan-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm shrink-0"
+              title="Generate"
+            >
+              <Play className="w-3 h-3 ml-0.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* RIGHT HEADER BAR — Slides from right to left across the top */}
+      {/* ============================================================ */}
+      <div className={`fixed top-0 left-14 right-14 h-11 z-[70] transition-all duration-400 ease-in-out ${
+        rightToolbarOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-full pointer-events-none'
+      }`}>
+        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-1 px-3 rounded-xl shadow-2xl shadow-black/30">
+          {/* Language Selector */}
+          <div className="relative group">
+            <button className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+              <span className="text-xs">{LANGUAGES.find(l => l.id === currentLanguage)?.icon}</span>
+              <span className="hidden sm:inline">{LANGUAGES.find(l => l.id === currentLanguage)?.name || 'HTML'}</span>
+              <ChevronDown className="w-2.5 h-2.5 text-gray-500" />
+            </button>
+            <div className="absolute top-full left-0 mt-1 w-56 bg-[#111] border border-white/[0.08] rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-[80] p-1.5 max-h-80 overflow-y-auto">
+              <p className="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase tracking-widest">Language</p>
+              {LANGUAGES.map((lang) => (
+                <button key={lang.id} onClick={() => setCurrentLanguage(lang.id)} className={`w-full text-left p-2 rounded-lg hover:bg-violet-500/10 transition-colors flex items-center gap-3 ${currentLanguage === lang.id ? 'bg-violet-500/15 ring-1 ring-violet-500/20' : ''}`}>
+                  <span className="w-6 h-6 rounded-md flex items-center justify-center text-white text-xs" style={{ backgroundColor: lang.color }}>{lang.icon}</span>
+                  <div>
+                    <p className="text-xs font-medium text-gray-200">{lang.name}</p>
+                    <p className="text-[10px] text-gray-500">{lang.description}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Model Selector */}
+          <div className="relative group">
+            <button className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="hidden sm:inline">{selectedModel.name}</span>
+              <ChevronDown className="w-2.5 h-2.5 text-gray-500" />
+            </button>
+            <div className="absolute top-full left-0 mt-1 w-64 bg-[#111] border border-white/[0.08] rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-[80] p-1.5">
+              <p className="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase tracking-widest">AI Model</p>
+              {MODELS.map((model) => (
+                <button key={model.id} onClick={() => setSelectedModel(model)} className={`w-full text-left p-2.5 rounded-lg hover:bg-violet-500/10 transition-colors ${selectedModel.id === model.id ? 'bg-violet-500/15 ring-1 ring-violet-500/20' : ''}`}>
+                  <div className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    <p className="text-xs font-medium text-gray-200">{model.name}</p>
+                    <span className="text-[10px] text-gray-500 ml-auto">{model.provider}</span>
+                  </div>
+                  <p className="text-[10px] text-gray-500 mt-0.5 ml-4">{model.description}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="w-px h-5 bg-white/[0.06]" />
+
+          {/* View Modes */}
+          <div className="flex items-center gap-0.5 bg-white/[0.02] p-0.5 rounded-md border border-white/[0.04]">
+            <button onClick={() => setViewMode('desktop')} className={`px-1.5 py-1 rounded text-[10px] font-semibold transition-all ${viewMode === 'desktop' || viewMode === 'tablet' || viewMode === 'mobile' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`} title="Preview">
+              <Eye className="w-3 h-3" />
+            </button>
+            <button onClick={() => { setViewMode('code'); setEditorMode('edit'); }} className={`px-1.5 py-1 rounded text-[10px] font-semibold transition-all ${viewMode === 'code' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`} title="Code">
+              <Code className="w-3 h-3" />
+            </button>
+            <button onClick={() => { setViewMode('split'); setEditorMode('edit'); }} className={`px-1.5 py-1 rounded text-[10px] font-semibold transition-all ${viewMode === 'split' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`} title="Split">
+              <Columns className="w-3 h-3" />
+            </button>
+          </div>
+
+          {/* Device Frames */}
+          <div className="flex items-center gap-0.5 bg-white/[0.02] p-0.5 rounded-md border border-white/[0.04]">
+            <button onClick={() => setViewMode('desktop')} className={`p-1 rounded transition-all ${viewMode === 'desktop' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`} title="Desktop">
+              <Monitor className="w-3 h-3" />
+            </button>
+            <button onClick={() => setViewMode('tablet')} className={`p-1 rounded transition-all ${viewMode === 'tablet' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`} title="Tablet">
+              <Tablet className="w-3 h-3" />
+            </button>
+            <button onClick={() => setViewMode('mobile')} className={`p-1 rounded transition-all ${viewMode === 'mobile' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`} title="Mobile">
+              <Smartphone className="w-3 h-3" />
+            </button>
+          </div>
+
+          {/* Divider */}
+          <div className="w-px h-5 bg-white/[0.06]" />
+
+          {/* Voice & Image */}
+          <button onClick={() => setShowVoiceInput(true)} className="p-1.5 rounded-md text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all" title="Voice Input">
+            <Mic className="w-3 h-3" />
+          </button>
+          <button onClick={() => setShowImageToCode(true)} className="p-1.5 rounded-md text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all" title="Image to Code">
+            <Image className="w-3 h-3" />
+          </button>
+
+          {/* Spacer */}
+          <div className="flex-1" />
+
+          {/* Deploy Button */}
+          <button onClick={() => setShowDeployPanel(true)} className="px-3 py-1.5 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-[10px] font-bold rounded-lg hover:from-violet-600 hover:to-cyan-600 transition-all shadow-lg shadow-violet-500/15 active:scale-95 flex items-center gap-1.5">
+            <Rocket className="w-3 h-3" />
+            DEPLOY
+          </button>
+        </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* MAIN BODY — Full screen with optional side panels */}
+      {/* ============================================================ */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+
+        {/* LEFT PANEL — Opens when a tab is selected from left header bar */}
+        <aside className={`shrink-0 flex flex-col bg-[#0d0d0d]/95 backdrop-blur-xl border-r border-white/[0.06] transition-all duration-300 ease-in-out overflow-hidden ${
+          leftPanelOpen ? 'w-[320px]' : 'w-0 border-r-0'
+        }`}>
+          <div className="w-[320px] h-full flex flex-col">
+            {/* Panel Header */}
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.06] shrink-0">
+              <div className="flex items-center gap-2">
+                {sidebarTab === 'chat' && <MessageSquare className="w-3.5 h-3.5 text-violet-400" />}
+                {sidebarTab === 'files' && <FolderTree className="w-3.5 h-3.5 text-violet-400" />}
+                {sidebarTab === 'templates' && <LayoutTemplate className="w-3.5 h-3.5 text-violet-400" />}
+                {sidebarTab === 'history' && <Clock className="w-3.5 h-3.5 text-violet-400" />}
+                {sidebarTab === 'build' && <Hammer className="w-3.5 h-3.5 text-violet-400" />}
+                {sidebarTab === 'assets' && <FolderOpen className="w-3.5 h-3.5 text-violet-400" />}
+                {sidebarTab === 'database' && <Database className="w-3.5 h-3.5 text-violet-400" />}
+                {sidebarTab === 'monitor' && <Activity className="w-3.5 h-3.5 text-violet-400" />}
+                {sidebarTab === 'agent' && <Bot className="w-3.5 h-3.5 text-violet-400" />}
+                <span className="text-xs font-semibold text-gray-200 capitalize">{sidebarTab === 'database' ? 'Database' : sidebarTab}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                {activePlan && <PlanStatusBar plan={activePlan} />}
+                <button onClick={() => setLeftPanelOpen(false)} className="p-1 rounded-md text-gray-500 hover:text-gray-300 hover:bg-white/[0.04] transition-all" title="Close panel">
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Panel Content */}
+            <div className="flex-1 overflow-hidden flex flex-col">
+              {sidebarTab === 'chat' && (
+                <div className="flex-1 flex flex-col h-full overflow-hidden">
+                  <ChatBox messages={currentApp?.history || []} onSendMessage={(text) => handleChatMessage(text)} isGenerating={genState.isGenerating} />
+                </div>
+              )}
+              {sidebarTab === 'files' && (
+                <div className="flex-1 overflow-hidden">
+                  <FileTree
+                    files={projectFiles}
+                    activeFile={activeFilePath}
+                    onFileSelect={(path) => { setActiveFilePath(path); setViewMode('code'); }}
+                    onFileCreate={(path) => { editorBridge.createFile(path, ''); setProjectFiles(editorBridge.getProjectTree()); setActiveFilePath(path); setViewMode('code'); }}
+                    onFileDelete={(path) => { editorBridge.deleteFile(path); setProjectFiles(editorBridge.getProjectTree()); if (activeFilePath === path) { const paths = editorBridge.getAllFilePaths(); setActiveFilePath(paths[0] || null); } }}
+                    onFileRename={(oldPath, newPath) => { editorBridge.renameFile(oldPath, newPath); setProjectFiles(editorBridge.getProjectTree()); if (activeFilePath === oldPath) { setActiveFilePath(newPath); } }}
+                    darkMode={true}
+                  />
+                </div>
+              )}
+              {sidebarTab === 'templates' && (
+                <div className="flex-1 overflow-y-auto p-3 custom-scrollbar">
+                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">Quick Start</p>
+                  <div className="space-y-1.5 mb-4">
+                    {PRESET_TEMPLATES.map((tpl) => (
+                      <button key={tpl.name} onClick={() => { setPrompt(tpl.prompt); setSidebarTab('chat'); }} className="w-full text-left px-3 py-2.5 text-xs text-gray-400 bg-white/[0.03] hover:bg-violet-500/10 hover:text-violet-300 rounded-lg border border-white/[0.06] hover:border-violet-500/20 transition-all flex justify-between items-center group">
+                        <span>{tpl.name}</span>
+                        <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </button>
+                    ))}
+                  </div>
+                  <button onClick={() => setIsTemplatesPanelOpen(true)} className="w-full py-2 text-xs text-violet-400 hover:text-violet-300 border border-violet-500/20 hover:border-violet-500/40 rounded-lg transition-all flex items-center justify-center gap-2">
+                    <LayoutTemplate className="w-3.5 h-3.5" />
+                    Browse All Templates
+                  </button>
+                </div>
+              )}
+              {sidebarTab === 'history' && (
+                <div className="flex-1 overflow-y-auto p-3 custom-scrollbar">
+                  {isLoadingHistory ? (
+                    <div className="flex items-center justify-center py-12"><div className="w-6 h-6 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" /></div>
+                  ) : history.length > 0 ? (
+                    <div className="space-y-1.5">
+                      {history.map((app) => (
+                        <button key={app.id} onClick={() => setCurrentApp(app)} className={`w-full text-left px-3 py-2.5 text-xs rounded-lg transition-all border ${currentApp?.id === app.id ? 'bg-violet-500/15 border-violet-500/30 text-violet-300' : 'bg-white/[0.02] text-gray-400 border-white/[0.06] hover:border-violet-500/20 hover:bg-violet-500/5'}`}>
+                          <div className="font-semibold mb-0.5 truncate">{app.name}</div>
+                          <div className="text-[10px] opacity-50">{new Date(app.timestamp).toLocaleString()}</div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-12 text-gray-500 text-xs">
+                      <Clock className="w-8 h-8 mx-auto mb-3 opacity-30" />
+                      <p>No history yet</p>
+                    </div>
+                  )}
+                </div>
+              )}
+              {sidebarTab === 'build' && (
+                <div className="flex-1 overflow-hidden">
+                  <BuildPanel projectId={currentApp?.id || 'default'} />
+                </div>
+              )}
+              {sidebarTab === 'assets' && (
+                <div className="flex-1 overflow-hidden">
+                  <AssetBrowser
+                    projectId={currentApp?.id || 'default'}
+                    onInsertUrl={(url) => {
+                      if (activeFilePath) {
+                        const current = editorBridge.getFile(activeFilePath) || '';
+                        editorBridge.updateFile(activeFilePath, current + `\n/* Asset: ${url} */\n`);
+                      }
+                    }}
+                  />
+                </div>
+              )}
+              {sidebarTab === 'database' && (
+                <div className="flex-1 overflow-hidden">
+                  <DatabasePanel projectId={currentApp?.id || 'default'} />
+                </div>
+              )}
+              {sidebarTab === 'monitor' && (
+                <div className="flex-1 overflow-hidden">
+                  <MonitoringDashboard projectId={currentApp?.id || 'default'} />
+                </div>
+              )}
+              {sidebarTab === 'agent' && (
+                <div className="flex-1 overflow-hidden">
+                  <AgentPanel projectId={currentApp?.id || 'default'} />
+                </div>
+              )}
+            </div>
+
+            {/* Panel Footer */}
+            <div className="px-3 py-2 border-t border-white/[0.06] text-center shrink-0">
+              <span className="text-[9px] text-gray-600">GenCraft Pro &middot; Powered by Maula AI</span>
+            </div>
+          </div>
+        </aside>
+
+        {/* ============================================================ */}
+        {/* CENTER — Full-screen Preview / Code Area */}
+        {/* ============================================================ */}
+        <main className="flex-1 relative overflow-hidden bg-[#0a0a0a] min-w-0" onClick={() => { if (leftToolbarOpen) setLeftToolbarOpen(false); if (rightToolbarOpen) setRightToolbarOpen(false); }}>
+          {genState.isGenerating && (
+            <div className="absolute inset-0 z-40 bg-[#0a0a0a]/80 backdrop-blur-md flex flex-col items-center justify-center">
+              <div className="w-14 h-14 border-[3px] border-violet-900/30 border-t-violet-400 rounded-full animate-spin mb-6" />
+              <p className="text-base font-semibold text-gray-200">{genState.progressMessage}</p>
+              <p className="text-xs text-gray-500 mt-1">Refining UI components and logic...</p>
+            </div>
+          )}
+          <div className="h-full">
+            {editorMode === 'edit' && (viewMode === 'code' || viewMode === 'split') ? (
+              <div className="h-full flex">
+                {viewMode === 'split' && (
+                  <div className="w-1/2 border-r border-white/[0.06]">
+                    <SandpackPreview code={currentApp?.code || ''} language={['react', 'nextjs'].includes(currentLanguage) ? 'react' : 'html'} viewMode="desktop" onViewModeChange={setViewMode} onCodeChange={(newCode) => { if (currentApp) { const updatedApp = { ...currentApp, code: newCode }; setCurrentApp(updatedApp); saveApp(updatedApp, false); } }} />
+                  </div>
+                )}
+                <div className={viewMode === 'split' ? 'w-1/2' : 'w-full'}>
+                  <CodeEditor filePath={activeFilePath || '/index.html'} darkMode={true} onSave={(content) => { if (activeFilePath) { editorBridge.updateFile(activeFilePath, content); const newCode = editorBridge.toCode(); if (currentApp) { const updatedApp = { ...currentApp, code: newCode }; setCurrentApp(updatedApp); saveApp(updatedApp, false); } } }} onChange={() => {}} />
+                </div>
+              </div>
+            ) : (
+              <SandpackPreview code={currentApp?.code || ''} language={['react', 'nextjs'].includes(currentLanguage) ? 'react' : 'html'} viewMode={viewMode} onViewModeChange={setViewMode} onCodeChange={(newCode) => { if (currentApp) { const updatedApp = { ...currentApp, code: newCode }; setCurrentApp(updatedApp); saveApp(updatedApp, false); } }} />
+            )}
+          </div>
+        </main>
+      </div>
+
+      {/* Error Toast */}
+      {genState.error && (
+        <div className="fixed bottom-6 right-6 z-[100] max-w-sm p-4 bg-[#1a1a1a] border border-red-500/20 rounded-xl shadow-2xl flex gap-3 items-start">
+          <div className="p-2 bg-red-500/10 text-red-400 rounded-lg shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" /></svg>
+          </div>
+          <div className="flex-1 min-w-0">
+            <h4 className="text-sm font-semibold text-gray-200">Error</h4>
+            <p className="text-xs text-gray-400 mt-1 leading-relaxed">{genState.error}</p>
+            <button onClick={() => setGenState({ ...genState, error: null })} className="text-xs font-semibold text-red-400 hover:text-red-300 mt-2 transition-colors">Dismiss</button>
+          </div>
+        </div>
+      )}
+
+      {/* Templates Panel */}
+      <TemplatesPanel isOpen={isTemplatesPanelOpen} onClose={() => setIsTemplatesPanelOpen(false)} onUseTemplate={handleUseTemplate} selectedLanguage={selectedLanguage} onLanguageChange={setSelectedLanguage} />
+
+      {showVoiceInput && <VoiceInput onTranscript={(transcript) => { setPrompt(transcript); setShowVoiceInput(false); }} onClose={() => setShowVoiceInput(false)} />}
+
+      {showImageToCode && (
+        <ImageToCode
+          onGenerate={async (code) => {
+            const newApp: GeneratedApp = { id: Date.now().toString(), name: 'From Image', code, prompt: 'Generated from image upload', timestamp: Date.now(), history: [{ role: 'model', text: 'Generated from uploaded image', timestamp: Date.now() }], language: currentLanguage, provider: selectedModel.provider, modelId: selectedModel.id };
+            setCurrentApp(newApp);
+            saveApp(newApp, true);
+            setShowImageToCode(false);
+          }}
+          onClose={() => setShowImageToCode(false)}
+          outputType={['react', 'nextjs'].includes(currentLanguage) ? 'react' : 'html'}
+        />
+      )}
+
+      {showDeployPanel && (
+        <DeployPanel projectName={currentApp?.name || 'Untitled Project'} files={useEditorStore.getState().files} onClose={() => setShowDeployPanel(false)} onDeployComplete={handleDeployComplete} onFixBuildError={handleFixBuildError} />
+      )}
     </div>
   );
 };

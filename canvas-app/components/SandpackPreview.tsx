@@ -1,182 +1,296 @@
-import React, { useMemo, useState } from 'react';
+/**
+ * SandpackPreview - Live Code Preview with Sandpack
+ * Supports multiple view modes: Desktop, Tablet, Mobile, Split
+ */
+
+import React, { useState, useCallback } from 'react';
 import {
   SandpackProvider,
-  SandpackPreview as SandpackPreviewComponent,
-  SandpackConsole,
+  SandpackPreview as SandpackPreviewPane,
+  SandpackCodeEditor,
   SandpackLayout,
+  useSandpack,
 } from '@codesandbox/sandpack-react';
+import { atomDark } from '@codesandbox/sandpack-themes';
+import {
+  Monitor,
+  Tablet,
+  Smartphone,
+  Code,
+  Columns,
+  RefreshCw,
+  ExternalLink,
+  Download,
+  Copy,
+  Check,
+  Maximize2,
+} from 'lucide-react';
 
-// ============================================
-// TYPES
-// ============================================
+export type ViewMode = 'desktop' | 'tablet' | 'mobile' | 'code' | 'split';
 
 interface SandpackPreviewProps {
   code: string;
-  showConsole?: boolean;
+  language?: 'html' | 'react' | 'nextjs' | 'vanilla';
+  viewMode?: ViewMode;
+  onViewModeChange?: (mode: ViewMode) => void;
+  onCodeChange?: (code: string) => void;
 }
 
-// ============================================
-// HELPERS
-// ============================================
+// Device dimensions
+const DEVICE_SIZES = {
+  desktop: { width: '100%', height: '100%' },
+  tablet: { width: '768px', height: '1024px' },
+  mobile: { width: '375px', height: '812px' },
+};
 
-/**
- * Detect if code is a full HTML document or a React/JS snippet
- */
-function detectCodeType(code: string): 'html' | 'react' {
-  const trimmed = code.trim();
-  if (
-    trimmed.startsWith('<!DOCTYPE') ||
-    trimmed.startsWith('<html') ||
-    trimmed.startsWith('<HTML') ||
-    (trimmed.startsWith('<') && !trimmed.includes('import ') && !trimmed.includes('export '))
-  ) {
-    return 'html';
-  }
-  if (
-    trimmed.includes('import React') ||
-    trimmed.includes('from "react"') ||
-    trimmed.includes("from 'react'") ||
-    trimmed.includes('useState') ||
-    trimmed.includes('useEffect') ||
-    trimmed.includes('export default')
-  ) {
-    return 'react';
-  }
-  return 'html';
-}
+// Refresh button component that uses Sandpack context
+const RefreshButton: React.FC = () => {
+  const { dispatch } = useSandpack();
+  
+  return (
+    <button
+      onClick={() => dispatch({ type: 'refresh' })}
+      className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+      title="Refresh preview"
+    >
+      <RefreshCw className="w-4 h-4" />
+    </button>
+  );
+};
 
-/**
- * For HTML mode — wrap in a static template so Sandpack can render it
- */
-function buildHtmlFiles(code: string) {
+// Convert HTML to Sandpack-compatible format
+function htmlToSandpackFiles(code: string) {
+  // Extract CSS from style tags
+  const styleMatch = code.match(/<style[^>]*>([\s\S]*?)<\/style>/gi);
+  const styles = styleMatch 
+    ? styleMatch.map(s => s.replace(/<\/?style[^>]*>/gi, '')).join('\n')
+    : '';
+
+  // Extract JS from script tags (excluding CDN scripts)
+  const scriptMatch = code.match(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/gi);
+  const scripts = scriptMatch
+    ? scriptMatch.map(s => s.replace(/<\/?script[^>]*>/gi, '')).join('\n')
+    : '';
+
   return {
     '/index.html': code,
+    '/styles.css': styles || '/* No embedded styles */',
+    '/index.js': scripts || '// No embedded scripts',
   };
 }
 
-/**
- * For React mode — set up proper entry files
- */
-function buildReactFiles(code: string) {
-  // Check if it already has an App component export
-  const hasDefaultExport = code.includes('export default');
-
-  const appCode = hasDefaultExport
-    ? code
-    : `${code}\n\nexport default function App() { return <div>App</div>; }`;
-
+// Convert React code to Sandpack format
+function reactToSandpackFiles(code: string) {
   return {
-    '/App.js': appCode,
-    '/index.js': `import React, { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App";
+    '/App.tsx': code,
+    '/index.tsx': `
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
 
-const root = createRoot(document.getElementById("root"));
-root.render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);`,
+const root = createRoot(document.getElementById('root')!);
+root.render(<App />);
+    `.trim(),
   };
 }
 
-// ============================================
-// COMPONENT
-// ============================================
+const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
+  code,
+  language = 'html',
+  viewMode = 'desktop',
+  onViewModeChange,
+  onCodeChange,
+}) => {
+  const [copied, setCopied] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
-const SandpackPreview: React.FC<SandpackPreviewProps> = ({ code, showConsole = false }) => {
-  const [consoleOpen, setConsoleOpen] = useState(showConsole);
-
-  const { codeType, files, template } = useMemo(() => {
-    const type = detectCodeType(code);
-    if (type === 'react') {
-      return {
-        codeType: type,
-        files: buildReactFiles(code),
-        template: 'react' as const,
-      };
+  // Determine template and files based on language
+  const getTemplateConfig = useCallback(() => {
+    switch (language) {
+      case 'react':
+      case 'nextjs':
+        return {
+          template: 'react-ts' as const,
+          files: reactToSandpackFiles(code),
+        };
+      case 'vanilla':
+        return {
+          template: 'vanilla' as const,
+          files: { '/index.js': code, '/index.html': '<div id="app"></div>' },
+        };
+      case 'html':
+      default:
+        return {
+          template: 'static' as const,
+          files: htmlToSandpackFiles(code),
+        };
     }
-    return {
-      codeType: type,
-      files: buildHtmlFiles(code),
-      template: 'static' as const,
-    };
-  }, [code]);
+  }, [code, language]);
 
-  if (!code.trim()) {
+  const { template, files } = getTemplateConfig();
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleExport = () => {
+    // Export to CodeSandbox
+    const parameters = btoa(JSON.stringify({ files }));
+    window.open(`https://codesandbox.io/api/v1/sandboxes/define?parameters=${parameters}`, '_blank');
+  };
+
+  const handleDownload = () => {
+    const blob = new Blob([code], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = language === 'html' ? 'index.html' : 'App.tsx';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Empty state
+  if (!code) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-[#0a0a12]">
-        <p className="text-xs text-gray-600">No code to preview</p>
+      <div className="flex flex-col items-center justify-center h-full bg-canvas-dark text-gray-400">
+        <div className="w-20 h-20 mb-6 rounded-2xl bg-canvas-card flex items-center justify-center">
+          <Monitor className="w-10 h-10 opacity-30" />
+        </div>
+        <p className="text-lg font-medium mb-2">No preview yet</p>
+        <p className="text-sm text-gray-500">Generate some code to see it live here</p>
       </div>
     );
   }
 
+  const deviceStyle = DEVICE_SIZES[viewMode as keyof typeof DEVICE_SIZES] || DEVICE_SIZES.desktop;
+
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-[#0a0a12]">
-      {/* Console toggle */}
-      <div className="flex items-center justify-end px-2 py-1 bg-[#0c0c16] border-b border-white/[0.04]">
-        <button
-          onClick={() => setConsoleOpen(!consoleOpen)}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-medium transition-all ${
-            consoleOpen
-              ? 'bg-violet-500/15 text-violet-400'
-              : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'
-          }`}
-        >
-          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          Console
-        </button>
+    <div className={`flex flex-col h-full bg-canvas-darker ${isFullscreen ? 'fixed inset-0 z-50' : ''}`}>
+      {/* Toolbar */}
+      <div className="flex items-center justify-between px-4 py-2 bg-canvas-card border-b border-canvas-border">
+        {/* View Mode Buttons */}
+        <div className="flex items-center gap-1 p-1 bg-canvas-darker rounded-lg">
+          {[
+            { mode: 'desktop' as ViewMode, icon: Monitor, label: 'Desktop' },
+            { mode: 'tablet' as ViewMode, icon: Tablet, label: 'Tablet' },
+            { mode: 'mobile' as ViewMode, icon: Smartphone, label: 'Mobile' },
+            { mode: 'code' as ViewMode, icon: Code, label: 'Code' },
+            { mode: 'split' as ViewMode, icon: Columns, label: 'Split' },
+          ].map(({ mode, icon: Icon, label }) => (
+            <button
+              key={mode}
+              onClick={() => onViewModeChange?.(mode)}
+              className={`p-2 rounded-md transition-all ${
+                viewMode === mode
+                  ? 'bg-canvas-accent text-white'
+                  : 'text-gray-400 hover:text-white hover:bg-white/5'
+              }`}
+              title={label}
+            >
+              <Icon className="w-4 h-4" />
+            </button>
+          ))}
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center gap-2 text-gray-400">
+          <RefreshButton />
+          <button
+            onClick={handleCopy}
+            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+            title="Copy code"
+          >
+            {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
+          </button>
+          <button
+            onClick={handleDownload}
+            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+            title="Download"
+          >
+            <Download className="w-4 h-4" />
+          </button>
+          <button
+            onClick={handleExport}
+            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+            title="Open in CodeSandbox"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => setIsFullscreen(!isFullscreen)}
+            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+            title="Fullscreen"
+          >
+            <Maximize2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Sandpack */}
+      {/* Preview Area */}
       <div className="flex-1 overflow-hidden">
         <SandpackProvider
           template={template}
           files={files}
-          theme="dark"
+          theme={atomDark}
           options={{
-            recompileMode: 'delayed',
-            recompileDelay: 500,
+            externalResources: [
+              'https://cdn.tailwindcss.com',
+              'https://unpkg.com/lucide@latest',
+            ],
           }}
         >
-          <SandpackLayout
-            style={{
-              border: 'none',
-              borderRadius: 0,
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <div style={{ flex: consoleOpen ? '1 1 60%' : '1 1 100%', overflow: 'hidden' }}>
-              <SandpackPreviewComponent
-                showNavigator={false}
-                showOpenInCodeSandbox={false}
-                showRefreshButton={true}
-                style={{ height: '100%' }}
+          {viewMode === 'code' ? (
+            <SandpackCodeEditor
+              style={{ height: '100%' }}
+              showLineNumbers
+              showInlineErrors
+              wrapContent
+            />
+          ) : viewMode === 'split' ? (
+            <SandpackLayout>
+              <SandpackCodeEditor
+                style={{ height: '100%', minWidth: '50%' }}
+                showLineNumbers
+                showInlineErrors
               />
-            </div>
-            {consoleOpen && (
+              <SandpackPreviewPane
+                style={{ height: '100%' }}
+                showOpenInCodeSandbox={false}
+                showRefreshButton={false}
+              />
+            </SandpackLayout>
+          ) : (
+            <div className="h-full flex items-center justify-center p-4 bg-[#1a1a2e]">
               <div
+                className={`bg-white rounded-lg overflow-hidden shadow-2xl transition-all duration-300 ${
+                  viewMode === 'mobile' ? 'rounded-[2rem] border-8 border-gray-800' : ''
+                } ${viewMode === 'tablet' ? 'rounded-2xl border-4 border-gray-700' : ''}`}
                 style={{
-                  flex: '0 0 200px',
-                  borderTop: '1px solid rgba(255,255,255,0.06)',
-                  overflow: 'auto',
+                  width: deviceStyle.width,
+                  height: deviceStyle.height,
+                  maxWidth: '100%',
+                  maxHeight: '100%',
                 }}
               >
-                <SandpackConsole
-                  showHeader={false}
-                  style={{ height: '100%' }}
+                {viewMode === 'mobile' && (
+                  <div className="h-6 bg-gray-800 flex items-center justify-center">
+                    <div className="w-20 h-4 bg-black rounded-full" />
+                  </div>
+                )}
+                <SandpackPreviewPane
+                  style={{ height: viewMode === 'mobile' ? 'calc(100% - 24px)' : '100%' }}
+                  showOpenInCodeSandbox={false}
+                  showRefreshButton={false}
                 />
               </div>
-            )}
-          </SandpackLayout>
+            </div>
+          )}
         </SandpackProvider>
       </div>
     </div>
   );
 };
 
-export default SandpackPreview;
+export default SandpackPreviewComponent;
