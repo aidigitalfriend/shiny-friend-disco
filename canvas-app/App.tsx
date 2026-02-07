@@ -365,7 +365,8 @@ const App: React.FC = () => {
           </div>
         </div>
 
-        {/* Model Selector Bar */}
+        {/* Model Selector Bar — only when authed */}
+        {authChecked && user && hasValidPlan && (
         <div className="px-4 py-2 border-b border-white/[0.04]">
           <div className="relative" ref={modelMenuRef}>
             <button onClick={() => setShowModelMenu(!showModelMenu)}
@@ -378,9 +379,9 @@ const App: React.FC = () => {
             {showModelMenu && (
               <div className="absolute top-full left-0 right-0 mt-1 bg-[#16162a] border border-white/[0.08] rounded-xl shadow-2xl shadow-black/60 z-50 p-1 overflow-hidden">
                 {MODELS.map(m => (
-                  <button key={m.id} onClick={() => { setSelectedModel(m); setShowModelMenu(false); }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all ${selectedModel.id === m.id ? 'bg-violet-500/10 ring-1 ring-violet-500/20' : 'hover:bg-white/[0.04]'}`}>
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${selectedModel.id === m.id ? 'bg-violet-400' : 'bg-gray-600'}`} />
+                  <button key={m.provider} onClick={() => { setSelectedModel(m); setShowModelMenu(false); }}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all ${selectedModel.provider === m.provider ? 'bg-violet-500/10 ring-1 ring-violet-500/20' : 'hover:bg-white/[0.04]'}`}>
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${selectedModel.provider === m.provider ? 'bg-violet-400' : 'bg-gray-600'}`} />
                     <div>
                       <p className="text-xs font-medium text-gray-200">{m.name}</p>
                       <p className="text-[10px] text-gray-500">{m.description}</p>
@@ -391,6 +392,7 @@ const App: React.FC = () => {
             )}
           </div>
         </div>
+        )}
 
         {/* Main Chat Area */}
         <div className="flex-1 overflow-y-auto custom-scrollbar">
@@ -414,53 +416,77 @@ const App: React.FC = () => {
             </div>
           )}
 
-          {/* Welcome Screen (no app yet) */}
-          {!showHistory && !hasApp && !genState.isGenerating && (
-            <div className="p-5 space-y-6">
-
-              {/* Auth Banner — Login Required */}
-              {authChecked && !user && (
-                <div className="bg-gradient-to-br from-violet-500/10 to-indigo-500/10 border border-violet-500/20 rounded-2xl p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-8 h-8 bg-violet-500/20 rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-violet-200">Sign in to get started</p>
-                      <p className="text-[10px] text-gray-500">Free account required to build apps</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-2 mt-3">
-                    <a href="https://onelastai.co/auth/login" className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg shadow-violet-500/20">
-                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
-                      Log In
-                    </a>
-                    <a href="https://onelastai.co/auth/signup" className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 bg-white/[0.06] hover:bg-white/[0.1] text-gray-300 text-xs font-medium rounded-xl border border-white/[0.08] transition-all">
-                      Sign Up Free
-                    </a>
-                  </div>
+          {/* ===== FULL-SCREEN AUTH GATE — Login Required ===== */}
+          {!showHistory && authChecked && !user && (
+            <div className="flex-1 flex items-center justify-center p-6">
+              <div className="w-full max-w-sm text-center space-y-6">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-violet-500/20 to-indigo-500/20 rounded-3xl border border-violet-500/10 mx-auto">
+                  <svg className="w-10 h-10 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                 </div>
-              )}
+                <div>
+                  <h2 className="text-xl font-bold text-gray-100 mb-2">Sign in to start building</h2>
+                  <p className="text-sm text-gray-500 leading-relaxed max-w-[300px] mx-auto">
+                    Create a free account to use GenCraft AI App Builder. Build full-stack apps with AI in seconds.
+                  </p>
+                </div>
+                <div className="space-y-2.5 pt-2">
+                  <a href="https://onelastai.co/auth/login" className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-violet-500/20">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
+                    Log In
+                  </a>
+                  <a href="https://onelastai.co/auth/signup" className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-white/[0.06] hover:bg-white/[0.1] text-gray-300 text-sm font-medium rounded-xl border border-white/[0.08] transition-all">
+                    Create Free Account
+                  </a>
+                </div>
+                <div className="flex items-center justify-center gap-4 pt-4 text-[10px] text-gray-600">
+                  <span className="flex items-center gap-1"><svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg> Free to sign up</span>
+                  <span className="flex items-center gap-1"><svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg> AI-powered</span>
+                  <span className="flex items-center gap-1"><svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg> Secure</span>
+                </div>
+              </div>
+            </div>
+          )}
 
-              {/* Auth Banner — Plan Required */}
-              {authChecked && user && !hasValidPlan && (
-                <div className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/20 rounded-2xl p-4">
-                  <div className="flex items-center gap-2 mb-1">
-                    <div className="w-8 h-8 bg-amber-500/20 rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-amber-200">Upgrade to build apps</p>
-                      <p className="text-[10px] text-gray-500">Hi {user.name || user.email}! You need an active plan.</p>
-                    </div>
-                  </div>
-                  <a href="https://onelastai.co/pricing" className="mt-3 flex items-center justify-center gap-1.5 w-full px-3 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg shadow-amber-500/20">
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          {/* ===== FULL-SCREEN AUTH GATE — Plan Required ===== */}
+          {!showHistory && authChecked && user && !hasValidPlan && !hasApp && !genState.isGenerating && (
+            <div className="flex-1 flex items-center justify-center p-6">
+              <div className="w-full max-w-sm text-center space-y-6">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-amber-500/20 to-orange-500/20 rounded-3xl border border-amber-500/10 mx-auto">
+                  <svg className="w-10 h-10 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-100 mb-2">Upgrade to build apps</h2>
+                  <p className="text-sm text-gray-500 leading-relaxed max-w-[300px] mx-auto">
+                    Hi {user.name || user.email}! You need a Weekly or Monthly plan to generate apps with GenCraft.
+                  </p>
+                </div>
+                <div className="space-y-2.5 pt-2">
+                  <a href="https://onelastai.co/pricing" className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-amber-500/20">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                     View Plans & Pricing
                   </a>
                 </div>
-              )}
+                <div className="grid grid-cols-3 gap-3 pt-4">
+                  <div className="bg-white/[0.03] rounded-xl p-3 border border-white/[0.04]">
+                    <p className="text-lg mb-1">🚀</p>
+                    <p className="text-[10px] text-gray-400 font-medium">Unlimited Builds</p>
+                  </div>
+                  <div className="bg-white/[0.03] rounded-xl p-3 border border-white/[0.04]">
+                    <p className="text-lg mb-1">🌐</p>
+                    <p className="text-[10px] text-gray-400 font-medium">Deploy & Share</p>
+                  </div>
+                  <div className="bg-white/[0.03] rounded-xl p-3 border border-white/[0.04]">
+                    <p className="text-lg mb-1">🤖</p>
+                    <p className="text-[10px] text-gray-400 font-medium">5 AI Models</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
+          {/* Welcome Screen (authed with plan — no app yet) */}
+          {!showHistory && authChecked && user && hasValidPlan && !hasApp && !genState.isGenerating && (
+            <div className="p-5 space-y-6">
               <div className="text-center pt-6 pb-2">
                 <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-violet-500/20 to-indigo-500/20 rounded-2xl mb-4 border border-violet-500/10">
                   <svg className="w-7 h-7 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" /></svg>
@@ -484,6 +510,16 @@ const App: React.FC = () => {
                     <svg className="w-3.5 h-3.5 text-gray-700 group-hover:text-violet-400 shrink-0 ml-auto transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                   </button>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Loading auth check */}
+          {!showHistory && !authChecked && (
+            <div className="flex-1 flex items-center justify-center p-6">
+              <div className="text-center space-y-3">
+                <svg className="w-6 h-6 animate-spin text-violet-400 mx-auto" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+                <p className="text-xs text-gray-500">Loading...</p>
               </div>
             </div>
           )}
@@ -534,45 +570,9 @@ const App: React.FC = () => {
           )}
         </div>
 
-        {/* Chat Input */}
+        {/* Chat Input — only visible when authenticated with a valid plan */}
+        {authChecked && user && hasValidPlan && (
         <div className="p-3 border-t border-white/[0.06]">
-          {genState.error === '__LOGIN_REQUIRED__' && (
-            <div className="mb-2 px-3 py-3 bg-violet-500/10 border border-violet-500/20 rounded-xl">
-              <div className="flex items-center gap-2 mb-2">
-                <svg className="w-4 h-4 text-violet-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                <p className="text-xs text-violet-200 font-medium">Sign in to start building</p>
-                <button onClick={() => setGenState(s => ({ ...s, error: null }))} className="ml-auto text-violet-500 hover:text-violet-300 shrink-0">
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-              </div>
-              <p className="text-[11px] text-gray-400 mb-2.5">Create a free account to use GenCraft AI App Builder.</p>
-              <div className="flex gap-2">
-                <a href="https://onelastai.co/auth/login" className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold rounded-lg transition-all">
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
-                  Log In
-                </a>
-                <a href="https://onelastai.co/auth/signup" className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-white/[0.06] hover:bg-white/[0.1] text-gray-300 text-xs font-medium rounded-lg border border-white/[0.08] transition-all">
-                  Create Account
-                </a>
-              </div>
-            </div>
-          )}
-          {genState.error === '__PLAN_REQUIRED__' && (
-            <div className="mb-2 px-3 py-3 bg-amber-500/10 border border-amber-500/20 rounded-xl">
-              <div className="flex items-center gap-2 mb-2">
-                <svg className="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-                <p className="text-xs text-amber-200 font-medium">Active plan required</p>
-                <button onClick={() => setGenState(s => ({ ...s, error: null }))} className="ml-auto text-amber-500 hover:text-amber-300 shrink-0">
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-              </div>
-              <p className="text-[11px] text-gray-400 mb-2.5">You need a Weekly or Monthly plan to generate apps with GenCraft.</p>
-              <a href="https://onelastai.co/pricing" className="flex items-center justify-center gap-1.5 w-full px-3 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-bold rounded-lg transition-all shadow-lg shadow-amber-500/20">
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-                View Plans & Pricing
-              </a>
-            </div>
-          )}
           {genState.error && genState.error !== '__LOGIN_REQUIRED__' && genState.error !== '__PLAN_REQUIRED__' && (
             <div className="mb-2 px-3 py-2 bg-red-500/10 border border-red-500/15 rounded-xl flex items-start gap-2">
               <svg className="w-4 h-4 text-red-400 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" /></svg>
@@ -605,6 +605,7 @@ const App: React.FC = () => {
             Enter to send &middot; Shift+Enter for new line
           </p>
         </div>
+        )}
       </div>
 
       {/* ===== RIGHT: PREVIEW PANEL ===== */}
