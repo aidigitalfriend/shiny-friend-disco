@@ -33,10 +33,20 @@ const calculateExpiryDate = (plan, startDate) => {
   case 'monthly':
     date.setMonth(date.getMonth() + 1);
     break;
+  case 'yearly':
+    date.setFullYear(date.getFullYear() + 1);
+    break;
   default:
     throw new Error(`Invalid plan: ${plan}`);
   }
   return date;
+};
+
+// GenCraft Pro pricing (canvas-app)
+const GENCRAFT_PRICES = {
+  weekly: 7,
+  monthly: 19,
+  yearly: 120,
 };
 
 // ============================================
@@ -44,19 +54,25 @@ const calculateExpiryDate = (plan, startDate) => {
 // ============================================
 router.post('/subscribe', async (req, res) => {
   try {
-    const { userId, agentId, plan } = req.body;
+    const { userId, agentId, plan, email, userEmail, successUrl, cancelUrl } = req.body;
 
     if (!userId || !agentId || !plan) {
       return res.status(400).json({
+        success: false,
         error: 'Missing required fields: userId, agentId, plan',
       });
     }
 
-    // Validate plan and set price
-    const prices = { daily: 1, weekly: 5, monthly: 15 };
+    // Determine prices based on agent
+    const isGencraft = agentId === 'gencraft-pro';
+    const prices = isGencraft
+      ? GENCRAFT_PRICES
+      : { daily: 1, weekly: 5, monthly: 15 };
+
     if (!prices[plan]) {
       return res.status(400).json({
-        error: 'Invalid plan. Choose: daily, weekly, or monthly',
+        success: false,
+        error: `Invalid plan. Choose: ${Object.keys(prices).join(', ')}`,
       });
     }
 
@@ -72,16 +88,83 @@ router.post('/subscribe', async (req, res) => {
 
     if (existingSubscription) {
       return res.status(409).json({
-        error: 'Active subscription already exists for this agent',
+        success: false,
+        alreadySubscribed: true,
+        error: 'You already have an active plan! Enjoy building.',
         subscription: existingSubscription,
       });
     }
 
-    // Calculate expiry date
+    // If Stripe is configured and we have success/cancel URLs, create a Stripe Checkout Session
+    if (process.env.STRIPE_SECRET_KEY && successUrl && cancelUrl) {
+      try {
+        const stripeInstance = getStripe();
+
+        // Look up Stripe price ID from env vars
+        const envPrefix = agentId.toUpperCase().replace(/-/g, '_');
+        const priceId = process.env[`STRIPE_PRICE_${envPrefix}_${plan.toUpperCase()}`]
+          || process.env[`STRIPE_PRICE_${plan.toUpperCase()}`]
+          || null;
+
+        if (priceId) {
+          // Create Stripe Checkout Session with existing price ID
+          const session = await stripeInstance.checkout.sessions.create({
+            mode: 'payment',
+            payment_method_types: ['card'],
+            line_items: [{ price: priceId, quantity: 1 }],
+            customer_email: email || userEmail,
+            client_reference_id: userId,
+            metadata: { userId, agentId, agentName: agentId, plan },
+            success_url: successUrl,
+            cancel_url: cancelUrl,
+            allow_promotion_codes: true,
+          });
+
+          return res.json({
+            success: true,
+            url: session.url,
+            sessionId: session.id,
+          });
+        }
+
+        // No price ID configured — create a dynamic price in Stripe
+        const session = await stripeInstance.checkout.sessions.create({
+          mode: 'payment',
+          payment_method_types: ['card'],
+          line_items: [{
+            price_data: {
+              currency: 'usd',
+              product_data: {
+                name: `GenCraft Pro — ${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan`,
+                description: `${plan === 'weekly' ? '7 days' : plan === 'monthly' ? '30 days' : '1 year'} of AI app building access`,
+              },
+              unit_amount: prices[plan] * 100, // cents
+            },
+            quantity: 1,
+          }],
+          customer_email: email || userEmail,
+          client_reference_id: userId,
+          metadata: { userId, agentId, agentName: agentId, plan },
+          success_url: successUrl,
+          cancel_url: cancelUrl,
+          allow_promotion_codes: true,
+        });
+
+        return res.json({
+          success: true,
+          url: session.url,
+          sessionId: session.id,
+        });
+      } catch (stripeError) {
+        console.error('Stripe checkout creation failed:', stripeError.message);
+        // Fall through to direct subscription creation
+      }
+    }
+
+    // Fallback: Create subscription directly without Stripe (e.g. dev/testing)
     const startDate = new Date();
     const expiryDate = calculateExpiryDate(plan, startDate);
 
-    // Create new subscription
     const subscription = await prisma.agentSubscription.create({
       data: {
         userId,
@@ -95,12 +178,13 @@ router.post('/subscribe', async (req, res) => {
     });
 
     res.status(201).json({
+      success: true,
       message: 'Subscription created successfully',
       subscription,
     });
   } catch (error) {
     console.error('Error creating subscription:', error);
-    res.status(500).json({ error: 'Failed to create subscription' });
+    res.status(500).json({ success: false, error: 'Failed to create subscription' });
   }
 });
 
@@ -243,9 +327,9 @@ router.put('/:subscriptionId', async (req, res) => {
 
     // Change plan if provided
     if (plan && plan !== subscription.plan) {
-      const prices = { daily: 1, weekly: 5, monthly: 15 };
+      const prices = { daily: 1, weekly: 5, monthly: 15, yearly: 120 };
       updateData.plan = plan;
-      updateData.price = prices[plan];
+      updateData.price = prices[plan] || 15;
       updateData.expiryDate = calculateExpiryDate(plan, subscription.startDate);
     }
 
@@ -470,7 +554,7 @@ router.post('/cancel', async (req, res) => {
 // ============================================
 router.post('/verify-session', async (req, res) => {
   try {
-    const { sessionId } = req.body;
+    const { sessionId, userId: bodyUserId } = req.body;
 
     if (!sessionId) {
       return res.status(400).json({
@@ -503,36 +587,13 @@ router.post('/verify-session', async (req, res) => {
       });
     }
 
-    // Get payment period object
-    const subscriptionData = session.subscription;
+    // Extract metadata from session (works for both payment and subscription mode)
+    const agentId = session.metadata?.agentId;
+    const agentName = session.metadata?.agentName;
+    const plan = session.metadata?.plan;
+    const userId = session.metadata?.userId || bodyUserId || session.client_reference_id;
 
-    if (!subscriptionData) {
-      console.error('❌ No subscription found in session');
-      return res.status(400).json({
-        success: false,
-        error: 'Subscription not found',
-      });
-    }
-
-    // Get customer email
-    const customer = session.customer;
-    const customerEmail = customer?.email || session.customer_email;
-
-    if (!customerEmail) {
-      console.error('❌ No customer email found');
-      return res.status(400).json({
-        success: false,
-        error: 'Customer information missing',
-      });
-    }
-
-    // Extract metadata
-    const agentId = subscriptionData.metadata?.agentId || session.metadata?.agentId;
-    const agentName = subscriptionData.metadata?.agentName || session.metadata?.agentName;
-    const plan = subscriptionData.metadata?.plan || session.metadata?.plan;
-    const userId = session.metadata?.userId;
-
-    if (!agentId || !agentName || !plan) {
+    if (!agentId || !plan) {
       console.error('❌ Missing metadata:', { agentId, agentName, plan });
       return res.status(400).json({
         success: false,
@@ -548,24 +609,41 @@ router.post('/verify-session', async (req, res) => {
       });
     }
 
-    console.log('✅ Payment verified successfully:', {
+    // Get customer email
+    const customer = session.customer;
+    const customerEmail = customer?.email || session.customer_email;
+
+    // Determine dates — handle both subscription mode and one-time payment mode
+    const subscriptionData = session.subscription;
+    let startDate, expiryDate, stripeSubId;
+
+    if (subscriptionData && typeof subscriptionData === 'object') {
+      // Subscription mode — use subscription period dates
+      startDate = new Date(subscriptionData.current_period_start * 1000);
+      expiryDate = new Date(subscriptionData.current_period_end * 1000);
+      stripeSubId = subscriptionData.id;
+    } else {
+      // One-time payment mode — calculate expiry from plan type
+      startDate = new Date();
+      expiryDate = calculateExpiryDate(plan, startDate);
+      stripeSubId = session.id; // Use session ID as reference
+    }
+
+    const price = session.amount_total ? session.amount_total / 100 : 0;
+
+    console.log('✅ Payment verified:', {
       sessionId,
       customerEmail,
       agentId,
-      agentName,
       plan,
-      amount: session.amount_total,
-      subscriptionId: subscriptionData.id,
+      price,
+      startDate: startDate.toISOString(),
+      expiryDate: expiryDate.toISOString(),
     });
 
-    // Use subscription period dates
-    const startDate = new Date(subscriptionData.current_period_start * 1000);
-    const expiryDate = new Date(subscriptionData.current_period_end * 1000);
-    const price = session.amount_total ? session.amount_total / 100 : 0;
-
-    // Check if subscription already exists by Stripe ID
+    // Check if subscription already exists for this session/stripe reference
     const existingByStripeId = await prisma.agentSubscription.findFirst({
-      where: { stripeSubscriptionId: subscriptionData.id },
+      where: { stripeSubscriptionId: stripeSubId },
     });
 
     if (existingByStripeId) {
@@ -615,7 +693,7 @@ router.post('/verify-session', async (req, res) => {
           price,
           startDate,
           expiryDate,
-          stripeSubscriptionId: subscriptionData.id,
+          stripeSubscriptionId: stripeSubId,
         },
       });
     } else {
@@ -629,7 +707,7 @@ router.post('/verify-session', async (req, res) => {
           status: 'active',
           startDate,
           expiryDate,
-          stripeSubscriptionId: subscriptionData.id,
+          stripeSubscriptionId: stripeSubId,
         },
       });
     }

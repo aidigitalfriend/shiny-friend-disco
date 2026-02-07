@@ -8,7 +8,7 @@ import React, { useState } from 'react';
 import { Zap, Crown, Infinity, Check, Loader2, ArrowRight, X, Shield, Clock, Sparkles } from 'lucide-react';
 
 interface PricingPlan {
-  id: 'weekly' | 'monthly' | 'lifetime';
+  id: 'weekly' | 'monthly' | 'yearly';
   name: string;
   price: number;
   period: string;
@@ -60,7 +60,7 @@ const PLANS: PricingPlan[] = [
     gradient: 'from-violet-500 to-purple-600',
   },
   {
-    id: 'lifetime',
+    id: 'yearly',
     name: 'Yearly',
     price: 120,
     period: '1 year',
@@ -220,10 +220,10 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
                   <span className="text-4xl font-bold text-white">${plan.price}</span>
                   <span className="text-white/40 text-sm">/ {plan.period}</span>
                 </div>
-                {plan.id !== 'lifetime' && (
+                {plan.id !== 'yearly' && (
                   <p className="text-white/30 text-xs mt-1">One-time payment • No auto-renew</p>
                 )}
-                {plan.id === 'lifetime' && (
+                {plan.id === 'yearly' && (
                   <p className="text-amber-400/70 text-xs mt-1">One-time payment • 365 days access</p>
                 )}
               </div>

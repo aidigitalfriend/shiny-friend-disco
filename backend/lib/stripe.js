@@ -260,6 +260,20 @@ const AGENT_PRODUCTS = {
       priceId: process.env.STRIPE_PRICE_ROOK_JOKEY_MONTHLY || '',
     },
   },
+  'gencraft-pro': {
+    weekly: {
+      productId: process.env.STRIPE_PRODUCT_GENCRAFT_PRO_WEEKLY || '',
+      priceId: process.env.STRIPE_PRICE_GENCRAFT_PRO_WEEKLY || '',
+    },
+    monthly: {
+      productId: process.env.STRIPE_PRODUCT_GENCRAFT_PRO_MONTHLY || '',
+      priceId: process.env.STRIPE_PRICE_GENCRAFT_PRO_MONTHLY || '',
+    },
+    yearly: {
+      productId: process.env.STRIPE_PRODUCT_GENCRAFT_PRO_YEARLY || '',
+      priceId: process.env.STRIPE_PRICE_GENCRAFT_PRO_YEARLY || '',
+    },
+  },
 };
 function getAgentSubscriptionPlan(agentId, plan) {
   const agentProducts = AGENT_PRODUCTS[agentId];
@@ -272,8 +286,8 @@ function getAgentSubscriptionPlan(agentId, plan) {
       `Product/price IDs not configured for agent ${agentId} plan ${plan}`,
     );
   }
-  const intervals = { daily: 'day', weekly: 'week', monthly: 'month' };
-  const prices = { daily: 1, weekly: 5, monthly: 15 };
+  const intervals = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' };
+  const prices = { daily: 1, weekly: 5, monthly: 15, yearly: 120 };
   return {
     id: plan,
     name: `${agentId} ${plan.charAt(0).toUpperCase() + plan.slice(1)} Access`,
