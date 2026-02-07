@@ -6,18 +6,14 @@ export interface ChatMessage {
 }
 
 export type ModelProvider =
-  | 'OpenAI'
-  | 'Anthropic'
-  | 'Groq'
-  | 'Mistral'
-  | 'Cohere'
-  | 'xAI'
-  | 'Gemini'
-  | 'Maula AI'
-  | 'One Last AI'
-  | 'Designer'
-  | 'Code Expert'
-  | 'Speed AI';
+  | 'openai'
+  | 'anthropic'
+  | 'groq'
+  | 'mistral'
+  | 'cohere'
+  | 'xai'
+  | 'gemini'
+  | 'cerebras';
 
 export interface ModelOption {
   id: string;

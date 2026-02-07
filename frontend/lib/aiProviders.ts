@@ -247,51 +247,51 @@ export function getAgentProviderOptions(agentId: string): ProviderModelOption[] 
 // ============================================================================
 // GET AGENT-SPECIFIC CANVAS PROVIDER OPTIONS
 // ============================================================================
-// For Canvas app - CODE-FOCUSED providers only for building UI/apps
-// Order: Cerebras (fast code) → Grok (planning) → Gemini → Anthropic (fallback)
+// For Canvas Build - Anthropic primary for code generation
+// Order: Anthropic (best code) → Cerebras (fast) → xAI → Gemini
 // User-friendly names - no technical AI brand names exposed
 // ============================================================================
 export function getAgentCanvasProviders(agentId: string, agentName?: string): Record<string, { name: string; models: { id: string; name: string }[] }> {
   return {
-    // 1. Code Builder - Cerebras (fastest for code generation)
-    cerebras: {
-      name: '⚡ Fast Code',
-      models: [
-        { id: 'llama-3.3-70b', name: 'Llama 3.3 70B' },
-      ],
-    },
-    // 2. Grok - xAI (great for planning & reasoning)
-    xai: {
-      name: '🧠 Planner',
-      models: [
-        { id: 'grok-2-latest', name: 'Grok 2' },
-      ],
-    },
-    // 3. Gemini - Google (multimodal, good for UI)
-    gemini: {
-      name: '🎨 Designer',
-      models: [
-        { id: 'gemini-2.0-flash-exp', name: 'Gemini 2.0 Flash' },
-      ],
-    },
-    // 4. Anthropic - Claude (fallback, high quality)
+    // 1. Anthropic - Claude (primary, best code quality)
     anthropic: {
       name: '✨ Smart Code',
       models: [
-        { id: 'claude-3-5-sonnet-20241022', name: 'Claude 3.5 Sonnet' },
+        { id: 'auto', name: 'Auto (Best Available)' },
+      ],
+    },
+    // 2. Code Builder - Cerebras (fastest for code generation)
+    cerebras: {
+      name: '⚡ Fast Code',
+      models: [
+        { id: 'auto', name: 'Auto (Best Available)' },
+      ],
+    },
+    // 3. Grok - xAI (great for planning & reasoning)
+    xai: {
+      name: '🧠 Planner',
+      models: [
+        { id: 'auto', name: 'Auto (Best Available)' },
+      ],
+    },
+    // 4. Gemini - Google (multimodal, good for UI)
+    gemini: {
+      name: '🎨 Designer',
+      models: [
+        { id: 'auto', name: 'Auto (Best Available)' },
       ],
     },
   };
 }
 
-// Canvas default provider is Cerebras (fast code generation)
+// Canvas Build default provider is Anthropic (best code quality)
 export function getCanvasDefaultProvider(): string {
-  return 'cerebras';
+  return 'anthropic';
 }
 
-// Canvas default model is Llama 3.3 70B
+// Canvas Build default model is auto (let backend pick best)
 export function getCanvasDefaultModel(): string {
-  return 'llama-3.3-70b';
+  return 'auto';
 }
 
 // ============================================================================

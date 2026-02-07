@@ -99,10 +99,9 @@ async function generateWithGroq(
 
   messages.push({ role: 'user', content: prompt });
 
-  // Map model IDs to Groq models
+  // Use auto model resolution - default to latest
   let actualModel = 'llama-3.3-70b-versatile';
-  if (modelId === 'mixtral-8x7b') actualModel = 'mixtral-8x7b-32768';
-  if (modelId === 'llama-3.1-8b') actualModel = 'llama-3.1-8b-instant';
+  if (modelId && modelId !== 'auto') actualModel = modelId;
 
   const response = await groq.chat.completions.create({
     model: actualModel,
@@ -180,10 +179,9 @@ async function generateWithMistral(
 
   messages.push({ role: 'user', content: prompt });
 
-  // Map model IDs to Mistral models
+  // Use auto model resolution - default to latest
   let actualModel = 'mistral-large-latest';
-  if (modelId === 'mistral-small') actualModel = 'mistral-small-latest';
-  if (modelId === 'codestral') actualModel = 'codestral-latest';
+  if (modelId && modelId !== 'auto') actualModel = modelId;
 
   const response = await mistral.chat.completions.create({
     model: actualModel,
@@ -237,10 +235,9 @@ async function generateWithCohere(
 </html>`;
   }
 
-  // Map model IDs to Cohere models
+  // Use auto model resolution - default to latest
   let actualModel = 'command-a-03-2025';
-  if (modelId === 'command-r-08-2024') actualModel = 'command-r-08-2024';
-  if (modelId === 'command-r7b-12-2024') actualModel = 'command-r7b-12-2024';
+  if (modelId && modelId !== 'auto') actualModel = modelId;
 
   // Build message history for Cohere
   const chatHistory: { role: string; message: string }[] = [];
@@ -356,11 +353,9 @@ async function generateWithXAI(
 
   messages.push({ role: 'user', content: prompt });
 
-  // Map model IDs to xAI models
-  let actualModel = 'grok-2-latest';
-  if (modelId === 'grok-3-mini') actualModel = 'grok-2-latest';
-  if (modelId === 'grok-2') actualModel = 'grok-2-latest';
-  if (modelId === 'grok-4') actualModel = 'grok-2-latest';
+  // Use auto model resolution - default to latest
+  let actualModel = 'grok-3-mini-fast';
+  if (modelId && modelId !== 'auto') actualModel = modelId;
 
   const response = await xai.chat.completions.create({
     model: actualModel,
@@ -436,11 +431,9 @@ async function generateWithGemini(
 
   contents.push({ role: 'user', parts: [{ text: prompt }] });
 
-  // Map model IDs to actual Gemini model names
-  let actualModel = 'gemini-1.5-flash';
-  if (modelId.includes('pro')) {
-    actualModel = 'gemini-1.5-pro';
-  }
+  // Use auto model resolution - default to latest
+  let actualModel = 'gemini-2.0-flash';
+  if (modelId && modelId !== 'auto') actualModel = modelId;
 
   const model = genAI.getGenerativeModel({
     model: actualModel,
@@ -517,11 +510,9 @@ async function generateWithOpenAI(
 
   messages.push({ role: 'user', content: prompt });
 
-  // Map model IDs
+  // Use auto model resolution - default to latest
   let actualModel = 'gpt-4o';
-  if (modelId === 'gpt-4o-mini') actualModel = 'gpt-4o-mini';
-  if (modelId === 'gpt-4.1') actualModel = 'gpt-4o';
-  if (modelId === 'o1-preview') actualModel = 'gpt-4o';
+  if (modelId && modelId !== 'auto') actualModel = modelId;
 
   const response = await openai.chat.completions.create({
     model: actualModel,
@@ -597,10 +588,9 @@ async function generateWithAnthropic(
 
   messages.push({ role: 'user', content: prompt });
 
-  // Map model IDs
-  let actualModel = 'claude-3-5-sonnet-20241022';
-  if (modelId === 'claude-3-opus') actualModel = 'claude-3-opus-20240229';
-  if (modelId === 'claude-3-haiku') actualModel = 'claude-3-5-haiku-20241022';
+  // Use auto model resolution - default to latest
+  let actualModel = 'claude-sonnet-4-20250514';
+  if (modelId && modelId !== 'auto') actualModel = modelId;
 
   const response = await anthropic.messages.create({
     model: actualModel,
@@ -626,13 +616,15 @@ export async function POST(request: NextRequest) {
     }
 
     let code: string;
-    const selectedProvider = provider || 'Anthropic';
+    // Normalize provider name to handle both lowercase (canvas-app) and PascalCase (canvas-build)
+    const rawProvider = provider || 'anthropic';
+    const normalizedProvider = rawProvider.toLowerCase();
 
-    switch (selectedProvider) {
-      case 'OpenAI':
+    switch (normalizedProvider) {
+      case 'openai':
         code = await generateWithOpenAI(prompt, modelId, currentCode, history);
         break;
-      case 'Anthropic':
+      case 'anthropic':
         code = await generateWithAnthropic(
           prompt,
           modelId,
@@ -640,19 +632,19 @@ export async function POST(request: NextRequest) {
           history
         );
         break;
-      case 'Groq':
+      case 'groq':
         code = await generateWithGroq(prompt, modelId, currentCode, history);
         break;
-      case 'Mistral':
+      case 'mistral':
         code = await generateWithMistral(prompt, modelId, currentCode, history);
         break;
-      case 'Cohere':
+      case 'cohere':
         code = await generateWithCohere(prompt, modelId, currentCode, history);
         break;
-      case 'xAI':
+      case 'xai':
         code = await generateWithXAI(prompt, modelId, currentCode, history);
         break;
-      case 'Gemini':
+      case 'gemini':
         code = await generateWithGemini(
           prompt,
           modelId,
@@ -675,7 +667,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       code,
       success: true,
-      provider: selectedProvider,
+      provider: rawProvider,
     });
   } catch (error) {
     console.error('Canvas generation error:', error);

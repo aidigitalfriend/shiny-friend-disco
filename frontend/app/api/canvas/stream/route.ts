@@ -136,11 +136,13 @@ const IMAGE_TO_CODE_INSTRUCTION = `You are a friendly design-to-code wizard! You
 7) Pay attention to shadows, gradients, and subtle details
 8) Complete partial designs maintaining the style`;
 
-const PROVIDER_PRIORITY: ReadonlyArray<'Cerebras' | 'XAI' | 'Gemini' | 'Anthropic'> = [
+const PROVIDER_PRIORITY: ReadonlyArray<'Anthropic' | 'Cerebras' | 'XAI' | 'Gemini' | 'Mistral' | 'OpenAI'> = [
+  'Anthropic',
   'Cerebras',
   'XAI',
   'Gemini',
-  'Anthropic',
+  'Mistral',
+  'OpenAI',
 ];
 
 function getProviderQueue(requested?: string) {
@@ -246,6 +248,24 @@ export async function POST(request: NextRequest) {
                 currentCode,
                 history
               );
+            } else if (candidate === 'Mistral') {
+              await streamWithMistral(
+                controller,
+                encoder,
+                prompt,
+                modelId,
+                currentCode,
+                history
+              );
+            } else if (candidate === 'OpenAI') {
+              await streamWithOpenAI(
+                controller,
+                encoder,
+                prompt,
+                modelId,
+                currentCode,
+                history
+              );
             } else {
               // Anthropic fallback
               await streamWithAnthropic(
@@ -344,7 +364,7 @@ async function streamWithCerebras(
 
     messages.push({ role: 'user', content: prompt });
 
-    const actualModel = modelId && modelId !== 'auto' ? modelId : 'llama-3.3-70b';
+    const actualModel = (modelId && modelId !== 'auto') ? modelId : 'llama-3.3-70b';
 
     const stream = await cerebras.chat.completions.create({
       model: actualModel,
@@ -412,8 +432,7 @@ async function streamWithMistral(
     messages.push({ role: 'user', content: prompt });
 
     let actualModel = 'mistral-large-latest';
-    if (modelId === 'mistral-small') actualModel = 'mistral-small-latest';
-    if (modelId === 'codestral') actualModel = 'codestral-latest';
+    if (modelId && modelId !== 'auto') actualModel = modelId;
 
     const stream = await mistral.chat.completions.create({
       model: actualModel,
@@ -481,7 +500,7 @@ async function streamWithXAI(
 
     messages.push({ role: 'user', content: prompt });
 
-    const actualModel = modelId && modelId !== 'auto' ? modelId : 'grok-2-latest';
+    const actualModel = (modelId && modelId !== 'auto') ? modelId : 'grok-3-mini-fast';
 
     const stream = await xai.chat.completions.create({
       model: actualModel,
@@ -545,7 +564,7 @@ async function streamWithOpenAI(
     messages.push({ role: 'user', content: prompt });
 
     let actualModel = 'gpt-4o';
-    if (modelId === 'gpt-4o-mini') actualModel = 'gpt-4o-mini';
+    if (modelId && modelId !== 'auto') actualModel = modelId;
 
     const stream = await openai.chat.completions.create({
       model: actualModel,
@@ -612,7 +631,7 @@ async function streamWithGemini(
     contents.push({ role: 'user', parts: [{ text: prompt }] });
 
     let actualModel = 'gemini-2.0-flash';
-    if (modelId && modelId.includes('pro')) actualModel = 'gemini-2.0-flash-exp';
+    if (modelId && modelId !== 'auto') actualModel = modelId;
 
     const model = genAI.getGenerativeModel({
       model: actualModel,
@@ -679,8 +698,8 @@ async function streamWithAnthropic(
 
   messages.push({ role: 'user', content: prompt });
 
-  let actualModel = 'claude-3-5-sonnet-20241022';
-  if (modelId === 'claude-opus-4') actualModel = 'claude-3-opus-20240229';
+  let actualModel = 'claude-sonnet-4-20250514';
+  if (modelId && modelId !== 'auto') actualModel = modelId;
 
   const stream = await anthropic.messages.stream({
     model: actualModel,

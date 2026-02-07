@@ -130,7 +130,7 @@ const anthropicProvider: AIProvider = {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-3-5-sonnet-20241022',
+        model: 'claude-sonnet-4-20250514',
         system: systemPrompt || 'You are a helpful AI assistant.',
         messages: [...userMessages, { role: 'user', content: message }],
         max_tokens: 4096,
@@ -186,7 +186,7 @@ const xaiProvider: AIProvider = {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'grok-2-latest',
+        model: 'grok-3-mini-fast',
         messages,
         max_tokens: 4096,
         temperature: 0.7,
@@ -450,15 +450,15 @@ function getAvailableProvider(preferred?: string): AIProvider | null {
     return providers[preferred];
   }
 
-  // Try providers in order of preference
+  // Try providers in order of preference - xAI primary for AI Studio
   const preferenceOrder = [
+    'xai',
     'cerebras',
     'groq',
-    'openai',
+    'gemini',
     'anthropic',
     'mistral',
-    'gemini',
-    'xai',
+    'openai',
   ];
   for (const name of preferenceOrder) {
     const provider = providers[name];
