@@ -30,11 +30,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate plan type
-    if (!['daily', 'weekly', 'monthly'].includes(plan)) {
+    if (!['daily', 'weekly', 'monthly', 'yearly'].includes(plan)) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Invalid plan. Must be daily, weekly, or monthly',
+          error: 'Invalid plan. Must be daily, weekly, monthly, or yearly',
         },
         { status: 400 }
       );

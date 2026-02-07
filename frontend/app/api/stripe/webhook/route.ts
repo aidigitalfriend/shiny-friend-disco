@@ -15,7 +15,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 
 function safeDateFromUnix(
   seconds?: number | null,
-  plan?: 'daily' | 'weekly' | 'monthly'
+  plan?: 'daily' | 'weekly' | 'monthly' | 'yearly'
 ) {
   const base = seconds ? new Date(seconds * 1000) : new Date();
   const date = isNaN(base.getTime()) ? new Date() : base;
@@ -29,6 +29,9 @@ function safeDateFromUnix(
       break;
     case 'weekly':
       fallback.setDate(fallback.getDate() + 7);
+      break;
+    case 'yearly':
+      fallback.setFullYear(fallback.getFullYear() + 1);
       break;
     case 'monthly':
     default:
@@ -246,11 +249,11 @@ async function handleCheckoutSessionCompleted(
 
   if (!existingSubscription && subscription) {
     // Map Stripe interval to our plan types
-    let planType: 'daily' | 'weekly' | 'monthly' = 'monthly';
-    if (subscription.items.data[0]?.price?.recurring?.interval === 'day')
-      planType = 'daily';
-    else if (subscription.items.data[0]?.price?.recurring?.interval === 'week')
-      planType = 'weekly';
+    let planType: 'daily' | 'weekly' | 'monthly' | 'yearly' = 'monthly';
+    const interval = subscription.items.data[0]?.price?.recurring?.interval;
+    if (interval === 'day') planType = 'daily';
+    else if (interval === 'week') planType = 'weekly';
+    else if (interval === 'year') planType = 'yearly';
 
     const subAny = subscription as any;
     const startDate = safeDateFromUnix(subAny.current_period_start);
@@ -345,11 +348,11 @@ async function handleSubscriptionCreated(subscription: Stripe.Subscription) {
 
   if (!existingSubscription) {
     // Map Stripe interval to our plan types
-    let planType: 'daily' | 'weekly' | 'monthly' = 'monthly';
-    if (subscription.items.data[0]?.price?.recurring?.interval === 'day')
-      planType = 'daily';
-    else if (subscription.items.data[0]?.price?.recurring?.interval === 'week')
-      planType = 'weekly';
+    let planType: 'daily' | 'weekly' | 'monthly' | 'yearly' = 'monthly';
+    const interval = subscription.items.data[0]?.price?.recurring?.interval;
+    if (interval === 'day') planType = 'daily';
+    else if (interval === 'week') planType = 'weekly';
+    else if (interval === 'year') planType = 'yearly';
 
     const subAny = subscription as any;
     const startDate = safeDateFromUnix(subAny.current_period_start);
@@ -392,11 +395,11 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
   });
 
   // Map Stripe interval to our plan types
-  let planType: 'daily' | 'weekly' | 'monthly' = 'monthly';
-  if (subscription.items.data[0]?.price?.recurring?.interval === 'day')
-    planType = 'daily';
-  else if (subscription.items.data[0]?.price?.recurring?.interval === 'week')
-    planType = 'weekly';
+  let planType: 'daily' | 'weekly' | 'monthly' | 'yearly' = 'monthly';
+  const interval = subscription.items.data[0]?.price?.recurring?.interval;
+  if (interval === 'day') planType = 'daily';
+  else if (interval === 'week') planType = 'weekly';
+  else if (interval === 'year') planType = 'yearly';
 
   const subAny = subscription as any;
 

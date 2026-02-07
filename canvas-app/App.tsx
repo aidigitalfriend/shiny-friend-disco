@@ -90,7 +90,9 @@ const App: React.FC = () => {
             const sr = await fetch(`/api/agent/subscriptions/user/${data.user.id}?status=active`, { credentials: 'include' });
             const sd = await sr.json();
             if (sd.success && sd.subscriptions) {
-              setHasValidPlan(sd.subscriptions.some((s: any) => s.plan === 'weekly' || s.plan === 'monthly'));
+              setHasValidPlan(sd.subscriptions.some((s: any) =>
+                (s.agentId === 'gencraft-pro' || s.plan === 'weekly' || s.plan === 'monthly' || s.plan === 'yearly')
+              ));
             }
           } catch {
             setHasValidPlan(false);

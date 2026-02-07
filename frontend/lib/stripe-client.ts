@@ -268,6 +268,21 @@ const AGENT_PRODUCTS: Record<
       priceId: process.env['STRIPE_PRICE_ROOK-JOKEY_MONTHLY']!,
     },
   },
+  // GenCraft Pro - AI App Builder
+  'gencraft-pro': {
+    weekly: {
+      productId: process.env['STRIPE_PRODUCT_GENCRAFT-PRO_WEEKLY']!,
+      priceId: process.env['STRIPE_PRICE_GENCRAFT-PRO_WEEKLY']!,
+    },
+    monthly: {
+      productId: process.env['STRIPE_PRODUCT_GENCRAFT-PRO_MONTHLY']!,
+      priceId: process.env['STRIPE_PRICE_GENCRAFT-PRO_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_GENCRAFT-PRO_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_GENCRAFT-PRO_YEARLY']!,
+    },
+  },
 };
 
 /**
@@ -275,7 +290,7 @@ const AGENT_PRODUCTS: Record<
  */
 export function getAgentSubscriptionPlan(
   agentId: string,
-  plan: 'daily' | 'weekly' | 'monthly'
+  plan: 'daily' | 'weekly' | 'monthly' | 'yearly'
 ) {
   const agentProducts = AGENT_PRODUCTS[agentId];
   if (!agentProducts) {
@@ -285,8 +300,8 @@ export function getAgentSubscriptionPlan(
     // Fallback to generic products if agent not configured
     return {
       name: `${agentId} ${plan.charAt(0).toUpperCase() + plan.slice(1)} Access`,
-      price: plan === 'daily' ? 1 : plan === 'weekly' ? 5 : 19,
-      interval: plan === 'daily' ? 'day' : plan === 'weekly' ? 'week' : 'month',
+      price: plan === 'daily' ? 1 : plan === 'weekly' ? 5 : plan === 'yearly' ? 120 : 19,
+      interval: plan === 'daily' ? 'day' : plan === 'weekly' ? 'week' : plan === 'yearly' ? 'year' : 'month',
       productId:
         process.env['STRIPE_PRODUCT_JULIE-GIRLFRIEND_' + plan.toUpperCase()]!,
       priceId:
@@ -295,14 +310,14 @@ export function getAgentSubscriptionPlan(
   }
 
   const planData = agentProducts[plan];
-  if (!planData.productId || !planData.priceId) {
+  if (!planData?.productId || !planData?.priceId) {
     throw new Error(
       `Product/price IDs not configured for agent ${agentId} plan ${plan}`
     );
   }
 
-  const intervals = { daily: 'day', weekly: 'week', monthly: 'month' } as const;
-  const prices = { daily: 1, weekly: 5, monthly: 15 };
+  const intervals = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' } as const;
+  const prices = { daily: 1, weekly: 5, monthly: 15, yearly: 120 };
 
   return {
     name: `${agentId} ${plan.charAt(0).toUpperCase() + plan.slice(1)} Access`,
@@ -335,6 +350,13 @@ export const SUBSCRIPTION_PLANS = {
     interval: 'month' as const,
     productId: process.env.STRIPE_PRODUCT_MONTHLY!,
     priceId: process.env.STRIPE_PRICE_MONTHLY!,
+  },
+  yearly: {
+    name: 'Yearly Access',
+    price: 120,
+    interval: 'year' as const,
+    productId: process.env.STRIPE_PRODUCT_YEARLY!,
+    priceId: process.env.STRIPE_PRICE_YEARLY!,
   },
 };
 
