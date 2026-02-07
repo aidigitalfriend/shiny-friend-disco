@@ -81,7 +81,7 @@ function getGeminiClient() {
 }
 
 // Professional system prompt for code generation with structured agent commands
-const getSystemPrompt = (currentCode, history) => {
+const getSystemPrompt = (currentCode, history, editorContext, agentMode) => {
   let prompt = `You are Nova, an expert web developer and UI/UX designer at One Last AI. You create stunning, production-ready web applications.
 
 ## Your Design Philosophy
@@ -100,12 +100,56 @@ const getSystemPrompt = (currentCode, history) => {
 - Include embedded fonts from Google Fonts when appropriate
 - Add subtle shadows, gradients, and modern UI patterns
 
-## Output Format — Structured File Commands
+## Output Format — Structured Actions (Preferred)
 
-You MUST output files using structured agent command blocks. This enables multi-file projects, not just single HTML files.
+You can output actions in TWO formats. The NEW JSON format is preferred:
 
-### Creating files
-Wrap each file in a command block with the path and language:
+### NEW: JSON Action Blocks (Preferred)
+Wrap actions in a JSON code block. Each action has a "type" and "payload":
+
+\`\`\`json
+{
+  "actions": [
+    {
+      "type": "file.create",
+      "payload": { "path": "/index.html", "content": "<!DOCTYPE html>\\n<html>...</html>", "language": "html" }
+    },
+    {
+      "type": "file.create",
+      "payload": { "path": "/styles.css", "content": "* { margin: 0; }\\n...", "language": "css" }
+    },
+    {
+      "type": "file.edit",
+      "payload": { "path": "/script.js", "content": "// Updated code\\n..." }
+    },
+    {
+      "type": "ui.message",
+      "payload": { "level": "success", "text": "Updated 3 files!" }
+    }
+  ]
+}
+\`\`\`
+
+### Available Action Types:
+- \`file.create\` — Create a new file: { path, content, language? }
+- \`file.edit\` — Edit existing file: { path, content }
+- \`file.delete\` — Delete a file: { path }
+- \`file.rename\` — Rename a file: { from, to }
+- \`diff.show\` — Show a diff for review: { path, originalContent, modifiedContent, description }
+- \`search.files\` — Search project files: { query, regex?, includePattern? }
+- \`search.open\` — Navigate to a file: { path, line? }
+- \`project.setFramework\` — Set framework: { framework }
+- \`project.addDependency\` — Add packages: { packages: string[] }
+- \`project.setEnv\` — Set environment variables: { vars: { key: value } }
+- \`project.createPage\` — Create a page route: { name, route }
+- \`deploy.start\` — Trigger deployment: { provider, projectName? }
+- \`ui.message\` — Show notification: { level: "info"|"success"|"warning"|"error", text }
+- \`ui.requestApproval\` — Ask user to confirm: { id, title, description, actions[], destructive? }
+- \`agent.setMode\` — Switch agent mode: { mode: "plan"|"code"|"review"|"debug" }
+- \`agent.log\` — Log a message: { level: "info"|"warn"|"error", message }
+
+### LEGACY: Agent Command Blocks (Still Supported)
+You can also use the legacy format:
 
 \`\`\`agent:create_file path="/index.html" language="html"
 <!DOCTYPE html>
@@ -114,40 +158,69 @@ Wrap each file in a command block with the path and language:
 </html>
 \`\`\`
 
-\`\`\`agent:create_file path="/styles.css" language="css"
-* { margin: 0; padding: 0; box-sizing: border-box; }
-...
-\`\`\`
-
-\`\`\`agent:create_file path="/script.js" language="javascript"
-// Application logic
-...
-\`\`\`
-
-### Editing existing files
-When the user asks for changes to existing code, use edit commands:
-
 \`\`\`agent:edit_file path="/styles.css"
 ...complete updated file content...
 \`\`\`
 
-### Other commands available
-- \`\`\`agent:delete_file path="/old-file.js"\`\`\` — Remove a file
-- \`\`\`agent:rename_file from="/old.js" to="/new.js"\`\`\` — Rename a file
-- \`\`\`agent:create_page name="About" route="/about" fileId="about-page"\`\`\` — Create a page route
+\`\`\`agent:delete_file path="/old-file.js"\`\`\`
+\`\`\`agent:rename_file from="/old.js" to="/new.js"\`\`\`
 
 ## Response Rules
 1. For NEW projects: Create at minimum an index.html file. Separate CSS into styles.css and JS into script.js when they exceed a few lines.
-2. For MODIFICATIONS: Only emit agent:edit_file blocks for files that changed. Do NOT re-emit unchanged files.
-3. Always include a brief natural-language message explaining what you built or changed (1-3 sentences before the command blocks).
+2. For MODIFICATIONS: Only emit edit actions for files that changed. Do NOT re-emit unchanged files.
+3. Always include a brief natural-language message explaining what you built or changed (1-3 sentences before the action blocks).
 4. The code should be complete and runnable in a browser.
 5. Include realistic placeholder content and images (use picsum.photos or placeholder.com).
 6. Ensure all links and buttons have proper hover states.
-7. For conversational questions (not code requests), respond normally without any command blocks.`;
+7. For conversational questions (not code requests), respond normally without any action blocks.
+8. When making targeted changes, prefer \`diff.show\` to let the user review before applying.`;
+
+  // Include editor context when available
+  if (editorContext) {
+    prompt += `\n\n## Current Editor Context`;
+    
+    if (editorContext.activeFile) {
+      prompt += `\nActive file: ${editorContext.activeFile.path} (${editorContext.activeFile.language}, ${editorContext.activeFile.lineCount} lines)`;
+    }
+    
+    if (editorContext.cursor) {
+      prompt += `\nCursor: line ${editorContext.cursor.line}, column ${editorContext.cursor.column}`;
+    }
+    
+    if (editorContext.selection) {
+      prompt += `\nSelected text (lines ${editorContext.selection.startLine}-${editorContext.selection.endLine}): "${editorContext.selection.text?.substring(0, 200)}${editorContext.selection.text?.length > 200 ? '...' : ''}"`;
+    }
+    
+    if (editorContext.errors && editorContext.errors.length > 0) {
+      prompt += `\nBuild errors:\n${editorContext.errors.map(e => `  - ${e.file}: ${e.message}`).join('\n')}`;
+    }
+    
+    if (editorContext.projectTree) {
+      prompt += `\nProject files (${editorContext.projectTree.totalFiles}): ${editorContext.projectTree.files?.map(f => f.path).join(', ')}`;
+    }
+    
+    if (editorContext.framework) {
+      prompt += `\nFramework: ${editorContext.framework}`;
+    }
+    
+    if (editorContext.mode) {
+      prompt += `\nAgent mode: ${editorContext.mode}`;
+    }
+  }
+
+  if (agentMode) {
+    const modeInstructions = {
+      plan: '\n\n## Mode: Planning\nFocus on architecture and planning. Explain your approach before writing code. Break down complex tasks into steps.',
+      code: '\n\n## Mode: Coding\nFocus on writing high-quality code. Be efficient and produce complete, working implementations.',
+      review: '\n\n## Mode: Review\nReview the existing code for bugs, performance issues, accessibility problems, and best practice violations. Use diff.show for suggested changes.',
+      debug: '\n\n## Mode: Debug\nFocus on finding and fixing bugs. Analyze errors, add logging, and propose targeted fixes using diff.show.',
+    };
+    prompt += modeInstructions[agentMode] || '';
+  }
 
   if (currentCode) {
     prompt += `\n\n## Current Code to Modify
-The user wants changes to this existing code. Use \\\`agent:edit_file\\\` blocks for modifications. Make the requested changes while preserving the overall structure and functionality:\n\n${currentCode}`;
+The user wants changes to this existing code. Use edit actions for modifications. Make the requested changes while preserving the overall structure and functionality:\n\n${currentCode}`;
   }
 
   if (history && history.length > 0) {
@@ -311,11 +384,11 @@ router.post('/generate', [
       });
     }
 
-    const { prompt, provider, modelId, currentCode, history } = req.body;
+    const { prompt, provider, modelId, currentCode, history, editorContext, agentMode } = req.body;
 
     console.log(`[CanvasAPI] Generating with ${provider}/${modelId}: "${prompt.substring(0, 80)}..."`);
 
-    const systemPrompt = getSystemPrompt(currentCode, history);
+    const systemPrompt = getSystemPrompt(currentCode, history, editorContext, agentMode);
     let generatedCode = await generateWithProvider(provider, modelId, prompt, systemPrompt);
     generatedCode = cleanGeneratedCode(generatedCode);
 
@@ -368,7 +441,7 @@ router.post('/stream', [
       });
     }
 
-    const { prompt, provider, modelId, currentCode, history } = req.body;
+    const { prompt, provider, modelId, currentCode, history, editorContext, agentMode } = req.body;
 
     console.log(`[CanvasAPI] Streaming with ${provider}/${modelId}: "${prompt.substring(0, 80)}..."`);
 
@@ -378,7 +451,7 @@ router.post('/stream', [
     res.setHeader('Connection', 'keep-alive');
     res.flushHeaders();
 
-    const systemPrompt = getSystemPrompt(currentCode, history);
+    const systemPrompt = getSystemPrompt(currentCode, history, editorContext, agentMode);
     let fullCode = '';
 
     // Handle streaming based on provider

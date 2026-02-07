@@ -8,8 +8,9 @@
  * - Deploy to any provider
  * - Auto-fix build errors
  * 
- * The agent communicates via SSE stream and emits structured actions
- * that this hook interprets and applies to the project state.
+ * Now uses the structured AgentBridgeAction protocol for typed,
+ * validated agent commands — with backward compatibility for
+ * legacy ```agent:xxx``` text blocks.
  */
 'use client';
 
@@ -29,6 +30,9 @@ import type {
   DeployProvider,
 } from '../types/canvas-types';
 import { getFileLanguage } from '../types/canvas-types';
+import type { AgentBridgeAction, EditorContext, ActionResult } from '../types/canvas-agent-protocol';
+import { parseAgentActions } from '../types/canvas-agent-protocol';
+import type { EditorBridgeAPI } from './useEditorBridge';
 
 // =============================================================================
 // AGENT PARSE HELPERS
@@ -43,35 +47,132 @@ interface ParsedAgentResponse {
   envVars?: Record<string, string>;
   framework?: ProjectFramework;
   dependencies?: string[];
+  /** Structured actions from the new protocol */
+  bridgeActions: AgentBridgeAction[];
 }
 
 /**
- * Parse agent SSE stream data for structured commands embedded in the response.
- * The agent can embed commands in special blocks:
+ * Parse agent SSE stream data for structured commands.
  * 
- * ```agent:create_file path="/src/App.tsx" language="tsx"
- * ... file content ...
- * ```
+ * Supports TWO formats (tried in order):
+ * 1. NEW: JSON ```json { "actions": [...] } ``` blocks (AgentBridgeAction[])
+ * 2. LEGACY: ```agent:xxx param="val"``` text blocks (backward compat)
  * 
- * ```agent:edit_file path="/src/App.tsx"
- * ... new content ...
- * ```
- * 
- * ```agent:delete_file path="/src/old.tsx"
- * ```
- * 
- * ```agent:create_page name="About" route="/about" fileId="about-page"
- * ```
- * 
- * ```agent:deploy provider="vercel" projectName="my-app"
- * ```
- * 
- * ```agent:env
- * DATABASE_URL=postgres://...
- * API_KEY=xxx
- * ```
+ * The new JSON format is preferred and enables all 43+ bridge tools.
  */
 function parseAgentCommands(fullResponse: string): ParsedAgentResponse {
+  // ── Try new protocol first ──
+  const parsed = parseAgentActions(fullResponse);
+  
+  if (parsed.actions.length > 0) {
+    // Convert bridge actions to legacy format for backward compat
+    return convertBridgeActionsToLegacy(parsed.cleanMessage, parsed.actions);
+  }
+
+  // ── Fall back to legacy regex parsing ──
+  return parseLegacyCommands(fullResponse);
+}
+
+/**
+ * Convert structured AgentBridgeActions into the legacy ParsedAgentResponse format.
+ * This lets the existing processAgentResponse pipeline work unchanged.
+ */
+function convertBridgeActionsToLegacy(
+  fullResponse: string,
+  actions: AgentBridgeAction[]
+): ParsedAgentResponse {
+  const fileOps: AgentFileOp[] = [];
+  const pages: ProjectPage[] = [];
+  let deployCommand: AgentDeployCommand | undefined;
+  let envVars: Record<string, string> | undefined;
+  let framework: ProjectFramework | undefined;
+  const dependencies: string[] = [];
+
+  // Strip JSON blocks from displayed message
+  let message = fullResponse
+    .replace(/```json\s*\{[\s\S]*?\}\s*```/g, '')
+    .replace(/```actions\s*\[[\s\S]*?\]\s*```/g, '')
+    .trim();
+
+  for (const action of actions) {
+    switch (action.type) {
+      case 'file.create':
+        fileOps.push({
+          action: 'create',
+          path: action.payload.path,
+          content: action.payload.content,
+          language: action.payload.language || getFileLanguage(action.payload.path),
+        });
+        break;
+      case 'file.edit':
+        fileOps.push({
+          action: 'edit',
+          path: action.payload.path,
+          content: action.payload.content || '',
+          language: action.payload.language,
+        });
+        break;
+      case 'file.delete':
+        fileOps.push({
+          action: 'delete',
+          path: action.payload.path,
+        });
+        break;
+      case 'file.rename':
+      case 'file.move':
+        fileOps.push({
+          action: 'rename',
+          path: action.payload.from,
+          newPath: action.payload.to,
+        });
+        break;
+      case 'project.setFramework':
+        framework = action.payload.framework;
+        break;
+      case 'project.addDependency':
+        dependencies.push(...action.payload.packages);
+        break;
+      case 'project.setEnv':
+        envVars = action.payload.vars;
+        break;
+      case 'project.createPage':
+        pages.push({
+          id: `page-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: action.payload.name,
+          route: action.payload.route,
+          title: action.payload.name,
+          fileId: '',
+          isIndex: action.payload.route === '/',
+        });
+        break;
+      case 'deploy.start':
+        deployCommand = {
+          provider: action.payload.provider as DeployProvider,
+          projectName: action.payload.projectName || 'canvas-project',
+          autoFix: false,
+        };
+        break;
+    }
+  }
+
+  return {
+    message: message || '✨ Done! Check the preview.',
+    fileOps,
+    pages,
+    deployCommand,
+    envVars,
+    framework,
+    dependencies,
+    bridgeActions: actions,
+  };
+}
+
+/**
+ * Legacy regex-based parser for ```agent:xxx``` blocks.
+ * Kept for backward compatibility with agents that haven't 
+ * been updated to emit JSON yet.
+ */
+function parseLegacyCommands(fullResponse: string): ParsedAgentResponse {
   const fileOps: AgentFileOp[] = [];
   const pages: ProjectPage[] = [];
   let deployCommand: AgentDeployCommand | undefined;
@@ -219,6 +320,7 @@ function parseAgentCommands(fullResponse: string): ParsedAgentResponse {
     envVars,
     framework,
     dependencies,
+    bridgeActions: [],
   };
 }
 
@@ -246,7 +348,7 @@ interface UseCanvasAgentResult {
   currentDeployment: DeploymentInfo | null;
   
   // Methods
-  processAgentResponse: (fullResponse: string, existingFiles: ProjectFile[]) => ProcessedResult;
+  processAgentResponse: (fullResponse: string, existingFiles: ProjectFile[], bridge?: EditorBridgeAPI) => ProcessedResult;
   applyFileOps: (ops: AgentFileOp[], existingFiles: ProjectFile[]) => ProjectFile[];
   validateBuild: (files: ProjectFile[], framework: ProjectFramework) => Promise<BuildInfo>;
   requestDeploy: (config: AgentDeployCommand, files: ProjectFile[], credentials: Record<string, string>) => Promise<DeploymentInfo>;
@@ -266,6 +368,10 @@ export interface ProcessedResult {
   envVars?: Record<string, string>;
   framework?: ProjectFramework;
   actions: AgentAction[];
+  /** Structured bridge actions (when using new protocol) */
+  bridgeActions: AgentBridgeAction[];
+  /** Results from executing bridge actions */
+  bridgeResults: ActionResult[];
 }
 
 export function useCanvasAgent(options: UseCanvasAgentOptions = {}): UseCanvasAgentResult {
@@ -330,7 +436,12 @@ export function useCanvasAgent(options: UseCanvasAgentOptions = {}): UseCanvasAg
   }, []);
 
   // Process a complete agent response into structured data
-  const processAgentResponse = useCallback((fullResponse: string, existingFiles: ProjectFile[]): ProcessedResult => {
+  // When an EditorBridgeAPI is provided, bridge actions are executed automatically.
+  const processAgentResponse = useCallback((
+    fullResponse: string,
+    existingFiles: ProjectFile[],
+    bridge?: EditorBridgeAPI
+  ): ProcessedResult => {
     const parsed = parseAgentCommands(fullResponse);
     const actions: AgentAction[] = [];
     const now = Date.now();
@@ -363,7 +474,22 @@ export function useCanvasAgent(options: UseCanvasAgentOptions = {}): UseCanvasAg
       });
     }
 
-    const files = applyFileOps(parsed.fileOps, existingFiles);
+    // Execute bridge actions if bridge is available AND we have structured actions
+    let bridgeResults: ActionResult[] = [];
+    let files: ProjectFile[];
+
+    if (bridge && parsed.bridgeActions.length > 0) {
+      // Use the bridge to execute actions (it handles files, cursor, search, etc.)
+      // Bridge actions are fire-and-forget here; async ones will be awaited by caller
+      bridge.executeActions(parsed.bridgeActions).then(results => {
+        bridgeResults = results;
+      });
+      // Files are managed by bridge — return current files
+      files = existingFiles;
+    } else {
+      // Legacy path: apply file ops directly
+      files = applyFileOps(parsed.fileOps, existingFiles);
+    }
     
     setLastActions(actions);
 
@@ -375,6 +501,8 @@ export function useCanvasAgent(options: UseCanvasAgentOptions = {}): UseCanvasAg
       envVars: parsed.envVars,
       framework: parsed.framework,
       actions,
+      bridgeActions: parsed.bridgeActions,
+      bridgeResults,
     };
   }, [applyFileOps]);
 

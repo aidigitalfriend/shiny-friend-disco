@@ -7,10 +7,16 @@ import { getAgentCanvasProviders, getCanvasDefaultProvider, getCanvasDefaultMode
 import { useCanvasProjects, type CanvasProject } from '../hooks/useCanvasProjects';
 import { useDeployment } from '../hooks/useDeployment';
 import { useCanvasAgent, type ProcessedResult } from '../hooks/useCanvasAgent';
+import { useEditorBridge } from '../hooks/useEditorBridge';
 import { useAuth } from '../../../../contexts/AuthContext';
 import ProjectFileTree from './ProjectFileTree';
 import DeploymentPanel from './DeploymentPanel';
 import DeployCredentialsPanel from './DeployCredentialsPanel';
+import SearchPanel from './SearchPanel';
+import DiffViewer from './DiffViewer';
+import TerminalPanel from './TerminalPanel';
+import ApprovalModal from './ApprovalModal';
+import ToastContainer from './ToastContainer';
 import type { ProjectFile, ProjectPage, FileLanguage, AgentAction } from '../types/canvas-types';
 import { getFileLanguage, getMonacoLanguage, FILE_ICONS } from '../types/canvas-types';
 import {
@@ -1016,7 +1022,7 @@ export default function CanvasMode({
     null
   );
   const [activePane, setActivePane] = useState<
-    'chat' | 'files' | 'preview' | 'templates' | 'code' | 'history' | 'settings' | 'deploy' | 'credentials'
+    'chat' | 'files' | 'preview' | 'templates' | 'code' | 'history' | 'settings' | 'deploy' | 'credentials' | 'search' | 'terminal' | 'diff'
   >('chat');
   const [splitView, setSplitView] = useState(false);
   const [historySearchQuery, setHistorySearchQuery] = useState('');
@@ -1039,6 +1045,19 @@ export default function CanvasMode({
   const [selectedModel, setSelectedModel] = useState<string>(defaultModel);
   const [temperature, setTemperature] = useState<number>(0.7);
   const [maxTokens, setMaxTokens] = useState<number>(4096);
+
+  // Editor Bridge Hook — provides all 43 bridge tools to the agent
+  const editorBridge = useEditorBridge({
+    files: generatedFiles,
+    pages: projectPages,
+    framework: 'html',
+    errors: currentBuild?.errors || [],
+    onFilesChange: setGeneratedFiles,
+    onPagesChange: setProjectPages,
+    onFrameworkChange: () => {}, // framework is auto-detected
+    onPreviewUpdate: (html: string) => updatePreview(html),
+    onSelectFile: (file: ProjectFile) => setSelectedFile(file),
+  });
 
   // Auto-select quick model when quick response mode is toggled
   useEffect(() => {
@@ -1492,6 +1511,9 @@ export default function CanvasMode({
           temperature,
           maxTokens,
           currentCode: generatedCode || undefined,
+          // Inject full editor context for the agent bridge
+          editorContext: editorBridge.getEditorContext(),
+          agentMode: editorBridge.agentMode,
           history: messages
             .filter((m) => !m.isStreaming)
             .map((m) => ({ role: m.role, text: m.content })),
@@ -1530,7 +1552,7 @@ export default function CanvasMode({
                   fullResponse += chunkContent;
 
                   // Real-time streaming: check for agent structured commands or HTML
-                  const streamResult = processAgentResponse(fullResponse, generatedFiles);
+                  const streamResult = processAgentResponse(fullResponse, generatedFiles, editorBridge);
                   const hasFiles = streamResult.files.length > 0;
                   const hasHtmlFile = streamResult.files.some(f => 
                     f.language === 'html' && (f.content.includes('<!DOCTYPE') || f.content.includes('<html') || f.content.includes('<body'))
@@ -1587,7 +1609,7 @@ export default function CanvasMode({
 
       // Final update - process complete response through agent hook
       if (fullResponse) {
-        const result = processAgentResponse(fullResponse, generatedFiles);
+        const result = processAgentResponse(fullResponse, generatedFiles, editorBridge);
         const hasFiles = result.files.length > 0;
         const hasHtmlFile = result.files.some(f => 
           f.language === 'html' && (f.content.includes('<!DOCTYPE') || f.content.includes('<html') || f.content.includes('<body'))
@@ -2237,6 +2259,48 @@ export default function CanvasMode({
               <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-500" />
             )}
           </button>
+          <div className="h-px w-full bg-white/5 my-1" />
+          {/* Search Button */}
+          <button
+            onClick={() =>
+              setActivePane((prev) =>
+                prev === 'search' ? 'preview' : 'search'
+              )
+            }
+            className={`p-2 rounded-lg flex items-center ${showNavOverlay ? 'justify-start gap-3 px-3' : 'justify-center'} transition-all duration-300 ${
+              activePane === 'search'
+                ? brandColors.btnPrimary
+                : `${brandColors.bgSecondary} ${brandColors.textSecondary} ${brandColors.bgHover}`
+            }`}
+            title="Search in files"
+          >
+            <MagnifyingGlassIcon className="w-5 h-5" />
+            {showNavOverlay && (
+              <span className={`text-sm ${brandColors.text}`}>Search</span>
+            )}
+          </button>
+          {/* Terminal Button */}
+          <button
+            onClick={() =>
+              setActivePane((prev) =>
+                prev === 'terminal' ? 'preview' : 'terminal'
+              )
+            }
+            className={`p-2 rounded-lg flex items-center ${showNavOverlay ? 'justify-start gap-3 px-3' : 'justify-center'} transition-all duration-300 ${
+              activePane === 'terminal'
+                ? brandColors.btnPrimary
+                : `${brandColors.bgSecondary} ${brandColors.textSecondary} ${brandColors.bgHover}`
+            }`}
+            title="Terminal"
+          >
+            <CodeBracketIcon className="w-5 h-5" />
+            {showNavOverlay && (
+              <span className={`text-sm ${brandColors.text}`}>Terminal</span>
+            )}
+            {editorBridge.terminalHistory.length > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-green-400" />
+            )}
+          </button>
         </div>
       </div>
 
@@ -2585,9 +2649,9 @@ export default function CanvasMode({
         </div>
       </div>
 
-      {/* =========== CENTER PANEL: FILES / HISTORY / SETTINGS / DEPLOY / CREDENTIALS =========== */}
+      {/* =========== CENTER PANEL: FILES / HISTORY / SETTINGS / DEPLOY / CREDENTIALS / SEARCH / TERMINAL =========== */}
       <div
-        className={`${showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel ? 'w-[280px]' : 'w-0'} flex flex-col ${brandColors.bgPanel} ${showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel ? `${brandColors.border} border-r` : 'border-transparent'} relative z-10 transition-all duration-300 overflow-hidden`}
+        className={`${showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal' ? 'w-[280px]' : 'w-0'} flex flex-col ${brandColors.bgPanel} ${showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal' ? `${brandColors.border} border-r` : 'border-transparent'} relative z-10 transition-all duration-300 overflow-hidden`}
       >
         <div
           className={`flex items-center gap-2 px-3 py-3 ${brandColors.border} border-b`}
@@ -2600,10 +2664,14 @@ export default function CanvasMode({
             <RocketLaunchIcon className={`w-4 h-4 text-cyan-400`} />
           ) : activePane === 'credentials' ? (
             <KeyIcon className={`w-4 h-4 text-cyan-400`} />
+          ) : activePane === 'search' ? (
+            <MagnifyingGlassIcon className={`w-4 h-4 text-cyan-400`} />
+          ) : activePane === 'terminal' ? (
+            <CodeBracketIcon className={`w-4 h-4 text-green-400`} />
           ) : (
             <FolderIcon className={`w-4 h-4 ${brandColors.accentCyan}`} />
           )}
-          {(showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel) && (
+          {(showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal') && (
             <span className={`text-sm font-medium ${brandColors.text}`}>
               {activePane === 'history'
                 ? 'History'
@@ -2613,7 +2681,11 @@ export default function CanvasMode({
                     ? 'Deploy'
                     : activePane === 'credentials'
                       ? 'Credentials'
-                      : 'Files'}
+                      : activePane === 'search'
+                        ? 'Search'
+                        : activePane === 'terminal'
+                          ? 'Terminal'
+                          : 'Files'}
             </span>
           )}
           {generatedFiles.length > 0 &&
@@ -3060,6 +3132,48 @@ export default function CanvasMode({
           </div>
         )}
 
+        {/* ===== SEARCH PANEL ===== */}
+        {activePane === 'search' && (
+          <div className="flex-1 overflow-hidden">
+            <SearchPanel
+              onSearch={editorBridge.searchInFiles}
+              onNavigate={(path, line) => {
+                editorBridge.openFile(path, line);
+                setActivePane('code');
+              }}
+              onClose={() => setActivePane('preview')}
+            />
+          </div>
+        )}
+
+        {/* ===== TERMINAL PANEL ===== */}
+        {activePane === 'terminal' && (
+          <div className="flex-1 overflow-hidden">
+            <TerminalPanel
+              history={editorBridge.terminalHistory}
+              onRunCommand={editorBridge.runCommand}
+              onClear={editorBridge.clearTerminal}
+              onClose={() => setActivePane('preview')}
+            />
+          </div>
+        )}
+
+        {/* ===== DIFF VIEWER ===== */}
+        {editorBridge.diffState && (
+          <div className="absolute inset-0 z-50">
+            <DiffViewer
+              path={editorBridge.diffState.path}
+              originalContent={editorBridge.diffState.originalContent}
+              modifiedContent={editorBridge.diffState.modifiedContent}
+              description={editorBridge.diffState.description}
+              onApply={() => {
+                editorBridge.applyDiff(editorBridge.diffState!.path, editorBridge.diffState!.modifiedContent);
+              }}
+              onReject={() => editorBridge.closeDiff()}
+            />
+          </div>
+        )}
+
         {/* Generation Status */}
         {isGenerating && showFilesPanel && activePane !== 'history' && (
           <div className={`px-3 py-2 ${brandColors.border} border-t`}>
@@ -3142,8 +3256,14 @@ export default function CanvasMode({
                       language={selectedFile ? getMonacoLanguage(selectedFile.language) : 'html'}
                       theme="vs-dark"
                       value={selectedFile?.content || generatedCode}
+                      onMount={editorBridge.handleEditorMount}
+                      onChange={(value) => {
+                        if (selectedFile && value !== undefined) {
+                          editorBridge.writeFile(selectedFile.path, value);
+                        }
+                      }}
                       options={{
-                        readOnly: true,
+                        readOnly: false,
                         minimap: { enabled: false },
                         lineNumbers: 'on',
                         wordWrap: 'on',
@@ -3246,8 +3366,14 @@ export default function CanvasMode({
                     language={selectedFile ? getMonacoLanguage(selectedFile.language) : 'html'}
                     theme="vs-dark"
                     value={selectedFile?.content || generatedCode}
+                    onMount={editorBridge.handleEditorMount}
+                    onChange={(value) => {
+                      if (selectedFile && value !== undefined) {
+                        editorBridge.writeFile(selectedFile.path, value);
+                      }
+                    }}
                     options={{
-                      readOnly: true,
+                      readOnly: false,
                       minimap: { enabled: false },
                       lineNumbers: 'on',
                       wordWrap: 'on',
@@ -3330,6 +3456,21 @@ export default function CanvasMode({
           </span>
         </div>
       </div>
+
+      {/* ===== TOAST NOTIFICATIONS ===== */}
+      <ToastContainer
+        toasts={editorBridge.toasts}
+        onDismiss={editorBridge.dismissToast}
+      />
+
+      {/* ===== APPROVAL MODAL ===== */}
+      {editorBridge.pendingApproval && (
+        <ApprovalModal
+          approval={editorBridge.pendingApproval}
+          onApprove={() => editorBridge.resolveApproval(true)}
+          onReject={() => editorBridge.resolveApproval(false)}
+        />
+      )}
 
       {/* Custom scrollbar styles and animations */}
       <style jsx global>{`
