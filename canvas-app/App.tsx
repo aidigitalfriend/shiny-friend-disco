@@ -81,14 +81,19 @@ const App: React.FC = () => {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const res = await fetch('/api/auth/session', { credentials: 'include' });
         const data = await res.json();
         if (data.success && data.user) {
           setUser(data.user);
-          const sr = await fetch(`/api/subscriptions/user/${data.user.id}?status=active`, { credentials: 'include' });
-          const sd = await sr.json();
-          if (sd.success && sd.subscriptions) {
-            setHasValidPlan(sd.subscriptions.some((s: any) => s.plan === 'weekly' || s.plan === 'monthly'));
+          try {
+            const sr = await fetch(`/api/subscriptions/user/${data.user.id}?status=active`, { credentials: 'include' });
+            const sd = await sr.json();
+            if (sd.success && sd.subscriptions) {
+              setHasValidPlan(sd.subscriptions.some((s: any) => s.plan === 'weekly' || s.plan === 'monthly'));
+            }
+          } catch {
+            // Subscriptions check failed — allow usage with free tier
+            setHasValidPlan(false);
           }
         }
       } catch {}
