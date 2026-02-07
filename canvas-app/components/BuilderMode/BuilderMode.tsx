@@ -10,7 +10,8 @@ import { EditorTabs } from '../Editor';
 import MonacoEditorWrapper from '../MonacoEditor';
 import { useProject } from '../../hooks/useProject';
 import { useFiles, useEditorTabs, EditorTab } from '../../hooks/useFiles';
-import { CanvasProject, ProjectFile, ProjectStatus, FileLanguage } from '../../types/project';
+import { CanvasProject, ProjectFile, ProjectStatus, FileLanguage, GenerationMode } from '../../types/project';
+import { projectService } from '../../services/projectService';
 
 interface BuilderModeProps {
   projectId?: string;
@@ -39,7 +40,8 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
 }) => {
   const {
     project, isLoading, error,
-    createProject, updateProject, addFile, updateFile, deleteFile,
+    createProject, loadProject, updateProject, saveProject,
+    addFile, updateFile, deleteFile,
     addPage, triggerBuild, deployProject, buildStatus, deploymentStatus,
   } = useProject(projectId);
 
@@ -59,6 +61,30 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
 
   const [pendingChanges, setPendingChanges] = useState<Map<string, string>>(new Map());
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [genMessage, setGenMessage] = useState('');
+  const [showAiPanel, setShowAiPanel] = useState(false);
+  const [recentProjects, setRecentProjects] = useState<CanvasProject[]>([]);
+  const [loadingProjects, setLoadingProjects] = useState(false);
+
+  // Load recent projects for the project list
+  useEffect(() => {
+    const loadProjects = async () => {
+      setLoadingProjects(true);
+      try {
+        const projects = await projectService.listProjects();
+        setRecentProjects(projects);
+      } catch {
+        // localStorage fallback handled by projectService
+      } finally {
+        setLoadingProjects(false);
+      }
+    };
+    if (!project) {
+      loadProjects();
+    }
+  }, [project]);
 
   // ============================================
   // HANDLERS
@@ -67,6 +93,58 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
   const handleCreateProject = useCallback(async () => {
     await createProject('New Project', 'vite-react');
   }, [createProject]);
+
+  const handleCreateAndGenerate = useCallback(async () => {
+    if (!aiPrompt.trim() || isGenerating) return;
+    setIsGenerating(true);
+    setGenMessage('');
+
+    try {
+      // Create project first
+      const newProject = await createProject('AI Project', 'vite-react');
+
+      // Then generate files for it
+      const result = await projectService.generate({
+        projectId: newProject.id,
+        prompt: aiPrompt.trim(),
+        mode: 'create',
+        model: 'mistral/codestral-latest',
+        context: {
+          framework: 'vite-react',
+          existingFiles: [],
+          languages: ['en'],
+        },
+      });
+
+      if (result.success && result.files) {
+        updateProject({ files: result.files as ProjectFile[] });
+        setGenMessage(result.message || `Generated ${result.files.length} file(s)!`);
+        setAiPrompt('');
+
+        // Auto-open first file
+        if (result.files.length > 0) {
+          const firstFile = result.files[0] as ProjectFile;
+          setSelectedFileId(firstFile.id);
+          openFile({
+            id: `tab_${firstFile.id}`,
+            fileId: firstFile.id,
+            filePath: firstFile.path,
+            fileName: firstFile.name,
+            language: firstFile.language,
+            content: firstFile.content,
+            isDirty: false,
+          });
+        }
+      } else {
+        setGenMessage(result.error || 'Generation failed — try rephrasing');
+      }
+    } catch (err: any) {
+      console.error('[BuilderMode] Create+Generate error:', err);
+      setGenMessage(err.message || 'Failed to generate project');
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [aiPrompt, isGenerating, createProject, updateProject, setSelectedFileId, openFile]);
 
   const handleFileSelect = useCallback((fileId: string) => {
     setSelectedFileId(fileId);
@@ -106,7 +184,9 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
     updateFile(tab.fileId, pendingChanges.get(tab.fileId)!);
     setPendingChanges(prev => { const n = new Map(prev); n.delete(tab.fileId); return n; });
     markTabDirty(activeTabId, false);
-  }, [activeTabId, tabs, pendingChanges, updateFile, markTabDirty]);
+    // Persist to backend
+    try { await saveProject(); } catch { /* localStorage fallback in useProject */ }
+  }, [activeTabId, tabs, pendingChanges, updateFile, markTabDirty, saveProject]);
 
   const handleSaveAll = useCallback(async () => {
     const updates = Array.from(pendingChanges.entries()).map(([fileId, content]) =>
@@ -171,6 +251,62 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
   }, [handleSave]);
 
   // ============================================
+  // AI GENERATION
+  // ============================================
+
+  const handleGenerate = useCallback(async () => {
+    if (!aiPrompt.trim() || isGenerating) return;
+
+    setIsGenerating(true);
+    setGenMessage('');
+
+    try {
+      const mode: GenerationMode = project && project.files.length > 0 ? 'modify' : 'create';
+
+      const result = await projectService.generate({
+        projectId: project?.id,
+        prompt: aiPrompt.trim(),
+        mode,
+        model: 'mistral/codestral-latest',
+        context: {
+          framework: project?.framework || 'vite-react',
+          existingFiles: project?.files || [],
+          languages: project?.languages || ['en'],
+        },
+      });
+
+      if (result.success && result.files) {
+        // Update project with generated files
+        updateProject({ files: result.files as ProjectFile[] });
+        setGenMessage(result.message || `Generated ${result.generated || result.files.length} file(s)`);
+        setAiPrompt('');
+
+        // Auto-open the first generated file
+        if (result.files.length > 0) {
+          const firstFile = result.files[0] as ProjectFile;
+          setSelectedFileId(firstFile.id);
+          openFile({
+            id: `tab_${firstFile.id}`,
+            fileId: firstFile.id,
+            filePath: firstFile.path,
+            fileName: firstFile.name,
+            language: firstFile.language,
+            content: firstFile.content,
+            isDirty: false,
+          });
+        }
+      } else {
+        setGenMessage(result.error || 'Generation failed');
+      }
+    } catch (err: any) {
+      console.error('[BuilderMode] Generation error:', err);
+      setGenMessage(err.message || 'Failed to generate files');
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [aiPrompt, isGenerating, project, updateProject, setSelectedFileId, openFile]);
+
+  // ============================================
   // LOADING / ERROR / EMPTY STATES
   // ============================================
 
@@ -203,16 +339,121 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
   if (!project) {
     return (
       <div className="flex-1 flex items-center justify-center bg-[#0a0a12]">
-        <div className="text-center max-w-md">
+        <div className="text-center max-w-xl w-full px-6">
           <div className="text-6xl mb-4">🚀</div>
           <h2 className="text-2xl font-bold text-white mb-2">Start Building</h2>
-          <p className="text-gray-400 mb-6">Create a new project to start building with AI assistance.</p>
-          <button
-            onClick={handleCreateProject}
-            className="px-6 py-3 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold rounded-xl hover:from-violet-500 hover:to-purple-500 shadow-lg shadow-violet-500/25 transition-all"
-          >
-            Create New Project
-          </button>
+          <p className="text-gray-400 mb-6">Create a new project or describe what you want to build.</p>
+
+          {/* AI Prompt for new project */}
+          <div className="mb-4">
+            <div className="relative">
+              <textarea
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                    e.preventDefault();
+                    handleCreateAndGenerate();
+                  }
+                }}
+                placeholder="Describe your app... e.g. 'A modern SaaS landing page with pricing section, testimonials, and dark mode toggle'"
+                className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-transparent resize-none"
+                rows={3}
+              />
+            </div>
+            {genMessage && (
+              <p className={`mt-2 text-sm ${genMessage.includes('fail') || genMessage.includes('error') ? 'text-red-400' : 'text-emerald-400'}`}>
+                {genMessage}
+              </p>
+            )}
+          </div>
+
+          <div className="flex gap-3 justify-center">
+            <button
+              onClick={handleCreateProject}
+              className="px-5 py-2.5 bg-white/[0.06] text-gray-300 font-medium rounded-xl hover:bg-white/[0.1] border border-white/[0.08] transition-all"
+            >
+              Empty Project
+            </button>
+            <button
+              onClick={handleCreateAndGenerate}
+              disabled={!aiPrompt.trim() || isGenerating}
+              className="px-6 py-2.5 bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold rounded-xl hover:from-violet-500 hover:to-purple-500 shadow-lg shadow-violet-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              {isGenerating ? (
+                <>
+                  <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  Generate with AI
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Recent Projects */}
+          {recentProjects.length > 0 && (
+            <div className="mt-8 text-left">
+              <h3 className="text-sm font-medium text-gray-400 mb-3">Recent Projects</h3>
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {recentProjects.slice(0, 6).map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => loadProject(p.id)}
+                    className="w-full flex items-center justify-between px-4 py-3 bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] hover:border-white/[0.1] rounded-lg transition-all group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="text-lg">
+                        {p.framework === 'vite-react' ? '⚛️' : p.framework === 'nextjs' ? '▲' : p.framework === 'html' ? '🌐' : '📦'}
+                      </span>
+                      <div className="text-left min-w-0">
+                        <p className="text-sm font-medium text-gray-200 truncate">{p.name}</p>
+                        <p className="text-xs text-gray-500 truncate">
+                          {p.framework} · {new Date(p.updatedAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${
+                        p.status === 'deployed' ? 'bg-emerald-500/10 text-emerald-400' :
+                        p.status === 'building' ? 'bg-amber-500/10 text-amber-400' :
+                        'bg-white/[0.04] text-gray-500'
+                      }`}>
+                        {p.status}
+                      </span>
+                      <svg className="w-4 h-4 text-gray-600 group-hover:text-gray-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {loadingProjects && (
+            <div className="mt-6 flex items-center justify-center gap-2 text-gray-500 text-sm">
+              <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+              Loading projects...
+            </div>
+          )}
+
+          {onBack && (
+            <button onClick={onBack} className="mt-6 text-sm text-gray-500 hover:text-gray-300 transition-colors">
+              ← Back to Quick Mode
+            </button>
+          )}
         </div>
       </div>
     );
@@ -279,6 +520,21 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
             </svg>
             Preview
+          </button>
+
+          {/* AI Generate */}
+          <button
+            onClick={() => setShowAiPanel(!showAiPanel)}
+            className={`px-3 py-1.5 text-sm font-medium rounded-lg flex items-center gap-1.5 transition-colors ${
+              showAiPanel 
+                ? 'bg-violet-600/20 text-violet-300 ring-1 ring-violet-500/30'
+                : 'text-violet-400 hover:bg-violet-500/10'
+            }`}
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            AI
           </button>
 
           {/* Build */}
@@ -450,6 +706,73 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
               </div>
             )}
           </div>
+
+          {/* AI Generation Panel */}
+          {showAiPanel && (
+            <div className="border-t border-white/[0.06] bg-[#0f0f19]">
+              <div className="flex items-center justify-between px-4 py-2 border-b border-white/[0.04]">
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  <span className="text-sm font-medium text-gray-300">AI Assistant</span>
+                  {project.files.length > 0 && (
+                    <span className="text-xs text-gray-500">({project.files.length} files)</span>
+                  )}
+                </div>
+                <button onClick={() => setShowAiPanel(false)} className="p-1 text-gray-500 hover:text-gray-300 transition-colors">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div className="p-3 flex gap-2">
+                <input
+                  type="text"
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleGenerate();
+                    }
+                  }}
+                  placeholder={project.files.length > 0
+                    ? 'Add a feature, fix a bug, or modify the project...'
+                    : 'Describe what to build...'
+                  }
+                  className="flex-1 px-3 py-2 bg-white/[0.04] border border-white/[0.08] rounded-lg text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500/40"
+                  disabled={isGenerating}
+                />
+                <button
+                  onClick={handleGenerate}
+                  disabled={!aiPrompt.trim() || isGenerating}
+                  className="px-4 py-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-sm font-medium rounded-lg hover:from-violet-500 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg shadow-violet-500/20 transition-all"
+                >
+                  {isGenerating ? (
+                    <>
+                      <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                      </svg>
+                      Generating...
+                    </>
+                  ) : (
+                    'Generate'
+                  )}
+                </button>
+              </div>
+              {genMessage && (
+                <div className={`mx-3 mb-3 px-3 py-2 rounded-lg text-sm ${
+                  genMessage.toLowerCase().includes('fail') || genMessage.toLowerCase().includes('error')
+                    ? 'bg-red-500/10 text-red-400 border border-red-500/20'
+                    : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                }`}>
+                  {genMessage}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

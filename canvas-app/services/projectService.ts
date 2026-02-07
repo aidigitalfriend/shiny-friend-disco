@@ -212,6 +212,9 @@ export const projectService = {
     files?: any[];
     pages?: any[];
     translations?: any;
+    generated?: number;
+    edited?: number;
+    message?: string;
     error?: string;
   }> {
     return apiCall('/generate', {

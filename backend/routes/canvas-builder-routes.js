@@ -8,6 +8,54 @@ import express from 'express';
 import { body, param, query, validationResult } from 'express-validator';
 import { prisma } from '../lib/prisma.js';
 import { rateLimiters } from '../lib/cache.js';
+import {
+  generateWithProvider,
+  getDefaultProvider,
+  getMultiFileSystemPrompt,
+  parseFileActions,
+} from '../lib/ai-canvas-provider.js';
+
+// ============================================
+// FRAMEWORK NORMALIZATION
+// ============================================
+
+// Frontend sends 'vite-react' (hyphen), Prisma enum expects 'vite_react' (underscore)
+const FRAMEWORK_TO_PRISMA = {
+  'vite-react': 'vite_react',
+  'nextjs': 'nextjs',
+  'html': 'html',
+  'express': 'express',
+  'fastapi': 'fastapi',
+};
+
+const FRAMEWORK_FROM_PRISMA = {
+  'vite_react': 'vite-react',
+  'nextjs': 'nextjs',
+  'html': 'html',
+  'express': 'express',
+  'fastapi': 'fastapi',
+};
+
+function normalizeToPrisma(framework) {
+  return FRAMEWORK_TO_PRISMA[framework] || framework?.replace(/-/g, '_') || 'vite_react';
+}
+
+function normalizeFromPrisma(framework) {
+  return FRAMEWORK_FROM_PRISMA[framework] || framework?.replace(/_/g, '-') || 'vite-react';
+}
+
+// Normalize project framework when returning to frontend
+function normalizeProject(project) {
+  if (!project) return project;
+  return {
+    ...project,
+    framework: normalizeFromPrisma(project.framework),
+  };
+}
+
+function normalizeProjects(projects) {
+  return projects.map(normalizeProject);
+}
 
 const router = express.Router();
 
@@ -101,7 +149,7 @@ router.get('/projects', requireAuth, async (req, res) => {
       },
     });
     
-    res.json({ success: true, projects });
+    res.json({ success: true, projects: normalizeProjects(projects) });
   } catch (error) {
     console.error('[CanvasBuilder] List projects error:', error);
     res.status(500).json({ success: false, error: 'Failed to list projects' });
@@ -115,10 +163,11 @@ router.get('/projects', requireAuth, async (req, res) => {
 router.post('/projects', requireAuth, [
   body('name').isString().isLength({ min: 1, max: 200 }),
   body('description').optional().isString().isLength({ max: 1000 }),
-  body('framework').optional().isIn(['vite_react', 'nextjs', 'html', 'express', 'fastapi']),
+  body('framework').optional().isString(),
 ], validateRequest, async (req, res) => {
   try {
-    const { name, description, framework = 'vite_react', files = [], pages = [], languages = ['en'] } = req.body;
+    const { name, description, files = [], pages = [], languages = ['en'] } = req.body;
+    const framework = normalizeToPrisma(req.body.framework || 'vite-react');
     
     const project = await prisma.canvasProject.create({
       data: {
@@ -133,7 +182,7 @@ router.post('/projects', requireAuth, [
       },
     });
     
-    res.json({ success: true, project });
+    res.json({ success: true, project: normalizeProject(project) });
   } catch (error) {
     console.error('[CanvasBuilder] Create project error:', error);
     res.status(500).json({ success: false, error: 'Failed to create project' });
@@ -187,7 +236,7 @@ router.get('/projects/:projectId', optionalAuth, [
       });
     }
     
-    res.json({ success: true, project });
+    res.json({ success: true, project: normalizeProject(project) });
   } catch (error) {
     console.error('[CanvasBuilder] Get project error:', error);
     res.status(500).json({ success: false, error: 'Failed to get project' });
@@ -227,7 +276,7 @@ router.put('/projects/:projectId', requireAuth, [
       data: {
         ...(name && { name }),
         ...(description !== undefined && { description }),
-        ...(framework && { framework }),
+        ...(framework && { framework: normalizeToPrisma(framework) }),
         ...(files && { files }),
         ...(pages && { pages }),
         ...(routes && { routes }),
@@ -243,7 +292,7 @@ router.put('/projects/:projectId', requireAuth, [
       },
     });
     
-    res.json({ success: true, project });
+    res.json({ success: true, project: normalizeProject(project) });
   } catch (error) {
     console.error('[CanvasBuilder] Update project error:', error);
     
@@ -874,5 +923,175 @@ router.post('/projects/:projectId/fork', requireAuth, [
     res.status(500).json({ success: false, error: 'Failed to fork project' });
   }
 });
+// ============================================
+// AI GENERATION ROUTES
+// ============================================
 
+/**
+ * POST /api/canvas-builder/generate
+ * Generate multi-file project scaffold using AI
+ * This is the CRITICAL endpoint that makes Builder Mode functional
+ */
+router.post('/generate', requireAuth, [
+  body('prompt').isString().isLength({ min: 1, max: 10000 }).withMessage('Prompt required (max 10000 chars)'),
+  body('mode').optional().isIn(['create', 'modify', 'add-page', 'add-feature', 'translate', 'add-api']),
+  body('model').optional().isString(),
+  body('projectId').optional().isString(),
+], validateRequest, async (req, res) => {
+  try {
+    const { prompt, mode = 'create', model: requestedModel, projectId, context = {} } = req.body;
+    
+    // Load existing project if provided
+    let existingProject = null;
+    let existingFiles = [];
+    let framework = normalizeToPrisma(context.framework || 'vite-react');
+    
+    if (projectId) {
+      existingProject = await prisma.canvasProject.findUnique({
+        where: { id: projectId },
+      });
+      
+      if (existingProject) {
+        if (existingProject.userId !== req.userId) {
+          return res.status(403).json({ success: false, error: 'Access denied' });
+        }
+        existingFiles = existingProject.files || [];
+        framework = existingProject.framework;
+      }
+    }
+    
+    // Determine AI provider + model
+    let provider, modelId;
+    if (requestedModel && requestedModel.includes('/')) {
+      [provider, modelId] = requestedModel.split('/');
+    } else {
+      const defaults = getDefaultProvider();
+      provider = defaults.provider;
+      modelId = requestedModel || defaults.model;
+    }
+    
+    console.log(`[CanvasBuilder] Generating with ${provider}/${modelId} | mode=${mode} | framework=${framework} | prompt="${prompt.substring(0, 80)}..."`);
+    
+    // Build system prompt
+    const systemPrompt = getMultiFileSystemPrompt(framework, existingFiles, mode);
+    
+    // Call AI
+    const rawResponse = await generateWithProvider(provider, modelId, prompt, systemPrompt);
+    
+    // Parse structured file actions from AI response
+    const { actions, message } = parseFileActions(rawResponse);
+    
+    if (actions.length === 0) {
+      return res.status(422).json({
+        success: false,
+        error: 'AI did not return any file actions. Please try rephrasing your request.',
+        rawResponse: rawResponse.substring(0, 500),
+      });
+    }
+    
+    // Convert actions to ProjectFile format
+    const now = new Date().toISOString();
+    const generatedFiles = [];
+    const editedPaths = [];
+    
+    // Build a map of existing files by path for edits
+    const existingFileMap = {};
+    for (const f of existingFiles) {
+      existingFileMap[f.path] = f;
+    }
+    
+    for (const action of actions) {
+      const { type, payload } = action;
+      
+      if (type === 'file.create') {
+        const path = payload.path?.replace(/^\//, '') || 'untitled.txt'; // strip leading /
+        const name = path.split('/').pop();
+        const ext = name.split('.').pop()?.toLowerCase() || 'txt';
+        const langMap = {
+          ts: 'typescript', tsx: 'typescript', js: 'javascript', jsx: 'javascript',
+          css: 'css', html: 'html', json: 'json', py: 'python', md: 'markdown',
+          prisma: 'prisma', sql: 'typescript', yaml: 'typescript', yml: 'typescript',
+        };
+        
+        generatedFiles.push({
+          id: `gen_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          path,
+          name,
+          content: payload.content || '',
+          language: payload.language || langMap[ext] || 'typescript',
+          isGenerated: true,
+          isModified: false,
+          createdAt: now,
+          updatedAt: now,
+        });
+      } else if (type === 'file.edit') {
+        const path = payload.path?.replace(/^\//, '') || '';
+        editedPaths.push(path);
+        
+        // Find the existing file and update it
+        if (existingFileMap[path]) {
+          generatedFiles.push({
+            ...existingFileMap[path],
+            content: payload.content || existingFileMap[path].content,
+            isModified: true,
+            updatedAt: now,
+          });
+        } else {
+          // File doesn't exist yet, treat as create
+          const name = path.split('/').pop();
+          generatedFiles.push({
+            id: `gen_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            path,
+            name,
+            content: payload.content || '',
+            language: payload.language || 'typescript',
+            isGenerated: true,
+            isModified: false,
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
+      } else if (type === 'file.delete') {
+        const path = payload.path?.replace(/^\//, '') || '';
+        delete existingFileMap[path];
+      }
+    }
+    
+    // Merge: keep existing files that weren't edited or deleted, add new/edited files
+    const mergedFiles = [
+      ...existingFiles.filter(f => !editedPaths.includes(f.path) && existingFileMap[f.path]),
+      ...generatedFiles,
+    ];
+    
+    // Update project in database if we have a projectId
+    if (projectId && existingProject) {
+      await prisma.canvasProject.update({
+        where: { id: projectId },
+        data: {
+          files: mergedFiles,
+          updatedAt: new Date(),
+        },
+      });
+    }
+    
+    console.log(`[CanvasBuilder] Generated ${generatedFiles.length} files, ${editedPaths.length} edits`);
+    
+    res.json({
+      success: true,
+      files: mergedFiles,
+      generated: generatedFiles.length,
+      edited: editedPaths.length,
+      message: message || `Generated ${generatedFiles.length} file(s)`,
+      provider,
+      modelId,
+    });
+    
+  } catch (error) {
+    console.error('[CanvasBuilder] Generate error:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Failed to generate project files',
+    });
+  }
+});
 export default router;
