@@ -444,6 +444,10 @@ credentials.yml.enc
 !.env.example
 !.env.template
 
+# Allow UI component files that match broad ignore patterns above
+!**/components/*Credentials*.tsx
+!**/components/*Credentials*.jsx
+
 # Editor local histories
 .history
 .vscode/*history*
