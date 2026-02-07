@@ -70,6 +70,7 @@ db-credentials.json
 
 # Certificates and keys
 *.pem
+*.pub
 *.key
 *.crt
 *.cer
@@ -77,12 +78,9 @@ db-credentials.json
 *.pfx
 *.jks
 *.keystore
+one-last-ai.*
 private/
 secrets/
-# Certificates/keys (do not commit private keys)
-*.pem
-*.key
-*.crt
 
 
 # Backup files
@@ -517,3 +515,25 @@ cloudflare-credentials.json
 # Monitoring and metrics
 **/metrics/
 **/monitoring-data/
+
+# Test artifacts
+playwright-report/
+test-results/
+**/playwright-report/
+**/test-results/
+
+# Build artifacts & logs
+build-output.txt
+dev.log
+server.log
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Debug / dev one-off scripts
+check-db.js
+redis-cache.js
+test-redis.js
+test-status.js
+validate-api.cjs
+validate-db.js
+strip_ts.py

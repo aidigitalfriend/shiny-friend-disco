@@ -33,8 +33,6 @@ import {
   trackVisitorMiddleware,
   trackPageViewMiddleware,
 } from './lib/tracking-middleware.js';
-import analyticsRouter from './routes/analytics.js';
-import agentSubscriptionsRouter from './routes/agentSubscriptions.js';
 import apiRouter from './routes/api-router.js';
 import { rateLimiters, cache } from './lib/cache.js';
 import { startSubscriptionExpirationCron } from './services/subscription-cron.js';
@@ -343,7 +341,6 @@ async function checkRedis() {
 }
 
 app.get('/api/status', async (req, res) => {
-  console.log('STATUS ENDPOINT CALLED - ENHANCED VERSION');
   try {
     const metrics = calcMetricsSnapshot();
     const dbCheck = await checkPostgresFast();
@@ -519,7 +516,6 @@ app.get('/api/status', async (req, res) => {
 // ============================================
 
 app.get('/api/status/stream', (req, res) => {
-  console.log('STATUS STREAM ENDPOINT CALLED - SSE');
 
   // Set SSE headers
   res.writeHead(200, {
@@ -652,7 +648,6 @@ app.get('/api/status/stream', (req, res) => {
 
   // Handle client disconnect
   req.on('close', () => {
-    console.log('Status stream client disconnected');
     clearInterval(interval);
     res.end();
   });
@@ -670,7 +665,6 @@ app.get('/api/status/stream', (req, res) => {
 // ============================================
 
 app.get('/api/status/analytics', async (req, res) => {
-  console.log('STATUS ANALYTICS ENDPOINT CALLED');
   try {
     const { timeRange = '24h' } = req.query;
 
@@ -839,7 +833,6 @@ app.get('/api/status/analytics', async (req, res) => {
 // ============================================
 
 app.get('/api/status/api-status', async (req, res) => {
-  console.log('API STATUS ENDPOINT CALLED');
   try {
     const metrics = calcMetricsSnapshot();
     const dbCheck = await checkPostgresFast();
@@ -1486,79 +1479,6 @@ app.get('/api/agents/:agentId', async (req, res) => {
 // ============================================
 
 app.use('/api', apiRouter);
-app.use('/api/analytics', analyticsRouter);
-app.use('/api/subscriptions', agentSubscriptionsRouter);
-
-// STATUS ENDPOINT (defined after routers to ensure it takes precedence)
-// ============================================
-
-// app.get('/api/status', async (req, res) => {
-//   console.log('STATUS ENDPOINT CALLED - NEW VERSION');
-//   try {
-//     const metrics = calcMetricsSnapshot();
-//     const providers = providerStatusFromEnv();
-//     const dbCheck = await checkPostgresFast();
-//     
-//     const apiStatus = metrics.errorRate < 1 && metrics.avgResponseMs < 800 ? 'operational' : 'degraded';
-//     const dbStatus = dbCheck.ok ? 'operational' : 'outage';
-//     const platformStatus = apiStatus === 'operational' && dbCheck.ok ? 'operational' : 'degraded';
-// 
-//     // Get real agent data from PostgreSQL
-//     const agents = await prisma.agent.findMany({
-//       where: { status: 'active' },
-//       orderBy: { name: 'asc' },
-//     });
-// 
-//     // Get subscription counts per agent
-//     const subscriptionCounts = await prisma.agentSubscription.groupBy({
-//       by: ['agentId'],
-//       where: { status: 'active' },
-//       _count: { id: true },
-//     });
-// 
-//     const subscriptionMap = new Map(
-//       subscriptionCounts.map(s => [s.agentId, s._count.id])
-//     );
-// 
-//     const agentsData = agents.map(agent => ({
-//       name: agent.name,
-//       slug: agent.agentId,
-//       status: agent.status === 'active' ? 'operational' : 'degraded',
-//       responseTime: metrics.avgResponseMs || 100,
-//       activeUsers: subscriptionMap.get(agent.agentId) || 0,
-//       totalUsers: agent.totalUsers || 0,
-//       totalSessions: agent.totalSessions || 0,
-//       averageRating: agent.averageRating || 0,
-//       aiProvider: agent.aiProvider ? agent.aiProvider.model : "gpt-4" || 'gpt-4',
-//     }));
-// 
-//     // Get analytics summary
-//     const startOfDay = new Date();
-//     startOfDay.setHours(0, 0, 0, 0);
-// 
-//     const [todaySessions, todayPageViews, activeUsers] = await Promise.all([
-//       prisma.session.count({ where: { createdAt: { gte: startOfDay } } }),
-//       prisma.pageView.count({ where: { timestamp: { gte: startOfDay } } }),
-//       prisma.session.count({
-//         where: {
-//           lastActivity: { gte: new Date(Date.now() - 15 * 60 * 1000) },
-//           isActive: true,
-//         },
-//       }),
-//     ]);
-// 
-//     res.json({ success: true, data: {} });
-//   } catch (error) {
-//     console.error('Status endpoint error:', error);
-//     res.status(500).json({
-//       success: false,
-//       error: 'Failed to fetch status',
-//     });
-// });
-// 
-// // ============================================
-// // STATUS ANALYTICS ENDPOINT (MOVED BEFORE ROUTER MOUNT)
-// // ============================================
 
 // ============================================
 // ERROR HANDLING
