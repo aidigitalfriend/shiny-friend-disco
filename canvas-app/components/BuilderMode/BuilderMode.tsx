@@ -12,11 +12,60 @@ import { PreviewFrame } from './PreviewFrame';
 import { PageManager } from './PageManager';
 import { SubdomainPicker } from './SubdomainPicker';
 import { TemplateGallery } from './TemplateGallery';
+import { ChatPanel, HistoryPanel, AssetsPanel, DatabasePanel, MonitorPanel } from './panels';
+import type { HistoryEntry } from './panels';
+import type { AssetFile } from './panels';
 import { useProject } from '../../hooks/useProject';
 import { useFiles, useEditorTabs, EditorTab } from '../../hooks/useFiles';
 import { usePreview, type PreviewLayout } from '../../hooks/usePreview';
-import { CanvasProject, ProjectFile, ProjectStatus, FileLanguage, GenerationMode } from '../../types/project';
+import { CanvasProject, ProjectFile, ProjectStatus, FileLanguage, GenerationMode, Framework } from '../../types/project';
 import { projectService } from '../../services/projectService';
+
+// ── Builder sidebar tab type ──
+type BuilderTab = 'chat' | 'files' | 'templates' | 'history' | 'build' | 'assets' | 'db' | 'monitor';
+
+const BUILDER_TABS: { id: BuilderTab; label: string; icon: React.ReactNode }[] = [
+  {
+    id: 'chat',
+    label: 'Chat',
+    icon: <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>,
+  },
+  {
+    id: 'files',
+    label: 'Files',
+    icon: <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>,
+  },
+  {
+    id: 'templates',
+    label: 'Templates',
+    icon: <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" /></svg>,
+  },
+  {
+    id: 'history',
+    label: 'History',
+    icon: <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
+  },
+  {
+    id: 'build',
+    label: 'Build',
+    icon: <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>,
+  },
+  {
+    id: 'assets',
+    label: 'Assets',
+    icon: <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>,
+  },
+  {
+    id: 'db',
+    label: 'DB',
+    icon: <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" /></svg>,
+  },
+  {
+    id: 'monitor',
+    label: 'Monitor',
+    icon: <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>,
+  },
+];
 
 interface BuilderModeProps {
   projectId?: string;
@@ -75,6 +124,12 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
   const [activePage, setActivePage] = useState<string | undefined>(undefined);
   const [showDeployModal, setShowDeployModal] = useState(false);
   const [showTemplateGallery, setShowTemplateGallery] = useState(false);
+
+  // ── Tab navigation state ──
+  const [activeBuilderTab, setActiveBuilderTab] = useState<BuilderTab>('files');
+  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
+  const [assets, setAssets] = useState<AssetFile[]>([]);
+  const [monitorLogs, setMonitorLogs] = useState<{ id: string; level: 'info' | 'warn' | 'error' | 'success'; message: string; timestamp: number }[]>([]);
 
   // Live preview hook
   const {
@@ -445,6 +500,71 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleSave]);
 
+  // ── History tracking helper ──
+  const addHistoryEntry = useCallback((
+    type: HistoryEntry['type'],
+    title: string,
+    description: string,
+    filesChanged?: string[],
+    prompt?: string,
+  ) => {
+    setHistoryEntries(prev => [{
+      id: `hist_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      type,
+      title,
+      description,
+      timestamp: Date.now(),
+      filesChanged,
+      prompt,
+      status: 'success',
+    }, ...prev]);
+  }, []);
+
+  // ── Monitor log helper ──
+  const addMonitorLog = useCallback((level: 'info' | 'warn' | 'error' | 'success', message: string) => {
+    setMonitorLogs(prev => [{
+      id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      level,
+      message,
+      timestamp: Date.now(),
+    }, ...prev]);
+  }, []);
+
+  // ── Asset handlers ──
+  const handleUploadAssets = useCallback((files: FileList) => {
+    Array.from(files).forEach((file) => {
+      const url = URL.createObjectURL(file);
+      const assetType = file.type.startsWith('image/') ? 'image' as const
+        : file.type.startsWith('font/') || file.name.match(/\.(woff2?|ttf|otf)$/i) ? 'font' as const
+        : file.type.startsWith('video/') ? 'video' as const
+        : file.type.startsWith('audio/') ? 'audio' as const
+        : 'other' as const;
+      setAssets(prev => [...prev, {
+        id: `asset_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: file.name,
+        type: assetType,
+        url,
+        size: file.size,
+        mimeType: file.type,
+        uploadedAt: Date.now(),
+      }]);
+    });
+    addHistoryEntry('edit', 'Assets uploaded', `Uploaded ${files.length} file(s)`);
+  }, [addHistoryEntry]);
+
+  const handleDeleteAsset = useCallback((assetId: string) => {
+    setAssets(prev => prev.filter(a => a.id !== assetId));
+  }, []);
+
+  const handleInsertAsset = useCallback((asset: AssetFile) => {
+    // Insert asset reference into current code
+    const imgTag = asset.type === 'image'
+      ? `<img src="${asset.url}" alt="${asset.name}" />`
+      : `/* Asset: ${asset.name} — ${asset.url} */`;
+    navigator.clipboard?.writeText(imgTag);
+    setGenMessage(`✓ Copied ${asset.name} reference to clipboard`);
+  }, []);
+
   // ============================================
   // AI GENERATION
   // ============================================
@@ -680,32 +800,51 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
 
   return (
     <div className="flex-1 flex flex-col bg-[#0a0a12] text-white">
-      {/* ── Builder Toolbar ── */}
-      <div className="flex items-center justify-between px-4 py-2 bg-[#0f0f19] border-b border-white/[0.06]">
-        <div className="flex items-center gap-3">
-          <button onClick={onBack} className="p-2 text-gray-400 hover:text-white hover:bg-white/[0.06] rounded-lg transition-colors">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      {/* ══════════════ TOP TOOLBAR ══════════════ */}
+      <div className="flex items-center justify-between px-2 py-1.5 bg-[#0f0f19] border-b border-white/[0.06]">
+        {/* Left — back + project info */}
+        <div className="flex items-center gap-2">
+          <button onClick={onBack} className="p-1.5 text-gray-400 hover:text-white hover:bg-white/[0.06] rounded-lg transition-colors">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <button
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="p-2 text-gray-400 hover:text-white hover:bg-white/[0.06] rounded-lg transition-colors"
-            title={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
-            </svg>
-          </button>
-          <div>
-            <h2 className="font-semibold text-gray-200">{project.name}</h2>
-            <p className="text-xs text-gray-500">{project.framework}</p>
+          <div className="flex items-center gap-2 px-2 py-1 bg-white/[0.03] rounded-lg border border-white/[0.06]">
+            <span className="text-sm font-semibold text-gray-200 truncate max-w-[120px]">{project.name}</span>
+            <span className="text-[10px] px-1.5 py-0.5 bg-violet-500/10 text-violet-300 rounded font-medium">{project.framework}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Status */}
-          <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+        {/* Center — Tab Navigation */}
+        <div className="flex items-center bg-white/[0.03] rounded-lg border border-white/[0.06] p-0.5">
+          {BUILDER_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => {
+                setActiveBuilderTab(tab.id);
+                if (tab.id === 'templates') setShowTemplateGallery(true);
+                if (tab.id !== 'templates') setShowTemplateGallery(false);
+                // Show sidebar for panel tabs
+                if (['chat', 'history', 'assets', 'db', 'monitor'].includes(tab.id)) {
+                  setSidebarCollapsed(false);
+                }
+              }}
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md transition-all ${
+                activeBuilderTab === tab.id
+                  ? 'bg-violet-500/15 text-violet-300 shadow-sm shadow-violet-500/10'
+                  : 'text-gray-500 hover:text-gray-300 hover:bg-white/[0.04]'
+              }`}
+            >
+              {tab.icon}
+              <span className="hidden sm:inline">{tab.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Right — actions */}
+        <div className="flex items-center gap-1.5">
+          {/* Status badge */}
+          <span className={`px-2 py-0.5 text-[10px] font-medium rounded-full ${
             project.status === 'deployed' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
             project.status === 'building' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
             'bg-white/[0.04] text-gray-400 border border-white/[0.06]'
@@ -713,29 +852,12 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             {project.status}
           </span>
 
-          {/* Save */}
-          <button
-            onClick={handleSave}
-            disabled={!activeTabId || !activeTab || !pendingChanges.has(activeTab?.fileId || '')}
-            className="px-3 py-1.5 text-sm font-medium text-gray-300 hover:bg-white/[0.06] rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          >
-            Save
-          </button>
-
-          {pendingChanges.size > 0 && (
-            <button onClick={handleSaveAll} className="px-3 py-1.5 text-sm font-medium text-violet-400 hover:bg-violet-500/10 rounded-lg transition-colors">
-              Save All ({pendingChanges.size})
-            </button>
-          )}
-
           {/* Layout toggle: Editor / Split / Preview */}
           <div className="flex items-center bg-white/[0.04] rounded-lg border border-white/[0.06] p-0.5">
             <button
               onClick={() => setLayout('editor')}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                preview.layout === 'editor'
-                  ? 'bg-white/[0.1] text-white'
-                  : 'text-gray-500 hover:text-gray-300'
+              className={`px-2 py-1 text-xs rounded-md transition-colors ${
+                preview.layout === 'editor' ? 'bg-white/[0.1] text-white' : 'text-gray-500 hover:text-gray-300'
               }`}
               title="Editor only"
             >
@@ -745,10 +867,8 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             </button>
             <button
               onClick={() => setLayout('split')}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                preview.layout === 'split'
-                  ? 'bg-white/[0.1] text-white'
-                  : 'text-gray-500 hover:text-gray-300'
+              className={`px-2 py-1 text-xs rounded-md transition-colors ${
+                preview.layout === 'split' ? 'bg-white/[0.1] text-white' : 'text-gray-500 hover:text-gray-300'
               }`}
               title="Split view"
             >
@@ -758,10 +878,8 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             </button>
             <button
               onClick={() => setLayout('preview')}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                preview.layout === 'preview'
-                  ? 'bg-white/[0.1] text-white'
-                  : 'text-gray-500 hover:text-gray-300'
+              className={`px-2 py-1 text-xs rounded-md transition-colors ${
+                preview.layout === 'preview' ? 'bg-white/[0.1] text-white' : 'text-gray-500 hover:text-gray-300'
               }`}
               title="Preview only"
             >
@@ -772,58 +890,22 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             </button>
           </div>
 
-          {/* AI Generate */}
+          {/* Save */}
           <button
-            onClick={() => setShowAiPanel(!showAiPanel)}
-            className={`px-3 py-1.5 text-sm font-medium rounded-lg flex items-center gap-1.5 transition-colors ${
-              showAiPanel 
-                ? 'bg-violet-600/20 text-violet-300 ring-1 ring-violet-500/30'
-                : 'text-violet-400 hover:bg-violet-500/10'
-            }`}
+            onClick={handleSave}
+            disabled={!activeTabId || !activeTab || !pendingChanges.has(activeTab?.fileId || '')}
+            className="px-2.5 py-1 text-[11px] font-medium text-gray-300 hover:bg-white/[0.06] rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            AI
+            Save
           </button>
 
-          {/* Build */}
-          <button
-            onClick={handleBuild}
-            disabled={buildStatus === 'building'}
-            className="px-4 py-1.5 text-sm font-medium bg-white/[0.08] text-white rounded-lg hover:bg-white/[0.12] disabled:opacity-50 flex items-center gap-1.5 transition-colors"
-          >
-            {buildStatus === 'building' ? (
-              <>
-                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
-                Building...
-              </>
-            ) : (
-              <>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                </svg>
-                Build
-              </>
-            )}
-          </button>
+          {pendingChanges.size > 0 && (
+            <button onClick={handleSaveAll} className="px-2.5 py-1 text-[11px] font-medium text-violet-400 hover:bg-violet-500/10 rounded-lg transition-colors">
+              Save All ({pendingChanges.size})
+            </button>
+          )}
 
-          {/* Deploy */}
-          <button
-            onClick={() => setShowDeployModal(true)}
-            disabled={deploymentStatus === 'deploying'}
-            className="px-4 py-1.5 text-sm font-semibold bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-lg hover:from-violet-500 hover:to-purple-500 disabled:opacity-50 flex items-center gap-1.5 shadow-lg shadow-violet-500/20 transition-all"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-            Deploy
-          </button>
-
-          {/* Download / Export */}
+          {/* Export */}
           <button
             onClick={handleDownload}
             className="p-1.5 text-gray-400 hover:text-white hover:bg-white/[0.06] rounded-lg transition-colors"
@@ -832,6 +914,18 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
+          </button>
+
+          {/* Deploy button */}
+          <button
+            onClick={() => setShowDeployModal(true)}
+            disabled={deploymentStatus === 'deploying'}
+            className="px-4 py-1.5 text-xs font-semibold bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-lg hover:from-violet-500 hover:to-purple-500 disabled:opacity-50 flex items-center gap-1.5 shadow-lg shadow-violet-500/20 transition-all"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            DEPLOY
           </button>
         </div>
       </div>
@@ -873,87 +967,252 @@ export const BuilderMode: React.FC<BuilderModeProps> = ({
 
       {/* ── Main content area ── */}
       <div className="flex-1 flex min-h-0">
-        {/* File Tree Sidebar */}
+        {/* ══════════ SIDEBAR — Tab-driven panels ══════════ */}
         {!sidebarCollapsed && preview.layout !== 'preview' && (
-          <div className="w-64 bg-[#0f0f19] border-r border-white/[0.06] flex flex-col">
-            <div className="p-3 border-b border-white/[0.04]">
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Search files..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-3 py-1.5 pl-8 text-sm bg-white/[0.04] border border-white/[0.06] rounded-lg text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-transparent"
-                />
-                <svg className="w-4 h-4 text-gray-500 absolute left-2 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </div>
-            </div>
+          <div className="w-72 bg-[#0f0f19] border-r border-white/[0.06] flex flex-col min-h-0">
+            {/* ── FILES tab ── */}
+            {activeBuilderTab === 'files' && (
+              <>
+                <div className="p-3 border-b border-white/[0.04]">
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Search files..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full px-3 py-1.5 pl-8 text-sm bg-white/[0.04] border border-white/[0.06] rounded-lg text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-transparent"
+                    />
+                    <svg className="w-4 h-4 text-gray-500 absolute left-2 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                </div>
 
-            <div className="flex-1 overflow-auto">
-              <FileTree
+                <div className="flex-1 overflow-auto">
+                  <FileTree
+                    files={project.files}
+                    selectedFileId={selectedFileId || undefined}
+                    expandedFolders={expandedFolders}
+                    onSelectFile={handleFileSelect}
+                    onToggleFolder={toggleFolder}
+                    onCreateFile={() => setIsCreatingFile(true)}
+                    onCreateFolder={() => setIsCreatingFolder(true)}
+                    onDeleteFile={handleDeleteFile}
+                    onRenameFile={(fileId, newName) => {
+                      const file = project.files.find(f => f.id === fileId);
+                      if (file) console.log('Rename:', fileId, 'to', newName);
+                    }}
+                  />
+                </div>
+
+                {/* Quick actions */}
+                <div className="p-2 border-t border-white/[0.04] flex gap-1">
+                  <button
+                    onClick={() => setIsCreatingFile(true)}
+                    className="flex-1 px-2 py-1.5 text-xs font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] rounded flex items-center justify-center gap-1 transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                    File
+                  </button>
+                  <button
+                    onClick={() => setIsCreatingFolder(true)}
+                    className="flex-1 px-2 py-1.5 text-xs font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] rounded flex items-center justify-center gap-1 transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                    </svg>
+                    Folder
+                  </button>
+                </div>
+
+                {/* ── Page Manager ── */}
+                <PageManager
+                  pages={project.pages}
+                  onAddPage={addPage}
+                  onDeletePage={(pageId) => {
+                    const page = project.pages.find(p => p.id === pageId);
+                    if (page) {
+                      const file = project.files.find(f => f.path === page.filePath);
+                      if (file) deleteFile(file.id);
+                    }
+                    updateProject({ pages: project.pages.filter(p => p.id !== pageId) });
+                  }}
+                  onUpdatePage={(pageId, updates) => {
+                    updateProject({
+                      pages: project.pages.map(p => p.id === pageId ? { ...p, ...updates } : p),
+                    });
+                  }}
+                  onGeneratePage={handleGeneratePage}
+                  isGenerating={isGenerating}
+                  activePage={activePage}
+                  onSelectPage={handleSelectPage}
+                />
+              </>
+            )}
+
+            {/* ── CHAT tab ── */}
+            {activeBuilderTab === 'chat' && (
+              <ChatPanel
+                projectName={project.name}
+                framework={project.framework}
                 files={project.files}
-                selectedFileId={selectedFileId || undefined}
-                expandedFolders={expandedFolders}
-                onSelectFile={handleFileSelect}
-                onToggleFolder={toggleFolder}
-                onCreateFile={() => setIsCreatingFile(true)}
-                onCreateFolder={() => setIsCreatingFolder(true)}
-                onDeleteFile={handleDeleteFile}
-                onRenameFile={(fileId, newName) => {
-                  const file = project.files.find(f => f.id === fileId);
-                  if (file) console.log('Rename:', fileId, 'to', newName);
+                isGenerating={isGenerating}
+                onGenerate={(prompt) => {
+                  setAiPrompt(prompt);
+                  setShowAiPanel(true);
+                }}
+                genMessage={genMessage}
+              />
+            )}
+
+            {/* ── TEMPLATES tab — handled via modal */}
+            {activeBuilderTab === 'templates' && (
+              <div className="flex flex-col items-center justify-center h-full text-center px-6">
+                <svg className="w-14 h-14 text-gray-700 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                </svg>
+                <p className="text-sm text-gray-400 font-medium mb-2">Template Gallery</p>
+                <button
+                  onClick={() => setShowTemplateGallery(true)}
+                  className="px-4 py-2 text-xs font-medium bg-violet-600/10 text-violet-300 hover:bg-violet-600/20 border border-violet-500/20 rounded-lg transition-colors"
+                >
+                  Browse Templates
+                </button>
+              </div>
+            )}
+
+            {/* ── HISTORY tab ── */}
+            {activeBuilderTab === 'history' && (
+              <HistoryPanel
+                entries={historyEntries}
+                onClear={() => setHistoryEntries([])}
+              />
+            )}
+
+            {/* ── BUILD tab ── */}
+            {activeBuilderTab === 'build' && (
+              <div className="flex flex-col h-full">
+                <div className="p-4 space-y-3">
+                  <h3 className="text-sm font-medium text-gray-300">Build Pipeline</h3>
+                  
+                  {/* Build status */}
+                  <div className="bg-white/[0.03] border border-white/[0.06] rounded-lg p-3">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className={`w-2.5 h-2.5 rounded-full ${
+                        buildStatus === 'success' ? 'bg-emerald-400' :
+                        buildStatus === 'building' ? 'bg-amber-400 animate-pulse' :
+                        buildStatus === 'error' ? 'bg-red-400' :
+                        'bg-gray-600'
+                      }`} />
+                      <span className="text-sm text-gray-200 capitalize">{buildStatus || 'idle'}</span>
+                    </div>
+                    <p className="text-xs text-gray-500">{project.files.length} files · {project.framework}</p>
+                  </div>
+
+                  {/* Build button */}
+                  <button
+                    onClick={handleBuild}
+                    disabled={buildStatus === 'building'}
+                    className="w-full px-4 py-2.5 text-sm font-medium bg-white/[0.08] text-white rounded-lg hover:bg-white/[0.12] disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+                  >
+                    {buildStatus === 'building' ? (
+                      <>
+                        <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                        </svg>
+                        Building...
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                        Run Build
+                      </>
+                    )}
+                  </button>
+
+                  {/* AI panel toggle */}
+                  <button
+                    onClick={() => setShowAiPanel(!showAiPanel)}
+                    className={`w-full px-4 py-2.5 text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors ${
+                      showAiPanel 
+                        ? 'bg-violet-600/20 text-violet-300 ring-1 ring-violet-500/30'
+                        : 'bg-violet-500/10 text-violet-400 hover:bg-violet-500/15'
+                    }`}
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    {showAiPanel ? 'Hide AI Panel' : 'Show AI Panel'}
+                  </button>
+                </div>
+
+                {/* Build messages */}
+                {genMessage && (
+                  <div className="mx-4 mt-auto mb-4">
+                    <div className={`px-3 py-2 rounded-lg text-xs ${
+                      genMessage.toLowerCase().includes('fail') || genMessage.toLowerCase().includes('error')
+                        ? 'bg-red-500/10 text-red-400 border border-red-500/20'
+                        : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    }`}>
+                      {genMessage}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── ASSETS tab ── */}
+            {activeBuilderTab === 'assets' && (
+              <AssetsPanel
+                assets={assets}
+                onUpload={handleUploadAssets}
+                onDelete={handleDeleteAsset}
+                onInsert={handleInsertAsset}
+              />
+            )}
+
+            {/* ── DB tab ── */}
+            {activeBuilderTab === 'db' && (
+              <DatabasePanel
+                database={project.database}
+                onUpdateSchema={(schema) => {
+                  updateProject({
+                    database: {
+                      ...(project.database || { provider: 'postgresql', models: [], schema: '' }),
+                      schema,
+                    },
+                  });
+                }}
+                onGenerateModel={(prompt) => {
+                  setAiPrompt(`Add a database model: ${prompt}. Generate the Prisma schema model and any related API routes.`);
+                  setShowAiPanel(true);
+                }}
+                isGenerating={isGenerating}
+              />
+            )}
+
+            {/* ── MONITOR tab ── */}
+            {activeBuilderTab === 'monitor' && (
+              <MonitorPanel
+                projectStatus={project.status}
+                deploymentUrl={project.deploymentUrl}
+                buildStatus={buildStatus}
+                deployStatus={deploymentStatus}
+                logs={monitorLogs}
+                stats={{
+                  requests: 0,
+                  errors: 0,
+                  avgResponseTime: 0,
+                  uptime: project.status === 'deployed' ? 99.9 : 0,
+                  lastDeployAt: project.deployment?.updatedAt ? new Date(project.deployment.updatedAt).getTime() : undefined,
                 }}
               />
-            </div>
-
-            {/* Quick actions */}
-            <div className="p-2 border-t border-white/[0.04] flex gap-1">
-              <button
-                onClick={() => setIsCreatingFile(true)}
-                className="flex-1 px-2 py-1.5 text-xs font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] rounded flex items-center justify-center gap-1 transition-colors"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                File
-              </button>
-              <button
-                onClick={() => setIsCreatingFolder(true)}
-                className="flex-1 px-2 py-1.5 text-xs font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] rounded flex items-center justify-center gap-1 transition-colors"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                </svg>
-                Folder
-              </button>
-            </div>
-
-            {/* ── Page Manager ── */}
-            <PageManager
-              pages={project.pages}
-              onAddPage={addPage}
-              onDeletePage={(pageId) => {
-                const page = project.pages.find(p => p.id === pageId);
-                if (page) {
-                  // Also delete the page's file
-                  const file = project.files.find(f => f.path === page.filePath);
-                  if (file) deleteFile(file.id);
-                }
-                // deletePage from useProject
-                updateProject({ pages: project.pages.filter(p => p.id !== pageId) });
-              }}
-              onUpdatePage={(pageId, updates) => {
-                updateProject({
-                  pages: project.pages.map(p => p.id === pageId ? { ...p, ...updates } : p),
-                });
-              }}
-              onGeneratePage={handleGeneratePage}
-              isGenerating={isGenerating}
-              activePage={activePage}
-              onSelectPage={handleSelectPage}
-            />
+            )}
           </div>
         )}
 
