@@ -11,11 +11,11 @@ import {
 // ============================================
 
 const MODELS: ModelOption[] = [
-  { id: 'claude-sonnet-4', name: 'Code Expert Pro', provider: 'Maula AI', description: 'Best for complex apps' },
-  { id: 'gpt-4o', name: 'Vision Master', provider: 'One Last AI', description: 'Multimodal power' },
-  { id: 'grok-2-latest', name: 'Creative Studio', provider: 'Designer', description: 'Strong reasoning' },
-  { id: 'codestral-2501', name: 'Master Coder', provider: 'Code Expert', description: 'Code specialist' },
-  { id: 'llama-3.3-70b', name: 'Ultra Fast', provider: 'Speed AI', description: 'Lightning fast' },
+  { id: 'claude-sonnet-4-20250514', name: 'Code Expert Pro', provider: 'anthropic', description: 'Best for complex apps' },
+  { id: 'gpt-4o', name: 'Vision Master', provider: 'openai', description: 'Multimodal power' },
+  { id: 'grok-2-latest', name: 'Creative Studio', provider: 'xai', description: 'Strong reasoning' },
+  { id: 'codestral-2501', name: 'Master Coder', provider: 'mistral', description: 'Code specialist' },
+  { id: 'llama-3.3-70b-versatile', name: 'Ultra Fast', provider: 'groq', description: 'Lightning fast' },
 ];
 
 const STARTER_PROMPTS = [
