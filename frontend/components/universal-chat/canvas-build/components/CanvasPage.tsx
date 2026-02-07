@@ -5,7 +5,13 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { getAgentCanvasProviders, getCanvasDefaultProvider, getCanvasDefaultModel } from '../../../../lib/aiProviders';
 import { useCanvasProjects, type CanvasProject } from '../hooks/useCanvasProjects';
+import { useDeployment } from '../hooks/useDeployment';
 import { useAuth } from '../../../../contexts/AuthContext';
+import ProjectFileTree from './ProjectFileTree';
+import DeploymentPanel from './DeploymentPanel';
+import DeployCredentialsPanel from './DeployCredentialsPanel';
+import type { ProjectFile as CanvasFile, FileLanguage } from '../types/canvas-types';
+import { getFileLanguage } from '../types/canvas-types';
 import {
   XMarkIcon,
   PaperAirplaneIcon,
@@ -35,6 +41,8 @@ import {
   PlusIcon,
   Squares2X2Icon,
   RectangleGroupIcon,
+  RocketLaunchIcon,
+  KeyIcon,
 } from '@heroicons/react/24/outline';
 
 // Lazy load Monaco Editor with proper error handling
@@ -979,6 +987,22 @@ export default function CanvasMode({
     sessionId,
   } = useCanvasProjects({ userId, agentId });
 
+  // Deployment Hook for Vercel, Railway, Netlify, Cloudflare, OneLast AI
+  const {
+    credentials: deployCredentials,
+    isLoadingCredentials,
+    saveCredential,
+    deleteCredential,
+    validateCredential,
+    deployments,
+    activeDeployment,
+    deploy: deployProject,
+    undeploy: undeployProject,
+    isDeploying,
+    deployError,
+    clearError: clearDeployError,
+  } = useDeployment(userId);
+
   // User/session-scoped localStorage key generators
   // Uses sessionId for guests to ensure isolation between browser sessions
   const getMessagesStorageKey = useCallback(() => {
@@ -1032,6 +1056,8 @@ export default function CanvasMode({
   const [showChatPanel, setShowChatPanel] = useState(true);
   const [showFilesPanel, setShowFilesPanel] = useState(true);
   const [showHistoryPanel, setShowHistoryPanel] = useState(false);
+  const [showDeployPanel, setShowDeployPanel] = useState(false);
+  const [showCredentialsPanel, setShowCredentialsPanel] = useState(false);
   const [showNavOverlay, setShowNavOverlay] = useState(false);
   const [abortController, setAbortController] =
     useState<AbortController | null>(null);
@@ -1039,7 +1065,7 @@ export default function CanvasMode({
     null
   );
   const [activePane, setActivePane] = useState<
-    'chat' | 'files' | 'preview' | 'templates' | 'code' | 'history' | 'settings'
+    'chat' | 'files' | 'preview' | 'templates' | 'code' | 'history' | 'settings' | 'deploy' | 'credentials'
   >('chat');
   const [splitView, setSplitView] = useState(false);
   const [historySearchQuery, setHistorySearchQuery] = useState('');
@@ -1236,9 +1262,13 @@ export default function CanvasMode({
     const filesActive = activePane === 'files';
     const historyActive = activePane === 'history';
     const settingsActive = activePane === 'settings';
+    const deployActive = activePane === 'deploy';
+    const credentialsActive = activePane === 'credentials';
     setShowChatPanel(chatActive);
     setShowFilesPanel(filesActive);
     setShowHistoryPanel(historyActive || settingsActive);
+    setShowDeployPanel(deployActive);
+    setShowCredentialsPanel(credentialsActive);
     setShowTemplates(activePane === 'templates');
 
     if (activePane === 'preview') {
@@ -2246,6 +2276,51 @@ export default function CanvasMode({
               <span className={`text-sm ${brandColors.text}`}>Settings</span>
             )}
           </button>
+          <div className="h-px w-full bg-white/5 my-1" />
+          {/* Deploy Button */}
+          <button
+            onClick={() =>
+              setActivePane((prev) =>
+                prev === 'deploy' ? 'preview' : 'deploy'
+              )
+            }
+            className={`p-2 rounded-lg flex items-center ${showNavOverlay ? 'justify-start gap-3 px-3' : 'justify-center'} transition-all duration-300 ${
+              activePane === 'deploy'
+                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white'
+                : `${brandColors.bgSecondary} ${brandColors.textSecondary} ${brandColors.bgHover}`
+            } ${getSidebarHighlightClass(13)}`}
+            title="Deploy"
+          >
+            <RocketLaunchIcon className="w-5 h-5" />
+            {showNavOverlay && (
+              <span className={`text-sm ${brandColors.text}`}>Deploy</span>
+            )}
+            {isDeploying && (
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse" />
+            )}
+          </button>
+          {/* Credentials Button */}
+          <button
+            onClick={() =>
+              setActivePane((prev) =>
+                prev === 'credentials' ? 'preview' : 'credentials'
+              )
+            }
+            className={`p-2 rounded-lg flex items-center ${showNavOverlay ? 'justify-start gap-3 px-3' : 'justify-center'} transition-all duration-300 ${
+              activePane === 'credentials'
+                ? brandColors.btnPrimary
+                : `${brandColors.bgSecondary} ${brandColors.textSecondary} ${brandColors.bgHover}`
+            } ${getSidebarHighlightClass(14)}`}
+            title="Deploy Credentials"
+          >
+            <KeyIcon className="w-5 h-5" />
+            {showNavOverlay && (
+              <span className={`text-sm ${brandColors.text}`}>Credentials</span>
+            )}
+            {deployCredentials.length > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-500" />
+            )}
+          </button>
         </div>
       </div>
 
@@ -2594,9 +2669,9 @@ export default function CanvasMode({
         </div>
       </div>
 
-      {/* =========== CENTER PANEL: FILES / HISTORY / SETTINGS =========== */}
+      {/* =========== CENTER PANEL: FILES / HISTORY / SETTINGS / DEPLOY / CREDENTIALS =========== */}
       <div
-        className={`${showFilesPanel || showHistoryPanel ? 'w-[220px]' : 'w-0'} flex flex-col ${brandColors.bgPanel} ${showFilesPanel || showHistoryPanel ? `${brandColors.border} border-r` : 'border-transparent'} relative z-10 transition-all duration-300 overflow-hidden`}
+        className={`${showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel ? 'w-[280px]' : 'w-0'} flex flex-col ${brandColors.bgPanel} ${showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel ? `${brandColors.border} border-r` : 'border-transparent'} relative z-10 transition-all duration-300 overflow-hidden`}
       >
         <div
           className={`flex items-center gap-2 px-3 py-3 ${brandColors.border} border-b`}
@@ -2605,16 +2680,24 @@ export default function CanvasMode({
             <ClockIcon className={`w-4 h-4 ${brandColors.accentCyan}`} />
           ) : activePane === 'settings' ? (
             <Cog6ToothIcon className={`w-4 h-4 ${brandColors.accentCyan}`} />
+          ) : activePane === 'deploy' ? (
+            <RocketLaunchIcon className={`w-4 h-4 text-cyan-400`} />
+          ) : activePane === 'credentials' ? (
+            <KeyIcon className={`w-4 h-4 text-cyan-400`} />
           ) : (
             <FolderIcon className={`w-4 h-4 ${brandColors.accentCyan}`} />
           )}
-          {(showFilesPanel || showHistoryPanel) && (
+          {(showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel) && (
             <span className={`text-sm font-medium ${brandColors.text}`}>
               {activePane === 'history'
                 ? 'History'
                 : activePane === 'settings'
                   ? 'Settings'
-                  : 'Files'}
+                  : activePane === 'deploy'
+                    ? 'Deploy'
+                    : activePane === 'credentials'
+                      ? 'Credentials'
+                      : 'Files'}
             </span>
           )}
           {generatedFiles.length > 0 &&
@@ -3025,6 +3108,49 @@ export default function CanvasMode({
               )}
             </div>
           )
+        )}
+
+        {/* ===== DEPLOY PANEL ===== */}
+        {activePane === 'deploy' && showDeployPanel && (
+          <div className="flex-1 overflow-hidden">
+            <DeploymentPanel
+              files={generatedFiles.map(f => ({
+                id: f.id,
+                name: f.name,
+                path: f.path,
+                language: getFileLanguage(f.name),
+                content: f.content,
+                size: f.size,
+                createdAt: Date.now(),
+                updatedAt: Date.now(),
+              }))}
+              projectName={historyEntries[0]?.name || 'canvas-project'}
+              framework="html"
+              credentials={deployCredentials}
+              activeDeployment={activeDeployment}
+              deployments={deployments}
+              isDeploying={isDeploying}
+              deployError={deployError}
+              onDeploy={deployProject}
+              onUndeploy={undeployProject}
+              onOpenCredentials={() => setActivePane('credentials')}
+              onClearError={clearDeployError}
+            />
+          </div>
+        )}
+
+        {/* ===== CREDENTIALS PANEL ===== */}
+        {activePane === 'credentials' && showCredentialsPanel && (
+          <div className="flex-1 overflow-hidden">
+            <DeployCredentialsPanel
+              credentials={deployCredentials}
+              onSave={saveCredential}
+              onDelete={deleteCredential}
+              onValidate={validateCredential}
+              isLoading={isLoadingCredentials}
+              onClose={() => setActivePane('deploy')}
+            />
+          </div>
         )}
 
         {/* Generation Status */}

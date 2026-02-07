@@ -60,6 +60,9 @@ import videoRouter from './video-router.js';
 // Import Canvas Builder routes (AI App Builder)
 import canvasBuilderRouter from './canvas-builder-routes.js';
 
+// Import Canvas Deploy routes (Vercel, Railway, Netlify, Cloudflare)
+import canvasDeployRouter from './canvas-deploy-routes.js';
+
 // Import Apps Deployment routes (AI App Hosting)
 import appsRouter from './apps-routes.js';
 
@@ -175,6 +178,7 @@ router.use('/media', mediaRouter);
 
 router.use('/canvas', apiLimiter);
 router.use('/canvas', canvasRouter);
+router.use('/canvas', canvasDeployRouter);
 
 // ============================================
 // CANVAS PROJECT ROUTES
