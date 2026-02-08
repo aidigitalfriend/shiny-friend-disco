@@ -280,14 +280,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const ttsAbortControllerRef = useRef<AbortController | null>(null);
   const ttsStoppedIntentionallyRef = useRef<boolean>(false);
 
-  // Settings state - always default to anthropic (agent character) as primary
+  // Settings state - default to agent's configured provider/model
   const [settings, setSettings] = useState<AgentSettings>({
     temperature: 0.7,
     maxTokens: 2000,
     mode: 'balanced',
     systemPrompt: '',
-    provider: 'anthropic',
-    model: 'claude-3-opus-20240229',
+    provider: agent.aiProvider?.primary || 'anthropic',
+    model: agent.aiProvider?.model || 'claude-3-5-sonnet-20241022',
   });
 
   // Load persisted settings per agent
@@ -324,10 +324,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       maxTokens: 2000,
       mode: 'balanced',
       systemPrompt: '',
-      provider: 'anthropic',
-      model: 'claude-3-opus-20240229',
+      provider: agent.aiProvider?.primary || 'anthropic',
+      model: agent.aiProvider?.model || 'claude-3-5-sonnet-20241022',
     });
-  }, []);
+  }, [agent.aiProvider]);
 
   // Initialize browser Speech-to-Text
   useEffect(() => {
