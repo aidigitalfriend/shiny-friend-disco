@@ -19,6 +19,7 @@ import VoiceInput from './components/VoiceInput';
 import ImageToCode from './components/ImageToCode';
 import DeployPanel from './components/DeployPanel';
 import PricingPaywall from './components/PricingPaywall';
+import Overlay from './components/Overlay';
 import { PlanInfo } from './components/PlanStatusBar';
 import canvasAppsService from './services/canvasAppsService';
 import { editorBridge, useEditorStore } from './services/editorBridge';
@@ -106,6 +107,7 @@ const App: React.FC = () => {
     error: null,
     progressMessage: '',
   });
+  const [showOverlay, setShowOverlay] = useState(true);
   
   // New state for templates and languages
   const [isTemplatesPanelOpen, setIsTemplatesPanelOpen] = useState(false);
@@ -761,6 +763,21 @@ const App: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen bg-[#0a0a0a] text-gray-300 overflow-hidden">
+      <Overlay
+        active={showOverlay}
+        onActivate={() => setShowOverlay(false)}
+        onClose={() => setShowOverlay(false)}
+      />
+      {!showOverlay && (
+        <button
+          type="button"
+          onClick={() => setShowOverlay(true)}
+          className="fixed bottom-4 left-4 z-[60] px-3 py-2 rounded-lg bg-[#111]/90 border border-white/[0.08] text-[10px] uppercase tracking-[0.3em] text-emerald-300 hover:text-emerald-200 hover:border-emerald-400/40 transition-colors"
+          aria-label="Open intro"
+        >
+          Intro
+        </button>
+      )}
       {/* Login Prompt — shown when user tries to generate without being logged in */}
       {showLoginPrompt && (
         <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowLoginPrompt(false)}>
