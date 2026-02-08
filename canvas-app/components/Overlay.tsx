@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { MessageSquare, Bot, Home } from 'lucide-react';
 
 interface OverlayProps {
   active: boolean;
@@ -48,6 +49,31 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           {/* Decorative bracket lines for button */}
           <div className="absolute -top-2 -left-2 w-4 h-4 border-t-2 border-l-2 border-emerald-900/40"></div>
           <div className="absolute -bottom-2 -right-2 w-4 h-4 border-b-2 border-r-2 border-emerald-900/40"></div>
+        </div>
+
+        {/* Navigation buttons */}
+        <div className="mt-10 flex items-center gap-4">
+          <a
+            href="/"
+            className="flex items-center gap-2.5 px-6 py-3 rounded-lg border border-white/10 bg-white/[0.03] text-gray-300 text-xs font-semibold uppercase tracking-[0.2em] hover:border-emerald-500/40 hover:text-emerald-300 hover:bg-emerald-500/[0.06] transition-all duration-300"
+          >
+            <Home className="w-4 h-4" />
+            HOME
+          </a>
+          <a
+            href="/agents"
+            className="flex items-center gap-2.5 px-6 py-3 rounded-lg border border-white/10 bg-white/[0.03] text-gray-300 text-xs font-semibold uppercase tracking-[0.2em] hover:border-cyan-500/40 hover:text-cyan-300 hover:bg-cyan-500/[0.06] transition-all duration-300"
+          >
+            <Bot className="w-4 h-4" />
+            AGENTS
+          </a>
+          <a
+            href="/studio"
+            className="flex items-center gap-2.5 px-6 py-3 rounded-lg border border-white/10 bg-white/[0.03] text-gray-300 text-xs font-semibold uppercase tracking-[0.2em] hover:border-violet-500/40 hover:text-violet-300 hover:bg-violet-500/[0.06] transition-all duration-300"
+          >
+            <MessageSquare className="w-4 h-4" />
+            AI CHAT
+          </a>
         </div>
         
         <div className="mt-20 grid grid-cols-3 gap-12 text-[10px] text-gray-600 font-mono uppercase tracking-widest">
