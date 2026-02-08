@@ -47,6 +47,29 @@ function getVoiceForAgent(agentId: string): OpenAIVoice {
   return AGENT_VOICE_MAP[agentId] || 'alloy';
 }
 
+// Agent greeting lines for voice call — spoken aloud when call connects
+const AGENT_VOICE_GREETINGS: Record<string, string> = {
+  'comedy-king': "Comedy King here — your royal highness of hilarity! What's cracking today?",
+  'drama-queen': "Drama Queen has ARRIVED! *strikes a dramatic pose* Oh darling, TELL me everything!",
+  'lazy-pawn': "Lazy Pawn. Yeah. Hi. What do you need?",
+  'rook-jokey': "Rook Jokey here — sharp wit, sharper truth. Hit me with it.",
+  'emma-emotional': "Emma here — I can already feel your energy... Tell me how you're doing, really.",
+  'julie-girlfriend': "Julie here! So happy you called! I've been thinking about you — what's up?",
+  'mrs-boss': "Mrs. Boss. State your business. I don't have all day.",
+  'knight-logic': "Knight Logic here — I see multiple angles already. What problem are we solving?",
+  'tech-wizard': "Tech Wizard at your command — magic awaits! What shall we conjure today?",
+  'chef-biew': "Chef Biew here — passion, fire, and flavor at your service! What are we cooking?",
+  'bishop-burger': "Bishop Burger — burger royalty has entered the chat! Talk to me about food!",
+  'professor-astrology': "Professor Astrology here — the cosmos guided you to this call. What do the stars say?",
+  'fitness-guru': "Fitness Guru here — NO EXCUSES! Let's talk about crushing some goals!",
+  'travel-buddy': "Travel Buddy here — adventure awaits! Where are we headed?",
+  'einstein': "Einstein here — let us think deeply together. What's on your mind?",
+  'chess-player': "Chess Player here — I see the board. Your move.",
+  'ben-sega': "Ben Sega — RETRO LEGEND has entered the game! What are we playing?",
+  'nid-gaming': "Nid Gaming LIVE — let's get that W! What game are we talking about?",
+  'random': "Random here — you have absolutely NO idea who I'll be today! Let's go!",
+};
+
 interface RealtimeVoiceChatProps {
   isOpen: boolean;
   onClose: () => void;
@@ -237,6 +260,18 @@ export default function RealtimeVoiceChat({
 
       case 'session.updated':
         console.log('[RealtimeVoice] Session updated');
+        // Agent greets the user when session is ready — speaks first!
+        if (wsRef.current?.readyState === WebSocket.OPEN) {
+          const greeting = AGENT_VOICE_GREETINGS[agentId || ''] || `Hey! I'm ${agentName}. How can I help you today?`;
+          console.log('[RealtimeVoice] Agent greeting:', greeting);
+          wsRef.current.send(JSON.stringify({
+            type: 'response.create',
+            response: {
+              modalities: ['text', 'audio'],
+              instructions: `Greet the user with EXACTLY this line (spoken naturally, with personality and emotion): "${greeting}"  Do NOT add anything else. Just the greeting.`,
+            },
+          }));
+        }
         break;
 
       case 'input_audio_buffer.speech_started':
