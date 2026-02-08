@@ -90,6 +90,7 @@ export default function RealtimeVoiceChat({
   const isPlayingRef = useRef<boolean>(false);
   const playbackContextRef = useRef<AudioContext | null>(null);
   const hasActiveResponseRef = useRef<boolean>(false);  // Track if AI is responding
+  const userSpeakingRef = useRef<boolean>(false);  // Track user speaking (ref for closures)
 
   // Format call duration as MM:SS
   const formatDuration = (seconds: number): string => {
@@ -239,24 +240,30 @@ export default function RealtimeVoiceChat({
         break;
 
       case 'input_audio_buffer.speech_started':
-        // User started speaking - INTERRUPT AI immediately
-        console.log('[RealtimeVoice] User started speaking - interrupting AI');
+        // User started speaking
         setSpeakingState('user_speaking');
+        userSpeakingRef.current = true;
         
         // Stop any audio playback immediately
         stopAudioPlayback();
         
-        // Cancel the current AI response ONLY if there's an active response
+        // Only send response.cancel if AI is actively responding
         if (hasActiveResponseRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
-          wsRef.current.send(JSON.stringify({
-            type: 'response.cancel',
-          }));
+          console.log('[RealtimeVoice] User interrupted AI - cancelling response');
+          try {
+            wsRef.current.send(JSON.stringify({
+              type: 'response.cancel',
+            }));
+          } catch (e) {
+            // WebSocket may have closed between check and send
+          }
           hasActiveResponseRef.current = false;
         }
         break;
 
       case 'input_audio_buffer.speech_stopped':
         setSpeakingState('idle');
+        userSpeakingRef.current = false;
         break;
 
       case 'conversation.item.input_audio_transcription.completed':
@@ -274,7 +281,7 @@ export default function RealtimeVoiceChat({
       case 'response.audio.delta':
         // Receive audio chunk from AI - only play if user is not speaking
         hasActiveResponseRef.current = true;  // Mark that AI is responding
-        if (event.delta && speakingState !== 'user_speaking') {
+        if (event.delta && !userSpeakingRef.current) {
           const audioData = base64ToInt16Array(event.delta);
           audioQueueRef.current.push(audioData);
           if (!isPlayingRef.current) {
@@ -300,10 +307,18 @@ export default function RealtimeVoiceChat({
         hasActiveResponseRef.current = false;  // Response cancelled
         break;
 
-      case 'error':
-        console.error('[RealtimeVoice] API error:', event.error);
-        setErrorMessage(event.error?.message || 'API error');
+      case 'error': {
+        const errMsg = event.error?.message || (typeof event.error === 'string' ? event.error : JSON.stringify(event.error));
+        const errCode = event.error?.code || event.error?.type || '';
+        // Ignore benign interruption-related errors
+        if (errCode === 'response_already_completed' || errCode === 'response_not_found') {
+          console.log('[RealtimeVoice] Benign error (ignored):', errCode);
+          break;
+        }
+        console.error('[RealtimeVoice] API error:', errCode, errMsg);
+        setErrorMessage(errMsg || 'API error');
         break;
+      }
 
       default:
         // console.log('[RealtimeVoice] Event:', event.type);
