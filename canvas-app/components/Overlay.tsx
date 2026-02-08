@@ -55,21 +55,21 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         <div className="mt-10 flex items-center gap-4">
           <a
             href="/"
-            className="flex items-center gap-2.5 px-6 py-3 rounded-lg border border-white/10 bg-white/[0.03] text-gray-300 text-xs font-semibold uppercase tracking-[0.2em] hover:border-emerald-500/40 hover:text-emerald-300 hover:bg-emerald-500/[0.06] transition-all duration-300"
+            className="flex items-center gap-2.5 px-6 py-3 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.3em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
           >
             <Home className="w-4 h-4" />
             HOME
           </a>
           <a
             href="/agents"
-            className="flex items-center gap-2.5 px-6 py-3 rounded-lg border border-white/10 bg-white/[0.03] text-gray-300 text-xs font-semibold uppercase tracking-[0.2em] hover:border-cyan-500/40 hover:text-cyan-300 hover:bg-cyan-500/[0.06] transition-all duration-300"
+            className="flex items-center gap-2.5 px-6 py-3 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.3em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
           >
             <Bot className="w-4 h-4" />
             AGENTS
           </a>
           <a
             href="/studio"
-            className="flex items-center gap-2.5 px-6 py-3 rounded-lg border border-white/10 bg-white/[0.03] text-gray-300 text-xs font-semibold uppercase tracking-[0.2em] hover:border-violet-500/40 hover:text-violet-300 hover:bg-violet-500/[0.06] transition-all duration-300"
+            className="flex items-center gap-2.5 px-6 py-3 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.3em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
           >
             <MessageSquare className="w-4 h-4" />
             AI CHAT
