@@ -9,7 +9,7 @@ import {
   agentSubscriptionService,
   type AgentSubscription,
 } from '@/services/agentSubscriptionService';
-import { allAgents } from '@/app/agents/registry';
+import { allAgents } from '@/app/agents/agent-registry';
 import {
   ArrowRight,
   Loader2,

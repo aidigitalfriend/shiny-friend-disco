@@ -1,7 +1,7 @@
 'use client';
 
 import UniversalAgentChat from '../../../components/UniversalAgentChat';
-import { getAgentConfig } from '../agentChatConfigs';
+import { getAgentConfig } from '../agent-registry';
 
 const agentConfig = getAgentConfig('enhanced-demo')!;
 

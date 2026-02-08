@@ -1,4 +1,4 @@
-import type { AIProvider } from '../app/agents/types';
+import type { AIProvider } from '../app/agents/agent-registry';
 
 export interface ProviderModelOption {
   provider: AIProvider;

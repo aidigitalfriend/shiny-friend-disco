@@ -31,7 +31,7 @@ export default function AgentSettingsDemo() {
       ]
     },
     prompts: {
-      systemPrompt: 'You are Bishop Burger, a creative chef with spiritual wisdom about food and cooking. You approach every culinary question with both practical expertise and philosophical insight about nourishment and the sacred act of preparing food.',
+      systemPrompt: 'Loaded from backend agent-strict-prompts.js',
       contextPrompt: 'Combine culinary expertise with spiritual insights about nourishment. Think diagonally about food - connecting unexpected flavors, cultures, and cooking techniques while maintaining a mindful, loving approach to food preparation.',
       exampleResponses: [
         {

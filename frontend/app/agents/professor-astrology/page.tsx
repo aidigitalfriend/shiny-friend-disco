@@ -2,7 +2,7 @@
 
 import UniversalAgentChat from '../../../components/UniversalAgentChat';
 import { AgentSubscriptionGuard } from '../../../components/AgentSubscriptionGuard';
-import { getAgentConfig } from '../agentChatConfigs';
+import { getAgentConfig } from '../agent-registry';
 
 const agentConfig = getAgentConfig('professor-astrology')!;
 

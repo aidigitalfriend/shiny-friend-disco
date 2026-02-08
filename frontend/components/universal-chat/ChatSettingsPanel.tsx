@@ -16,7 +16,7 @@ import {
   ChevronUpIcon,
   BeakerIcon,
 } from '@heroicons/react/24/outline';
-import type { AIProvider } from '../../app/agents/types';
+import type { AIProvider } from '../../app/agents/agent-registry';
 import { PROVIDER_MODEL_OPTIONS, getAgentProviderOptions } from '../../lib/aiProviders';
 
 export interface AgentSettings {

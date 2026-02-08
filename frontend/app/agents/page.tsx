@@ -1,6 +1,6 @@
 import AgentCard from '@/components/AgentCard'
 import Link from 'next/link'
-import { allAgents } from './registry'
+import { allAgents } from './agent-registry'
 
 export default function AgentsPage() {
   const agents = allAgents

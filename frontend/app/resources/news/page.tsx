@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Newspaper, Zap, TrendingUp, Award, Calendar, ArrowRight, MessageSquare, Info } from 'lucide-react'
 import { useState } from 'react'
-import { allAgents } from '@/app/agents/registry'
+import { allAgents } from '@/app/agents/agent-registry'
 
 export default function NewsPage() {
   const [selectedCategory, setSelectedCategory] = useState('all')

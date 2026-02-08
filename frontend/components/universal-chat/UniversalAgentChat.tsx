@@ -85,7 +85,8 @@ export interface AgentChatConfig {
       | 'mistral'
       | 'xai'
       | 'huggingface'
-      | 'groq';
+      | 'groq'
+      | 'cerebras';
     fallbacks: string[];
     model: string;
     reasoning?: string;
@@ -2950,7 +2951,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         agentName={agent.name}
         agentId={agent.id}
         agentIcon={agent.icon}
-        systemPrompt={agent.prompt || `You are ${agent.name}, a helpful AI assistant.`}
+        systemPrompt={agent.systemPrompt || `You are ${agent.name}, a helpful AI assistant.`}
       />
     </EnhancedChatLayout>
   );

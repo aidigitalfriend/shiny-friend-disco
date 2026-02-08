@@ -1,9 +1,9 @@
 'use client'
 
-import { getAgentsGroupedByCategory, getAgentCategories } from '@/app/agents/registry'
+import { getAgentsGroupedByCategory, getAgentCategories } from '@/app/agents/agent-registry'
 import Link from 'next/link'
 import Image from 'next/image'
-import { AgentConfig } from '@/app/agents/types'
+import { AgentConfig } from '@/app/agents/agent-registry'
 
 export default function CategoriesPage() {
   const categories = getAgentCategories()

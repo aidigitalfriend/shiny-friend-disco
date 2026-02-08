@@ -7,7 +7,7 @@ import {
   InformationCircleIcon,
 } from '@heroicons/react/24/outline';
 import AgentDetailsModal from './AgentDetailsModal';
-import type { AgentConfig } from '@/app/agents/types';
+import type { AgentConfig } from '@/app/agents/agent-registry';
 import { useSubscriptions } from '@/contexts/SubscriptionContext';
 import Image from 'next/image';
 

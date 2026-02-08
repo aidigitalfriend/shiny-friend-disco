@@ -10,7 +10,7 @@ import {
   SparklesIcon,
   CheckIcon,
 } from '@heroicons/react/24/outline';
-import { AgentConfig } from '../app/agents/types';
+import { AgentConfig } from '../app/agents/agent-registry';
 import { PROVIDER_MODEL_OPTIONS } from '../lib/aiProviders';
 
 interface AgentSettingsModalProps {

@@ -1,5 +1,50 @@
 import { NextRequest } from 'next/server';
 
+// ═══════════════════════════════════════════════════════════════════
+// STRICT PROMPTS CACHE - Fetch from backend (single source of truth)
+// agent-strict-prompts.js is the ONLY source for agent personalities
+// ═══════════════════════════════════════════════════════════════════
+const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3005';
+
+interface AgentPromptConfig {
+  systemPrompt: string;
+  temperature: number;
+}
+
+let cachedStrictPrompts: Record<string, AgentPromptConfig> | null = null;
+let strictPromptsCacheTimestamp = 0;
+const STRICT_PROMPTS_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+async function fetchStrictAgentPrompts(): Promise<Record<string, AgentPromptConfig>> {
+  const now = Date.now();
+  if (cachedStrictPrompts && (now - strictPromptsCacheTimestamp) < STRICT_PROMPTS_CACHE_TTL) {
+    return cachedStrictPrompts;
+  }
+  try {
+    const response = await fetch(`${BACKEND_API_URL}/api/agent/prompts`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    if (response.ok) {
+      const data = await response.json();
+      if (data.success && data.data) {
+        cachedStrictPrompts = data.data;
+        strictPromptsCacheTimestamp = now;
+        console.log('[chat-stream] Loaded STRICT_AGENT_PROMPTS from backend');
+        return cachedStrictPrompts;
+      }
+    }
+  } catch (error) {
+    console.error('[chat-stream] Failed to fetch STRICT_AGENT_PROMPTS:', error);
+  }
+  return cachedStrictPrompts || {};
+}
+
+async function getStrictPromptForAgent(agentId: string): Promise<AgentPromptConfig | null> {
+  const prompts = await fetchStrictAgentPrompts();
+  return prompts[agentId] || null;
+}
+
 // Helper function to get API keys at request time
 // This ensures environment variables are read dynamically
 function getApiKeys() {
@@ -211,13 +256,30 @@ export async function POST(request: NextRequest) {
       conversationHistory = [],
       provider = settings.provider || 'openai',
       model = settings.model,
-      temperature = settings.temperature || 0.7,
+      temperature: requestedTemperature = settings.temperature || 0.7,
       maxTokens = settings.maxTokens || 1200,
-      systemPrompt = settings.systemPrompt,
+      systemPrompt: requestedSystemPrompt = settings.systemPrompt,
       attachments = [],
       userId: requestUserId,
       agentId,
     } = body;
+
+    // ═══════════════════════════════════════════════════════════════════
+    // STRICT PROMPTS - Backend agent-strict-prompts.js is the ONLY source
+    // Frontend systemPrompt is IGNORED when backend prompt is available
+    // ═══════════════════════════════════════════════════════════════════
+    let systemPrompt = requestedSystemPrompt;
+    let temperature = requestedTemperature;
+    if (agentId) {
+      const strictConfig = await getStrictPromptForAgent(agentId);
+      if (strictConfig) {
+        systemPrompt = strictConfig.systemPrompt;
+        temperature = strictConfig.temperature || temperature;
+        console.log(`[chat-stream] Using STRICT_AGENT_PROMPT for ${agentId}`);
+      } else {
+        console.log(`[chat-stream] No strict prompt for ${agentId}, using frontend fallback`);
+      }
+    }
 
     if (!message?.trim()) {
       return new Response(JSON.stringify({ error: 'Message is required' }), {
