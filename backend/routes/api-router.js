@@ -27,6 +27,9 @@ import chatRouter from './chat.js';
 // Import Agent Memory & Tools routes
 import agentMemoryRouter from './agent-memory-routes.js';
 
+// Import Agent Strict Prompts (single source of truth for agent personalities)
+import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
+
 
 
 // Import Media Processing routes
@@ -163,6 +166,18 @@ router.use('/agents', agentMemoryRouter);
 // Agent subscriptions
 router.use('/agent/subscriptions', apiLimiter);
 router.use('/agent/subscriptions', agentSubscriptionsRouter);
+
+// Agent strict prompts endpoint (serves prompts to frontend chat-stream)
+router.get('/agent/prompts', (req, res) => {
+  const data = {};
+  for (const [agentId, prompt] of Object.entries(STRICT_AGENT_PROMPTS)) {
+    data[agentId] = {
+      systemPrompt: prompt,
+      temperature: AGENT_TEMPERATURES[agentId] || 0.7,
+    };
+  }
+  res.json({ success: true, data });
+});
 
 // ============================================
 // MEDIA PROCESSING ROUTES
