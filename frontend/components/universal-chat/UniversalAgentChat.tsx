@@ -697,7 +697,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       try {
         // Call API to delete database session
         if (id.startsWith('session-')) {
-          const response = await fetch(`/api/chat/sessions?sessionId=${id}`, {
+          const response = await fetch(`/api/chat/sessions/${encodeURIComponent(id)}`, {
             method: 'DELETE',
             credentials: 'include',
           });

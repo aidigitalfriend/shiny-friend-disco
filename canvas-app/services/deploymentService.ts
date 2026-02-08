@@ -2,7 +2,9 @@
  * Canvas Studio Deployment Service
  * 
  * Handles deploying projects to Vercel, Railway, Netlify, and Cloudflare Pages.
- * Credentials are stored (obfuscated) in localStorage and passed to the backend API.
+ * Credentials are stored encrypted in the database via backend API.
+ * Deploy history is tracked in the database (CanvasDeployment table).
+ * NO localStorage — all data persisted server-side.
  */
 
 import {
@@ -13,72 +15,103 @@ import {
   DeploymentStatus,
 } from '../types';
 
-// ==================== CREDENTIALS MANAGEMENT ====================
+// ==================== CREDENTIALS MANAGEMENT (DATABASE) ====================
 
-const CREDENTIALS_KEY = 'canvas_deploy_credentials';
-const DEPLOY_HISTORY_KEY = 'canvas_deploy_history';
+// In-memory cache to avoid repeated API calls within same session
+let credentialsCache: DeploymentCredentials[] | null = null;
+let credentialsCacheTime = 0;
+const CACHE_TTL = 60_000; // 1 minute
 
-function obfuscate(text: string): string {
-  return btoa(text.split('').reverse().join(''));
-}
-
-function deobfuscate(encoded: string): string {
-  try {
-    return atob(encoded).split('').reverse().join('');
-  } catch {
-    return '';
+/** Get all saved deployment credentials from database */
+export async function getCredentials(): Promise<DeploymentCredentials[]> {
+  // Return cache if fresh
+  if (credentialsCache && Date.now() - credentialsCacheTime < CACHE_TTL) {
+    return credentialsCache;
   }
-}
 
-/** Get all saved deployment credentials */
-export function getCredentials(): DeploymentCredentials[] {
   try {
-    const raw = localStorage.getItem(CREDENTIALS_KEY);
-    if (!raw) return [];
-    const creds: DeploymentCredentials[] = JSON.parse(raw);
-    return creds.map(c => ({ ...c, token: deobfuscate(c.token) }));
+    const response = await fetch('/api/canvas/credentials', {
+      credentials: 'include',
+    });
+    if (!response.ok) return [];
+    const data = await response.json();
+    
+    const creds: DeploymentCredentials[] = (data.credentials || []).map((c: any) => ({
+      platform: c.provider as DeploymentPlatform,
+      token: c.token, // Masked from backend (••••XXXX)
+      teamId: c.teamId,
+      label: c.name,
+      addedAt: c.createdAt || Date.now(),
+      id: c.id,
+      isValid: c.isValid,
+    }));
+
+    credentialsCache = creds;
+    credentialsCacheTime = Date.now();
+    return creds;
   } catch {
     return [];
   }
 }
 
-/** Save a deployment credential */
-export function saveCredential(cred: DeploymentCredentials): void {
-  const existing = getCredentials();
-  const filtered = existing.filter(c => 
-    !(c.platform === cred.platform && c.label === cred.label)
-  );
-  filtered.push(cred);
-  
-  const toStore = filtered.map(c => ({
-    ...c,
-    token: obfuscate(c.token),
-  }));
-  localStorage.setItem(CREDENTIALS_KEY, JSON.stringify(toStore));
+/** Save a deployment credential to database */
+export async function saveCredential(cred: DeploymentCredentials): Promise<boolean> {
+  try {
+    const response = await fetch('/api/canvas/credentials', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        provider: cred.platform,
+        token: cred.token,
+        name: cred.label || `${cred.platform} Account`,
+        teamId: cred.teamId,
+      }),
+    });
+
+    // Invalidate cache
+    credentialsCache = null;
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
-/** Remove a deployment credential */
-export function removeCredential(platform: DeploymentPlatform, label?: string): void {
-  const existing = getCredentials();
-  const filtered = existing.filter(c => 
-    label ? !(c.platform === platform && c.label === label) : c.platform !== platform
-  );
-  const toStore = filtered.map(c => ({ ...c, token: obfuscate(c.token) }));
-  localStorage.setItem(CREDENTIALS_KEY, JSON.stringify(toStore));
+/** Remove a deployment credential from database */
+export async function removeCredential(platform: DeploymentPlatform, label?: string): Promise<boolean> {
+  try {
+    const creds = await getCredentials();
+    const cred = creds.find(c => 
+      label ? (c.platform === platform && c.label === label) : c.platform === platform
+    );
+    if (!cred || !(cred as any).id) return false;
+
+    const response = await fetch(`/api/canvas/credentials/${(cred as any).id}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+
+    // Invalidate cache
+    credentialsCache = null;
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
-/** Get credential for a specific platform */
-export function getCredentialForPlatform(platform: DeploymentPlatform): DeploymentCredentials | null {
-  const creds = getCredentials();
+/** Get credential for a specific platform from database */
+export async function getCredentialForPlatform(platform: DeploymentPlatform): Promise<DeploymentCredentials | null> {
+  const creds = await getCredentials();
   return creds.find(c => c.platform === platform) || null;
 }
 
 /** Check if user has credentials for a platform */
-export function hasCredentials(platform: DeploymentPlatform): boolean {
-  return getCredentialForPlatform(platform) !== null;
+export async function hasCredentials(platform: DeploymentPlatform): Promise<boolean> {
+  const cred = await getCredentialForPlatform(platform);
+  return cred !== null;
 }
 
-// ==================== DEPLOYMENT HISTORY ====================
+// ==================== DEPLOYMENT HISTORY (DATABASE) ====================
 
 export interface DeploymentHistoryEntry {
   id: string;
@@ -90,19 +123,18 @@ export interface DeploymentHistoryEntry {
   error?: string;
 }
 
+// In-memory history for current session (written to DB via deploy endpoint)
+let sessionHistory: DeploymentHistoryEntry[] = [];
+
 export function getDeploymentHistory(): DeploymentHistoryEntry[] {
-  try {
-    const raw = localStorage.getItem(DEPLOY_HISTORY_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
+  return sessionHistory;
 }
 
 export function addDeploymentHistory(entry: DeploymentHistoryEntry): void {
-  const history = getDeploymentHistory();
-  history.unshift(entry);
-  localStorage.setItem(DEPLOY_HISTORY_KEY, JSON.stringify(history.slice(0, 20)));
+  sessionHistory.unshift(entry);
+  if (sessionHistory.length > 20) {
+    sessionHistory = sessionHistory.slice(0, 20);
+  }
 }
 
 // ==================== PLATFORM METADATA ====================
@@ -322,7 +354,7 @@ export async function deployProject(
     return deployToMaula(config, files, onStatus);
   }
 
-  const credential = getCredentialForPlatform(config.platform);
+  const credential = await getCredentialForPlatform(config.platform);
   
   if (!credential) {
     return {

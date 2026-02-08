@@ -118,7 +118,7 @@ export class GamificationSyncService {
       }
 
       // Send all pending events
-      const result = await this.sendEventsToBackend(userId, pendingEvents, authToken)
+      const result = await this.sendEventsToBackend(userId, pendingEvents)
 
       if (result.success) {
         // Clear pending events on success
@@ -192,7 +192,6 @@ export class GamificationSyncService {
   private static async sendEventsToBackend(
     userId: string,
     events: any[],
-    authToken: string,
     attempt: number = 1
   ): Promise<SyncResult> {
     try {
@@ -200,10 +199,10 @@ export class GamificationSyncService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`,
           'x-user-id': userId,
           'x-event-count': String(events.length)
         },
+        credentials: 'include',
         body: JSON.stringify({
           events,
           batchSize: events.length,
@@ -222,7 +221,7 @@ export class GamificationSyncService {
             `[GamificationSync] Server error (${response.status}), retrying attempt ${attempt + 1}/${this.config.retryAttempts}`
           )
           await this.delay(this.config.retryDelay * attempt)
-          return this.sendEventsToBackend(userId, events, authToken, attempt + 1)
+          return this.sendEventsToBackend(userId, events, attempt + 1)
         }
 
         throw new Error(`Server error: ${response.status}`)
@@ -245,7 +244,7 @@ export class GamificationSyncService {
           error
         )
         await this.delay(this.config.retryDelay * attempt)
-        return this.sendEventsToBackend(userId, events, authToken, attempt + 1)
+        return this.sendEventsToBackend(userId, events, attempt + 1)
       }
 
       throw error
@@ -294,26 +293,13 @@ export class GamificationSyncService {
   }
 
   /**
-   * Get all tracked user IDs
+   * Get all tracked user IDs (from in-memory pending events only)
    */
   private static getAllTrackedUserIds(): string[] {
     const userIds = new Set<string>()
 
     // Get from pending events
     this.pendingEvents.forEach((_, userId) => userIds.add(userId))
-
-    // Get from localStorage (legacy support)
-    try {
-      const keys = Object.keys(localStorage)
-      keys.forEach(key => {
-        if (key.startsWith('userRealTimeMetrics_')) {
-          const userId = key.replace('userRealTimeMetrics_', '')
-          userIds.add(userId)
-        }
-      })
-    } catch (error) {
-      console.warn('[GamificationSync] Could not access localStorage:', error)
-    }
 
     return Array.from(userIds)
   }

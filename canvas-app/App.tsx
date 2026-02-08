@@ -240,26 +240,15 @@ const App: React.FC = () => {
     checkAuthAndPlan();
   }, []);
 
-  // Load apps from database (with localStorage fallback)
+  // Load apps from database
   useEffect(() => {
     const loadApps = async () => {
       setIsLoadingHistory(true);
       try {
         const apps = await canvasAppsService.getApps();
         setHistory(apps);
-        
-        // Try to migrate localStorage data to database if user is logged in
-        const localApps = canvasAppsService.getLocalApps();
-        if (localApps.length > 0 && apps.length === 0) {
-          // User has local apps but no DB apps - try migration
-          await canvasAppsService.migrateFromLocalStorage();
-          const migratedApps = await canvasAppsService.getApps();
-          setHistory(migratedApps.length > 0 ? migratedApps : localApps);
-        }
       } catch (e) {
         console.error('[App] Failed to load apps:', e);
-        // Fallback to localStorage
-        setHistory(canvasAppsService.getLocalApps());
       } finally {
         setIsLoadingHistory(false);
       }
@@ -329,34 +318,22 @@ const App: React.FC = () => {
     return () => clearTimeout(startTimer);
   }, []);
 
-  // Save app to database (with localStorage fallback)
+  // Save app to database
   const saveApp = useCallback(async (app: GeneratedApp, isNew: boolean = false) => {
     try {
       if (isNew) {
         const savedApp = await canvasAppsService.saveApp(app);
         if (savedApp) {
           setHistory(prev => [savedApp, ...prev.filter(a => a.id !== savedApp.id)]);
-        } else {
-          // Fallback - just update state
-          setHistory(prev => [app, ...prev.filter(a => a.id !== app.id)]);
         }
       } else {
         const updatedApp = await canvasAppsService.updateApp(app.id, app);
         if (updatedApp) {
           setHistory(prev => prev.map(a => a.id === updatedApp.id ? updatedApp : a));
-        } else {
-          // Fallback - just update state
-          setHistory(prev => prev.map(a => a.id === app.id ? app : a));
         }
       }
     } catch (error) {
       console.error('[App] Save error:', error);
-      // Fallback to just updating state
-      if (isNew) {
-        setHistory(prev => [app, ...prev.filter(a => a.id !== app.id)]);
-      } else {
-        setHistory(prev => prev.map(a => a.id === app.id ? app : a));
-      }
     }
   }, []);
 

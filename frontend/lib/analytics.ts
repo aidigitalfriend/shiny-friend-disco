@@ -1,11 +1,25 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://onelastai.co'
 
+// Helper to read a cookie value
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null
+  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
+  return match ? decodeURIComponent(match[2]) : null
+}
+
+// Helper to set a cookie (1 year expiry for visitor, session for userId)
+function setCookie(name: string, value: string, maxAgeDays: number = 365): void {
+  if (typeof document === 'undefined') return
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAgeDays * 86400}; SameSite=Lax`
+}
+
 function getVisitorId(): string {
   if (typeof window === 'undefined') return ''
-  let visitorId = localStorage.getItem('visitorId')
+  // Check cookie first (set by backend tracking middleware or previous visit)
+  let visitorId = getCookie('visitor_id') || getCookie('visitorId')
   if (!visitorId) {
     visitorId = `visitor_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-    localStorage.setItem('visitorId', visitorId)
+    setCookie('visitor_id', visitorId)
   }
   return visitorId
 }
@@ -22,7 +36,8 @@ function getSessionId(): string {
 
 function getUserId(): string | null {
   if (typeof window === 'undefined') return null
-  return localStorage.getItem('userId')
+  // Read userId from cookie (set on login/signup)
+  return getCookie('userId') || getCookie('user_id')
 }
 
 export async function trackPageView(path: string, title?: string) {
@@ -64,11 +79,11 @@ export async function trackEvent(eventType: string, eventName: string, eventData
 }
 
 export async function trackSignup(userId: string, email: string) {
-  localStorage.setItem('userId', userId)
+  setCookie('userId', userId, 365)
   await trackEvent('user_action', 'signup', { email })
 }
 
 export async function trackLogin(userId: string, email: string) {
-  localStorage.setItem('userId', userId)
+  setCookie('userId', userId, 365)
   await trackEvent('user_action', 'login', { email })
 }

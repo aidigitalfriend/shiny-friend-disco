@@ -1,5 +1,5 @@
 // Canvas Apps Database Service
-// Handles storing and retrieving user-generated apps from the database
+// All data persisted in PostgreSQL via backend API — NO localStorage
 
 import { GeneratedApp } from '../types';
 
@@ -63,7 +63,7 @@ function toDbFormat(app: GeneratedApp): Partial<CanvasAppData> {
 }
 
 export const canvasAppsService = {
-  // Fetch all apps for the user
+  // Fetch all apps for the user from database
   async getApps(page = 1, limit = 50): Promise<GeneratedApp[]> {
     try {
       const response = await fetch(`${API_BASE}?page=${page}&limit=${limit}`, {
@@ -71,10 +71,9 @@ export const canvasAppsService = {
       });
       
       if (!response.ok) {
-        // Fallback to localStorage if not logged in
         if (response.status === 401) {
-          console.log('[CanvasApps] Not logged in, using localStorage fallback');
-          return this.getLocalApps();
+          console.warn('[CanvasApps] Not logged in — login required to access apps');
+          return [];
         }
         throw new Error('Failed to fetch apps');
       }
@@ -88,12 +87,11 @@ export const canvasAppsService = {
       return [];
     } catch (error) {
       console.error('[CanvasApps] Fetch error:', error);
-      // Fallback to localStorage on error
-      return this.getLocalApps();
+      return [];
     }
   },
 
-  // Save a new app
+  // Save a new app to database
   async saveApp(app: GeneratedApp): Promise<GeneratedApp | null> {
     try {
       const response = await fetch(API_BASE, {
@@ -105,8 +103,8 @@ export const canvasAppsService = {
       
       if (!response.ok) {
         if (response.status === 401) {
-          console.log('[CanvasApps] Not logged in, saving to localStorage');
-          return this.saveLocalApp(app);
+          console.warn('[CanvasApps] Not logged in — login required to save apps');
+          return null;
         }
         throw new Error('Failed to save app');
       }
@@ -114,20 +112,17 @@ export const canvasAppsService = {
       const data: ApiResponse<CanvasAppData> = await response.json();
       
       if (data.success && data.app) {
-        // Also clear old localStorage to free space
-        this.clearLocalStorage();
         return toGeneratedApp(data.app);
       }
       
       return null;
     } catch (error) {
       console.error('[CanvasApps] Save error:', error);
-      // Fallback to localStorage on error
-      return this.saveLocalApp(app);
+      return null;
     }
   },
 
-  // Update an existing app
+  // Update an existing app in database
   async updateApp(id: string, updates: Partial<GeneratedApp>): Promise<GeneratedApp | null> {
     try {
       const response = await fetch(`${API_BASE}/${id}`, {
@@ -145,8 +140,8 @@ export const canvasAppsService = {
       
       if (!response.ok) {
         if (response.status === 401) {
-          console.log('[CanvasApps] Not logged in, updating localStorage');
-          return this.updateLocalApp(id, updates);
+          console.warn('[CanvasApps] Not logged in — login required to update apps');
+          return null;
         }
         throw new Error('Failed to update app');
       }
@@ -160,11 +155,11 @@ export const canvasAppsService = {
       return null;
     } catch (error) {
       console.error('[CanvasApps] Update error:', error);
-      return this.updateLocalApp(id, updates);
+      return null;
     }
   },
 
-  // Delete an app
+  // Delete an app from database
   async deleteApp(id: string): Promise<boolean> {
     try {
       const response = await fetch(`${API_BASE}/${id}`, {
@@ -174,7 +169,8 @@ export const canvasAppsService = {
       
       if (!response.ok) {
         if (response.status === 401) {
-          return this.deleteLocalApp(id);
+          console.warn('[CanvasApps] Not logged in — login required to delete apps');
+          return false;
         }
         throw new Error('Failed to delete app');
       }
@@ -182,11 +178,11 @@ export const canvasAppsService = {
       return true;
     } catch (error) {
       console.error('[CanvasApps] Delete error:', error);
-      return this.deleteLocalApp(id);
+      return false;
     }
   },
 
-  // Delete all apps
+  // Delete all apps from database
   async clearAll(): Promise<boolean> {
     try {
       const response = await fetch(API_BASE, {
@@ -194,122 +190,10 @@ export const canvasAppsService = {
         credentials: 'include',
       });
       
-      // Also clear localStorage
-      this.clearLocalStorage();
-      
       return response.ok;
     } catch (error) {
       console.error('[CanvasApps] Clear error:', error);
-      this.clearLocalStorage();
       return false;
-    }
-  },
-
-  // Migrate localStorage data to database
-  async migrateFromLocalStorage(): Promise<void> {
-    const localApps = this.getLocalApps();
-    
-    if (localApps.length === 0) {
-      return;
-    }
-    
-    console.log(`[CanvasApps] Migrating ${localApps.length} apps from localStorage to database`);
-    
-    for (const app of localApps) {
-      try {
-        await this.saveApp(app);
-      } catch (error) {
-        console.error('[CanvasApps] Migration error for app:', app.id, error);
-      }
-    }
-    
-    // Clear localStorage after successful migration
-    this.clearLocalStorage();
-    console.log('[CanvasApps] Migration complete');
-  },
-
-  // LocalStorage fallback methods
-  getLocalApps(): GeneratedApp[] {
-    try {
-      const saved = localStorage.getItem('gencraft_v4_history');
-      if (saved) {
-        return JSON.parse(saved);
-      }
-    } catch (e) {
-      console.error('[CanvasApps] localStorage read error:', e);
-    }
-    return [];
-  },
-
-  saveLocalApp(app: GeneratedApp): GeneratedApp | null {
-    try {
-      const apps = this.getLocalApps();
-      const newApps = [app, ...apps.filter(a => a.id !== app.id)].slice(0, 10); // Keep max 10 locally
-      
-      // Try to save with size limit check
-      const json = JSON.stringify(newApps);
-      if (json.length > 4 * 1024 * 1024) { // 4MB limit
-        console.warn('[CanvasApps] localStorage limit reached, keeping only 5 recent apps');
-        const reduced = newApps.slice(0, 5);
-        localStorage.setItem('gencraft_v4_history', JSON.stringify(reduced));
-      } else {
-        localStorage.setItem('gencraft_v4_history', json);
-      }
-      
-      return app;
-    } catch (e: any) {
-      console.error('[CanvasApps] localStorage save error:', e);
-      
-      // If quota exceeded, try to reduce stored data
-      if (e.name === 'QuotaExceededError') {
-        try {
-          const apps = this.getLocalApps().slice(0, 3); // Keep only 3 apps
-          localStorage.setItem('gencraft_v4_history', JSON.stringify([app, ...apps.slice(0, 2)]));
-          return app;
-        } catch {
-          // Last resort: clear and save only current app
-          localStorage.setItem('gencraft_v4_history', JSON.stringify([app]));
-          return app;
-        }
-      }
-      
-      return null;
-    }
-  },
-
-  updateLocalApp(id: string, updates: Partial<GeneratedApp>): GeneratedApp | null {
-    const apps = this.getLocalApps();
-    const index = apps.findIndex(a => a.id === id);
-    
-    if (index === -1) return null;
-    
-    apps[index] = { ...apps[index], ...updates };
-    
-    try {
-      localStorage.setItem('gencraft_v4_history', JSON.stringify(apps));
-      return apps[index];
-    } catch (e) {
-      console.error('[CanvasApps] localStorage update error:', e);
-      return null;
-    }
-  },
-
-  deleteLocalApp(id: string): boolean {
-    try {
-      const apps = this.getLocalApps().filter(a => a.id !== id);
-      localStorage.setItem('gencraft_v4_history', JSON.stringify(apps));
-      return true;
-    } catch (e) {
-      console.error('[CanvasApps] localStorage delete error:', e);
-      return false;
-    }
-  },
-
-  clearLocalStorage(): void {
-    try {
-      localStorage.removeItem('gencraft_v4_history');
-    } catch (e) {
-      console.error('[CanvasApps] localStorage clear error:', e);
     }
   },
 };

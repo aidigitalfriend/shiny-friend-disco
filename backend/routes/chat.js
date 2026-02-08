@@ -513,7 +513,7 @@ router.post(
   },
 );
 
-// DELETE /api/chat/sessions/:sessionId - Delete session
+// DELETE /api/chat/sessions/:sessionId - Delete session (soft delete via archive)
 router.delete(
   '/sessions/:sessionId',
   requireAuth,
@@ -524,24 +524,29 @@ router.delete(
       const { sessionId } = req.params;
       const userId = req.user._id;
 
-      // Delete the session
-      const sessionResult = await ChatSession.deleteOne({
-        sessionId,
-        userId,
+      // Find the session in database
+      const session = await prisma.chatSession.findFirst({
+        where: { sessionId, userId },
       });
 
-      if (sessionResult.deletedCount === 0) {
+      if (!session) {
         return res.status(404).json({
           success: false,
           error: 'Session not found',
         });
       }
 
-      // Also delete associated chat interactions
-      await ChatInteraction.deleteMany({
-        conversationId: sessionId,
-        userId,
+      // Soft delete by archiving
+      await prisma.chatSession.update({
+        where: { id: session.id },
+        data: {
+          isArchived: true,
+          archivedAt: new Date(),
+          updatedAt: new Date(),
+        },
       });
+
+      console.log('[chat] Soft deleted session:', sessionId);
 
       res.json({
         success: true,

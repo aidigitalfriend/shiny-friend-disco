@@ -89,10 +89,6 @@ export function emitMetricsEvent(event: MetricsEvent): void {
 // Import API client for database-backed storage
 import { gamificationStorage } from '../gamificationAPI'
 
-// LOCAL STORAGE KEY (deprecated - using API now)
-const METRICS_STORAGE_KEY = 'userRealTimeMetrics'
-const PENDING_EVENTS_KEY = 'pendingMetricsEvents'
-
 /**
  * Initialize user metrics (called on login/first visit)
  */
@@ -154,40 +150,7 @@ export async function loadUserMetrics(userId: string): Promise<UserMetrics | nul
     return metrics
   } catch (error) {
     console.error('Error loading user metrics from API:', error)
-    
-    // Fallback to localStorage for backward compatibility
-    try {
-      const stored = localStorage.getItem(`${METRICS_STORAGE_KEY}_${userId}`)
-      if (!stored) return null
-
-      const metrics = JSON.parse(stored)
-      
-      // Reconstruct Sets
-      if (Array.isArray(metrics.agentsUsed)) {
-        metrics.agentsUsed = new Set(metrics.agentsUsed)
-      }
-      
-      // Convert date strings back to Date objects
-      metrics.firstUsageToday = metrics.firstUsageToday ? new Date(metrics.firstUsageToday) : null
-      metrics.lastActivityTime = new Date(metrics.lastActivityTime)
-      metrics.lastChallengeTime = metrics.lastChallengeTime ? new Date(metrics.lastChallengeTime) : null
-      metrics.accountCreatedAt = new Date(metrics.accountCreatedAt)
-      metrics.lastUpdated = new Date(metrics.lastUpdated)
-      
-      metrics.conversationSessions = metrics.conversationSessions?.map((s: any) => ({
-        ...s,
-        startTime: new Date(s.startTime),
-        endTime: s.endTime ? new Date(s.endTime) : undefined
-      })) || []
-
-      // Migrate to API
-      await gamificationStorage.setMetrics(metrics)
-      
-      return metrics
-    } catch (fallbackError) {
-      console.error('Error loading user metrics from localStorage:', fallbackError)
-      return null
-    }
+    return null
   }
 }
 
@@ -204,23 +167,8 @@ export async function saveUserMetrics(metrics: UserMetrics): Promise<void> {
     
     // Save to API (database-backed)
     await gamificationStorage.setMetrics(serializable)
-    
-    // Keep localStorage as backup for now
-    localStorage.setItem(`${METRICS_STORAGE_KEY}_${metrics.userId}`, JSON.stringify(serializable))
   } catch (error) {
     console.error('Error saving user metrics to API:', error)
-    
-    // Fallback to localStorage
-    try {
-      const serializable = {
-        ...metrics,
-        agentsUsed: Array.from(metrics.agentsUsed), // Convert Set to Array
-        lastUpdated: new Date().toISOString()
-      }
-      localStorage.setItem(`${METRICS_STORAGE_KEY}_${metrics.userId}`, JSON.stringify(serializable))
-    } catch (fallbackError) {
-      console.error('Error saving user metrics to localStorage:', fallbackError)
-    }
   }
 }
 
@@ -486,75 +434,38 @@ export function trackChallengeCompletion(
 }
 
 /**
- * Queue pending metrics events for backend sync (now using API directly)
+ * Queue pending metrics events for backend sync (API only)
  */
 export async function queueMetricsForSync(userId: string, event: MetricsEvent): Promise<void> {
   try {
-    // Try to send event directly to API first
     await gamificationStorage.trackEvent(event.type, event.data)
   } catch (error) {
-    console.error('Error sending event to API, queuing locally:', error)
-    
-    // Fallback to localStorage queue
-    try {
-      const key = `${PENDING_EVENTS_KEY}_${userId}`
-      const stored = localStorage.getItem(key)
-      const events: MetricsEvent[] = stored ? JSON.parse(stored) : []
-      
-      events.push(event)
-      
-      // Keep max 100 pending events
-      if (events.length > 100) {
-        events.shift()
-      }
-      
-      localStorage.setItem(key, JSON.stringify(events))
-    } catch (fallbackError) {
-      console.error('Error queuing metrics to localStorage:', fallbackError)
-    }
+    console.error('Error sending event to API:', error)
   }
 }
 
 /**
- * Get all pending metrics for sync (API-first approach)
+ * Get all pending metrics for sync (API only)
  */
 export async function getPendingMetrics(userId: string): Promise<MetricsEvent[]> {
   try {
-    // Try to get from API first
     const syncData = await gamificationStorage.syncData()
     if (syncData?.success && syncData.data?.pendingEvents) {
       return syncData.data.pendingEvents
     }
-    
-    // Fallback to localStorage
-    const key = `${PENDING_EVENTS_KEY}_${userId}`
-    const stored = localStorage.getItem(key)
-    return stored ? JSON.parse(stored) : []
+    return []
   } catch (error) {
     console.error('Error getting pending metrics:', error)
-    
-    // Fallback to localStorage
-    try {
-      const key = `${PENDING_EVENTS_KEY}_${userId}`
-      const stored = localStorage.getItem(key)
-      return stored ? JSON.parse(stored) : []
-    } catch (fallbackError) {
-      console.error('Error getting pending metrics from localStorage:', fallbackError)
-      return []
-    }
+    return []
   }
 }
 
 /**
  * Clear pending metrics after successful sync
+ * Now handled server-side — this is a no-op kept for interface compatibility
  */
-export function clearPendingMetrics(userId: string): void {
-  try {
-    const key = `${PENDING_EVENTS_KEY}_${userId}`
-    localStorage.removeItem(key)
-  } catch (error) {
-    console.error('Error clearing pending metrics:', error)
-  }
+export function clearPendingMetrics(_userId: string): void {
+  // Clearing is handled by the backend after successful sync
 }
 
 /**
