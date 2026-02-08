@@ -767,16 +767,6 @@ const App: React.FC = () => {
         active={showOverlay}
         onActivate={() => setShowOverlay(false)}
       />
-      {!showOverlay && (
-        <button
-          type="button"
-          onClick={() => setShowOverlay(true)}
-          className="fixed bottom-4 left-4 z-[60] px-3 py-2 rounded-lg bg-[#111]/90 border border-white/[0.08] text-[10px] uppercase tracking-[0.3em] text-emerald-300 hover:text-emerald-200 hover:border-emerald-400/40 transition-colors"
-          aria-label="Open intro"
-        >
-          Intro
-        </button>
-      )}
       {/* Login Prompt — shown when user tries to generate without being logged in */}
       {showLoginPrompt && (
         <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowLoginPrompt(false)}>
@@ -1018,6 +1008,12 @@ const App: React.FC = () => {
 
           {/* Spacer */}
           <div className="flex-1" />
+
+          {/* Intro Button */}
+          <button onClick={() => setShowOverlay(true)} className="px-3 py-1.5 bg-[#111] border border-emerald-500/30 text-emerald-400 text-[10px] font-bold rounded-lg hover:border-emerald-400/60 hover:text-emerald-300 transition-all active:scale-95 flex items-center gap-1.5">
+            <Sparkles className="w-3 h-3" />
+            INTRO
+          </button>
 
           {/* Deploy Button */}
           <button onClick={() => setShowDeployPanel(true)} className="px-3 py-1.5 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-[10px] font-bold rounded-lg hover:from-violet-600 hover:to-cyan-600 transition-all shadow-lg shadow-violet-500/15 active:scale-95 flex items-center gap-1.5">
