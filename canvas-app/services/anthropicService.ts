@@ -32,7 +32,7 @@ interface ChatHistory {
  */
 export async function generateAppCode(
   prompt: string,
-  modelId: string = 'claude-3-5-sonnet-20241022',
+  modelId: string = 'claude-sonnet-4-20250514',
   currentCode?: string,
   history: ChatHistory[] = []
 ): Promise<string> {

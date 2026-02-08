@@ -27,8 +27,7 @@ import chatRouter from './chat.js';
 // Import Agent Memory & Tools routes
 import agentMemoryRouter from './agent-memory-routes.js';
 
-// Import Agent Chat routes (with tool calling)
-import agentChatRouter from './agent-chat-routes.js';
+
 
 // Import Media Processing routes
 import mediaRouter from './media-routes.js';
@@ -194,12 +193,7 @@ router.use('/canvas-projects', canvasProjectRouter);
 router.use('/uploads', apiLimiter);
 router.use('/uploads', uploadsRouter);
 
-// ============================================
-// AGENT CHAT ROUTES (Tool Calling & Multimodal)
-// ============================================
 
-router.use('/agent', apiLimiter);
-router.use('/agent', agentChatRouter);
 
 // ============================================
 // AI AGENT SYSTEM ROUTES (Orchestrator + Specialized Agents)

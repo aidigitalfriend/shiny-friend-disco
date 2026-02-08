@@ -353,8 +353,8 @@ async function generateWithXAI(
 
   messages.push({ role: 'user', content: prompt });
 
-  // Use auto model resolution - default to latest
-  let actualModel = 'grok-3-mini-fast';
+  // Use auto model resolution - default to grok-3
+  let actualModel = 'grok-3';
   if (modelId && modelId !== 'auto') actualModel = modelId;
 
   const response = await xai.chat.completions.create({
@@ -621,9 +621,6 @@ export async function POST(request: NextRequest) {
     const normalizedProvider = rawProvider.toLowerCase();
 
     switch (normalizedProvider) {
-      case 'openai':
-        code = await generateWithOpenAI(prompt, modelId, currentCode, history);
-        break;
       case 'anthropic':
         code = await generateWithAnthropic(
           prompt,
@@ -632,19 +629,13 @@ export async function POST(request: NextRequest) {
           history
         );
         break;
-      case 'groq':
-        code = await generateWithGroq(prompt, modelId, currentCode, history);
-        break;
       case 'mistral':
         try {
           code = await generateWithMistral(prompt, modelId, currentCode, history);
         } catch {
-          // Fallback to Anthropic if Mistral fails
-          code = await generateWithAnthropic(prompt, modelId, currentCode, history);
+          // Fallback to xAI if Mistral fails
+          code = await generateWithXAI(prompt, modelId || 'grok-3', currentCode, history);
         }
-        break;
-      case 'cohere':
-        code = await generateWithCohere(prompt, modelId, currentCode, history);
         break;
       case 'xai':
         code = await generateWithXAI(prompt, modelId, currentCode, history);
@@ -658,8 +649,17 @@ export async function POST(request: NextRequest) {
           history
         );
         break;
+      case 'openai':
+        code = await generateWithOpenAI(prompt, modelId, currentCode, history);
+        break;
+      case 'groq':
+        code = await generateWithGroq(prompt, modelId, currentCode, history);
+        break;
+      case 'cohere':
+        code = await generateWithCohere(prompt, modelId, currentCode, history);
+        break;
       default:
-        // Default to Anthropic as it's confirmed working
+        // Default to Anthropic Claude Sonnet for canvas
         code = await generateWithAnthropic(
           prompt,
           modelId,

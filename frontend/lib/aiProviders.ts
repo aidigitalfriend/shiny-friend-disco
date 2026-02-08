@@ -321,19 +321,7 @@ export function getAgentDisplayName(agentId: string): string {
   return names[agentId] || 'AI Assistant';
 }
 
-// Get first provider key for default selection (Anthropic Claude by default)
-export function getAgentDefaultProvider(agentId: string): string {
-  const options = getAgentProviderOptions(agentId);
-  return options[0]?.provider || 'anthropic';
-}
 
-// Get first model for a provider (Claude by default)
-export function getAgentDefaultModel(agentId: string, provider?: string): string {
-  const options = getAgentProviderOptions(agentId);
-  const targetProvider = provider || options[0]?.provider;
-  const opt = options.find(o => o.provider === targetProvider);
-  return opt?.models[0]?.value || 'claude-3-opus-20240229';
-}
 
 // ============================================================================
 // DEFAULT USER-FRIENDLY AI OPTIONS (Fallback for unknown agents)
@@ -341,12 +329,12 @@ export function getAgentDefaultModel(agentId: string, provider?: string): string
 // Users see SIMPLE options - backend handles model fallback automatically
 // ============================================================================
 export const PROVIDER_MODEL_OPTIONS: ProviderModelOption[] = [
-  // 1. AI Assistant - Anthropic Claude
+  // 1. AI Agent Chat - OpenAI (best for conversation & roleplay)
   {
-    provider: 'anthropic',
-    label: 'AI Assistant',
+    provider: 'openai',
+    label: 'AI Agent',
     models: [
-      { value: 'claude-3-opus-20240229', label: 'Claude Opus 4' },
+      { value: 'gpt-4o', label: 'GPT-4o' },
     ],
   },
   // 2. Maula AI - Mistral
@@ -354,47 +342,31 @@ export const PROVIDER_MODEL_OPTIONS: ProviderModelOption[] = [
     provider: 'mistral',
     label: 'Maula AI',
     models: [
-      { value: 'mistral-large-latest', label: 'Mistral Large 2501' },
+      { value: 'mistral-large-latest', label: 'Mistral Large' },
     ],
   },
-  // 3. Image Generator - OpenAI
+  // 3. xAI Grok - Research & Planning
   {
-    provider: 'openai',
-    label: 'Image Generator',
+    provider: 'xai',
+    label: 'Grok AI',
     models: [
-      { value: 'gpt-4o', label: 'GPT-4o' },
+      { value: 'grok-3', label: 'Grok 3' },
     ],
   },
-  // 4. Code Builder - Cerebras
-  {
-    provider: 'cerebras',
-    label: 'Code Builder',
-    models: [
-      { value: 'llama-3.3-70b', label: 'Llama 4 Scout' },
-    ],
-  },
-  // 5. Fast Response - Groq
+  // 4. Fast Response - Groq
   {
     provider: 'groq',
     label: 'Fast Response',
     models: [
-      { value: 'meta-llama/llama-3.3-70b', label: 'Llama 4 Scout' },
+      { value: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B' },
     ],
   },
-  // 6. Planner - xAI Grok
+  // 5. Code Builder - Cerebras
   {
-    provider: 'xai',
-    label: 'Planner',
+    provider: 'cerebras',
+    label: 'Code Builder',
     models: [
-      { value: 'grok-2-latest-beta', label: 'Grok 3 Beta' },
-    ],
-  },
-  // 7. Research Helper - xAI Grok
-  {
-    provider: 'xai',
-    label: 'Research Helper',
-    models: [
-      { value: 'grok-2-latest-beta', label: 'Grok 3 Beta' },
+      { value: 'llama-3.3-70b', label: 'Llama 3.3 70B' },
     ],
   },
 ];
@@ -407,16 +379,15 @@ export const LEGACY_PROVIDER_OPTIONS: ProviderModelOption[] = [
     provider: 'openai',
     label: 'OpenAI',
     models: [
-      { value: 'gpt-4o-mini', label: 'GPT-4o Mini' },
       { value: 'gpt-4o', label: 'GPT-4o' },
+      { value: 'gpt-4o-mini', label: 'GPT-4o Mini' },
     ],
   },
   {
     provider: 'anthropic',
     label: 'Anthropic',
     models: [
-      { value: 'claude-3-5-haiku-20241022', label: 'Claude Haiku 4' },
-      { value: 'claude-3-5-sonnet-20241022', label: 'Claude Sonnet 4' },
+      { value: 'claude-3-5-haiku-20241022', label: 'Claude Haiku' },
     ],
   },
   {
@@ -440,14 +411,13 @@ export const LEGACY_PROVIDER_OPTIONS: ProviderModelOption[] = [
     label: 'Cerebras',
     models: [
       { value: 'llama-3.3-70b', label: 'Llama 3.3 70B' },
-      { value: 'llama3.1-8b', label: 'Llama 3.1 8B' },
     ],
   },
   {
     provider: 'xai',
     label: 'xAI',
     models: [
-      { value: 'grok-2-latest', label: 'Grok 3' },
+      { value: 'grok-3', label: 'Grok 3' },
     ],
   },
   {
@@ -455,7 +425,6 @@ export const LEGACY_PROVIDER_OPTIONS: ProviderModelOption[] = [
     label: 'Google',
     models: [
       { value: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash' },
-      { value: 'gemini-2.0-pro', label: 'Gemini 2.0 Pro' },
     ],
   },
 ];

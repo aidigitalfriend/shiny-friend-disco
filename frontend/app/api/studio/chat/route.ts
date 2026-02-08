@@ -186,7 +186,7 @@ const xaiProvider: AIProvider = {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'grok-3-mini-fast',
+        model: 'grok-3',
         messages,
         max_tokens: 4096,
         temperature: 0.7,
@@ -411,7 +411,7 @@ const groqProvider: AIProvider = {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'llama-3.3-70b-specdec',
+          model: 'llama-3.3-70b-versatile',
           messages,
           max_tokens: 4096,
           temperature: 0.7,
@@ -453,11 +453,10 @@ function getAvailableProvider(preferred?: string): AIProvider | null {
   // Try providers in order of preference - xAI primary for AI Studio
   const preferenceOrder = [
     'xai',
-    'cerebras',
+    'mistral',
     'groq',
     'gemini',
-    'anthropic',
-    'mistral',
+    'cerebras',
     'openai',
   ];
   for (const name of preferenceOrder) {

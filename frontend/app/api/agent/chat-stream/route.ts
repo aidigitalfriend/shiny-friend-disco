@@ -114,40 +114,31 @@ const FALLBACK_MODELS: Record<string, string[]> = {
     'gpt-4o',
     'gpt-4o-mini',
     'gpt-4-turbo',
-    'gpt-3.5-turbo',
   ],
-  // Anthropic fallback chain
+  // Anthropic fallback chain (only haiku accessible on current key)
   anthropic: [
-    'claude-3-5-sonnet-20241022',
     'claude-3-5-haiku-20241022',
-    'claude-3-opus-20240229',
-    'claude-3-sonnet-20240229',
   ],
   // Mistral fallback chain
   mistral: [
-    'mistral-large-latest',
-    'mistral-medium-latest',
     'mistral-small-latest',
+    'mistral-large-latest',
     'codestral-latest',
   ],
   // Groq fallback chain
   groq: [
     'llama-3.3-70b-versatile',
-    'llama-3.1-70b-versatile',
     'llama-3.1-8b-instant',
-    'mixtral-8x7b-32768',
   ],
   // Cerebras fallback chain
   cerebras: [
     'llama-3.3-70b',
-    'llama3.1-70b',
     'llama3.1-8b',
   ],
   // xAI fallback chain
   xai: [
-    'grok-2-latest',
-    'grok-2-vision-1212',
-    'grok-beta',
+    'grok-3',
+    'grok-3-mini-fast',
   ],
 };
 

@@ -446,8 +446,8 @@ class AIProvider {
 }
 
 async function getAIResponse(messages: any[]): Promise<string> {
-  // Try providers in order: Groq (primary - fastest), Cerebras (fast & free), Mistral, OpenAI, Anthropic, Gemini
-  const providers = ['groq', 'cerebras', 'mistral', 'openai', 'anthropic', 'gemini'];
+  // Try providers in order: Mistral (primary for Doctor Network), Groq, Cerebras, OpenAI, Gemini
+  const providers = ['mistral', 'groq', 'cerebras', 'openai', 'gemini'];
 
   for (const provider of providers) {
     try {

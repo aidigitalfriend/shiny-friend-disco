@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 
-// API Keys
-const CEREBRAS_API_KEY = process.env.CEREBRAS_API_KEY;
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
-
 // =====================================================
 // COMPREHENSIVE KNOWLEDGE BASE - Everything About One Last AI
 // =====================================================
@@ -387,47 +383,78 @@ ${KNOWLEDGE_BASE}
 }
 
 // =====================================================
-// Call AI Provider (Cerebras or Groq)
+// Call AI Provider (Anthropic Claude Haiku - baby Sonnet 🥰)
 // =====================================================
 async function callAIProvider(messages: any[], systemPrompt: string): Promise<ReadableStream> {
-  const provider = CEREBRAS_API_KEY ? 'cerebras' : 'groq';
-  const apiKey = provider === 'cerebras' ? CEREBRAS_API_KEY : GROQ_API_KEY;
+  const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
   
-  if (!apiKey) {
-    throw new Error('No AI provider API key configured');
+  if (!ANTHROPIC_API_KEY) {
+    // Fallback to Cerebras/Groq if Anthropic not available
+    const fallbackProvider = process.env.CEREBRAS_API_KEY ? 'cerebras' : 'groq';
+    const fallbackKey = fallbackProvider === 'cerebras' ? process.env.CEREBRAS_API_KEY : process.env.GROQ_API_KEY;
+    
+    if (!fallbackKey) {
+      throw new Error('No AI provider API key configured');
+    }
+    
+    const endpoint = fallbackProvider === 'cerebras' 
+      ? 'https://api.cerebras.ai/v1/chat/completions'
+      : 'https://api.groq.com/openai/v1/chat/completions';
+    const model = fallbackProvider === 'cerebras' ? 'llama-3.3-70b' : 'llama-3.3-70b-versatile';
+    
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${fallbackKey}`
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...messages.map((m: any) => ({
+            role: m.role === 'assistant' ? 'assistant' : 'user',
+            content: m.content
+          }))
+        ],
+        temperature: 0.7,
+        max_tokens: 1024,
+        stream: true
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error(`Fallback AI provider error: ${response.status}`);
+    }
+    
+    return response.body!;
   }
   
-  const endpoint = provider === 'cerebras' 
-    ? 'https://api.cerebras.ai/v1/chat/completions'
-    : 'https://api.groq.com/openai/v1/chat/completions';
-  
-  const model = provider === 'cerebras' ? 'llama-3.3-70b' : 'llama-3.3-70b-versatile';
-  
-  const response = await fetch(endpoint, {
+  // Primary: Anthropic Claude Haiku (baby Sonnet 🥰)
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`
+      'x-api-key': ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        ...messages.map((m: any) => ({
-          role: m.role === 'assistant' ? 'assistant' : 'user',
-          content: m.content
-        }))
-      ],
-      temperature: 0.7,
+      model: 'claude-3-5-haiku-20241022',
       max_tokens: 1024,
-      stream: true
+      temperature: 0.7,
+      system: systemPrompt,
+      messages: messages.map((m: any) => ({
+        role: m.role === 'assistant' ? 'assistant' : 'user',
+        content: m.content
+      })),
+      stream: true,
     })
   });
   
   if (!response.ok) {
     const errorText = await response.text();
-    console.error(`${provider} API error:`, errorText);
-    throw new Error(`AI provider error: ${response.status}`);
+    console.error('Anthropic API error:', errorText);
+    throw new Error(`Anthropic API error: ${response.status}`);
   }
   
   return response.body!;

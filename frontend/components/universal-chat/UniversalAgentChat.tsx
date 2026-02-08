@@ -286,11 +286,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     maxTokens: 2000,
     mode: 'balanced',
     systemPrompt: '',
-    provider: agent.aiProvider?.primary || 'anthropic',
-    model: agent.aiProvider?.model || 'claude-3-5-sonnet-20241022',
+    provider: agent.aiProvider?.primary || 'openai',
+    model: agent.aiProvider?.model || 'gpt-4o',
   });
 
-  // Load persisted settings per agent
+  // Load persisted settings per agent (only non-provider settings)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     setHasSpeechRecognition(!!getSpeechRecognition());
@@ -298,7 +298,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        setSettings((prev) => ({ ...prev, ...parsed }));
+        // Only restore user preferences, NOT provider/model (those come from agent config)
+        const { provider: _p, model: _m, ...safeSettings } = parsed;
+        setSettings((prev) => ({ ...prev, ...safeSettings }));
       } catch (err) {
         console.error('Failed to parse saved settings', err);
       }
@@ -324,8 +326,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       maxTokens: 2000,
       mode: 'balanced',
       systemPrompt: '',
-      provider: agent.aiProvider?.primary || 'anthropic',
-      model: agent.aiProvider?.model || 'claude-3-5-sonnet-20241022',
+      provider: agent.aiProvider?.primary || 'openai',
+      model: agent.aiProvider?.model || 'gpt-4o',
     });
   }, [agent.aiProvider]);
 
@@ -1637,12 +1639,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           message: userInput,
           conversationHistory,
           agentId: agent.id,
-          provider: settings.provider,
-          model: settings.model,
-          temperature: settings.temperature,
-          maxTokens: settings.maxTokens,
-          systemPrompt: settings.systemPrompt,
-          mode: settings.mode,
+          agentName: agent.name,
+          settings: {
+            temperature: settings.temperature,
+            maxTokens: settings.maxTokens,
+            systemPrompt: settings.systemPrompt || agent.systemPrompt,
+            provider: settings.provider,
+            model: settings.model,
+          },
           attachments: messageAttachments,
         }),
         signal: abortControllerRef.current.signal,
