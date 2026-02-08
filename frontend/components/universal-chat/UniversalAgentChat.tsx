@@ -134,14 +134,28 @@ interface ExtractedImage {
 // Remove roleplay action text (like *shifts slightly*, *looks around*, etc.)
 // These are the AI's internal "brain" actions that shouldn't be shown to users
 const cleanRoleplayActions = (content: string): string => {
-  // Remove text wrapped in asterisks that looks like roleplay actions
-  // Matches: *action text* but not **bold text** or ***emphasis***
-  // Pattern: single asterisk, then text (not starting with asterisk), then single asterisk
-  return content
-    .replace(/(?<!\*)\*(?!\*)([^*\n]+?)(?<!\*)\*(?!\*)/g, '') // Remove *action text*
-    .replace(/\s{2,}/g, ' ')  // Clean up multiple spaces
-    .replace(/^\s+|\s+$/gm, '') // Trim each line
-    .trim();
+  // Split content to protect code blocks from being modified
+  const parts = content.split(/(```[\s\S]*?```)/g);
+  
+  return parts.map((part, i) => {
+    // Odd-indexed parts are code blocks — leave them untouched
+    if (i % 2 === 1) return part;
+    
+    // Only in non-code text: remove roleplay *action text*
+    // Match *action text* that looks like stage directions (short, no markdown formatting)
+    // Avoid matching **bold** or ***emphasis*** or *multi-word markdown formatting*
+    return part
+      .replace(/(?<!\*)\*(?!\*)((?:[\w]+ ){0,6}[\w]+)(?<!\*)\*(?!\*)/g, (match, inner) => {
+        // Only remove if it looks like a roleplay action (verb-like short phrases)
+        const actionWords = ['shifts', 'looks', 'sighs', 'gasps', 'laughs', 'nods', 'waves', 'pauses', 'smiles', 'grins', 'winks', 'clears', 'leans', 'stands', 'sits', 'walks', 'turns', 'adjusts', 'gestures', 'chuckles', 'whispers', 'shrugs', 'snaps', 'claps', 'rolls', 'raises', 'crosses', 'taps', 'scratches', 'stretches', 'flexes', 'cracks'];
+        const firstWord = inner.trim().split(/\s+/)[0]?.toLowerCase();
+        if (actionWords.some(w => firstWord === w || inner.toLowerCase().includes(w))) {
+          return '';
+        }
+        return match; // Keep legitimate italic text
+      })
+      .replace(/  +/g, ' '); // Only collapse multiple SPACES (not newlines)
+  }).join('');
 };
 
 const extractBase64Images = (content: string): { cleanContent: string; images: ExtractedImage[] } => {
@@ -2347,25 +2361,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           </div>
                         );
                       },
-                      // Custom pre element styling to preserve code formatting
+                      // Custom pre element - pass through since code() handles block rendering
                       pre({ children, ...props }) {
-                        return (
-                          <pre
-                            className="rounded-lg border overflow-x-auto p-3"
-                            style={{
-                              backgroundColor: '#0f0f0f',
-                              borderColor: 'rgba(255, 255, 255, 0.1)',
-                              boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
-                              color: '#E5E7EB',
-                              whiteSpace: 'pre',
-                              wordWrap: 'break-word',
-                              overflowWrap: 'break-word'
-                            }}
-                            {...props}
-                          >
-                            {children}
-                          </pre>
-                        );
+                        return <>{children}</>;
                       },
                       // Custom table styling for theme awareness
                       table({ children, ...props }) {
