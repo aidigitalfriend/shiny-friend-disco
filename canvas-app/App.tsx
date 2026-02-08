@@ -138,7 +138,8 @@ const App: React.FC = () => {
   const [authUser, setAuthUser] = useState<{ id: string; email: string } | null>(null);
   const [activePlan, setActivePlan] = useState<PlanInfo | null>(null);
   const [showPricing, setShowPricing] = useState(false);
-  const [isCheckingPlan, setIsCheckingPlan] = useState(true);
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [isCheckingPlan, setIsCheckingPlan] = useState(false);
   const [showThankYou, setShowThankYou] = useState(false);
 
   // Check auth & plan status on mount
@@ -368,9 +369,9 @@ const App: React.FC = () => {
   ) => {
     if (!instruction.trim() || genState.isGenerating) return;
 
-    // Auth gate — if not logged in, show sign-in screen
+    // Auth gate — if not logged in, show login prompt
     if (!authUser) {
-      setShowPricing(true);
+      setShowLoginPrompt(true);
       return;
     }
 
@@ -487,9 +488,9 @@ const App: React.FC = () => {
   const handleChatMessage = async (text: string) => {
     if (!text.trim() || genState.isGenerating) return;
 
-    // Auth gate — if not logged in, show sign-in screen
+    // Auth gate — if not logged in, show login prompt
     if (!authUser) {
-      setShowPricing(true);
+      setShowLoginPrompt(true);
       return;
     }
 
@@ -760,44 +761,31 @@ const App: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen bg-[#0a0a0a] text-gray-300 overflow-hidden">
-      {/* Loading state */}
-      {isCheckingPlan && (
-        <div className="fixed inset-0 z-[100] bg-[#0a0a0a] flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-10 h-10 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-white/50 text-sm">Loading GenCraft Pro...</p>
-          </div>
-        </div>
-      )}
-
-      {/* Auth Gate — if not authenticated, show sign-in screen */}
-      {!isCheckingPlan && !authUser && showPricing && (
-        <div className="fixed inset-0 z-[100] bg-[#0a0a0a] flex items-center justify-center">
-          <div className="w-full max-w-md mx-auto px-6 text-center">
-            <div className="w-16 h-16 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-2xl flex items-center justify-center text-white mx-auto mb-6 shadow-xl shadow-violet-500/20">
-              <Sparkles className="w-8 h-8" />
+      {/* Login Prompt — shown when user tries to generate without being logged in */}
+      {showLoginPrompt && (
+        <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowLoginPrompt(false)}>
+          <div className="w-full max-w-sm bg-[#1a1a2e] border border-white/10 rounded-2xl p-8 text-center shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="w-14 h-14 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-2xl flex items-center justify-center text-white mx-auto mb-5 shadow-lg shadow-violet-500/20">
+              <Sparkles className="w-7 h-7" />
             </div>
-            <h1 className="text-3xl font-bold text-white mb-2">GenCraft Pro</h1>
-            <p className="text-gray-400 mb-1">AI App Builder</p>
-            <div className="w-12 h-0.5 bg-gradient-to-r from-violet-500 to-cyan-500 mx-auto my-6 rounded-full" />
-            <h2 className="text-xl font-semibold text-white mb-2">Sign in to start building</h2>
-            <p className="text-gray-500 text-sm mb-8">Create a free account to use GenCraft AI App Builder. Build full-stack apps with AI in seconds.</p>
-            <div className="flex flex-col gap-3 mb-8">
+            <h2 className="text-lg font-bold text-white mb-2">Sign in to start building</h2>
+            <p className="text-gray-400 text-sm mb-6">Log in or create a free account to use GenCraft Pro.</p>
+            <div className="flex flex-col gap-3">
               <a href="/auth/login?redirect=/canvas-app" className="w-full py-3 px-6 bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-semibold rounded-xl hover:from-violet-600 hover:to-cyan-600 transition-all shadow-lg shadow-violet-500/20 text-center">Log In</a>
               <a href="/auth/signup?redirect=/canvas-app" className="w-full py-3 px-6 bg-white/5 border border-white/10 text-white font-semibold rounded-xl hover:bg-white/10 transition-all text-center">Create Free Account</a>
             </div>
-            <div className="flex items-center justify-center gap-6 text-gray-500">
-              <div className="flex items-center gap-1.5 text-xs"><div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />Free to sign up</div>
-              <div className="flex items-center gap-1.5 text-xs"><div className="w-1.5 h-1.5 rounded-full bg-violet-400" />AI-powered</div>
-              <div className="flex items-center gap-1.5 text-xs"><div className="w-1.5 h-1.5 rounded-full bg-cyan-400" />Secure</div>
-            </div>
+            <button onClick={() => setShowLoginPrompt(false)} className="mt-4 text-gray-500 text-xs hover:text-gray-300 transition-colors">Maybe later</button>
           </div>
         </div>
       )}
 
-      {/* Pricing Paywall — user is authenticated but has no plan */}
-      {!isCheckingPlan && authUser && showPricing && (
-        <PricingPaywall userId={authUser?.id || null} userEmail={authUser?.email || null} isOverlay={true} />
+      {/* Pricing Paywall — shown when logged in user tries to generate without a plan */}
+      {showPricing && authUser && (
+        <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowPricing(false)}>
+          <div onClick={e => e.stopPropagation()}>
+            <PricingPaywall userId={authUser?.id || null} userEmail={authUser?.email || null} isOverlay={true} onClose={() => setShowPricing(false)} />
+          </div>
+        </div>
       )}
 
       {/* Thank You Toast — shows after successful Stripe checkout */}
