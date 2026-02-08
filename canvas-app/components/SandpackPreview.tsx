@@ -24,6 +24,7 @@ import {
   Copy,
   Check,
   Maximize2,
+  Sparkles,
 } from 'lucide-react';
 
 export type ViewMode = 'desktop' | 'tablet' | 'mobile' | 'code' | 'split';
@@ -151,15 +152,83 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  // Empty state
+  // Empty state — animated welcome with guidance
   if (!code) {
     return (
-      <div className="flex flex-col items-center justify-center h-full bg-canvas-dark text-gray-400">
-        <div className="w-20 h-20 mb-6 rounded-2xl bg-canvas-card flex items-center justify-center">
-          <Monitor className="w-10 h-10 opacity-30" />
+      <div className="flex flex-col items-center justify-center h-full bg-canvas-dark text-gray-400 relative overflow-hidden select-none">
+        {/* Animated background grid */}
+        <div className="absolute inset-0 opacity-[0.04] pointer-events-none bg-[linear-gradient(rgba(139,92,246,0.3)_1px,transparent_1px),linear-gradient(90deg,rgba(139,92,246,0.3)_1px,transparent_1px)] bg-[length:60px_60px] animate-[gridDrift_20s_linear_infinite]" />
+
+        {/* Floating orbs */}
+        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-violet-500/[0.06] rounded-full blur-3xl animate-[float_8s_ease-in-out_infinite]" />
+        <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-cyan-500/[0.06] rounded-full blur-3xl animate-[float_6s_ease-in-out_infinite_reverse]" />
+        <div className="absolute top-1/2 right-1/3 w-32 h-32 bg-emerald-500/[0.04] rounded-full blur-2xl animate-[float_10s_ease-in-out_infinite_2s]" />
+
+        {/* Main content */}
+        <div className="relative z-10 flex flex-col items-center max-w-lg px-6">
+          {/* Animated icon */}
+          <div className="relative mb-8">
+            <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-violet-500/20 to-cyan-500/20 border border-white/[0.08] flex items-center justify-center animate-[breathe_4s_ease-in-out_infinite]">
+              <Sparkles className="w-10 h-10 text-violet-400 animate-[spin_12s_linear_infinite]" />
+            </div>
+            <div className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-400 rounded-full animate-pulse shadow-lg shadow-emerald-400/30" />
+          </div>
+
+          {/* Welcome text */}
+          <h2 className="text-2xl font-bold text-white mb-2 tracking-tight animate-[fadeSlideUp_0.6s_ease-out]">
+            Welcome to GenCraft Pro
+          </h2>
+          <p className="text-gray-400 text-center text-sm leading-relaxed mb-10 animate-[fadeSlideUp_0.6s_ease-out_0.1s_both]">
+            Your AI-powered app builder. Describe what you want and watch it come to life.
+          </p>
+
+          {/* Steps guide */}
+          <div className="w-full space-y-4 animate-[fadeSlideUp_0.6s_ease-out_0.2s_both]">
+            {[
+              { step: '1', icon: '💬', title: 'Describe your app', desc: 'Open Chat and tell the AI what you want to build' },
+              { step: '2', icon: '⚡', title: 'Generate instantly', desc: 'AI writes the code and shows a live preview here' },
+              { step: '3', icon: '🚀', title: 'Deploy & share', desc: 'One-click deploy to share your app with the world' },
+            ].map((item, i) => (
+              <div
+                key={item.step}
+                className="flex items-start gap-4 p-4 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] hover:border-violet-500/20 transition-all duration-300 group"
+                style={{ animationDelay: `${0.3 + i * 0.1}s` }}
+              >
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500/20 to-cyan-500/20 flex items-center justify-center text-lg shrink-0 group-hover:scale-110 transition-transform">
+                  {item.icon}
+                </div>
+                <div>
+                  <p className="text-white text-sm font-semibold mb-0.5">{item.title}</p>
+                  <p className="text-gray-500 text-xs leading-relaxed">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Hint */}
+          <p className="mt-8 text-[10px] text-gray-600 uppercase tracking-[0.2em] animate-pulse">
+            Click the ✨ button to open the panel toolbar
+          </p>
         </div>
-        <p className="text-lg font-medium mb-2">No preview yet</p>
-        <p className="text-sm text-gray-500">Generate some code to see it live here</p>
+
+        <style>{`
+          @keyframes gridDrift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+          }
+          @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+          }
+          @keyframes breathe {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(139,92,246,0); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px 5px rgba(139,92,246,0.1); }
+          }
+          @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+        `}</style>
       </div>
     );
   }
