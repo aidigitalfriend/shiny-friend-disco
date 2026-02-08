@@ -766,7 +766,6 @@ const App: React.FC = () => {
       <Overlay
         active={showOverlay}
         onActivate={() => setShowOverlay(false)}
-        onClose={() => setShowOverlay(false)}
       />
       {!showOverlay && (
         <button

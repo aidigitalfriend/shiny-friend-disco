@@ -4,26 +4,15 @@ import React from 'react';
 interface OverlayProps {
   active: boolean;
   onActivate: () => void;
-  onClose?: () => void;
 }
 
-const Overlay: React.FC<OverlayProps> = ({ active, onActivate, onClose }) => {
+const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
   return (
     <div
       className={`fixed inset-0 bg-[#080808] z-[150] flex flex-col items-center justify-center p-4 transition-transform duration-[1200ms] will-change-transform cubic-bezier(0.7, 0, 0.3, 1) ${
         active ? 'translate-y-0' : '-translate-y-full pointer-events-none'
       }`}
     >
-      {onClose && (
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 z-10 text-gray-500 hover:text-emerald-300 transition-colors text-xs uppercase tracking-[0.3em]"
-          aria-label="Close intro"
-        >
-          Close
-        </button>
-      )}
       {/* Visual shutter bottom edge shadow/glow */}
       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-emerald-500/20 shadow-[0_5px_15px_rgba(16,185,129,0.3)]"></div>
       
@@ -31,15 +20,15 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate, onClose }) => {
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[linear-gradient(rgba(16,185,129,0.2)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.2)_1px,transparent_1px)] bg-[length:40px_40px]"></div>
 
       <div className="max-w-md w-full flex flex-col items-center relative z-10">
-        <pre className="text-green-400 text-[10px] sm:text-xs md:text-sm leading-tight glow-green text-center font-mono mb-8 select-none">
+        <pre className="text-green-400 text-[10px] sm:text-xs md:text-sm leading-tight text-center font-mono mb-8 select-none">
           {`▖  ▖    ▜     ▄▖▄▖
 ▛▖▞▌▀▌▌▌▐ ▀▌  ▌▌▐ 
 ▌▝ ▌█▌▙▌▐▖█▌  ▛▌▟▖
 --- NEURAL INTERFACE ---`}
         </pre>
         <h1 className="text-4xl sm:text-6xl font-bold text-gray-200 text-center tracking-tighter">
-          <span className="text-green-400 glow-green">One</span> 
-          <span className="text-cyan-400 glow-cyan ml-2">LastAI</span>
+          <span className="text-green-400">One</span> 
+          <span className="text-cyan-400 ml-2">LastAI</span>
         </h1>
         <p className="text-gray-500 mt-6 italic font-mono text-xs sm:text-sm uppercase tracking-[0.3em] animate-pulse">
           AI Digital Friend Zone
