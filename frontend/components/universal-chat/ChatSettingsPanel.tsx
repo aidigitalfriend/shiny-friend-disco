@@ -93,14 +93,15 @@ export const NEURAL_PRESETS = {
 };
 
 // Map provider keys to display names
+// Always display as ONE LAST AI — don't expose underlying provider
 const PROVIDER_DISPLAY: Record<string, { name: string; engine: string }> = {
-  anthropic: { name: 'Claude Sonnet', engine: 'Anthropic' },
-  openai: { name: 'GPT-4o', engine: 'OpenAI' },
-  xai: { name: 'Grok 3', engine: 'xAI' },
-  mistral: { name: 'Mistral Large', engine: 'Mistral' },
-  gemini: { name: 'Gemini Flash', engine: 'Google' },
-  groq: { name: 'Llama 3.3 70B', engine: 'Groq' },
-  cerebras: { name: 'Llama 3.3 70B', engine: 'Cerebras' },
+  anthropic: { name: 'Neural Engine v4', engine: 'ONE LAST AI' },
+  openai: { name: 'Neural Engine v4', engine: 'ONE LAST AI' },
+  xai: { name: 'Neural Engine v4', engine: 'ONE LAST AI' },
+  mistral: { name: 'Neural Engine v4', engine: 'ONE LAST AI' },
+  gemini: { name: 'Neural Engine v4', engine: 'ONE LAST AI' },
+  groq: { name: 'Neural Engine v4', engine: 'ONE LAST AI' },
+  cerebras: { name: 'Neural Engine v4', engine: 'ONE LAST AI' },
 };
 
 // Get volatility label
