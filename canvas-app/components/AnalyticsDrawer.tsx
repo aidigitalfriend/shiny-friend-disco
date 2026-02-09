@@ -44,7 +44,8 @@ function CircularStat({
   maxValue?: number;
   icon?: React.ReactNode;
 }) {
-  const numericValue = typeof value === 'number' ? value : parseFloat(value) || 0;
+  const numericValue =
+    typeof value === 'number' ? value : parseFloat(value) || 0;
   const percentage = Math.min((numericValue / maxValue) * 100, 100);
   const radius = 44;
   const circumference = 2 * Math.PI * radius;
@@ -54,14 +55,27 @@ function CircularStat({
     <div className="flex flex-col items-center gap-3 p-5 bg-[#111]/80 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition-all group">
       {/* Header */}
       <div className="flex items-center justify-between w-full">
-        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.15em]">{label}</span>
-        {icon && <span className="text-gray-500 group-hover:text-cyan-400 transition-colors">{icon}</span>}
+        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.15em]">
+          {label}
+        </span>
+        {icon && (
+          <span className="text-gray-500 group-hover:text-cyan-400 transition-colors">
+            {icon}
+          </span>
+        )}
       </div>
 
       {/* Ring */}
       <div className="relative w-[100px] h-[100px]">
         <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r={radius} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="5" />
+          <circle
+            cx="50"
+            cy="50"
+            r={radius}
+            fill="none"
+            stroke="rgba(255,255,255,0.04)"
+            strokeWidth="5"
+          />
           <circle
             cx="50"
             cy="50"
@@ -78,7 +92,9 @@ function CircularStat({
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-2xl font-bold text-white">{value}</span>
-          <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">{sublabel}</span>
+          <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">
+            {sublabel}
+          </span>
         </div>
       </div>
     </div>
@@ -116,13 +132,20 @@ function ActivityChart({
       <div className="flex items-end gap-[3px] h-[120px]">
         {data.map((d, i) => {
           const totalH = ((d.success + d.failed) / maxVal) * 100;
-          const failH = d.failed > 0 ? (d.failed / (d.success + d.failed)) * totalH : 0;
+          const failH =
+            d.failed > 0 ? (d.failed / (d.success + d.failed)) * totalH : 0;
           const successH = totalH - failH;
           return (
-            <div key={i} className="flex-1 flex flex-col-reverse gap-[1px] h-full justify-start">
+            <div
+              key={i}
+              className="flex-1 flex flex-col-reverse gap-[1px] h-full justify-start"
+            >
               <div
                 className="w-full bg-emerald-500/80 rounded-t-sm transition-all duration-500"
-                style={{ height: `${successH}%`, minHeight: d.success > 0 ? '2px' : '0' }}
+                style={{
+                  height: `${successH}%`,
+                  minHeight: d.success > 0 ? '2px' : '0',
+                }}
               />
               {d.failed > 0 && (
                 <div
@@ -198,9 +221,7 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
   const estimatedTokens = Math.round(totalWords * 1.3);
 
   // Session duration
-  const sessionMs = sessionStartTime
-    ? Date.now() - sessionStartTime
-    : 0;
+  const sessionMs = sessionStartTime ? Date.now() - sessionStartTime : 0;
   const sessionMinutes = Math.floor(sessionMs / 60000);
   const sessionLabel =
     sessionMinutes >= 60
@@ -274,7 +295,9 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
           exit={{ opacity: 0, y: '-100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 300 }}
           className="fixed inset-0 z-[200] overflow-y-auto custom-scrollbar"
-          style={{ background: 'linear-gradient(180deg, #0a0a0a 0%, #0f1318 100%)' }}
+          style={{
+            background: 'linear-gradient(180deg, #0a0a0a 0%, #0f1318 100%)',
+          }}
         >
           {/* ── Top Bar ─────────────────────────────────────────── */}
           <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-3 bg-[#0a0a0a]/90 backdrop-blur-xl border-b border-white/[0.06]">
@@ -283,12 +306,17 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                 <Settings className="w-4 h-4 text-cyan-400" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-amber-400 tracking-wider" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
+                <h2
+                  className="text-sm font-bold text-amber-400 tracking-wider"
+                  style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                >
                   MAULA_AI
                 </h2>
-                <p className="text-[10px] text-gray-400" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-                  STATUS:{' '}
-                  <span className="text-emerald-400">ONLINE</span>
+                <p
+                  className="text-[10px] text-gray-400"
+                  style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                >
+                  STATUS: <span className="text-emerald-400">ONLINE</span>
                   {' | '}LATENCY:{' '}
                   <span className="text-emerald-400">{latency}MS</span>
                 </p>
@@ -309,11 +337,16 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
             <div className="flex items-center gap-3 p-4 bg-[#111]/80 rounded-2xl border border-amber-500/20">
               <span className="text-2xl">✨</span>
               <div className="flex-1">
-                <h3 className="text-base font-bold text-white">AI Studio Assistant</h3>
+                <h3 className="text-base font-bold text-white">
+                  AI Studio Assistant
+                </h3>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-xs font-bold text-emerald-400 tracking-wider" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
+                <span
+                  className="text-xs font-bold text-emerald-400 tracking-wider"
+                  style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                >
                   LIVE
                 </span>
               </div>
@@ -358,7 +391,8 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
             {/* Sub-labels */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 -mt-2">
               <p className="text-center text-[10px] text-gray-500">
-                {aiMessages.length} agent repl{aiMessages.length !== 1 ? 'ies' : 'y'}
+                {aiMessages.length} agent repl
+                {aiMessages.length !== 1 ? 'ies' : 'y'}
               </p>
               <p className="text-center text-[10px] text-gray-500">
                 ~{avgWordsPerReply} avg/reply
@@ -367,7 +401,9 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                 Target: &lt;300ms
               </p>
               <p className="text-center text-[10px] text-gray-500">
-                {totalExchanges > 0 ? `${totalExchanges} session${totalExchanges !== 1 ? 's' : ''}` : '1 session'}
+                {totalExchanges > 0
+                  ? `${totalExchanges} session${totalExchanges !== 1 ? 's' : ''}`
+                  : '1 session'}
               </p>
             </div>
 
