@@ -120,7 +120,7 @@ export default function QuickActionsPanel({
   if (isCollapsed) {
     return (
       <div
-        className="border-t border-neural-100 bg-white/90 px-4 py-2.5 backdrop-blur-sm cursor-pointer hover:bg-neural-50 transition-colors"
+        className="bg-white/90 px-4 py-2.5 backdrop-blur-sm cursor-pointer hover:bg-neural-50 transition-colors"
         onClick={onToggleCollapse}
       >
         <div className="flex items-center justify-between">
@@ -134,7 +134,7 @@ export default function QuickActionsPanel({
   }
 
   return (
-    <div className="border-t border-neural-100 bg-white/90 backdrop-blur-sm">
+    <div className="bg-white/90 backdrop-blur-sm">
       {/* Header */}
       <div
         className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-neural-50 transition-colors"

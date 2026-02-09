@@ -136,40 +136,84 @@ interface ExtractedImage {
 const cleanRoleplayActions = (content: string): string => {
   // Split content to protect code blocks from being modified
   const parts = content.split(/(```[\s\S]*?```)/g);
-  
-  return parts.map((part, i) => {
-    // Odd-indexed parts are code blocks — leave them untouched
-    if (i % 2 === 1) return part;
-    
-    // Only in non-code text: remove roleplay *action text*
-    // Match *action text* that looks like stage directions (short, no markdown formatting)
-    // Avoid matching **bold** or ***emphasis*** or *multi-word markdown formatting*
-    return part
-      .replace(/(?<!\*)\*(?!\*)((?:[\w]+ ){0,6}[\w]+)(?<!\*)\*(?!\*)/g, (match, inner) => {
-        // Only remove if it looks like a roleplay action (verb-like short phrases)
-        const actionWords = ['shifts', 'looks', 'sighs', 'gasps', 'laughs', 'nods', 'waves', 'pauses', 'smiles', 'grins', 'winks', 'clears', 'leans', 'stands', 'sits', 'walks', 'turns', 'adjusts', 'gestures', 'chuckles', 'whispers', 'shrugs', 'snaps', 'claps', 'rolls', 'raises', 'crosses', 'taps', 'scratches', 'stretches', 'flexes', 'cracks'];
-        const firstWord = inner.trim().split(/\s+/)[0]?.toLowerCase();
-        if (actionWords.some(w => firstWord === w || inner.toLowerCase().includes(w))) {
-          return '';
-        }
-        return match; // Keep legitimate italic text
-      })
-      .replace(/  +/g, ' '); // Only collapse multiple SPACES (not newlines)
-  }).join('');
+
+  return parts
+    .map((part, i) => {
+      // Odd-indexed parts are code blocks — leave them untouched
+      if (i % 2 === 1) return part;
+
+      // Only in non-code text: remove roleplay *action text*
+      // Match *action text* that looks like stage directions (short, no markdown formatting)
+      // Avoid matching **bold** or ***emphasis*** or *multi-word markdown formatting*
+      return part
+        .replace(
+          /(?<!\*)\*(?!\*)((?:[\w]+ ){0,6}[\w]+)(?<!\*)\*(?!\*)/g,
+          (match, inner) => {
+            // Only remove if it looks like a roleplay action (verb-like short phrases)
+            const actionWords = [
+              'shifts',
+              'looks',
+              'sighs',
+              'gasps',
+              'laughs',
+              'nods',
+              'waves',
+              'pauses',
+              'smiles',
+              'grins',
+              'winks',
+              'clears',
+              'leans',
+              'stands',
+              'sits',
+              'walks',
+              'turns',
+              'adjusts',
+              'gestures',
+              'chuckles',
+              'whispers',
+              'shrugs',
+              'snaps',
+              'claps',
+              'rolls',
+              'raises',
+              'crosses',
+              'taps',
+              'scratches',
+              'stretches',
+              'flexes',
+              'cracks',
+            ];
+            const firstWord = inner.trim().split(/\s+/)[0]?.toLowerCase();
+            if (
+              actionWords.some(
+                (w) => firstWord === w || inner.toLowerCase().includes(w)
+              )
+            ) {
+              return '';
+            }
+            return match; // Keep legitimate italic text
+          }
+        )
+        .replace(/  +/g, ' '); // Only collapse multiple SPACES (not newlines)
+    })
+    .join('');
 };
 
-const extractBase64Images = (content: string): { cleanContent: string; images: ExtractedImage[] } => {
+const extractBase64Images = (
+  content: string
+): { cleanContent: string; images: ExtractedImage[] } => {
   const images: ExtractedImage[] = [];
   // Match markdown images with data URLs: ![alt](data:image/...)
   const imageRegex = /!\[([^\]]*)\]\((data:image\/[^)]+)\)/g;
   let match;
   let cleanContent = content;
-  
+
   while ((match = imageRegex.exec(content)) !== null) {
     const fullMatch = match[0];
     const alt = match[1];
     const src = match[2];
-    
+
     // Only extract if it's a large base64 image (over 1000 chars means it's actual image data)
     if (src.length > 1000) {
       images.push({ src, alt });
@@ -177,7 +221,7 @@ const extractBase64Images = (content: string): { cleanContent: string; images: E
       cleanContent = cleanContent.replace(fullMatch, '');
     }
   }
-  
+
   return { cleanContent, images };
 };
 
@@ -192,9 +236,14 @@ interface ErrorInfo {
 const getErrorInfo = (error: Error | string): ErrorInfo => {
   const errorMessage = error instanceof Error ? error.message : error;
   const lowerMessage = errorMessage.toLowerCase();
-  
+
   // Image generation errors
-  if (lowerMessage.includes('image') && (lowerMessage.includes('generat') || lowerMessage.includes('failed') || lowerMessage.includes('create'))) {
+  if (
+    lowerMessage.includes('image') &&
+    (lowerMessage.includes('generat') ||
+      lowerMessage.includes('failed') ||
+      lowerMessage.includes('create'))
+  ) {
     return {
       message: `❌ **Image Generation Failed**\n\nThe current model doesn't support image generation or the request failed.\n\n💡 **What you can do:**\n• Open **Settings** (⚙️) and switch to a model that supports image generation\n• Try models like **GPT-4o**, **Claude 3**, or **Gemini Pro Vision**\n• Rephrase your request to be more specific about the image you want`,
       isCapabilityError: true,
@@ -202,9 +251,14 @@ const getErrorInfo = (error: Error | string): ErrorInfo => {
       errorType: 'image',
     };
   }
-  
+
   // Model capability errors
-  if (lowerMessage.includes('not support') || lowerMessage.includes('capability') || lowerMessage.includes('cannot perform') || lowerMessage.includes('unable to')) {
+  if (
+    lowerMessage.includes('not support') ||
+    lowerMessage.includes('capability') ||
+    lowerMessage.includes('cannot perform') ||
+    lowerMessage.includes('unable to')
+  ) {
     return {
       message: `❌ **Request Not Supported**\n\nThis model cannot handle this type of request.\n\n💡 **Try these solutions:**\n• Open **Settings** (⚙️) and choose a different AI model\n• Different models have different strengths - try GPT-4o for complex tasks or Claude for analysis\n• Rephrase your request or break it into smaller steps`,
       isCapabilityError: true,
@@ -212,9 +266,14 @@ const getErrorInfo = (error: Error | string): ErrorInfo => {
       errorType: 'capability',
     };
   }
-  
+
   // Model-specific errors (rate limits, token limits, etc.)
-  if (lowerMessage.includes('rate limit') || lowerMessage.includes('quota') || lowerMessage.includes('token limit') || lowerMessage.includes('context length')) {
+  if (
+    lowerMessage.includes('rate limit') ||
+    lowerMessage.includes('quota') ||
+    lowerMessage.includes('token limit') ||
+    lowerMessage.includes('context length')
+  ) {
     return {
       message: `❌ **Model Limit Reached**\n\n${errorMessage}\n\n💡 **What you can do:**\n• Open **Settings** (⚙️) and try a different model\n• If using a free tier, consider upgrading or switching providers\n• Try shortening your message or starting a new conversation`,
       isCapabilityError: false,
@@ -222,9 +281,14 @@ const getErrorInfo = (error: Error | string): ErrorInfo => {
       errorType: 'model',
     };
   }
-  
+
   // Network/connection errors
-  if (lowerMessage.includes('network') || lowerMessage.includes('connection') || lowerMessage.includes('timeout') || lowerMessage.includes('fetch')) {
+  if (
+    lowerMessage.includes('network') ||
+    lowerMessage.includes('connection') ||
+    lowerMessage.includes('timeout') ||
+    lowerMessage.includes('fetch')
+  ) {
     return {
       message: `❌ **Connection Error**\n\nCouldn't reach the AI service. This might be a temporary issue.\n\n💡 **Try:**\n• Check your internet connection\n• Wait a moment and try again\n• Refresh the page if the problem persists`,
       isCapabilityError: false,
@@ -232,7 +296,7 @@ const getErrorInfo = (error: Error | string): ErrorInfo => {
       errorType: 'network',
     };
   }
-  
+
   // Generic fallback
   return {
     message: `❌ **Something went wrong**\n\n${errorMessage}\n\n💡 **Suggestions:**\n• Try rephrasing your request\n• Open **Settings** (⚙️) to try a different AI model\n• Start a new conversation if errors persist`,
@@ -281,8 +345,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editingContent, setEditingContent] = useState<string>('');
   const [userMenuOpenId, setUserMenuOpenId] = useState<string | null>(null);
-  const [previewImage, setPreviewImage] = useState<{ src: string; alt: string } | null>(null);
-  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
+  const [previewImage, setPreviewImage] = useState<{
+    src: string;
+    alt: string;
+  } | null>(null);
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(
+    null
+  );
   const [isVoiceChatOpen, setIsVoiceChatOpen] = useState(false);
   const [showVoiceUpgradeModal, setShowVoiceUpgradeModal] = useState(false);
   const { hasActiveSubscription } = useSubscriptionStatus();
@@ -389,35 +458,44 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   // Handle microphone toggle
   const handleMicrophoneToggle = useCallback(async () => {
     if (!hasSpeechRecognition) {
-      alert('Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.');
+      alert(
+        'Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.'
+      );
       return;
     }
-    
+
     const recognition = recognitionRef.current;
     if (!recognition) {
       alert('Speech recognition failed to initialize.');
       return;
     }
-    
+
     if (isRecording) {
       console.log('[Speech] Stopping...');
       recognition.stop();
       setIsRecording(false);
     } else {
       console.log('[Speech] Requesting microphone permission...');
-      
+
       // Request microphone permission first
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+        });
         // Stop the stream immediately - we just needed to get permission
-        stream.getTracks().forEach(track => track.stop());
+        stream.getTracks().forEach((track) => track.stop());
         console.log('[Speech] Microphone permission granted');
       } catch (permissionError) {
-        console.error('[Speech] Microphone permission denied:', permissionError);
-        alert('Microphone access denied. Please allow microphone access in your browser settings to use voice input.');
+        console.error(
+          '[Speech] Microphone permission denied:',
+          permissionError
+        );
+        alert(
+          'Microphone access denied. Please allow microphone access in your browser settings to use voice input.'
+        );
         return;
       }
-      
+
       console.log('[Speech] Starting...');
       try {
         recognition.start();
@@ -441,7 +519,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       if (sessionId === 'session-1') {
         return;
       }
-      
+
       try {
         const resp = await fetch(`/api/chat/sessions/${sessionId}`, {
           credentials: 'include',
@@ -458,11 +536,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
           // Ensure there's always a welcome message at the start
           // Check if first message is already a welcome/greeting from assistant
-          const hasWelcomeMessage = msgs.length > 0 && 
-            msgs[0].role === 'assistant' && 
+          const hasWelcomeMessage =
+            msgs.length > 0 &&
+            msgs[0].role === 'assistant' &&
             !msgs[0].content.toLowerCase().includes('you are') &&
             !msgs[0].content.toLowerCase().includes('system');
-          
+
           if (!hasWelcomeMessage) {
             // Prepend welcome message
             const welcomeMsg = {
@@ -633,7 +712,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   // Handlers
   const handleNewSession = useCallback(async () => {
-    console.log('[DEBUG] handleNewSession called, current sessions:', sessions.length);
+    console.log(
+      '[DEBUG] handleNewSession called, current sessions:',
+      sessions.length
+    );
     try {
       const body: Record<string, any> = {
         name: `Conversation ${sessions.length + 1}`,
@@ -677,12 +759,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     } catch (err) {
       console.error('Error creating session', err);
     }
-  }, [
-    agent.id,
-    agent.welcomeMessage,
-    sessions.length,
-    saveMessageToSession,
-  ]);
+  }, [agent.id, agent.welcomeMessage, sessions.length, saveMessageToSession]);
 
   const handleSelectSession = useCallback(
     (id: string) => {
@@ -697,10 +774,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       try {
         // Call API to delete database session
         if (id.startsWith('session-')) {
-          const response = await fetch(`/api/chat/sessions/${encodeURIComponent(id)}`, {
-            method: 'DELETE',
-            credentials: 'include',
-          });
+          const response = await fetch(
+            `/api/chat/sessions/${encodeURIComponent(id)}`,
+            {
+              method: 'DELETE',
+              credentials: 'include',
+            }
+          );
 
           if (!response.ok) {
             console.error('Failed to delete session');
@@ -750,227 +830,285 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   }, []);
 
   // Regenerate the last assistant response
-  const handleRegenerateMessage = useCallback(async (messageId: string) => {
-    if (!activeSession || isLoading) return;
-    
-    // Find the index of the message to regenerate
-    const messageIndex = activeSession.messages.findIndex(m => m.id === messageId);
-    if (messageIndex === -1) return;
-    
-    // Get the user message before this assistant message
-    const userMessageIndex = messageIndex - 1;
-    if (userMessageIndex < 0 || activeSession.messages[userMessageIndex]?.role !== 'user') return;
-    
-    const userMessage = activeSession.messages[userMessageIndex];
-    
-    // Remove the assistant message being regenerated
-    setSessions(prev => prev.map(s => 
-      s.id === activeSessionId 
-        ? { ...s, messages: s.messages.slice(0, messageIndex) }
-        : s
-    ));
-    
-    setIsLoading(true);
-    
-    const conversationHistory = activeSession.messages
-      .slice(0, userMessageIndex)
-      .filter(m => m.role !== 'assistant' || !m.isStreaming)
-      .map(m => ({ role: m.role, content: m.content }));
-    
-    const assistantMessageId = `asst-${Date.now()}`;
-    const assistantMessage: Message = {
-      id: assistantMessageId,
-      role: 'assistant',
-      content: '',
-      timestamp: new Date(),
-      isStreaming: true,
-    };
-    
-    setSessions(prev => prev.map(s =>
-      s.id === activeSessionId
-        ? { ...s, messages: [...s.messages, assistantMessage], updatedAt: new Date() }
-        : s
-    ));
-    
-    try {
-      abortControllerRef.current = new AbortController();
-      
-      const response = await fetch('/api/agent/chat-stream', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: userMessage.content,
-          agentId: agent.id,
-          agentName: agent.name,
-          conversationHistory,
-          settings: {
-            temperature: settings.temperature,
-            maxTokens: settings.maxTokens,
-            systemPrompt: settings.systemPrompt || agent.systemPrompt,
-            provider: settings.provider,
-            model: settings.model,
-          },
-        }),
-        signal: abortControllerRef.current.signal,
-      });
-      
-      if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
-      
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No response body');
-      
-      const decoder = new TextDecoder();
-      let fullContent = '';
-      
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split('\n');
-        
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const data = line.slice(6);
-            if (data === '[DONE]') continue;
-            try {
-              const parsed = JSON.parse(data);
-              
-              if (parsed.error) {
-                throw new Error(parsed.error);
-              }
-              
-              if (parsed.token) {
-                fullContent += parsed.token;
-                setSessions(prev => prev.map(s =>
-                  s.id === activeSessionId
-                    ? {
-                        ...s,
-                        messages: s.messages.map(m =>
-                          m.id === assistantMessageId ? { ...m, content: fullContent } : m
-                        ),
-                      }
-                    : s
-                ));
-              }
+  const handleRegenerateMessage = useCallback(
+    async (messageId: string) => {
+      if (!activeSession || isLoading) return;
 
-              // Handle tool call events in regenerate
-              if (parsed.event === 'tool_call') {
-                const toolCallInfo = `\n\n🔧 **Tool Call:** ${parsed.tool_name}\n${parsed.tool_args ? JSON.stringify(parsed.tool_args, null, 2) : ''}`;
-                fullContent += toolCallInfo;
-                setSessions(prev => prev.map(s =>
-                  s.id === activeSessionId
-                    ? {
-                        ...s,
-                        messages: s.messages.map(m =>
-                          m.id === assistantMessageId ? { ...m, content: fullContent } : m
-                        ),
-                      }
-                    : s
-                ));
-              }
+      // Find the index of the message to regenerate
+      const messageIndex = activeSession.messages.findIndex(
+        (m) => m.id === messageId
+      );
+      if (messageIndex === -1) return;
 
-              if (parsed.event === 'tool_execution_start') {
-                const executionInfo = `\n\n⚙️ **Executing:** ${parsed.tool_name}...`;
-                fullContent += executionInfo;
-                setSessions(prev => prev.map(s =>
-                  s.id === activeSessionId
-                    ? {
-                        ...s,
-                        messages: s.messages.map(m =>
-                          m.id === assistantMessageId ? { ...m, content: fullContent } : m
-                        ),
-                      }
-                    : s
-                ));
-              }
+      // Get the user message before this assistant message
+      const userMessageIndex = messageIndex - 1;
+      if (
+        userMessageIndex < 0 ||
+        activeSession.messages[userMessageIndex]?.role !== 'user'
+      )
+        return;
 
-              if (parsed.event === 'tool_results') {
-                const resultsInfo = `\n\n✅ **Tool Results:** ${parsed.tool_name}\n\`\`\`\n${parsed.results}\n\`\`\``;
-                fullContent += resultsInfo;
-                setSessions(prev => prev.map(s =>
-                  s.id === activeSessionId
-                    ? {
-                        ...s,
-                        messages: s.messages.map(m =>
-                          m.id === assistantMessageId ? { ...m, content: fullContent } : m
-                        ),
-                      }
-                    : s
-                ));
-              }
+      const userMessage = activeSession.messages[userMessageIndex];
 
-              if (parsed.event === 'follow_up') {
-                const followUpInfo = `\n\n📝 **Follow-up:** ${parsed.content}`;
-                fullContent += followUpInfo;
-                setSessions(prev => prev.map(s =>
-                  s.id === activeSessionId
-                    ? {
-                        ...s,
-                        messages: s.messages.map(m =>
-                          m.id === assistantMessageId ? { ...m, content: fullContent } : m
-                        ),
-                      }
-                    : s
-                ));
-              }
+      // Remove the assistant message being regenerated
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === activeSessionId
+            ? { ...s, messages: s.messages.slice(0, messageIndex) }
+            : s
+        )
+      );
 
-              if (parsed.event === 'error') {
-                const errorInfo = `\n\n❌ **Error:** ${parsed.message}`;
-                fullContent += errorInfo;
-                setSessions(prev => prev.map(s =>
-                  s.id === activeSessionId
-                    ? {
-                        ...s,
-                        messages: s.messages.map(m =>
-                          m.id === assistantMessageId ? { ...m, content: fullContent } : m
-                        ),
-                      }
-                    : s
-                ));
-              }
-            } catch {
-              // Skip invalid JSON
-            }
-          }
-        }
-      }
-      
-      // Finalize message
-      setSessions(prev => prev.map(s =>
-        s.id === activeSessionId
-          ? {
-              ...s,
-              messages: s.messages.map(m =>
-                m.id === assistantMessageId
-                  ? { ...m, content: fullContent, isStreaming: false }
-                  : m
-              ),
-              lastMessage: fullContent.slice(0, 50),
-            }
-          : s
-      ));
-    } catch (error) {
-      if ((error as Error).name !== 'AbortError') {
-        console.error('Regenerate failed:', error);
-        setSessions(prev => prev.map(s =>
+      setIsLoading(true);
+
+      const conversationHistory = activeSession.messages
+        .slice(0, userMessageIndex)
+        .filter((m) => m.role !== 'assistant' || !m.isStreaming)
+        .map((m) => ({ role: m.role, content: m.content }));
+
+      const assistantMessageId = `asst-${Date.now()}`;
+      const assistantMessage: Message = {
+        id: assistantMessageId,
+        role: 'assistant',
+        content: '',
+        timestamp: new Date(),
+        isStreaming: true,
+      };
+
+      setSessions((prev) =>
+        prev.map((s) =>
           s.id === activeSessionId
             ? {
                 ...s,
-                messages: s.messages.map(m =>
-                  m.id === assistantMessageId
-                    ? { ...m, content: 'Sorry, regeneration failed. Please try again.', isStreaming: false }
-                    : m
-                ),
+                messages: [...s.messages, assistantMessage],
+                updatedAt: new Date(),
               }
             : s
-        ));
+        )
+      );
+
+      try {
+        abortControllerRef.current = new AbortController();
+
+        const response = await fetch('/api/agent/chat-stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: userMessage.content,
+            agentId: agent.id,
+            agentName: agent.name,
+            conversationHistory,
+            settings: {
+              temperature: settings.temperature,
+              maxTokens: settings.maxTokens,
+              systemPrompt: settings.systemPrompt || agent.systemPrompt,
+              provider: settings.provider,
+              model: settings.model,
+            },
+          }),
+          signal: abortControllerRef.current.signal,
+        });
+
+        if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+
+        const reader = response.body?.getReader();
+        if (!reader) throw new Error('No response body');
+
+        const decoder = new TextDecoder();
+        let fullContent = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const data = line.slice(6);
+              if (data === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(data);
+
+                if (parsed.error) {
+                  throw new Error(parsed.error);
+                }
+
+                if (parsed.token) {
+                  fullContent += parsed.token;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === activeSessionId
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+
+                // Handle tool call events in regenerate
+                if (parsed.event === 'tool_call') {
+                  const toolCallInfo = `\n\n🔧 **Tool Call:** ${parsed.tool_name}\n${parsed.tool_args ? JSON.stringify(parsed.tool_args, null, 2) : ''}`;
+                  fullContent += toolCallInfo;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === activeSessionId
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+
+                if (parsed.event === 'tool_execution_start') {
+                  const executionInfo = `\n\n⚙️ **Executing:** ${parsed.tool_name}...`;
+                  fullContent += executionInfo;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === activeSessionId
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+
+                if (parsed.event === 'tool_results') {
+                  const resultsInfo = `\n\n✅ **Tool Results:** ${parsed.tool_name}\n\`\`\`\n${parsed.results}\n\`\`\``;
+                  fullContent += resultsInfo;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === activeSessionId
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+
+                if (parsed.event === 'follow_up') {
+                  const followUpInfo = `\n\n📝 **Follow-up:** ${parsed.content}`;
+                  fullContent += followUpInfo;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === activeSessionId
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+
+                if (parsed.event === 'error') {
+                  const errorInfo = `\n\n❌ **Error:** ${parsed.message}`;
+                  fullContent += errorInfo;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === activeSessionId
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+              } catch {
+                // Skip invalid JSON
+              }
+            }
+          }
+        }
+
+        // Finalize message
+        setSessions((prev) =>
+          prev.map((s) =>
+            s.id === activeSessionId
+              ? {
+                  ...s,
+                  messages: s.messages.map((m) =>
+                    m.id === assistantMessageId
+                      ? { ...m, content: fullContent, isStreaming: false }
+                      : m
+                  ),
+                  lastMessage: fullContent.slice(0, 50),
+                }
+              : s
+          )
+        );
+      } catch (error) {
+        if ((error as Error).name !== 'AbortError') {
+          console.error('Regenerate failed:', error);
+          setSessions((prev) =>
+            prev.map((s) =>
+              s.id === activeSessionId
+                ? {
+                    ...s,
+                    messages: s.messages.map((m) =>
+                      m.id === assistantMessageId
+                        ? {
+                            ...m,
+                            content:
+                              'Sorry, regeneration failed. Please try again.',
+                            isStreaming: false,
+                          }
+                        : m
+                    ),
+                  }
+                : s
+            )
+          );
+        }
+      } finally {
+        setIsLoading(false);
+        abortControllerRef.current = null;
       }
-    } finally {
-      setIsLoading(false);
-      abortControllerRef.current = null;
-    }
-  }, [activeSession, activeSessionId, isLoading, agent.id, agent.name, agent.systemPrompt, settings]);
+    },
+    [
+      activeSession,
+      activeSessionId,
+      isLoading,
+      agent.id,
+      agent.name,
+      agent.systemPrompt,
+      settings,
+    ]
+  );
 
   // Start editing a user message
   const handleStartEdit = useCallback((messageId: string, content: string) => {
@@ -986,150 +1124,185 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   }, []);
 
   // Save edited message and regenerate response
-  const handleSaveEdit = useCallback(async (messageId: string) => {
-    if (!activeSession || isLoading || !editingContent.trim()) return;
-    
-    const messageIndex = activeSession.messages.findIndex(m => m.id === messageId);
-    if (messageIndex === -1) return;
-    
-    // Update the user message and remove all messages after it
-    const updatedMessages = activeSession.messages.slice(0, messageIndex + 1).map(m =>
-      m.id === messageId ? { ...m, content: editingContent.trim() } : m
-    );
-    
-    setSessions(prev => prev.map(s =>
-      s.id === activeSessionId
-        ? { ...s, messages: updatedMessages }
-        : s
-    ));
-    
-    setEditingMessageId(null);
-    setEditingContent('');
-    setIsLoading(true);
-    
-    const conversationHistory = updatedMessages
-      .slice(0, -1)
-      .filter(m => m.role !== 'assistant' || !m.isStreaming)
-      .map(m => ({ role: m.role, content: m.content }));
-    
-    const assistantMessageId = `asst-${Date.now()}`;
-    const assistantMessage: Message = {
-      id: assistantMessageId,
-      role: 'assistant',
-      content: '',
-      timestamp: new Date(),
-      isStreaming: true,
-    };
-    
-    setSessions(prev => prev.map(s =>
-      s.id === activeSessionId
-        ? { ...s, messages: [...s.messages, assistantMessage], updatedAt: new Date() }
-        : s
-    ));
-    
-    try {
-      abortControllerRef.current = new AbortController();
-      
-      const response = await fetch('/api/agent/chat-stream', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: editingContent.trim(),
-          agentId: agent.id,
-          agentName: agent.name,
-          conversationHistory,
-          settings: {
-            temperature: settings.temperature,
-            maxTokens: settings.maxTokens,
-            systemPrompt: settings.systemPrompt || agent.systemPrompt,
-            provider: settings.provider,
-            model: settings.model,
-          },
-        }),
-        signal: abortControllerRef.current.signal,
-      });
-      
-      if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
-      
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No response body');
-      
-      const decoder = new TextDecoder();
-      let fullContent = '';
-      
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split('\n');
-        
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const data = line.slice(6);
-            if (data === '[DONE]') continue;
-            try {
-              const parsed = JSON.parse(data);
-              
-              if (parsed.error) {
-                throw new Error(parsed.error);
-              }
-              
-              if (parsed.token) {
-                fullContent += parsed.token;
-                setSessions(prev => prev.map(s =>
-                  s.id === activeSessionId
-                    ? {
-                        ...s,
-                        messages: s.messages.map(m =>
-                          m.id === assistantMessageId ? { ...m, content: fullContent } : m
-                        ),
-                      }
-                    : s
-                ));
-              }
-            } catch {
-              // Skip invalid JSON
-            }
-          }
-        }
-      }
-      
-      // Finalize message
-      setSessions(prev => prev.map(s =>
-        s.id === activeSessionId
-          ? {
-              ...s,
-              messages: s.messages.map(m =>
-                m.id === assistantMessageId
-                  ? { ...m, content: fullContent, isStreaming: false }
-                  : m
-              ),
-              lastMessage: fullContent.slice(0, 50),
-            }
-          : s
-      ));
-    } catch (error) {
-      if ((error as Error).name !== 'AbortError') {
-        console.error('Edit and regenerate failed:', error);
-        setSessions(prev => prev.map(s =>
+  const handleSaveEdit = useCallback(
+    async (messageId: string) => {
+      if (!activeSession || isLoading || !editingContent.trim()) return;
+
+      const messageIndex = activeSession.messages.findIndex(
+        (m) => m.id === messageId
+      );
+      if (messageIndex === -1) return;
+
+      // Update the user message and remove all messages after it
+      const updatedMessages = activeSession.messages
+        .slice(0, messageIndex + 1)
+        .map((m) =>
+          m.id === messageId ? { ...m, content: editingContent.trim() } : m
+        );
+
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === activeSessionId ? { ...s, messages: updatedMessages } : s
+        )
+      );
+
+      setEditingMessageId(null);
+      setEditingContent('');
+      setIsLoading(true);
+
+      const conversationHistory = updatedMessages
+        .slice(0, -1)
+        .filter((m) => m.role !== 'assistant' || !m.isStreaming)
+        .map((m) => ({ role: m.role, content: m.content }));
+
+      const assistantMessageId = `asst-${Date.now()}`;
+      const assistantMessage: Message = {
+        id: assistantMessageId,
+        role: 'assistant',
+        content: '',
+        timestamp: new Date(),
+        isStreaming: true,
+      };
+
+      setSessions((prev) =>
+        prev.map((s) =>
           s.id === activeSessionId
             ? {
                 ...s,
-                messages: s.messages.map(m =>
-                  m.id === assistantMessageId
-                    ? { ...m, content: 'Sorry, regeneration failed. Please try again.', isStreaming: false }
-                    : m
-                ),
+                messages: [...s.messages, assistantMessage],
+                updatedAt: new Date(),
               }
             : s
-        ));
+        )
+      );
+
+      try {
+        abortControllerRef.current = new AbortController();
+
+        const response = await fetch('/api/agent/chat-stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: editingContent.trim(),
+            agentId: agent.id,
+            agentName: agent.name,
+            conversationHistory,
+            settings: {
+              temperature: settings.temperature,
+              maxTokens: settings.maxTokens,
+              systemPrompt: settings.systemPrompt || agent.systemPrompt,
+              provider: settings.provider,
+              model: settings.model,
+            },
+          }),
+          signal: abortControllerRef.current.signal,
+        });
+
+        if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+
+        const reader = response.body?.getReader();
+        if (!reader) throw new Error('No response body');
+
+        const decoder = new TextDecoder();
+        let fullContent = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const data = line.slice(6);
+              if (data === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(data);
+
+                if (parsed.error) {
+                  throw new Error(parsed.error);
+                }
+
+                if (parsed.token) {
+                  fullContent += parsed.token;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === activeSessionId
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+              } catch {
+                // Skip invalid JSON
+              }
+            }
+          }
+        }
+
+        // Finalize message
+        setSessions((prev) =>
+          prev.map((s) =>
+            s.id === activeSessionId
+              ? {
+                  ...s,
+                  messages: s.messages.map((m) =>
+                    m.id === assistantMessageId
+                      ? { ...m, content: fullContent, isStreaming: false }
+                      : m
+                  ),
+                  lastMessage: fullContent.slice(0, 50),
+                }
+              : s
+          )
+        );
+      } catch (error) {
+        if ((error as Error).name !== 'AbortError') {
+          console.error('Edit and regenerate failed:', error);
+          setSessions((prev) =>
+            prev.map((s) =>
+              s.id === activeSessionId
+                ? {
+                    ...s,
+                    messages: s.messages.map((m) =>
+                      m.id === assistantMessageId
+                        ? {
+                            ...m,
+                            content:
+                              'Sorry, regeneration failed. Please try again.',
+                            isStreaming: false,
+                          }
+                        : m
+                    ),
+                  }
+                : s
+            )
+          );
+        }
+      } finally {
+        setIsLoading(false);
+        abortControllerRef.current = null;
       }
-    } finally {
-      setIsLoading(false);
-      abortControllerRef.current = null;
-    }
-  }, [activeSession, activeSessionId, isLoading, editingContent, agent.id, agent.name, agent.systemPrompt, settings]);
+    },
+    [
+      activeSession,
+      activeSessionId,
+      isLoading,
+      editingContent,
+      agent.id,
+      agent.name,
+      agent.systemPrompt,
+      settings,
+    ]
+  );
 
   // Copy user message
   const handleCopyUserMessage = useCallback(async (content: string) => {
@@ -1288,7 +1461,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const ttsAudioRef = useRef<HTMLAudioElement | null>(null);
   // Use ref for immediate state tracking (avoids stale closure)
   const speakingMessageIdRef = useRef<string | null>(null);
-  
+
   // Keep ref in sync with state
   useEffect(() => {
     speakingMessageIdRef.current = speakingMessageId;
@@ -1297,17 +1470,17 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   // Stop TTS function - immediately stops all audio and cancels pending requests
   const stopTTS = useCallback(() => {
     console.log('[TTS] Stopping all audio...');
-    
+
     // Mark as intentionally stopped to prevent fallback TTS
     ttsStoppedIntentionallyRef.current = true;
-    
+
     // FIRST: Abort any pending TTS fetch requests
     if (ttsAbortControllerRef.current) {
       console.log('[TTS] Aborting pending TTS request');
       ttsAbortControllerRef.current.abort();
       ttsAbortControllerRef.current = null;
     }
-    
+
     // Stop HTML5 Audio
     if (ttsAudioRef.current) {
       // Remove event listeners before stopping to prevent onerror from firing
@@ -1328,490 +1501,562 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     console.log('[TTS] Stopped');
   }, []);
 
-  const handleListenMessage = useCallback(async (content: string, messageId: string) => {
-    if (typeof window === 'undefined') return;
+  const handleListenMessage = useCallback(
+    async (content: string, messageId: string) => {
+      if (typeof window === 'undefined') return;
 
-    // Use ref for immediate state check (avoids stale closure)
-    const currentlySpeaking = speakingMessageIdRef.current;
-    console.log('[TTS] handleListenMessage called, messageId:', messageId, 'currently speaking:', currentlySpeaking);
+      // Use ref for immediate state check (avoids stale closure)
+      const currentlySpeaking = speakingMessageIdRef.current;
+      console.log(
+        '[TTS] handleListenMessage called, messageId:',
+        messageId,
+        'currently speaking:',
+        currentlySpeaking
+      );
 
-    // If ANY audio is speaking, stop it first
-    if (currentlySpeaking) {
-      console.log('[TTS] Stopping current audio');
-      stopTTS();
-      // If clicking the same message, just stop (don't restart)
-      if (currentlySpeaking === messageId) {
-        console.log('[TTS] Same message - just stopping');
-        return;
-      }
-      // Small delay to ensure audio is fully stopped before starting new
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-
-    const cleanText = cleanRoleplayActions(content)  // Remove *action text* first
-      .replace(/\*\*(.*?)\*\*/g, '$1')  // Bold to plain
-      .replace(/```[\s\S]*?```/g, '')    // Remove code blocks
-      .replace(/`(.*?)`/g, '$1')         // Inline code to plain
-      .replace(/^#+\s/gm, '')            // Remove headers
-      .replace(/^[•-]\s/gm, '')          // Remove bullet points
-      .replace(/>\s/g, '');              // Remove blockquotes
-
-    if (!cleanText.trim()) {
-      console.warn('No text to speak');
-      return;
-    }
-
-    // Set this message as speaking (both state and ref)
-    setSpeakingMessageId(messageId);
-    speakingMessageIdRef.current = messageId;
-
-    // Create abort controller for this TTS request
-    ttsAbortControllerRef.current = new AbortController();
-    const currentAbortController = ttsAbortControllerRef.current;
-
-    // Try ElevenLabs first, fall back to browser TTS
-    try {
-      console.log('Attempting ElevenLabs TTS...');
-      const response = await fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: cleanText }),
-        signal: currentAbortController.signal,
-      });
-
-      // Check if request was aborted while waiting
-      if (currentAbortController.signal.aborted) {
-        console.log('[TTS] Request was aborted, not playing audio');
-        return;
-      }
-
-      if (response.ok) {
-        console.log('ElevenLabs TTS successful, creating audio...');
-        const audioBlob = await response.blob();
-        
-        // Check again if aborted during blob read
-        if (currentAbortController.signal.aborted) {
-          console.log('[TTS] Request was aborted after blob, not playing audio');
+      // If ANY audio is speaking, stop it first
+      if (currentlySpeaking) {
+        console.log('[TTS] Stopping current audio');
+        stopTTS();
+        // If clicking the same message, just stop (don't restart)
+        if (currentlySpeaking === messageId) {
+          console.log('[TTS] Same message - just stopping');
           return;
         }
-        
-        console.log('Audio blob size:', audioBlob.size, 'type:', audioBlob.type);
-        const audioUrl = URL.createObjectURL(audioBlob);
-        console.log('Audio URL created:', audioUrl);
-        const audio = new Audio(audioUrl);
-        ttsAudioRef.current = audio;
-        
-        // Reset the intentional stop flag since we're starting new audio
-        ttsStoppedIntentionallyRef.current = false;
-        
-        // Add better error handling - but DON'T fallback if intentionally stopped
-        audio.onerror = (e) => {
-          console.error('Audio playback error:', e);
-          URL.revokeObjectURL(audioUrl);
-          ttsAudioRef.current = null;
-          
-          // Only fallback to browser TTS if NOT intentionally stopped
-          if (!ttsStoppedIntentionallyRef.current) {
-            console.log('[TTS] Unintentional error, falling back to browser TTS');
+        // Small delay to ensure audio is fully stopped before starting new
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+
+      const cleanText = cleanRoleplayActions(content) // Remove *action text* first
+        .replace(/\*\*(.*?)\*\*/g, '$1') // Bold to plain
+        .replace(/```[\s\S]*?```/g, '') // Remove code blocks
+        .replace(/`(.*?)`/g, '$1') // Inline code to plain
+        .replace(/^#+\s/gm, '') // Remove headers
+        .replace(/^[•-]\s/gm, '') // Remove bullet points
+        .replace(/>\s/g, ''); // Remove blockquotes
+
+      if (!cleanText.trim()) {
+        console.warn('No text to speak');
+        return;
+      }
+
+      // Set this message as speaking (both state and ref)
+      setSpeakingMessageId(messageId);
+      speakingMessageIdRef.current = messageId;
+
+      // Create abort controller for this TTS request
+      ttsAbortControllerRef.current = new AbortController();
+      const currentAbortController = ttsAbortControllerRef.current;
+
+      // Try ElevenLabs first, fall back to browser TTS
+      try {
+        console.log('Attempting ElevenLabs TTS...');
+        const response = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: cleanText }),
+          signal: currentAbortController.signal,
+        });
+
+        // Check if request was aborted while waiting
+        if (currentAbortController.signal.aborted) {
+          console.log('[TTS] Request was aborted, not playing audio');
+          return;
+        }
+
+        if (response.ok) {
+          console.log('ElevenLabs TTS successful, creating audio...');
+          const audioBlob = await response.blob();
+
+          // Check again if aborted during blob read
+          if (currentAbortController.signal.aborted) {
+            console.log(
+              '[TTS] Request was aborted after blob, not playing audio'
+            );
+            return;
+          }
+
+          console.log(
+            'Audio blob size:',
+            audioBlob.size,
+            'type:',
+            audioBlob.type
+          );
+          const audioUrl = URL.createObjectURL(audioBlob);
+          console.log('Audio URL created:', audioUrl);
+          const audio = new Audio(audioUrl);
+          ttsAudioRef.current = audio;
+
+          // Reset the intentional stop flag since we're starting new audio
+          ttsStoppedIntentionallyRef.current = false;
+
+          // Add better error handling - but DON'T fallback if intentionally stopped
+          audio.onerror = (e) => {
+            console.error('Audio playback error:', e);
+            URL.revokeObjectURL(audioUrl);
+            ttsAudioRef.current = null;
+
+            // Only fallback to browser TTS if NOT intentionally stopped
+            if (!ttsStoppedIntentionallyRef.current) {
+              console.log(
+                '[TTS] Unintentional error, falling back to browser TTS'
+              );
+              setSpeakingMessageId(null);
+              speakingMessageIdRef.current = null;
+              if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.onend = () => {
+                  setSpeakingMessageId(null);
+                  speakingMessageIdRef.current = null;
+                };
+                utterance.onerror = () => {
+                  setSpeakingMessageId(null);
+                  speakingMessageIdRef.current = null;
+                };
+                window.speechSynthesis.speak(utterance);
+              }
+            } else {
+              console.log(
+                '[TTS] Intentionally stopped, NOT falling back to browser TTS'
+              );
+            }
+          };
+
+          audio.onended = () => {
+            console.log('Audio playback ended');
+            URL.revokeObjectURL(audioUrl);
+            ttsAudioRef.current = null;
             setSpeakingMessageId(null);
             speakingMessageIdRef.current = null;
-            if ('speechSynthesis' in window) {
-              const utterance = new SpeechSynthesisUtterance(cleanText);
-              utterance.onend = () => { setSpeakingMessageId(null); speakingMessageIdRef.current = null; };
-              utterance.onerror = () => { setSpeakingMessageId(null); speakingMessageIdRef.current = null; };
-              window.speechSynthesis.speak(utterance);
-            }
-          } else {
-            console.log('[TTS] Intentionally stopped, NOT falling back to browser TTS');
+          };
+
+          audio.oncanplaythrough = () => {
+            console.log('Audio can play through, starting playback...');
+          };
+
+          try {
+            await audio.play();
+            console.log('Audio playback started successfully');
+            return;
+          } catch (playError) {
+            console.error('Audio play() failed:', playError);
+            URL.revokeObjectURL(audioUrl);
+            ttsAudioRef.current = null;
+            // This usually happens due to autoplay policy - need user interaction
+            // Fallback to browser TTS which doesn't have this restriction
           }
-        };
-        
-        audio.onended = () => {
-          console.log('Audio playback ended');
-          URL.revokeObjectURL(audioUrl);
-          ttsAudioRef.current = null;
+        } else {
+          const errorData = await response
+            .json()
+            .catch(() => ({ message: 'Unknown error' }));
+          console.warn('ElevenLabs TTS failed:', response.status, errorData);
+          setSpeakingMessageId(null);
+          speakingMessageIdRef.current = null;
+        }
+      } catch (err: any) {
+        // Don't treat abort as an error - it's intentional
+        if (err?.name === 'AbortError') {
+          console.log('[TTS] Request aborted (user clicked stop)');
+          return;
+        }
+        console.warn('ElevenLabs TTS error:', err);
+        setSpeakingMessageId(null);
+        speakingMessageIdRef.current = null;
+      }
+
+      // Fallback to browser speechSynthesis
+      console.log('Using browser TTS fallback');
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        utterance.lang = 'en-US';
+
+        utterance.onerror = (event) => {
+          console.error('Speech synthesis error:', event);
           setSpeakingMessageId(null);
           speakingMessageIdRef.current = null;
         };
-        
-        audio.oncanplaythrough = () => {
-          console.log('Audio can play through, starting playback...');
+
+        utterance.onstart = () => {
+          console.log('Speech synthesis started');
         };
-        
-        try {
-          await audio.play();
-          console.log('Audio playback started successfully');
-          return;
-        } catch (playError) {
-          console.error('Audio play() failed:', playError);
-          URL.revokeObjectURL(audioUrl);
-          ttsAudioRef.current = null;
-          // This usually happens due to autoplay policy - need user interaction
-          // Fallback to browser TTS which doesn't have this restriction
-        }
+
+        utterance.onend = () => {
+          console.log('Speech synthesis ended');
+          setSpeakingMessageId(null);
+          speakingMessageIdRef.current = null;
+        };
+
+        window.speechSynthesis.speak(utterance);
       } else {
-        const errorData = await response.json().catch(() => ({ message: 'Unknown error' }));
-        console.warn('ElevenLabs TTS failed:', response.status, errorData);
+        console.error('Speech synthesis not supported in this browser');
         setSpeakingMessageId(null);
         speakingMessageIdRef.current = null;
       }
-    } catch (err: any) {
-      // Don't treat abort as an error - it's intentional
-      if (err?.name === 'AbortError') {
-        console.log('[TTS] Request aborted (user clicked stop)');
-        return;
-      }
-      console.warn('ElevenLabs TTS error:', err);
-      setSpeakingMessageId(null);
-      speakingMessageIdRef.current = null;
-    }
-
-    // Fallback to browser speechSynthesis
-    console.log('Using browser TTS fallback');
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.rate = 0.9;
-      utterance.pitch = 1;
-      utterance.lang = 'en-US';
-      
-      utterance.onerror = (event) => {
-        console.error('Speech synthesis error:', event);
-        setSpeakingMessageId(null);
-        speakingMessageIdRef.current = null;
-      };
-      
-      utterance.onstart = () => {
-        console.log('Speech synthesis started');
-      };
-
-      utterance.onend = () => {
-        console.log('Speech synthesis ended');
-        setSpeakingMessageId(null);
-        speakingMessageIdRef.current = null;
-      };
-
-      window.speechSynthesis.speak(utterance);
-    } else {
-      console.error('Speech synthesis not supported in this browser');
-      setSpeakingMessageId(null);
-      speakingMessageIdRef.current = null;
-    }
-  }, [stopTTS]); // Removed speakingMessageId - using ref instead
+    },
+    [stopTTS]
+  ); // Removed speakingMessageId - using ref instead
 
   // Core message sending function - used by both typed input and voice
-  const sendMessageWithText = useCallback(async (messageText: string, messageAttachments: ChatAttachment[] = []) => {
-    if (!messageText.trim() && messageAttachments.length === 0) return;
-    if (!activeSession || isLoading) return;
+  const sendMessageWithText = useCallback(
+    async (messageText: string, messageAttachments: ChatAttachment[] = []) => {
+      if (!messageText.trim() && messageAttachments.length === 0) return;
+      if (!activeSession || isLoading) return;
 
-    // Check if this session already exists in database (has been loaded from API)
-    // If not, it means it's a new session that needs to be created
-    const existingSession = sessions.find(s => s.id === activeSession.id);
-    // Treat session as "new local" if it doesn't exist, has no real messages,
-    // or still has the default local ID (session-1, session-2, etc.)
-    const hasLocalId = /^session-\d+$/.test(activeSession.id);
-    const isNewLocalSession = !existingSession || existingSession.messages.length <= 1 || hasLocalId;
-    
-    console.log('[DEBUG] sendMessageWithText:', {
-      activeSessionId: activeSession.id,
-      existingSession: !!existingSession,
-      existingSessionMessages: existingSession?.messages?.length || 0,
-      isNewLocalSession,
-      hasLocalId,
-      sessionsCount: sessions.length
-    });
+      // Check if this session already exists in database (has been loaded from API)
+      // If not, it means it's a new session that needs to be created
+      const existingSession = sessions.find((s) => s.id === activeSession.id);
+      // Treat session as "new local" if it doesn't exist, has no real messages,
+      // or still has the default local ID (session-1, session-2, etc.)
+      const hasLocalId = /^session-\d+$/.test(activeSession.id);
+      const isNewLocalSession =
+        !existingSession || existingSession.messages.length <= 1 || hasLocalId;
 
-    let sessionIdToUse = activeSession.id;
-    if (authState.isAuthenticated && isNewLocalSession) {
-      try {
-        const resp = await fetch('/api/chat/sessions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            name: activeSession.name || `Conversation with ${agent.name}`,
-            agentId: agent.id,
-          }),
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          if (data.success && data.session) {
-            sessionIdToUse = data.session.id;
-            // Update local session with the DB ID
-            setSessions((prev) =>
-              prev.map((s) =>
-                s.id === activeSession.id
-                  ? { ...s, id: data.session.id }
-                  : s
-              )
-            );
-            setActiveSessionId(data.session.id);
-          }
-        }
-      } catch (err) {
-        console.error('Failed to create DB session:', err);
-      }
-    }
-
-    // Store attachments for display (images show as thumbnails)
-    const displayAttachments: MessageAttachment[] = messageAttachments.map((file) => ({
-      name: file.name,
-      type: file.type,
-      url: file.url,
-      preview: file.type.startsWith('image/')
-        ? file.url || file.data
-        : undefined,
-    }));
-
-    // Build display content (clean, without raw URLs/base64)
-    const displayContent =
-      messageText.trim() ||
-      (messageAttachments.length > 0 ? '📎 Sent attachment(s)' : '');
-
-    // Build API content with attachment info for the AI
-    const attachmentTextForApi =
-      messageAttachments.length > 0
-        ? messageAttachments
-            .map((file) => {
-              const parts = [
-                `Attachment: ${file.name}${file.type ? ` (${file.type})` : ''}`,
-              ];
-              if (file.url) {
-                parts.push(`URL: ${file.url}`);
-              }
-              if (file.data) {
-                parts.push(String(file.data));
-              }
-              return parts.join('\n');
-            })
-            .join('\n\n') + '\n\n'
-        : '';
-
-    const userMessage: Message = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: displayContent,
-      timestamp: new Date(),
-      attachments: displayAttachments.length > 0 ? displayAttachments : undefined,
-    };
-
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.id === sessionIdToUse
-          ? {
-              ...s,
-              messages: [...s.messages, userMessage],
-              lastMessage: displayContent.slice(0, 50),
-              messageCount: s.messages.length + 1,
-              updatedAt: new Date(),
-            }
-          : s
-      )
-    );
-
-    const userInput = `${attachmentTextForApi}${messageText}`.trim();
-    setIsLoading(true);
-
-    const conversationHistory = sessions
-      .find((s) => s.id === sessionIdToUse)?.messages
-      .filter((m) => m.role !== 'assistant' || !m.isStreaming)
-      .map((m) => ({
-        role: m.role,
-        content: m.content,
-      })) || [];
-
-    const assistantMessageId = `asst-${Date.now()}`;
-    const assistantMessage: Message = {
-      id: assistantMessageId,
-      role: 'assistant',
-      content: '',
-      timestamp: new Date(),
-      isStreaming: true,
-    };
-
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.id === sessionIdToUse
-          ? {
-              ...s,
-              messages: [...s.messages, assistantMessage],
-              messageCount: s.messages.length + 1,
-              updatedAt: new Date(),
-            }
-          : s
-      )
-    );
-
-    try {
-      abortControllerRef.current = new AbortController();
-
-      const response = await fetch('/api/agent/chat-stream', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: userInput,
-          conversationHistory,
-          agentId: agent.id,
-          agentName: agent.name,
-          settings: {
-            temperature: settings.temperature,
-            maxTokens: settings.maxTokens,
-            systemPrompt: settings.systemPrompt || agent.systemPrompt,
-            provider: settings.provider,
-            model: settings.model,
-          },
-          attachments: messageAttachments,
-        }),
-        signal: abortControllerRef.current.signal,
+      console.log('[DEBUG] sendMessageWithText:', {
+        activeSessionId: activeSession.id,
+        existingSession: !!existingSession,
+        existingSessionMessages: existingSession?.messages?.length || 0,
+        isNewLocalSession,
+        hasLocalId,
+        sessionsCount: sessions.length,
       });
 
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || 'Failed to send message');
-      }
-
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No response stream');
-
-      const decoder = new TextDecoder();
-      let fullContent = '';
-      let buffer = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.slice(6));
-
-              if (data.error) {
-                throw new Error(data.error);
-              }
-
-              if (data.token) {
-                fullContent += data.token;
-                setSessions((prev) =>
-                  prev.map((s) =>
-                    s.id === sessionIdToUse
-                      ? {
-                          ...s,
-                          messages: s.messages.map((m) =>
-                            m.id === assistantMessageId
-                              ? { ...m, content: fullContent }
-                              : m
-                          ),
-                        }
-                      : s
-                  )
-                );
-              }
-
-              if (data.done) {
-                setSessions((prev) =>
-                  prev.map((s) =>
-                    s.id === sessionIdToUse
-                      ? {
-                          ...s,
-                          messages: s.messages.map((m) =>
-                            m.id === assistantMessageId
-                              ? { ...m, content: fullContent, isStreaming: false }
-                              : m
-                          ),
-                          lastMessage: fullContent.slice(0, 50),
-                        }
-                      : s
-                  )
-                );
-              }
-            } catch (parseError) {
-              // Skip invalid JSON lines
-            }
-          }
-        }
-      }
-
-      // Save to database - only if we have valid content, authenticated, and a real session ID
-      if (authState.isAuthenticated && sessionIdToUse && !/^session-\d+$/.test(sessionIdToUse)) {
+      let sessionIdToUse = activeSession.id;
+      if (authState.isAuthenticated && isNewLocalSession) {
         try {
-          // Only save messages with actual content
-          const messagesToSave = [];
-          if (displayContent && displayContent.trim()) {
-            messagesToSave.push({ role: 'user', content: displayContent.trim() });
-          }
-          if (fullContent && fullContent.trim()) {
-            messagesToSave.push({ role: 'assistant', content: fullContent.trim() });
-          }
-          
-          if (messagesToSave.length > 0) {
-            const saveResp = await fetch(`/api/chat/sessions/${sessionIdToUse}/messages`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              credentials: 'include',
-              body: JSON.stringify({ messages: messagesToSave }),
-            });
-            if (!saveResp.ok) {
-              console.error('Failed to save messages:', await saveResp.text());
+          const resp = await fetch('/api/chat/sessions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              name: activeSession.name || `Conversation with ${agent.name}`,
+              agentId: agent.id,
+            }),
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data.success && data.session) {
+              sessionIdToUse = data.session.id;
+              // Update local session with the DB ID
+              setSessions((prev) =>
+                prev.map((s) =>
+                  s.id === activeSession.id ? { ...s, id: data.session.id } : s
+                )
+              );
+              setActiveSessionId(data.session.id);
             }
           }
-        } catch (saveError) {
-          console.error('Failed to save messages:', saveError);
+        } catch (err) {
+          console.error('Failed to create DB session:', err);
         }
       }
 
-      return fullContent; // Return the response for voice chat to speak
+      // Store attachments for display (images show as thumbnails)
+      const displayAttachments: MessageAttachment[] = messageAttachments.map(
+        (file) => ({
+          name: file.name,
+          type: file.type,
+          url: file.url,
+          preview: file.type.startsWith('image/')
+            ? file.url || file.data
+            : undefined,
+        })
+      );
 
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
-        // Handle abort
-        setSessions((prev) =>
-          prev.map((s) =>
-            s.id === sessionIdToUse
-              ? {
-                  ...s,
-                  messages: s.messages.map((m) =>
-                    m.id === assistantMessageId
-                      ? { ...m, content: m.content + '\n\n[Generation stopped]', isStreaming: false }
-                      : m
-                  ),
+      // Build display content (clean, without raw URLs/base64)
+      const displayContent =
+        messageText.trim() ||
+        (messageAttachments.length > 0 ? '📎 Sent attachment(s)' : '');
+
+      // Build API content with attachment info for the AI
+      const attachmentTextForApi =
+        messageAttachments.length > 0
+          ? messageAttachments
+              .map((file) => {
+                const parts = [
+                  `Attachment: ${file.name}${file.type ? ` (${file.type})` : ''}`,
+                ];
+                if (file.url) {
+                  parts.push(`URL: ${file.url}`);
                 }
-              : s
-          )
-        );
-      } else {
-        console.error('Send message error:', error);
-        const errorInfo = getErrorInfo(error);
-        setSessions((prev) =>
-          prev.map((s) =>
-            s.id === sessionIdToUse
-              ? {
-                  ...s,
-                  messages: s.messages.map((m) =>
-                    m.id === assistantMessageId
-                      ? { ...m, content: errorInfo.message, isStreaming: false }
-                      : m
-                  ),
+                if (file.data) {
+                  parts.push(String(file.data));
                 }
-              : s
-          )
-        );
+                return parts.join('\n');
+              })
+              .join('\n\n') + '\n\n'
+          : '';
+
+      const userMessage: Message = {
+        id: `user-${Date.now()}`,
+        role: 'user',
+        content: displayContent,
+        timestamp: new Date(),
+        attachments:
+          displayAttachments.length > 0 ? displayAttachments : undefined,
+      };
+
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === sessionIdToUse
+            ? {
+                ...s,
+                messages: [...s.messages, userMessage],
+                lastMessage: displayContent.slice(0, 50),
+                messageCount: s.messages.length + 1,
+                updatedAt: new Date(),
+              }
+            : s
+        )
+      );
+
+      const userInput = `${attachmentTextForApi}${messageText}`.trim();
+      setIsLoading(true);
+
+      const conversationHistory =
+        sessions
+          .find((s) => s.id === sessionIdToUse)
+          ?.messages.filter((m) => m.role !== 'assistant' || !m.isStreaming)
+          .map((m) => ({
+            role: m.role,
+            content: m.content,
+          })) || [];
+
+      const assistantMessageId = `asst-${Date.now()}`;
+      const assistantMessage: Message = {
+        id: assistantMessageId,
+        role: 'assistant',
+        content: '',
+        timestamp: new Date(),
+        isStreaming: true,
+      };
+
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === sessionIdToUse
+            ? {
+                ...s,
+                messages: [...s.messages, assistantMessage],
+                messageCount: s.messages.length + 1,
+                updatedAt: new Date(),
+              }
+            : s
+        )
+      );
+
+      try {
+        abortControllerRef.current = new AbortController();
+
+        const response = await fetch('/api/agent/chat-stream', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: userInput,
+            conversationHistory,
+            agentId: agent.id,
+            agentName: agent.name,
+            settings: {
+              temperature: settings.temperature,
+              maxTokens: settings.maxTokens,
+              systemPrompt: settings.systemPrompt || agent.systemPrompt,
+              provider: settings.provider,
+              model: settings.model,
+            },
+            attachments: messageAttachments,
+          }),
+          signal: abortControllerRef.current.signal,
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || 'Failed to send message');
+        }
+
+        const reader = response.body?.getReader();
+        if (!reader) throw new Error('No response stream');
+
+        const decoder = new TextDecoder();
+        let fullContent = '';
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(line.slice(6));
+
+                if (data.error) {
+                  throw new Error(data.error);
+                }
+
+                if (data.token) {
+                  fullContent += data.token;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === sessionIdToUse
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+
+                if (data.done) {
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === sessionIdToUse
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? {
+                                    ...m,
+                                    content: fullContent,
+                                    isStreaming: false,
+                                  }
+                                : m
+                            ),
+                            lastMessage: fullContent.slice(0, 50),
+                          }
+                        : s
+                    )
+                  );
+                }
+              } catch (parseError) {
+                // Skip invalid JSON lines
+              }
+            }
+          }
+        }
+
+        // Save to database - only if we have valid content, authenticated, and a real session ID
+        if (
+          authState.isAuthenticated &&
+          sessionIdToUse &&
+          !/^session-\d+$/.test(sessionIdToUse)
+        ) {
+          try {
+            // Only save messages with actual content
+            const messagesToSave = [];
+            if (displayContent && displayContent.trim()) {
+              messagesToSave.push({
+                role: 'user',
+                content: displayContent.trim(),
+              });
+            }
+            if (fullContent && fullContent.trim()) {
+              messagesToSave.push({
+                role: 'assistant',
+                content: fullContent.trim(),
+              });
+            }
+
+            if (messagesToSave.length > 0) {
+              const saveResp = await fetch(
+                `/api/chat/sessions/${sessionIdToUse}/messages`,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify({ messages: messagesToSave }),
+                }
+              );
+              if (!saveResp.ok) {
+                console.error(
+                  'Failed to save messages:',
+                  await saveResp.text()
+                );
+              }
+            }
+          } catch (saveError) {
+            console.error('Failed to save messages:', saveError);
+          }
+        }
+
+        return fullContent; // Return the response for voice chat to speak
+      } catch (error: any) {
+        if (error.name === 'AbortError') {
+          // Handle abort
+          setSessions((prev) =>
+            prev.map((s) =>
+              s.id === sessionIdToUse
+                ? {
+                    ...s,
+                    messages: s.messages.map((m) =>
+                      m.id === assistantMessageId
+                        ? {
+                            ...m,
+                            content: m.content + '\n\n[Generation stopped]',
+                            isStreaming: false,
+                          }
+                        : m
+                    ),
+                  }
+                : s
+            )
+          );
+        } else {
+          console.error('Send message error:', error);
+          const errorInfo = getErrorInfo(error);
+          setSessions((prev) =>
+            prev.map((s) =>
+              s.id === sessionIdToUse
+                ? {
+                    ...s,
+                    messages: s.messages.map((m) =>
+                      m.id === assistantMessageId
+                        ? {
+                            ...m,
+                            content: errorInfo.message,
+                            isStreaming: false,
+                          }
+                        : m
+                    ),
+                  }
+                : s
+            )
+          );
+        }
+      } finally {
+        setIsLoading(false);
+        abortControllerRef.current = null;
       }
-    } finally {
-      setIsLoading(false);
-      abortControllerRef.current = null;
-    }
-  }, [activeSession, activeSessionId, isLoading, agent.id, agent.name, settings, authState.isAuthenticated, sessions]);
+    },
+    [
+      activeSession,
+      activeSessionId,
+      isLoading,
+      agent.id,
+      agent.name,
+      settings,
+      authState.isAuthenticated,
+      sessions,
+    ]
+  );
 
   // Send message from voice chat
-  const handleVoiceMessage = useCallback(async (text: string): Promise<void> => {
-    await sendMessageWithText(text, []);
-  }, [sendMessageWithText]);
+  const handleVoiceMessage = useCallback(
+    async (text: string): Promise<void> => {
+      await sendMessageWithText(text, []);
+    },
+    [sendMessageWithText]
+  );
 
   const handleSendMessage = useCallback(async () => {
     if (
@@ -1823,10 +2068,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
     const text = inputValue.trim();
     const currentAttachments = [...attachments];
-    
+
     setInputValue('');
     setAttachments([]);
-    
+
     await sendMessageWithText(text, currentAttachments);
   }, [inputValue, attachments, activeSession, isLoading, sendMessageWithText]);
 
@@ -1880,9 +2125,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       : 'prose-invert !text-[#E5E7EB] prose-p:!text-[#E5E7EB] prose-headings:!text-white prose-strong:!text-[#7C6CFF] prose-strong:!font-bold prose-a:!text-[#7C6CFF] prose-li:!text-[#E5E7EB] prose-em:!text-[#9CA3AF]'
                   }`}
                   style={
-                    message.role !== 'user'
-                      ? { color: '#E5E7EB' }
-                      : undefined
+                    message.role !== 'user' ? { color: '#E5E7EB' } : undefined
                   }
                 >
                   {/* Display attachments (images as thumbnails) */}
@@ -1920,12 +2163,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       ))}
                     </div>
                   )}
-                  
+
                   {/* Render extracted base64 images (AI generated images) */}
                   {(() => {
                     const { images } = extractBase64Images(message.content);
                     if (images.length === 0) return null;
-                    
+
                     return (
                       <div className="mb-3 space-y-3">
                         {images.map((image, idx) => (
@@ -1936,28 +2179,51 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               width={400}
                               height={400}
                               className="rounded-lg shadow-lg cursor-pointer hover:opacity-95 transition-opacity"
-                              onClick={() => setPreviewImage({ src: image.src, alt: image.alt })}
+                              onClick={() =>
+                                setPreviewImage({
+                                  src: image.src,
+                                  alt: image.alt,
+                                })
+                              }
                             />
                             <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
                               <button
                                 onClick={async (e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  const filename = image.alt || `generated-image-${Date.now()}.png`;
+                                  const filename =
+                                    image.alt ||
+                                    `generated-image-${Date.now()}.png`;
                                   try {
                                     // Method 1: Direct base64 to blob conversion (most reliable for data URLs)
                                     if (image.src.startsWith('data:')) {
-                                      const [header, base64Data] = image.src.split(',');
-                                      const mimeMatch = header.match(/data:([^;]+)/);
-                                      const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
+                                      const [header, base64Data] =
+                                        image.src.split(',');
+                                      const mimeMatch =
+                                        header.match(/data:([^;]+)/);
+                                      const mimeType = mimeMatch
+                                        ? mimeMatch[1]
+                                        : 'image/png';
                                       const byteCharacters = atob(base64Data);
-                                      const byteNumbers = new Array(byteCharacters.length);
-                                      for (let i = 0; i < byteCharacters.length; i++) {
-                                        byteNumbers[i] = byteCharacters.charCodeAt(i);
+                                      const byteNumbers = new Array(
+                                        byteCharacters.length
+                                      );
+                                      for (
+                                        let i = 0;
+                                        i < byteCharacters.length;
+                                        i++
+                                      ) {
+                                        byteNumbers[i] =
+                                          byteCharacters.charCodeAt(i);
                                       }
-                                      const byteArray = new Uint8Array(byteNumbers);
-                                      const blob = new Blob([byteArray], { type: mimeType });
-                                      const url = window.URL.createObjectURL(blob);
+                                      const byteArray = new Uint8Array(
+                                        byteNumbers
+                                      );
+                                      const blob = new Blob([byteArray], {
+                                        type: mimeType,
+                                      });
+                                      const url =
+                                        window.URL.createObjectURL(blob);
                                       const a = document.createElement('a');
                                       a.href = url;
                                       a.download = filename;
@@ -1970,11 +2236,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                       }, 100);
                                       return;
                                     }
-                                    
+
                                     // Method 2: Use fetch for remote URLs
                                     const response = await fetch(image.src);
                                     const blob = await response.blob();
-                                    const url = window.URL.createObjectURL(blob);
+                                    const url =
+                                      window.URL.createObjectURL(blob);
                                     const a = document.createElement('a');
                                     a.href = url;
                                     a.download = filename;
@@ -1991,118 +2258,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                     window.open(image.src, '_blank');
                                   }
                                 }}
-                                className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
-                                title="Download image"
-                              >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                </svg>
-                                Download
-                              </button>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setPreviewImage({ src: image.src, alt: image.alt });
-                                }}
-                                className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
-                                title="Open full size"
-                              >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                </svg>
-                                Open
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  })()}
-                  
-                  <div style={message.role !== 'user' ? { color: '#E5E7EB', fontSize: '14px', lineHeight: '1.5' } : undefined}>
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm]}
-                    rehypePlugins={[rehypeHighlight]}
-                    components={{
-                      // Custom image renderer with download button and modal preview
-                      img({ src, alt, ...props }) {
-                        const handleDownload = async (e: React.MouseEvent) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          if (!src) return;
-
-                          const filename =
-                            alt || `generated-image-${Date.now()}.png`;
-
-                          try {
-                            // Handle base64 data URLs directly (no proxy needed)
-                            if (src.startsWith('data:')) {
-                              // Extract the base64 data and create a blob
-                              const [header, base64Data] = src.split(',');
-                              const mimeMatch = header.match(/data:([^;]+)/);
-                              const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
-                              
-                              const byteCharacters = atob(base64Data);
-                              const byteNumbers = new Array(byteCharacters.length);
-                              for (let i = 0; i < byteCharacters.length; i++) {
-                                byteNumbers[i] = byteCharacters.charCodeAt(i);
-                              }
-                              const byteArray = new Uint8Array(byteNumbers);
-                              const blob = new Blob([byteArray], { type: mimeType });
-                              
-                              const url = window.URL.createObjectURL(blob);
-                              const a = document.createElement('a');
-                              a.href = url;
-                              a.download = filename;
-                              a.style.display = 'none';
-                              document.body.appendChild(a);
-                              a.click();
-                              setTimeout(() => {
-                                document.body.removeChild(a);
-                                window.URL.revokeObjectURL(url);
-                              }, 100);
-                              return;
-                            }
-
-                            // Use our proxy endpoint to bypass CORS for remote URLs
-                            const proxyUrl = `/api/uploads/proxy-download?url=${encodeURIComponent(src)}&filename=${encodeURIComponent(filename)}`;
-
-                            const response = await fetch(proxyUrl);
-                            if (!response.ok) throw new Error('Proxy failed');
-
-                            const blob = await response.blob();
-                            const url = window.URL.createObjectURL(blob);
-                            const a = document.createElement('a');
-                            a.href = url;
-                            a.download = filename;
-                            a.style.display = 'none';
-                            document.body.appendChild(a);
-                            a.click();
-                            setTimeout(() => {
-                              document.body.removeChild(a);
-                              window.URL.revokeObjectURL(url);
-                            }, 100);
-                          } catch (error) {
-                            console.error('Download failed:', error);
-                            // Last resort: open image in new tab for manual save
-                            window.open(src, '_blank');
-                          }
-                        };
-
-                        return (
-                          <div className="relative group my-3">
-                            <Image
-                              src={src}
-                              alt={alt}
-                              width={600}
-                              height={400}
-                              className="rounded-lg shadow-lg cursor-pointer hover:opacity-95 transition-opacity"
-                              onClick={() => setPreviewImage({ src: src || '', alt: alt || '' })}
-                              {...props}
-                            />
-                            <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
-                              <button
-                                onClick={handleDownload}
                                 className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
                                 title="Download image"
                               >
@@ -2124,30 +2279,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  // Handle base64 data URLs - create blob URL for new tab
-                                  if (src?.startsWith('data:')) {
-                                    try {
-                                      const [header, base64Data] = src.split(',');
-                                      const mimeMatch = header.match(/data:([^;]+)/);
-                                      const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
-                                      
-                                      const byteCharacters = atob(base64Data);
-                                      const byteNumbers = new Array(byteCharacters.length);
-                                      for (let i = 0; i < byteCharacters.length; i++) {
-                                        byteNumbers[i] = byteCharacters.charCodeAt(i);
-                                      }
-                                      const byteArray = new Uint8Array(byteNumbers);
-                                      const blob = new Blob([byteArray], { type: mimeType });
-                                      const blobUrl = window.URL.createObjectURL(blob);
-                                      window.open(blobUrl, '_blank');
-                                      // Clean up after a delay
-                                      setTimeout(() => window.URL.revokeObjectURL(blobUrl), 60000);
-                                    } catch (err) {
-                                      console.error('Failed to open base64 image:', err);
-                                    }
-                                  } else {
-                                    window.open(src, '_blank');
-                                  }
+                                  setPreviewImage({
+                                    src: image.src,
+                                    alt: image.alt,
+                                  });
                                 }}
                                 className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
                                 title="Open full size"
@@ -2169,271 +2304,501 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               </button>
                             </div>
                           </div>
-                        );
-                      },
-                      // Custom ordered list with bright numbers
-                      ol({ children, ...props }) {
-                        return (
-                          <ol className="list-none space-y-2 my-3" {...props}>
-                            {children}
-                          </ol>
-                        );
-                      },
-                      // Custom list item with colorful number badge
-                      li({ children, ordered, index, ...props }) {
-                        // Check if parent is ordered list by looking at context
-                        const isOrdered =
-                          (props as any).node?.parent?.tagName === 'ol';
-                        if (isOrdered || ordered) {
-                          const num =
-                            (props as any).node?.position?.start?.line ||
-                            index ||
-                            0;
+                        ))}
+                      </div>
+                    );
+                  })()}
+
+                  <div
+                    style={
+                      message.role !== 'user'
+                        ? {
+                            color: '#E5E7EB',
+                            fontSize: '14px',
+                            lineHeight: '1.5',
+                          }
+                        : undefined
+                    }
+                  >
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeHighlight]}
+                      components={{
+                        // Custom image renderer with download button and modal preview
+                        img({ src, alt, ...props }) {
+                          const handleDownload = async (
+                            e: React.MouseEvent
+                          ) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (!src) return;
+
+                            const filename =
+                              alt || `generated-image-${Date.now()}.png`;
+
+                            try {
+                              // Handle base64 data URLs directly (no proxy needed)
+                              if (src.startsWith('data:')) {
+                                // Extract the base64 data and create a blob
+                                const [header, base64Data] = src.split(',');
+                                const mimeMatch = header.match(/data:([^;]+)/);
+                                const mimeType = mimeMatch
+                                  ? mimeMatch[1]
+                                  : 'image/png';
+
+                                const byteCharacters = atob(base64Data);
+                                const byteNumbers = new Array(
+                                  byteCharacters.length
+                                );
+                                for (
+                                  let i = 0;
+                                  i < byteCharacters.length;
+                                  i++
+                                ) {
+                                  byteNumbers[i] = byteCharacters.charCodeAt(i);
+                                }
+                                const byteArray = new Uint8Array(byteNumbers);
+                                const blob = new Blob([byteArray], {
+                                  type: mimeType,
+                                });
+
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = filename;
+                                a.style.display = 'none';
+                                document.body.appendChild(a);
+                                a.click();
+                                setTimeout(() => {
+                                  document.body.removeChild(a);
+                                  window.URL.revokeObjectURL(url);
+                                }, 100);
+                                return;
+                              }
+
+                              // Use our proxy endpoint to bypass CORS for remote URLs
+                              const proxyUrl = `/api/uploads/proxy-download?url=${encodeURIComponent(src)}&filename=${encodeURIComponent(filename)}`;
+
+                              const response = await fetch(proxyUrl);
+                              if (!response.ok) throw new Error('Proxy failed');
+
+                              const blob = await response.blob();
+                              const url = window.URL.createObjectURL(blob);
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = filename;
+                              a.style.display = 'none';
+                              document.body.appendChild(a);
+                              a.click();
+                              setTimeout(() => {
+                                document.body.removeChild(a);
+                                window.URL.revokeObjectURL(url);
+                              }, 100);
+                            } catch (error) {
+                              console.error('Download failed:', error);
+                              // Last resort: open image in new tab for manual save
+                              window.open(src, '_blank');
+                            }
+                          };
+
                           return (
-                            <li className="flex items-start gap-3" {...props}>
-                              <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-r from-purple-500 to-cyan-500 text-white font-bold text-sm flex items-center justify-center shadow-lg">
-                                {num}
-                              </span>
-                              <div className="flex-1 pt-0.5">{children}</div>
+                            <div className="relative group my-3">
+                              <Image
+                                src={src}
+                                alt={alt}
+                                width={600}
+                                height={400}
+                                className="rounded-lg shadow-lg cursor-pointer hover:opacity-95 transition-opacity"
+                                onClick={() =>
+                                  setPreviewImage({
+                                    src: src || '',
+                                    alt: alt || '',
+                                  })
+                                }
+                                {...props}
+                              />
+                              <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+                                <button
+                                  onClick={handleDownload}
+                                  className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
+                                  title="Download image"
+                                >
+                                  <svg
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                                    />
+                                  </svg>
+                                  Download
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    // Handle base64 data URLs - create blob URL for new tab
+                                    if (src?.startsWith('data:')) {
+                                      try {
+                                        const [header, base64Data] =
+                                          src.split(',');
+                                        const mimeMatch =
+                                          header.match(/data:([^;]+)/);
+                                        const mimeType = mimeMatch
+                                          ? mimeMatch[1]
+                                          : 'image/png';
+
+                                        const byteCharacters = atob(base64Data);
+                                        const byteNumbers = new Array(
+                                          byteCharacters.length
+                                        );
+                                        for (
+                                          let i = 0;
+                                          i < byteCharacters.length;
+                                          i++
+                                        ) {
+                                          byteNumbers[i] =
+                                            byteCharacters.charCodeAt(i);
+                                        }
+                                        const byteArray = new Uint8Array(
+                                          byteNumbers
+                                        );
+                                        const blob = new Blob([byteArray], {
+                                          type: mimeType,
+                                        });
+                                        const blobUrl =
+                                          window.URL.createObjectURL(blob);
+                                        window.open(blobUrl, '_blank');
+                                        // Clean up after a delay
+                                        setTimeout(
+                                          () =>
+                                            window.URL.revokeObjectURL(blobUrl),
+                                          60000
+                                        );
+                                      } catch (err) {
+                                        console.error(
+                                          'Failed to open base64 image:',
+                                          err
+                                        );
+                                      }
+                                    } else {
+                                      window.open(src, '_blank');
+                                    }
+                                  }}
+                                  className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
+                                  title="Open full size"
+                                >
+                                  <svg
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                    />
+                                  </svg>
+                                  Open
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        },
+                        // Custom ordered list with bright numbers
+                        ol({ children, ...props }) {
+                          return (
+                            <ol className="list-none space-y-2 my-3" {...props}>
+                              {children}
+                            </ol>
+                          );
+                        },
+                        // Custom list item with colorful number badge
+                        li({ children, ordered, index, ...props }) {
+                          // Check if parent is ordered list by looking at context
+                          const isOrdered =
+                            (props as any).node?.parent?.tagName === 'ol';
+                          if (isOrdered || ordered) {
+                            const num =
+                              (props as any).node?.position?.start?.line ||
+                              index ||
+                              0;
+                            return (
+                              <li className="flex items-start gap-3" {...props}>
+                                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-r from-purple-500 to-cyan-500 text-white font-bold text-sm flex items-center justify-center shadow-lg">
+                                  {num}
+                                </span>
+                                <div className="flex-1 pt-0.5">{children}</div>
+                              </li>
+                            );
+                          }
+                          return (
+                            <li
+                              className="flex items-start gap-3 my-2"
+                              {...props}
+                            >
+                              <span
+                                className={`flex-shrink-0 w-2.5 h-2.5 mt-2 rounded-full bg-gradient-to-r ${isNeural ? 'from-[#7C6CFF] to-[#7C6CFF] shadow-sm shadow-purple-500/30' : 'from-indigo-500 to-purple-500'}`}
+                              ></span>
+                              <div
+                                className={`flex-1 ${isNeural ? '!text-[#E5E7EB]' : 'text-gray-700'}`}
+                                style={
+                                  isNeural ? { color: '#E5E7EB' } : undefined
+                                }
+                              >
+                                {children}
+                              </div>
                             </li>
                           );
-                        }
-                        return (
-                          <li
-                            className="flex items-start gap-3 my-2"
-                            {...props}
-                          >
-                            <span
-                              className={`flex-shrink-0 w-2.5 h-2.5 mt-2 rounded-full bg-gradient-to-r ${isNeural ? 'from-[#7C6CFF] to-[#7C6CFF] shadow-sm shadow-purple-500/30' : 'from-indigo-500 to-purple-500'}`}
-                            ></span>
-                            <div
-                              className={`flex-1 ${isNeural ? '!text-[#E5E7EB]' : 'text-gray-700'}`}
-                              style={isNeural ? { color: '#E5E7EB' } : undefined}
-                            >
-                              {children}
-                            </div>
-                          </li>
-                        );
-                      },
-                      // Custom strong/bold text with purple color
-                      strong({ children, ...props }) {
-                        return (
-                          <strong
-                            className={`font-bold ${isNeural ? '!text-[#7C6CFF]' : 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600'}`}
-                            style={isNeural ? { color: '#7C6CFF' } : undefined}
-                            {...props}
-                          >
-                            {children}
-                          </strong>
-                        );
-                      },
-                      // Custom paragraph with better spacing
-                      p({ children, ...props }) {
-                        return (
-                          <p
-                            className={`my-2 leading-relaxed ${isNeural ? '!text-[#E5E7EB]' : 'text-gray-700'}`}
-                            style={isNeural ? { color: '#E5E7EB' } : undefined}
-                            {...props}
-                          >
-                            {children}
-                          </p>
-                        );
-                      },
-                      // Custom headings with gradient colors
-                      h1({ children, ...props }) {
-                        return (
-                          <h1
-                            className={`text-xl font-bold my-3 ${isNeural ? '!text-white' : 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600'}`}
-                            style={isNeural ? { color: '#FFFFFF' } : undefined}
-                            {...props}
-                          >
-                            {children}
-                          </h1>
-                        );
-                      },
-                      h2({ children, ...props }) {
-                        return (
-                          <h2
-                            className={`text-lg font-bold my-2.5 ${isNeural ? '!text-white' : 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600'}`}
-                            {...props}
-                          >
-                            {children}
-                          </h2>
-                        );
-                      },
-                      h3({ children, ...props }) {
-                        return (
-                          <h3
-                            className={`text-base font-semibold my-2 ${isNeural ? '!text-white' : 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600'}`}
-                            {...props}
-                          >
-                            {children}
-                          </h3>
-                        );
-                      },
-                      code({ className, children, node, ...props }) {
-                        const match = /language-(\w+)/.exec(className || '');
-                        const codeString = extractTextFromChildren(children).replace(/\n$/, '');
-                        
-                        // In react-markdown v9+, check if code is inside a pre tag (block code)
-                        // If no language class and content doesn't have newlines, it's likely inline
-                        const isInline = !match && !String(children).includes('\n');
-
-                        const handleCopy = async () => {
-                          try {
-                            await navigator.clipboard.writeText(codeString);
-                          } catch (err) {
-                            console.error('Failed to copy:', err);
-                          }
-                        };
-
-                        if (isInline) {
+                        },
+                        // Custom strong/bold text with purple color
+                        strong({ children, ...props }) {
                           return (
-                            <code
-                              className={`px-1.5 py-0.5 rounded ${className || ''}`}
-                              style={{
-                                backgroundColor: '#1a1a1a',
-                                color: '#7C6CFF',
-                                border: '1px solid rgba(124, 108, 255, 0.2)'
-                              }}
+                            <strong
+                              className={`font-bold ${isNeural ? '!text-[#7C6CFF]' : 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600'}`}
+                              style={
+                                isNeural ? { color: '#7C6CFF' } : undefined
+                              }
                               {...props}
                             >
                               {children}
-                            </code>
+                            </strong>
                           );
-                        }
-                        return (
-                          <div className="relative group my-3">
-                            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
-                              <button
-                                onClick={handleCopy}
-                                className="px-2 py-1 rounded text-xs font-medium flex items-center gap-1 transition-colors"
-                                style={{
-                                  backgroundColor: 'rgba(124, 108, 255, 0.1)',
-                                  color: '#7C6CFF',
-                                  border: '1px solid rgba(124, 108, 255, 0.3)'
-                                }}
-                                onMouseEnter={(e) => {
-                                  e.currentTarget.style.backgroundColor = 'rgba(124, 108, 255, 0.2)';
-                                  e.currentTarget.style.borderColor = 'rgba(124, 108, 255, 0.5)';
-                                }}
-                                onMouseLeave={(e) => {
-                                  e.currentTarget.style.backgroundColor = 'rgba(124, 108, 255, 0.1)';
-                                  e.currentTarget.style.borderColor = 'rgba(124, 108, 255, 0.3)';
-                                }}
-                                title="Copy code"
-                              >
-                                <svg
-                                  className="w-4 h-4"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                                  />
-                                </svg>
-                                Copy
-                              </button>
-                            </div>
-                            <pre
-                              className={`rounded-lg border overflow-x-auto p-3 pr-20 ${className || ''}`}
-                              style={{
-                                backgroundColor: '#0f0f0f',
-                                borderColor: 'rgba(255, 255, 255, 0.1)',
-                                boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
-                                color: '#E5E7EB',
-                                whiteSpace: 'pre-wrap',
-                                wordBreak: 'break-word'
-                              }}
+                        },
+                        // Custom paragraph with better spacing
+                        p({ children, ...props }) {
+                          return (
+                            <p
+                              className={`my-2 leading-relaxed ${isNeural ? '!text-[#E5E7EB]' : 'text-gray-700'}`}
+                              style={
+                                isNeural ? { color: '#E5E7EB' } : undefined
+                              }
+                              {...props}
                             >
+                              {children}
+                            </p>
+                          );
+                        },
+                        // Custom headings with gradient colors
+                        h1({ children, ...props }) {
+                          return (
+                            <h1
+                              className={`text-xl font-bold my-3 ${isNeural ? '!text-white' : 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600'}`}
+                              style={
+                                isNeural ? { color: '#FFFFFF' } : undefined
+                              }
+                              {...props}
+                            >
+                              {children}
+                            </h1>
+                          );
+                        },
+                        h2({ children, ...props }) {
+                          return (
+                            <h2
+                              className={`text-lg font-bold my-2.5 ${isNeural ? '!text-white' : 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600'}`}
+                              {...props}
+                            >
+                              {children}
+                            </h2>
+                          );
+                        },
+                        h3({ children, ...props }) {
+                          return (
+                            <h3
+                              className={`text-base font-semibold my-2 ${isNeural ? '!text-white' : 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600'}`}
+                              {...props}
+                            >
+                              {children}
+                            </h3>
+                          );
+                        },
+                        code({ className, children, node, ...props }) {
+                          const match = /language-(\w+)/.exec(className || '');
+                          const codeString = extractTextFromChildren(
+                            children
+                          ).replace(/\n$/, '');
+
+                          // In react-markdown v9+, check if code is inside a pre tag (block code)
+                          // If no language class and content doesn't have newlines, it's likely inline
+                          const isInline =
+                            !match && !String(children).includes('\n');
+
+                          const handleCopy = async () => {
+                            try {
+                              await navigator.clipboard.writeText(codeString);
+                            } catch (err) {
+                              console.error('Failed to copy:', err);
+                            }
+                          };
+
+                          if (isInline) {
+                            return (
                               <code
-                                className={match ? `language-${match[1]}` : ''}
-                                style={{ whiteSpace: 'pre', wordBreak: 'break-word', display: 'block' }}
+                                className={`px-1.5 py-0.5 rounded ${className || ''}`}
+                                style={{
+                                  backgroundColor: '#1a1a1a',
+                                  color: '#7C6CFF',
+                                  border: '1px solid rgba(124, 108, 255, 0.2)',
+                                }}
                                 {...props}
                               >
                                 {children}
                               </code>
-                            </pre>
-                          </div>
-                        );
-                      },
-                      // Custom pre element - pass through since code() handles block rendering
-                      pre({ children, ...props }) {
-                        return <>{children}</>;
-                      },
-                      // Custom table styling for theme awareness
-                      table({ children, ...props }) {
-                        return (
-                          <div className="overflow-x-auto my-4">
-                            <table
-                              className={`min-w-full border-collapse rounded-lg overflow-hidden ${isNeural ? 'bg-gray-800/50' : 'bg-white shadow-sm'}`}
+                            );
+                          }
+                          return (
+                            <div className="relative group my-3">
+                              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                <button
+                                  onClick={handleCopy}
+                                  className="px-2 py-1 rounded text-xs font-medium flex items-center gap-1 transition-colors"
+                                  style={{
+                                    backgroundColor: 'rgba(124, 108, 255, 0.1)',
+                                    color: '#7C6CFF',
+                                    border:
+                                      '1px solid rgba(124, 108, 255, 0.3)',
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.backgroundColor =
+                                      'rgba(124, 108, 255, 0.2)';
+                                    e.currentTarget.style.borderColor =
+                                      'rgba(124, 108, 255, 0.5)';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.backgroundColor =
+                                      'rgba(124, 108, 255, 0.1)';
+                                    e.currentTarget.style.borderColor =
+                                      'rgba(124, 108, 255, 0.3)';
+                                  }}
+                                  title="Copy code"
+                                >
+                                  <svg
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                                    />
+                                  </svg>
+                                  Copy
+                                </button>
+                              </div>
+                              <pre
+                                className={`rounded-lg border overflow-x-auto p-3 pr-20 ${className || ''}`}
+                                style={{
+                                  backgroundColor: '#0f0f0f',
+                                  borderColor: 'rgba(255, 255, 255, 0.1)',
+                                  boxShadow:
+                                    'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
+                                  color: '#E5E7EB',
+                                  whiteSpace: 'pre-wrap',
+                                  wordBreak: 'break-word',
+                                }}
+                              >
+                                <code
+                                  className={
+                                    match ? `language-${match[1]}` : ''
+                                  }
+                                  style={{
+                                    whiteSpace: 'pre',
+                                    wordBreak: 'break-word',
+                                    display: 'block',
+                                  }}
+                                  {...props}
+                                >
+                                  {children}
+                                </code>
+                              </pre>
+                            </div>
+                          );
+                        },
+                        // Custom pre element - pass through since code() handles block rendering
+                        pre({ children, ...props }) {
+                          return <>{children}</>;
+                        },
+                        // Custom table styling for theme awareness
+                        table({ children, ...props }) {
+                          return (
+                            <div className="overflow-x-auto my-4">
+                              <table
+                                className={`min-w-full border-collapse rounded-lg overflow-hidden ${isNeural ? 'bg-gray-800/50' : 'bg-white shadow-sm'}`}
+                                {...props}
+                              >
+                                {children}
+                              </table>
+                            </div>
+                          );
+                        },
+                        thead({ children, ...props }) {
+                          return (
+                            <thead
+                              className={`${isNeural ? 'bg-gray-700/80' : 'bg-indigo-50'}`}
                               {...props}
                             >
                               {children}
-                            </table>
-                          </div>
-                        );
-                      },
-                      thead({ children, ...props }) {
-                        return (
-                          <thead
-                            className={`${isNeural ? 'bg-gray-700/80' : 'bg-indigo-50'}`}
-                            {...props}
-                          >
-                            {children}
-                          </thead>
-                        );
-                      },
-                      tbody({ children, ...props }) {
-                        return (
-                          <tbody
-                            className={`${isNeural ? 'divide-y divide-gray-700' : 'divide-y divide-gray-200'}`}
-                            {...props}
-                          >
-                            {children}
-                          </tbody>
-                        );
-                      },
-                      tr({ children, ...props }) {
-                        return (
-                          <tr
-                            className={`${isNeural ? 'hover:bg-gray-700/50' : 'hover:bg-gray-50'}`}
-                            {...props}
-                          >
-                            {children}
-                          </tr>
-                        );
-                      },
-                      th({ children, ...props }) {
-                        return (
-                          <th
-                            className={`px-4 py-3 text-left text-sm font-semibold ${isNeural ? 'text-cyan-400' : 'text-indigo-700'}`}
-                            {...props}
-                          >
-                            {children}
-                          </th>
-                        );
-                      },
-                      td({ children, ...props }) {
-                        return (
-                          <td
-                            className={`px-4 py-3 text-sm ${isNeural ? 'text-amber-50' : 'text-gray-700'}`}
-                            {...props}
-                          >
-                            {children}
-                          </td>
-                        );
-                      },
-                    }}
-                  >
-                    {message.role === 'assistant' 
-                      ? cleanRoleplayActions(extractBase64Images(message.content).cleanContent)
-                      : extractBase64Images(message.content).cleanContent}
-                  </ReactMarkdown>
+                            </thead>
+                          );
+                        },
+                        tbody({ children, ...props }) {
+                          return (
+                            <tbody
+                              className={`${isNeural ? 'divide-y divide-gray-700' : 'divide-y divide-gray-200'}`}
+                              {...props}
+                            >
+                              {children}
+                            </tbody>
+                          );
+                        },
+                        tr({ children, ...props }) {
+                          return (
+                            <tr
+                              className={`${isNeural ? 'hover:bg-gray-700/50' : 'hover:bg-gray-50'}`}
+                              {...props}
+                            >
+                              {children}
+                            </tr>
+                          );
+                        },
+                        th({ children, ...props }) {
+                          return (
+                            <th
+                              className={`px-4 py-3 text-left text-sm font-semibold ${isNeural ? 'text-cyan-400' : 'text-indigo-700'}`}
+                              {...props}
+                            >
+                              {children}
+                            </th>
+                          );
+                        },
+                        td({ children, ...props }) {
+                          return (
+                            <td
+                              className={`px-4 py-3 text-sm ${isNeural ? 'text-amber-50' : 'text-gray-700'}`}
+                              {...props}
+                            >
+                              {children}
+                            </td>
+                          );
+                        },
+                      }}
+                    >
+                      {message.role === 'assistant'
+                        ? cleanRoleplayActions(
+                            extractBase64Images(message.content).cleanContent
+                          )
+                        : extractBase64Images(message.content).cleanContent}
+                    </ReactMarkdown>
                   </div>
                   {/* Blinking cursor during streaming */}
                   {message.isStreaming && (
@@ -2512,9 +2877,15 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       <ShareIcon className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => handleListenMessage(message.content, message.id)}
-                      className={`p-1.5 rounded-lg transition-all ${speakingMessageId === message.id ? (isNeural ? 'bg-purple-600 text-white' : 'bg-indigo-500 text-white') : (isNeural ? 'hover:bg-gray-700 text-gray-300 hover:text-gray-100' : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600')}`}
-                      title={speakingMessageId === message.id ? "Stop speaking" : "Listen to message"}
+                      onClick={() =>
+                        handleListenMessage(message.content, message.id)
+                      }
+                      className={`p-1.5 rounded-lg transition-all ${speakingMessageId === message.id ? (isNeural ? 'bg-purple-600 text-white' : 'bg-indigo-500 text-white') : isNeural ? 'hover:bg-gray-700 text-gray-300 hover:text-gray-100' : 'hover:bg-gray-100 text-gray-400 hover:text-gray-600'}`}
+                      title={
+                        speakingMessageId === message.id
+                          ? 'Stop speaking'
+                          : 'Listen to message'
+                      }
                     >
                       {speakingMessageId === message.id ? (
                         <StopIcon className="w-4 h-4" />
@@ -2581,7 +2952,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           <ClipboardDocumentIcon className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => handleStartEdit(message.id, message.content)}
+                          onClick={() =>
+                            handleStartEdit(message.id, message.content)
+                          }
                           disabled={isLoading}
                           className={`p-1.5 rounded-lg transition-all text-white/60 hover:text-white hover:bg-white/10 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                           title="Edit message"
@@ -2640,9 +3013,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         />
 
         {/* Input Area */}
-        <div
-          className="flex-shrink-0 px-4 py-2 border-t border-neural-100 bg-white/90 backdrop-blur-sm"
-        >
+        <div className="flex-shrink-0 px-4 py-2 border-t border-neural-100 bg-white/90 backdrop-blur-sm">
           <input
             ref={fileInputRef}
             type="file"
@@ -2696,7 +3067,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               className={`p-2.5 rounded-xl transition-all ${
                 isRecording
                   ? 'bg-red-500 text-white animate-pulse ring-2 ring-red-300 ring-offset-2'
-                  : 'bg-neural-50 text-neural-500 hover:bg-brand-50 hover:text-brand-600 border border-neural-200 cursor-pointer'
+                  : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700 border border-gray-200 cursor-pointer'
               }`}
               title={
                 isRecording
@@ -2716,7 +3087,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="p-2.5 rounded-xl transition-all bg-neural-50 text-neural-500 hover:bg-brand-50 hover:text-brand-600 border border-neural-200"
+              className="p-2.5 rounded-xl transition-all bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700 border border-gray-200"
               title="Upload File"
             >
               <PaperClipIcon className="w-5 h-5" />
@@ -2731,7 +3102,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   setShowVoiceUpgradeModal(true);
                 }
               }}
-              className="p-2.5 rounded-xl transition-all bg-neural-50 text-neural-500 hover:bg-brand-50 hover:text-brand-600 border border-neural-200"
+              className="p-2.5 rounded-xl transition-all bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700 border border-gray-200"
               title="Voice Conversation (Premium)"
             >
               <PhoneIcon className="w-5 h-5" />
@@ -2784,7 +3155,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
       {/* Image Preview Modal */}
       {previewImage && (
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
           onClick={() => setPreviewImage(null)}
         >
@@ -2800,14 +3171,15 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               <button
                 onClick={async (e) => {
                   e.stopPropagation();
-                  const filename = previewImage.alt || `generated-image-${Date.now()}.png`;
+                  const filename =
+                    previewImage.alt || `generated-image-${Date.now()}.png`;
                   try {
                     // Handle base64 data URLs directly (no proxy needed)
                     if (previewImage.src.startsWith('data:')) {
                       const [header, base64Data] = previewImage.src.split(',');
                       const mimeMatch = header.match(/data:([^;]+)/);
                       const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
-                      
+
                       const byteCharacters = atob(base64Data);
                       const byteNumbers = new Array(byteCharacters.length);
                       for (let i = 0; i < byteCharacters.length; i++) {
@@ -2815,7 +3187,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       }
                       const byteArray = new Uint8Array(byteNumbers);
                       const blob = new Blob([byteArray], { type: mimeType });
-                      
+
                       const url = window.URL.createObjectURL(blob);
                       const a = document.createElement('a');
                       a.href = url;
@@ -2855,8 +3227,18 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 className="bg-white/90 hover:bg-white text-gray-800 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-lg"
                 title="Download image"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
                 </svg>
                 Download
               </button>
@@ -2865,12 +3247,24 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 className="bg-white/90 hover:bg-white text-gray-800 p-2 rounded-lg shadow-lg"
                 title="Close preview"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>
-            <p className="text-center text-white/70 text-sm mt-3">Click outside or press close to exit preview</p>
+            <p className="text-center text-white/70 text-sm mt-3">
+              Click outside or press close to exit preview
+            </p>
           </div>
         </div>
       )}
@@ -2887,10 +3281,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 🎤 Real-time Voice Chat
               </h2>
               <p className="text-gray-300 mb-6">
-                Experience natural conversations with AI - just like a phone call! 
-                Speak naturally and get instant voice responses.
+                Experience natural conversations with AI - just like a phone
+                call! Speak naturally and get instant voice responses.
               </p>
-              
+
               <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
                 <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
                   <SparklesIcon className="w-5 h-5 text-yellow-400" />
@@ -2898,16 +3292,20 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 </h3>
                 <ul className="text-gray-300 text-sm space-y-2">
                   <li className="flex items-center gap-2">
-                    <span className="text-green-400">✓</span> Real-time speech-to-speech
+                    <span className="text-green-400">✓</span> Real-time
+                    speech-to-speech
                   </li>
                   <li className="flex items-center gap-2">
-                    <span className="text-green-400">✓</span> Natural voice conversations
+                    <span className="text-green-400">✓</span> Natural voice
+                    conversations
                   </li>
                   <li className="flex items-center gap-2">
-                    <span className="text-green-400">✓</span> Interrupt anytime (barge-in)
+                    <span className="text-green-400">✓</span> Interrupt anytime
+                    (barge-in)
                   </li>
                   <li className="flex items-center gap-2">
-                    <span className="text-green-400">✓</span> Unique voices per agent
+                    <span className="text-green-400">✓</span> Unique voices per
+                    agent
                   </li>
                 </ul>
               </div>
@@ -2927,7 +3325,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 </a>
               </div>
             </div>
-            
+
             <button
               onClick={() => setShowVoiceUpgradeModal(false)}
               className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
@@ -2947,7 +3345,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         agentName={agent.name}
         agentId={agent.id}
         agentIcon={agent.icon}
-        systemPrompt={agent.systemPrompt || `You are ${agent.name}, a helpful AI assistant.`}
+        systemPrompt={
+          agent.systemPrompt || `You are ${agent.name}, a helpful AI assistant.`
+        }
       />
     </EnhancedChatLayout>
   );
