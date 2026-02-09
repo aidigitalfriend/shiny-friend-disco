@@ -111,23 +111,6 @@ export default function QuickActionsPanel({
   onToggleCollapse,
 }: QuickActionsPanelProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const isNeural = theme === 'neural';
-
-  // Theme styles
-  const panelBg = isNeural
-    ? 'bg-gray-900/80 border-cyan-500/20'
-    : 'bg-white/90 border-gray-200';
-
-  const textPrimary = isNeural ? '!text-[#E5E7EB]' : 'text-gray-900';
-  const textSecondary = isNeural ? '!text-[#9CA3AF]' : 'text-gray-500';
-
-  const buttonBase = isNeural
-    ? 'bg-gray-800/50 hover:bg-gray-700 border-gray-700/50 !text-[#E5E7EB]'
-    : 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700';
-
-  const buttonActive = isNeural
-    ? 'bg-[#7C6CFF]/20 border-[#7C6CFF]/50 text-[#7C6CFF]'
-    : 'bg-indigo-100 border-indigo-300 text-indigo-700';
 
   const categories = [...new Set(QUICK_ACTIONS.map((a) => a.category))];
   const filteredActions = selectedCategory
@@ -137,38 +120,40 @@ export default function QuickActionsPanel({
   if (isCollapsed) {
     return (
       <div
-        className={`border-t ${panelBg} px-3 py-2 backdrop-blur-sm cursor-pointer`}
+        className="border-t border-neural-100 bg-white/90 px-4 py-2.5 backdrop-blur-sm cursor-pointer hover:bg-neural-50 transition-colors"
         onClick={onToggleCollapse}
       >
         <div className="flex items-center justify-between">
-          <span className={`text-xs font-medium ${textSecondary}`}>
+          <span className="text-xs font-semibold text-neural-500 tracking-wide uppercase">
             Quick Actions
           </span>
-          <ChevronUpIcon className={`w-4 h-4 ${textSecondary}`} />
+          <ChevronUpIcon className="w-4 h-4 text-neural-400" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`border-t ${panelBg} backdrop-blur-sm`}>
+    <div className="border-t border-neural-100 bg-white/90 backdrop-blur-sm">
       {/* Header */}
       <div
-        className="flex items-center justify-between px-3 py-2 cursor-pointer"
+        className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-neural-50 transition-colors"
         onClick={onToggleCollapse}
       >
-        <span className={`text-xs font-medium ${textSecondary}`}>
+        <span className="text-xs font-semibold text-neural-500 tracking-wide uppercase">
           Quick Actions
         </span>
-        <ChevronDownIcon className={`w-4 h-4 ${textSecondary}`} />
+        <ChevronDownIcon className="w-4 h-4 text-neural-400" />
       </div>
 
       {/* Category Filters */}
-      <div className="px-3 pb-2 flex flex-wrap gap-1">
+      <div className="px-4 pb-2.5 flex flex-wrap gap-1.5">
         <button
           onClick={() => setSelectedCategory(null)}
-          className={`px-2 py-0.5 text-xs rounded-full border transition-all ${
-            selectedCategory === null ? buttonActive : buttonBase
+          className={`px-3 py-1 text-xs font-medium rounded-full border transition-all ${
+            selectedCategory === null
+              ? 'bg-brand-50 border-brand-300 text-brand-700'
+              : 'bg-white border-neural-200 text-neural-600 hover:bg-neural-50 hover:border-neural-300'
           }`}
         >
           All
@@ -179,8 +164,10 @@ export default function QuickActionsPanel({
             onClick={() =>
               setSelectedCategory(selectedCategory === cat ? null : cat)
             }
-            className={`px-2 py-0.5 text-xs rounded-full border transition-all ${
-              selectedCategory === cat ? buttonActive : buttonBase
+            className={`px-3 py-1 text-xs font-medium rounded-full border transition-all ${
+              selectedCategory === cat
+                ? 'bg-brand-50 border-brand-300 text-brand-700'
+                : 'bg-white border-neural-200 text-neural-600 hover:bg-neural-50 hover:border-neural-300'
             }`}
           >
             {cat}
@@ -189,12 +176,12 @@ export default function QuickActionsPanel({
       </div>
 
       {/* Action Buttons */}
-      <div className="px-3 pb-3 flex flex-wrap gap-2">
+      <div className="px-4 pb-3 flex flex-wrap gap-2">
         {filteredActions.map((action) => (
           <button
             key={action.id}
             onClick={() => onSelectAction(action.prompt)}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 text-xs rounded-lg border transition-all ${buttonBase} hover:scale-105`}
+            className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-neural-200 bg-white text-neural-700 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-700 transition-all hover:scale-[1.02] shadow-sm"
           >
             {action.icon}
             <span>{action.label}</span>

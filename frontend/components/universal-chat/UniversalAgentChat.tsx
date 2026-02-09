@@ -2641,7 +2641,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
         {/* Input Area */}
         <div
-          className={`flex-shrink-0 px-4 py-2 border-t backdrop-blur-sm ${isNeural ? 'border-gray-700 bg-gray-900/80' : 'border-gray-200 bg-white/80'}`}
+          className="flex-shrink-0 px-4 py-2 border-t border-neural-100 bg-white/90 backdrop-blur-sm"
         >
           <input
             ref={fileInputRef}
@@ -2660,7 +2660,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               {attachments.map((file, idx) => (
                 <div
                   key={`${file.name}-${idx}`}
-                  className={`flex items-center space-x-2 rounded-lg px-2 py-1 text-xs ${isNeural ? 'bg-gray-800 text-gray-300' : 'bg-gray-100 text-gray-700'}`}
+                  className="flex items-center space-x-2 rounded-lg px-2 py-1 text-xs bg-neural-50 text-neural-700 border border-neural-100"
                 >
                   <span
                     className="font-medium truncate max-w-[140px]"
@@ -2696,9 +2696,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               className={`p-2.5 rounded-xl transition-all ${
                 isRecording
                   ? 'bg-red-500 text-white animate-pulse ring-2 ring-red-300 ring-offset-2'
-                  : isNeural
-                    ? 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-300 cursor-pointer'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer'
+                  : 'bg-neural-50 text-neural-500 hover:bg-brand-50 hover:text-brand-600 border border-neural-200 cursor-pointer'
               }`}
               title={
                 isRecording
@@ -2718,7 +2716,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className={`p-2.5 rounded-xl transition-all ${isNeural ? 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-300' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+              className="p-2.5 rounded-xl transition-all bg-neural-50 text-neural-500 hover:bg-brand-50 hover:text-brand-600 border border-neural-200"
               title="Upload File"
             >
               <PaperClipIcon className="w-5 h-5" />
@@ -2733,7 +2731,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   setShowVoiceUpgradeModal(true);
                 }
               }}
-              className={`p-2.5 rounded-xl transition-all ${isNeural ? 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-300' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+              className="p-2.5 rounded-xl transition-all bg-neural-50 text-neural-500 hover:bg-brand-50 hover:text-brand-600 border border-neural-200"
               title="Voice Conversation (Premium)"
             >
               <PhoneIcon className="w-5 h-5" />
@@ -2745,7 +2743,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={`Message ${agent.name}...`}
-                className={`w-full px-4 py-3 pr-12 rounded-xl border transition-all ${isNeural ? 'border-gray-700 bg-gray-800 text-gray-100 placeholder:text-gray-500 focus:ring-2 focus:ring-cyan-500 focus:border-transparent' : 'border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'}`}
+                className="w-full px-4 py-3 pr-12 rounded-xl border border-neural-200 bg-white text-neural-800 placeholder:text-neural-400 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
                 disabled={isLoading}
               />
               {isLoading ? (
@@ -2761,7 +2759,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 <button
                   type="submit"
                   disabled={!inputValue.trim()}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:from-indigo-600 hover:to-purple-700"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:from-brand-700 hover:to-accent-700 shadow-sm"
                   title="Send message"
                 >
                   <PaperAirplaneIcon className="w-5 h-5" />
@@ -2771,17 +2769,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           </form>
 
           {!hasSpeechRecognition && (
-            <p
-              className={`mt-1 text-[11px] ${isNeural ? 'text-gray-500' : 'text-gray-400'}`}
-            >
+            <p className="mt-1 text-[11px] text-neural-400">
               Speech recognition not available in this browser.
             </p>
           )}
 
           <div className="mt-1 text-center">
-            <p
-              className={`text-[10px] ${isNeural ? 'text-gray-500' : 'text-gray-400'}`}
-            >
+            <p className="text-[10px] text-neural-400">
               AI digital friend can make mistakes. Check important info.
             </p>
           </div>
