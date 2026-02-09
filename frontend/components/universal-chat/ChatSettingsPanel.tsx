@@ -394,37 +394,32 @@ export default function ChatSettingsPanel({
       {/* Upgrade Prompt Modal */}
       {showUpgradePrompt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 border border-gray-700 shadow-2xl relative">
+          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-5 max-w-sm w-full mx-4 border border-gray-700 shadow-2xl relative">
             <div className="text-center">
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
-                <SparklesIcon className="w-10 h-10 text-white" />
+              <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
+                <SparklesIcon className="w-6 h-6 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-white mb-3">
+              <h2 className="text-lg font-bold text-white mb-2">
                 🚀 Unlock All AI Models
               </h2>
-              <p className="text-gray-300 mb-6">
-                Get access to every AI model including GPT-4o, Claude, Mistral, and more! 
-                Subscribe to switch between the best AI models for any task.
+              <p className="text-gray-300 text-sm mb-4">
+                Subscribe to access GPT-4o, Claude, Mistral & more!
               </p>
-              <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
-                <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
-                  <SparklesIcon className="w-5 h-5 text-yellow-400" />
-                  Pro Features Include:
-                </h3>
-                <ul className="text-gray-300 text-sm space-y-2">
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> All AI models (GPT-4o, Claude, Mistral & more)</li>
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Real-time voice conversations</li>
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Priority response speed</li>
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Advanced canvas code generation</li>
+              <div className="bg-gray-800/50 rounded-lg p-3 mb-4 text-left">
+                <ul className="text-gray-300 text-xs space-y-1.5">
+                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> All AI models</li>
+                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Voice conversations</li>
+                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Priority speed</li>
+                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Canvas code generation</li>
                 </ul>
               </div>
-              <div className="flex gap-3">
-                <button onClick={() => setShowUpgradePrompt(false)} className="flex-1 px-4 py-3 rounded-xl border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all">Maybe Later</button>
-                <a href="/pricing" className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all text-center">View Plans 🚀</a>
+              <div className="flex gap-2">
+                <button onClick={() => setShowUpgradePrompt(false)} className="flex-1 px-3 py-2 rounded-lg text-sm border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all">Maybe Later</button>
+                <a href="/pricing" className="flex-1 px-3 py-2 rounded-lg text-sm bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all text-center">View Plans 🚀</a>
               </div>
             </div>
-            <button onClick={() => setShowUpgradePrompt(false)} className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors" title="Close" aria-label="Close modal">
-              <XMarkIcon className="w-6 h-6" />
+            <button onClick={() => setShowUpgradePrompt(false)} className="absolute top-3 right-3 text-gray-400 hover:text-white transition-colors" title="Close" aria-label="Close modal">
+              <XMarkIcon className="w-5 h-5" />
             </button>
           </div>
         </div>
@@ -771,63 +766,32 @@ export default function ChatSettingsPanel({
     {/* Upgrade Prompt Modal */}
     {showUpgradePrompt && (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-        <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 border border-gray-700 shadow-2xl relative">
+        <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-5 max-w-sm w-full mx-4 border border-gray-700 shadow-2xl relative">
           <div className="text-center">
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
-              <SparklesIcon className="w-10 h-10 text-white" />
+            <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
+              <SparklesIcon className="w-6 h-6 text-white" />
             </div>
-            <h2 className="text-2xl font-bold text-white mb-3">
+            <h2 className="text-lg font-bold text-white mb-2">
               🚀 Unlock All AI Models
             </h2>
-            <p className="text-gray-300 mb-6">
-              Get access to every AI model including GPT-4o, Claude, Mistral, and more! 
-              Subscribe to switch between the best AI models for any task.
+            <p className="text-gray-300 text-sm mb-4">
+              Subscribe to access GPT-4o, Claude, Mistral & more!
             </p>
-            
-            <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
-              <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
-                <SparklesIcon className="w-5 h-5 text-yellow-400" />
-                Pro Features Include:
-              </h3>
-              <ul className="text-gray-300 text-sm space-y-2">
-                <li className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span> All AI models (GPT-4o, Claude, Mistral & more)
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span> Real-time voice conversations
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span> Priority response speed
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span> Advanced canvas code generation
-                </li>
+            <div className="bg-gray-800/50 rounded-lg p-3 mb-4 text-left">
+              <ul className="text-gray-300 text-xs space-y-1.5">
+                <li className="flex items-center gap-2"><span className="text-green-400">✓</span> All AI models</li>
+                <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Voice conversations</li>
+                <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Priority speed</li>
+                <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Canvas code generation</li>
               </ul>
             </div>
-
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowUpgradePrompt(false)}
-                className="flex-1 px-4 py-3 rounded-xl border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all"
-              >
-                Maybe Later
-              </button>
-              <a
-                href="/pricing"
-                className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all text-center"
-              >
-                View Plans 🚀
-              </a>
+            <div className="flex gap-2">
+              <button onClick={() => setShowUpgradePrompt(false)} className="flex-1 px-3 py-2 rounded-lg text-sm border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all">Maybe Later</button>
+              <a href="/pricing" className="flex-1 px-3 py-2 rounded-lg text-sm bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all text-center">View Plans 🚀</a>
             </div>
           </div>
-          
-          <button
-            onClick={() => setShowUpgradePrompt(false)}
-            className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
-            title="Close"
-            aria-label="Close modal"
-          >
-            <XMarkIcon className="w-6 h-6" />
+          <button onClick={() => setShowUpgradePrompt(false)} className="absolute top-3 right-3 text-gray-400 hover:text-white transition-colors" title="Close" aria-label="Close modal">
+            <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
       </div>
