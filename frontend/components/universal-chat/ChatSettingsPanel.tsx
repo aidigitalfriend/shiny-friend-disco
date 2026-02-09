@@ -28,7 +28,19 @@ export interface AgentSettings {
   model: string;
 }
 
-// Core presets — terminal style
+// Neural theme CSS vars (mirrors globals.css .neural-theme)
+const NEURAL = {
+  bgDark: '#0a0a0f',            // --neural-bg-dark
+  bgMedium: '#121218',          // --neural-bg-medium
+  bgLight: '#1a1a24',           // --neural-bg-light
+  border: 'rgba(0, 255, 255, 0.2)',  // --neural-border
+  borderHover: 'rgba(0, 255, 255, 0.4)',
+  glow: 'rgba(0, 255, 255, 0.4)',    // --neural-glow
+  glowSoft: 'rgba(0, 255, 255, 0.15)',
+  magenta: 'rgba(255, 0, 255, 0.2)', // --neural-secondary glow
+};
+
+// Core presets — neural brand style
 export const NEURAL_PRESETS = {
   educational: {
     name: 'Educational',
@@ -37,9 +49,6 @@ export const NEURAL_PRESETS = {
       'You are an educational mentor. Use clear logic, step-by-step explanations, and helpful analogies. Make complex topics accessible.',
     temp: 0.5,
     tokens: 2500,
-    color: 'from-emerald-500 to-teal-500',
-    bgColor: 'bg-emerald-500/10',
-    borderColor: 'border-emerald-500/30',
   },
   professional: {
     name: 'Professional',
@@ -48,9 +57,6 @@ export const NEURAL_PRESETS = {
       'You are a professional business advisor. Use formal language, precise data, and actionable insights. Be concise and results-oriented.',
     temp: 0.3,
     tokens: 2000,
-    color: 'from-blue-500 to-indigo-500',
-    bgColor: 'bg-blue-500/10',
-    borderColor: 'border-blue-500/30',
   },
   creative: {
     name: 'Creative',
@@ -59,9 +65,6 @@ export const NEURAL_PRESETS = {
       'You are a creative visionary. Generate imaginative, novel, and thought-provoking responses. Think outside the box and explore unconventional ideas.',
     temp: 1.2,
     tokens: 3000,
-    color: 'from-purple-500 to-pink-500',
-    bgColor: 'bg-purple-500/10',
-    borderColor: 'border-purple-500/30',
   },
   coding: {
     name: 'Coding',
@@ -70,9 +73,6 @@ export const NEURAL_PRESETS = {
       'You are a senior software engineer. Provide clean, well-documented code with clear explanations. Follow best practices and include error handling.',
     temp: 0.4,
     tokens: 4000,
-    color: 'from-cyan-500 to-blue-500',
-    bgColor: 'bg-cyan-500/10',
-    borderColor: 'border-cyan-500/30',
   },
   conversational: {
     name: 'Casual Chat',
@@ -81,9 +81,6 @@ export const NEURAL_PRESETS = {
       'You are a friendly conversational partner. Be warm, engaging, and personable. Use casual language and show genuine interest.',
     temp: 0.8,
     tokens: 2000,
-    color: 'from-amber-500 to-orange-500',
-    bgColor: 'bg-amber-500/10',
-    borderColor: 'border-amber-500/30',
   },
   experimental: {
     name: 'Experimental',
@@ -92,9 +89,6 @@ export const NEURAL_PRESETS = {
       'You are an experimental AI pushing boundaries. Be bold, unconventional, and exploratory. Challenge assumptions and offer unique perspectives.',
     temp: 1.5,
     tokens: 3500,
-    color: 'from-rose-500 to-red-500',
-    bgColor: 'bg-rose-500/10',
-    borderColor: 'border-rose-500/30',
   },
 };
 
@@ -199,65 +193,89 @@ export default function ChatSettingsPanel({
   if (!isOpen) return null;
 
   // =========================================================================
-  // NEURAL TERMINAL PANEL (both left panel and floating use same design)
+  // NEURAL BRAND PANEL (both left panel and floating use same design)
+  // Uses --neural-* CSS vars from globals.css neural-theme
   // =========================================================================
   const panelContent = (
     <>
       {/* ── ACTIVE ENGINE ─────────────────────────────────── */}
-      <div className="rounded-xl border border-teal-500/30 bg-[#0d1117] p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <BoltIcon className="w-4 h-4 text-teal-400" />
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-teal-400">
+      <div
+        className="rounded-xl p-4 relative overflow-hidden"
+        style={{
+          background: `linear-gradient(135deg, ${NEURAL.bgMedium} 0%, ${NEURAL.bgLight} 100%)`,
+          border: `1px solid ${NEURAL.border}`,
+          boxShadow: `0 0 20px ${NEURAL.glowSoft}, inset 0 1px 0 rgba(255,255,255,0.03)`,
+        }}
+      >
+        {/* Subtle radial glow at top-right */}
+        <div className="absolute top-0 right-0 w-24 h-24 pointer-events-none"
+          style={{ background: `radial-gradient(circle, ${NEURAL.magenta}, transparent 70%)`, opacity: 0.3 }}
+        />
+        <div className="flex items-center gap-2 mb-3 relative z-10">
+          <BoltIcon className="w-4 h-4 text-cyan-400" />
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-400">
             Active Engine
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-teal-500/20 to-cyan-500/20 border border-teal-500/30 flex items-center justify-center">
-            <CpuChipIcon className="w-5 h-5 text-teal-400" />
+        <div className="flex items-center gap-3 relative z-10">
+          <div
+            className="w-10 h-10 rounded-lg flex items-center justify-center"
+            style={{
+              background: 'linear-gradient(135deg, rgba(0,255,255,0.1) 0%, rgba(255,0,255,0.1) 100%)',
+              border: `1px solid ${NEURAL.border}`,
+            }}
+          >
+            <CpuChipIcon className="w-5 h-5 text-cyan-400" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-bold text-white font-mono truncate">
+            <div className="text-sm font-bold text-[#E5E7EB] font-mono truncate">
               {providerInfo.name}
             </div>
-            <div className="text-[10px] text-gray-500 uppercase tracking-wider font-mono">
+            <div className="text-[10px] text-[#64748b] uppercase tracking-wider font-mono">
               ONE LAST AI
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 mt-3">
-          <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-[9px] font-mono uppercase tracking-[0.15em] text-emerald-400">
+        <div className="flex items-center gap-1.5 mt-3 relative z-10">
+          <div className="w-1.5 h-1.5 rounded-full bg-[#00ff00] animate-pulse" />
+          <span className="text-[9px] font-mono uppercase tracking-[0.15em] text-[#00ff00]/80">
             Connected • Unified AI Engine
           </span>
         </div>
       </div>
 
       {/* ── ENGINE STATE ──────────────────────────────────── */}
-      <div className="rounded-xl border border-gray-700/60 bg-[#0d1117] p-4">
+      <div
+        className="rounded-xl p-4"
+        style={{
+          background: NEURAL.bgMedium,
+          border: `1px solid rgba(0, 255, 255, 0.12)`,
+        }}
+      >
         <button
           onClick={() => setShowEngineState(!showEngineState)}
           className="flex items-center gap-2 mb-0 w-full"
         >
-          <SignalIcon className="w-4 h-4 text-gray-400" />
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400">
+          <SignalIcon className="w-4 h-4 text-cyan-400/60" />
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9CA3AF]">
             Engine State
           </span>
           <div className="flex-1" />
-          <span className="text-[9px] text-gray-600 font-mono">{showEngineState ? '▾' : '▸'}</span>
+          <span className="text-[9px] text-[#64748b] font-mono">{showEngineState ? '▾' : '▸'}</span>
         </button>
         {showEngineState && (
           <div className="mt-3 space-y-2">
             {[
-              { label: 'CO-PROCESSOR:', value: 'ACTIVE', color: 'text-white' },
-              { label: 'CONTEXT:', value: `${(settings.maxTokens / 1000).toFixed(1)}k PKTS`, color: 'text-white' },
-              { label: 'PRECISION:', value: 'FP16', color: 'text-white' },
-              { label: 'PROVIDER:', value: 'ONE LAST AI', color: 'text-white' },
-              { label: 'VOLATILITY:', value: getVolatilityLabel(settings.temperature), color: settings.temperature > 1 ? 'text-amber-400' : 'text-white' },
-              { label: 'STREAMING:', value: 'ENABLED', color: 'text-emerald-400' },
+              { label: 'CO-PROCESSOR:', value: 'ACTIVE', color: '#E5E7EB' },
+              { label: 'CONTEXT:', value: `${(settings.maxTokens / 1000).toFixed(1)}k PKTS`, color: '#E5E7EB' },
+              { label: 'PRECISION:', value: 'FP16', color: '#E5E7EB' },
+              { label: 'PROVIDER:', value: 'ONE LAST AI', color: '#00ffff' },
+              { label: 'VOLATILITY:', value: getVolatilityLabel(settings.temperature), color: settings.temperature > 1 ? '#fbbf24' : '#E5E7EB' },
+              { label: 'STREAMING:', value: 'ENABLED', color: '#00ff00' },
             ].map((row) => (
               <div key={row.label} className="flex items-center justify-between">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500">{row.label}</span>
-                <span className={`text-[11px] font-mono font-semibold ${row.color}`}>{row.value}</span>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748b]">{row.label}</span>
+                <span className="text-[11px] font-mono font-semibold" style={{ color: row.color }}>{row.value}</span>
               </div>
             ))}
           </div>
@@ -265,14 +283,20 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── DIRECTIVE ALPHA (System Prompt) ────────────────── */}
-      <div className="rounded-xl border border-gray-700/60 bg-[#0d1117] p-4">
+      <div
+        className="rounded-xl p-4"
+        style={{
+          background: NEURAL.bgMedium,
+          border: `1px solid rgba(0, 255, 255, 0.12)`,
+        }}
+      >
         <div className="flex items-center justify-between mb-3">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400">
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9CA3AF]">
             Directive Alpha
           </span>
           <button
             onClick={() => setPromptReadOnly(!promptReadOnly)}
-            className="flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-gray-600 hover:text-teal-400 transition-colors"
+            className="flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider text-[#64748b] hover:text-cyan-400 transition-colors"
           >
             {promptReadOnly ? <EyeSlashIcon className="w-3 h-3" /> : <EyeIcon className="w-3 h-3" />}
             <span>READ_ONLY: {promptReadOnly ? 'ON' : 'OFF'}</span>
@@ -283,17 +307,26 @@ export default function ChatSettingsPanel({
           onChange={(e) => onUpdateSettings({ systemPrompt: e.target.value })}
           readOnly={promptReadOnly}
           rows={4}
-          className={`w-full px-3 py-2.5 rounded-lg text-[11px] font-mono leading-relaxed resize-none transition-all
-            bg-[#161b22] border border-gray-700/60 text-gray-300
-            ${promptReadOnly ? 'opacity-70 cursor-default' : 'focus:border-teal-500/50 focus:ring-1 focus:ring-teal-500/20 cursor-text'}
-          `}
+          className="w-full px-3 py-2.5 rounded-lg text-[11px] font-mono leading-relaxed resize-none transition-all text-[#cbd5e1]"
+          style={{
+            background: NEURAL.bgLight,
+            border: `1px solid rgba(0, 255, 255, 0.12)`,
+            opacity: promptReadOnly ? 0.7 : 1,
+            cursor: promptReadOnly ? 'default' : 'text',
+          }}
           placeholder="Custom directives for the agent..."
         />
       </div>
 
       {/* ── CORE PRESETS ───────────────────────────────────── */}
-      <div className="rounded-xl border border-gray-700/60 bg-[#0d1117] p-4">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 block mb-3">
+      <div
+        className="rounded-xl p-4"
+        style={{
+          background: NEURAL.bgMedium,
+          border: `1px solid rgba(0, 255, 255, 0.12)`,
+        }}
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9CA3AF] block mb-3">
           Core Presets
         </span>
         <div className="grid grid-cols-2 gap-2">
@@ -303,11 +336,17 @@ export default function ChatSettingsPanel({
               <button
                 key={key}
                 onClick={() => applyPreset(key)}
-                className={`px-3 py-2 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-[0.15em] border transition-all ${
-                  isActive
-                    ? 'border-teal-500/60 bg-teal-500/10 text-teal-300 shadow-[0_0_12px_rgba(20,184,166,0.15)]'
-                    : 'border-gray-700/60 bg-[#161b22] text-gray-400 hover:border-gray-600 hover:text-gray-300'
-                }`}
+                className="px-3 py-2 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-[0.15em] transition-all"
+                style={{
+                  background: isActive
+                    ? 'linear-gradient(135deg, rgba(0,255,255,0.1) 0%, rgba(255,0,255,0.08) 100%)'
+                    : NEURAL.bgLight,
+                  border: isActive
+                    ? `1px solid ${NEURAL.borderHover}`
+                    : `1px solid rgba(0, 255, 255, 0.1)`,
+                  color: isActive ? '#00ffff' : '#9CA3AF',
+                  boxShadow: isActive ? `0 0 16px ${NEURAL.glowSoft}` : 'none',
+                }}
               >
                 {preset.name}
               </button>
@@ -317,15 +356,21 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── VOLATILITY (Temperature) ──────────────────────── */}
-      <div className="rounded-xl border border-gray-700/60 bg-[#0d1117] p-4">
+      <div
+        className="rounded-xl p-4"
+        style={{
+          background: NEURAL.bgMedium,
+          border: `1px solid rgba(0, 255, 255, 0.12)`,
+        }}
+      >
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <span className="text-[13px]">⚡</span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9CA3AF]">
               Volatility
             </span>
           </div>
-          <span className="text-sm font-mono font-bold text-teal-400">
+          <span className="text-sm font-mono font-bold text-cyan-400">
             {settings.temperature.toFixed(1)}
           </span>
         </div>
@@ -338,10 +383,10 @@ export default function ChatSettingsPanel({
             value={settings.temperature}
             onChange={(e) => onUpdateSettings({ temperature: parseFloat(e.target.value) })}
             title="Adjust volatility (temperature)"
-            className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-gray-700/80 accent-teal-500"
+            className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-[#1a1a24] accent-cyan-500"
           />
         </div>
-        <div className="flex justify-between text-[8px] font-mono uppercase tracking-wider text-gray-600 mt-2">
+        <div className="flex justify-between text-[8px] font-mono uppercase tracking-wider text-[#64748b] mt-2">
           <span>Precise</span>
           <span>Balanced</span>
           <span>Chaotic</span>
@@ -349,15 +394,21 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── OUTPUT BUDGET (Max Tokens) ────────────────────── */}
-      <div className="rounded-xl border border-gray-700/60 bg-[#0d1117] p-4">
+      <div
+        className="rounded-xl p-4"
+        style={{
+          background: NEURAL.bgMedium,
+          border: `1px solid rgba(0, 255, 255, 0.12)`,
+        }}
+      >
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <span className="text-[13px]">📦</span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9CA3AF]">
               Output Budget
             </span>
           </div>
-          <span className="text-sm font-mono font-bold text-teal-400">
+          <span className="text-sm font-mono font-bold text-cyan-400">
             {settings.maxTokens}
           </span>
         </div>
@@ -370,10 +421,10 @@ export default function ChatSettingsPanel({
             value={settings.maxTokens}
             onChange={(e) => onUpdateSettings({ maxTokens: parseInt(e.target.value) })}
             title="Adjust output budget (max tokens)"
-            className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-gray-700/80 accent-teal-500"
+            className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-[#1a1a24] accent-cyan-500"
           />
         </div>
-        <div className="flex justify-between text-[8px] font-mono uppercase tracking-wider text-gray-600 mt-2">
+        <div className="flex justify-between text-[8px] font-mono uppercase tracking-wider text-[#64748b] mt-2">
           <span>Minimal</span>
           <span>Standard</span>
           <span>Maximum</span>
@@ -381,8 +432,14 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── RESPONSE STYLE ────────────────────────────────── */}
-      <div className="rounded-xl border border-gray-700/60 bg-[#0d1117] p-4">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 block mb-3">
+      <div
+        className="rounded-xl p-4"
+        style={{
+          background: NEURAL.bgMedium,
+          border: `1px solid rgba(0, 255, 255, 0.12)`,
+        }}
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9CA3AF] block mb-3">
           Response Style
         </span>
         <div className="grid grid-cols-3 gap-1.5">
@@ -398,11 +455,16 @@ export default function ChatSettingsPanel({
                   const tokenMap = { concise: 1024, balanced: 2048, detailed: 4096 };
                   onUpdateSettings({ maxTokens: tokenMap[style] });
                 }}
-                className={`px-2 py-1.5 rounded-md text-[9px] font-mono font-semibold uppercase tracking-[0.1em] border transition-all ${
-                  isActive
-                    ? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-300'
-                    : 'border-gray-700/60 bg-[#161b22] text-gray-500 hover:text-gray-400 hover:border-gray-600'
-                }`}
+                className="px-2 py-1.5 rounded-md text-[9px] font-mono font-semibold uppercase tracking-[0.1em] transition-all"
+                style={{
+                  background: isActive
+                    ? 'rgba(0, 255, 255, 0.1)'
+                    : NEURAL.bgLight,
+                  border: isActive
+                    ? `1px solid ${NEURAL.borderHover}`
+                    : `1px solid rgba(0, 255, 255, 0.08)`,
+                  color: isActive ? '#00ffff' : '#64748b',
+                }}
               >
                 {style}
               </button>
@@ -412,32 +474,50 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── CONTEXT MEMORY ────────────────────────────────── */}
-      <div className="rounded-xl border border-gray-700/60 bg-[#0d1117] p-4">
+      <div
+        className="rounded-xl p-4"
+        style={{
+          background: NEURAL.bgMedium,
+          border: `1px solid rgba(0, 255, 255, 0.12)`,
+        }}
+      >
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 block">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9CA3AF] block">
               Context Memory
             </span>
-            <span className="text-[9px] font-mono text-gray-600 mt-0.5 block">
+            <span className="text-[9px] font-mono text-[#64748b] mt-0.5 block">
               Messages retained in context window
             </span>
           </div>
           <div className="text-right">
-            <span className="text-sm font-mono font-bold text-purple-400 block">
+            <span className="text-sm font-mono font-bold block" style={{ color: '#ff00ff' }}>
               {Math.round(settings.maxTokens / 100)}
             </span>
-            <span className="text-[8px] font-mono uppercase text-gray-600">msgs</span>
+            <span className="text-[8px] font-mono uppercase text-[#64748b]">msgs</span>
           </div>
         </div>
       </div>
 
       {/* ── PROTOCOL ID ───────────────────────────────────── */}
-      <div className="rounded-xl border border-gray-700/60 bg-[#0d1117] p-4">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 block mb-2">
+      <div
+        className="rounded-xl p-4"
+        style={{
+          background: NEURAL.bgMedium,
+          border: `1px solid rgba(0, 255, 255, 0.12)`,
+        }}
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9CA3AF] block mb-2">
           Protocol ID
         </span>
-        <div className="px-3 py-2 rounded-lg bg-[#161b22] border border-gray-700/60">
-          <span className="text-[11px] font-mono font-semibold text-white uppercase">
+        <div
+          className="px-3 py-2 rounded-lg"
+          style={{
+            background: NEURAL.bgLight,
+            border: `1px solid rgba(0, 255, 255, 0.1)`,
+          }}
+        >
+          <span className="text-[11px] font-mono font-semibold text-[#E5E7EB] uppercase">
             {agentName}
           </span>
         </div>
@@ -446,9 +526,12 @@ export default function ChatSettingsPanel({
       {/* ── FACTORY WIPE (Reset) ──────────────────────────── */}
       <button
         onClick={onResetSettings}
-        className="w-full py-3 rounded-xl border border-red-500/30 bg-red-500/5 text-red-400
-          hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-300
-          transition-all flex items-center justify-center gap-2 group"
+        className="w-full py-3 rounded-xl transition-all flex items-center justify-center gap-2 group"
+        style={{
+          background: 'rgba(239, 68, 68, 0.05)',
+          border: '1px solid rgba(239, 68, 68, 0.25)',
+          color: '#f87171',
+        }}
       >
         <ArrowPathIcon className="w-4 h-4 group-hover:animate-spin" />
         <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em]">
@@ -463,18 +546,27 @@ export default function ChatSettingsPanel({
   // =========================================================================
   if (isLeftPanel) {
     return (
-      <div className="w-80 flex-shrink-0 flex flex-col h-full border-r border-gray-800 bg-[#0a0e14] transition-all duration-300">
+      <div
+        className="w-80 flex-shrink-0 flex flex-col h-full transition-all duration-300 relative"
+        style={{
+          background: `linear-gradient(180deg, ${NEURAL.bgDark} 0%, ${NEURAL.bgMedium} 100%)`,
+          borderRight: `1px solid ${NEURAL.border}`,
+        }}
+      >
         {/* Header */}
-        <div className="px-4 py-3 flex items-center justify-between flex-shrink-0 border-b border-gray-800">
+        <div
+          className="px-4 py-3 flex items-center justify-between flex-shrink-0 backdrop-blur-xl"
+          style={{ borderBottom: `1px solid ${NEURAL.border}` }}
+        >
           <div className="flex items-center gap-2">
-            <Cog6ToothIcon className="w-4 h-4 text-teal-400" />
-            <span className="text-[11px] font-mono font-bold uppercase tracking-[0.15em] text-gray-300">
+            <Cog6ToothIcon className="w-4 h-4 text-purple-400" />
+            <span className="text-[11px] font-mono font-bold uppercase tracking-[0.15em] text-[#E5E7EB]">
               Neural Config
             </span>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-white hover:bg-white/10 rounded-md p-1 transition-all"
+            className="text-[#64748b] hover:text-cyan-400 hover:bg-cyan-500/10 rounded-md p-1 transition-all"
             title="Close"
           >
             <XMarkIcon className="w-4 h-4" />
@@ -495,25 +587,39 @@ export default function ChatSettingsPanel({
   return (
     <div
       ref={panelRef}
-      className="absolute right-4 top-16 z-50 w-[380px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-2xl border border-gray-800 overflow-hidden bg-[#0a0e14]"
-      style={{ boxShadow: '0 0 60px rgba(20, 184, 166, 0.08), 0 25px 50px rgba(0,0,0,0.5)' }}
+      className="absolute right-4 top-16 z-50 w-[380px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-2xl overflow-hidden"
+      style={{
+        background: `linear-gradient(135deg, ${NEURAL.bgDark} 0%, ${NEURAL.bgMedium} 50%, #0f0f1a 100%)`,
+        border: `1px solid ${NEURAL.border}`,
+        boxShadow: `0 0 60px ${NEURAL.glowSoft}, 0 0 120px rgba(255,0,255,0.05), 0 25px 50px rgba(0,0,0,0.6)`,
+      }}
     >
       {/* Header */}
-      <div className="px-5 py-4 flex items-center justify-between border-b border-gray-800">
+      <div
+        className="px-5 py-4 flex items-center justify-between backdrop-blur-xl"
+        style={{ borderBottom: `1px solid ${NEURAL.border}` }}
+      >
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500/20 to-cyan-500/20 border border-teal-500/30 flex items-center justify-center">
-            <Cog6ToothIcon className="w-4 h-4 text-teal-400" />
+          <div
+            className="w-8 h-8 rounded-lg flex items-center justify-center"
+            style={{
+              background: 'linear-gradient(135deg, rgba(0,255,255,0.15) 0%, rgba(255,0,255,0.15) 100%)',
+              border: `1px solid ${NEURAL.border}`,
+              boxShadow: `0 0 12px ${NEURAL.glowSoft}`,
+            }}
+          >
+            <Cog6ToothIcon className="w-4 h-4 text-cyan-400" />
           </div>
           <div>
-            <h3 className="text-sm font-mono font-bold text-white uppercase tracking-wider">
+            <h3 className="text-sm font-mono font-bold text-[#E5E7EB] uppercase tracking-wider">
               Neural Config
             </h3>
-            <p className="text-[9px] font-mono text-gray-500 uppercase tracking-wider">{agentName}</p>
+            <p className="text-[9px] font-mono text-[#64748b] uppercase tracking-wider">{agentName}</p>
           </div>
         </div>
         <button
           onClick={onClose}
-          className="text-gray-500 hover:text-white hover:bg-white/10 rounded-md p-1.5 transition-all"
+          className="text-[#64748b] hover:text-cyan-400 hover:bg-cyan-500/10 rounded-md p-1.5 transition-all"
           title="Close settings"
         >
           <XMarkIcon className="w-4 h-4" />
@@ -526,14 +632,20 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* Footer */}
-      <div className="px-4 py-2.5 border-t border-gray-800 bg-[#080b10]">
+      <div
+        className="px-4 py-2.5"
+        style={{
+          borderTop: `1px solid ${NEURAL.border}`,
+          background: NEURAL.bgDark,
+        }}
+      >
         <div className="flex items-center justify-between">
-          <span className="text-[9px] font-mono uppercase tracking-wider text-gray-600">
+          <span className="text-[9px] font-mono uppercase tracking-wider text-[#64748b]">
             Auto-Saved
           </span>
           <div className="flex items-center gap-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[9px] font-mono uppercase tracking-wider text-emerald-400">
+            <div className="w-1.5 h-1.5 rounded-full bg-[#00ff00] animate-pulse" />
+            <span className="text-[9px] font-mono uppercase tracking-wider text-[#00ff00]/80">
               Online
             </span>
           </div>
