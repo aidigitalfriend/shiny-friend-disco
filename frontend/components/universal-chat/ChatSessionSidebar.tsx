@@ -193,77 +193,68 @@ export default function ChatSessionSidebar({
 
       {/* ── Agent Header ────────────────────────────────── */}
       <div className="flex-shrink-0 p-3 space-y-3">
-        {/* Agent info card */}
+        {/* Agent info card with action icons */}
         <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-4 shadow-sm">
           <div className="flex items-center space-x-3">
             <span className="text-2xl">{agentIcon}</span>
-            <div>
-              <h3 className="font-bold text-white">{agentName}</h3>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-bold text-white truncate">{agentName}</h3>
               <p className="text-xs text-white/70">
                 {sessions.length} conversation{sessions.length !== 1 ? 's' : ''}
               </p>
             </div>
+            <div className="flex items-center space-x-1">
+              <button
+                onClick={() => {
+                  setIsSearchOpen(!isSearchOpen);
+                  if (!isSearchOpen) {
+                    setTimeout(() => searchInputRef.current?.focus(), 100);
+                  } else {
+                    setSearchQuery('');
+                  }
+                }}
+                className={`p-2 rounded-xl transition-all ${isSearchOpen ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
+                title="Search conversations"
+              >
+                <MagnifyingGlassIcon className="w-4 h-4" />
+              </button>
+              <button
+                onClick={onNewChat}
+                className="p-2 rounded-xl bg-white/15 text-white/80 hover:bg-white/25 hover:text-white transition-all"
+                title="New conversation"
+              >
+                <PlusIcon className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* New Chat Button */}
-        <button
-          onClick={onNewChat}
-          className="w-full py-2.5 px-4 rounded-xl font-medium transition-all flex items-center justify-center space-x-2 bg-gradient-to-r from-brand-500 to-accent-500 hover:from-brand-600 hover:to-accent-600 text-white shadow-sm hover:shadow-md"
-        >
-          <SparklesIcon className="w-4 h-4" />
-          <span>New Conversation</span>
-        </button>
-
-        {/* Search Bar */}
-        <div className="bg-white rounded-2xl shadow-sm border border-neural-100">
-          {isSearchOpen ? (
-            <div className="flex items-center space-x-2 p-2.5">
-              <div className="flex-1 flex items-center rounded-xl px-3 py-2 bg-neural-50 border border-neural-200 focus-within:border-brand-300 transition-colors">
-                <MagnifyingGlassIcon className="w-4 h-4 mr-2 text-neural-400" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search chats..."
-                  className="flex-1 bg-transparent outline-none text-sm text-neural-800 placeholder:text-neural-400"
-                  autoFocus
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="p-0.5 rounded hover:bg-neural-100"
-                    title="Clear search"
-                  >
-                    <XMarkIcon className="w-4 h-4 text-neural-400" />
-                  </button>
-                )}
-              </div>
-              <button
-                onClick={() => {
-                  setIsSearchOpen(false);
-                  setSearchQuery('');
-                }}
-                className="p-2 rounded-lg hover:bg-neural-100 text-neural-500"
-                title="Close search"
-              >
-                <XMarkIcon className="w-4 h-4" />
-              </button>
+        {/* Search Bar - slides open below card */}
+        {isSearchOpen && (
+          <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-2.5">
+            <div className="flex items-center rounded-xl px-3 py-2 bg-neural-50 border border-neural-200 focus-within:border-brand-300 transition-colors">
+              <MagnifyingGlassIcon className="w-4 h-4 mr-2 text-neural-400" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search chats..."
+                className="flex-1 bg-transparent outline-none text-sm text-neural-800 placeholder:text-neural-400"
+                autoFocus
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="p-0.5 rounded hover:bg-neural-100"
+                  title="Clear search"
+                >
+                  <XMarkIcon className="w-4 h-4 text-neural-400" />
+                </button>
+              )}
             </div>
-          ) : (
-            <button
-              onClick={() => {
-                setIsSearchOpen(true);
-                setTimeout(() => searchInputRef.current?.focus(), 100);
-              }}
-              className="w-full flex items-center justify-center space-x-2 py-2.5 px-3 rounded-2xl transition-colors text-neural-500 hover:text-neural-700"
-            >
-              <MagnifyingGlassIcon className="w-4 h-4" />
-              <span className="text-sm">Search conversations</span>
-            </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* ── Sessions List ───────────────────────────────── */}
@@ -330,7 +321,9 @@ export default function ChatSessionSidebar({
                       />
                     ) : (
                       <>
-                        <h4 className={`font-medium text-sm truncate ${isActive ? 'text-brand-700' : 'text-neural-800'}`}>
+                        <h4
+                          className={`font-medium text-sm truncate ${isActive ? 'text-brand-700' : 'text-neural-800'}`}
+                        >
                           {session.name}
                         </h4>
                         {session.lastMessage && (
