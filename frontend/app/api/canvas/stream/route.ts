@@ -481,8 +481,11 @@ async function streamWithXAI(
       baseURL: 'https://api.x.ai/v1',
     });
 
+    // xAI/Grok needs a stronger nudge to generate code after confirmation
+    const xaiSystemPrompt = SYSTEM_INSTRUCTION + '\n\n**CRITICAL REMINDER:** When the user confirms with words like "yes", "go ahead", "do it", "build it", "sure", "ok", "yep", "sounds good" — you MUST immediately output the full HTML code starting with <!DOCTYPE html>. Do NOT continue asking questions after confirmation. Generate the complete code NOW.';
+
     const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-      { role: 'system', content: SYSTEM_INSTRUCTION },
+      { role: 'system', content: xaiSystemPrompt },
     ];
 
     if (currentCode) {
