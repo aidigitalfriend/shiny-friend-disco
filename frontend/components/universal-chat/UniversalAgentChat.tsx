@@ -2109,14 +2109,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 className={`max-w-[80%] rounded-2xl px-4 py-3 shadow-sm ${
                   message.role === 'user'
                     ? 'bg-gradient-to-r from-brand-600 to-accent-600 text-white'
-                    : 'bg-white border border-neural-100 text-gray-800'
+                    : 'bg-white border border-neural-100 text-neural-800'
                 }`}
               >
                 <div
                   className={`prose prose-sm max-w-none ${
                     message.role === 'user'
                       ? 'prose-invert prose-p:text-white prose-headings:text-white prose-strong:text-white prose-a:text-white/90 prose-li:text-white'
-                      : 'prose-p:text-gray-700 prose-headings:text-gray-900 prose-strong:text-brand-700 prose-strong:font-bold prose-a:text-brand-600 prose-li:text-gray-700 prose-em:text-gray-500'
+                      : 'prose-p:text-neural-600 prose-headings:text-neural-800 prose-strong:text-brand-600 prose-strong:font-bold prose-a:text-brand-600 prose-li:text-neural-600 prose-em:text-neural-500'
                   }`}
                 >
                   {/* Display attachments (images as thumbnails) */}
@@ -2538,7 +2538,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                 className="flex-shrink-0 w-2.5 h-2.5 mt-2 rounded-full bg-gradient-to-r from-brand-600 to-accent-600"
                               ></span>
                               <div
-                                className="flex-1 text-gray-700"
+                                className="flex-1 text-neural-600"
                               >
                                 {children}
                               </div>
@@ -2560,7 +2560,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         p({ children, ...props }) {
                           return (
                             <p
-                              className="my-2 leading-relaxed text-gray-700"
+                              className="my-2 leading-relaxed text-neural-600"
                               {...props}
                             >
                               {children}
@@ -2571,7 +2571,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         h1({ children, ...props }) {
                           return (
                             <h1
-                              className="text-xl font-bold my-3 text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-accent-600"
+                              className="text-xl font-bold my-3 text-neural-800"
                               {...props}
                             >
                               {children}
@@ -2581,7 +2581,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         h2({ children, ...props }) {
                           return (
                             <h2
-                              className="text-lg font-bold my-2.5 text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-accent-600"
+                              className="text-lg font-bold my-2.5 text-neural-800"
                               {...props}
                             >
                               {children}
@@ -2591,7 +2591,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         h3({ children, ...props }) {
                           return (
                             <h3
-                              className="text-base font-semibold my-2 text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-accent-600"
+                              className="text-base font-semibold my-2 text-neural-800"
                               {...props}
                             >
                               {children}
@@ -2753,7 +2753,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         th({ children, ...props }) {
                           return (
                             <th
-                              className="px-4 py-3 text-left text-sm font-semibold text-brand-700"
+                              className="px-4 py-3 text-left text-sm font-semibold text-neural-800"
                               {...props}
                             >
                               {children}
@@ -2763,7 +2763,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         td({ children, ...props }) {
                           return (
                             <td
-                              className="px-4 py-3 text-sm text-gray-700"
+                              className="px-4 py-3 text-sm text-neural-600"
                               {...props}
                             >
                               {children}

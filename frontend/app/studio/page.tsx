@@ -19,14 +19,7 @@ const studioAgentConfig: AgentChatConfig = {
 You are a general-purpose assistant that can help with a wide variety of tasks.`,
   welcomeMessage: `✨ **Welcome to AI Studio!**
 
-I'm your personal AI assistant, ready to help with anything you need.
-
-• **Coding** - Write, debug, and explain code in any language
-• **Writing** - Draft emails, documents, and creative content
-• **Research** - Find information and explain complex topics
-• **Problem Solving** - Work through challenges step by step
-
----
+I'm your AI assistant — here to help with **coding**, **writing**, **research**, and **problem solving**.
 
 *What would you like to explore today?*`,
   specialties: ['Coding', 'Writing', 'Research', 'Problem Solving', 'Creative Tasks'],
