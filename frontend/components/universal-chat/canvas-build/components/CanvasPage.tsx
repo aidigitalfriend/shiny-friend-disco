@@ -8,7 +8,7 @@ import { useCanvasProjects, type CanvasProject } from '../hooks/useCanvasProject
 import { useDeployment } from '../hooks/useDeployment';
 import { useCanvasAgent, type ProcessedResult } from '../hooks/useCanvasAgent';
 import { useEditorBridge } from '../hooks/useEditorBridge';
-import { useAuth } from '../../../../contexts/AuthContext';
+import { useAuth } from '../../../../contexts/AuthContext';\nimport { useSubscriptionStatus } from '../../../../hooks/useSubscriptionStatus';
 import ProjectFileTree from './ProjectFileTree';
 import DeploymentPanel from './DeploymentPanel';
 import DeployCredentialsPanel from './DeployCredentialsPanel';
@@ -1045,6 +1045,8 @@ export default function CanvasMode({
   const [selectedModel, setSelectedModel] = useState<string>(defaultModel);
   const [temperature, setTemperature] = useState<number>(0.7);
   const [maxTokens, setMaxTokens] = useState<number>(4096);
+  const [showCanvasUpgradePrompt, setShowCanvasUpgradePrompt] = useState(false);
+  const { hasActiveSubscription } = useSubscriptionStatus();
 
   // Editor Bridge Hook — provides all 43 bridge tools to the agent
   const editorBridge = useEditorBridge({
@@ -2772,6 +2774,10 @@ export default function CanvasMode({
                 value={selectedProvider}
                 onChange={(e) => {
                   const newProvider = e.target.value;
+                  if (newProvider !== 'xai' && !hasActiveSubscription) {
+                    setShowCanvasUpgradePrompt(true);
+                    return;
+                  }
                   setSelectedProvider(newProvider);
                   // Auto-select first model of new provider
                   const firstModel = providerModels[newProvider]?.models[0]?.id;
@@ -2782,7 +2788,7 @@ export default function CanvasMode({
               >
                 {Object.entries(providerModels).map(([key, provider]) => (
                   <option key={key} value={key}>
-                    {provider.name}
+                    {provider.name}{key !== 'xai' && !hasActiveSubscription ? ' 🔒' : ''}
                   </option>
                 ))}
               </select>
@@ -3511,6 +3517,71 @@ export default function CanvasMode({
           }
         }
       `}</style>
+
+      {/* Canvas Upgrade Prompt Modal */}
+      {showCanvasUpgradePrompt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 border border-gray-700 shadow-2xl relative">
+            <div className="text-center">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
+                <SparklesIcon className="w-10 h-10 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-white mb-3">
+                🚀 Unlock All AI Models
+              </h2>
+              <p className="text-gray-300 mb-6">
+                Want to try different AI models for code generation? Subscribe to unlock 
+                Smart Code, Fast Code, Designer, and more powerful options!
+              </p>
+              
+              <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
+                <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                  <SparklesIcon className="w-5 h-5 text-yellow-400" />
+                  Pro Canvas Features:
+                </h3>
+                <ul className="text-gray-300 text-sm space-y-2">
+                  <li className="flex items-center gap-2">
+                    <span className="text-green-400">✓</span> All AI code generation models
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="text-green-400">✓</span> Smart Code (Claude) for best quality
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="text-green-400">✓</span> Fast Code for instant generation
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="text-green-400">✓</span> Designer mode for beautiful UIs
+                  </li>
+                </ul>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowCanvasUpgradePrompt(false)}
+                  className="flex-1 px-4 py-3 rounded-xl border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all"
+                >
+                  Maybe Later
+                </button>
+                <a
+                  href="/pricing"
+                  className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all text-center"
+                >
+                  View Plans 🚀
+                </a>
+              </div>
+            </div>
+            
+            <button
+              onClick={() => setShowCanvasUpgradePrompt(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
+              title="Close"
+              aria-label="Close modal"
+            >
+              <XMarkIcon className="w-6 h-6" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

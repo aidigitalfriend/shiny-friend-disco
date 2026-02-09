@@ -18,6 +18,7 @@ import {
 } from '@heroicons/react/24/outline';
 import type { AIProvider } from '../../app/agents/agent-registry';
 import { PROVIDER_MODEL_OPTIONS, getAgentProviderOptions } from '../../lib/aiProviders';
+import { useSubscriptionStatus } from '../../hooks/useSubscriptionStatus';
 
 export interface AgentSettings {
   temperature: number;
@@ -126,6 +127,8 @@ export default function ChatSettingsPanel({
     'presets'
   );
   const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [showUpgradePrompt, setShowUpgradePrompt] = useState(false);
+  const { hasActiveSubscription } = useSubscriptionStatus();
 
   // Get agent-specific provider options
   const providerOptions = useMemo(() => getAgentProviderOptions(agentId), [agentId]);
@@ -197,6 +200,7 @@ export default function ChatSettingsPanel({
   // Left panel mode (like sessions sidebar)
   if (isLeftPanel) {
     return (
+      <>
       <div
         className={`w-72 flex-shrink-0 flex flex-col h-full border-r ${panelStyles} transition-all duration-300`}
       >
@@ -348,6 +352,10 @@ export default function ChatSettingsPanel({
               value={settings.provider}
               onChange={(e) => {
                 const newProvider = e.target.value as AIProvider;
+                if (newProvider !== 'xai' && !hasActiveSubscription) {
+                  setShowUpgradePrompt(true);
+                  return;
+                }
                 const providerOption = providerOptions.find(
                   (opt) => opt.provider === newProvider
                 );
@@ -362,7 +370,7 @@ export default function ChatSettingsPanel({
             >
               {providerOptions.map((opt) => (
                 <option key={opt.provider} value={opt.provider}>
-                  {opt.label}
+                  {opt.label}{opt.provider !== 'xai' && !hasActiveSubscription ? ' 🔒' : ''}
                 </option>
               ))}
             </select>
@@ -382,11 +390,52 @@ export default function ChatSettingsPanel({
           </button>
         </div>
       </div>
+
+      {/* Upgrade Prompt Modal */}
+      {showUpgradePrompt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 border border-gray-700 shadow-2xl relative">
+            <div className="text-center">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
+                <SparklesIcon className="w-10 h-10 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-white mb-3">
+                🚀 Unlock All AI Models
+              </h2>
+              <p className="text-gray-300 mb-6">
+                Get access to every AI model including GPT-4o, Claude, Mistral, and more! 
+                Subscribe to switch between the best AI models for any task.
+              </p>
+              <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
+                <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                  <SparklesIcon className="w-5 h-5 text-yellow-400" />
+                  Pro Features Include:
+                </h3>
+                <ul className="text-gray-300 text-sm space-y-2">
+                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> All AI models (GPT-4o, Claude, Mistral & more)</li>
+                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Real-time voice conversations</li>
+                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Priority response speed</li>
+                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Advanced canvas code generation</li>
+                </ul>
+              </div>
+              <div className="flex gap-3">
+                <button onClick={() => setShowUpgradePrompt(false)} className="flex-1 px-4 py-3 rounded-xl border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all">Maybe Later</button>
+                <a href="/pricing" className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all text-center">View Plans 🚀</a>
+              </div>
+            </div>
+            <button onClick={() => setShowUpgradePrompt(false)} className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors" title="Close" aria-label="Close modal">
+              <XMarkIcon className="w-6 h-6" />
+            </button>
+          </div>
+        </div>
+      )}
+    </>
     );
   }
 
   // Original floating panel mode
   return (
+    <>
     <div
       ref={panelRef}
       className={`absolute right-4 top-16 z-50 w-[420px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-2xl border overflow-hidden backdrop-blur-xl ${panelStyles}`}
@@ -607,6 +656,10 @@ export default function ChatSettingsPanel({
                   value={settings.provider}
                   onChange={(e) => {
                     const newProvider = e.target.value as AIProvider;
+                    if (newProvider !== 'xai' && !hasActiveSubscription) {
+                      setShowUpgradePrompt(true);
+                      return;
+                    }
                     const providerOption = providerOptions.find(
                       (opt) => opt.provider === newProvider
                     );
@@ -621,7 +674,7 @@ export default function ChatSettingsPanel({
                 >
                   {providerOptions.map((opt) => (
                     <option key={opt.provider} value={opt.provider}>
-                      {opt.label}
+                      {opt.label}{opt.provider !== 'xai' && !hasActiveSubscription ? ' 🔒' : ''}
                     </option>
                   ))}
                 </select>
@@ -714,5 +767,71 @@ export default function ChatSettingsPanel({
         </div>
       </div>
     </div>
+
+    {/* Upgrade Prompt Modal */}
+    {showUpgradePrompt && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 border border-gray-700 shadow-2xl relative">
+          <div className="text-center">
+            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
+              <SparklesIcon className="w-10 h-10 text-white" />
+            </div>
+            <h2 className="text-2xl font-bold text-white mb-3">
+              🚀 Unlock All AI Models
+            </h2>
+            <p className="text-gray-300 mb-6">
+              Get access to every AI model including GPT-4o, Claude, Mistral, and more! 
+              Subscribe to switch between the best AI models for any task.
+            </p>
+            
+            <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
+              <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                <SparklesIcon className="w-5 h-5 text-yellow-400" />
+                Pro Features Include:
+              </h3>
+              <ul className="text-gray-300 text-sm space-y-2">
+                <li className="flex items-center gap-2">
+                  <span className="text-green-400">✓</span> All AI models (GPT-4o, Claude, Mistral & more)
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-green-400">✓</span> Real-time voice conversations
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-green-400">✓</span> Priority response speed
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-green-400">✓</span> Advanced canvas code generation
+                </li>
+              </ul>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowUpgradePrompt(false)}
+                className="flex-1 px-4 py-3 rounded-xl border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all"
+              >
+                Maybe Later
+              </button>
+              <a
+                href="/pricing"
+                className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all text-center"
+              >
+                View Plans 🚀
+              </a>
+            </div>
+          </div>
+          
+          <button
+            onClick={() => setShowUpgradePrompt(false)}
+            className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
+            title="Close"
+            aria-label="Close modal"
+          >
+            <XMarkIcon className="w-6 h-6" />
+          </button>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

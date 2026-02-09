@@ -31,10 +31,10 @@ I'm your personal AI assistant, ready to help with anything you need.
 *What would you like to explore today?*`,
   specialties: ['Coding', 'Writing', 'Research', 'Problem Solving', 'Creative Tasks'],
   aiProvider: {
-    primary: 'mistral',
-    fallbacks: ['openai', 'anthropic', 'xai'],
-    model: 'mistral-large-latest',
-    reasoning: 'Mistral provides fast, high-quality responses for general assistance',
+    primary: 'xai',
+    fallbacks: ['mistral', 'openai', 'anthropic'],
+    model: 'grok-3',
+    reasoning: 'xAI Grok provides fast, intelligent responses for general assistance',
   },
 };
 

@@ -300,8 +300,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     maxTokens: 2000,
     mode: 'balanced',
     systemPrompt: '',
-    provider: agent.aiProvider?.primary || 'openai',
-    model: agent.aiProvider?.model || 'gpt-4o',
+    provider: agent.aiProvider?.primary || 'xai',
+    model: agent.aiProvider?.model || 'grok-3',
   });
 
   // Load persisted settings per agent (only non-provider settings)
@@ -340,8 +340,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       maxTokens: 2000,
       mode: 'balanced',
       systemPrompt: '',
-      provider: agent.aiProvider?.primary || 'openai',
-      model: agent.aiProvider?.model || 'gpt-4o',
+      provider: agent.aiProvider?.primary || 'xai',
+      model: agent.aiProvider?.model || 'grok-3',
     });
   }, [agent.aiProvider]);
 

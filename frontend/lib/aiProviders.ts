@@ -247,34 +247,34 @@ export function getAgentProviderOptions(agentId: string): ProviderModelOption[] 
 // ============================================================================
 // GET AGENT-SPECIFIC CANVAS PROVIDER OPTIONS
 // ============================================================================
-// For Canvas Build - Anthropic primary for code generation
-// Order: Anthropic (best code) → Cerebras (fast) → xAI → Gemini
+// For Canvas Build - xAI primary for code generation
+// Order: xAI (default) → Anthropic (best code) → Cerebras (fast) → Gemini
 // User-friendly names - no technical AI brand names exposed
 // ============================================================================
 export function getAgentCanvasProviders(agentId: string, agentName?: string): Record<string, { name: string; models: { id: string; name: string }[] }> {
   return {
-    // 1. Anthropic - Claude (primary, best code quality)
-    anthropic: {
-      name: '✨ Smart Code',
-      models: [
-        { id: 'auto', name: 'Auto (Best Available)' },
-      ],
-    },
-    // 2. Code Builder - Cerebras (fastest for code generation)
-    cerebras: {
-      name: '⚡ Fast Code',
-      models: [
-        { id: 'auto', name: 'Auto (Best Available)' },
-      ],
-    },
-    // 3. Grok - xAI (great for planning & reasoning)
+    // 1. Grok - xAI (default, great for planning & reasoning)
     xai: {
       name: '🧠 Planner',
       models: [
         { id: 'auto', name: 'Auto (Best Available)' },
       ],
     },
-    // 4. Gemini - Google (multimodal, good for UI)
+    // 2. Anthropic - Claude (best code quality) 🔒 Pro
+    anthropic: {
+      name: '✨ Smart Code',
+      models: [
+        { id: 'auto', name: 'Auto (Best Available)' },
+      ],
+    },
+    // 3. Code Builder - Cerebras (fastest for code generation) 🔒 Pro
+    cerebras: {
+      name: '⚡ Fast Code',
+      models: [
+        { id: 'auto', name: 'Auto (Best Available)' },
+      ],
+    },
+    // 4. Gemini - Google (multimodal, good for UI) 🔒 Pro
     gemini: {
       name: '🎨 Designer',
       models: [
@@ -284,9 +284,9 @@ export function getAgentCanvasProviders(agentId: string, agentName?: string): Re
   };
 }
 
-// Canvas Build default provider is Anthropic (best code quality)
+// Canvas Build default provider is xAI (fast, intelligent code generation)
 export function getCanvasDefaultProvider(): string {
-  return 'anthropic';
+  return 'xai';
 }
 
 // Canvas Build default model is auto (let backend pick best)
