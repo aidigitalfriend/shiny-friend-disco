@@ -8,7 +8,8 @@ import { useCanvasProjects, type CanvasProject } from '../hooks/useCanvasProject
 import { useDeployment } from '../hooks/useDeployment';
 import { useCanvasAgent, type ProcessedResult } from '../hooks/useCanvasAgent';
 import { useEditorBridge } from '../hooks/useEditorBridge';
-import { useAuth } from '../../../../contexts/AuthContext';\nimport { useSubscriptionStatus } from '../../../../hooks/useSubscriptionStatus';
+import { useAuth } from '../../../../contexts/AuthContext';
+import { useSubscriptionStatus } from '../../../../hooks/useSubscriptionStatus';
 import ProjectFileTree from './ProjectFileTree';
 import DeploymentPanel from './DeploymentPanel';
 import DeployCredentialsPanel from './DeployCredentialsPanel';
