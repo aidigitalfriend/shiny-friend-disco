@@ -174,7 +174,7 @@ function EnhancedChatLayoutContent({
 
             {/* Mobile Dropdown Menu - Icons only, vertical column */}
             {isMobileMenuOpen && (
-              <div 
+              <div
                 className={`absolute top-[44px] right-2 z-50 rounded-xl shadow-xl border p-2 flex flex-col space-y-1 transition-all bg-white/95 border-neural-100 backdrop-blur-xl`}
               >
                 {/* Canvas */}
@@ -233,7 +233,7 @@ function EnhancedChatLayoutContent({
 
             {/* Click outside to close mobile menu */}
             {isMobileMenuOpen && (
-              <div 
+              <div
                 className="absolute inset-0 z-40"
                 onClick={() => setIsMobileMenuOpen(false)}
               />
@@ -292,7 +292,9 @@ function EnhancedChatLayoutContent({
         {/* Chat Area */}
         <div className="flex-1 flex flex-col min-w-0 relative">
           {/* Children (ChatBox) - Add top padding on mobile for header */}
-          <div className={`flex-1 overflow-hidden ${isMobile ? 'pt-12' : ''}`}>{children}</div>
+          <div className={`flex-1 overflow-hidden ${isMobile ? 'pt-12' : ''}`}>
+            {children}
+          </div>
         </div>
 
         {/* Right Sidebar Panel - mirrors left panel */}

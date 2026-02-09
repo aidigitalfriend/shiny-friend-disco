@@ -8,7 +8,8 @@ const studioAgentConfig: AgentChatConfig = {
   id: 'ai-studio',
   name: 'AI Studio Assistant',
   icon: '✨',
-  description: 'Your personal AI assistant for conversations, coding, and creative projects',
+  description:
+    'Your personal AI assistant for conversations, coding, and creative projects',
   systemPrompt: `You are AI Studio Assistant, a helpful and knowledgeable AI powered by One Last AI. You should:
 - Be helpful, accurate, and conversational
 - Assist with coding, writing, research, and creative tasks
@@ -22,12 +23,19 @@ You are a general-purpose assistant that can help with a wide variety of tasks.`
 I'm your AI assistant — here to help with **coding**, **writing**, **research**, and **problem solving**.
 
 *What would you like to explore today?*`,
-  specialties: ['Coding', 'Writing', 'Research', 'Problem Solving', 'Creative Tasks'],
+  specialties: [
+    'Coding',
+    'Writing',
+    'Research',
+    'Problem Solving',
+    'Creative Tasks',
+  ],
   aiProvider: {
     primary: 'anthropic',
     fallbacks: ['xai', 'openai', 'mistral', 'gemini', 'groq', 'cerebras'],
     model: 'claude-sonnet-4-20250514',
-    reasoning: 'Anthropic Claude provides the best quality responses for general assistance',
+    reasoning:
+      'Anthropic Claude provides the best quality responses for general assistance',
   },
 };
 

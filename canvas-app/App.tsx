@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   GeneratedApp,
   ViewMode as LegacyViewMode,
@@ -32,6 +32,7 @@ import AssetBrowser from './components/sidebar/AssetBrowser';
 import DatabasePanel from './components/sidebar/DatabasePanel';
 import MonitoringDashboard from './components/deploy/MonitoringDashboard';
 import AgentPanel from './components/sidebar/AgentPanel';
+import AnalyticsDrawer from './components/AnalyticsDrawer';
 
 // Preview view mode type (separate from legacy ViewMode)
 type PreviewViewMode = 'desktop' | 'tablet' | 'mobile' | 'code' | 'split';
@@ -117,6 +118,10 @@ const App: React.FC = () => {
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [isCheckingPlan, setIsCheckingPlan] = useState(false);
   const [showThankYou, setShowThankYou] = useState(false);
+
+  // Analytics drawer state
+  const [showAnalytics, setShowAnalytics] = useState(false);
+  const sessionStartTimeRef = useRef<number>(Date.now());
 
   // Check auth & plan status on mount
   useEffect(() => {
@@ -938,6 +943,12 @@ const App: React.FC = () => {
           {/* Spacer */}
           <div className="flex-1" />
 
+          {/* Analytics Button */}
+          <button onClick={() => { setShowAnalytics(true); setRightToolbarOpen(false); }} className="px-3 py-1.5 bg-[#111] border border-cyan-500/30 text-cyan-400 text-[10px] font-bold rounded-lg hover:border-cyan-400/60 hover:text-cyan-300 transition-all active:scale-95 flex items-center gap-1.5" title="Usage Analytics">
+            <Activity className="w-3 h-3" />
+            ANALYTICS
+          </button>
+
           {/* Intro Button */}
           <button onClick={() => setShowOverlay(true)} className="px-3 py-1.5 bg-[#111] border border-emerald-500/30 text-emerald-400 text-[10px] font-bold rounded-lg hover:border-emerald-400/60 hover:text-emerald-300 transition-all active:scale-95 flex items-center gap-1.5">
             <Sparkles className="w-3 h-3" />
@@ -1148,6 +1159,16 @@ const App: React.FC = () => {
       {showDeployPanel && (
         <DeployPanel projectName={currentApp?.name || 'Untitled Project'} files={useEditorStore.getState().files} onClose={() => setShowDeployPanel(false)} onDeployComplete={handleDeployComplete} onFixBuildError={handleFixBuildError} />
       )}
+
+      {/* Analytics Drawer */}
+      <AnalyticsDrawer
+        isOpen={showAnalytics}
+        onClose={() => setShowAnalytics(false)}
+        userId={authUser?.id}
+        sessionStartTime={sessionStartTimeRef.current}
+        chatMessages={currentApp?.history || []}
+        projectId={currentApp?.id}
+      />
     </div>
   );
 };

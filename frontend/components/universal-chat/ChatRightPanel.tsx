@@ -41,9 +41,7 @@ export default function ChatRightPanel({
   return (
     <>
       {/* Right Sidebar Panel */}
-      <div
-        className="w-14 flex-shrink-0 flex flex-col border-l bg-gray-50 border-neural-100 transition-all duration-300"
-      >
+      <div className="w-14 flex-shrink-0 flex flex-col border-l bg-gray-50 border-neural-100 transition-all duration-300">
         {/* Icon buttons container */}
         <div className="flex-1 flex flex-col items-center pt-4 space-y-4">
           {/* Canvas Icon Button */}
@@ -53,9 +51,7 @@ export default function ChatRightPanel({
               className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group bg-gradient-to-r from-brand-600 to-accent-600 shadow-sm hover:shadow-md hover:scale-105"
               title="Open Canvas"
             >
-              <CodeBracketIcon
-                className="w-5 h-5 transition-transform group-hover:scale-110 text-white"
-              />
+              <CodeBracketIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-white" />
             </button>
             <span className="mt-1 text-[9px] text-neural-400">Canvas</span>
           </div>
@@ -73,9 +69,7 @@ export default function ChatRightPanel({
                 className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group hover:bg-brand-50 ring-1 ring-neural-200 hover:ring-brand-300"
                 title="Open in new tab"
               >
-                <ArrowTopRightOnSquareIcon
-                  className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-brand-600"
-                />
+                <ArrowTopRightOnSquareIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-brand-600" />
               </a>
               <span className="mt-1 text-[9px] text-neural-400">External</span>
             </div>

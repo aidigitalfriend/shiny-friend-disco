@@ -2534,12 +2534,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               className="flex items-start gap-3 my-2"
                               {...props}
                             >
-                              <span
-                                className="flex-shrink-0 w-2.5 h-2.5 mt-2 rounded-full bg-gradient-to-r from-brand-600 to-accent-600"
-                              ></span>
-                              <div
-                                className="flex-1 text-neural-600"
-                              >
+                              <span className="flex-shrink-0 w-2.5 h-2.5 mt-2 rounded-full bg-gradient-to-r from-brand-600 to-accent-600"></span>
+                              <div className="flex-1 text-neural-600">
                                 {children}
                               </div>
                             </li>
@@ -2641,8 +2637,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                   style={{
                                     backgroundColor: 'rgba(2, 132, 199, 0.1)',
                                     color: '#0284c7',
-                                    border:
-                                      '1px solid rgba(2, 132, 199, 0.3)',
+                                    border: '1px solid rgba(2, 132, 199, 0.3)',
                                   }}
                                   onMouseEnter={(e) => {
                                     e.currentTarget.style.backgroundColor =
@@ -2722,10 +2717,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         },
                         thead({ children, ...props }) {
                           return (
-                            <thead
-                              className="bg-brand-50"
-                              {...props}
-                            >
+                            <thead className="bg-brand-50" {...props}>
                               {children}
                             </thead>
                           );
@@ -2742,10 +2734,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         },
                         tr({ children, ...props }) {
                           return (
-                            <tr
-                              className="hover:bg-brand-50/50"
-                              {...props}
-                            >
+                            <tr className="hover:bg-brand-50/50" {...props}>
                               {children}
                             </tr>
                           );
@@ -2795,9 +2784,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 </div>
 
                 {message.role === 'assistant' && (
-                  <div
-                    className="flex items-center space-x-1 mt-2 pt-2 border-t relative z-50 border-neural-100"
-                  >
+                  <div className="flex items-center space-x-1 mt-2 pt-2 border-t relative z-50 border-neural-100">
                     <button
                       onClick={() => handleFeedback(message.id, 'up')}
                       className={`p-1.5 rounded-lg transition-all ${
@@ -2820,9 +2807,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     >
                       <HandThumbDownIcon className="w-4 h-4" />
                     </button>
-                    <div
-                      className="w-px h-4 mx-1 bg-neural-200"
-                    />
+                    <div className="w-px h-4 mx-1 bg-neural-200" />
                     <button
                       onClick={() =>
                         handleCopyMessage(message.id, message.content)
@@ -2864,9 +2849,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         <SpeakerWaveIcon className="w-4 h-4" />
                       )}
                     </button>
-                    <div
-                      className="w-px h-4 mx-1 bg-neural-200"
-                    />
+                    <div className="w-px h-4 mx-1 bg-neural-200" />
                     <button
                       onClick={() => handleRegenerateMessage(message.id)}
                       disabled={isLoading}
@@ -2940,9 +2923,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
           {isLoading && (
             <div className="flex justify-start">
-              <div
-                className="rounded-2xl px-4 py-3 shadow-sm bg-white border border-neural-100"
-              >
+              <div className="rounded-2xl px-4 py-3 shadow-sm bg-white border border-neural-100">
                 <div className="flex items-center space-x-2">
                   <div className="flex space-x-1">
                     <div
@@ -2958,9 +2939,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       style={{ animationDelay: '300ms' }}
                     />
                   </div>
-                  <span
-                    className="text-xs text-neural-500"
-                  >
+                  <span className="text-xs text-neural-500">
                     {agent.name} is thinking...
                   </span>
                 </div>

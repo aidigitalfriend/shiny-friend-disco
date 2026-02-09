@@ -47,14 +47,22 @@ function SubscriptionContent() {
           const data = await response.json();
 
           // Check for either hasAccess or hasActiveSubscription (backend response)
-          if ((data.hasAccess || data.hasActiveSubscription) && data.subscription) {
+          if (
+            (data.hasAccess || data.hasActiveSubscription) &&
+            data.subscription
+          ) {
             // ✅ Store active subscription data instead of redirecting
             // Calculate days remaining if not provided
             const subscription = data.subscription;
             if (!subscription.daysUntilRenewal && subscription.expiryDate) {
               const expiry = new Date(subscription.expiryDate);
               const now = new Date();
-              subscription.daysUntilRenewal = Math.max(0, Math.ceil((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+              subscription.daysUntilRenewal = Math.max(
+                0,
+                Math.ceil(
+                  (expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+                )
+              );
             }
             setActiveSubscription(subscription);
 
@@ -376,7 +384,9 @@ function SubscriptionContent() {
                 )}
 
                 <div className="text-center mb-6">
-                  <h3 className="text-2xl font-bold text-neural-800 mb-2">{plan.type}</h3>
+                  <h3 className="text-2xl font-bold text-neural-800 mb-2">
+                    {plan.type}
+                  </h3>
                   <div className="mb-4">
                     <span className="text-4xl font-bold text-brand-600">
                       {plan.price}
