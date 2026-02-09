@@ -6,7 +6,6 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   ArrowTopRightOnSquareIcon,
-  SunIcon,
   SparklesIcon,
   Cog6ToothIcon,
 } from '@heroicons/react/24/outline';
@@ -69,7 +68,7 @@ function EnhancedChatLayoutContent({
   externalUrl,
 }: EnhancedChatLayoutProps) {
   // Use theme from context
-  const { theme, toggleTheme, isNeural } = useChatTheme();
+  const { theme, toggleTheme } = useChatTheme();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isRightPanelCollapsed, setIsRightPanelCollapsed] = useState(true);
@@ -107,16 +106,12 @@ function EnhancedChatLayoutContent({
   };
 
   // Theme-based styles
-  const containerBg = isNeural
-    ? 'neural-bg neural-grid'
-    : 'bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50';
+  const containerBg = 'bg-gray-50';
 
-  const headerBg = isNeural
-    ? 'bg-gray-900/80 border-cyan-500/20 backdrop-blur-xl'
-    : 'bg-white/80 border-gray-200 backdrop-blur-xl';
+  const headerBg = 'bg-white/80 border-gray-200 backdrop-blur-xl';
 
-  const textPrimary = isNeural ? '!text-[#E5E7EB]' : 'text-gray-900';
-  const textSecondary = isNeural ? '!text-[#9CA3AF]' : 'text-gray-600';
+  const textPrimary = 'text-gray-900';
+  const textSecondary = 'text-gray-600';
 
   return (
     <div
@@ -148,11 +143,7 @@ function EnhancedChatLayoutContent({
                 {showSidebar && (
                   <button
                     onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                    className={`p-1 rounded transition-colors ${
-                      isNeural
-                        ? 'hover:bg-gray-800/50 text-gray-400'
-                        : 'hover:bg-gray-100/50 text-gray-500'
-                    }`}
+                    className="p-1 rounded transition-colors hover:bg-gray-100/50 text-gray-500"
                     title="Toggle sidebar"
                   >
                     <ChevronDownIcon className="w-4 h-4" />
@@ -168,12 +159,8 @@ function EnhancedChatLayoutContent({
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 className={`p-1.5 rounded-lg transition-all ${
                   isMobileMenuOpen
-                    ? isNeural
-                      ? 'bg-cyan-500/20 text-cyan-400'
-                      : 'bg-indigo-100/80 text-indigo-600'
-                    : isNeural
-                      ? 'hover:bg-gray-800/50 text-gray-400'
-                      : 'hover:bg-gray-100/50 text-gray-500'
+                    ? 'bg-brand-50 text-brand-600'
+                    : 'hover:bg-gray-100/50 text-gray-500'
                 }`}
                 title="Toggle menu"
               >
@@ -188,11 +175,7 @@ function EnhancedChatLayoutContent({
             {/* Mobile Dropdown Menu - Icons only, vertical column */}
             {isMobileMenuOpen && (
               <div 
-                className={`absolute top-[44px] right-2 z-50 rounded-xl shadow-xl border p-2 flex flex-col space-y-1 transition-all ${
-                  isNeural
-                    ? 'bg-gray-900/95 border-cyan-500/30 backdrop-blur-xl'
-                    : 'bg-white/95 border-gray-200 backdrop-blur-xl'
-                }`}
+                className={`absolute top-[44px] right-2 z-50 rounded-xl shadow-xl border p-2 flex flex-col space-y-1 transition-all bg-white/95 border-neural-100 backdrop-blur-xl`}
               >
                 {/* Canvas */}
                 <button
@@ -200,14 +183,10 @@ function EnhancedChatLayoutContent({
                     setIsMobileCanvasOpen(true);
                     setIsMobileMenuOpen(false);
                   }}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                    isNeural
-                      ? 'hover:bg-cyan-500/20 ring-1 ring-gray-700'
-                      : 'hover:bg-gray-100 ring-1 ring-gray-200'
-                  }`}
+                  className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-brand-50 ring-1 ring-neural-200"
                   title="Canvas"
                 >
-                  <CodeBracketIcon className={`w-5 h-5 ${isNeural ? 'text-cyan-400' : 'text-indigo-500'}`} />
+                  <CodeBracketIcon className="w-5 h-5 text-brand-600" />
                 </button>
 
                 {/* External Link */}
@@ -217,14 +196,10 @@ function EnhancedChatLayoutContent({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                      isNeural
-                        ? 'hover:bg-cyan-500/20 ring-1 ring-gray-700'
-                        : 'hover:bg-gray-100 ring-1 ring-gray-200'
-                    }`}
+                    className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-brand-50 ring-1 ring-neural-200"
                     title="External"
                   >
-                    <ArrowTopRightOnSquareIcon className={`w-5 h-5 ${isNeural ? 'text-gray-400' : 'text-gray-500'}`} />
+                    <ArrowTopRightOnSquareIcon className="w-5 h-5 text-neural-500" />
                   </a>
                 )}
 
@@ -235,18 +210,10 @@ function EnhancedChatLayoutContent({
                       toggleTheme();
                       setIsMobileMenuOpen(false);
                     }}
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                      isNeural
-                        ? 'hover:bg-cyan-500/20 ring-1 ring-gray-700'
-                        : 'hover:bg-gray-100 ring-1 ring-gray-200'
-                    }`}
+                    className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-brand-50 ring-1 ring-neural-200"
                     title="Theme"
                   >
-                    {isNeural ? (
-                      <SunIcon className="w-5 h-5 text-cyan-400" />
-                    ) : (
-                      <SparklesIcon className="w-5 h-5 text-gray-500" />
-                    )}
+                    <SparklesIcon className="w-5 h-5 text-neural-500" />
                   </button>
                 )}
 
@@ -256,14 +223,10 @@ function EnhancedChatLayoutContent({
                     handleSettingsToggle();
                     setIsMobileMenuOpen(false);
                   }}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                    isNeural
-                      ? 'hover:bg-purple-500/20 ring-1 ring-gray-700'
-                      : 'hover:bg-gray-100 ring-1 ring-gray-200'
-                  }`}
+                  className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-brand-50 ring-1 ring-neural-200"
                   title="Settings"
                 >
-                  <Cog6ToothIcon className={`w-5 h-5 ${isNeural ? 'text-purple-400' : 'text-gray-500'}`} />
+                  <Cog6ToothIcon className="w-5 h-5 text-neural-500" />
                 </button>
               </div>
             )}
@@ -350,14 +313,9 @@ function EnhancedChatLayoutContent({
         </div>
       </div>
 
-      {/* Neural Theme Effects */}
-      {isNeural && (
-        <>
-          {/* Corner glow effects */}
-          <div className="absolute top-0 left-0 w-64 h-64 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
-        </>
-      )}
+      {/* Corner accent effects */}
+      <div className="absolute top-0 left-0 w-64 h-64 bg-brand-500/3 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-500/3 rounded-full blur-3xl pointer-events-none" />
 
       {/* Mobile Canvas Mode */}
       <CanvasMode
