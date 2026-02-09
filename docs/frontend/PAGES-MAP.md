@@ -58,21 +58,6 @@
 | `/agents/nid-gaming` | Nid Gaming |
 | `/agents/random` | Random Agent |
 
-#### Demo Pages
-| Route | Purpose |
-|-------|---------|
-| `/agents/multilingual-demo` | Multi-language chat demo |
-| `/agents/neural-chat-demo` | Neural capabilities demo |
-| `/agents/enhanced-chat-demo` | Enhanced UI demo |
-| `/agents/enhanced-demo-working` | Working enhanced demo |
-| `/agents/pdf-demo` | PDF processing demo |
-| `/agents/settings-demo` | Settings panel demo |
-| `/agents/shadcn-chat` | ShadCN chat UI demo |
-| `/agents/voice` | Voice agent demo |
-| `/agents/create` | Custom agent creation |
-| `/agents/categories` | Agent categories |
-| `/agents/multimodal-example` | Multimodal example |
-
 ---
 
 ### Dashboard (`/dashboard/`)

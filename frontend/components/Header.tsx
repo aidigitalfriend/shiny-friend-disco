@@ -20,8 +20,7 @@ export default function Header() {
   // Hide header on agent chat pages and canvas-app
   if (
     (pathname?.startsWith('/agents/') &&
-      pathname !== '/agents' &&
-      pathname !== '/agents/categories') ||
+      pathname !== '/agents') ||
     pathname === '/canvas-app'
   ) {
     return null;

@@ -1042,16 +1042,16 @@ function DashboardContent() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Link
-                href="/agents/create"
+                href="/agents"
                 className="flex items-center p-4 bg-brand-50 rounded-lg hover:bg-brand-100 transition-colors group"
               >
-                <span className="text-2xl mr-3">➕</span>
+                <span className="text-2xl mr-3">🤖</span>
                 <div>
                   <div className="font-medium text-neural-800 group-hover:text-brand-600">
-                    Create New Agent
+                    Chat with Agents
                   </div>
                   <div className="text-sm text-neural-600">
-                    Deploy a new AI agent
+                    Explore AI agents
                   </div>
                 </div>
               </Link>

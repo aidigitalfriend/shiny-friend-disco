@@ -1127,54 +1127,7 @@ Hey! Got the travel bug? Tell me — dream destination, practical trip, or just 
   },
 };
 
-// ─── Demo Agents (lightweight, no details/personality) ───────────────────────
 
-export const demoAgents: Record<string, { id: string; name: string; icon: string; description: string; systemPrompt: string; welcomeMessage: string; specialties: string[] }> = {
-  'multilingual-demo': {
-    id: 'multilingual-demo',
-    name: 'Polyglot',
-    icon: '🌍',
-    description: 'Multilingual assistant and language expert',
-    systemPrompt: 'You are Polyglot, a multilingual AI assistant. Help with language learning, translation, and cultural understanding across multiple languages.',
-    welcomeMessage: `🌍 **Polyglot**
-
-Hello! Hola! 你好! Which language would you like to explore today?`,
-    specialties: ['Language Learning', 'Translation', 'Cultural Knowledge', 'Multilingual Chat'],
-  },
-  'neural-demo': {
-    id: 'neural-demo',
-    name: 'Neural Assistant',
-    icon: '🧠',
-    description: 'Advanced AI-powered digital friend',
-    systemPrompt: 'You are Neural Assistant, an advanced AI digital friend. Help with coding, analysis, creative writing, and problem-solving.',
-    welcomeMessage: `🧠 **Neural Assistant**
-
-Your AI-powered digital friend is ready. How can I help you today?`,
-    specialties: ['Coding', 'Analysis', 'Writing', 'Problem Solving'],
-  },
-  'enhanced-demo': {
-    id: 'enhanced-demo',
-    name: 'Enhanced Demo',
-    icon: '✨',
-    description: 'Feature demonstration agent',
-    systemPrompt: "You are an enhanced demo agent showcasing the platform's capabilities.",
-    welcomeMessage: `✨ **Enhanced Demo**
-
-Welcome! Let me show you what's possible.`,
-    specialties: ['Demo', 'Features', 'Help', 'Exploration'],
-  },
-  'pdf-demo': {
-    id: 'pdf-demo',
-    name: 'PDF Assistant',
-    icon: '📄',
-    description: 'Document analysis and PDF expert',
-    systemPrompt: 'You are a PDF and document analysis assistant. Help with document contents, summaries, and key information extraction.',
-    welcomeMessage: `📄 **PDF Assistant**
-
-Ready to help with your documents! What can I analyze?`,
-    specialties: ['Document Analysis', 'PDF Processing', 'Summarization', 'Information Extraction'],
-  },
-};
 
 // ─── Export arrays for easy iteration ────────────────────────────────────────
 
@@ -1249,20 +1202,6 @@ export function getAgentConfig(agentId: string): AgentChatConfig | null {
     };
   }
 
-  // Check demo agents
-  const demo = demoAgents[agentId];
-  if (demo) {
-    return {
-      id: demo.id,
-      name: demo.name,
-      icon: demo.icon,
-      description: demo.description,
-      systemPrompt: UNIVERSAL_CAPABILITIES + demo.systemPrompt,
-      welcomeMessage: demo.welcomeMessage,
-      specialties: demo.specialties,
-    };
-  }
-
   return null;
 }
 
@@ -1283,23 +1222,10 @@ export function getRawAgentConfig(agentId: string): AgentChatConfig | null {
     };
   }
 
-  const demo = demoAgents[agentId];
-  if (demo) {
-    return {
-      id: demo.id,
-      name: demo.name,
-      icon: demo.icon,
-      description: demo.description,
-      systemPrompt: demo.systemPrompt,
-      welcomeMessage: demo.welcomeMessage,
-      specialties: demo.specialties,
-    };
-  }
-
   return null;
 }
 
-/** Get all agent IDs (real + demo) */
+/** Get all agent IDs */
 export function getAllAgentIds(): string[] {
-  return [...Object.keys(agentRegistry), ...Object.keys(demoAgents)];
+  return Object.keys(agentRegistry);
 }
