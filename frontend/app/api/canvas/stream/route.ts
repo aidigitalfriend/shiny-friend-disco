@@ -501,7 +501,15 @@ async function streamWithXAI(
       });
     }
 
-    messages.push({ role: 'user', content: prompt });
+    // Detect confirmation messages and inject a strong code-generation directive
+    // Grok tends to just say "building it now!" without actually outputting code
+    const confirmWords = /^(yes|yeah|yep|go ahead|build it|do it|sure|ok|okay|sounds good|perfect|exactly|correct|that'?s right|start|let'?s go|make it|create it|go for it)[.!]?\s*$/i;
+    let finalPrompt = prompt;
+    if (history && history.length > 0 && confirmWords.test(prompt.trim())) {
+      finalPrompt = `${prompt}\n\n[INSTRUCTION: The user confirmed. Output the COMPLETE HTML code now. Start immediately with <!DOCTYPE html> — do not write any conversational text before the code. Generate a fully working, beautifully designed page.]`;
+    }
+
+    messages.push({ role: 'user', content: finalPrompt });
 
     const actualModel = (modelId && modelId !== 'auto') ? modelId : 'grok-3';
 
