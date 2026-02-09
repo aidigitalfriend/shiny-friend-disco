@@ -110,6 +110,14 @@ export default function ChatSessionSidebar({
     if (e.key === 'Escape') handleRenameCancel();
   };
 
+  // Generate initials from agent name (e.g. "Drama Queen" -> "DQ")
+  const agentInitials = agentName
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+
   // ── Collapsed state ────────────────────────────────────
   if (isCollapsed) {
     return (
@@ -132,6 +140,29 @@ export default function ChatSessionSidebar({
           title="Expand sidebar"
         >
           <ChevronRightIcon className="w-5 h-5 text-neural-500" />
+        </button>
+
+        {/* Agent initials */}
+        <div
+          className="mx-auto w-8 h-8 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 flex items-center justify-center"
+          title={agentName}
+        >
+          <span className="text-[10px] font-bold text-white">{agentInitials}</span>
+        </div>
+
+        {/* Search button */}
+        <button
+          onClick={() => {
+            if (onToggleCollapse) onToggleCollapse();
+            setTimeout(() => {
+              setIsSearchOpen(true);
+              setTimeout(() => searchInputRef.current?.focus(), 200);
+            }, 300);
+          }}
+          className="p-3 hover:bg-neural-100 transition-colors"
+          title="Search conversations"
+        >
+          <MagnifyingGlassIcon className="w-5 h-5 text-neural-500" />
         </button>
 
         {/* New chat button */}
@@ -194,11 +225,11 @@ export default function ChatSessionSidebar({
       {/* ── Agent Header ────────────────────────────────── */}
       <div className="flex-shrink-0 p-3 space-y-3">
         {/* Agent info card with action icons */}
-        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-4 shadow-sm">
-          <div className="flex items-center space-x-3">
-            <span className="text-2xl">{agentIcon}</span>
+        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-3 shadow-sm">
+          <div className="flex items-center space-x-2">
+            <span className="text-lg">{agentIcon}</span>
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-white truncate">{agentName}</h3>
+              <h3 className="text-sm font-bold text-white truncate">{agentName}</h3>
               <p className="text-xs text-white/70">
                 {sessions.length} conversation{sessions.length !== 1 ? 's' : ''}
               </p>
