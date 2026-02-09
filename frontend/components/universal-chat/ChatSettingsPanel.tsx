@@ -193,7 +193,6 @@ export default function ChatSettingsPanel({
   // Left panel mode (like sessions sidebar)
   if (isLeftPanel) {
     return (
-      <>
       <div
         className={`w-72 flex-shrink-0 flex flex-col h-full border-r ${panelStyles} transition-all duration-300`}
       >
@@ -346,13 +345,11 @@ export default function ChatSettingsPanel({
           </button>
         </div>
       </div>
-    </div>
     );
   }
 
   // Original floating panel mode
   return (
-    <>
     <div
       ref={panelRef}
       className={`absolute right-4 top-16 z-50 w-[420px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-2xl border overflow-hidden backdrop-blur-xl ${panelStyles}`}
@@ -609,6 +606,5 @@ export default function ChatSettingsPanel({
         </div>
       </div>
     </div>
-    </>
   );
 }
