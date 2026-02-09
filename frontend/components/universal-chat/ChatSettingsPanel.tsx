@@ -251,7 +251,7 @@ export default function ChatSettingsPanel({
       {/* ── PRESETS ────────────────────────────────────────── */}
       <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-5">
         <h4 className="text-sm font-semibold text-neural-700 mb-3">Presets</h4>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 gap-2">
           {Object.entries(NEURAL_PRESETS).map(([key, preset]) => {
             const Icon = preset.icon;
             const isActive = activePreset === key;
