@@ -67,8 +67,6 @@ export default function ChatSessionSidebar({
   const inputRef = useRef<HTMLInputElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const isNeural = theme === 'neural';
-
   // Close menu on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -112,35 +110,12 @@ export default function ChatSessionSidebar({
     if (e.key === 'Escape') handleRenameCancel();
   };
 
-  // Theme styles
-  const sidebarBg = isNeural
-    ? 'bg-gray-900/95 border-cyan-500/20'
-    : 'bg-white border-gray-200';
-
-  const headerBg = isNeural
-    ? 'bg-gradient-to-r from-cyan-600/20 to-purple-600/20 border-b border-cyan-500/20'
-    : 'bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200';
-
-  const sessionItemBg = isNeural
-    ? 'bg-gray-800/50 hover:bg-gray-800 border-gray-700/50'
-    : 'bg-gray-50 hover:bg-gray-100 border-gray-200';
-
-  const sessionItemActive = isNeural
-    ? 'bg-cyan-500/20 border-cyan-500/50 shadow-lg shadow-cyan-500/10'
-    : 'bg-indigo-100 border-indigo-300 shadow-sm';
-
-  const textPrimary = isNeural ? '!text-[#E5E7EB]' : 'text-gray-900';
-  const textSecondary = isNeural ? '!text-[#9CA3AF]' : 'text-gray-500';
-  const textMuted = isNeural ? '!text-[#6B7280]' : 'text-gray-400';
-
-  // Collapsed state
+  // ── Collapsed state ────────────────────────────────────
   if (isCollapsed) {
     return (
-      <div
-        className={`w-12 flex-shrink-0 flex flex-col border-r ${sidebarBg} transition-all duration-300`}
-      >
+      <div className="w-12 flex-shrink-0 flex flex-col border-r bg-gray-50 border-neural-200 transition-all duration-300">
         {/* Company Logo - Collapsed */}
-        <div className="p-2 flex justify-center border-b border-gray-700/30">
+        <div className="p-2 flex justify-center border-b border-neural-100">
           <Image
             src="/images/logos/company-logo.png"
             alt="OnelastAI"
@@ -153,27 +128,19 @@ export default function ChatSessionSidebar({
         {/* Toggle button */}
         <button
           onClick={onToggleCollapse}
-          className={`p-3 hover:bg-opacity-20 ${
-            isNeural ? 'hover:bg-cyan-500' : 'hover:bg-gray-200'
-          } transition-colors`}
+          className="p-3 hover:bg-neural-100 transition-colors"
           title="Expand sidebar"
         >
-          <ChevronRightIcon className={`w-5 h-5 ${textSecondary}`} />
+          <ChevronRightIcon className="w-5 h-5 text-neural-500" />
         </button>
 
         {/* New chat button */}
         <button
           onClick={onNewChat}
-          className={`p-3 hover:bg-opacity-20 ${
-            isNeural ? 'hover:bg-cyan-500' : 'hover:bg-gray-200'
-          } transition-colors`}
+          className="p-3 hover:bg-neural-100 transition-colors"
           title="New chat"
         >
-          <PlusIcon
-            className={`w-5 h-5 ${
-              isNeural ? 'text-cyan-400' : 'text-indigo-500'
-            }`}
-          />
+          <PlusIcon className="w-5 h-5 text-brand-500" />
         </button>
 
         {/* Session indicators */}
@@ -182,24 +149,14 @@ export default function ChatSessionSidebar({
             <button
               key={session.id}
               onClick={() => onSelectSession(session.id)}
-              className={`w-full p-2 flex justify-center ${
-                session.id === activeSessionId
-                  ? isNeural
-                    ? 'text-cyan-400'
-                    : 'text-indigo-600'
-                  : textMuted
-              }`}
+              className="w-full p-2 flex justify-center"
               title={session.name}
             >
               <div
                 className={`w-2 h-2 rounded-full ${
                   session.id === activeSessionId
-                    ? isNeural
-                      ? 'bg-cyan-400'
-                      : 'bg-indigo-500'
-                    : isNeural
-                    ? 'bg-gray-600'
-                    : 'bg-gray-300'
+                    ? 'bg-brand-500'
+                    : 'bg-neural-300'
                 }`}
               />
             </button>
@@ -210,11 +167,9 @@ export default function ChatSessionSidebar({
   }
 
   return (
-    <div
-      className={`w-72 flex-shrink-0 flex flex-col h-full border-r ${sidebarBg} transition-all duration-300`}
-    >
-      {/* Company Logo Header - Expanded */}
-      <div className={`px-4 py-3 border-b ${isNeural ? 'border-gray-700/50' : 'border-gray-200'} flex items-center justify-between`}>
+    <div className="w-72 flex-shrink-0 flex flex-col h-full border-r bg-gray-50 border-neural-200 transition-all duration-300">
+      {/* ── Company Logo Header ─────────────────────────── */}
+      <div className="px-4 py-3 border-b border-neural-100 flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Image
             src="/images/logos/company-logo.png"
@@ -223,43 +178,38 @@ export default function ChatSessionSidebar({
             height={28}
             className="object-contain"
           />
-          <p className={`text-[11px] ${textSecondary}`}>
-            AI Digital Friend
-          </p>
+          <p className="text-[11px] text-neural-500">AI Digital Friend</p>
         </div>
         {onToggleCollapse && (
           <button
             onClick={onToggleCollapse}
-            className={`p-1.5 rounded-lg transition-colors ${
-              isNeural ? 'hover:bg-gray-800' : 'hover:bg-gray-200'
-            }`}
+            className="p-1.5 rounded-lg transition-colors hover:bg-neural-100"
             title="Collapse sidebar"
           >
-            <ChevronLeftIcon className={`w-4 h-4 ${textSecondary}`} />
+            <ChevronLeftIcon className="w-4 h-4 text-neural-500" />
           </button>
         )}
       </div>
 
-      {/* Agent Header - Fixed */}
-      <div className={`${headerBg} p-4 flex-shrink-0`}>
-        <div className="flex items-center space-x-2 mb-3">
-          <span className="text-2xl">{agentIcon}</span>
-          <div>
-            <h3 className={`font-bold ${textPrimary}`}>{agentName}</h3>
-            <p className={`text-xs ${textSecondary}`}>
-              {sessions.length} conversation{sessions.length !== 1 ? 's' : ''}
-            </p>
+      {/* ── Agent Header ────────────────────────────────── */}
+      <div className="p-4 flex-shrink-0 bg-white border-b border-neural-100">
+        {/* Agent info card */}
+        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-4 mb-3">
+          <div className="flex items-center space-x-3">
+            <span className="text-2xl">{agentIcon}</span>
+            <div>
+              <h3 className="font-bold text-white">{agentName}</h3>
+              <p className="text-xs text-white/70">
+                {sessions.length} conversation{sessions.length !== 1 ? 's' : ''}
+              </p>
+            </div>
           </div>
         </div>
 
         {/* New Chat Button */}
         <button
           onClick={onNewChat}
-          className={`w-full py-2.5 px-4 rounded-xl font-medium transition-all flex items-center justify-center space-x-2 ${
-            isNeural
-              ? 'bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white shadow-lg shadow-cyan-500/25'
-              : 'bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-md'
-          }`}
+          className="w-full py-2.5 px-4 rounded-xl font-medium transition-all flex items-center justify-center space-x-2 bg-gradient-to-r from-brand-500 to-accent-500 hover:from-brand-600 hover:to-accent-600 text-white shadow-sm hover:shadow-md"
         >
           <SparklesIcon className="w-4 h-4" />
           <span>New Conversation</span>
@@ -269,31 +219,24 @@ export default function ChatSessionSidebar({
         <div className="mt-3">
           {isSearchOpen ? (
             <div className="flex items-center space-x-2">
-              <div
-                className={`flex-1 flex items-center rounded-lg px-3 py-2 ${
-                  isNeural
-                    ? 'bg-gray-800 border border-cyan-500/50'
-                    : 'bg-white border border-gray-300'
-                }`}
-              >
-                <MagnifyingGlassIcon className={`w-4 h-4 mr-2 ${textMuted}`} />
+              <div className="flex-1 flex items-center rounded-xl px-3 py-2 bg-neural-50 border border-neural-200 focus-within:border-brand-300 transition-colors">
+                <MagnifyingGlassIcon className="w-4 h-4 mr-2 text-neural-400" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search chats..."
-                  className={`flex-1 bg-transparent outline-none text-sm ${textPrimary} placeholder:${textMuted}`}
+                  className="flex-1 bg-transparent outline-none text-sm text-neural-800 placeholder:text-neural-400"
                   autoFocus
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className={`p-0.5 rounded ${
-                      isNeural ? 'hover:bg-gray-700' : 'hover:bg-gray-100'
-                    }`}
+                    className="p-0.5 rounded hover:bg-neural-100"
+                    title="Clear search"
                   >
-                    <XMarkIcon className={`w-4 h-4 ${textMuted}`} />
+                    <XMarkIcon className="w-4 h-4 text-neural-400" />
                   </button>
                 )}
               </div>
@@ -302,11 +245,8 @@ export default function ChatSessionSidebar({
                   setIsSearchOpen(false);
                   setSearchQuery('');
                 }}
-                className={`p-2 rounded-lg ${
-                  isNeural
-                    ? 'hover:bg-gray-800 text-gray-400'
-                    : 'hover:bg-gray-100 text-gray-500'
-                }`}
+                className="p-2 rounded-lg hover:bg-neural-100 text-neural-500"
+                title="Close search"
               >
                 <XMarkIcon className="w-4 h-4" />
               </button>
@@ -317,11 +257,7 @@ export default function ChatSessionSidebar({
                 setIsSearchOpen(true);
                 setTimeout(() => searchInputRef.current?.focus(), 100);
               }}
-              className={`w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-lg transition-colors ${
-                isNeural
-                  ? 'bg-gray-800/50 hover:bg-gray-800 text-gray-400 hover:text-cyan-400'
-                  : 'bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-700'
-              }`}
+              className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-xl transition-colors bg-neural-50 hover:bg-neural-100 text-neural-500 hover:text-neural-700 border border-neural-200"
             >
               <MagnifyingGlassIcon className="w-4 h-4" />
               <span className="text-sm">Search conversations</span>
@@ -330,7 +266,7 @@ export default function ChatSessionSidebar({
         </div>
       </div>
 
-      {/* Sessions List */}
+      {/* ── Sessions List ───────────────────────────────── */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar">
         {(() => {
           // Filter sessions based on search query
@@ -346,7 +282,7 @@ export default function ChatSessionSidebar({
 
           if (sessions.length === 0) {
             return (
-              <div className={`text-center py-8 ${textMuted}`}>
+              <div className="text-center py-8 text-neural-400">
                 <ChatBubbleLeftIcon className="w-10 h-10 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">No conversations yet</p>
                 <p className="text-xs mt-1">Start a new chat to begin</p>
@@ -356,7 +292,7 @@ export default function ChatSessionSidebar({
 
           if (filteredSessions.length === 0) {
             return (
-              <div className={`text-center py-8 ${textMuted}`}>
+              <div className="text-center py-8 text-neural-400">
                 <MagnifyingGlassIcon className="w-10 h-10 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">No matching conversations</p>
                 <p className="text-xs mt-1">Try a different search term</p>
@@ -372,7 +308,9 @@ export default function ChatSessionSidebar({
               <div
                 key={session.id}
                 className={`group rounded-xl border p-3 transition-all cursor-pointer ${
-                  isActive ? sessionItemActive : sessionItemBg
+                  isActive
+                    ? 'bg-brand-50 border-brand-300 shadow-sm'
+                    : 'bg-white border-neural-100 hover:shadow-sm hover:border-brand-200'
                 }`}
                 onClick={() => !isRenaming && onSelectSession(session.id)}
               >
@@ -386,28 +324,21 @@ export default function ChatSessionSidebar({
                         onChange={(e) => setRenameValue(e.target.value)}
                         onKeyDown={handleKeyDown}
                         onBlur={handleRenameConfirm}
-                        className={`w-full px-2 py-1 rounded text-sm border ${
-                          isNeural
-                            ? 'bg-gray-800 border-cyan-500 text-gray-100'
-                            : 'bg-white border-indigo-300 text-gray-900'
-                        } focus:outline-none`}
+                        placeholder="Rename conversation"
+                        className="w-full px-2 py-1 rounded-lg text-sm border bg-white border-brand-300 text-neural-800 focus:outline-none focus:ring-2 focus:ring-brand-200"
                         onClick={(e) => e.stopPropagation()}
                       />
                     ) : (
                       <>
-                        <h4
-                          className={`font-medium text-sm truncate ${textPrimary}`}
-                        >
+                        <h4 className={`font-medium text-sm truncate ${isActive ? 'text-brand-700' : 'text-neural-800'}`}>
                           {session.name}
                         </h4>
                         {session.lastMessage && (
-                          <p className={`text-xs truncate mt-0.5 ${textMuted}`}>
+                          <p className="text-xs truncate mt-0.5 text-neural-500">
                             {session.lastMessage}
                           </p>
                         )}
-                        <div
-                          className={`flex items-center space-x-2 mt-1.5 text-xs ${textMuted}`}
-                        >
+                        <div className="flex items-center space-x-2 mt-1.5 text-xs text-neural-400">
                           {session.messageCount !== undefined && (
                             <span>{session.messageCount} messages</span>
                           )}
@@ -435,33 +366,20 @@ export default function ChatSessionSidebar({
                             openMenuId === session.id ? null : session.id
                           );
                         }}
-                        className={`p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity ${
-                          isNeural ? 'hover:bg-gray-700' : 'hover:bg-gray-200'
-                        }`}
+                        className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-neural-100"
+                        title="More options"
                       >
-                        <EllipsisVerticalIcon
-                          className={`w-4 h-4 ${textSecondary}`}
-                        />
+                        <EllipsisVerticalIcon className="w-4 h-4 text-neural-500" />
                       </button>
 
                       {openMenuId === session.id && (
-                        <div
-                          className={`absolute right-0 top-full mt-1 w-36 rounded-lg shadow-xl border z-50 py-1 ${
-                            isNeural
-                              ? 'bg-gray-800 border-gray-700'
-                              : 'bg-white border-gray-200'
-                          }`}
-                        >
+                        <div className="absolute right-0 top-full mt-1 w-36 rounded-xl shadow-lg border z-50 py-1 bg-white border-neural-100">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               handleRenameStart(session);
                             }}
-                            className={`w-full px-3 py-2 text-left text-sm flex items-center space-x-2 ${
-                              isNeural
-                                ? 'hover:bg-gray-700 text-gray-200'
-                                : 'hover:bg-gray-100 text-gray-700'
-                            }`}
+                            className="w-full px-3 py-2 text-left text-sm flex items-center space-x-2 hover:bg-neural-50 text-neural-700"
                           >
                             <PencilIcon className="w-4 h-4" />
                             <span>Rename</span>
@@ -473,11 +391,7 @@ export default function ChatSessionSidebar({
                                 onExportSession(session.id);
                                 setOpenMenuId(null);
                               }}
-                              className={`w-full px-3 py-2 text-left text-sm flex items-center space-x-2 ${
-                                isNeural
-                                  ? 'hover:bg-gray-700 text-gray-200'
-                                  : 'hover:bg-gray-100 text-gray-700'
-                              }`}
+                              className="w-full px-3 py-2 text-left text-sm flex items-center space-x-2 hover:bg-neural-50 text-neural-700"
                             >
                               <ArrowDownTrayIcon className="w-4 h-4" />
                               <span>Export</span>
@@ -491,11 +405,7 @@ export default function ChatSessionSidebar({
                               }
                               setOpenMenuId(null);
                             }}
-                            className={`w-full px-3 py-2 text-left text-sm flex items-center space-x-2 ${
-                              isNeural
-                                ? 'hover:bg-red-500/20 text-red-400'
-                                : 'hover:bg-red-50 text-red-600'
-                            }`}
+                            className="w-full px-3 py-2 text-left text-sm flex items-center space-x-2 hover:bg-red-50 text-red-600"
                           >
                             <TrashIcon className="w-4 h-4" />
                             <span>Delete</span>
@@ -511,21 +421,11 @@ export default function ChatSessionSidebar({
         })()}
       </div>
 
-      {/* Footer */}
-      <div
-        className={`p-3 border-t ${
-          isNeural ? 'border-gray-800' : 'border-gray-200'
-        }`}
-      >
-        <div className={`text-xs ${textMuted} text-center`}>
-          {isNeural ? (
-            <span className="flex items-center justify-center space-x-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              <span>Neural Link Active</span>
-            </span>
-          ) : (
-            <span>Powered by AI</span>
-          )}
+      {/* ── Footer ──────────────────────────────────────── */}
+      <div className="p-3 border-t border-neural-100">
+        <div className="text-xs text-neural-400 text-center flex items-center justify-center space-x-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
+          <span>Powered by AI</span>
         </div>
       </div>
     </div>

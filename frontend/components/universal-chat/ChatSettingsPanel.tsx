@@ -199,22 +199,39 @@ export default function ChatSettingsPanel({
           className="flex items-center gap-2 w-full px-5 py-3 hover:bg-neural-50 transition-colors"
         >
           <SignalIcon className="w-4 h-4 text-brand-500" />
-          <span className="text-sm font-semibold text-neural-700">Engine Details</span>
+          <span className="text-sm font-semibold text-neural-700">
+            Engine Details
+          </span>
           <div className="flex-1" />
-          <span className="text-xs text-neural-400">{showEngineState ? '▾' : '▸'}</span>
+          <span className="text-xs text-neural-400">
+            {showEngineState ? '▾' : '▸'}
+          </span>
         </button>
         {showEngineState && (
           <div className="px-5 pb-4 space-y-2.5 border-t border-neural-100 pt-3">
             {[
               { label: 'Status', value: 'Active', accent: false },
-              { label: 'Context', value: `${(settings.maxTokens / 1000).toFixed(1)}k tokens`, accent: false },
+              {
+                label: 'Context',
+                value: `${(settings.maxTokens / 1000).toFixed(1)}k tokens`,
+                accent: false,
+              },
               { label: 'Provider', value: 'One Last AI', accent: true },
-              { label: 'Temperature', value: getTemperatureLabel(settings.temperature), accent: false },
+              {
+                label: 'Temperature',
+                value: getTemperatureLabel(settings.temperature),
+                accent: false,
+              },
               { label: 'Streaming', value: 'Enabled', accent: true },
             ].map((row) => (
-              <div key={row.label} className="flex items-center justify-between">
+              <div
+                key={row.label}
+                className="flex items-center justify-between"
+              >
                 <span className="text-sm text-neural-500">{row.label}</span>
-                <span className={`text-sm font-medium ${row.accent ? 'text-brand-600' : 'text-neural-800'}`}>
+                <span
+                  className={`text-sm font-medium ${row.accent ? 'text-brand-600' : 'text-neural-800'}`}
+                >
                   {row.value}
                 </span>
               </div>
@@ -226,17 +243,26 @@ export default function ChatSettingsPanel({
       {/* ── SYSTEM PROMPT ─────────────────────────────────── */}
       <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-5">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-semibold text-neural-700">System Prompt</h4>
+          <h4 className="text-sm font-semibold text-neural-700">
+            System Prompt
+          </h4>
           <button
             onClick={() => setPromptReadOnly(!promptReadOnly)}
             className="flex items-center gap-1.5 text-xs font-medium text-neural-400 hover:text-brand-600 transition-colors"
           >
-            {promptReadOnly ? <EyeSlashIcon className="w-3.5 h-3.5" /> : <EyeIcon className="w-3.5 h-3.5" />}
+            {promptReadOnly ? (
+              <EyeSlashIcon className="w-3.5 h-3.5" />
+            ) : (
+              <EyeIcon className="w-3.5 h-3.5" />
+            )}
             <span>{promptReadOnly ? 'Locked' : 'Editing'}</span>
           </button>
         </div>
         <textarea
-          value={settings.systemPrompt || 'You are a friendly AI assistant for One Last AI. Be helpful, conversational, and supportive.'}
+          value={
+            settings.systemPrompt ||
+            'You are a friendly AI assistant for One Last AI. Be helpful, conversational, and supportive.'
+          }
           onChange={(e) => onUpdateSettings({ systemPrompt: e.target.value })}
           readOnly={promptReadOnly}
           rows={4}
@@ -255,7 +281,8 @@ export default function ChatSettingsPanel({
           {Object.entries(NEURAL_PRESETS).map(([key, preset]) => {
             const Icon = preset.icon;
             const isActive = activePreset === key;
-            const gradient = PRESET_COLORS[key] || 'from-brand-500 to-accent-500';
+            const gradient =
+              PRESET_COLORS[key] || 'from-brand-500 to-accent-500';
             return (
               <button
                 key={key}
@@ -266,10 +293,14 @@ export default function ChatSettingsPanel({
                     : 'border-neural-100 bg-white hover:shadow-sm hover:border-brand-200'
                 }`}
               >
-                <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center flex-shrink-0 ${isActive ? 'scale-110' : 'group-hover:scale-105'} transition-transform`}>
+                <div
+                  className={`w-8 h-8 rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center flex-shrink-0 ${isActive ? 'scale-110' : 'group-hover:scale-105'} transition-transform`}
+                >
                   <Icon className="w-4 h-4 text-white" />
                 </div>
-                <span className={`text-xs font-semibold ${isActive ? 'text-brand-600' : 'text-neural-700 group-hover:text-brand-600'} transition-colors`}>
+                <span
+                  className={`text-xs font-semibold ${isActive ? 'text-brand-600' : 'text-neural-700 group-hover:text-brand-600'} transition-colors`}
+                >
                   {preset.name}
                 </span>
               </button>
@@ -292,7 +323,9 @@ export default function ChatSettingsPanel({
           max="2"
           step="0.1"
           value={settings.temperature}
-          onChange={(e) => onUpdateSettings({ temperature: parseFloat(e.target.value) })}
+          onChange={(e) =>
+            onUpdateSettings({ temperature: parseFloat(e.target.value) })
+          }
           title="Adjust temperature"
           className="w-full h-2 rounded-full appearance-none cursor-pointer bg-neural-200 accent-brand-500"
         />
@@ -317,7 +350,9 @@ export default function ChatSettingsPanel({
           max="8192"
           step="256"
           value={settings.maxTokens}
-          onChange={(e) => onUpdateSettings({ maxTokens: parseInt(e.target.value) })}
+          onChange={(e) =>
+            onUpdateSettings({ maxTokens: parseInt(e.target.value) })
+          }
           title="Adjust max tokens"
           className="w-full h-2 rounded-full appearance-none cursor-pointer bg-neural-200 accent-brand-500"
         />
@@ -330,18 +365,26 @@ export default function ChatSettingsPanel({
 
       {/* ── RESPONSE STYLE ────────────────────────────────── */}
       <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-5">
-        <h4 className="text-sm font-semibold text-neural-700 mb-3">Response Style</h4>
+        <h4 className="text-sm font-semibold text-neural-700 mb-3">
+          Response Style
+        </h4>
         <div className="grid grid-cols-3 gap-2">
           {(['concise', 'balanced', 'detailed'] as const).map((style) => {
             const isActive =
               (style === 'concise' && settings.maxTokens <= 1500) ||
-              (style === 'balanced' && settings.maxTokens > 1500 && settings.maxTokens <= 3000) ||
+              (style === 'balanced' &&
+                settings.maxTokens > 1500 &&
+                settings.maxTokens <= 3000) ||
               (style === 'detailed' && settings.maxTokens > 3000);
             return (
               <button
                 key={style}
                 onClick={() => {
-                  const tokenMap = { concise: 1024, balanced: 2048, detailed: 4096 };
+                  const tokenMap = {
+                    concise: 1024,
+                    balanced: 2048,
+                    detailed: 4096,
+                  };
                   onUpdateSettings({ maxTokens: tokenMap[style] });
                 }}
                 className={`px-3 py-2 rounded-xl text-xs font-semibold capitalize transition-all duration-200 ${
@@ -363,14 +406,18 @@ export default function ChatSettingsPanel({
           <div className="flex items-center justify-between">
             <span className="text-sm text-neural-500">Context Memory</span>
             <div className="text-right">
-              <span className="text-sm font-bold text-accent-600">{Math.round(settings.maxTokens / 100)}</span>
+              <span className="text-sm font-bold text-accent-600">
+                {Math.round(settings.maxTokens / 100)}
+              </span>
               <span className="text-xs text-neural-400 ml-1">msgs</span>
             </div>
           </div>
           <div className="border-t border-neural-100" />
           <div className="flex items-center justify-between">
             <span className="text-sm text-neural-500">Agent</span>
-            <span className="text-sm font-semibold text-neural-800">{agentName}</span>
+            <span className="text-sm font-semibold text-neural-800">
+              {agentName}
+            </span>
           </div>
         </div>
       </div>
