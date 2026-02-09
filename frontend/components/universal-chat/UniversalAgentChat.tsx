@@ -3067,7 +3067,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               className={`p-2.5 rounded-xl transition-all ${
                 isRecording
                   ? 'bg-red-500 text-white animate-pulse ring-2 ring-red-300 ring-offset-2'
-                  : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700 border border-gray-200 cursor-pointer'
+                  : 'bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow-sm hover:from-brand-700 hover:to-accent-700 cursor-pointer'
               }`}
               title={
                 isRecording
@@ -3087,7 +3087,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="p-2.5 rounded-xl transition-all bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700 border border-gray-200"
+              className="p-2.5 rounded-xl transition-all bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow-sm hover:from-brand-700 hover:to-accent-700"
               title="Upload File"
             >
               <PaperClipIcon className="w-5 h-5" />
@@ -3102,7 +3102,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   setShowVoiceUpgradeModal(true);
                 }
               }}
-              className="p-2.5 rounded-xl transition-all bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700 border border-gray-200"
+              className="p-2.5 rounded-xl transition-all bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow-sm hover:from-brand-700 hover:to-accent-700"
               title="Voice Conversation (Premium)"
             >
               <PhoneIcon className="w-5 h-5" />

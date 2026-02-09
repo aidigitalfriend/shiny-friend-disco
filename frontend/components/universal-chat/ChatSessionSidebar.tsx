@@ -147,7 +147,9 @@ export default function ChatSessionSidebar({
           className="mx-auto w-8 h-8 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 flex items-center justify-center"
           title={agentName}
         >
-          <span className="text-[10px] font-bold text-white">{agentInitials}</span>
+          <span className="text-[10px] font-bold text-white">
+            {agentInitials}
+          </span>
         </div>
 
         {/* Search button */}
@@ -229,7 +231,9 @@ export default function ChatSessionSidebar({
           <div className="flex items-center space-x-2">
             <span className="text-lg">{agentIcon}</span>
             <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-bold text-white truncate">{agentName}</h3>
+              <h3 className="text-sm font-bold text-white truncate">
+                {agentName}
+              </h3>
               <p className="text-xs text-white/70">
                 {sessions.length} conversation{sessions.length !== 1 ? 's' : ''}
               </p>

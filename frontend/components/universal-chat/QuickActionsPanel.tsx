@@ -152,8 +152,8 @@ export default function QuickActionsPanel({
           onClick={() => setSelectedCategory(null)}
           className={`px-3 py-1 text-xs font-medium rounded-full border transition-all ${
             selectedCategory === null
-              ? 'bg-brand-50 border-brand-300 text-brand-700'
-              : 'bg-white border-neural-200 text-neural-600 hover:bg-neural-50 hover:border-neural-300'
+              ? 'bg-gradient-to-r from-brand-600 to-accent-600 border-transparent text-white shadow-sm'
+              : 'bg-white border-neural-200 text-neural-600 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-600'
           }`}
         >
           All
@@ -166,8 +166,8 @@ export default function QuickActionsPanel({
             }
             className={`px-3 py-1 text-xs font-medium rounded-full border transition-all ${
               selectedCategory === cat
-                ? 'bg-brand-50 border-brand-300 text-brand-700'
-                : 'bg-white border-neural-200 text-neural-600 hover:bg-neural-50 hover:border-neural-300'
+                ? 'bg-gradient-to-r from-brand-600 to-accent-600 border-transparent text-white shadow-sm'
+                : 'bg-white border-neural-200 text-neural-600 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-600'
             }`}
           >
             {cat}
@@ -181,7 +181,7 @@ export default function QuickActionsPanel({
           <button
             key={action.id}
             onClick={() => onSelectAction(action.prompt)}
-            className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-neural-200 bg-white text-neural-700 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-700 transition-all hover:scale-[1.02] shadow-sm"
+            className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-brand-200 bg-brand-50 text-brand-700 hover:bg-gradient-to-r hover:from-brand-600 hover:to-accent-600 hover:text-white hover:border-transparent transition-all hover:scale-[1.02] shadow-sm"
           >
             {action.icon}
             <span>{action.label}</span>
