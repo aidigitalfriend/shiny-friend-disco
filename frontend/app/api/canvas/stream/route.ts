@@ -481,35 +481,89 @@ async function streamWithXAI(
       baseURL: 'https://api.x.ai/v1',
     });
 
-    // xAI/Grok needs a stronger nudge to generate code after confirmation
-    const xaiSystemPrompt = SYSTEM_INSTRUCTION + '\n\n**CRITICAL REMINDER:** When the user confirms with words like "yes", "go ahead", "do it", "build it", "sure", "ok", "yep", "sounds good" — you MUST immediately output the full HTML code starting with <!DOCTYPE html>. Do NOT continue asking questions after confirmation. Generate the complete code NOW.';
+    // Detect if this is a confirmation message after a build request
+    const confirmWords = /^(yes|yeah|yep|go ahead|build it|do it|sure|ok|okay|sounds good|perfect|exactly|correct|that'?s right|start|let'?s go|make it|create it|go for it|lets go|build|create|go)[.!]?\s*$/i;
+    const isConfirmation = history && history.length > 0 && confirmWords.test(prompt.trim());
 
-    const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-      { role: 'system', content: xaiSystemPrompt },
-    ];
+    let messages: OpenAI.Chat.ChatCompletionMessageParam[];
 
-    if (currentCode) {
-      messages.push({ role: 'user', content: `Current code:\n${currentCode}` });
-    }
+    if (isConfirmation) {
+      // CONFIRMATION MODE: Grok gets stuck in conversational mode with the 3-step flow.
+      // Instead of following the conversation, extract the original request and send
+      // a direct code-generation prompt with a simplified system instruction.
+      
+      // Extract the original build request from history
+      const userMessages = history!.filter(m => m.role === 'user');
+      const assistantMessages = history!.filter(m => m.role === 'assistant');
+      const originalRequest = userMessages.length > 0 ? userMessages[0].text : '';
+      
+      // Gather any clarifications from the conversation
+      const clarifications: string[] = [];
+      for (let i = 1; i < userMessages.length; i++) {
+        if (!confirmWords.test(userMessages[i].text.trim())) {
+          clarifications.push(userMessages[i].text);
+        }
+      }
+      // Also extract details the assistant mentioned it would build
+      const lastAssistantMsg = assistantMessages.length > 0 
+        ? assistantMessages[assistantMessages.length - 1].text 
+        : '';
 
-    if (history && history.length > 0) {
-      history.forEach((msg) => {
-        messages.push({
-          role: msg.role === 'user' ? 'user' : 'assistant',
-          content: msg.text,
+      const CODE_ONLY_SYSTEM = `You are an expert web developer. Generate a COMPLETE, BEAUTIFUL, PRODUCTION-READY HTML page.
+
+REQUIRED CDN LIBRARIES (include ALL of these):
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+OUTPUT RULES:
+- Output ONLY the HTML code, nothing else
+- Start with <!DOCTYPE html> as the VERY FIRST characters
+- NO text before or after the code
+- NO markdown backticks
+- ONE complete HTML document with <html>, <head>, <body>
+- Beautiful modern design with Tailwind CSS
+- GSAP animations for polish
+- Fully responsive
+- Include hover effects and micro-interactions
+- JavaScript at the bottom of <body>`;
+
+      const buildPrompt = `Generate a complete HTML page for the following request:
+
+REQUEST: ${originalRequest}
+${clarifications.length > 0 ? `\nADDITIONAL DETAILS: ${clarifications.join('. ')}` : ''}
+${lastAssistantMsg ? `\nPLANNED FEATURES (from previous discussion): ${lastAssistantMsg}` : ''}
+${currentCode ? `\nEXISTING CODE TO UPDATE:\n${currentCode}` : ''}
+
+Start your response with <!DOCTYPE html> immediately. Do not write any text before the code.`;
+
+      messages = [
+        { role: 'system', content: CODE_ONLY_SYSTEM },
+        { role: 'user', content: buildPrompt },
+      ];
+    } else {
+      // NORMAL MODE: Use the regular system instruction with 3-step flow
+      messages = [
+        { role: 'system', content: SYSTEM_INSTRUCTION },
+      ];
+
+      if (currentCode) {
+        messages.push({ role: 'user', content: `Current code:\n${currentCode}` });
+      }
+
+      if (history && history.length > 0) {
+        history.forEach((msg) => {
+          messages.push({
+            role: msg.role === 'user' ? 'user' : 'assistant',
+            content: msg.text,
+          });
         });
-      });
-    }
+      }
 
-    // Detect confirmation messages and inject a strong code-generation directive
-    // Grok tends to just say "building it now!" without actually outputting code
-    const confirmWords = /^(yes|yeah|yep|go ahead|build it|do it|sure|ok|okay|sounds good|perfect|exactly|correct|that'?s right|start|let'?s go|make it|create it|go for it)[.!]?\s*$/i;
-    let finalPrompt = prompt;
-    if (history && history.length > 0 && confirmWords.test(prompt.trim())) {
-      finalPrompt = `${prompt}\n\n[INSTRUCTION: The user confirmed. Output the COMPLETE HTML code now. Start immediately with <!DOCTYPE html> — do not write any conversational text before the code. Generate a fully working, beautifully designed page.]`;
+      messages.push({ role: 'user', content: prompt });
     }
-
-    messages.push({ role: 'user', content: finalPrompt });
 
     const actualModel = (modelId && modelId !== 'auto') ? modelId : 'grok-3';
 
