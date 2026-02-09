@@ -500,13 +500,13 @@ async function streamWithXAI(
 
     messages.push({ role: 'user', content: prompt });
 
-    const actualModel = (modelId && modelId !== 'auto') ? modelId : 'grok-3-mini-fast';
+    const actualModel = (modelId && modelId !== 'auto') ? modelId : 'grok-3';
 
     const stream = await xai.chat.completions.create({
       model: actualModel,
       messages,
       temperature: 0.7,
-      max_tokens: 8192,
+      max_tokens: 16384,
       stream: true,
     });
 
