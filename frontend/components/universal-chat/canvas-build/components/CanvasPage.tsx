@@ -3,13 +3,13 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
-import { getAgentCanvasProviders, getCanvasDefaultProvider, getCanvasDefaultModel } from '../../../../lib/aiProviders';
+// AI provider is hardcoded to Anthropic — no user selection needed
 import { useCanvasProjects, type CanvasProject } from '../hooks/useCanvasProjects';
 import { useDeployment } from '../hooks/useDeployment';
 import { useCanvasAgent, type ProcessedResult } from '../hooks/useCanvasAgent';
 import { useEditorBridge } from '../hooks/useEditorBridge';
 import { useAuth } from '../../../../contexts/AuthContext';
-import { useSubscriptionStatus } from '../../../../hooks/useSubscriptionStatus';
+// Subscription check removed — provider selection simplified
 import ProjectFileTree from './ProjectFileTree';
 import DeploymentPanel from './DeploymentPanel';
 import DeployCredentialsPanel from './DeployCredentialsPanel';
@@ -1037,17 +1037,11 @@ export default function CanvasMode({
   const [sidebarHighlightIndex, setSidebarHighlightIndex] = useState<number | null>(null);
   const [hasSeenSidebarAnimation, setHasSeenSidebarAnimation] = useState(false);
   
-  // Agent-specific provider/model options
-  const providerModels = useMemo(() => getAgentCanvasProviders(agentId, agentName), [agentId, agentName]);
-  const defaultProvider = useMemo(() => getCanvasDefaultProvider(), []);
-  const defaultModel = useMemo(() => getCanvasDefaultModel(), []);
-  
-  const [selectedProvider, setSelectedProvider] = useState<string>(defaultProvider);
-  const [selectedModel, setSelectedModel] = useState<string>(defaultModel);
+  // AI provider hardcoded to Anthropic (primary) — backend handles fallback automatically
+  const selectedProvider = 'anthropic';
+  const selectedModel = 'auto';
   const [temperature, setTemperature] = useState<number>(0.7);
   const [maxTokens, setMaxTokens] = useState<number>(4096);
-  const [showCanvasUpgradePrompt, setShowCanvasUpgradePrompt] = useState(false);
-  const { hasActiveSubscription } = useSubscriptionStatus();
 
   // Editor Bridge Hook — provides all 43 bridge tools to the agent
   const editorBridge = useEditorBridge({
@@ -1061,20 +1055,6 @@ export default function CanvasMode({
     onPreviewUpdate: (html: string) => updatePreview(html),
     onSelectFile: (file: ProjectFile) => setSelectedFile(file),
   });
-
-  // Auto-select quick model when quick response mode is toggled
-  useEffect(() => {
-    if (quickResponseMode) {
-      // Select first (quick) model of current provider
-      const firstModel = providerModels[selectedProvider]?.models[0]?.id;
-      if (firstModel) setSelectedModel(firstModel);
-    } else {
-      // Select second (smart) model if available
-      const smartModel = providerModels[selectedProvider]?.models[1]?.id || 
-                         providerModels[selectedProvider]?.models[0]?.id;
-      if (smartModel) setSelectedModel(smartModel);
-    }
-  }, [quickResponseMode, selectedProvider, providerModels]);
 
   // Restore chat messages once when opened, or seed with welcome message (user-scoped)
   useEffect(() => {
@@ -2761,40 +2741,6 @@ export default function CanvasMode({
               </ul>
             </div>
 
-            {/* AI Provider Selection */}
-            <div
-              className={`${brandColors.bgSecondary} border ${brandColors.border} rounded-xl p-4`}
-            >
-              <div
-                className={`flex items-center gap-2 mb-3 ${brandColors.text}`}
-              >
-                <CodeBracketIcon className="w-4 h-4 text-purple-400" />
-                <span className="font-semibold text-sm">AI Assistant</span>
-              </div>
-              <select
-                value={selectedProvider}
-                onChange={(e) => {
-                  const newProvider = e.target.value;
-                  if (newProvider !== 'xai' && !hasActiveSubscription) {
-                    setShowCanvasUpgradePrompt(true);
-                    return;
-                  }
-                  setSelectedProvider(newProvider);
-                  // Auto-select first model of new provider
-                  const firstModel = providerModels[newProvider]?.models[0]?.id;
-                  if (firstModel) setSelectedModel(firstModel);
-                }}
-                title="Select AI Assistant"
-                className={`w-full px-3 py-2 rounded-lg text-sm ${brandColors.bgInput} ${brandColors.border} border ${brandColors.text} focus:outline-none focus:ring-2 focus:ring-cyan-500/50`}
-              >
-                {Object.entries(providerModels).map(([key, provider]) => (
-                  <option key={key} value={key}>
-                    {provider.name}{key !== 'xai' && !hasActiveSubscription ? ' 🔒' : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {/* Quick Response Toggle */}
             <div
               className={`${brandColors.bgSecondary} border ${brandColors.border} rounded-xl p-4`}
@@ -3518,40 +3464,6 @@ export default function CanvasMode({
           }
         }
       `}</style>
-
-      {/* Canvas Upgrade Prompt Modal */}
-      {showCanvasUpgradePrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-5 max-w-sm w-full mx-4 border border-gray-700 shadow-2xl relative">
-            <div className="text-center">
-              <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
-                <SparklesIcon className="w-6 h-6 text-white" />
-              </div>
-              <h2 className="text-lg font-bold text-white mb-2">
-                🚀 Unlock All AI Models
-              </h2>
-              <p className="text-gray-300 text-sm mb-4">
-                Subscribe to unlock Smart Code, Fast Code, Designer & more!
-              </p>
-              <div className="bg-gray-800/50 rounded-lg p-3 mb-4 text-left">
-                <ul className="text-gray-300 text-xs space-y-1.5">
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> All code generation models</li>
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Smart Code (Claude)</li>
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Fast Code (instant)</li>
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Designer mode</li>
-                </ul>
-              </div>
-              <div className="flex gap-2">
-                <button onClick={() => setShowCanvasUpgradePrompt(false)} className="flex-1 px-3 py-2 rounded-lg text-sm border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all">Maybe Later</button>
-                <a href="/pricing" className="flex-1 px-3 py-2 rounded-lg text-sm bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all text-center">View Plans 🚀</a>
-              </div>
-            </div>
-            <button onClick={() => setShowCanvasUpgradePrompt(false)} className="absolute top-3 right-3 text-gray-400 hover:text-white transition-colors" title="Close" aria-label="Close modal">
-              <XMarkIcon className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

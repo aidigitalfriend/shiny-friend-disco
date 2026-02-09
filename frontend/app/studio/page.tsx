@@ -31,10 +31,10 @@ I'm your personal AI assistant, ready to help with anything you need.
 *What would you like to explore today?*`,
   specialties: ['Coding', 'Writing', 'Research', 'Problem Solving', 'Creative Tasks'],
   aiProvider: {
-    primary: 'xai',
-    fallbacks: ['mistral', 'openai', 'anthropic'],
-    model: 'grok-3',
-    reasoning: 'xAI Grok provides fast, intelligent responses for general assistance',
+    primary: 'anthropic',
+    fallbacks: ['xai', 'openai', 'mistral', 'gemini', 'groq', 'cerebras'],
+    model: 'claude-sonnet-4-20250514',
+    reasoning: 'Anthropic Claude provides the best quality responses for general assistance',
   },
 };
 

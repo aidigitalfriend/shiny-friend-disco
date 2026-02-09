@@ -284,9 +284,9 @@ export function getAgentCanvasProviders(agentId: string, agentName?: string): Re
   };
 }
 
-// Canvas Build default provider is xAI (fast, intelligent code generation)
+// Canvas Build default provider is Anthropic (best quality code generation)
 export function getCanvasDefaultProvider(): string {
-  return 'xai';
+  return 'anthropic';
 }
 
 // Canvas Build default model is auto (let backend pick best)

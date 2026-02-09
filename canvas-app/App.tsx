@@ -39,39 +39,13 @@ type PreviewViewMode = 'desktop' | 'tablet' | 'mobile' | 'code' | 'split';
 // Left sidebar tab type
 type SidebarTab = 'chat' | 'files' | 'templates' | 'history' | 'build' | 'assets' | 'database' | 'monitor' | 'agent';
 
-const MODELS: ModelOption[] = [
-  // Best models for code generation
-  {
-    id: 'claude-3-5-sonnet',
-    name: 'Claude 3.5 Sonnet',
-    provider: 'Anthropic',
-    description: 'Best for coding - highly recommended.',
-  },
-  {
-    id: 'gpt-4o',
-    name: 'GPT-4o',
-    provider: 'OpenAI',
-    description: 'Most capable OpenAI model.',
-  },
-  {
-    id: 'grok-3',
-    name: 'Grok 3',
-    provider: 'xAI',
-    description: 'Strong reasoning and coding.',
-  },
-  {
-    id: 'codestral',
-    name: 'Codestral',
-    provider: 'Mistral',
-    description: 'Specialized for code generation.',
-  },
-  {
-    id: 'llama-3.3-70b',
-    name: 'Llama 3.3 70B',
-    provider: 'Groq',
-    description: 'Ultra-fast inference.',
-  },
-];
+// Hardcoded to Anthropic — backend handles model selection and fallback automatically
+const DEFAULT_MODEL: ModelOption = {
+  id: 'claude-sonnet-4-20250514',
+  name: 'Claude Sonnet',
+  provider: 'Anthropic',
+  description: 'Best quality code generation.',
+};
 
 const PRESET_TEMPLATES = [
   {
@@ -96,7 +70,7 @@ type EditorMode = 'view' | 'edit'; // Toggle between read-only and editable code
 
 const App: React.FC = () => {
   const [prompt, setPrompt] = useState('');
-  const [selectedModel, setSelectedModel] = useState<ModelOption>(MODELS[0]);
+  const [selectedModel] = useState<ModelOption>(DEFAULT_MODEL);
   const [viewMode, setViewMode] = useState<PreviewViewMode>('desktop');
   const [currentApp, setCurrentApp] = useState<GeneratedApp | null>(null);
   const [history, setHistory] = useState<GeneratedApp[]>([]);
@@ -916,28 +890,6 @@ const App: React.FC = () => {
                     <p className="text-xs font-medium text-gray-200">{lang.name}</p>
                     <p className="text-[10px] text-gray-500">{lang.description}</p>
                   </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Model Selector */}
-          <div className="relative group">
-            <button className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span className="hidden sm:inline">{selectedModel.name}</span>
-              <ChevronDown className="w-2.5 h-2.5 text-gray-500" />
-            </button>
-            <div className="absolute top-full left-0 mt-1 w-64 bg-[#111] border border-white/[0.08] rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-[80] p-1.5">
-              <p className="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase tracking-widest">AI Model</p>
-              {MODELS.map((model) => (
-                <button key={model.id} onClick={() => setSelectedModel(model)} className={`w-full text-left p-2.5 rounded-lg hover:bg-violet-500/10 transition-colors ${selectedModel.id === model.id ? 'bg-violet-500/15 ring-1 ring-violet-500/20' : ''}`}>
-                  <div className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    <p className="text-xs font-medium text-gray-200">{model.name}</p>
-                    <span className="text-[10px] text-gray-500 ml-auto">{model.provider}</span>
-                  </div>
-                  <p className="text-[10px] text-gray-500 mt-0.5 ml-4">{model.description}</p>
                 </button>
               ))}
             </div>

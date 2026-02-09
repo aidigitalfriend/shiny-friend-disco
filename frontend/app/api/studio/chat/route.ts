@@ -450,14 +450,15 @@ function getAvailableProvider(preferred?: string): AIProvider | null {
     return providers[preferred];
   }
 
-  // Try providers in order of preference - xAI primary for AI Studio
+  // Try providers in order of preference - Anthropic primary for AI Studio
   const preferenceOrder = [
+    'anthropic',
     'xai',
+    'openai',
     'mistral',
     'groq',
     'gemini',
     'cerebras',
-    'openai',
   ];
   for (const name of preferenceOrder) {
     const provider = providers[name];
@@ -512,8 +513,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Smart routing: auto-route to OpenAI for capabilities Anthropic can't handle
+    // (image generation, voice/TTS, DALL-E, Whisper, etc.)
+    const IMAGE_VOICE_KEYWORDS = [
+      'generate image', 'create image', 'make image', 'draw', 'dall-e', 'dalle',
+      'image generation', 'create a picture', 'generate a picture', 'make a picture',
+      'create an illustration', 'generate art', 'create art', 'make art',
+      'text to speech', 'text-to-speech', 'tts', 'speak this', 'read aloud',
+      'voice generation', 'generate voice', 'create voice', 'whisper',
+      'transcribe', 'transcription', 'speech to text', 'speech-to-text',
+      'generate a photo', 'create a photo', 'make a photo',
+    ];
+    const messageLower = message.toLowerCase();
+    const needsOpenAI = IMAGE_VOICE_KEYWORDS.some(keyword => messageLower.includes(keyword));
+    const effectiveProvider = needsOpenAI ? 'openai' : preferredProvider;
+
     // Get provider
-    const provider = getAvailableProvider(preferredProvider);
+    const provider = getAvailableProvider(effectiveProvider);
     if (!provider) {
       return NextResponse.json(
         { error: 'No AI provider available' },

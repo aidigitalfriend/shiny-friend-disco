@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   XMarkIcon,
   Cog6ToothIcon,
@@ -17,8 +17,6 @@ import {
   BeakerIcon,
 } from '@heroicons/react/24/outline';
 import type { AIProvider } from '../../app/agents/agent-registry';
-import { PROVIDER_MODEL_OPTIONS, getAgentProviderOptions } from '../../lib/aiProviders';
-import { useSubscriptionStatus } from '../../hooks/useSubscriptionStatus';
 
 export interface AgentSettings {
   temperature: number;
@@ -127,11 +125,6 @@ export default function ChatSettingsPanel({
     'presets'
   );
   const [activePreset, setActivePreset] = useState<string | null>(null);
-  const [showUpgradePrompt, setShowUpgradePrompt] = useState(false);
-  const { hasActiveSubscription } = useSubscriptionStatus();
-
-  // Get agent-specific provider options
-  const providerOptions = useMemo(() => getAgentProviderOptions(agentId), [agentId]);
 
   // Close on outside click
   useEffect(() => {
@@ -339,43 +332,6 @@ export default function ChatSettingsPanel({
             />
           </div>
 
-          {/* AI Assistant Selection */}
-          <div className={`rounded-xl border p-3 ${sectionStyles}`}>
-            <h4
-              className={`text-xs font-semibold mb-2 ${
-                isNeural ? 'text-cyan-400' : 'text-indigo-600'
-              }`}
-            >
-              AI Assistant
-            </h4>
-            <select
-              value={settings.provider}
-              onChange={(e) => {
-                const newProvider = e.target.value as AIProvider;
-                if (newProvider !== 'xai' && !hasActiveSubscription) {
-                  setShowUpgradePrompt(true);
-                  return;
-                }
-                const providerOption = providerOptions.find(
-                  (opt) => opt.provider === newProvider
-                );
-                const firstModel =
-                  providerOption?.models[0]?.value || settings.model;
-                onUpdateSettings({
-                  provider: newProvider,
-                  model: firstModel,
-                });
-              }}
-              className={`w-full px-2 py-1.5 rounded-lg text-xs border ${inputStyles}`}
-            >
-              {providerOptions.map((opt) => (
-                <option key={opt.provider} value={opt.provider}>
-                  {opt.label}{opt.provider !== 'xai' && !hasActiveSubscription ? ' 🔒' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-
           {/* Reset Button */}
           <button
             onClick={onResetSettings}
@@ -390,41 +346,7 @@ export default function ChatSettingsPanel({
           </button>
         </div>
       </div>
-
-      {/* Upgrade Prompt Modal */}
-      {showUpgradePrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-5 max-w-sm w-full mx-4 border border-gray-700 shadow-2xl relative">
-            <div className="text-center">
-              <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
-                <SparklesIcon className="w-6 h-6 text-white" />
-              </div>
-              <h2 className="text-lg font-bold text-white mb-2">
-                🚀 Unlock All AI Models
-              </h2>
-              <p className="text-gray-300 text-sm mb-4">
-                Subscribe to access GPT-4o, Claude, Mistral & more!
-              </p>
-              <div className="bg-gray-800/50 rounded-lg p-3 mb-4 text-left">
-                <ul className="text-gray-300 text-xs space-y-1.5">
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> All AI models</li>
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Voice conversations</li>
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Priority speed</li>
-                  <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Canvas code generation</li>
-                </ul>
-              </div>
-              <div className="flex gap-2">
-                <button onClick={() => setShowUpgradePrompt(false)} className="flex-1 px-3 py-2 rounded-lg text-sm border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all">Maybe Later</button>
-                <a href="/pricing" className="flex-1 px-3 py-2 rounded-lg text-sm bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all text-center">View Plans 🚀</a>
-              </div>
-            </div>
-            <button onClick={() => setShowUpgradePrompt(false)} className="absolute top-3 right-3 text-gray-400 hover:text-white transition-colors" title="Close" aria-label="Close modal">
-              <XMarkIcon className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      )}
-    </>
+    </div>
     );
   }
 
@@ -603,81 +525,6 @@ export default function ChatSettingsPanel({
           </div>
         </div>
 
-        {/* Model Provider Section */}
-        <div className={`rounded-xl border transition-all ${sectionStyles}`}>
-          <button
-            onClick={() =>
-              setExpandedSection(expandedSection === 'model' ? null : 'model')
-            }
-            className="w-full px-4 py-3 flex items-center justify-between"
-          >
-            <div className="flex items-center space-x-2">
-              <CpuChipIcon
-                className={`w-5 h-5 ${
-                  isNeural ? 'text-purple-400' : 'text-indigo-500'
-                }`}
-              />
-              <span className="font-semibold">AI Model</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <span
-                className={`text-xs px-2 py-0.5 rounded-full ${
-                  isNeural
-                    ? 'bg-gray-700 text-gray-300'
-                    : 'bg-gray-200 text-gray-600'
-                }`}
-              >
-                {settings.provider}
-              </span>
-              {expandedSection === 'model' ? (
-                <ChevronUpIcon className="w-4 h-4 opacity-60" />
-              ) : (
-                <ChevronDownIcon className="w-4 h-4 opacity-60" />
-              )}
-            </div>
-          </button>
-
-          {expandedSection === 'model' && (
-            <div className="px-4 pb-4 space-y-3">
-              <div>
-                <label
-                  className={`block text-xs font-medium mb-1.5 ${
-                    isNeural ? 'text-gray-400' : 'text-gray-600'
-                  }`}
-                >
-                  AI Assistant
-                </label>
-                <select
-                  value={settings.provider}
-                  onChange={(e) => {
-                    const newProvider = e.target.value as AIProvider;
-                    if (newProvider !== 'xai' && !hasActiveSubscription) {
-                      setShowUpgradePrompt(true);
-                      return;
-                    }
-                    const providerOption = providerOptions.find(
-                      (opt) => opt.provider === newProvider
-                    );
-                    const firstModel =
-                      providerOption?.models[0]?.value || settings.model;
-                    onUpdateSettings({
-                      provider: newProvider,
-                      model: firstModel,
-                    });
-                  }}
-                  className={`w-full px-3 py-2.5 rounded-lg border text-sm ${inputStyles}`}
-                >
-                  {providerOptions.map((opt) => (
-                    <option key={opt.provider} value={opt.provider}>
-                      {opt.label}{opt.provider !== 'xai' && !hasActiveSubscription ? ' 🔒' : ''}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-        </div>
-
         {/* System Prompt Section */}
         <div className={`rounded-xl border transition-all ${sectionStyles}`}>
           <button
@@ -762,40 +609,6 @@ export default function ChatSettingsPanel({
         </div>
       </div>
     </div>
-
-    {/* Upgrade Prompt Modal */}
-    {showUpgradePrompt && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-        <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-5 max-w-sm w-full mx-4 border border-gray-700 shadow-2xl relative">
-          <div className="text-center">
-            <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
-              <SparklesIcon className="w-6 h-6 text-white" />
-            </div>
-            <h2 className="text-lg font-bold text-white mb-2">
-              🚀 Unlock All AI Models
-            </h2>
-            <p className="text-gray-300 text-sm mb-4">
-              Subscribe to access GPT-4o, Claude, Mistral & more!
-            </p>
-            <div className="bg-gray-800/50 rounded-lg p-3 mb-4 text-left">
-              <ul className="text-gray-300 text-xs space-y-1.5">
-                <li className="flex items-center gap-2"><span className="text-green-400">✓</span> All AI models</li>
-                <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Voice conversations</li>
-                <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Priority speed</li>
-                <li className="flex items-center gap-2"><span className="text-green-400">✓</span> Canvas code generation</li>
-              </ul>
-            </div>
-            <div className="flex gap-2">
-              <button onClick={() => setShowUpgradePrompt(false)} className="flex-1 px-3 py-2 rounded-lg text-sm border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all">Maybe Later</button>
-              <a href="/pricing" className="flex-1 px-3 py-2 rounded-lg text-sm bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all text-center">View Plans 🚀</a>
-            </div>
-          </div>
-          <button onClick={() => setShowUpgradePrompt(false)} className="absolute top-3 right-3 text-gray-400 hover:text-white transition-colors" title="Close" aria-label="Close modal">
-            <XMarkIcon className="w-5 h-5" />
-          </button>
-        </div>
-      </div>
-    )}
     </>
   );
 }

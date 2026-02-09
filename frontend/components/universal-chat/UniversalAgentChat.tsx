@@ -300,8 +300,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     maxTokens: 2000,
     mode: 'balanced',
     systemPrompt: '',
-    provider: agent.aiProvider?.primary || 'xai',
-    model: agent.aiProvider?.model || 'grok-3',
+    provider: agent.aiProvider?.primary || 'anthropic',
+    model: agent.aiProvider?.model || 'claude-sonnet-4-20250514',
   });
 
   // Load persisted settings per agent (only non-provider settings)
