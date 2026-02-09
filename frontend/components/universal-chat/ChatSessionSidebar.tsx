@@ -192,9 +192,9 @@ export default function ChatSessionSidebar({
       </div>
 
       {/* ── Agent Header ────────────────────────────────── */}
-      <div className="p-4 flex-shrink-0 bg-white border-b border-neural-100">
+      <div className="flex-shrink-0 p-3 space-y-3">
         {/* Agent info card */}
-        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-4 mb-3">
+        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-4 shadow-sm">
           <div className="flex items-center space-x-3">
             <span className="text-2xl">{agentIcon}</span>
             <div>
@@ -216,9 +216,9 @@ export default function ChatSessionSidebar({
         </button>
 
         {/* Search Bar */}
-        <div className="mt-3">
+        <div className="bg-white rounded-2xl shadow-sm border border-neural-100">
           {isSearchOpen ? (
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 p-2.5">
               <div className="flex-1 flex items-center rounded-xl px-3 py-2 bg-neural-50 border border-neural-200 focus-within:border-brand-300 transition-colors">
                 <MagnifyingGlassIcon className="w-4 h-4 mr-2 text-neural-400" />
                 <input
@@ -257,7 +257,7 @@ export default function ChatSessionSidebar({
                 setIsSearchOpen(true);
                 setTimeout(() => searchInputRef.current?.focus(), 100);
               }}
-              className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-xl transition-colors bg-neural-50 hover:bg-neural-100 text-neural-500 hover:text-neural-700 border border-neural-200"
+              className="w-full flex items-center justify-center space-x-2 py-2.5 px-3 rounded-2xl transition-colors text-neural-500 hover:text-neural-700"
             >
               <MagnifyingGlassIcon className="w-4 h-4" />
               <span className="text-sm">Search conversations</span>
