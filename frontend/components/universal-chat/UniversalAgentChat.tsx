@@ -362,7 +362,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   // Settings state - default to agent's configured provider/model
   const [settings, setSettings] = useState<AgentSettings>({
     temperature: 0.7,
-    maxTokens: 2000,
+    maxTokens: 4096,
     mode: 'balanced',
     systemPrompt: '',
     provider: agent.aiProvider?.primary || 'anthropic',
@@ -402,11 +402,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const handleResetSettings = useCallback(() => {
     setSettings({
       temperature: 0.7,
-      maxTokens: 2000,
+      maxTokens: 4096,
       mode: 'balanced',
       systemPrompt: '',
-      provider: agent.aiProvider?.primary || 'xai',
-      model: agent.aiProvider?.model || 'grok-3',
+      provider: agent.aiProvider?.primary || 'anthropic',
+      model: agent.aiProvider?.model || 'claude-sonnet-4-20250514',
     });
   }, [agent.aiProvider]);
 

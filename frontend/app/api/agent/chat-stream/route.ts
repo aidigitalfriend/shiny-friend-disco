@@ -102,85 +102,82 @@ function cleanupFailedCache(): void {
 // Run cleanup every minute
 setInterval(cleanupFailedCache, 60 * 1000);
 
-// ============================================================================
-// FALLBACK MODEL CONFIGURATION
-// ============================================================================
-// When a model fails, automatically try the next one in the list
-// 32K max tokens maintained across all providers
-// ============================================================================
-const FALLBACK_MODELS: Record<string, string[]> = {
-  // OpenAI fallback chain
-  openai: [
-    'gpt-4o',
-    'gpt-4o-mini',
-    'gpt-4-turbo',
-  ],
-  // Anthropic fallback chain (only haiku accessible on current key)
-  anthropic: [
-    'claude-3-5-haiku-20241022',
-  ],
-  // Mistral fallback chain
-  mistral: [
-    'mistral-small-latest',
-    'mistral-large-latest',
-    'codestral-latest',
-  ],
-  // Groq fallback chain
-  groq: [
-    'llama-3.3-70b-versatile',
-    'llama-3.1-8b-instant',
-  ],
-  // Cerebras fallback chain
-  cerebras: [
-    'llama-3.3-70b',
-    'llama3.1-8b',
-  ],
-  // xAI fallback chain
-  xai: [
-    'grok-3',
-    'grok-3-mini-fast',
-  ],
-};
+// ═══════════════════════════════════════════════════════════════════════════════
+// PROVIDER CASCADE — Auto-fallback across ALL 7 LLM providers
+// ═══════════════════════════════════════════════════════════════════════════════
+// Order: anthropic → openai → mistral → xai → groq → cerebras
+// If one provider fails or hits token limit, the next one picks up seamlessly.
+// If a response is truncated (token limit), the next provider continues from
+// where the previous left off. The system NEVER fails until ALL providers and
+// ALL models within each provider are exhausted.
+// ═══════════════════════════════════════════════════════════════════════════════
 
-// Get the first available (non-failed) model for a provider
-function getFirstAvailableModel(provider: string): string | null {
-  const models = FALLBACK_MODELS[provider];
-  if (!models) return null;
-  
-  for (const model of models) {
-    if (!isModelFailed(provider, model)) {
-      return model;
-    }
-  }
-  return null; // All models failed
+interface ProviderConfig {
+  name: string;
+  apiUrl: string;
+  models: string[];
+  maxTokens: number;
+  supportsVision: boolean;
+  isAnthropic?: boolean;
 }
 
-// Get next fallback model for a provider (skipping failed ones)
-function getNextFallbackModel(provider: string, currentModel: string): string | null {
-  const models = FALLBACK_MODELS[provider];
-  if (!models) return null;
-  
-  const currentIndex = models.indexOf(currentModel);
-  // Start from after current model, or beginning if not found
-  const startIndex = currentIndex === -1 ? 0 : currentIndex + 1;
-  
-  for (let i = startIndex; i < models.length; i++) {
-    if (!isModelFailed(provider, models[i])) {
-      return models[i];
-    }
-  }
-  return null; // No more available fallbacks
-}
+const PROVIDER_CASCADE: ProviderConfig[] = [
+  {
+    name: 'anthropic',
+    apiUrl: 'https://api.anthropic.com/v1/messages',
+    models: ['claude-sonnet-4-20250514', 'claude-3-5-sonnet-20241022', 'claude-3-5-haiku-20241022'],
+    maxTokens: 8192,
+    supportsVision: true,
+    isAnthropic: true,
+  },
+  {
+    name: 'openai',
+    apiUrl: 'https://api.openai.com/v1/chat/completions',
+    models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
+    maxTokens: 16384,
+    supportsVision: true,
+  },
+  {
+    name: 'mistral',
+    apiUrl: 'https://api.mistral.ai/v1/chat/completions',
+    models: ['mistral-large-latest', 'mistral-small-latest', 'codestral-latest'],
+    maxTokens: 16384,
+    supportsVision: true,
+  },
+  {
+    name: 'xai',
+    apiUrl: 'https://api.x.ai/v1/chat/completions',
+    models: ['grok-2-latest', 'grok-3-mini-fast'],
+    maxTokens: 32768,
+    supportsVision: true,
+  },
+  {
+    name: 'groq',
+    apiUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
+    maxTokens: 8192,
+    supportsVision: false,
+  },
+  {
+    name: 'cerebras',
+    apiUrl: 'https://api.cerebras.ai/v1/chat/completions',
+    models: ['llama-3.3-70b', 'llama3.1-8b'],
+    maxTokens: 8192,
+    supportsVision: false,
+  },
+];
 
-// Get all remaining available fallback models
-function getRemainingFallbacks(provider: string, currentModel: string): string[] {
-  const models = FALLBACK_MODELS[provider];
-  if (!models) return [];
-  
-  const currentIndex = models.indexOf(currentModel);
-  const startIndex = currentIndex === -1 ? 0 : currentIndex + 1;
-  
-  return models.slice(startIndex).filter(m => !isModelFailed(provider, m));
+// Get API key for a provider (supports openai backup key)
+function getProviderApiKey(providerName: string, apiKeys: ReturnType<typeof getApiKeys>): string | null {
+  const keyMap: Record<string, string | undefined> = {
+    anthropic: apiKeys.anthropic,
+    openai: apiKeys.openai,
+    mistral: apiKeys.mistral,
+    xai: apiKeys.xai,
+    groq: apiKeys.groq,
+    cerebras: apiKeys.cerebras,
+  };
+  return keyMap[providerName] || null;
 }
 
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
@@ -245,10 +242,10 @@ export async function POST(request: NextRequest) {
     const {
       message,
       conversationHistory = [],
-      provider = settings.provider || 'openai',
+      provider = settings.provider || 'anthropic',
       model = settings.model,
       temperature: requestedTemperature = settings.temperature || 0.7,
-      maxTokens = settings.maxTokens || 1200,
+      maxTokens = settings.maxTokens || 4096,
       systemPrompt: requestedSystemPrompt = settings.systemPrompt,
       attachments = [],
       userId: requestUserId,
@@ -1014,456 +1011,282 @@ Do NOT say you cannot create or edit images. Do NOT suggest using external tools
             });
           }
 
-          // Helper function to stream OpenAI-compatible responses with automatic fallback
-          // Returns true if controller was closed due to error (after all fallbacks exhausted)
-          async function streamOpenAICompatible(
-            apiUrl: string,
-            apiKey: string,
-            defaultModel: string,
-            supportsVision: boolean = true,
-            providerName: string = 'openai'  // For fallback lookup
-          ): Promise<boolean> {
-            // Use text-only messages for providers that don't support vision
-            const messagesToSend = supportsVision ? messages : getTextOnlyMessages();
-            
-            // Get the first available model (skipping cached failures)
-            const requestedModel = model || defaultModel;
-            const firstAvailable = isModelFailed(providerName, requestedModel) 
-              ? getFirstAvailableModel(providerName) 
-              : requestedModel;
-            
-            if (!firstAvailable) {
-              console.error(`[chat-stream] All ${providerName} models are in failed cache`);
-              controller.enqueue(
-                encoder.encode(
-                  `data: ${JSON.stringify({ error: 'All models temporarily unavailable. Please try again in a few minutes.' })}\n\n`
-                )
-              );
-              return true;
-            }
-            
-            // Build list of models to try (starting with first available, then remaining fallbacks)
-            const modelsToTry = [firstAvailable, ...getRemainingFallbacks(providerName, firstAvailable)];
-            
-            for (const currentModel of modelsToTry) {
-              // Skip models that are in the failed cache
-              if (isModelFailed(providerName, currentModel)) {
-                console.log(`[chat-stream] Skipping ${currentModel} - in failed cache`);
-                continue;
-              }
-              
-              console.log(`[chat-stream] Trying ${providerName} with model: ${currentModel}`);
-              
-              try {
-                const response = await fetch(apiUrl, {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${apiKey}`,
-                  },
-                  body: JSON.stringify({
-                    model: currentModel,
-                    messages: messagesToSend,
-                    temperature,
-                    max_tokens: Math.min(maxTokens, 32000), // 32K max maintained
-                    stream: true,
-                  }),
-                });
+          // ═══════════════════════════════════════════════════════════════════
+          // CASCADE STREAMING ENGINE
+          // ═══════════════════════════════════════════════════════════════════
+          // Tries providers in order: anthropic → openai → mistral → xai → groq → cerebras
+          // If a provider fails, automatically tries the next one.
+          // If a response is truncated (token limit), the next provider CONTINUES
+          // from where the previous left off — seamless to the user.
+          // ═══════════════════════════════════════════════════════════════════
 
-                if (!response.ok) {
-                  const errorData = await response.text();
-                  console.error(`[chat-stream] ${providerName} model ${currentModel} failed:`, errorData);
-                  
-                  // Mark this model as failed for 5 minutes
-                  markModelFailed(providerName, currentModel);
-                  
-                  // Check if there's a next fallback model
-                  const nextModel = getNextFallbackModel(providerName, currentModel);
-                  if (nextModel) {
-                    console.log(`[chat-stream] Trying fallback model: ${nextModel}`);
-                    continue; // Try next model
-                  }
-                  
-                  // No more fallbacks, report error
-                  controller.enqueue(
-                    encoder.encode(
-                      `data: ${JSON.stringify({ error: `API error: ${response.status}` })}\n\n`
-                    )
-                  );
-                  return true; // Indicate error occurred
-                }
-
-                const reader = response.body?.getReader();
-                if (!reader) {
-                  const nextModel = getNextFallbackModel(providerName, currentModel);
-                  if (nextModel) continue;
-                  
-                  controller.enqueue(
-                    encoder.encode(
-                      `data: ${JSON.stringify({ error: 'No reader available' })}\n\n`
-                    )
-                  );
-                  return true;
-                }
-
-                // Success! Log which model worked
-                if (currentModel !== requestedModel) {
-                  console.log(`[chat-stream] ✅ Fallback successful! Using ${currentModel} instead of ${requestedModel}`);
-                }
-
-                const decoder = new TextDecoder();
-                let buffer = '';
-
-                while (true) {
-                  const { done, value } = await reader.read();
-                  if (done) break;
-
-                  buffer += decoder.decode(value, { stream: true });
-                  const lines = buffer.split('\n');
-                  buffer = lines.pop() || '';
-
-                  for (const line of lines) {
-                    if (line.startsWith('data: ')) {
-                      const data = line.slice(6);
-                      if (data === '[DONE]') continue;
-
-                      try {
-                        const parsed = JSON.parse(data);
-                        const token = parsed.choices?.[0]?.delta?.content;
-                        if (token) {
-                          controller.enqueue(
-                            encoder.encode(`data: ${JSON.stringify({ token })}\n\n`)
-                          );
-                        }
-                      } catch (e) {
-                        // Skip invalid JSON
-                      }
-                    }
+          // Convert OpenAI image format to Anthropic format
+          function convertToAnthropicFormat(content: any): any {
+            if (typeof content === 'string') return content;
+            if (!Array.isArray(content)) return content;
+            return content.map((item: any) => {
+              if (item.type === 'text') return item;
+              if (item.type === 'image_url' && item.image_url?.url) {
+                const url = item.image_url.url;
+                if (url.startsWith('data:')) {
+                  const matches = url.match(/^data:(image\/[^;]+);base64,(.+)$/);
+                  if (matches) {
+                    return { type: 'image', source: { type: 'base64', media_type: matches[1], data: matches[2] } };
                   }
                 }
-                return false; // No error, successfully streamed
-                
-              } catch (fetchError) {
-                console.error(`[chat-stream] Fetch error for ${currentModel}:`, fetchError);
-                // Mark model as failed
-                markModelFailed(providerName, currentModel);
-                
-                // Try next model if available
-                const nextModel = getNextFallbackModel(providerName, currentModel);
-                if (nextModel) {
-                  console.log(`[chat-stream] Network error, trying fallback: ${nextModel}`);
-                  continue;
-                }
-                // No more fallbacks
-                controller.enqueue(
-                  encoder.encode(
-                    `data: ${JSON.stringify({ error: 'Network error. Please try again.' })}\n\n`
-                  )
-                );
-                return true;
+                return { type: 'image', source: { type: 'url', url } };
               }
-            }
-            
-            // All models exhausted
-            controller.enqueue(
-              encoder.encode(
-                `data: ${JSON.stringify({ error: 'All models temporarily unavailable. Please try again in a few minutes.' })}\n\n`
-              )
-            );
-            return true;
+              return item;
+            });
           }
 
-          // Route to the appropriate provider
-          let hadError = false;
-          
-          if (provider === 'anthropic' && apiKeys.anthropic) {
-            // Anthropic streaming (different format) with automatic fallback
-            const systemMessage = messages.find((m) => m.role === 'system');
-            // Filter out empty messages and system messages for Anthropic
-            const chatMessages = messages
+          // Stream from Anthropic (custom API format)
+          // Returns: { success, text, finishReason } 
+          async function streamAnthropic(
+            apiKey: string,
+            modelName: string,
+            messagesToSend: any[],
+            providerMaxTokens: number,
+          ): Promise<{ success: boolean; text: string; finishReason: string }> {
+            const systemMessage = messagesToSend.find((m) => m.role === 'system');
+            const chatMessages = messagesToSend
               .filter((m) => m.role !== 'system')
               .filter((m) => {
                 const content = typeof m.content === 'string' ? m.content : JSON.stringify(m.content);
                 return content && content.trim().length > 0;
               });
 
-            // Convert OpenAI image format to Anthropic format
-            const convertToAnthropicFormat = (content: any): any => {
-              if (typeof content === 'string') return content;
-              if (!Array.isArray(content)) return content;
-              
-              return content.map((item: any) => {
-                if (item.type === 'text') return item;
-                if (item.type === 'image_url' && item.image_url?.url) {
-                  const url = item.image_url.url;
-                  
-                  // Handle base64 data URLs
-                  if (url.startsWith('data:')) {
-                    const matches = url.match(/^data:(image\/[^;]+);base64,(.+)$/);
-                    if (matches) {
-                      return {
-                        type: 'image',
-                        source: {
-                          type: 'base64',
-                          media_type: matches[1],
-                          data: matches[2]
-                        }
-                      };
-                    }
-                  }
-                  
-                  // Handle URL-based images
-                  return {
-                    type: 'image',
-                    source: {
-                      type: 'url',
-                      url: url
-                    }
-                  };
-                }
-                return item;
-              });
-            };
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                'anthropic-version': '2023-06-01',
+              },
+              body: JSON.stringify({
+                model: modelName,
+                max_tokens: providerMaxTokens,
+                temperature,
+                system: systemMessage?.content || 'You are a helpful AI assistant.',
+                messages: chatMessages.map((m) => ({
+                  role: m.role,
+                  content: convertToAnthropicFormat(m.content),
+                })),
+                stream: true,
+              }),
+            });
 
-            // Get the first available model (skipping cached failures)
-            const requestedModel = model || 'claude-3-5-sonnet-20241022';
-            const firstAvailable = isModelFailed('anthropic', requestedModel) 
-              ? getFirstAvailableModel('anthropic') 
-              : requestedModel;
-            
-            if (!firstAvailable) {
-              console.error('[chat-stream] All Anthropic models are in failed cache');
-              controller.enqueue(
-                encoder.encode(
-                  `data: ${JSON.stringify({ error: 'All Anthropic models temporarily unavailable. Please try again in a few minutes.' })}\n\n`
-                )
-              );
-              hadError = true;
-            } else {
-              const modelsToTry = [firstAvailable, ...getRemainingFallbacks('anthropic', firstAvailable)];
-              let anthropicSuccess = false;
-              
-              for (const currentModel of modelsToTry) {
-                if (isModelFailed('anthropic', currentModel)) continue;
-                
-                console.log(`[chat-stream] Trying Anthropic with model: ${currentModel}`);
-                
+            if (!response.ok) {
+              const errorData = await response.text();
+              console.error(`[cascade] Anthropic ${modelName} failed:`, errorData);
+              throw new Error(`Anthropic API error: ${response.status}`);
+            }
+
+            const reader = response.body?.getReader();
+            if (!reader) throw new Error('No reader available');
+
+            const decoder = new TextDecoder();
+            let buffer = '';
+            let collectedText = '';
+            let finishReason = 'stop';
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split('\n');
+              buffer = lines.pop() || '';
+
+              for (const line of lines) {
+                if (line.startsWith('data: ')) {
+                  const data = line.slice(6);
+                  if (data === '[DONE]') continue;
+                  try {
+                    const parsed = JSON.parse(data);
+                    if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
+                      const token = parsed.delta.text;
+                      collectedText += token;
+                      controller.enqueue(encoder.encode(`data: ${JSON.stringify({ token })}\n\n`));
+                    }
+                    // Detect if response was truncated due to max_tokens
+                    if (parsed.type === 'message_delta' && parsed.delta?.stop_reason === 'max_tokens') {
+                      finishReason = 'length';
+                    }
+                    if (parsed.type === 'message_delta' && parsed.delta?.stop_reason === 'end_turn') {
+                      finishReason = 'stop';
+                    }
+                  } catch (e) { /* skip invalid JSON */ }
+                }
+              }
+            }
+            return { success: true, text: collectedText, finishReason };
+          }
+
+          // Stream from OpenAI-compatible provider
+          // Returns: { success, text, finishReason }
+          async function streamOpenAICompatible(
+            apiUrl: string,
+            apiKey: string,
+            modelName: string,
+            messagesToSend: any[],
+            providerMaxTokens: number,
+          ): Promise<{ success: boolean; text: string; finishReason: string }> {
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey}`,
+              },
+              body: JSON.stringify({
+                model: modelName,
+                messages: messagesToSend,
+                temperature,
+                max_tokens: providerMaxTokens,
+                stream: true,
+              }),
+            });
+
+            if (!response.ok) {
+              const errorData = await response.text();
+              console.error(`[cascade] ${modelName} failed:`, errorData);
+              throw new Error(`API error: ${response.status}`);
+            }
+
+            const reader = response.body?.getReader();
+            if (!reader) throw new Error('No reader available');
+
+            const decoder = new TextDecoder();
+            let buffer = '';
+            let collectedText = '';
+            let finishReason = 'stop';
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split('\n');
+              buffer = lines.pop() || '';
+
+              for (const line of lines) {
+                if (line.startsWith('data: ')) {
+                  const data = line.slice(6);
+                  if (data === '[DONE]') continue;
+                  try {
+                    const parsed = JSON.parse(data);
+                    const token = parsed.choices?.[0]?.delta?.content;
+                    if (token) {
+                      collectedText += token;
+                      controller.enqueue(encoder.encode(`data: ${JSON.stringify({ token })}\n\n`));
+                    }
+                    // Detect truncation
+                    const fr = parsed.choices?.[0]?.finish_reason;
+                    if (fr === 'length') finishReason = 'length';
+                    if (fr === 'stop') finishReason = 'stop';
+                  } catch (e) { /* skip invalid JSON */ }
+                }
+              }
+            }
+            return { success: true, text: collectedText, finishReason };
+          }
+
+          // ═══════════════════════════════════════════════════════════════════
+          // CASCADE EXECUTION — Never fail, exhaust ALL providers
+          // ═══════════════════════════════════════════════════════════════════
+          let accumulatedResponse = '';
+          let isComplete = false;
+          let anyProviderWorked = false;
+
+          // Determine cascade start order — always start from anthropic
+          // but respect the cascade order regardless of what frontend sends
+          const cascadeOrder = [...PROVIDER_CASCADE];
+
+          console.log(`[cascade] Starting provider cascade (requested: ${provider}/${model})`);
+
+          for (const providerConfig of cascadeOrder) {
+            if (isComplete) break;
+
+            const apiKey = getProviderApiKey(providerConfig.name, apiKeys);
+            // For OpenAI, also try backup key
+            const backupKey = providerConfig.name === 'openai' ? apiKeys.openaiBackup : null;
+
+            if (!apiKey && !backupKey) {
+              console.log(`[cascade] Skipping ${providerConfig.name} — no API key`);
+              continue;
+            }
+
+            // Build messages for this attempt
+            let currentMessages = [...messages];
+            if (accumulatedResponse) {
+              // Previous provider hit token limit — continue from where it left off
+              currentMessages.push({ role: 'assistant', content: accumulatedResponse });
+              currentMessages.push({ role: 'user', content: 'Continue exactly from where you left off. Do not repeat any previous content. Continue seamlessly.' });
+            }
+
+            // Prepare text-only messages for providers that don't support vision
+            const messagesToSend = providerConfig.supportsVision ? currentMessages : getTextOnlyMessages();
+            const providerMaxTokens = Math.min(maxTokens, providerConfig.maxTokens);
+
+            // Try each model for this provider (with both primary and backup keys for OpenAI)
+            const keysToTry = apiKey ? [apiKey] : [];
+            if (backupKey && !keysToTry.includes(backupKey)) keysToTry.push(backupKey);
+
+            let providerSucceeded = false;
+
+            for (const currentKey of keysToTry) {
+              if (providerSucceeded || isComplete) break;
+
+              for (const modelName of providerConfig.models) {
+                if (isModelFailed(providerConfig.name, modelName)) {
+                  console.log(`[cascade] Skipping ${providerConfig.name}/${modelName} — in failed cache`);
+                  continue;
+                }
+
+                console.log(`[cascade] Trying ${providerConfig.name}/${modelName}...`);
+
                 try {
-                  const response = await fetch(
-                    'https://api.anthropic.com/v1/messages',
-                    {
-                      method: 'POST',
-                      headers: {
-                        'Content-Type': 'application/json',
-                        'x-api-key': apiKeys.anthropic,
-                        'anthropic-version': '2023-06-01',
-                      },
-                      body: JSON.stringify({
-                        model: currentModel,
-                        max_tokens: Math.min(maxTokens, 32000), // 32K max
-                        temperature,
-                        system:
-                          systemMessage?.content || 'You are a helpful AI assistant.',
-                        messages: chatMessages.map((m) => ({
-                          role: m.role,
-                          content: convertToAnthropicFormat(m.content),
-                        })),
-                        stream: true,
-                      }),
-                    }
-                  );
+                  let result: { success: boolean; text: string; finishReason: string };
 
-                  if (!response.ok) {
-                    const errorData = await response.text();
-                    console.error(`Anthropic API error (${currentModel}):`, errorData);
-                    markModelFailed('anthropic', currentModel);
-                    
-                    const nextModel = getNextFallbackModel('anthropic', currentModel);
-                    if (nextModel) {
-                      console.log(`[chat-stream] Trying Anthropic fallback: ${nextModel}`);
-                      continue;
-                    }
-                    
-                    controller.enqueue(
-                      encoder.encode(
-                        `data: ${JSON.stringify({ error: `Anthropic API error: ${response.status}` })}\n\n`
-                      )
+                  if (providerConfig.isAnthropic) {
+                    result = await streamAnthropic(currentKey, modelName, currentMessages, providerMaxTokens);
+                  } else {
+                    result = await streamOpenAICompatible(
+                      providerConfig.apiUrl, currentKey, modelName, messagesToSend, providerMaxTokens
                     );
-                    hadError = true;
-                    break;
                   }
 
-                  const reader = response.body?.getReader();
-                  if (!reader) {
-                    continue;
-                  }
-                  
-                  // Success!
-                  if (currentModel !== requestedModel) {
-                    console.log(`[chat-stream] ✅ Anthropic fallback successful! Using ${currentModel}`);
-                  }
-                  
-                  const decoder = new TextDecoder();
-                  let buffer = '';
+                  if (result.success && result.text.length > 0) {
+                    anyProviderWorked = true;
+                    accumulatedResponse += result.text;
+                    providerSucceeded = true;
 
-                  while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-
-                    buffer += decoder.decode(value, { stream: true });
-                    const lines = buffer.split('\n');
-                    buffer = lines.pop() || '';
-
-                    for (const line of lines) {
-                      if (line.startsWith('data: ')) {
-                        const data = line.slice(6);
-                        if (data === '[DONE]') continue;
-
-                        try {
-                          const parsed = JSON.parse(data);
-                          if (
-                            parsed.type === 'content_block_delta' &&
-                            parsed.delta?.text
-                          ) {
-                            controller.enqueue(
-                              encoder.encode(
-                                `data: ${JSON.stringify({ token: parsed.delta.text })}\n\n`
-                              )
-                            );
-                          }
-                        } catch (e) {
-                          // Skip invalid JSON
-                        }
-                      }
+                    if (result.finishReason === 'stop' || result.finishReason === 'end_turn') {
+                      isComplete = true;
+                      console.log(`[cascade] ✅ Complete! ${providerConfig.name}/${modelName} finished normally`);
+                    } else if (result.finishReason === 'length') {
+                      console.log(`[cascade] ⚡ ${providerConfig.name}/${modelName} hit token limit (${accumulatedResponse.length} chars so far) — continuing with next provider`);
                     }
+                    break; // This model worked, move to next provider if needed
                   }
-                  anthropicSuccess = true;
-                  break;
-                } catch (error) {
-                  console.error(`Anthropic streaming error (${currentModel}):`, error);
-                  markModelFailed('anthropic', currentModel);
-                  
-                  const nextModel = getNextFallbackModel('anthropic', currentModel);
-                  if (nextModel) {
-                    console.log(`[chat-stream] Anthropic network error, trying fallback: ${nextModel}`);
-                    continue;
-                  }
+                } catch (err) {
+                  console.error(`[cascade] ${providerConfig.name}/${modelName} error:`, (err as Error).message);
+                  markModelFailed(providerConfig.name, modelName);
+                  // Try next model of same provider
+                  continue;
                 }
               }
-              
-              if (!anthropicSuccess) {
-                hadError = true;
-              }
             }
-          } else if (provider === 'mistral' && apiKeys.mistral) {
-            // Mistral uses OpenAI-compatible API with automatic fallback
-            hadError = await streamOpenAICompatible(
-              'https://api.mistral.ai/v1/chat/completions',
-              apiKeys.mistral,
-              'mistral-large-latest',  // Default to latest large
-              true,  // Mistral supports vision with pixtral models
-              'mistral'  // Provider name for fallback lookup
-            );
-          } else if (provider === 'xai' && apiKeys.xai) {
-            // xAI Grok uses OpenAI-compatible API with automatic fallback
-            hadError = await streamOpenAICompatible(
-              'https://api.x.ai/v1/chat/completions',
-              apiKeys.xai,
-              'grok-2-latest',  // Latest Grok 3
-              true,  // Grok supports vision
-              'xai'  // Provider name for fallback lookup
-            );
-          } else if (provider === 'groq' && apiKeys.groq) {
-            // Groq uses OpenAI-compatible API with automatic fallback
-            hadError = await streamOpenAICompatible(
-              'https://api.groq.com/openai/v1/chat/completions',
-              apiKeys.groq,
-              'llama-3.3-70b-versatile',  // Best quality
-              false,  // Groq doesn't support vision in streaming mode
-              'groq'  // Provider name for fallback lookup
-            );
-          } else if (provider === 'cerebras' && apiKeys.cerebras) {
-            // Cerebras uses OpenAI-compatible API with automatic fallback
-            hadError = await streamOpenAICompatible(
-              'https://api.cerebras.ai/v1/chat/completions',
-              apiKeys.cerebras,
-              'llama-3.3-70b',  // Fast inference
-              false,  // Cerebras doesn't support vision
-              'cerebras'  // Provider name for fallback lookup
-            );
-          } else if (provider === 'openai' && apiKeys.openai) {
-            // OpenAI with automatic model fallback AND backup key failover
-            hadError = await streamOpenAICompatible(
-              'https://api.openai.com/v1/chat/completions',
-              apiKeys.openai,
-              'gpt-4o',  // Best quality
-              true,  // OpenAI supports vision with GPT-4o
-              'openai'  // Provider name for fallback lookup
-            );
-            
-            // If primary key failed completely and we have a backup, try it
-            if (hadError && apiKeys.openaiBackup) {
-              console.log('[chat-stream] Primary OpenAI key failed, trying backup key...');
-              hadError = await streamOpenAICompatible(
-                'https://api.openai.com/v1/chat/completions',
-                apiKeys.openaiBackup,
-                'gpt-4o',
-                true,
-                'openai'
-              );
-              if (!hadError) {
-                console.log('[chat-stream] ✅ Backup OpenAI key succeeded!');
-              }
-            }
-          } else if (apiKeys.openai) {
-            // Fallback to OpenAI if provider not available
-            console.log(`[chat-stream] Provider ${provider} not available, falling back to OpenAI`);
-            hadError = await streamOpenAICompatible(
-              'https://api.openai.com/v1/chat/completions',
-              apiKeys.openai,
-              'gpt-4o',  // Best quality
-              true,
-              'openai'
-            );
-            
-            // If primary key failed and we have a backup, try it
-            if (hadError && apiKeys.openaiBackup) {
-              console.log('[chat-stream] Primary OpenAI key failed in fallback, trying backup...');
-              hadError = await streamOpenAICompatible(
-                'https://api.openai.com/v1/chat/completions',
-                apiKeys.openaiBackup,
-                'gpt-4o',  // Best quality
-                true,
-                'openai'
-              );
-            }
-          } else if (apiKeys.openaiBackup) {
-            // Try backup OpenAI key if primary not set
-            console.log('[chat-stream] No primary OpenAI key, using backup key');
-            hadError = await streamOpenAICompatible(
-              'https://api.openai.com/v1/chat/completions',
-              apiKeys.openaiBackup,
-              'gpt-4o',  // Best quality
-              true,
-              'openai'
-            );
-          } else if (apiKeys.mistral) {
-            // Fallback to Mistral
-            console.log(`[chat-stream] No OpenAI key, falling back to Mistral`);
-            hadError = await streamOpenAICompatible(
-              'https://api.mistral.ai/v1/chat/completions',
-              apiKeys.mistral,
-              'mistral-large-latest',  // Best quality
-              true,
-              'mistral'
-            );
-          } else {
+          }
+
+          // If nothing worked at all, send error
+          if (!anyProviderWorked) {
+            console.error('[cascade] ALL providers exhausted — no response generated');
             controller.enqueue(
               encoder.encode(
-                `data: ${JSON.stringify({ error: 'No API key configured for the selected provider' })}\n\n`
+                `data: ${JSON.stringify({ error: 'All AI providers are temporarily unavailable. Please try again in a few minutes.' })}\n\n`
               )
             );
-            hadError = true;
+          } else if (!isComplete) {
+            console.log(`[cascade] Response may be partial (${accumulatedResponse.length} chars) — all providers exhausted or hit limits`);
           }
 
           // Send done signal

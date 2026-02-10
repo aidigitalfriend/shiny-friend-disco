@@ -546,19 +546,43 @@ textarea::placeholder {
 }
 
 /* ── Text Colors ──────────────────────────── */
-.dark-theme .text-neural-500 { color: #6b7280 !important; }
-.dark-theme .text-neural-600 { color: #9ca3af !important; }
-.dark-theme .text-neural-700 { color: #d1d5db !important; }
-.dark-theme .text-neural-800 { color: #e5e7eb !important; }
-.dark-theme .text-neural-900 { color: #f3f4f6 !important; }
-.dark-theme .text-neural-400 { color: #6b7280 !important; }
+.dark-theme .text-neural-500 {
+  color: #6b7280 !important;
+}
+.dark-theme .text-neural-600 {
+  color: #9ca3af !important;
+}
+.dark-theme .text-neural-700 {
+  color: #d1d5db !important;
+}
+.dark-theme .text-neural-800 {
+  color: #e5e7eb !important;
+}
+.dark-theme .text-neural-900 {
+  color: #f3f4f6 !important;
+}
+.dark-theme .text-neural-400 {
+  color: #6b7280 !important;
+}
 
-.dark-theme .text-gray-900 { color: #f3f4f6 !important; }
-.dark-theme .text-gray-800 { color: #e5e7eb !important; }
-.dark-theme .text-gray-700 { color: #d1d5db !important; }
-.dark-theme .text-gray-600 { color: #9ca3af !important; }
-.dark-theme .text-gray-500 { color: #6b7280 !important; }
-.dark-theme .text-gray-400 { color: #4b5563 !important; }
+.dark-theme .text-gray-900 {
+  color: #f3f4f6 !important;
+}
+.dark-theme .text-gray-800 {
+  color: #e5e7eb !important;
+}
+.dark-theme .text-gray-700 {
+  color: #d1d5db !important;
+}
+.dark-theme .text-gray-600 {
+  color: #9ca3af !important;
+}
+.dark-theme .text-gray-500 {
+  color: #6b7280 !important;
+}
+.dark-theme .text-gray-400 {
+  color: #4b5563 !important;
+}
 
 /* ── Borders ──────────────────────────────── */
 .dark-theme .border-neural-100,
@@ -990,33 +1014,33 @@ textarea::placeholder {
 /* Chat Message Color Hierarchy - Override global styles for optimal readability */
 /* Neural theme message text colors with proper contrast */
 .prose-invert.prose-sm {
-  color: #E5E7EB !important;
-  --tw-prose-headings: #FFFFFF;
-  --tw-prose-invert-headings: #FFFFFF;
-  --tw-prose-body: #E5E7EB;
-  --tw-prose-invert-body: #E5E7EB;
-  --tw-prose-bold: #7C6CFF;
-  --tw-prose-invert-bold: #7C6CFF;
-  --tw-prose-links: #7C6CFF;
-  --tw-prose-invert-links: #7C6CFF;
-  --tw-prose-italic: #9CA3AF;
-  --tw-prose-invert-italic: #9CA3AF;
-  --tw-prose-list: #E5E7EB;
-  --tw-prose-invert-list: #E5E7EB;
-  --tw-prose-code: #E5E7EB;
-  --tw-prose-invert-code: #E5E7EB;
+  color: #e5e7eb !important;
+  --tw-prose-headings: #ffffff;
+  --tw-prose-invert-headings: #ffffff;
+  --tw-prose-body: #e5e7eb;
+  --tw-prose-invert-body: #e5e7eb;
+  --tw-prose-bold: #7c6cff;
+  --tw-prose-invert-bold: #7c6cff;
+  --tw-prose-links: #7c6cff;
+  --tw-prose-invert-links: #7c6cff;
+  --tw-prose-italic: #9ca3af;
+  --tw-prose-invert-italic: #9ca3af;
+  --tw-prose-list: #e5e7eb;
+  --tw-prose-invert-list: #e5e7eb;
+  --tw-prose-code: #e5e7eb;
+  --tw-prose-invert-code: #e5e7eb;
 }
 
 /* Direct element targeting for maximum specificity */
 .prose-invert.prose-sm,
 .prose-invert.prose-sm * {
-  color: #E5E7EB !important;
+  color: #e5e7eb !important;
 }
 
 .prose-invert.prose-sm p,
 .prose-invert.prose-sm div,
 .prose-invert.prose-sm span:not(strong):not(em):not(code) {
-  color: #E5E7EB !important;
+  color: #e5e7eb !important;
 }
 
 .prose-invert.prose-sm h1,
@@ -1025,53 +1049,53 @@ textarea::placeholder {
 .prose-invert.prose-sm h4,
 .prose-invert.prose-sm h5,
 .prose-invert.prose-sm h6 {
-  color: #FFFFFF !important;
+  color: #ffffff !important;
 }
 
 .prose-invert.prose-sm strong,
 .prose-invert.prose-sm b {
-  color: #7C6CFF !important;
+  color: #7c6cff !important;
   font-weight: 700;
 }
 
 .prose-invert.prose-sm a {
-  color: #7C6CFF !important;
+  color: #7c6cff !important;
 }
 
 .prose-invert.prose-sm em,
 .prose-invert.prose-sm i {
-  color: #9CA3AF !important;
+  color: #9ca3af !important;
 }
 
 .prose-invert.prose-sm li {
-  color: #E5E7EB !important;
+  color: #e5e7eb !important;
 }
 
 .prose-invert.prose-sm code {
-  color: #E5E7EB !important;
+  color: #e5e7eb !important;
 }
 
 /* Catch all text nodes in neural theme chat messages */
-[class*="bg-[#2B2B2B]"] * {
-  color: #E5E7EB !important;
+[class*='bg-[#2B2B2B]'] * {
+  color: #e5e7eb !important;
 }
 
-[class*="bg-[#2B2B2B]"] strong,
-[class*="bg-[#2B2B2B]"] b {
-  color: #7C6CFF !important;
+[class*='bg-[#2B2B2B]'] strong,
+[class*='bg-[#2B2B2B]'] b {
+  color: #7c6cff !important;
 }
 
-[class*="bg-[#2B2B2B]"] h1,
-[class*="bg-[#2B2B2B]"] h2,
-[class*="bg-[#2B2B2B]"] h3,
-[class*="bg-[#2B2B2B]"] h4,
-[class*="bg-[#2B2B2B]"] h5,
-[class*="bg-[#2B2B2B]"] h6 {
-  color: #FFFFFF !important;
+[class*='bg-[#2B2B2B]'] h1,
+[class*='bg-[#2B2B2B]'] h2,
+[class*='bg-[#2B2B2B]'] h3,
+[class*='bg-[#2B2B2B]'] h4,
+[class*='bg-[#2B2B2B]'] h5,
+[class*='bg-[#2B2B2B]'] h6 {
+  color: #ffffff !important;
 }
 
-[class*="bg-[#2B2B2B]"] a {
-  color: #7C6CFF !important;
+[class*='bg-[#2B2B2B]'] a {
+  color: #7c6cff !important;
 }
 
 /* Chat Message Color Hierarchy — dark-theme upgrade (violet/cyan accents) */
