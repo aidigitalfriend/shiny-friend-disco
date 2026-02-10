@@ -4,7 +4,8 @@ import { useState } from 'react';
 import {
   CodeBracketIcon,
   ArrowTopRightOnSquareIcon,
-  SparklesIcon,
+  MoonIcon,
+  SunIcon,
   Cog6ToothIcon,
 } from '@heroicons/react/24/outline';
 import CanvasMode from './canvas-build/CanvasMode';
@@ -13,6 +14,7 @@ interface ChatRightPanelProps {
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   theme?: 'default' | 'neural';
+  isDarkMode?: boolean;
   agentId?: string;
   agentName?: string;
   externalUrl?: string;
@@ -25,6 +27,7 @@ export default function ChatRightPanel({
   isCollapsed = false,
   onToggleCollapse,
   theme = 'default',
+  isDarkMode = false,
   agentId,
   agentName,
   externalUrl,
@@ -80,12 +83,20 @@ export default function ChatRightPanel({
             <div className="flex flex-col items-center">
               <button
                 onClick={onToggleTheme}
-                className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group hover:bg-brand-50 ring-1 ring-neural-200 hover:ring-brand-300"
-                title="Toggle Theme"
+                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all group ${
+                  isDarkMode
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 shadow-sm shadow-indigo-500/20'
+                    : 'hover:bg-brand-50 ring-1 ring-neural-200 hover:ring-brand-300'
+                }`}
+                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               >
-                <SparklesIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-brand-600" />
+                {isDarkMode ? (
+                  <MoonIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-white" />
+                ) : (
+                  <SunIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-brand-600" />
+                )}
               </button>
-              <span className="mt-1 text-[9px] text-neural-400">Theme</span>
+              <span className="mt-1 text-[9px] text-neural-400">{isDarkMode ? 'Dark' : 'Light'}</span>
             </div>
           )}
 

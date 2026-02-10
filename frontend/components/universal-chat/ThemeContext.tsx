@@ -26,7 +26,7 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<ChatTheme>('default');
+  const [theme, setThemeState] = useState<ChatTheme>('neural');
 
   // Load theme from localStorage on mount
   useEffect(() => {
@@ -36,8 +36,22 @@ export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
     ) as ChatTheme;
     if (savedTheme) {
       setThemeState(savedTheme);
+    } else {
+      // Default to dark/neural mode
+      setThemeState('neural');
     }
   }, [agentId]);
+
+  // Sync dark-theme class on <html> whenever theme changes
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    if (theme === 'neural') {
+      root.classList.add('dark-theme');
+    } else {
+      root.classList.remove('dark-theme');
+    }
+  }, [theme]);
 
   // Update theme and persist to localStorage
   const setTheme = useCallback(

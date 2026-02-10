@@ -337,165 +337,284 @@
 }
 
 /* ==========================================
-   DARK THEME IMPLEMENTATION
-   Charcoal theme with rich gradients and luxurious shadows
+   PREMIUM DARK THEME
+   Activated via .dark-theme class on <html>
+   Modern glassmorphism with deep navy/charcoal palette
    ========================================== */
 
-/* Dark Theme Global Override */
-body {
-  background: linear-gradient(
-    135deg,
-    #1a1a1a 0%,
-    #2e2e2e 50%,
-    #264653 100%
-  ) !important;
-  background-attachment: fixed;
+/* ── Base ─────────────────────────────────── */
+.dark-theme body {
+  background: #0c0e14 !important;
   color: #e2e8f0 !important;
 }
 
-/* Dark Theme for all light backgrounds */
-.bg-gradient-to-br,
-.from-slate-50,
-.via-blue-50,
-.to-indigo-50 {
-  background: linear-gradient(
-    135deg,
-    #1a1a1a 0%,
-    #2e2e2e 50%,
-    #264653 100%
-  ) !important;
-  background-attachment: fixed;
+/* ── Container / Page Backgrounds ──────────── */
+.dark-theme .bg-gray-50,
+.dark-theme .bg-gray-100 {
+  background-color: #0c0e14 !important;
 }
 
-/* Dark cards with luxurious shadows */
-.bg-white {
-  background-color: #333333 !important;
-  border-color: rgba(51, 51, 51, 0.8) !important;
+.dark-theme .bg-gradient-to-br,
+.dark-theme .from-slate-50,
+.dark-theme .via-blue-50,
+.dark-theme .to-indigo-50 {
+  background: #0c0e14 !important;
+}
+
+/* ── Cards / Surfaces ─────────────────────── */
+.dark-theme .bg-white {
+  background-color: #161922 !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
   box-shadow:
-    0 4px 25px -5px rgba(15, 15, 35, 0.4),
-    0 10px 30px -5px rgba(26, 17, 51, 0.3),
+    0 2px 16px -4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+.dark-theme .bg-white:hover {
+  box-shadow:
+    0 4px 24px -4px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(56, 189, 248, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  transform: none;
 }
 
-.bg-white:hover {
-  box-shadow:
-    0 8px 40px -8px rgba(15, 15, 35, 0.6),
-    0 15px 50px -10px rgba(26, 17, 51, 0.4),
-    0 0 20px rgba(34, 51, 68, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-  transform: translateY(-2px);
+/* White with opacity */
+.dark-theme .bg-white\/80,
+.dark-theme .bg-white\/90,
+.dark-theme .bg-white\/95 {
+  background-color: rgba(22, 25, 34, 0.92) !important;
+  backdrop-filter: blur(20px) saturate(1.2) !important;
 }
 
-/* Dark theme text colors */
-.text-neural-600 {
+/* ── Text Colors ──────────────────────────── */
+.dark-theme .text-neural-500 { color: #64748b !important; }
+.dark-theme .text-neural-600 { color: #94a3b8 !important; }
+.dark-theme .text-neural-700 { color: #cbd5e1 !important; }
+.dark-theme .text-neural-800 { color: #e2e8f0 !important; }
+.dark-theme .text-neural-900 { color: #f1f5f9 !important; }
+.dark-theme .text-neural-400 { color: #64748b !important; }
+
+.dark-theme .text-gray-900 { color: #f1f5f9 !important; }
+.dark-theme .text-gray-800 { color: #e2e8f0 !important; }
+.dark-theme .text-gray-700 { color: #cbd5e1 !important; }
+.dark-theme .text-gray-600 { color: #94a3b8 !important; }
+.dark-theme .text-gray-500 { color: #64748b !important; }
+.dark-theme .text-gray-400 { color: #475569 !important; }
+
+/* ── Borders ──────────────────────────────── */
+.dark-theme .border-neural-100,
+.dark-theme .border-neural-200,
+.dark-theme .border-gray-100,
+.dark-theme .border-gray-200 {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ── Header / Nav ─────────────────────────── */
+.dark-theme header.bg-white,
+.dark-theme header {
+  background-color: rgba(12, 14, 20, 0.85) !important;
+  backdrop-filter: blur(20px) saturate(1.3) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ── Hover States ─────────────────────────── */
+.dark-theme .hover\:bg-brand-50:hover {
+  background-color: rgba(2, 132, 199, 0.08) !important;
+}
+
+.dark-theme .hover\:bg-gray-50:hover,
+.dark-theme .hover\:bg-gray-100:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* ── Brand Accent Backgrounds ─────────────── */
+.dark-theme .bg-brand-50 {
+  background-color: rgba(2, 132, 199, 0.08) !important;
+}
+
+/* ── Buttons ──────────────────────────────── */
+.dark-theme .btn-primary {
+  background: linear-gradient(135deg, #0284c7 0%, #0075ce 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px -4px rgba(2, 132, 199, 0.4) !important;
+}
+
+.dark-theme .btn-primary:hover {
+  box-shadow: 0 6px 24px -4px rgba(2, 132, 199, 0.5), 0 0 40px rgba(2, 132, 199, 0.15) !important;
+  transform: translateY(-1px);
+}
+
+.dark-theme .btn-secondary {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark-theme .btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ── Dropdown / Popover ───────────────────── */
+.dark-theme .shadow-lg {
+  background-color: #161922 !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.7) !important;
+}
+
+.dark-theme .shadow-sm {
+  box-shadow: 0 1px 8px -2px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* ── Form Elements ────────────────────────── */
+.dark-theme input,
+.dark-theme textarea,
+.dark-theme select {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+}
+
+.dark-theme input:focus,
+.dark-theme textarea:focus,
+.dark-theme select:focus {
+  border-color: rgba(2, 132, 199, 0.5) !important;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15), 0 0 20px rgba(2, 132, 199, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.dark-theme input::placeholder,
+.dark-theme textarea::placeholder {
+  color: #475569 !important;
+}
+
+/* ── Right Sidebar ────────────────────────── */
+.dark-theme .border-l.bg-gray-50 {
+  background-color: #10131a !important;
+  border-left-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* ── Left Sidebar ─────────────────────────── */
+.dark-theme aside.bg-white,
+.dark-theme .border-r.bg-white {
+  background-color: #10131a !important;
+  border-right-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* ── Chat Input Bar ───────────────────────── */
+.dark-theme .border-t.border-neural-100 {
+  border-top-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* ── Quick Actions Panel ──────────────────── */
+.dark-theme .ring-1.ring-neural-200,
+.dark-theme .ring-1.ring-neural-100 {
+  --tw-ring-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ── Scrollbar (dark theme) ───────────────── */
+.dark-theme ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dark-theme ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark-theme ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+
+.dark-theme ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ── Chat message prose overrides (dark) ──── */
+.dark-theme .prose-p\:text-neural-600,
+.dark-theme .prose p {
   color: #94a3b8 !important;
 }
 
-.text-neural-700 {
-  color: #cbd5e1 !important;
-}
-
-.text-neural-800 {
+.dark-theme .prose-headings\:text-neural-800,
+.dark-theme .prose h1,
+.dark-theme .prose h2,
+.dark-theme .prose h3,
+.dark-theme .prose h4 {
   color: #e2e8f0 !important;
 }
 
-.text-neural-500 {
+.dark-theme .prose-strong\:text-brand-600,
+.dark-theme .prose strong {
+  color: #38bdf8 !important;
+}
+
+.dark-theme .prose-a\:text-brand-600,
+.dark-theme .prose a {
+  color: #38bdf8 !important;
+}
+
+.dark-theme .prose-em\:text-neural-500,
+.dark-theme .prose em {
   color: #64748b !important;
 }
 
-.text-neural-900 {
-  color: #f1f5f9 !important;
+.dark-theme .prose-li\:text-neural-600,
+.dark-theme .prose li {
+  color: #94a3b8 !important;
 }
 
-/* Dark theme borders */
-.border-neural-100 {
-  border-color: rgba(51, 51, 51, 0.8) !important;
+/* ── Code blocks (dark) ───────────────────── */
+.dark-theme .prose code {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #38bdf8 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
-.border-neural-200 {
-  border-color: rgba(51, 51, 51, 0.9) !important;
+.dark-theme .prose pre {
+  background-color: #0c0e14 !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
 }
 
-/* Dark theme header */
-header.bg-white {
-  background-color: rgba(26, 26, 26, 0.95) !important;
-  backdrop-filter: blur(10px);
-  border-bottom-color: rgba(51, 51, 51, 0.8) !important;
+/* ── Tables (dark) ────────────────────────── */
+.dark-theme table {
+  background-color: #161922 !important;
 }
 
-/* Dark theme hover states */
-.hover\:bg-brand-50:hover {
-  background-color: rgba(51, 51, 51, 0.3) !important;
+.dark-theme thead {
+  background-color: rgba(2, 132, 199, 0.08) !important;
 }
 
-/* Multi-color buttons with dark theme */
-.btn-primary {
-  background: linear-gradient(
-    135deg,
-    #223344 0%,
-    #3b235a 50%,
-    #1a3d2f 100%
-  ) !important;
+.dark-theme th {
   color: #e2e8f0 !important;
-  box-shadow:
-    0 4px 25px -5px rgba(15, 15, 35, 0.4),
-    0 10px 30px -5px rgba(26, 17, 51, 0.3) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
 }
 
-.btn-primary:hover {
-  background: linear-gradient(
-    135deg,
-    #2a4055 0%,
-    #4a2d6b 50%,
-    #208040 100%
-  ) !important;
-  box-shadow:
-    0 0 30px rgba(34, 51, 68, 0.4),
-    0 0 60px rgba(59, 35, 90, 0.3),
-    0 10px 40px rgba(26, 61, 47, 0.2) !important;
-  transform: translateY(-2px) scale(1.02);
+.dark-theme td {
+  color: #94a3b8 !important;
+  border-color: rgba(255, 255, 255, 0.04) !important;
 }
 
-.btn-secondary {
-  background-color: #333333 !important;
-  color: #e2e8f0 !important;
-  border-color: #223344 !important;
+.dark-theme tr:hover {
+  background-color: rgba(255, 255, 255, 0.02) !important;
 }
 
-.btn-secondary:hover {
-  background-color: rgba(51, 51, 51, 0.8) !important;
-  border-color: #3b235a !important;
+/* ── Typing indicator (dark) ──────────────── */
+.dark-theme .bg-brand-500 {
+  background-color: #38bdf8 !important;
 }
 
-/* Dropdown menus dark theme */
-.shadow-lg {
-  background-color: #333333 !important;
-  border-color: rgba(51, 51, 51, 0.8) !important;
-  box-shadow: 0 10px 40px -10px rgba(15, 15, 35, 0.6) !important;
+/* ── Accent corner glows ──────────────────── */
+.dark-theme .bg-brand-500\/3 {
+  background-color: rgba(2, 132, 199, 0.04) !important;
 }
 
-/* Form elements dark theme */
-input,
-textarea,
-select {
-  background-color: #333333 !important;
-  border-color: #223344 !important;
-  color: #e2e8f0 !important;
+.dark-theme .bg-accent-500\/3 {
+  background-color: rgba(0, 117, 206, 0.04) !important;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-  border-color: #38bdf8 !important;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: #64748b !important;
-}
-
-/* Custom slider styles for Agent Settings Modal */
+/* ── Slider ───────────────────────────────── */
 .slider {
   background: linear-gradient(to right, #e2e8f0 0%, #3b82f6 50%, #e2e8f0 100%);
 }
@@ -683,107 +802,68 @@ textarea::placeholder {
   overflow: hidden;
 }
 
-/* Chat Message Color Hierarchy - Override global styles for optimal readability */
-/* Neural theme message text colors with proper contrast */
-.prose-invert.prose-sm {
-  /* Base color for all text */
+/* Chat Message Color Hierarchy — scoped to dark theme */
+.dark-theme .prose-invert.prose-sm {
   color: #E5E7EB !important;
-  
-  /* Headings: Pure white for maximum contrast */
   --tw-prose-headings: #FFFFFF;
   --tw-prose-invert-headings: #FFFFFF;
-  
-  /* Main body text: Light gray for excellent readability */
   --tw-prose-body: #E5E7EB;
   --tw-prose-invert-body: #E5E7EB;
-  
-  /* Accent/Strong text: Purple for emphasis */
-  --tw-prose-bold: #7C6CFF;
-  --tw-prose-invert-bold: #7C6CFF;
-  
-  /* Links: Same purple accent */
-  --tw-prose-links: #7C6CFF;
-  --tw-prose-invert-links: #7C6CFF;
-  
-  /* Secondary/Italics: Medium gray */
+  --tw-prose-bold: #38bdf8;
+  --tw-prose-invert-bold: #38bdf8;
+  --tw-prose-links: #38bdf8;
+  --tw-prose-invert-links: #38bdf8;
   --tw-prose-italic: #9CA3AF;
   --tw-prose-invert-italic: #9CA3AF;
-  
-  /* List items: Same as body text */
   --tw-prose-list: #E5E7EB;
   --tw-prose-invert-list: #E5E7EB;
-  
-  /* Code: Light gray on dark background */
   --tw-prose-code: #E5E7EB;
   --tw-prose-invert-code: #E5E7EB;
 }
 
-/* Direct element targeting for maximum specificity */
-.prose-invert.prose-sm,
-.prose-invert.prose-sm * {
+.dark-theme .prose-invert.prose-sm,
+.dark-theme .prose-invert.prose-sm * {
   color: #E5E7EB !important;
 }
 
-.prose-invert.prose-sm p,
-.prose-invert.prose-sm div,
-.prose-invert.prose-sm span:not(strong):not(em):not(code) {
+.dark-theme .prose-invert.prose-sm p,
+.dark-theme .prose-invert.prose-sm div,
+.dark-theme .prose-invert.prose-sm span:not(strong):not(em):not(code) {
   color: #E5E7EB !important;
 }
 
-.prose-invert.prose-sm h1,
-.prose-invert.prose-sm h2,
-.prose-invert.prose-sm h3,
-.prose-invert.prose-sm h4,
-.prose-invert.prose-sm h5,
-.prose-invert.prose-sm h6 {
+.dark-theme .prose-invert.prose-sm h1,
+.dark-theme .prose-invert.prose-sm h2,
+.dark-theme .prose-invert.prose-sm h3,
+.dark-theme .prose-invert.prose-sm h4,
+.dark-theme .prose-invert.prose-sm h5,
+.dark-theme .prose-invert.prose-sm h6 {
   color: #FFFFFF !important;
 }
 
-.prose-invert.prose-sm strong,
-.prose-invert.prose-sm b {
-  color: #7C6CFF !important;
+.dark-theme .prose-invert.prose-sm strong,
+.dark-theme .prose-invert.prose-sm b {
+  color: #38bdf8 !important;
   font-weight: 700;
 }
 
-.prose-invert.prose-sm a {
-  color: #7C6CFF !important;
+.dark-theme .prose-invert.prose-sm a {
+  color: #38bdf8 !important;
 }
 
-.prose-invert.prose-sm em,
-.prose-invert.prose-sm i {
+.dark-theme .prose-invert.prose-sm em,
+.dark-theme .prose-invert.prose-sm i {
   color: #9CA3AF !important;
 }
 
-.prose-invert.prose-sm li {
+.dark-theme .prose-invert.prose-sm li {
   color: #E5E7EB !important;
 }
 
-.prose-invert.prose-sm code {
+.dark-theme .prose-invert.prose-sm code {
   color: #E5E7EB !important;
 }
 
-/* Catch all text nodes in neural theme chat messages */
-[class*="bg-[#2B2B2B]"] * {
-  color: #E5E7EB !important;
-}
-
-[class*="bg-[#2B2B2B]"] strong,
-[class*="bg-[#2B2B2B]"] b {
-  color: #7C6CFF !important;
-}
-
-[class*="bg-[#2B2B2B]"] h1,
-[class*="bg-[#2B2B2B]"] h2,
-[class*="bg-[#2B2B2B]"] h3,
-[class*="bg-[#2B2B2B]"] h4,
-[class*="bg-[#2B2B2B]"] h5,
-[class*="bg-[#2B2B2B]"] h6 {
-  color: #FFFFFF !important;
-}
-
-[class*="bg-[#2B2B2B]"] a {
-  color: #7C6CFF !important;
-}
 /* ==========================================
    ULTRA HERO SECTION - FLYING PRODUCT CARDS
    Like watching fast cars pass by - blur, focus, blur
