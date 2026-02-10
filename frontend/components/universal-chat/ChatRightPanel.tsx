@@ -88,7 +88,9 @@ export default function ChatRightPanel({
                     ? 'bg-gradient-to-r from-indigo-600 to-violet-600 shadow-sm shadow-indigo-500/20'
                     : 'hover:bg-brand-50 ring-1 ring-neural-200 hover:ring-brand-300'
                 }`}
-                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                title={
+                  isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'
+                }
               >
                 {isDarkMode ? (
                   <MoonIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-white" />
@@ -96,7 +98,9 @@ export default function ChatRightPanel({
                   <SunIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-brand-600" />
                 )}
               </button>
-              <span className="mt-1 text-[9px] text-neural-400">{isDarkMode ? 'Dark' : 'Light'}</span>
+              <span className="mt-1 text-[9px] text-neural-400">
+                {isDarkMode ? 'Dark' : 'Light'}
+              </span>
             </div>
           )}
 

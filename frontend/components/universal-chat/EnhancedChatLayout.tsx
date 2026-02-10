@@ -216,7 +216,11 @@ function EnhancedChatLayoutContent({
                         ? 'bg-gradient-to-r from-indigo-600 to-violet-600 shadow-sm'
                         : 'hover:bg-brand-50 ring-1 ring-neural-200'
                     }`}
-                    title={theme === 'neural' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                    title={
+                      theme === 'neural'
+                        ? 'Switch to Light Mode'
+                        : 'Switch to Dark Mode'
+                    }
                   >
                     {theme === 'neural' ? (
                       <MoonIcon className="w-5 h-5 text-white" />
