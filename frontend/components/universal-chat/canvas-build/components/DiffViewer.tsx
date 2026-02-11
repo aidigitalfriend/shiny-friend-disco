@@ -8,10 +8,17 @@ import React, { useRef, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { X, Check, RotateCcw, FileText } from 'lucide-react';
 
-const MonacoEditor = dynamic(() => import('@monaco-editor/react').then(m => m.default), {
-  ssr: false,
-  loading: () => <div className="w-full h-full bg-[#1e1e2e] flex items-center justify-center text-zinc-500">Loading Diff…</div>,
-});
+const MonacoEditor = dynamic(
+  () => import('@monaco-editor/react').then((m) => m.default),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full bg-[#1e1e2e] flex items-center justify-center text-zinc-500">
+        Loading Diff…
+      </div>
+    ),
+  }
+);
 
 interface DiffViewerProps {
   path: string;
@@ -33,8 +40,10 @@ export default function DiffViewer({
   // Compute basic diff stats
   const originalLines = originalContent.split('\n');
   const modifiedLines = modifiedContent.split('\n');
-  const added = modifiedLines.filter(l => !originalLines.includes(l)).length;
-  const removed = originalLines.filter(l => !modifiedLines.includes(l)).length;
+  const added = modifiedLines.filter((l) => !originalLines.includes(l)).length;
+  const removed = originalLines.filter(
+    (l) => !modifiedLines.includes(l)
+  ).length;
 
   return (
     <div className="flex flex-col h-full bg-[#1e1e2e]">
@@ -42,9 +51,13 @@ export default function DiffViewer({
       <div className="flex items-center justify-between px-4 py-2 bg-[#181825] border-b border-zinc-800">
         <div className="flex items-center gap-2 min-w-0">
           <FileText className="w-4 h-4 text-blue-400 flex-shrink-0" />
-          <span className="text-sm text-zinc-300 font-medium truncate">{path}</span>
+          <span className="text-sm text-zinc-300 font-medium truncate">
+            {path}
+          </span>
           {description && (
-            <span className="text-xs text-zinc-500 truncate ml-2">— {description}</span>
+            <span className="text-xs text-zinc-500 truncate ml-2">
+              — {description}
+            </span>
           )}
         </div>
         <div className="flex items-center gap-3">
@@ -101,13 +114,38 @@ export default function DiffViewer({
 function getLanguageFromPath(path: string): string {
   const ext = path.split('.').pop()?.toLowerCase() || '';
   const map: Record<string, string> = {
-    ts: 'typescript', tsx: 'typescriptreact',
-    js: 'javascript', jsx: 'javascriptreact',
-    json: 'json', css: 'css', scss: 'scss',
-    html: 'html', md: 'markdown', py: 'python',
-    yaml: 'yaml', yml: 'yaml', toml: 'plaintext',
-    prisma: 'plaintext', sql: 'sql', sh: 'shell',
-    env: 'plaintext', graphql: 'graphql',
+    ts: 'typescript',
+    tsx: 'typescriptreact',
+    js: 'javascript',
+    jsx: 'javascriptreact',
+    json: 'json',
+    css: 'css',
+    scss: 'scss',
+    html: 'html',
+    md: 'markdown',
+    py: 'python',
+    yaml: 'yaml',
+    yml: 'yaml',
+    toml: 'plaintext',
+    prisma: 'plaintext',
+    sql: 'sql',
+    sh: 'shell',
+    bash: 'shell',
+    zsh: 'shell',
+    env: 'plaintext',
+    graphql: 'graphql',
+    go: 'go',
+    java: 'java',
+    php: 'php',
+    c: 'c',
+    h: 'c',
+    cpp: 'cpp',
+    cc: 'cpp',
+    cxx: 'cpp',
+    hpp: 'cpp',
+    hxx: 'cpp',
+    rb: 'ruby',
+    rs: 'rust',
   };
   return map[ext] || 'plaintext';
 }

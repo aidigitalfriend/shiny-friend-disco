@@ -199,25 +199,33 @@ const cleanRoleplayActions = (content: string): string => {
     .join('');
 };
 
-const extractBase64Images = (
+const extractMediaImages = (
   content: string
 ): { cleanContent: string; images: ExtractedImage[] } => {
   const images: ExtractedImage[] = [];
-  // Match markdown images with data URLs: ![alt](data:image/...)
-  const imageRegex = /!\[([^\]]*)\]\((data:image\/[^)]+)\)/g;
-  let match;
   let cleanContent = content;
+
+  // Match all markdown images: ![alt](url)
+  const imageRegex = /!\[([^\]]*)\]\(([^)]+)\)/g;
+  let match;
 
   while ((match = imageRegex.exec(content)) !== null) {
     const fullMatch = match[0];
     const alt = match[1];
     const src = match[2];
 
-    // Only extract if it's a large base64 image (over 1000 chars means it's actual image data)
-    if (src.length > 1000) {
+    // Extract S3 URLs (production path)
+    if (src.includes('.s3.') && src.includes('amazonaws.com')) {
       images.push({ src, alt });
-      // Remove the image markdown entirely - we'll render images separately
       cleanContent = cleanContent.replace(fullMatch, '');
+      continue;
+    }
+
+    // Extract large base64 images (legacy/fallback path)
+    if (src.startsWith('data:image/') && src.length > 1000) {
+      images.push({ src, alt });
+      cleanContent = cleanContent.replace(fullMatch, '');
+      continue;
     }
   }
 
@@ -2155,9 +2163,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     </div>
                   )}
 
-                  {/* Render extracted base64 images (AI generated images) */}
+                  {/* Render extracted media images (S3 URLs or legacy base64) */}
                   {(() => {
-                    const { images } = extractBase64Images(message.content);
+                    const { images } = extractMediaImages(message.content);
                     if (images.length === 0) return null;
 
                     return (
@@ -2763,9 +2771,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     >
                       {message.role === 'assistant'
                         ? cleanRoleplayActions(
-                            extractBase64Images(message.content).cleanContent
+                            extractMediaImages(message.content).cleanContent
                           )
-                        : extractBase64Images(message.content).cleanContent}
+                        : extractMediaImages(message.content).cleanContent}
                     </ReactMarkdown>
                   </div>
                   {/* Blinking cursor during streaming */}

@@ -25,48 +25,56 @@ export type FileLanguage =
   | 'xml'
   | 'sql'
   | 'graphql'
+  | 'go'
+  | 'java'
+  | 'php'
+  | 'shell'
+  | 'c'
+  | 'cpp'
+  | 'ruby'
+  | 'rust'
   | 'plaintext';
 
 export type ProjectFramework =
-  | 'html'           // Static HTML/CSS/JS
-  | 'vite_react'     // Vite + React
-  | 'nextjs'         // Next.js
-  | 'express'        // Express.js backend
-  | 'fastapi'        // Python FastAPI
-  | 'vue'            // Vue.js
-  | 'svelte'         // SvelteKit
-  | 'astro';         // Astro
+  | 'html' // Static HTML/CSS/JS
+  | 'vite_react' // Vite + React
+  | 'nextjs' // Next.js
+  | 'express' // Express.js backend
+  | 'fastapi' // Python FastAPI
+  | 'vue' // Vue.js
+  | 'svelte' // SvelteKit
+  | 'astro'; // Astro
 
 export type ProjectStatus = 'draft' | 'building' | 'deployed' | 'error';
 
 export interface ProjectFile {
   id: string;
   name: string;
-  path: string;            // e.g. "/src/components/Header.tsx"
+  path: string; // e.g. "/src/components/Header.tsx"
   language: FileLanguage;
   content: string;
   size: number;
   isEntryPoint?: boolean;
-  isModified?: boolean;    // Has unsaved changes
+  isModified?: boolean; // Has unsaved changes
   createdAt: number;
   updatedAt: number;
 }
 
 export interface ProjectFolder {
   name: string;
-  path: string;            // e.g. "/src/components"
+  path: string; // e.g. "/src/components"
   children: (ProjectFile | ProjectFolder)[];
   isExpanded?: boolean;
 }
 
 export interface ProjectPage {
   id: string;
-  name: string;            // e.g. "Home", "About", "Contact"
-  route: string;           // e.g. "/", "/about", "/contact"
+  name: string; // e.g. "Home", "About", "Contact"
+  route: string; // e.g. "/", "/about", "/contact"
   title: string;
   description?: string;
-  fileId: string;          // Points to the main file for this page
-  layout?: string;         // Layout component name
+  fileId: string; // Points to the main file for this page
+  layout?: string; // Layout component name
   isIndex?: boolean;
 }
 
@@ -79,13 +87,13 @@ export interface CanvasProjectFull {
 
   // Multi-file system
   files: ProjectFile[];
-  
+
   // Multi-page routing
   pages: ProjectPage[];
   routes: string[];
-  
+
   // Multi-language (i18n)
-  languages: string[];          // e.g. ["en", "es", "fr"]
+  languages: string[]; // e.g. ["en", "es", "fr"]
   defaultLanguage: string;
   translations: Record<string, Record<string, string>>; // { "en": { "hello": "Hello" }, "es": { "hello": "Hola" } }
 
@@ -101,10 +109,10 @@ export interface CanvasProjectFull {
   subdomain?: string;
   deploymentUrl?: string;
   lastDeployment?: DeploymentInfo;
-  
+
   // Build
   lastBuild?: BuildInfo;
-  
+
   // Metadata
   thumbnail?: string;
   tags: string[];
@@ -112,7 +120,7 @@ export interface CanvasProjectFull {
 
   // Chat history
   chatHistory?: ChatMessageCanvas[];
-  
+
   createdAt: number;
   updatedAt: number;
 }
@@ -121,17 +129,22 @@ export interface CanvasProjectFull {
 // BUILD TYPES
 // =============================================================================
 
-export type BuildStatus = 'idle' | 'validating' | 'building' | 'success' | 'failed';
+export type BuildStatus =
+  | 'idle'
+  | 'validating'
+  | 'building'
+  | 'success'
+  | 'failed';
 
 export interface BuildError {
   id: string;
-  file: string;        // File path where error occurred
+  file: string; // File path where error occurred
   line?: number;
   column?: number;
   message: string;
   severity: 'error' | 'warning' | 'info';
-  code?: string;        // Error code (e.g. "TS2304")
-  suggestion?: string;  // AI-suggested fix
+  code?: string; // Error code (e.g. "TS2304")
+  suggestion?: string; // AI-suggested fix
   autoFixable?: boolean;
 }
 
@@ -141,7 +154,7 @@ export interface BuildInfo {
   version: number;
   startedAt?: number;
   completedAt?: number;
-  duration?: number;     // seconds
+  duration?: number; // seconds
   logs: string[];
   errors: BuildError[];
   warnings: BuildError[];
@@ -152,30 +165,43 @@ export interface BuildInfo {
 // DEPLOYMENT TYPES
 // =============================================================================
 
-export type DeployProvider = 'vercel' | 'railway' | 'netlify' | 'onelastai' | 'cloudflare';
+export type DeployProvider =
+  | 'vercel'
+  | 'railway'
+  | 'netlify'
+  | 'onelastai'
+  | 'cloudflare';
 
-export type DeploymentStatus = 'idle' | 'preparing' | 'uploading' | 'building' | 'deploying' | 'live' | 'failed' | 'stopped';
+export type DeploymentStatus =
+  | 'idle'
+  | 'preparing'
+  | 'uploading'
+  | 'building'
+  | 'deploying'
+  | 'live'
+  | 'failed'
+  | 'stopped';
 
 export interface DeploymentInfo {
   id: string;
   provider: DeployProvider;
   status: DeploymentStatus;
-  url?: string;             // Live URL
-  previewUrl?: string;      // Preview/staging URL
+  url?: string; // Live URL
+  previewUrl?: string; // Preview/staging URL
   subdomain?: string;
-  
+
   // Timing
   startedAt?: number;
   completedAt?: number;
-  
+
   // Build output
   buildLogs: string[];
   deployLogs: string[];
   errors: BuildError[];
-  
+
   // Environment
   envVars: Record<string, string>;
-  
+
   // Provider-specific info
   providerProjectId?: string;
   providerDeployId?: string;
@@ -184,9 +210,9 @@ export interface DeploymentInfo {
 export interface DeploymentCredential {
   id: string;
   provider: DeployProvider;
-  name: string;            // User-friendly name e.g. "My Vercel Account"
-  token: string;           // API token (stored encrypted)
-  teamId?: string;         // For Vercel teams
+  name: string; // User-friendly name e.g. "My Vercel Account"
+  token: string; // API token (stored encrypted)
+  teamId?: string; // For Vercel teams
   isValid: boolean;
   lastValidated?: number;
   createdAt: number;
@@ -212,8 +238,8 @@ export interface ProviderConfig {
   icon: string;
   color: string;
   description: string;
-  tokenUrl: string;        // Where users get their API tokens
-  tokenLabel: string;      // Label for the token field
+  tokenUrl: string; // Where users get their API tokens
+  tokenLabel: string; // Label for the token field
   supportsPreview: boolean;
   supportsCustomDomain: boolean;
   supportsServerless: boolean;
@@ -227,56 +253,91 @@ export const DEPLOY_PROVIDERS: ProviderConfig[] = [
     name: 'Vercel',
     icon: '▲',
     color: '#000000',
-    description: 'Best for Next.js, React, and static sites. Global CDN with automatic HTTPS.',
+    description:
+      'Best for Next.js, React, and static sites. Global CDN with automatic HTTPS.',
     tokenUrl: 'https://vercel.com/account/tokens',
     tokenLabel: 'Vercel Access Token',
     supportsPreview: true,
     supportsCustomDomain: true,
     supportsServerless: true,
     supportsDocker: false,
-    supportedFrameworks: ['html', 'vite_react', 'nextjs', 'vue', 'svelte', 'astro'],
+    supportedFrameworks: [
+      'html',
+      'vite_react',
+      'nextjs',
+      'vue',
+      'svelte',
+      'astro',
+    ],
   },
   {
     provider: 'railway',
     name: 'Railway',
     icon: '🚂',
     color: '#0B0D0E',
-    description: 'Full-stack deployments with databases. Great for backends and full apps.',
+    description:
+      'Full-stack deployments with databases. Great for backends and full apps.',
     tokenUrl: 'https://railway.app/account/tokens',
     tokenLabel: 'Railway API Token',
     supportsPreview: true,
     supportsCustomDomain: true,
     supportsServerless: false,
     supportsDocker: true,
-    supportedFrameworks: ['html', 'vite_react', 'nextjs', 'express', 'fastapi', 'vue', 'svelte', 'astro'],
+    supportedFrameworks: [
+      'html',
+      'vite_react',
+      'nextjs',
+      'express',
+      'fastapi',
+      'vue',
+      'svelte',
+      'astro',
+    ],
   },
   {
     provider: 'netlify',
     name: 'Netlify',
     icon: '◆',
     color: '#00C7B7',
-    description: 'Perfect for static sites and JAMstack. Built-in forms, auth, and functions.',
-    tokenUrl: 'https://app.netlify.com/user/applications#personal-access-tokens',
+    description:
+      'Perfect for static sites and JAMstack. Built-in forms, auth, and functions.',
+    tokenUrl:
+      'https://app.netlify.com/user/applications#personal-access-tokens',
     tokenLabel: 'Netlify Personal Access Token',
     supportsPreview: true,
     supportsCustomDomain: true,
     supportsServerless: true,
     supportsDocker: false,
-    supportedFrameworks: ['html', 'vite_react', 'nextjs', 'vue', 'svelte', 'astro'],
+    supportedFrameworks: [
+      'html',
+      'vite_react',
+      'nextjs',
+      'vue',
+      'svelte',
+      'astro',
+    ],
   },
   {
     provider: 'cloudflare',
     name: 'Cloudflare Pages',
     icon: '☁️',
     color: '#F48120',
-    description: 'Edge-first deployment with Cloudflare Workers. Ultra-fast global network.',
+    description:
+      'Edge-first deployment with Cloudflare Workers. Ultra-fast global network.',
     tokenUrl: 'https://dash.cloudflare.com/profile/api-tokens',
     tokenLabel: 'Cloudflare API Token',
     supportsPreview: true,
     supportsCustomDomain: true,
     supportsServerless: true,
     supportsDocker: false,
-    supportedFrameworks: ['html', 'vite_react', 'nextjs', 'vue', 'svelte', 'astro'],
+    supportedFrameworks: [
+      'html',
+      'vite_react',
+      'nextjs',
+      'vue',
+      'svelte',
+      'astro',
+    ],
   },
   {
     provider: 'onelastai',
@@ -290,7 +351,14 @@ export const DEPLOY_PROVIDERS: ProviderConfig[] = [
     supportsCustomDomain: false,
     supportsServerless: false,
     supportsDocker: false,
-    supportedFrameworks: ['html', 'vite_react', 'nextjs', 'vue', 'svelte', 'astro'],
+    supportedFrameworks: [
+      'html',
+      'vite_react',
+      'nextjs',
+      'vue',
+      'svelte',
+      'astro',
+    ],
   },
 ];
 
@@ -321,7 +389,7 @@ export type AgentActionType =
 export interface AgentAction {
   type: AgentActionType;
   payload: Record<string, unknown>;
-  description: string;       // Human-readable description
+  description: string; // Human-readable description
   timestamp: number;
 }
 
@@ -329,8 +397,8 @@ export interface AgentAction {
 export interface AgentFileOp {
   action: 'create' | 'edit' | 'delete' | 'rename';
   path: string;
-  newPath?: string;          // For rename/move
-  content?: string;          // For create/edit
+  newPath?: string; // For rename/move
+  content?: string; // For create/edit
   language?: FileLanguage;
 }
 
@@ -340,7 +408,7 @@ export interface AgentDeployCommand {
   credentialId?: string;
   projectName: string;
   envVars?: Record<string, string>;
-  autoFix?: boolean;         // Auto-fix build errors
+  autoFix?: boolean; // Auto-fix build errors
 }
 
 // =============================================================================
@@ -354,7 +422,7 @@ export interface ChatMessageCanvas {
   timestamp: Date;
   attachments?: FileAttachment[];
   isStreaming?: boolean;
-  
+
   // Agent action results
   actions?: AgentAction[];
   buildResult?: BuildInfo;
@@ -413,6 +481,21 @@ export const FILE_LANGUAGE_MAP: Record<string, FileLanguage> = {
   '.sql': 'sql',
   '.graphql': 'graphql',
   '.gql': 'graphql',
+  '.go': 'go',
+  '.java': 'java',
+  '.php': 'php',
+  '.sh': 'shell',
+  '.bash': 'shell',
+  '.zsh': 'shell',
+  '.c': 'c',
+  '.h': 'c',
+  '.cpp': 'cpp',
+  '.cc': 'cpp',
+  '.cxx': 'cpp',
+  '.hpp': 'cpp',
+  '.hxx': 'cpp',
+  '.rb': 'ruby',
+  '.rs': 'rust',
   '.txt': 'plaintext',
 };
 
@@ -433,6 +516,14 @@ export const FILE_ICONS: Record<FileLanguage, string> = {
   xml: '📄',
   sql: '🗃️',
   graphql: '◈',
+  go: '🐹',
+  java: '☕',
+  php: '🐘',
+  shell: '🖥️',
+  c: '⚙️',
+  cpp: '⚙️',
+  ruby: '💎',
+  rust: '🦀',
   plaintext: '📄',
 };
 
@@ -461,25 +552,40 @@ export function getMonacoLanguage(lang: FileLanguage): string {
     xml: 'xml',
     sql: 'sql',
     graphql: 'graphql',
+    go: 'go',
+    java: 'java',
+    php: 'php',
+    shell: 'shell',
+    c: 'c',
+    cpp: 'cpp',
+    ruby: 'ruby',
+    rust: 'rust',
     plaintext: 'plaintext',
   };
   return map[lang] || 'plaintext';
 }
 
 // Build a file tree from flat file list
-export function buildFileTree(files: ProjectFile[]): (ProjectFile | ProjectFolder)[] {
-  const root: ProjectFolder = { name: '/', path: '/', children: [], isExpanded: true };
-  
+export function buildFileTree(
+  files: ProjectFile[]
+): (ProjectFile | ProjectFolder)[] {
+  const root: ProjectFolder = {
+    name: '/',
+    path: '/',
+    children: [],
+    isExpanded: true,
+  };
+
   for (const file of files) {
     const parts = file.path.split('/').filter(Boolean);
     let current = root;
-    
+
     for (let i = 0; i < parts.length - 1; i++) {
       const folderPath = '/' + parts.slice(0, i + 1).join('/');
       let folder = current.children.find(
         (c): c is ProjectFolder => 'children' in c && c.path === folderPath
       );
-      
+
       if (!folder) {
         folder = {
           name: parts[i],
@@ -491,25 +597,29 @@ export function buildFileTree(files: ProjectFile[]): (ProjectFile | ProjectFolde
       }
       current = folder;
     }
-    
+
     current.children.push(file);
   }
-  
+
   // Sort: folders first, then files, alphabetically
-  const sortChildren = (items: (ProjectFile | ProjectFolder)[]): (ProjectFile | ProjectFolder)[] => {
-    return items.sort((a, b) => {
-      const aIsFolder = 'children' in a;
-      const bIsFolder = 'children' in b;
-      if (aIsFolder && !bIsFolder) return -1;
-      if (!aIsFolder && bIsFolder) return 1;
-      return a.name.localeCompare(b.name);
-    }).map(item => {
-      if ('children' in item) {
-        return { ...item, children: sortChildren(item.children) };
-      }
-      return item;
-    });
+  const sortChildren = (
+    items: (ProjectFile | ProjectFolder)[]
+  ): (ProjectFile | ProjectFolder)[] => {
+    return items
+      .sort((a, b) => {
+        const aIsFolder = 'children' in a;
+        const bIsFolder = 'children' in b;
+        if (aIsFolder && !bIsFolder) return -1;
+        if (!aIsFolder && bIsFolder) return 1;
+        return a.name.localeCompare(b.name);
+      })
+      .map((item) => {
+        if ('children' in item) {
+          return { ...item, children: sortChildren(item.children) };
+        }
+        return item;
+      });
   };
-  
+
   return sortChildren(root.children);
 }

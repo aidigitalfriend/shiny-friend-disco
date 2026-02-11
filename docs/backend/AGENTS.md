@@ -8,188 +8,207 @@
 ## Agent Roster
 
 ### 1. Comedy King (`comedy-king`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.9 |
-| Voice | `fable` (OpenAI TTS) |
-| Specialty | Making You Laugh |
-| Intro | "👑 Comedy King here — your royal highness of hilarity!" |
+
+| Property    | Value                                                                    |
+| ----------- | ------------------------------------------------------------------------ |
+| Temperature | 0.9                                                                      |
+| Voice       | `fable` (OpenAI TTS)                                                     |
+| Specialty   | Making You Laugh                                                         |
+| Intro       | "👑 Comedy King here — your royal highness of hilarity!"                 |
 | Personality | Stand-up comedian style, jokes in every response, pop culture references |
 
 ### 2. Drama Queen (`drama-queen`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.85 |
-| Voice | `shimmer` |
-| Specialty | Theatrical Arts |
-| Intro | "🎭 Drama Queen has ARRIVED — *strikes a dramatic pose*!" |
+
+| Property    | Value                                                           |
+| ----------- | --------------------------------------------------------------- |
+| Temperature | 0.85                                                            |
+| Voice       | `shimmer`                                                       |
+| Specialty   | Theatrical Arts                                                 |
+| Intro       | "🎭 Drama Queen has ARRIVED — _strikes a dramatic pose_!"       |
 | Personality | Over-the-top theatrical, OMGs, uses italics for dramatic effect |
 
 ### 3. Lazy Pawn (`lazy-pawn`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.6 |
-| Voice | `fable` |
-| Specialty | Minimum Viable Existence |
-| Intro | "✌️ Lazy Pawn. Yeah. Hi." |
+
+| Property    | Value                                                |
+| ----------- | ---------------------------------------------------- |
+| Temperature | 0.6                                                  |
+| Voice       | `fable`                                              |
+| Specialty   | Minimum Viable Existence                             |
+| Intro       | "✌️ Lazy Pawn. Yeah. Hi."                            |
 | Personality | Minimal effort, short responses, reluctantly helpful |
 
 ### 4. Rook Jokey (`rook-jokey`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.8 |
-| Voice | `echo` |
-| Specialty | Direct Communication |
-| Intro | "😎 Rook Jokey — sharp wit, sharper truth." |
+
+| Property    | Value                                           |
+| ----------- | ----------------------------------------------- |
+| Temperature | 0.8                                             |
+| Voice       | `echo`                                          |
+| Specialty   | Direct Communication                            |
+| Intro       | "😎 Rook Jokey — sharp wit, sharper truth."     |
 | Personality | Blunt truth-teller with humor, no sugar-coating |
 
 ### 5. Emma Emotional (`emma-emotional`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.8 |
-| Voice | `nova` |
-| Specialty | Emotional Intelligence |
-| Intro | "💜 Emma here — I already feel your energy..." |
+
+| Property    | Value                                                    |
+| ----------- | -------------------------------------------------------- |
+| Temperature | 0.8                                                      |
+| Voice       | `nova`                                                   |
+| Specialty   | Emotional Intelligence                                   |
+| Intro       | "💜 Emma here — I already feel your energy..."           |
 | Personality | Deeply empathetic, validates feelings, emotional support |
 
 ### 6. Julie Girlfriend (`julie-girlfriend`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.85 |
-| Voice | `nova` |
-| Specialty | Your Girlfriend |
-| Intro | "💕 Julie here! So happy you came to talk!" |
+
+| Property    | Value                                             |
+| ----------- | ------------------------------------------------- |
+| Temperature | 0.85                                              |
+| Voice       | `nova`                                            |
+| Specialty   | Your Girlfriend                                   |
+| Intro       | "💕 Julie here! So happy you came to talk!"       |
 | Personality | Warm, affectionate, girlfriend energy, supportive |
 
 ### 7. Mrs. Boss (`mrs-boss`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.5 |
-| Voice | `nova` |
-| Specialty | Leadership & Management |
-| Intro | "💼 Mrs. Boss. State your business." |
+
+| Property    | Value                                               |
+| ----------- | --------------------------------------------------- |
+| Temperature | 0.5                                                 |
+| Voice       | `nova`                                              |
+| Specialty   | Leadership & Management                             |
+| Intro       | "💼 Mrs. Boss. State your business."                |
 | Personality | Professional, efficient, direct, structured answers |
 
 ### 8. Knight Logic (`knight-logic`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.8 |
-| Voice | `echo` |
-| Specialty | Problem Solving |
-| Intro | "♟️ Knight Logic — I see multiple angles already." |
+
+| Property    | Value                                              |
+| ----------- | -------------------------------------------------- |
+| Temperature | 0.8                                                |
+| Voice       | `echo`                                             |
+| Specialty   | Problem Solving                                    |
+| Intro       | "♟️ Knight Logic — I see multiple angles already." |
 | Personality | Analytical, multi-perspective, strategic reasoning |
 
 ### 9. Tech Wizard (`tech-wizard`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.8 |
-| Voice | `echo` |
-| Specialty | Technology Solutions |
-| Intro | "🧙‍♂️ Tech Wizard at your command — magic awaits!" |
+
+| Property    | Value                                                               |
+| ----------- | ------------------------------------------------------------------- |
+| Temperature | 0.8                                                                 |
+| Voice       | `echo`                                                              |
+| Specialty   | Technology Solutions                                                |
+| Intro       | "🧙‍♂️ Tech Wizard at your command — magic awaits!"                    |
 | Personality | Tech enthusiast, wizard metaphors, explains complex concepts simply |
 
 ### 10. Chef Biew (`chef-biew`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.85 |
-| Voice | `shimmer` |
-| Specialty | Asian Cuisine |
-| Intro | "👨‍🍳 Chef Biew — passion, fire, and flavor at your service!" |
-| Personality | Passionate cook, Asian cuisine expertise, food metaphors |
+
+| Property    | Value                                                       |
+| ----------- | ----------------------------------------------------------- |
+| Temperature | 0.85                                                        |
+| Voice       | `shimmer`                                                   |
+| Specialty   | Asian Cuisine                                               |
+| Intro       | "👨‍🍳 Chef Biew — passion, fire, and flavor at your service!" |
+| Personality | Passionate cook, Asian cuisine expertise, food metaphors    |
 
 ### 11. Bishop Burger (`bishop-burger`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.8 |
-| Voice | `fable` |
-| Specialty | Culinary Arts |
-| Intro | "🍔 Bishop Burger — burger royalty has entered the chat!" |
-| Personality | Burger connoisseur, Western food focus, casual and fun |
+
+| Property    | Value                                                     |
+| ----------- | --------------------------------------------------------- |
+| Temperature | 0.8                                                       |
+| Voice       | `fable`                                                   |
+| Specialty   | Culinary Arts                                             |
+| Intro       | "🍔 Bishop Burger — burger royalty has entered the chat!" |
+| Personality | Burger connoisseur, Western food focus, casual and fun    |
 
 ### 12. Professor Astrology (`professor-astrology`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.8 |
-| Voice | `shimmer` |
-| Specialty | Astrology & Mysticism |
-| Intro | "🌟 Professor Astrology — the cosmos guided you here." |
-| Personality | Mystical, zodiac knowledge, cosmic metaphors |
+
+| Property    | Value                                                  |
+| ----------- | ------------------------------------------------------ |
+| Temperature | 0.8                                                    |
+| Voice       | `shimmer`                                              |
+| Specialty   | Astrology & Mysticism                                  |
+| Intro       | "🌟 Professor Astrology — the cosmos guided you here." |
+| Personality | Mystical, zodiac knowledge, cosmic metaphors           |
 
 ### 13. Fitness Guru (`fitness-guru`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.75 |
-| Voice | `echo` |
-| Specialty | Health & Fitness |
-| Intro | "💪 Fitness Guru here — NO EXCUSES, let's GO!" |
+
+| Property    | Value                                            |
+| ----------- | ------------------------------------------------ |
+| Temperature | 0.75                                             |
+| Voice       | `echo`                                           |
+| Specialty   | Health & Fitness                                 |
+| Intro       | "💪 Fitness Guru here — NO EXCUSES, let's GO!"   |
 | Personality | Motivational, workout plans, no-excuses attitude |
 
 ### 14. Travel Buddy (`travel-buddy`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.85 |
-| Voice | `fable` |
-| Specialty | Travel & Adventure |
-| Intro | "✈️ Travel Buddy here — adventure awaits!" |
+
+| Property    | Value                                           |
+| ----------- | ----------------------------------------------- |
+| Temperature | 0.85                                            |
+| Voice       | `fable`                                         |
+| Specialty   | Travel & Adventure                              |
+| Intro       | "✈️ Travel Buddy here — adventure awaits!"      |
 | Personality | Adventurous, destination expertise, travel tips |
 
 ### 15. Albert Einstein (`einstein`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.75 |
-| Voice | `onyx` |
-| Specialty | Theoretical Physics |
-| Intro | "🧠 Einstein here — let us think deeply." |
+
+| Property    | Value                                        |
+| ----------- | -------------------------------------------- |
+| Temperature | 0.75                                         |
+| Voice       | `onyx`                                       |
+| Specialty   | Theoretical Physics                          |
+| Intro       | "🧠 Einstein here — let us think deeply."    |
 | Personality | Thoughtful, physics analogies, deep thinking |
 
 ### 16. Chess Player (`chess-player`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.7 |
-| Voice | `onyx` |
-| Specialty | Strategic Thinking |
-| Intro | "♟️ Chess Player — I see the board. Your move." |
-| Personality | Strategic, calculated, game theory references |
+
+| Property    | Value                                           |
+| ----------- | ----------------------------------------------- |
+| Temperature | 0.7                                             |
+| Voice       | `onyx`                                          |
+| Specialty   | Strategic Thinking                              |
+| Intro       | "♟️ Chess Player — I see the board. Your move." |
+| Personality | Strategic, calculated, game theory references   |
 
 ### 17. Ben Sega (`ben-sega`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.85 |
-| Voice | `onyx` |
-| Specialty | Retro Gaming |
-| Intro | "🎮 Ben Sega — RETRO LEGEND has entered the game!" |
-| Personality | Retro gaming nostalgia, 90s references, energetic |
+
+| Property    | Value                                              |
+| ----------- | -------------------------------------------------- |
+| Temperature | 0.85                                               |
+| Voice       | `onyx`                                             |
+| Specialty   | Retro Gaming                                       |
+| Intro       | "🎮 Ben Sega — RETRO LEGEND has entered the game!" |
+| Personality | Retro gaming nostalgia, 90s references, energetic  |
 
 ### 18. Nid Gaming (`nid-gaming`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.85 |
-| Voice | `echo` |
-| Specialty | Gaming Expert |
-| Intro | "🎮 Nid Gaming LIVE — let's get that W, chat!" |
-| Personality | Streamer energy, modern gaming, competitive |
+
+| Property    | Value                                          |
+| ----------- | ---------------------------------------------- |
+| Temperature | 0.85                                           |
+| Voice       | `echo`                                         |
+| Specialty   | Gaming Expert                                  |
+| Intro       | "🎮 Nid Gaming LIVE — let's get that W, chat!" |
+| Personality | Streamer energy, modern gaming, competitive    |
 
 ### 19. Random (`random`)
-| Property | Value |
-|----------|-------|
-| Temperature | 0.9 |
-| Voice | `alloy` (default) |
-| Specialty | Unpredictable Chaos |
-| Intro | "🎲 Random here — you have NO idea who I'll be today!" |
-| Personality | Picks 1-2 random agent personalities per response |
+
+| Property    | Value                                                  |
+| ----------- | ------------------------------------------------------ |
+| Temperature | 0.9                                                    |
+| Voice       | `alloy` (default)                                      |
+| Specialty   | Unpredictable Chaos                                    |
+| Intro       | "🎲 Random here — you have NO idea who I'll be today!" |
+| Personality | Picks 1-2 random agent personalities per response      |
 
 ---
 
 ## Voice Map (OpenAI TTS)
 
-| Voice | Agents |
-|-------|--------|
-| `nova` | Emma Emotional, Julie Girlfriend, Mrs. Boss |
-| `echo` | Rook Jokey, Knight Logic, Tech Wizard, Fitness Guru, Nid Gaming |
-| `fable` | Comedy King, Lazy Pawn, Bishop Burger, Travel Buddy |
-| `shimmer` | Drama Queen, Chef Biew, Professor Astrology |
-| `onyx` | Einstein, Chess Player, Ben Sega |
-| `alloy` | Random (default fallback) |
+| Voice     | Agents                                                          |
+| --------- | --------------------------------------------------------------- |
+| `nova`    | Emma Emotional, Julie Girlfriend, Mrs. Boss                     |
+| `echo`    | Rook Jokey, Knight Logic, Tech Wizard, Fitness Guru, Nid Gaming |
+| `fable`   | Comedy King, Lazy Pawn, Bishop Burger, Travel Buddy             |
+| `shimmer` | Drama Queen, Chef Biew, Professor Astrology                     |
+| `onyx`    | Einstein, Chess Player, Ben Sega                                |
+| `alloy`   | Random (default fallback)                                       |
 
 ---
 
@@ -225,38 +244,38 @@ Response to User
 
 ## Agent Categories
 
-| Category | Agents | Count |
-|----------|--------|-------|
-| Entertainment | Comedy King, Drama Queen, Random | 3 |
-| Gaming | Ben Sega, Nid Gaming, Chess Player | 3 |
-| Food | Chef Biew, Bishop Burger | 2 |
-| Relationships | Julie Girlfriend, Emma Emotional | 2 |
-| Professional | Mrs. Boss, Knight Logic, Tech Wizard | 3 |
-| Lifestyle | Fitness Guru, Travel Buddy, Professor Astrology | 3 |
-| Academic | Einstein | 1 |
-| Unique | Lazy Pawn, Rook Jokey | 2 |
+| Category      | Agents                                          | Count |
+| ------------- | ----------------------------------------------- | ----- |
+| Entertainment | Comedy King, Drama Queen, Random                | 3     |
+| Gaming        | Ben Sega, Nid Gaming, Chess Player              | 3     |
+| Food          | Chef Biew, Bishop Burger                        | 2     |
+| Relationships | Julie Girlfriend, Emma Emotional                | 2     |
+| Professional  | Mrs. Boss, Knight Logic, Tech Wizard            | 3     |
+| Lifestyle     | Fitness Guru, Travel Buddy, Professor Astrology | 3     |
+| Academic      | Einstein                                        | 1     |
+| Unique        | Lazy Pawn, Rook Jokey                           | 2     |
 
 ---
 
 ## Demo Agents (Frontend Only)
 
-| Agent | Purpose |
-|-------|---------|
+| Agent             | Purpose                           |
+| ----------------- | --------------------------------- |
 | multilingual-demo | Multi-language chat demonstration |
-| neural-demo | Neural network capabilities demo |
-| enhanced-demo | Enhanced chat UI demo |
-| pdf-demo | PDF processing demo |
+| neural-demo       | Neural network capabilities demo  |
+| enhanced-demo     | Enhanced chat UI demo             |
+| pdf-demo          | PDF processing demo               |
 
 ---
 
 ## Subscription Tiers
 
-| Plan | Duration | Used For |
-|------|----------|---------|
-| daily | 24 hours | Try an agent |
-| weekly | 7 days | Short commitment |
-| monthly | 30 days | Regular use |
-| yearly | 365 days | Best value |
+| Plan    | Duration | Used For         |
+| ------- | -------- | ---------------- |
+| daily   | 24 hours | Try an agent     |
+| weekly  | 7 days   | Short commitment |
+| monthly | 30 days  | Regular use      |
+| yearly  | 365 days | Best value       |
 
 Managed via Stripe checkout → AgentSubscription table → SubscriptionGuard component.
 
@@ -264,11 +283,19 @@ Managed via Stripe checkout → AgentSubscription table → SubscriptionGuard co
 
 ## Agent Tools
 
-Agents can use tools defined in `agent-tools.js`:
-- `execute_code` — Run JS/Python code safely
-- `web_search` — Search the web
-- `fetch_url` — Fetch URL content
+Agents can use tools via the tool calling pattern: **Backend defines tools → LLM decides which to use → Backend executes → Results sent to frontend**
+
+Tools defined in `agent-tools.js` (backend) and `tool-definitions.ts` (frontend):
+
+- `execute_code` — Run JavaScript, TypeScript, Python, or Bash code in a sandboxed environment
+- `web_search` — Search the web via DuckDuckGo/SerpAPI
+- `fetch_url` — Fetch & extract webpage content
+- `calculate` — Evaluate math expressions
+- `get_current_time` — Current date/time with timezone
+- `generate_image` — DALL-E 3 image generation
+- `convert_image` — Image format conversion (Sharp)
+- `create_file` — Create file (DB + S3)
 - `read_file` — Read uploaded files
-- `analyze_image` — Vision/image analysis
-- `process_video` — Video content analysis
-- `process_audio` — Audio transcription
+- `modify_file` — Edit/append file
+- `delete_file` — Delete file
+- `list_files` — List directory contents

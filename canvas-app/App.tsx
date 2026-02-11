@@ -18,16 +18,10 @@ import TemplatesPanel, { LANGUAGES } from './components/TemplatesPanel';
 import VoiceInput from './components/VoiceInput';
 import ImageToCode from './components/ImageToCode';
 import DeployPanel from './components/DeployPanel';
-import PricingPaywall from './components/PricingPaywall';
 import Overlay from './components/Overlay';
 import { PlanInfo } from './components/PlanStatusBar';
 import canvasAppsService from './services/canvasAppsService';
 import { editorBridge, useEditorStore } from './services/editorBridge';
-import {
-  buildEditorContextForAgent,
-  processAgentResponse,
-  getSurgicalEditPrompt,
-} from './services/agentProcessor';
 import deploymentService from './services/deploymentService';
 import { DeploymentPlatform } from './types';
 import {
@@ -59,6 +53,7 @@ import {
   Database,
   Activity,
   Bot,
+  Film,
   X,
 } from 'lucide-react';
 import BuildPanel from './components/editor/BuildPanel';
@@ -66,6 +61,7 @@ import AssetBrowser from './components/sidebar/AssetBrowser';
 import DatabasePanel from './components/sidebar/DatabasePanel';
 import MonitoringDashboard from './components/deploy/MonitoringDashboard';
 import AgentPanel from './components/sidebar/AgentPanel';
+import VideoEditorPanel from './components/video/VideoEditorPanel';
 import AnalyticsDrawer from './components/AnalyticsDrawer';
 
 // Preview view mode type (separate from legacy ViewMode)
@@ -81,7 +77,8 @@ type SidebarTab =
   | 'assets'
   | 'database'
   | 'monitor'
-  | 'agent';
+  | 'agent'
+  | 'video';
 
 // Hardcoded to Anthropic — backend handles model selection and fallback automatically
 const DEFAULT_MODEL: ModelOption = {
@@ -152,7 +149,6 @@ const App: React.FC = () => {
   const [editorMode, setEditorMode] = useState<EditorMode>('view');
   const [projectFiles, setProjectFiles] = useState<FileNode[]>([]);
   const [activeFilePath, setActiveFilePath] = useState<string | null>(null);
-  const [useSurgicalEdits, setUseSurgicalEdits] = useState(true);
 
   // Sidebar collapse state
   const [leftToolbarOpen, setLeftToolbarOpen] = useState(false);
@@ -173,8 +169,6 @@ const App: React.FC = () => {
     email: string;
   } | null>(null);
   const [activePlan, setActivePlan] = useState<PlanInfo | null>(null);
-  const [showPricing, setShowPricing] = useState(false);
-  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [isCheckingPlan, setIsCheckingPlan] = useState(false);
   const [showThankYou, setShowThankYou] = useState(false);
 
@@ -194,14 +188,13 @@ const App: React.FC = () => {
 
         if (!authRes.ok) {
           setIsCheckingPlan(false);
-          setShowPricing(true);
+          // Not logged in — they can still browse, login prompt shown on action
           return;
         }
 
         const authData = await authRes.json();
         if (!authData.success || !authData.user) {
           setIsCheckingPlan(false);
-          setShowPricing(true);
           return;
         }
 
@@ -284,16 +277,11 @@ const App: React.FC = () => {
               daysRemaining,
               hoursRemaining,
             });
-            setShowPricing(false);
-          } else {
-            setShowPricing(true);
           }
-        } else {
-          setShowPricing(true);
+          // No plan is fine — user can still use the app
         }
       } catch (e) {
         console.error('Auth/plan check error:', e);
-        setShowPricing(true);
       } finally {
         setIsCheckingPlan(false);
       }
@@ -424,15 +412,9 @@ const App: React.FC = () => {
   ) => {
     if (!instruction.trim() || genState.isGenerating) return;
 
-    // Auth gate — if not logged in, show login prompt
+    // Auth gate — if not logged in, redirect to main site login
     if (!authUser) {
-      setShowLoginPrompt(true);
-      return;
-    }
-
-    // Plan gate — if no active plan, show pricing
-    if (!activePlan) {
-      setShowPricing(true);
+      window.location.href = '/auth/login?redirect=/canvas-app';
       return;
     }
 
@@ -450,8 +432,8 @@ const App: React.FC = () => {
         ? `[Language: ${currentLanguage.toUpperCase()}] ${languageContext}\n\nUser Request: ${instruction}`
         : instruction;
 
-      // Call the backend API instead of direct SDK
-      const response = await fetch('/api/canvas/generate', {
+      // Use /api/canvas/agent-stream for real tool calling
+      const response = await fetch('/api/canvas/agent-stream', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -459,32 +441,97 @@ const App: React.FC = () => {
           prompt: enhancedInstruction,
           provider: selectedModel.provider,
           modelId: selectedModel.id,
-          isThinking: selectedModel.isThinking || false,
-          currentCode: isInitial ? undefined : currentApp?.code,
-          history: isInitial ? [] : currentApp?.history,
+          files: isInitial
+            ? []
+            : editorBridge.getAllFilePaths().map((p) => {
+                const f = editorBridge.getFile(p);
+                return {
+                  path: p,
+                  name: p.split('/').pop() || p,
+                  content: f?.content || '',
+                  language: f?.language || 'text',
+                };
+              }),
+          history: isInitial
+            ? []
+            : currentApp?.history?.slice(-10)?.map((m) => ({
+                role: m.role === 'user' ? 'user' : 'assistant',
+                content: m.text,
+              })) || [],
         }),
       });
 
-      // Handle auth/plan errors with actionable prompts
+      // Handle auth errors
       if (response.status === 401) {
         setGenState({ isGenerating: false, error: null, progressMessage: '' });
         setAuthUser(null);
-        setShowPricing(true);
+        window.location.href = '/auth/login?redirect=/canvas-app';
         return;
       }
       if (response.status === 403) {
-        setGenState({ isGenerating: false, error: null, progressMessage: '' });
-        setShowPricing(true);
+        setGenState({
+          isGenerating: false,
+          error: 'Access denied. Please try again.',
+          progressMessage: '',
+        });
         return;
       }
 
-      const data = await response.json();
+      // Handle SSE streaming response with tool calling events
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let assistantText = '';
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Failed to generate application');
+      if (reader) {
+        let buffer = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const d = line.slice(6);
+            if (d === '[DONE]') continue;
+            try {
+              const event = JSON.parse(d);
+              if (event.token) {
+                assistantText += event.token;
+              }
+              if (event.tool_start) {
+                setGenState((prev) => ({
+                  ...prev,
+                  progressMessage: `Running ${event.tool_start.name.replace(/^canvas_/, '').replace(/_/g, ' ')}...`,
+                }));
+              }
+              if (event.files) {
+                // Apply files to editor bridge
+                for (const f of event.files) {
+                  const filePath = f.path.startsWith('/')
+                    ? f.path
+                    : `/${f.path}`;
+                  const exists = editorBridge.getFile(filePath) !== undefined;
+                  if (exists) {
+                    editorBridge.updateFile(filePath, f.content);
+                  } else {
+                    editorBridge.createFile(filePath, f.content);
+                  }
+                }
+                setProjectFiles(editorBridge.getProjectTree());
+              }
+              if (event.error) {
+                throw new Error(event.error);
+              }
+            } catch (e: any) {
+              if (e.message && !e.message.includes('JSON')) throw e;
+            }
+          }
+        }
       }
 
-      const code = data.code;
+      const code = editorBridge.toCode();
 
       const userMsg: ChatMessage = {
         role: 'user',
@@ -538,20 +585,14 @@ const App: React.FC = () => {
     setActivePanel(activePanel === panel ? null : panel);
   };
 
-  // Handle messages from AI Assistant chat - uses /api/canvas/stream endpoint
-  // with fallback to /api/canvas/generate for non-streaming responses
+  // Handle messages from AI Assistant chat - uses /api/canvas/agent-stream
+  // with real LLM tool calling for file operations, terminal, build validation
   const handleChatMessage = async (text: string) => {
     if (!text.trim() || genState.isGenerating) return;
 
-    // Auth gate — if not logged in, show login prompt
+    // Auth gate — if not logged in, redirect to main site login
     if (!authUser) {
-      setShowLoginPrompt(true);
-      return;
-    }
-
-    // Plan gate — if no active plan, show pricing
-    if (!activePlan) {
-      setShowPricing(true);
+      window.location.href = '/auth/login?redirect=/canvas-app';
       return;
     }
 
@@ -562,8 +603,20 @@ const App: React.FC = () => {
     });
 
     try {
-      // Use the existing /api/canvas/stream endpoint (same as production)
-      const response = await fetch('/api/canvas/stream', {
+      // Build files array from editor bridge for tool calling context
+      const allPaths = editorBridge.getAllFilePaths();
+      const files = allPaths.map((p) => {
+        const file = editorBridge.getFile(p);
+        return {
+          path: p,
+          name: p.split('/').pop() || p,
+          content: file?.content || '',
+          language: file?.language || 'text',
+        };
+      });
+
+      // Use /api/canvas/agent-stream — real tool calling endpoint
+      const response = await fetch('/api/canvas/agent-stream', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -571,68 +624,97 @@ const App: React.FC = () => {
           prompt: text,
           provider: selectedModel.provider,
           modelId: selectedModel.id,
-          currentCode: currentApp?.code || '',
+          files,
           history:
             currentApp?.history?.slice(-10)?.map((m) => ({
               role: m.role === 'user' ? 'user' : 'assistant',
               content: m.text,
             })) || [],
-          mode: 'html-single',
         }),
       });
 
-      // Handle auth/plan errors with actionable prompts
+      // Handle auth errors
       if (response.status === 401) {
         setGenState({ isGenerating: false, error: null, progressMessage: '' });
         setAuthUser(null);
-        setShowPricing(true);
+        window.location.href = '/auth/login?redirect=/canvas-app';
         return;
       }
       if (response.status === 403) {
-        setGenState({ isGenerating: false, error: null, progressMessage: '' });
-        setShowPricing(true);
+        setGenState({
+          isGenerating: false,
+          error: 'Access denied. Please try again.',
+          progressMessage: '',
+        });
         return;
       }
 
-      // Handle SSE streaming response (same pattern as production)
-      const ct = response.headers.get('content-type') || '';
-      let code = '';
+      // Handle SSE streaming response — tool calling events
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let assistantText = '';
+      let latestFiles: Array<{
+        path: string;
+        content: string;
+        language?: string;
+      }> | null = null;
 
-      if (ct.includes('text/event-stream')) {
-        const reader = response.body?.getReader();
-        const decoder = new TextDecoder();
-        if (reader) {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            for (const line of decoder
-              .decode(value, { stream: true })
-              .split('\n')) {
-              if (line.startsWith('data: ')) {
-                const d = line.slice(6);
-                if (d === '[DONE]') continue;
-                try {
-                  const p = JSON.parse(d);
-                  if (p.chunk) code += p.chunk;
-                  if (p.error) throw new Error(p.error);
-                  if (p.done && p.fullCode) code = p.fullCode;
-                } catch {}
+      if (reader) {
+        let buffer = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const d = line.slice(6);
+            if (d === '[DONE]') continue;
+            try {
+              const event = JSON.parse(d);
+              if (event.token) {
+                assistantText += event.token;
+                setGenState((prev) => ({
+                  ...prev,
+                  progressMessage: assistantText.slice(-120),
+                }));
               }
+              if (event.tool_start) {
+                setGenState((prev) => ({
+                  ...prev,
+                  progressMessage: `Running ${event.tool_start.name.replace(/^canvas_/, '').replace(/_/g, ' ')}...`,
+                }));
+              }
+              if (event.files) {
+                latestFiles = event.files;
+                // Apply files to editor bridge immediately
+                for (const f of event.files) {
+                  const filePath = f.path.startsWith('/')
+                    ? f.path
+                    : `/${f.path}`;
+                  const exists = editorBridge.getFile(filePath) !== undefined;
+                  if (exists) {
+                    editorBridge.updateFile(filePath, f.content);
+                  } else {
+                    editorBridge.createFile(filePath, f.content);
+                  }
+                }
+                setProjectFiles(editorBridge.getProjectTree());
+              }
+              if (event.error) {
+                throw new Error(event.error);
+              }
+            } catch (e: any) {
+              if (e.message && !e.message.includes('JSON')) throw e;
             }
           }
         }
-      } else {
-        // Fallback to JSON response
-        const data = await response.json();
-        if (!response.ok || !data.success) {
-          throw new Error(data.error || 'Failed to process message');
-        }
-        code = data.code || '';
       }
 
-      if (!code.trim()) {
-        throw new Error('No code generated');
-      }
+      // Build updated code from editor bridge
+      const code = editorBridge.toCode();
 
       const userMsg: ChatMessage = {
         role: 'user',
@@ -641,7 +723,7 @@ const App: React.FC = () => {
       };
       const modelMsg: ChatMessage = {
         role: 'model',
-        text: 'Changes applied!',
+        text: assistantText || 'Changes applied!',
         timestamp: Date.now(),
       };
 
@@ -654,10 +736,6 @@ const App: React.FC = () => {
         };
         setCurrentApp(updatedApp);
         saveApp(updatedApp, false);
-
-        // Update editor bridge files
-        editorBridge.loadFromCode(code, currentLanguage);
-        setProjectFiles(editorBridge.getProjectTree());
       } else {
         const newApp: GeneratedApp = {
           id: Date.now().toString(),
@@ -665,7 +743,7 @@ const App: React.FC = () => {
           code,
           prompt: text,
           timestamp: Date.now(),
-          history: [modelMsg],
+          history: [userMsg, modelMsg],
           language: currentLanguage,
         };
         setCurrentApp(newApp);
@@ -848,6 +926,8 @@ const App: React.FC = () => {
       jupyter:
         'Generate Jupyter notebook cells with proper markdown and code cells.',
       r: 'Generate R code with tidyverse conventions and proper data manipulation.',
+      c: 'Generate C code with proper memory management, header files, and standard library usage. Include main() function and comments.',
+      cpp: 'Generate modern C++ code (C++17/20) with RAII, smart pointers, STL containers, and proper const-correctness. Include main() function.',
     };
     return languagePrompts[lang] || '';
   };
@@ -871,65 +951,6 @@ const App: React.FC = () => {
   return (
     <div className="flex flex-col h-screen bg-[#0a0a0a] text-gray-300 overflow-hidden">
       <Overlay active={showOverlay} onActivate={() => setShowOverlay(false)} />
-      {/* Login Prompt — shown when user tries to generate without being logged in */}
-      {showLoginPrompt && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setShowLoginPrompt(false)}
-        >
-          <div
-            className="w-full max-w-sm bg-[#1a1a2e] border border-white/10 rounded-2xl p-8 text-center shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-14 h-14 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-2xl flex items-center justify-center text-white mx-auto mb-5 shadow-lg shadow-violet-500/20">
-              <Sparkles className="w-7 h-7" />
-            </div>
-            <h2 className="text-lg font-bold text-white mb-2">
-              Sign in to start building
-            </h2>
-            <p className="text-gray-400 text-sm mb-6">
-              Log in or create a free account to use GenCraft Pro.
-            </p>
-            <div className="flex flex-col gap-3">
-              <a
-                href="/auth/login?redirect=/canvas-app"
-                className="w-full py-3 px-6 bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-semibold rounded-xl hover:from-violet-600 hover:to-cyan-600 transition-all shadow-lg shadow-violet-500/20 text-center"
-              >
-                Log In
-              </a>
-              <a
-                href="/auth/signup?redirect=/canvas-app"
-                className="w-full py-3 px-6 bg-white/5 border border-white/10 text-white font-semibold rounded-xl hover:bg-white/10 transition-all text-center"
-              >
-                Create Free Account
-              </a>
-            </div>
-            <button
-              onClick={() => setShowLoginPrompt(false)}
-              className="mt-4 text-gray-500 text-xs hover:text-gray-300 transition-colors"
-            >
-              Maybe later
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Pricing Paywall — shown when logged in user tries to generate without a plan */}
-      {showPricing && authUser && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setShowPricing(false)}
-        >
-          <div onClick={(e) => e.stopPropagation()}>
-            <PricingPaywall
-              userId={authUser?.id || null}
-              userEmail={authUser?.email || null}
-              isOverlay={true}
-              onClose={() => setShowPricing(false)}
-            />
-          </div>
-        </div>
-      )}
 
       {/* Thank You Toast — shows after successful Stripe checkout */}
       {showThankYou && (
@@ -1046,6 +1067,7 @@ const App: React.FC = () => {
             { id: 'database' as SidebarTab, label: 'DB', icon: Database },
             { id: 'monitor' as SidebarTab, label: 'Monitor', icon: Activity },
             { id: 'agent' as SidebarTab, label: 'Agent', icon: Bot },
+            { id: 'video' as SidebarTab, label: 'Video', icon: Film },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -1300,6 +1322,9 @@ const App: React.FC = () => {
                 {sidebarTab === 'agent' && (
                   <Bot className="w-3.5 h-3.5 text-violet-400" />
                 )}
+                {sidebarTab === 'video' && (
+                  <Film className="w-3.5 h-3.5 text-violet-400" />
+                )}
                 <span className="text-xs font-semibold text-gray-200 capitalize">
                   {sidebarTab === 'database' ? 'Database' : sidebarTab}
                 </span>
@@ -1457,6 +1482,11 @@ const App: React.FC = () => {
               {sidebarTab === 'agent' && (
                 <div className="flex-1 overflow-hidden">
                   <AgentPanel projectId={currentApp?.id || 'default'} />
+                </div>
+              )}
+              {sidebarTab === 'video' && (
+                <div className="flex-1 overflow-hidden">
+                  <VideoEditorPanel />
                 </div>
               )}
             </div>

@@ -96,34 +96,18 @@ export interface EditorCursor {
   column: number;
 }
 
-// Agent command types for surgical edits
-export type AgentCommand =
-  | { type: 'insert'; path: string; position: { line: number; column: number }; text: string }
-  | { type: 'replace'; path: string; start: { line: number; column: number }; end: { line: number; column: number }; text: string }
-  | { type: 'replaceSelection'; text: string }
-  | { type: 'createFile'; path: string; content: string }
-  | { type: 'deleteFile'; path: string }
-  | { type: 'renameFile'; oldPath: string; newPath: string }
-  | { type: 'updateFile'; path: string; content: string }
-  | { type: 'fullRegenerate'; code: string }
-  // Multi-page commands
-  | { type: 'createPage'; path: string; title: string; content: string }
-  | { type: 'updateMultipleFiles'; files: { path: string; content: string }[] }
-  // Deployment commands
-  | { type: 'deploy'; platform: DeploymentPlatform; config?: Partial<DeploymentConfig> }
-  | { type: 'fixBuildError'; error: string; file: string; suggestedFix: string };
-
-// Agent response with possible commands
-export interface AgentResponse {
-  message: string;
-  commands?: AgentCommand[];
-  shouldBuild?: boolean;
-  code?: string;
-}
+// Legacy AgentCommand/AgentResponse types removed — tool calling is now
+// handled entirely by the backend via /api/canvas/agent-stream.
+// See backend/lib/canvas-tool-definitions.js for tool definitions.
 
 // ==================== DEPLOYMENT TYPES ====================
 
-export type DeploymentPlatform = 'maula' | 'vercel' | 'railway' | 'netlify' | 'cloudflare';
+export type DeploymentPlatform =
+  | 'maula'
+  | 'vercel'
+  | 'railway'
+  | 'netlify'
+  | 'cloudflare';
 
 export interface DeploymentCredentials {
   platform: DeploymentPlatform;
@@ -156,7 +140,14 @@ export interface DeploymentResult {
 }
 
 export interface DeploymentStatus {
-  state: 'idle' | 'preparing' | 'uploading' | 'building' | 'deploying' | 'ready' | 'error';
+  state:
+    | 'idle'
+    | 'preparing'
+    | 'uploading'
+    | 'building'
+    | 'deploying'
+    | 'ready'
+    | 'error';
   platform?: DeploymentPlatform;
   progress?: number;
   message: string;
@@ -208,7 +199,7 @@ export interface BuildError {
 }
 
 // Programming Languages - Full Stack Support
-export type ProgrammingLanguage = 
+export type ProgrammingLanguage =
   // Frontend - Web
   | 'html'
   | 'css'
@@ -249,6 +240,9 @@ export type ProgrammingLanguage =
   | 'flutter'
   | 'swift'
   | 'kotlin'
+  // Systems Programming
+  | 'c'
+  | 'cpp'
   // DevOps & Tools
   | 'docker'
   | 'kubernetes'
@@ -286,7 +280,7 @@ export interface Template {
   previewCode?: string;
 }
 
-export type TemplateCategory = 
+export type TemplateCategory =
   | 'landing'
   | 'dashboard'
   | 'ecommerce'
@@ -305,7 +299,12 @@ export type TemplateCategory =
 
 // ── Sandbox ────────────────────────────────────────────────────────
 
-export type SandboxStatus = 'creating' | 'running' | 'stopped' | 'destroyed' | 'error';
+export type SandboxStatus =
+  | 'creating'
+  | 'running'
+  | 'stopped'
+  | 'destroyed'
+  | 'error';
 
 export interface SandboxTemplate {
   id: string;
@@ -332,9 +331,28 @@ export interface Sandbox {
 
 // ── Build ──────────────────────────────────────────────────────────
 
-export type BuildStageType = 'detect' | 'install' | 'lint' | 'test' | 'build' | 'security' | 'package';
-export type BuildStageStatus = 'pending' | 'running' | 'success' | 'failed' | 'skipped';
-export type BuildStatusType = 'queued' | 'building' | 'testing' | 'deploying' | 'success' | 'failed' | 'cancelled';
+export type BuildStageType =
+  | 'detect'
+  | 'install'
+  | 'lint'
+  | 'test'
+  | 'build'
+  | 'security'
+  | 'package';
+export type BuildStageStatus =
+  | 'pending'
+  | 'running'
+  | 'success'
+  | 'failed'
+  | 'skipped';
+export type BuildStatusType =
+  | 'queued'
+  | 'building'
+  | 'testing'
+  | 'deploying'
+  | 'success'
+  | 'failed'
+  | 'cancelled';
 
 export interface BuildStage {
   name: BuildStageType;
@@ -375,7 +393,12 @@ export interface BuildRecord {
 
 // ── Git ────────────────────────────────────────────────────────────
 
-export type GitFileStatus = 'added' | 'modified' | 'deleted' | 'renamed' | 'untracked';
+export type GitFileStatus =
+  | 'added'
+  | 'modified'
+  | 'deleted'
+  | 'renamed'
+  | 'untracked';
 
 export interface GitCommit {
   hash: string;
@@ -465,7 +488,12 @@ export interface OptimizedAsset {
 // ── Database ───────────────────────────────────────────────────────
 
 export type DbEngine = 'postgresql' | 'mysql' | 'sqlite';
-export type DbStatusType = 'creating' | 'active' | 'suspended' | 'destroyed' | 'error';
+export type DbStatusType =
+  | 'creating'
+  | 'active'
+  | 'suspended'
+  | 'destroyed'
+  | 'error';
 
 export interface ProjectDatabase {
   id: string;
@@ -610,11 +638,25 @@ export interface ProjectConfig {
 // ── Agent ──────────────────────────────────────────────────────────
 
 export type AgentIntent =
-  | 'deploy' | 'build' | 'rollback' | 'debug' | 'scale'
-  | 'database' | 'setup' | 'security' | 'status' | 'cost'
-  | 'domain' | 'cleanup';
+  | 'deploy'
+  | 'build'
+  | 'rollback'
+  | 'debug'
+  | 'scale'
+  | 'database'
+  | 'setup'
+  | 'security'
+  | 'status'
+  | 'cost'
+  | 'domain'
+  | 'cleanup';
 
-export type AgentStepStatus = 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
+export type AgentStepStatus =
+  | 'pending'
+  | 'running'
+  | 'completed'
+  | 'failed'
+  | 'skipped';
 
 export interface AgentAction {
   action: string;

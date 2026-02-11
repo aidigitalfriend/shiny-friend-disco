@@ -72,12 +72,34 @@ const GENCRAFT_THEME: MonacoEditor.IStandaloneThemeData = {
 const detectLanguage = (path: string): string => {
   const ext = path.split('.').pop()?.toLowerCase() || '';
   const map: Record<string, string> = {
-    ts: 'typescript', tsx: 'typescript', js: 'javascript', jsx: 'javascript',
-    html: 'html', css: 'css', scss: 'scss', less: 'less',
-    json: 'json', md: 'markdown', py: 'python', rb: 'ruby',
-    java: 'java', go: 'go', rs: 'rust', php: 'php',
-    sql: 'sql', sh: 'shell', yaml: 'yaml', yml: 'yaml',
-    xml: 'xml', svg: 'xml', vue: 'html', svelte: 'html',
+    ts: 'typescript',
+    tsx: 'typescript',
+    js: 'javascript',
+    jsx: 'javascript',
+    html: 'html',
+    css: 'css',
+    scss: 'scss',
+    less: 'less',
+    json: 'json',
+    md: 'markdown',
+    py: 'python',
+    rb: 'ruby',
+    java: 'java',
+    go: 'go',
+    rs: 'rust',
+    php: 'php',
+    c: 'c',
+    cpp: 'cpp',
+    h: 'c',
+    hpp: 'cpp',
+    sql: 'sql',
+    sh: 'shell',
+    yaml: 'yaml',
+    yml: 'yaml',
+    xml: 'xml',
+    svg: 'xml',
+    vue: 'html',
+    svelte: 'html',
   };
   return map[ext] || 'plaintext';
 };
@@ -98,32 +120,38 @@ const MonacoEditorComponent: React.FC<MonacoEditorProps> = ({
 
   const detectedLang = language || detectLanguage(filePath);
 
-  const handleMount: OnMount = useCallback((editor, monaco) => {
-    editorRef.current = editor;
+  const handleMount: OnMount = useCallback(
+    (editor, monaco) => {
+      editorRef.current = editor;
 
-    // Register GenCraft Pro theme
-    monaco.editor.defineTheme('gencraft-dark', GENCRAFT_THEME);
-    monaco.editor.setTheme('gencraft-dark');
+      // Register GenCraft Pro theme
+      monaco.editor.defineTheme('gencraft-dark', GENCRAFT_THEME);
+      monaco.editor.setTheme('gencraft-dark');
 
-    // Save shortcut
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
-      const value = editor.getValue();
-      onSave?.(value);
-    });
+      // Save shortcut
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
+        const value = editor.getValue();
+        onSave?.(value);
+      });
 
-    // Track cursor position
-    editor.onDidChangeCursorPosition((e) => {
-      setCursor({ line: e.position.lineNumber, column: e.position.column });
-      onCursorChange?.(e.position.lineNumber, e.position.column);
-    });
+      // Track cursor position
+      editor.onDidChangeCursorPosition((e) => {
+        setCursor({ line: e.position.lineNumber, column: e.position.column });
+        onCursorChange?.(e.position.lineNumber, e.position.column);
+      });
 
-    // Focus editor
-    editor.focus();
-  }, [onSave, onCursorChange, setCursor]);
+      // Focus editor
+      editor.focus();
+    },
+    [onSave, onCursorChange, setCursor]
+  );
 
-  const handleChange: OnChange = useCallback((value) => {
-    if (value !== undefined) onChange?.(value);
-  }, [onChange]);
+  const handleChange: OnChange = useCallback(
+    (value) => {
+      if (value !== undefined) onChange?.(value);
+    },
+    [onChange]
+  );
 
   // Update editor options when settings change
   useEffect(() => {
@@ -168,7 +196,9 @@ const MonacoEditorComponent: React.FC<MonacoEditorProps> = ({
           wordWrap: settings.wordWrap,
           minimap: { enabled: settings.minimap },
           lineNumbers: settings.lineNumbers,
-          bracketPairColorization: { enabled: settings.bracketPairColorization },
+          bracketPairColorization: {
+            enabled: settings.bracketPairColorization,
+          },
           readOnly,
           smoothScrolling: true,
           cursorBlinking: 'smooth',

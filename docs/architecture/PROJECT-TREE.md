@@ -322,10 +322,8 @@ shiny-friend-disco/                          ← MONOREPO ROOT
 │   │       ├── GitPanel.tsx                 ← Virtual git UI
 │   │       └── HistoryPanel.tsx             ← Version history
 │   │
-│   ├── services/                            ← CANVAS SERVICES (16 files)
-│   │   ├── agentProcessor.ts                ← Agent command processor
+│   ├── services/                            ← CANVAS SERVICES (14 files)
 │   │   ├── agentService.ts                  ← Agent API client (14 endpoints)
-│   │   ├── anthropicService.ts              ← Claude code generation
 │   │   ├── assetService.ts                  ← Asset management
 │   │   ├── buildService.ts                  ← Build pipeline client
 │   │   ├── canvasAppsService.ts             ← App CRUD + localStorage fallback
@@ -369,14 +367,14 @@ shiny-friend-disco/                          ← MONOREPO ROOT
 
 ## File Counts
 
-| Directory | Files | Lines (est.) |
-|-----------|-------|-------------|
-| backend/routes/ | 28 | ~12,000 |
-| backend/lib/ | 17 | ~5,000 |
-| backend/services/ | 15+ | ~4,000 |
-| backend/models/ | 25+ | ~3,000 |
-| backend/prisma/ | 1 | ~1,500 |
-| frontend/app/ (pages) | 35+ dirs | ~20,000 |
-| frontend/components/ | 55+ | ~15,000 |
-| canvas-app/ | 45+ | ~10,000 |
-| **Total** | **220+** | **~70,000** |
+| Directory             | Files    | Lines (est.) |
+| --------------------- | -------- | ------------ |
+| backend/routes/       | 28       | ~12,000      |
+| backend/lib/          | 17       | ~5,000       |
+| backend/services/     | 15+      | ~4,000       |
+| backend/models/       | 25+      | ~3,000       |
+| backend/prisma/       | 1        | ~1,500       |
+| frontend/app/ (pages) | 35+ dirs | ~20,000      |
+| frontend/components/  | 55+      | ~15,000      |
+| canvas-app/           | 45+      | ~10,000      |
+| **Total**             | **220+** | **~70,000**  |

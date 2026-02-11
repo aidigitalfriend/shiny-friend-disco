@@ -28,9 +28,10 @@ import chatRouter from './chat.js';
 import agentMemoryRouter from './agent-memory-routes.js';
 
 // Import Agent Strict Prompts (single source of truth for agent personalities)
-import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
-
-
+import {
+  STRICT_AGENT_PROMPTS,
+  AGENT_TEMPERATURES,
+} from '../lib/agent-strict-prompts.js';
 
 // Import Media Processing routes
 import mediaRouter from './media-routes.js';
@@ -67,6 +68,9 @@ import canvasDeployRouter from './canvas-deploy-routes.js';
 
 // Import Apps Deployment routes (AI App Hosting)
 import appsRouter from './apps-routes.js';
+
+// Import App Hosting routes (Billing, Usage, Plans)
+import appHostingRouter from './app-hosting-routes.js';
 
 const router = express.Router();
 
@@ -168,11 +172,33 @@ router.use('/agent/subscriptions', apiLimiter);
 router.use('/agent/subscriptions', agentSubscriptionsRouter);
 
 // Agent strict prompts endpoint (serves prompts to frontend chat-stream)
+// Appends shared tool awareness to all agent prompts
+const TOOL_CAPABILITIES_BLOCK = `
+
+TOOL CAPABILITIES:
+You have access to real tools that you can use when appropriate. The system will present these tools to you and you decide when to call them based on the user's request. Available tools include:
+- web_search: Search the web for current information
+- fetch_url: Fetch content from a URL
+- execute_code: Run JavaScript or Python code
+- calculate: Mathematical calculations
+- get_current_time: Get current date/time
+- generate_image: Create images with DALL-E
+- convert_image: Convert image formats
+- create_file, read_file, modify_file, delete_file, list_files: File operations
+
+TOOL USAGE RULES:
+- Use tools when the task requires them — don't just talk about doing things, actually DO them
+- When generate_image returns a URL, include it as: ![description](url)
+- When file operations return download URLs, include them as: [filename](url)
+- You CAN create images, search the web, run code, and manage files — these are real capabilities, not pretend
+- Never say "I can't do that" for tasks covered by your tools
+- Never suggest external websites (Canva, Photoshop, etc.) for things your tools can do`;
+
 router.get('/agent/prompts', (req, res) => {
   const data = {};
   for (const [agentId, prompt] of Object.entries(STRICT_AGENT_PROMPTS)) {
     data[agentId] = {
-      systemPrompt: prompt,
+      systemPrompt: prompt + TOOL_CAPABILITIES_BLOCK,
       temperature: AGENT_TEMPERATURES[agentId] || 0.7,
     };
   }
@@ -207,8 +233,6 @@ router.use('/canvas-projects', canvasProjectRouter);
 
 router.use('/uploads', apiLimiter);
 router.use('/uploads', uploadsRouter);
-
-
 
 // ============================================
 // AI AGENT SYSTEM ROUTES (Orchestrator + Specialized Agents)
@@ -258,6 +282,13 @@ router.use('/canvas-builder', canvasBuilderRouter);
 
 router.use('/apps', apiLimiter);
 router.use('/apps', appsRouter);
+
+// ============================================
+// APP HOSTING / BILLING ROUTES (SaaS Plans & Usage)
+// ============================================
+
+router.use('/apps/hosting', apiLimiter);
+router.use('/apps/hosting', appHostingRouter);
 
 // ============================================
 // ANALYTICS ROUTES
@@ -388,7 +419,10 @@ router.use((error, req, res, _next) => {
   }
 
   // Handle Prisma/database errors
-  if (error.name === 'PrismaClientKnownRequestError' || error.name === 'PrismaClientValidationError') {
+  if (
+    error.name === 'PrismaClientKnownRequestError' ||
+    error.name === 'PrismaClientValidationError'
+  ) {
     return res.status(500).json({
       success: false,
       message: 'Database error',

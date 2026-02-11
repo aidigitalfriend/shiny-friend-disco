@@ -3,6 +3,19 @@
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useEffect, useState, Suspense } from 'react';
+import {
+  CheckCircle,
+  ArrowRight,
+  Sparkles,
+  LayoutDashboard,
+  MessageSquare,
+  Headphones,
+  Loader2,
+  AlertTriangle,
+  CreditCard,
+  CalendarClock,
+  Zap,
+} from 'lucide-react';
 
 interface SubscriptionData {
   success: boolean;
@@ -117,174 +130,217 @@ function SubscriptionSuccessContent() {
 
   const handleAgentRedirect = () => {
     if (agentSlug) {
-      // Add fresh=1 to trigger subscription refresh on agent page
       router.push(`/agents/${agentSlug}?fresh=1`);
     }
   };
 
-  // Show loading state
+  // Loading state
   if (verificationStatus === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
-          <p className="text-neural-600">Verifying your subscription...</p>
-          <p className="text-sm text-neural-400 mt-2">
-            This may take a few moments
-          </p>
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-500/20">
+            <Loader2 className="w-8 h-8 text-white animate-spin" />
+          </div>
+          <h2 className="text-xl font-bold text-neural-800 mb-2">Verifying your subscription...</h2>
+          <p className="text-neural-500">This may take a few moments</p>
         </div>
       </div>
     );
   }
 
-  // Show error state
+  // Error state
   if (verificationStatus === 'error') {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-red-50 via-white to-red-50">
-        <div className="container-custom section-padding-lg flex flex-col items-center text-center">
-          <div className="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center text-4xl mb-6">
-            ❌
+      <div className="min-h-screen bg-gray-50">
+        <section className="section-padding bg-gradient-to-r from-red-600 to-orange-600 text-white">
+          <div className="container-custom text-center">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
+              <AlertTriangle className="w-8 h-8 text-white" />
+            </div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4">Verification Failed</h1>
+            <p className="text-xl opacity-90 max-w-2xl mx-auto">
+              {errorMessage || 'We could not verify your subscription. Please try again or contact support.'}
+            </p>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-neural-900 mb-4">
-            Verification Failed
-          </h1>
-          <p className="text-lg text-red-600 max-w-2xl mb-8">
-            {errorMessage ||
-              'We could not verify your subscription. Please try again or contact support.'}
-          </p>
+        </section>
 
-          <div className="flex flex-col md:flex-row gap-4 justify-center w-full max-w-xl">
-            <Link
-              href="/dashboard"
-              className="flex-1 py-3 px-6 rounded-lg font-semibold text-white bg-brand-600 hover:bg-brand-700 transition-colors text-center"
-            >
-              Go to Dashboard
-            </Link>
-            <Link
-              href="/support/contact-us"
-              className="flex-1 py-3 px-6 rounded-lg font-semibold border border-red-600 text-red-600 hover:bg-red-50 transition-colors text-center"
-            >
-              Contact Support
-            </Link>
+        <div className="container-custom section-padding">
+          <div className="max-w-xl mx-auto">
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Link
+                href="/dashboard"
+                className="flex-1 py-3 px-6 rounded-xl font-semibold text-white bg-gradient-to-r from-brand-600 to-accent-500 hover:from-brand-700 hover:to-accent-600 transition-all text-center shadow-lg shadow-brand-500/20"
+              >
+                Go to Dashboard
+              </Link>
+              <Link
+                href="/support/contact-us"
+                className="flex-1 py-3 px-6 rounded-xl font-semibold border-2 border-neural-200 text-neural-700 hover:border-brand-300 hover:text-brand-600 transition-all text-center"
+              >
+                Contact Support
+              </Link>
+            </div>
           </div>
         </div>
       </div>
     );
   }
 
-  // Show success state
+  // Success state
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-blue-50">
-      <div className="container-custom section-padding-lg flex flex-col items-center text-center">
-        <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center text-4xl mb-6">
-          ✅
+    <div className="min-h-screen bg-gray-50">
+      {/* Hero */}
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+        <div className="container-custom text-center">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/20 mb-6 shadow-lg">
+            <CheckCircle className="w-10 h-10 text-white" />
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">Subscription Confirmed!</h1>
+          <p className="text-xl opacity-90 max-w-2xl mx-auto">
+            You now have full access to{' '}
+            <span className="font-bold text-white">{agentName}</span>
+          </p>
         </div>
-        <h1 className="text-4xl md:text-5xl font-bold text-neural-900 mb-4">
-          Subscription Confirmed!
-        </h1>
-        <p className="text-lg text-neural-600 max-w-2xl mb-8">
-          You now have full access to{' '}
-          <span className="font-semibold text-brand-600">{agentName}</span>.
-          {sessionId && (
-            <span className="text-sm text-neural-400 block mt-2">
-              (Session: {sessionId})
-            </span>
-          )}
-        </p>
+      </section>
 
+      <div className="container-custom section-padding">
+        {/* Subscription Details Card */}
         {subscriptionData?.subscription && (
-          <div className="bg-white rounded-2xl shadow-lg border border-neural-100 p-6 w-full max-w-2xl mb-8">
-            <h3 className="text-lg font-semibold text-neural-900 mb-3">
-              Subscription Details
-            </h3>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <span className="text-neural-500">Plan:</span>
-                <span className="font-medium ml-2 capitalize">
-                  {subscriptionData.subscription.plan}
-                </span>
-              </div>
-              <div>
-                <span className="text-neural-500">Status:</span>
-                <span
-                  className={`font-medium ml-2 capitalize ${
-                    subscriptionData.subscription.status === 'active'
-                      ? 'text-green-600'
-                      : 'text-red-500'
-                  }`}
-                >
+          <div className="max-w-2xl mx-auto mb-10">
+            <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-6">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
+                  <CreditCard className="w-5 h-5 text-white" />
+                </div>
+                <h3 className="text-lg font-bold text-neural-800">Subscription Details</h3>
+                <span className="ml-auto px-3 py-1 bg-green-100 text-green-700 text-sm font-medium rounded-full capitalize">
                   {subscriptionData.subscription.status}
                 </span>
               </div>
-              <div>
-                <span className="text-neural-500">Price:</span>
-                <span className="font-medium ml-2">
-                  ${subscriptionData.subscription.price}
-                </span>
-              </div>
-              <div>
-                <span className="text-neural-500">Renews:</span>
-                <span className="font-medium ml-2">
-                  {subscriptionData.subscription.daysRemaining ||
-                    subscriptionData.subscription.daysUntilRenewal ||
-                    0}{' '}
-                  days
-                </span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="text-center p-4 bg-brand-50 rounded-xl">
+                  <Zap className="w-5 h-5 text-brand-600 mx-auto mb-1" />
+                  <div className="text-sm text-neural-500">Plan</div>
+                  <div className="font-bold text-neural-800 capitalize">
+                    {subscriptionData.subscription.plan}
+                  </div>
+                </div>
+                <div className="text-center p-4 bg-accent-50 rounded-xl">
+                  <CreditCard className="w-5 h-5 text-accent-600 mx-auto mb-1" />
+                  <div className="text-sm text-neural-500">Price</div>
+                  <div className="font-bold text-neural-800">
+                    ${subscriptionData.subscription.price}
+                  </div>
+                </div>
+                <div className="text-center p-4 bg-green-50 rounded-xl">
+                  <CheckCircle className="w-5 h-5 text-green-600 mx-auto mb-1" />
+                  <div className="text-sm text-neural-500">Status</div>
+                  <div className="font-bold text-green-600 capitalize">
+                    {subscriptionData.subscription.status}
+                  </div>
+                </div>
+                <div className="text-center p-4 bg-purple-50 rounded-xl">
+                  <CalendarClock className="w-5 h-5 text-purple-600 mx-auto mb-1" />
+                  <div className="text-sm text-neural-500">Renews</div>
+                  <div className="font-bold text-neural-800">
+                    {subscriptionData.subscription.daysRemaining ||
+                      subscriptionData.subscription.daysUntilRenewal ||
+                      0}{' '}
+                    days
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        <div className="bg-white rounded-2xl shadow-lg border border-neural-100 p-8 w-full max-w-2xl mb-10">
-          <h2 className="text-2xl font-semibold text-neural-900 mb-4">
-            What's next?
-          </h2>
-          {agentSlug === 'gencraft-pro' ? (
-            <ul className="text-left space-y-3 text-neural-600">
-              <li>• Start building apps instantly with GenCraft Pro.</li>
-              <li>• Generate full-stack applications from natural language.</li>
-              <li>• Manage billing or check status from your dashboard.</li>
-            </ul>
-          ) : (
-            <ul className="text-left space-y-3 text-neural-600">
-              <li>• Enjoy unlimited conversations with your subscribed agent.</li>
-              <li>• Manage billing or cancel anytime from your dashboard.</li>
-              <li>• Need help? Visit the support center for quick assistance.</li>
-            </ul>
-          )}
+        {/* What's Next Card */}
+        <div className="max-w-2xl mx-auto mb-10">
+          <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-neural-800">What&apos;s next?</h2>
+            </div>
+
+            {agentSlug === 'gencraft-pro' ? (
+              <div className="space-y-4">
+                {[
+                  { icon: Zap, text: 'Start building apps instantly with GenCraft Pro', color: 'from-blue-500 to-cyan-500' },
+                  { icon: MessageSquare, text: 'Generate full-stack applications from natural language', color: 'from-purple-500 to-pink-500' },
+                  { icon: LayoutDashboard, text: 'Manage billing or check status from your dashboard', color: 'from-orange-500 to-red-500' },
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-brand-50 transition-colors">
+                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}>
+                      <item.icon className="w-5 h-5 text-white" />
+                    </div>
+                    <span className="text-neural-700 font-medium">{item.text}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {[
+                  { icon: MessageSquare, text: 'Enjoy unlimited conversations with your subscribed agent', color: 'from-blue-500 to-cyan-500' },
+                  { icon: LayoutDashboard, text: 'Manage billing or cancel anytime from your dashboard', color: 'from-purple-500 to-pink-500' },
+                  { icon: Headphones, text: 'Need help? Visit the support center for quick assistance', color: 'from-orange-500 to-red-500' },
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-brand-50 transition-colors">
+                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}>
+                      <item.icon className="w-5 h-5 text-white" />
+                    </div>
+                    <span className="text-neural-700 font-medium">{item.text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-col md:flex-row gap-4 justify-center w-full max-w-xl">
-          <Link
-            href="/dashboard"
-            className="flex-1 py-3 px-6 rounded-lg font-semibold text-white bg-brand-600 hover:bg-brand-700 transition-colors text-center"
-          >
-            Go to Dashboard
-          </Link>
-          {agentSlug === 'gencraft-pro' ? (
-            <a
-              href="https://onelastai.co/canvas-app/"
-              className="flex-1 py-3 px-6 rounded-lg font-semibold border border-purple-600 text-purple-600 hover:bg-purple-50 transition-colors text-center"
-            >
-              Open GenCraft Pro →
-            </a>
-          ) : (
-            <button
-              onClick={handleAgentRedirect}
-              disabled={!agentSlug}
-              className={`flex-1 py-3 px-6 rounded-lg font-semibold border border-brand-600 text-brand-600 hover:bg-brand-50 transition-colors ${
-                agentSlug ? '' : 'opacity-60 cursor-not-allowed'
-              }`}
-            >
-              Open Agent Chat
-            </button>
-          )}
+        {/* Action Buttons */}
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 text-center text-white">
+            <h2 className="text-2xl font-bold mb-2">Ready to get started?</h2>
+            <p className="opacity-90 mb-6">Jump right in and start using your subscription.</p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold bg-white text-brand-600 hover:bg-neural-50 transition-all shadow-lg"
+              >
+                <LayoutDashboard className="w-5 h-5" />
+                Go to Dashboard
+              </Link>
+              {agentSlug === 'gencraft-pro' ? (
+                <a
+                  href="https://onelastai.co/canvas-app/"
+                  className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 transition-all"
+                >
+                  <Sparkles className="w-5 h-5" />
+                  Open GenCraft Pro
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              ) : (
+                <button
+                  onClick={handleAgentRedirect}
+                  disabled={!agentSlug}
+                  className={`inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 transition-all ${
+                    agentSlug ? '' : 'opacity-60 cursor-not-allowed'
+                  }`}
+                >
+                  <MessageSquare className="w-5 h-5" />
+                  Open Agent Chat
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         {!agentSlug && (
-          <p className="text-sm text-amber-600 mt-4">
-            We couldn't detect which agent you subscribed to. Please return to
-            the dashboard to continue.
+          <p className="text-center text-sm text-neural-500 mt-6">
+            We couldn&apos;t detect which agent you subscribed to. Please return to the dashboard to continue.
           </p>
         )}
       </div>
@@ -296,10 +352,13 @@ export default function SubscriptionSuccessPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center">
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
-            <p className="text-neural-600">Loading subscription details...</p>
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-500/20">
+              <Loader2 className="w-8 h-8 text-white animate-spin" />
+            </div>
+            <h2 className="text-xl font-bold text-neural-800 mb-2">Loading subscription details...</h2>
+            <p className="text-neural-500">Please wait</p>
           </div>
         </div>
       }

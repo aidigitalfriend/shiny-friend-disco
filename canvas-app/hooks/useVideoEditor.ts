@@ -1,0 +1,285 @@
+/**
+ * useVideoEditor — React hook for AI Video Editor
+ *
+ * Orchestrates: upload → plan → execute → export
+ * Connects videoEditorService ↔ videoEditorStore ↔ UI
+ */
+import { useCallback } from 'react';
+import { useVideoEditorStore } from '../stores/videoEditorStore';
+import videoEditorService, {
+  type VideoProject,
+  type VideoPlan,
+  type VideoToolCall,
+  type VideoToolName,
+  type VideoPreset,
+} from '../services/videoEditorService';
+
+export function useVideoEditor(userId: string = 'default') {
+  const store = useVideoEditorStore();
+
+  // ── Upload video ─────────────────────────────────────────────
+  const uploadVideo = useCallback(
+    async (file: File) => {
+      store.setUploading(true, 0);
+
+      const result = await videoEditorService.uploadVideo(file, (percent) => {
+        store.setUploading(true, percent);
+      });
+
+      if (!result) {
+        store.setUploading(false);
+        return null;
+      }
+
+      // Create project
+      const project: VideoProject = {
+        id: `vp-${Date.now()}`,
+        name: file.name.replace(/\.[^.]+$/, ''),
+        sourceFile: result.url,
+        outputFiles: [],
+        plans: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+
+      store.setProject(project);
+      store.setUploading(false);
+
+      // Fetch metadata in background
+      const meta = await videoEditorService.getVideoMetadata(
+        result.url,
+        userId
+      );
+      if (meta) {
+        store.updateProjectMetadata(meta);
+      }
+
+      return project;
+    },
+    [userId, store]
+  );
+
+  // ── Load existing video by URL ───────────────────────────────
+  const loadVideo = useCallback(
+    async (url: string, name?: string) => {
+      const project: VideoProject = {
+        id: `vp-${Date.now()}`,
+        name: name || 'Imported Video',
+        sourceFile: url,
+        outputFiles: [],
+        plans: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+
+      store.setProject(project);
+
+      const meta = await videoEditorService.getVideoMetadata(url, userId);
+      if (meta) {
+        store.updateProjectMetadata(meta);
+      }
+
+      return project;
+    },
+    [userId, store]
+  );
+
+  // ── AI Plan from natural language ────────────────────────────
+  const planEdit = useCallback(
+    async (prompt: string) => {
+      if (!store.project) return null;
+
+      store.setPlanning(true);
+
+      const planResult = await videoEditorService.planFromPrompt(
+        prompt,
+        store.project.sourceFile,
+        store.project.sourceMetadata,
+        userId
+      );
+
+      const plan: VideoPlan = {
+        id: `plan-${Date.now()}`,
+        userPrompt: prompt,
+        interpretation: planResult.interpretation,
+        steps: planResult.steps.map((s, i) => ({
+          id: `step-${Date.now()}-${i}`,
+          tool: s.tool,
+          action: s.action,
+          params: {
+            file: store.project!.sourceFile,
+            action: s.action,
+            options: s.options,
+          },
+          status: 'pending' as const,
+        })),
+        status: 'planning',
+        createdAt: Date.now(),
+      };
+
+      store.setActivePlan(plan);
+      store.setPlanning(false);
+      store.setActiveTab('timeline');
+
+      return plan;
+    },
+    [userId, store]
+  );
+
+  // ── Apply a preset pipeline ──────────────────────────────────
+  const applyPreset = useCallback(
+    (preset: VideoPreset) => {
+      if (!store.project) return null;
+
+      const plan: VideoPlan = {
+        id: `plan-${Date.now()}`,
+        userPrompt: `Preset: ${preset.name}`,
+        interpretation: preset.description,
+        steps: preset.steps.map((s, i) => ({
+          id: `step-${Date.now()}-${i}`,
+          tool: s.tool,
+          action: s.action,
+          params: {
+            file: store.project!.sourceFile,
+            action: s.action,
+            options: s.options,
+          },
+          status: 'pending' as const,
+        })),
+        status: 'planning',
+        createdAt: Date.now(),
+      };
+
+      store.setActivePlan(plan);
+      store.setActiveTab('timeline');
+
+      return plan;
+    },
+    [store]
+  );
+
+  // ── Execute the active plan ──────────────────────────────────
+  const executePlan = useCallback(async () => {
+    if (!store.activePlan) return;
+
+    store.updatePlanStatus('executing');
+    store.setExecuting(true, 0);
+
+    await videoEditorService.executePlan(
+      store.activePlan,
+      userId,
+      (stepIndex, update) => {
+        store.updatePlanStep(stepIndex, update);
+        store.setExecuting(true, stepIndex);
+
+        // If step completed with output, add to project outputs
+        if (update.status === 'completed' && update.result) {
+          const r = update.result as any;
+          const outputUrl = r.url || r.s3Url || r.outputUrl;
+          if (outputUrl) {
+            store.addOutputFile({
+              url: outputUrl,
+              filename: r.filename || `output-${stepIndex}`,
+              label: `${store.activePlan!.steps[stepIndex].tool}:${store.activePlan!.steps[stepIndex].action}`,
+              format: r.format || 'mp4',
+              size: r.size,
+            });
+            // Update preview to latest output
+            store.setPreviewUrl(outputUrl);
+          }
+        }
+      }
+    );
+
+    // Determine final status
+    const steps = useVideoEditorStore.getState().activePlan?.steps || [];
+    const anyFailed = steps.some((s) => s.status === 'failed');
+    const allDone = steps.every(
+      (s) => s.status === 'completed' || s.status === 'skipped'
+    );
+
+    store.updatePlanStatus(
+      anyFailed ? 'failed' : allDone ? 'completed' : 'failed'
+    );
+    store.setExecuting(false);
+
+    // Save to history
+    const finalPlan = useVideoEditorStore.getState().activePlan;
+    if (finalPlan) {
+      store.addToPlanHistory(finalPlan);
+    }
+
+    store.setActiveTab('export');
+  }, [userId, store]);
+
+  // ── Cancel execution ─────────────────────────────────────────
+  const cancelExecution = useCallback(() => {
+    store.updatePlanStatus('cancelled');
+    store.setExecuting(false);
+  }, [store]);
+
+  // ── Run a single tool directly ───────────────────────────────
+  const runSingleTool = useCallback(
+    async (
+      tool: VideoToolName,
+      action: string,
+      options: Record<string, any> = {}
+    ) => {
+      if (!store.project) return null;
+
+      const result = await videoEditorService.executeVideoTool(
+        tool,
+        { file: store.project.sourceFile, action, options },
+        userId
+      );
+
+      if (result.success && result.data) {
+        const r = result.data;
+        const outputUrl = r.url || r.s3Url || r.outputUrl;
+        if (outputUrl) {
+          store.addOutputFile({
+            url: outputUrl,
+            filename: r.filename || `${tool}-${action}`,
+            label: `${tool}:${action}`,
+            format: r.format || 'mp4',
+            size: r.size,
+          });
+          store.setPreviewUrl(outputUrl);
+        }
+      }
+
+      return result;
+    },
+    [userId, store]
+  );
+
+  return {
+    // State (from store)
+    project: store.project,
+    activePlan: store.activePlan,
+    planHistory: store.planHistory,
+    isUploading: store.isUploading,
+    uploadProgress: store.uploadProgress,
+    isPlanning: store.isPlanning,
+    isExecuting: store.isExecuting,
+    currentStepIndex: store.currentStepIndex,
+    activeTab: store.activeTab,
+    isOpen: store.isOpen,
+    previewUrl: store.previewUrl,
+
+    // Actions
+    uploadVideo,
+    loadVideo,
+    planEdit,
+    applyPreset,
+    executePlan,
+    cancelExecution,
+    runSingleTool,
+
+    // Store direct setters
+    setActiveTab: store.setActiveTab,
+    setOpen: store.setOpen,
+    setPreviewUrl: store.setPreviewUrl,
+    reset: store.reset,
+  };
+}

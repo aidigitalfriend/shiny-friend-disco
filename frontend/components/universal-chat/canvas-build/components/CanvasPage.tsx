@@ -4,9 +4,12 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 // AI provider is hardcoded to Anthropic — no user selection needed
-import { useCanvasProjects, type CanvasProject } from '../hooks/useCanvasProjects';
+import {
+  useCanvasProjects,
+  type CanvasProject,
+} from '../hooks/useCanvasProjects';
 import { useDeployment } from '../hooks/useDeployment';
-import { useCanvasAgent, type ProcessedResult } from '../hooks/useCanvasAgent';
+import { useCanvasAgent } from '../hooks/useCanvasAgent';
 import { useEditorBridge } from '../hooks/useEditorBridge';
 import { useAuth } from '../../../../contexts/AuthContext';
 // Subscription check removed — provider selection simplified
@@ -18,8 +21,17 @@ import DiffViewer from './DiffViewer';
 import TerminalPanel from './TerminalPanel';
 import ApprovalModal from './ApprovalModal';
 import ToastContainer from './ToastContainer';
-import type { ProjectFile, ProjectPage, FileLanguage, AgentAction } from '../types/canvas-types';
-import { getFileLanguage, getMonacoLanguage, FILE_ICONS } from '../types/canvas-types';
+import type {
+  ProjectFile,
+  ProjectPage,
+  FileLanguage,
+  AgentAction,
+} from '../types/canvas-types';
+import {
+  getFileLanguage,
+  getMonacoLanguage,
+  FILE_ICONS,
+} from '../types/canvas-types';
 import {
   XMarkIcon,
   PaperAirplaneIcon,
@@ -259,7 +271,8 @@ const BUILTIN_TEMPLATES = [
     name: 'Modern Landing Page',
     category: 'Landing',
     icon: '🚀',
-    description: 'A clean, modern landing page with hero, features, and CTA sections.',
+    description:
+      'A clean, modern landing page with hero, features, and CTA sections.',
     thumbnail: '🌐',
     code: `<!DOCTYPE html>
 <html lang="en">
@@ -366,7 +379,8 @@ const BUILTIN_TEMPLATES = [
     name: 'Dashboard UI',
     category: 'Dashboard',
     icon: '📊',
-    description: 'Analytics dashboard with stats cards, charts placeholder, and sidebar.',
+    description:
+      'Analytics dashboard with stats cards, charts placeholder, and sidebar.',
     thumbnail: '📈',
     code: `<!DOCTYPE html>
 <html lang="en">
@@ -535,7 +549,8 @@ const BUILTIN_TEMPLATES = [
     name: 'Portfolio Site',
     category: 'Portfolio',
     icon: '👨‍💼',
-    description: 'Creative portfolio with project gallery, about section, and contact form.',
+    description:
+      'Creative portfolio with project gallery, about section, and contact form.',
     thumbnail: '🎨',
     code: `<!DOCTYPE html>
 <html lang="en">
@@ -889,7 +904,10 @@ const BUILTIN_TEMPLATES = [
   },
 ];
 
-const BUILTIN_TEMPLATE_CATEGORIES = ['All', ...Array.from(new Set(BUILTIN_TEMPLATES.map((t) => t.category)))];
+const BUILTIN_TEMPLATE_CATEGORIES = [
+  'All',
+  ...Array.from(new Set(BUILTIN_TEMPLATES.map((t) => t.category))),
+];
 
 // FILE_ICONS imported from canvas-types.ts
 
@@ -940,9 +958,9 @@ export default function CanvasMode({
     clearError: clearDeployError,
   } = useDeployment(userId);
 
-  // Canvas Agent Hook for structured file operations and multi-file projects
+  // Canvas Agent Hook — file ops, build validation, deploy, auto-fix
+  // NOTE: processAgentResponse is no longer used — backend handles tool calling now
   const {
-    processAgentResponse,
     applyFileOps,
     extractFilesFromHtml,
     validateBuild,
@@ -969,7 +987,7 @@ export default function CanvasMode({
     }
     return `canvasMessages_${baseId}`;
   }, [userId, sessionId, agentId]);
-  
+
   const getSidebarAnimatedKey = useCallback(() => {
     const baseId = userId || sessionId;
     if (agentId && agentId !== 'default') {
@@ -979,14 +997,15 @@ export default function CanvasMode({
   }, [userId, sessionId, agentId]);
 
   // Convert projects to history entries format
-  const historyEntries = useMemo<HistoryEntry[]>(() => 
-    canvasProjects.map(p => ({
-      id: p.id,
-      name: p.name,
-      prompt: p.prompt,
-      code: p.code,
-      timestamp: p.timestamp,
-    })),
+  const historyEntries = useMemo<HistoryEntry[]>(
+    () =>
+      canvasProjects.map((p) => ({
+        id: p.id,
+        name: p.name,
+        prompt: p.prompt,
+        code: p.code,
+        timestamp: p.timestamp,
+      })),
     [canvasProjects]
   );
 
@@ -1023,20 +1042,35 @@ export default function CanvasMode({
     null
   );
   const [activePane, setActivePane] = useState<
-    'chat' | 'files' | 'preview' | 'templates' | 'code' | 'history' | 'settings' | 'deploy' | 'credentials' | 'search' | 'terminal' | 'diff'
+    | 'chat'
+    | 'files'
+    | 'preview'
+    | 'templates'
+    | 'code'
+    | 'history'
+    | 'settings'
+    | 'deploy'
+    | 'credentials'
+    | 'search'
+    | 'terminal'
+    | 'diff'
   >('chat');
   const [splitView, setSplitView] = useState(false);
   const [historySearchQuery, setHistorySearchQuery] = useState('');
-  const [showBuiltinTemplatesPanel, setShowBuiltinTemplatesPanel] = useState(false);
-  const [builtinTemplateCategory, setBuiltinTemplateCategory] = useState<string>('All');
+  const [showBuiltinTemplatesPanel, setShowBuiltinTemplatesPanel] =
+    useState(false);
+  const [builtinTemplateCategory, setBuiltinTemplateCategory] =
+    useState<string>('All');
   const [showRotatePrompt, setShowRotatePrompt] = useState(false);
   const [isMobilePortrait, setIsMobilePortrait] = useState(false);
   const [quickResponseMode, setQuickResponseMode] = useState(false);
-  
+
   // Sidebar discovery animation state
-  const [sidebarHighlightIndex, setSidebarHighlightIndex] = useState<number | null>(null);
+  const [sidebarHighlightIndex, setSidebarHighlightIndex] = useState<
+    number | null
+  >(null);
   const [hasSeenSidebarAnimation, setHasSeenSidebarAnimation] = useState(false);
-  
+
   // AI provider hardcoded to Anthropic (primary) — backend handles fallback automatically
   const selectedProvider = 'anthropic';
   const selectedModel = 'auto';
@@ -1099,11 +1133,13 @@ export default function CanvasMode({
     if (!isOpen || typeof window === 'undefined') return;
 
     const checkOrientation = () => {
-      const isMobile = window.innerWidth < 768 || (window.innerWidth < 1024 && 'ontouchstart' in window);
+      const isMobile =
+        window.innerWidth < 768 ||
+        (window.innerWidth < 1024 && 'ontouchstart' in window);
       const isPortrait = window.innerHeight > window.innerWidth;
-      
+
       setIsMobilePortrait(isMobile && isPortrait);
-      
+
       // Show rotate prompt only on first load in portrait mode on mobile
       if (isMobile && isPortrait) {
         setShowRotatePrompt(true);
@@ -1128,7 +1164,7 @@ export default function CanvasMode({
   // Sidebar discovery animation - runs once on first canvas open (user-scoped)
   useEffect(() => {
     if (!isOpen) return;
-    
+
     // Check if user has already seen the animation
     const sidebarKey = getSidebarAnimatedKey();
     const hasSeen = localStorage.getItem(sidebarKey);
@@ -1138,11 +1174,11 @@ export default function CanvasMode({
     }
 
     // Animation sequence: highlight each sidebar item with delay
-    // 0: logo, 1: new, 2: chat, 3: templates, 4: files, 5: preview, 
+    // 0: logo, 1: new, 2: chat, 3: templates, 4: files, 5: preview,
     // 6: desktop, 7: tablet, 8: mobile, 9: code, 10: split, 11: history, 12: settings
     const totalItems = 13;
     let currentIndex = 0;
-    
+
     const animateNext = () => {
       if (currentIndex < totalItems) {
         setSidebarHighlightIndex(currentIndex);
@@ -1396,9 +1432,12 @@ export default function CanvasMode({
   }, [viewMode, selectedFile, generatedCode, updatePreview, splitView]);
 
   // Extract files from generated code - delegates to useCanvasAgent hook
-  const extractFiles = useCallback((code: string): ProjectFile[] => {
-    return extractFilesFromHtml(code);
-  }, [extractFilesFromHtml]);
+  const extractFiles = useCallback(
+    (code: string): ProjectFile[] => {
+      return extractFilesFromHtml(code);
+    },
+    [extractFilesFromHtml]
+  );
 
   const handleTemplateSelect = useCallback(
     (template: (typeof TEMPLATES)[0]) => {
@@ -1476,14 +1515,12 @@ export default function CanvasMode({
     setAbortController(controller);
 
     try {
-      // Check if we have image attachments for image-to-code
-      const imageAttachments = uploadedFiles.length > 0 
-        ? uploadedFiles
-            .filter(f => f.type.startsWith('image/'))
-            .map(f => ({ url: f.url, type: f.type, name: f.name }))
-        : undefined;
-
-      const response = await fetch('/api/canvas/stream', {
+      // ═══════════════════════════════════════════════════════════════
+      // NEW: Real tool calling via /api/canvas/agent-stream
+      // Backend defines tools → LLM decides → Backend executes
+      // Frontend just renders tokens + applies file updates
+      // ═══════════════════════════════════════════════════════════════
+      const response = await fetch('/api/canvas/agent-stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
@@ -1491,16 +1528,20 @@ export default function CanvasMode({
           prompt: userPrompt,
           provider: selectedProvider,
           modelId: selectedModel,
-          temperature,
-          maxTokens,
-          currentCode: generatedCode || undefined,
-          // Inject full editor context for the agent bridge
+          // Send current project files so backend can execute tools on them
+          files: generatedFiles.map((f) => ({
+            path: f.path,
+            name: f.name,
+            content: f.content,
+            language: f.language,
+          })),
+          framework: 'html', // TODO: track project framework in state
           editorContext: editorBridge.getEditorContext(),
           agentMode: editorBridge.agentMode,
           history: messages
             .filter((m) => !m.isStreaming)
-            .map((m) => ({ role: m.role, text: m.content })),
-          imageAttachments, // Send images for image-to-code
+            .slice(-10) // Last 10 messages
+            .map((m) => ({ role: m.role, content: m.content })),
         }),
       });
 
@@ -1510,8 +1551,10 @@ export default function CanvasMode({
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
-      let fullResponse = '';
+      let streamedText = '';
       let buffer = '';
+      let updatedFiles = [...generatedFiles];
+      let toolActions: string[] = [];
 
       if (reader) {
         while (true) {
@@ -1523,147 +1566,227 @@ export default function CanvasMode({
           buffer = lines.pop() || '';
 
           for (const line of lines) {
-            if (line.startsWith('data: ')) {
-              const data = line.slice(6).trim();
-              if (data === '[DONE]') continue;
+            if (!line.startsWith('data: ')) continue;
+            const data = line.slice(6).trim();
+            if (data === '[DONE]') continue;
 
-              try {
-                const parsed = JSON.parse(data);
-                // API returns 'chunk' not 'content'
-                const chunkContent = parsed.chunk || parsed.content;
-                if (chunkContent) {
-                  fullResponse += chunkContent;
+            try {
+              const event = JSON.parse(data);
 
-                  // Real-time streaming: check for agent structured commands or HTML
-                  const streamResult = processAgentResponse(fullResponse, generatedFiles, editorBridge);
-                  const hasFiles = streamResult.files.length > 0;
-                  const hasHtmlFile = streamResult.files.some(f => 
-                    f.language === 'html' && (f.content.includes('<!DOCTYPE') || f.content.includes('<html') || f.content.includes('<body'))
-                  );
+              // ── Text token: stream to chat message ──
+              if (event.token) {
+                streamedText += event.token;
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === streamingMsgId
+                      ? { ...m, content: streamedText }
+                      : m
+                  )
+                );
+              }
 
-                  if (hasFiles && hasHtmlFile) {
-                    // We have code files - update preview and file state in real-time
-                    const entryFile = streamResult.files.find(f => f.isEntryPoint) || streamResult.files.find(f => f.language === 'html');
-                    if (entryFile) {
-                      const cleaned = normalizeCode(entryFile.content);
-                      setGeneratedCode(cleaned);
-                      setGeneratedFiles(streamResult.files);
-                      if (streamResult.pages.length > 0) {
-                        setProjectPages(streamResult.pages);
-                      }
+              // ── Tool execution started ──
+              if (event.tool_start) {
+                const { name } = event.tool_start;
+                toolActions.push(name);
+                console.log(`[Canvas] Tool started: ${name}`);
+              }
 
-                      // Update preview in real-time (throttled)
-                      if (
-                        entryFile.content.includes('</body>') ||
-                        entryFile.content.includes('</html>') ||
-                        fullResponse.length % 500 < 50
-                      ) {
-                        updatePreview(cleaned);
-                      }
-                    }
-                  } else if (!hasFiles) {
-                    // It's conversational text - update the chat message
-                    setMessages((prev) =>
-                      prev.map((m) =>
-                        m.id === streamingMsgId
-                          ? { ...m, content: fullResponse }
-                          : m
-                      )
+              // ── Tool result received ──
+              if (event.tool_result) {
+                const { name, result } = event.tool_result;
+                console.log(`[Canvas] Tool result: ${name}`, result);
+              }
+
+              // ── Files updated by tool execution ──
+              if (event.files) {
+                // Backend already executed the tool — apply file state directly
+                const serverFiles = event.files;
+                updatedFiles = serverFiles.map(
+                  (sf: {
+                    path: string;
+                    name?: string;
+                    content: string;
+                    language?: string;
+                    size?: number;
+                  }) => {
+                    // Find existing file to preserve client-side IDs
+                    const existing = updatedFiles.find(
+                      (f) => f.path === sf.path
                     );
+                    return {
+                      id:
+                        existing?.id ||
+                        `file-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                      name: sf.name || sf.path.split('/').pop() || 'untitled',
+                      path: sf.path,
+                      language: sf.language || 'plaintext',
+                      content: sf.content || '',
+                      size: sf.size || (sf.content || '').length,
+                      isEntryPoint:
+                        sf.path === '/index.html' ||
+                        sf.path === '/src/main.tsx',
+                      createdAt: existing?.createdAt || Date.now(),
+                      updatedAt: Date.now(),
+                    };
                   }
+                );
+
+                setGeneratedFiles(updatedFiles);
+
+                // Update preview with entry file
+                const entryFile =
+                  updatedFiles.find(
+                    (f: { isEntryPoint?: boolean }) => f.isEntryPoint
+                  ) ||
+                  updatedFiles.find(
+                    (f: { language?: string }) => f.language === 'html'
+                  );
+                if (entryFile) {
+                  const cleaned = normalizeCode(entryFile.content);
+                  setGeneratedCode(cleaned);
+                  updatePreview(cleaned);
                 }
-                if (parsed.done) {
-                  // Stream completed
-                  console.log('Stream completed');
+              }
+
+              // ── Framework changed ──
+              if (event.framework) {
+                console.log(`[Canvas] Framework set to: ${event.framework}`);
+              }
+
+              // ── Stream complete ──
+              if (event.done) {
+                // Apply final file state
+                if (event.files) {
+                  const finalFiles = event.files.map(
+                    (sf: {
+                      path: string;
+                      name?: string;
+                      content: string;
+                      language?: string;
+                      size?: number;
+                    }) => {
+                      const existing = updatedFiles.find(
+                        (f) => f.path === sf.path
+                      );
+                      return {
+                        id:
+                          existing?.id ||
+                          `file-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                        name: sf.name || sf.path.split('/').pop() || 'untitled',
+                        path: sf.path,
+                        language: sf.language || 'plaintext',
+                        content: sf.content || '',
+                        size: sf.size || (sf.content || '').length,
+                        isEntryPoint:
+                          sf.path === '/index.html' ||
+                          sf.path === '/src/main.tsx',
+                        createdAt: existing?.createdAt || Date.now(),
+                        updatedAt: Date.now(),
+                      };
+                    }
+                  );
+                  updatedFiles = finalFiles;
+                  setGeneratedFiles(finalFiles);
                 }
-                if (parsed.error) {
-                  throw new Error(parsed.error);
+              }
+
+              // ── Error ──
+              if (event.error) {
+                throw new Error(event.error);
+              }
+            } catch (parseError) {
+              if (
+                parseError instanceof Error &&
+                parseError.message !== 'Failed to generate'
+              ) {
+                // Skip JSON parse errors from partial chunks
+                if (data && !data.startsWith('{')) {
+                  streamedText += data;
                 }
-              } catch (parseError) {
-                // If not valid JSON, might be raw content
-                if (data && data !== '[DONE]' && !data.startsWith('{')) {
-                  fullResponse += data;
-                }
+              } else {
+                throw parseError;
               }
             }
           }
         }
       }
 
-      // Final update - process complete response through agent hook
-      if (fullResponse) {
-        const result = processAgentResponse(fullResponse, generatedFiles, editorBridge);
-        const hasFiles = result.files.length > 0;
-        const hasHtmlFile = result.files.some(f => 
-          f.language === 'html' && (f.content.includes('<!DOCTYPE') || f.content.includes('<html') || f.content.includes('<body'))
-        );
+      // ── Finalize ──
+      const hasFiles = updatedFiles.length > 0;
+      const hasHtmlFile = updatedFiles.some(
+        (f) =>
+          f.language === 'html' &&
+          (f.content?.includes('<!DOCTYPE') || f.content?.includes('<html'))
+      );
 
-        if (hasFiles) {
-          // We have structured files from agent or backward-compat HTML
-          setGeneratedFiles(result.files);
-          if (result.pages.length > 0) {
-            setProjectPages(result.pages);
-          }
-          
-          // Find entry point for preview
-          const entryFile = result.files.find(f => f.isEntryPoint) || result.files.find(f => f.language === 'html');
-          if (entryFile) {
-            const cleaned = normalizeCode(entryFile.content);
-            setGeneratedCode(cleaned);
-            updatePreview(cleaned);
-          }
-          
-          setViewMode('preview');
-          setGenerationStatus('success');
-
-          // Save to backend via hook
-          saveProject({
-            name: summarizePrompt(userPrompt),
-            prompt: userPrompt,
-            code: entryFile ? normalizeCode(entryFile.content) : result.files[0]?.content || '',
-            timestamp: Date.now(),
-            chatHistory: messages.map(m => ({
-              id: m.id,
-              role: m.role,
-              content: m.content,
-              timestamp: m.timestamp instanceof Date ? m.timestamp.toISOString() : String(m.timestamp),
-            })),
-          });
-
-          // Build action summary for chat message
-          const actionSummary = result.actions.length > 0
-            ? '\n\n**Actions performed:**\n' + result.actions.map(a => `• ${a.description}`).join('\n')
-            : '';
-          const chatMessage = result.message || '✨ Done! Your design is ready.\n\nCheck the Preview or Code tab. Want changes? Just describe them!';
-
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === streamingMsgId
-                ? {
-                    ...m,
-                    content: chatMessage + actionSummary,
-                    isStreaming: false,
-                  }
-                : m
-            )
-          );
-
-          // Handle deploy command if agent issued one
-          if (result.deployCommand) {
-            console.log('[Canvas] Agent requested deploy:', result.deployCommand);
-            // Auto-deploy could be triggered here if credentials exist
-          }
-        } else {
-          // It's conversational - just finalize the message
-          setGenerationStatus('idle');
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === streamingMsgId
-                ? { ...m, content: result.message || fullResponse, isStreaming: false }
-                : m
-            )
-          );
+      if (hasFiles && hasHtmlFile) {
+        // Show preview
+        const entryFile =
+          updatedFiles.find((f) => f.isEntryPoint) ||
+          updatedFiles.find((f) => f.language === 'html');
+        if (entryFile) {
+          const cleaned = normalizeCode(entryFile.content);
+          setGeneratedCode(cleaned);
+          updatePreview(cleaned);
         }
+
+        setViewMode('preview');
+        setGenerationStatus('success');
+
+        // Save to backend
+        saveProject({
+          name: summarizePrompt(userPrompt),
+          prompt: userPrompt,
+          code:
+            updatedFiles.find((f) => f.isEntryPoint)?.content ||
+            updatedFiles[0]?.content ||
+            '',
+          timestamp: Date.now(),
+          chatHistory: messages.map((m) => ({
+            id: m.id,
+            role: m.role,
+            content: m.content,
+            timestamp:
+              m.timestamp instanceof Date
+                ? m.timestamp.toISOString()
+                : String(m.timestamp),
+          })),
+        });
+
+        // Build action summary from tool calls
+        const actionSummary =
+          toolActions.length > 0
+            ? '\n\n**Actions performed:**\n' +
+              toolActions
+                .map((a) => `• ${a.replace('canvas_', '').replace(/_/g, ' ')}`)
+                .join('\n')
+            : '';
+        const chatMessage =
+          streamedText.trim() ||
+          '✨ Done! Your design is ready.\n\nCheck the Preview or Code tab.';
+
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === streamingMsgId
+              ? {
+                  ...m,
+                  content: chatMessage + actionSummary,
+                  isStreaming: false,
+                }
+              : m
+          )
+        );
+      } else if (streamedText.trim()) {
+        // Conversational response
+        setGenerationStatus('idle');
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === streamingMsgId
+              ? { ...m, content: streamedText, isStreaming: false }
+              : m
+          )
+        );
       } else {
         throw new Error('No response received');
       }
@@ -1701,15 +1824,12 @@ export default function CanvasMode({
     generatedFiles,
     messages,
     updatePreview,
-    extractFiles,
     summarizePrompt,
     selectedProvider,
     selectedModel,
-    temperature,
-    maxTokens,
     normalizeCode,
     saveProject,
-    processAgentResponse,
+    editorBridge,
   ]);
 
   const handleStopGeneration = useCallback(() => {
@@ -1789,59 +1909,65 @@ export default function CanvasMode({
   }, []);
 
   // Load a built-in template directly (no AI interaction)
-  const handleLoadBuiltinTemplate = useCallback((template: typeof BUILTIN_TEMPLATES[0]) => {
-    // Set the code directly
-    const normalizedCode = normalizeCode(template.code);
-    setGeneratedCode(normalizedCode);
-    
-    // Extract files
-    const files = extractFiles(normalizedCode);
-    setGeneratedFiles(files);
-    if (files.length > 0) {
-      setSelectedFile(files[0]);
-    }
-    
-    // Update preview
-    updatePreview(normalizedCode);
-    
-    // Add a message to chat about the loaded template
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: Date.now().toString(),
-        role: 'assistant',
-        content: `✅ Loaded **${template.name}** template!\n\n${template.description}\n\nYou can now:\n- View and edit the code\n- See it in the preview\n- Ask me to customize it (change colors, add sections, etc.)\n\nWhat would you like to modify?`,
-        timestamp: new Date(),
-      },
-    ]);
-    
-    // Save to history via hook (syncs to backend + localStorage)
-    saveProject({
-      name: template.name,
-      prompt: `Loaded template: ${template.name}`,
-      code: normalizedCode,
-      timestamp: Date.now(),
-    });
-    
-    // Close the templates panel and switch to preview
-    setShowBuiltinTemplatesPanel(false);
-    setShowChatPanel(false);
-    setShowFilesPanel(false);
-    setShowHistoryPanel(false);
-    setActivePane('preview');
-    setGenerationStatus('success');
-  }, [normalizeCode, extractFiles, updatePreview, saveProject]);
+  const handleLoadBuiltinTemplate = useCallback(
+    (template: (typeof BUILTIN_TEMPLATES)[0]) => {
+      // Set the code directly
+      const normalizedCode = normalizeCode(template.code);
+      setGeneratedCode(normalizedCode);
+
+      // Extract files
+      const files = extractFiles(normalizedCode);
+      setGeneratedFiles(files);
+      if (files.length > 0) {
+        setSelectedFile(files[0]);
+      }
+
+      // Update preview
+      updatePreview(normalizedCode);
+
+      // Add a message to chat about the loaded template
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now().toString(),
+          role: 'assistant',
+          content: `✅ Loaded **${template.name}** template!\n\n${template.description}\n\nYou can now:\n- View and edit the code\n- See it in the preview\n- Ask me to customize it (change colors, add sections, etc.)\n\nWhat would you like to modify?`,
+          timestamp: new Date(),
+        },
+      ]);
+
+      // Save to history via hook (syncs to backend + localStorage)
+      saveProject({
+        name: template.name,
+        prompt: `Loaded template: ${template.name}`,
+        code: normalizedCode,
+        timestamp: Date.now(),
+      });
+
+      // Close the templates panel and switch to preview
+      setShowBuiltinTemplatesPanel(false);
+      setShowChatPanel(false);
+      setShowFilesPanel(false);
+      setShowHistoryPanel(false);
+      setActivePane('preview');
+      setGenerationStatus('success');
+    },
+    [normalizeCode, extractFiles, updatePreview, saveProject]
+  );
 
   // Filter built-in templates by category
-  const filteredBuiltinTemplates = builtinTemplateCategory === 'All'
-    ? BUILTIN_TEMPLATES
-    : BUILTIN_TEMPLATES.filter((t) => t.category === builtinTemplateCategory);
+  const filteredBuiltinTemplates =
+    builtinTemplateCategory === 'All'
+      ? BUILTIN_TEMPLATES
+      : BUILTIN_TEMPLATES.filter((t) => t.category === builtinTemplateCategory);
 
   // Filtered history entries based on search
   const filteredHistoryEntries = historySearchQuery.trim()
     ? historyEntries.filter(
         (entry) =>
-          entry.name?.toLowerCase().includes(historySearchQuery.toLowerCase()) ||
+          entry.name
+            ?.toLowerCase()
+            .includes(historySearchQuery.toLowerCase()) ||
           entry.prompt?.toLowerCase().includes(historySearchQuery.toLowerCase())
       )
     : historyEntries;
@@ -1902,8 +2028,18 @@ export default function CanvasMode({
             className="absolute top-6 right-6 p-2 text-gray-500 hover:text-white transition"
             aria-label="Dismiss"
           >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
 
@@ -1911,7 +2047,7 @@ export default function CanvasMode({
             {/* Large Animated Rotating Phone */}
             <div className="relative w-48 h-48 mx-auto mb-8">
               {/* Phone that rotates */}
-              <div 
+              <div
                 className="absolute inset-0 flex items-center justify-center"
                 style={{
                   animation: 'phoneRotate 3s ease-in-out infinite',
@@ -1937,7 +2073,7 @@ export default function CanvasMode({
 
               {/* Circular rotation arrows */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <svg 
+                <svg
                   className="w-48 h-48 text-purple-500/40"
                   style={{ animation: 'spinArrow 4s linear infinite' }}
                   viewBox="0 0 100 100"
@@ -1955,14 +2091,19 @@ export default function CanvasMode({
                   <polygon
                     fill="currentColor"
                     points="8,42 18,50 8,58"
-                    style={{ transform: 'rotate(-20deg)', transformOrigin: '50% 50%' }}
+                    style={{
+                      transform: 'rotate(-20deg)',
+                      transformOrigin: '50% 50%',
+                    }}
                   />
                 </svg>
               </div>
             </div>
 
             {/* Simple text */}
-            <p className="text-xl text-white font-medium mb-2">Rotate for best experience</p>
+            <p className="text-xl text-white font-medium mb-2">
+              Rotate for best experience
+            </p>
             <p className="text-gray-500 text-sm">📱 ➡️ 📱</p>
           </div>
         </div>
@@ -2446,7 +2587,7 @@ export default function CanvasMode({
         {uploadedFiles.length > 0 && showChatPanel && (
           <div className={`px-3 py-2 ${brandColors.border} border-t`}>
             {/* Show Image-to-Code badge if images uploaded */}
-            {uploadedFiles.some(f => f.type.startsWith('image/')) && (
+            {uploadedFiles.some((f) => f.type.startsWith('image/')) && (
               <div className="flex items-center gap-2 mb-2 px-2 py-1.5 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 rounded-lg border border-cyan-500/30">
                 <SparklesIcon className="w-4 h-4 text-cyan-400" />
                 <span className="text-xs text-cyan-300 font-medium">
@@ -2471,7 +2612,9 @@ export default function CanvasMode({
                         className="object-cover rounded"
                       />
                       <span className={brandColors.text}>
-                        {file.name.length > 15 ? file.name.slice(0, 12) + '...' : file.name}
+                        {file.name.length > 15
+                          ? file.name.slice(0, 12) + '...'
+                          : file.name}
                       </span>
                     </>
                   ) : (
@@ -2562,12 +2705,16 @@ export default function CanvasMode({
         className={`${showBuiltinTemplatesPanel ? 'w-[320px]' : 'w-0'} flex flex-col ${brandColors.bgPanel} ${showBuiltinTemplatesPanel ? `${brandColors.border} border-r` : 'border-transparent'} relative z-10 transition-all duration-300 overflow-hidden`}
       >
         {/* Panel Header */}
-        <div className={`flex items-center justify-between px-4 py-3 ${brandColors.border} border-b flex-shrink-0`}>
+        <div
+          className={`flex items-center justify-between px-4 py-3 ${brandColors.border} border-b flex-shrink-0`}
+        >
           <div className="flex items-center gap-2">
             <div className={`p-1.5 rounded-lg ${brandColors.gradientPrimary}`}>
               <RectangleGroupIcon className="w-4 h-4 text-white" />
             </div>
-            <span className={`font-semibold ${brandColors.gradientText}`}>Templates</span>
+            <span className={`font-semibold ${brandColors.gradientText}`}>
+              Templates
+            </span>
           </div>
           <button
             onClick={() => setShowBuiltinTemplatesPanel(false)}
@@ -2578,7 +2725,9 @@ export default function CanvasMode({
         </div>
 
         {/* Category Tabs - Horizontal Scrollable */}
-        <div className={`flex overflow-x-auto px-3 py-2 gap-1.5 ${brandColors.border} border-b flex-shrink-0 custom-scrollbar`}>
+        <div
+          className={`flex overflow-x-auto px-3 py-2 gap-1.5 ${brandColors.border} border-b flex-shrink-0 custom-scrollbar`}
+        >
           {BUILTIN_TEMPLATE_CATEGORIES.map((cat) => (
             <button
               key={cat}
@@ -2603,19 +2752,29 @@ export default function CanvasMode({
               className={`group w-full p-3 rounded-xl text-left transition-all hover:scale-[1.01] ${brandColors.bgSecondary} border ${brandColors.border} hover:border-cyan-500/50 hover:shadow-lg hover:shadow-cyan-500/10`}
             >
               {/* Template Preview Thumbnail */}
-              <div className={`aspect-video rounded-lg mb-3 flex items-center justify-center text-3xl bg-gradient-to-br from-cyan-500/10 to-purple-500/10 border ${brandColors.border} group-hover:border-cyan-500/30 transition`}>
+              <div
+                className={`aspect-video rounded-lg mb-3 flex items-center justify-center text-3xl bg-gradient-to-br from-cyan-500/10 to-purple-500/10 border ${brandColors.border} group-hover:border-cyan-500/30 transition`}
+              >
                 {template.thumbnail}
               </div>
               <div className="flex items-start gap-2">
-                <span className="text-xl group-hover:scale-110 transition-transform">{template.icon}</span>
+                <span className="text-xl group-hover:scale-110 transition-transform">
+                  {template.icon}
+                </span>
                 <div className="flex-1 min-w-0">
-                  <h3 className={`text-sm font-semibold ${brandColors.text} group-hover:text-cyan-400 transition truncate`}>
+                  <h3
+                    className={`text-sm font-semibold ${brandColors.text} group-hover:text-cyan-400 transition truncate`}
+                  >
                     {template.name}
                   </h3>
-                  <p className={`text-xs ${brandColors.textSecondary} mt-0.5 line-clamp-2`}>
+                  <p
+                    className={`text-xs ${brandColors.textSecondary} mt-0.5 line-clamp-2`}
+                  >
                     {template.description}
                   </p>
-                  <span className={`inline-block mt-1.5 text-[10px] px-2 py-0.5 rounded-full ${brandColors.bgInput} ${brandColors.textMuted}`}>
+                  <span
+                    className={`inline-block mt-1.5 text-[10px] px-2 py-0.5 rounded-full ${brandColors.bgInput} ${brandColors.textMuted}`}
+                  >
                     {template.category}
                   </span>
                 </div>
@@ -2625,7 +2784,9 @@ export default function CanvasMode({
         </div>
 
         {/* Panel Footer */}
-        <div className={`px-3 py-2 ${brandColors.border} border-t flex-shrink-0`}>
+        <div
+          className={`px-3 py-2 ${brandColors.border} border-t flex-shrink-0`}
+        >
           <p className={`text-[10px] ${brandColors.textMuted} text-center`}>
             💡 Click to load instantly, then customize with AI!
           </p>
@@ -2654,7 +2815,12 @@ export default function CanvasMode({
           ) : (
             <FolderIcon className={`w-4 h-4 ${brandColors.accentCyan}`} />
           )}
-          {(showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal') && (
+          {(showFilesPanel ||
+            showHistoryPanel ||
+            showDeployPanel ||
+            showCredentialsPanel ||
+            activePane === 'search' ||
+            activePane === 'terminal') && (
             <span className={`text-sm font-medium ${brandColors.text}`}>
               {activePane === 'history'
                 ? 'History'
@@ -2695,7 +2861,9 @@ export default function CanvasMode({
                 <SparklesIcon className="w-4 h-4 text-purple-400" />
                 <span className="font-semibold text-sm">Canvas Agent</span>
               </div>
-              <div className={`text-lg font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent`}>
+              <div
+                className={`text-lg font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent`}
+              >
                 {agentName || 'AI Assistant'}
               </div>
               <p className={`text-xs mt-1 ${brandColors.textSecondary}`}>
@@ -2767,8 +2935,8 @@ export default function CanvasMode({
                 <button
                   onClick={() => setQuickResponseMode(!quickResponseMode)}
                   className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${
-                    quickResponseMode 
-                      ? 'bg-gradient-to-r from-cyan-500 to-purple-500' 
+                    quickResponseMode
+                      ? 'bg-gradient-to-r from-cyan-500 to-purple-500'
                       : `${brandColors.bgInput}`
                   }`}
                 >
@@ -2780,8 +2948,8 @@ export default function CanvasMode({
                 </button>
               </div>
               <p className={`text-xs mt-2 ${brandColors.textSecondary}`}>
-                {quickResponseMode 
-                  ? '⚡ Faster responses with smaller model' 
+                {quickResponseMode
+                  ? '⚡ Faster responses with smaller model'
                   : '🧠 Smarter responses with larger model'}
               </p>
             </div>
@@ -2892,8 +3060,12 @@ export default function CanvasMode({
           <div className="flex-1 flex flex-col overflow-hidden">
             {/* History Search Bar */}
             <div className={`p-2 ${brandColors.border} border-b flex-shrink-0`}>
-              <div className={`flex items-center gap-2 px-3 py-2 rounded-lg ${brandColors.bgInput} border ${brandColors.border}`}>
-                <MagnifyingGlassIcon className={`w-4 h-4 ${brandColors.textMuted}`} />
+              <div
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg ${brandColors.bgInput} border ${brandColors.border}`}
+              >
+                <MagnifyingGlassIcon
+                  className={`w-4 h-4 ${brandColors.textMuted}`}
+                />
                 <input
                   type="text"
                   placeholder="Search history..."
@@ -2913,94 +3085,110 @@ export default function CanvasMode({
             </div>
             {/* History List */}
             <div className="flex-1 overflow-y-auto p-2 custom-scrollbar space-y-2">
-            {filteredHistoryEntries.length === 0 ? (
-              <div className={`text-center py-8 ${brandColors.textSecondary}`}>
-                <ClockIcon className="w-8 h-8 opacity-50 mx-auto mb-2" />
-                <p className="text-xs">{historySearchQuery ? 'No matching results' : 'No history yet'}</p>
-                <p className={`text-[10px] mt-1 ${brandColors.textMuted}`}>
-                  {historySearchQuery ? 'Try a different search term' : 'Generate something to see it here'}
-                </p>
-              </div>
-            ) : (
-              filteredHistoryEntries.map((entry) => (
+              {filteredHistoryEntries.length === 0 ? (
                 <div
-                  key={entry.id}
-                  className={`border ${brandColors.border} rounded-lg p-2 ${brandColors.bgSecondary} ${brandColors.bgHover} transition-all relative`}
+                  className={`text-center py-8 ${brandColors.textSecondary}`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex flex-col">
-                      <span
-                        className={`text-sm font-medium ${brandColors.text}`}
-                      >
-                        {entry.name || 'Untitled build'}
-                      </span>
-                      <span className={`text-[11px] ${brandColors.textMuted}`}>
-                        {new Date(entry.timestamp).toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => {
-                          setGeneratedCode(entry.code);
-                          setViewMode('code');
-                          setActivePane('code');
-                          setOpenHistoryMenuId(null);
-                        }}
-                        className={`text-xs ${brandColors.accentCyan} hover:text-cyan-300 px-2 py-1 rounded-lg ${brandColors.bgHover}`}
-                      >
-                        Open
-                      </button>
-                      <div className="relative">
-                        <button
-                          onClick={() =>
-                            setOpenHistoryMenuId((prev) =>
-                              prev === entry.id ? null : entry.id
-                            )
-                          }
-                          className={`p-1 rounded-lg ${brandColors.bgHover} ${brandColors.textSecondary} hover:${brandColors.text}`}
-                          title="More options"
-                        >
-                          <EllipsisHorizontalIcon className="w-5 h-5" />
-                        </button>
-                        {openHistoryMenuId === entry.id && (
-                          <div
-                            className={`absolute right-0 mt-2 w-36 rounded-lg border ${brandColors.border} ${brandColors.bgPanel} shadow-lg z-10`}
-                          >
-                            <button
-                              onClick={() => handleRenameHistoryEntry(entry.id)}
-                              className={`w-full text-left px-3 py-2 text-sm ${brandColors.text} ${brandColors.bgHover}`}
-                            >
-                              Rename
-                            </button>
-                            <button
-                              onClick={() => handleDownloadHistoryEntry(entry)}
-                              className={`w-full text-left px-3 py-2 text-sm ${brandColors.text} ${brandColors.bgHover}`}
-                            >
-                              Download
-                            </button>
-                            <button
-                              onClick={() => handleShareHistoryEntry(entry)}
-                              className={`w-full text-left px-3 py-2 text-sm ${brandColors.text} ${brandColors.bgHover}`}
-                            >
-                              Share
-                            </button>
-                            <button
-                              onClick={() => handleDeleteHistoryEntry(entry.id)}
-                              className={`w-full text-left px-3 py-2 text-sm text-red-400 hover:text-red-300 ${brandColors.bgHover}`}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <p className={`text-xs mt-2 ${brandColors.textSecondary}`}>
-                    {entry.prompt}
+                  <ClockIcon className="w-8 h-8 opacity-50 mx-auto mb-2" />
+                  <p className="text-xs">
+                    {historySearchQuery
+                      ? 'No matching results'
+                      : 'No history yet'}
+                  </p>
+                  <p className={`text-[10px] mt-1 ${brandColors.textMuted}`}>
+                    {historySearchQuery
+                      ? 'Try a different search term'
+                      : 'Generate something to see it here'}
                   </p>
                 </div>
-              ))
-            )}
+              ) : (
+                filteredHistoryEntries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className={`border ${brandColors.border} rounded-lg p-2 ${brandColors.bgSecondary} ${brandColors.bgHover} transition-all relative`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-col">
+                        <span
+                          className={`text-sm font-medium ${brandColors.text}`}
+                        >
+                          {entry.name || 'Untitled build'}
+                        </span>
+                        <span
+                          className={`text-[11px] ${brandColors.textMuted}`}
+                        >
+                          {new Date(entry.timestamp).toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => {
+                            setGeneratedCode(entry.code);
+                            setViewMode('code');
+                            setActivePane('code');
+                            setOpenHistoryMenuId(null);
+                          }}
+                          className={`text-xs ${brandColors.accentCyan} hover:text-cyan-300 px-2 py-1 rounded-lg ${brandColors.bgHover}`}
+                        >
+                          Open
+                        </button>
+                        <div className="relative">
+                          <button
+                            onClick={() =>
+                              setOpenHistoryMenuId((prev) =>
+                                prev === entry.id ? null : entry.id
+                              )
+                            }
+                            className={`p-1 rounded-lg ${brandColors.bgHover} ${brandColors.textSecondary} hover:${brandColors.text}`}
+                            title="More options"
+                          >
+                            <EllipsisHorizontalIcon className="w-5 h-5" />
+                          </button>
+                          {openHistoryMenuId === entry.id && (
+                            <div
+                              className={`absolute right-0 mt-2 w-36 rounded-lg border ${brandColors.border} ${brandColors.bgPanel} shadow-lg z-10`}
+                            >
+                              <button
+                                onClick={() =>
+                                  handleRenameHistoryEntry(entry.id)
+                                }
+                                className={`w-full text-left px-3 py-2 text-sm ${brandColors.text} ${brandColors.bgHover}`}
+                              >
+                                Rename
+                              </button>
+                              <button
+                                onClick={() =>
+                                  handleDownloadHistoryEntry(entry)
+                                }
+                                className={`w-full text-left px-3 py-2 text-sm ${brandColors.text} ${brandColors.bgHover}`}
+                              >
+                                Download
+                              </button>
+                              <button
+                                onClick={() => handleShareHistoryEntry(entry)}
+                                className={`w-full text-left px-3 py-2 text-sm ${brandColors.text} ${brandColors.bgHover}`}
+                              >
+                                Share
+                              </button>
+                              <button
+                                onClick={() =>
+                                  handleDeleteHistoryEntry(entry.id)
+                                }
+                                className={`w-full text-left px-3 py-2 text-sm text-red-400 hover:text-red-300 ${brandColors.bgHover}`}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <p className={`text-xs mt-2 ${brandColors.textSecondary}`}>
+                      {entry.prompt}
+                    </p>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         ) : (
@@ -3120,7 +3308,10 @@ export default function CanvasMode({
               modifiedContent={editorBridge.diffState.modifiedContent}
               description={editorBridge.diffState.description}
               onApply={() => {
-                editorBridge.applyDiff(editorBridge.diffState!.path, editorBridge.diffState!.modifiedContent);
+                editorBridge.applyDiff(
+                  editorBridge.diffState!.path,
+                  editorBridge.diffState!.modifiedContent
+                );
               }}
               onReject={() => editorBridge.closeDiff()}
             />
@@ -3206,7 +3397,11 @@ export default function CanvasMode({
                     <MonacoEditor
                       height="100%"
                       defaultLanguage="html"
-                      language={selectedFile ? getMonacoLanguage(selectedFile.language) : 'html'}
+                      language={
+                        selectedFile
+                          ? getMonacoLanguage(selectedFile.language)
+                          : 'html'
+                      }
                       theme="vs-dark"
                       value={selectedFile?.content || generatedCode}
                       onMount={editorBridge.handleEditorMount}
@@ -3225,15 +3420,21 @@ export default function CanvasMode({
                         padding: { top: 8, bottom: 8 },
                       }}
                       loading={
-                        <div className={`flex flex-col items-center justify-center h-full ${brandColors.bgMain}`}>
+                        <div
+                          className={`flex flex-col items-center justify-center h-full ${brandColors.bgMain}`}
+                        >
                           <div className="w-6 h-6 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mb-2" />
-                          <p className={`text-xs ${brandColors.textSecondary}`}>Loading...</p>
+                          <p className={`text-xs ${brandColors.textSecondary}`}>
+                            Loading...
+                          </p>
                         </div>
                       }
                     />
                   </div>
                 ) : (
-                  <div className={`flex flex-col items-center justify-center h-full ${brandColors.textSecondary}`}>
+                  <div
+                    className={`flex flex-col items-center justify-center h-full ${brandColors.textSecondary}`}
+                  >
                     <CodeBracketIcon className="w-10 h-10 opacity-30 mb-2" />
                     <p className="text-xs">No code yet</p>
                   </div>
@@ -3251,7 +3452,9 @@ export default function CanvasMode({
                     />
                   </div>
                 ) : (
-                  <div className={`flex flex-col items-center justify-center h-full ${brandColors.textSecondary}`}>
+                  <div
+                    className={`flex flex-col items-center justify-center h-full ${brandColors.textSecondary}`}
+                  >
                     <EyeIcon className="w-10 h-10 opacity-30 mb-2" />
                     <p className="text-xs">Preview here</p>
                   </div>
@@ -3316,7 +3519,11 @@ export default function CanvasMode({
                   <MonacoEditor
                     height="100%"
                     defaultLanguage="html"
-                    language={selectedFile ? getMonacoLanguage(selectedFile.language) : 'html'}
+                    language={
+                      selectedFile
+                        ? getMonacoLanguage(selectedFile.language)
+                        : 'html'
+                    }
                     theme="vs-dark"
                     value={selectedFile?.content || generatedCode}
                     onMount={editorBridge.handleEditorMount}
@@ -3442,7 +3649,8 @@ export default function CanvasMode({
           background: rgba(34, 211, 238, 0.5);
         }
         @keyframes phoneRotate {
-          0%, 100% {
+          0%,
+          100% {
             transform: rotate(0deg);
           }
           25% {

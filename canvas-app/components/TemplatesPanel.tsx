@@ -1,20 +1,149 @@
 import React, { useState } from 'react';
-import { Template, ProgrammingLanguage, LanguageOption, TemplateCategory } from '../types';
+import {
+  Template,
+  ProgrammingLanguage,
+  LanguageOption,
+  TemplateCategory,
+} from '../types';
 
 // Language definitions with icons and colors
 export const LANGUAGES: LanguageOption[] = [
-  { id: 'html', name: 'HTML', icon: '🌐', color: '#e34c26', fileExtension: 'html', description: 'Web pages & layouts' },
-  { id: 'javascript', name: 'JavaScript', icon: '⚡', color: '#f7df1e', fileExtension: 'js', description: 'Dynamic web apps' },
-  { id: 'typescript', name: 'TypeScript', icon: '🔷', color: '#3178c6', fileExtension: 'ts', description: 'Type-safe JavaScript' },
-  { id: 'python', name: 'Python', icon: '🐍', color: '#3776ab', fileExtension: 'py', description: 'AI, Data, Automation' },
-  { id: 'react', name: 'React', icon: '⚛️', color: '#61dafb', fileExtension: 'tsx', description: 'Component-based UI' },
-  { id: 'nextjs', name: 'Next.js', icon: '▲', color: '#000000', fileExtension: 'tsx', description: 'Full-stack React' },
-  { id: 'vue', name: 'Vue', icon: '💚', color: '#4fc08d', fileExtension: 'vue', description: 'Progressive framework' },
-  { id: 'nodejs', name: 'Node.js', icon: '🟢', color: '#339933', fileExtension: 'js', description: 'Server-side JS' },
-  { id: 'express', name: 'Express', icon: '🚂', color: '#000000', fileExtension: 'js', description: 'REST APIs' },
-  { id: 'sql', name: 'SQL', icon: '🗄️', color: '#336791', fileExtension: 'sql', description: 'Database queries' },
-  { id: 'tailwind', name: 'Tailwind', icon: '🎨', color: '#38bdf8', fileExtension: 'html', description: 'Utility-first CSS' },
-  { id: 'bash', name: 'Bash', icon: '💻', color: '#4eaa25', fileExtension: 'sh', description: 'Shell scripts' },
+  {
+    id: 'html',
+    name: 'HTML',
+    icon: '🌐',
+    color: '#e34c26',
+    fileExtension: 'html',
+    description: 'Web pages & layouts',
+  },
+  {
+    id: 'javascript',
+    name: 'JavaScript',
+    icon: '⚡',
+    color: '#f7df1e',
+    fileExtension: 'js',
+    description: 'Dynamic web apps',
+  },
+  {
+    id: 'typescript',
+    name: 'TypeScript',
+    icon: '🔷',
+    color: '#3178c6',
+    fileExtension: 'ts',
+    description: 'Type-safe JavaScript',
+  },
+  {
+    id: 'python',
+    name: 'Python',
+    icon: '🐍',
+    color: '#3776ab',
+    fileExtension: 'py',
+    description: 'AI, Data, Automation',
+  },
+  {
+    id: 'react',
+    name: 'React',
+    icon: '⚛️',
+    color: '#61dafb',
+    fileExtension: 'tsx',
+    description: 'Component-based UI',
+  },
+  {
+    id: 'nextjs',
+    name: 'Next.js',
+    icon: '▲',
+    color: '#000000',
+    fileExtension: 'tsx',
+    description: 'Full-stack React',
+  },
+  {
+    id: 'vue',
+    name: 'Vue',
+    icon: '💚',
+    color: '#4fc08d',
+    fileExtension: 'vue',
+    description: 'Progressive framework',
+  },
+  {
+    id: 'nodejs',
+    name: 'Node.js',
+    icon: '🟢',
+    color: '#339933',
+    fileExtension: 'js',
+    description: 'Server-side JS',
+  },
+  {
+    id: 'express',
+    name: 'Express',
+    icon: '🚂',
+    color: '#000000',
+    fileExtension: 'js',
+    description: 'REST APIs',
+  },
+  {
+    id: 'sql',
+    name: 'SQL',
+    icon: '🗄️',
+    color: '#336791',
+    fileExtension: 'sql',
+    description: 'Database queries',
+  },
+  {
+    id: 'tailwind',
+    name: 'Tailwind',
+    icon: '🎨',
+    color: '#38bdf8',
+    fileExtension: 'html',
+    description: 'Utility-first CSS',
+  },
+  {
+    id: 'bash',
+    name: 'Bash',
+    icon: '💻',
+    color: '#4eaa25',
+    fileExtension: 'sh',
+    description: 'Shell scripts',
+  },
+  {
+    id: 'php',
+    name: 'PHP',
+    icon: '🐘',
+    color: '#777bb4',
+    fileExtension: 'php',
+    description: 'Web & server-side',
+  },
+  {
+    id: 'go',
+    name: 'Go',
+    icon: '🔵',
+    color: '#00add8',
+    fileExtension: 'go',
+    description: 'Fast, concurrent apps',
+  },
+  {
+    id: 'java',
+    name: 'Java',
+    icon: '☕',
+    color: '#ed8b00',
+    fileExtension: 'java',
+    description: 'Enterprise & Android',
+  },
+  {
+    id: 'c',
+    name: 'C',
+    icon: '⚙️',
+    color: '#555555',
+    fileExtension: 'c',
+    description: 'Systems programming',
+  },
+  {
+    id: 'cpp',
+    name: 'C++',
+    icon: '🔧',
+    color: '#00599c',
+    fileExtension: 'cpp',
+    description: 'Performance-critical apps',
+  },
 ];
 
 // Templates organized by language and category
@@ -23,8 +152,10 @@ export const TEMPLATES: Template[] = [
   {
     id: 'saas-landing',
     name: 'SaaS Landing Page',
-    description: 'Modern landing page with hero, features, pricing, and CTA sections',
-    prompt: 'Build a modern SaaS landing page for a productivity tool with a hero section featuring animated gradients, a features grid with hover effects, pricing cards, testimonials carousel, and a call-to-action section. Use modern CSS with smooth animations.',
+    description:
+      'Modern landing page with hero, features, pricing, and CTA sections',
+    prompt:
+      'Build a modern SaaS landing page for a productivity tool with a hero section featuring animated gradients, a features grid with hover effects, pricing cards, testimonials carousel, and a call-to-action section. Use modern CSS with smooth animations.',
     language: 'html',
     category: 'landing',
     tags: ['marketing', 'startup', 'business'],
@@ -33,7 +164,8 @@ export const TEMPLATES: Template[] = [
     id: 'portfolio',
     name: 'Developer Portfolio',
     description: 'Clean portfolio site with projects showcase and contact form',
-    prompt: 'Create a minimal developer portfolio website with a hero section showing name and title, a projects grid with hover effects and project cards, skills section with animated progress bars, and a contact form. Dark theme with accent color.',
+    prompt:
+      'Create a minimal developer portfolio website with a hero section showing name and title, a projects grid with hover effects and project cards, skills section with animated progress bars, and a contact form. Dark theme with accent color.',
     language: 'html',
     category: 'portfolio',
     tags: ['personal', 'developer', 'showcase'],
@@ -42,7 +174,8 @@ export const TEMPLATES: Template[] = [
     id: 'dashboard-html',
     name: 'Analytics Dashboard',
     description: 'Dark-themed dashboard with charts and stats cards',
-    prompt: 'Create a dark-themed analytics dashboard with a sidebar navigation, header with search and notifications, stat cards showing key metrics, placeholder charts area, and a recent activity list. Modern glassmorphism style.',
+    prompt:
+      'Create a dark-themed analytics dashboard with a sidebar navigation, header with search and notifications, stat cards showing key metrics, placeholder charts area, and a recent activity list. Modern glassmorphism style.',
     language: 'html',
     category: 'dashboard',
     tags: ['admin', 'analytics', 'metrics'],
@@ -51,7 +184,8 @@ export const TEMPLATES: Template[] = [
     id: 'ecommerce-store',
     name: 'E-commerce Store',
     description: 'Product listing page with cart functionality',
-    prompt: 'Build an elegant e-commerce storefront with a product grid showing images, prices, and add-to-cart buttons. Include a sticky header with cart icon and item count, filter sidebar, and responsive product cards with hover effects.',
+    prompt:
+      'Build an elegant e-commerce storefront with a product grid showing images, prices, and add-to-cart buttons. Include a sticky header with cart icon and item count, filter sidebar, and responsive product cards with hover effects.',
     language: 'html',
     category: 'ecommerce',
     tags: ['shop', 'products', 'retail'],
@@ -62,7 +196,8 @@ export const TEMPLATES: Template[] = [
     id: 'react-dashboard',
     name: 'React Dashboard',
     description: 'Full-featured admin dashboard with state management',
-    prompt: 'Create a React admin dashboard component with useState for managing sidebar toggle, dark mode, and notifications. Include a responsive sidebar, header with user menu, stats cards with icons, and a data table component. Use Tailwind classes.',
+    prompt:
+      'Create a React admin dashboard component with useState for managing sidebar toggle, dark mode, and notifications. Include a responsive sidebar, header with user menu, stats cards with icons, and a data table component. Use Tailwind classes.',
     language: 'react',
     category: 'dashboard',
     tags: ['admin', 'spa', 'management'],
@@ -71,7 +206,8 @@ export const TEMPLATES: Template[] = [
     id: 'react-todo',
     name: 'Todo App',
     description: 'Complete todo app with CRUD and filters',
-    prompt: 'Build a React todo application with useState and useEffect. Features: add/edit/delete todos, mark complete, filter by status (all/active/completed), local storage persistence, and a clean minimal UI with animations.',
+    prompt:
+      'Build a React todo application with useState and useEffect. Features: add/edit/delete todos, mark complete, filter by status (all/active/completed), local storage persistence, and a clean minimal UI with animations.',
     language: 'react',
     category: 'component',
     tags: ['productivity', 'crud', 'state'],
@@ -80,7 +216,8 @@ export const TEMPLATES: Template[] = [
     id: 'react-auth',
     name: 'Auth Components',
     description: 'Login, signup, and password reset forms',
-    prompt: 'Create a set of React authentication components: Login form, Signup form, and Password Reset form. Include form validation, error states, loading states, and social login buttons. Modern card-based design.',
+    prompt:
+      'Create a set of React authentication components: Login form, Signup form, and Password Reset form. Include form validation, error states, loading states, and social login buttons. Modern card-based design.',
     language: 'react',
     category: 'component',
     tags: ['auth', 'forms', 'security'],
@@ -91,7 +228,8 @@ export const TEMPLATES: Template[] = [
     id: 'python-api',
     name: 'FastAPI Backend',
     description: 'REST API with endpoints and models',
-    prompt: 'Create a FastAPI backend with CRUD endpoints for a user management system. Include Pydantic models for User, async database operations placeholder, authentication middleware, and proper error handling with HTTPException.',
+    prompt:
+      'Create a FastAPI backend with CRUD endpoints for a user management system. Include Pydantic models for User, async database operations placeholder, authentication middleware, and proper error handling with HTTPException.',
     language: 'python',
     category: 'api',
     tags: ['backend', 'rest', 'async'],
@@ -100,7 +238,8 @@ export const TEMPLATES: Template[] = [
     id: 'python-scraper',
     name: 'Web Scraper',
     description: 'BeautifulSoup scraper with data extraction',
-    prompt: 'Build a Python web scraper using requests and BeautifulSoup. Include functions for fetching pages, parsing HTML, extracting specific data (titles, links, prices), handling pagination, and saving results to CSV.',
+    prompt:
+      'Build a Python web scraper using requests and BeautifulSoup. Include functions for fetching pages, parsing HTML, extracting specific data (titles, links, prices), handling pagination, and saving results to CSV.',
     language: 'python',
     category: 'automation',
     tags: ['scraping', 'data', 'automation'],
@@ -109,7 +248,8 @@ export const TEMPLATES: Template[] = [
     id: 'python-ml',
     name: 'ML Pipeline',
     description: 'Machine learning data pipeline with sklearn',
-    prompt: 'Create a Python machine learning pipeline using scikit-learn. Include data loading, preprocessing (scaling, encoding), train-test split, model training (Random Forest), evaluation metrics, and prediction function.',
+    prompt:
+      'Create a Python machine learning pipeline using scikit-learn. Include data loading, preprocessing (scaling, encoding), train-test split, model training (Random Forest), evaluation metrics, and prediction function.',
     language: 'python',
     category: 'automation',
     tags: ['ml', 'ai', 'data-science'],
@@ -118,18 +258,20 @@ export const TEMPLATES: Template[] = [
     id: 'python-discord',
     name: 'Discord Bot',
     description: 'Discord bot with commands and events',
-    prompt: 'Build a Discord bot using discord.py with command handling, event listeners (on_message, on_ready), slash commands, embed messages, and moderation commands (kick, ban, mute). Include proper error handling.',
+    prompt:
+      'Build a Discord bot using discord.py with command handling, event listeners (on_message, on_ready), slash commands, embed messages, and moderation commands (kick, ban, mute). Include proper error handling.',
     language: 'python',
     category: 'automation',
     tags: ['bot', 'discord', 'chat'],
   },
 
-  // Node.js Templates  
+  // Node.js Templates
   {
     id: 'express-api',
     name: 'Express REST API',
     description: 'Full REST API with middleware and routes',
-    prompt: 'Create an Express.js REST API with routes for users CRUD operations, JWT authentication middleware, error handling middleware, request validation, rate limiting, and CORS configuration. Include proper project structure.',
+    prompt:
+      'Create an Express.js REST API with routes for users CRUD operations, JWT authentication middleware, error handling middleware, request validation, rate limiting, and CORS configuration. Include proper project structure.',
     language: 'express',
     category: 'api',
     tags: ['backend', 'rest', 'node'],
@@ -138,7 +280,8 @@ export const TEMPLATES: Template[] = [
     id: 'node-cli',
     name: 'CLI Tool',
     description: 'Command-line tool with arguments parsing',
-    prompt: 'Build a Node.js CLI tool using commander.js for argument parsing. Include multiple commands, options with defaults, interactive prompts using inquirer, colored output, progress indicators, and help documentation.',
+    prompt:
+      'Build a Node.js CLI tool using commander.js for argument parsing. Include multiple commands, options with defaults, interactive prompts using inquirer, colored output, progress indicators, and help documentation.',
     language: 'nodejs',
     category: 'automation',
     tags: ['cli', 'tool', 'utility'],
@@ -147,7 +290,8 @@ export const TEMPLATES: Template[] = [
     id: 'node-websocket',
     name: 'WebSocket Server',
     description: 'Real-time WebSocket server with rooms',
-    prompt: 'Create a Node.js WebSocket server using ws library. Include connection handling, room/channel management, broadcast messaging, private messages, heartbeat/ping-pong, and connection cleanup.',
+    prompt:
+      'Create a Node.js WebSocket server using ws library. Include connection handling, room/channel management, broadcast messaging, private messages, heartbeat/ping-pong, and connection cleanup.',
     language: 'nodejs',
     category: 'api',
     tags: ['realtime', 'websocket', 'chat'],
@@ -158,7 +302,8 @@ export const TEMPLATES: Template[] = [
     id: 'ts-types',
     name: 'Type Definitions',
     description: 'TypeScript interfaces and type utilities',
-    prompt: 'Create a comprehensive TypeScript type definitions file with interfaces for User, Product, Order entities. Include utility types, generic types, discriminated unions, type guards, and mapped types examples.',
+    prompt:
+      'Create a comprehensive TypeScript type definitions file with interfaces for User, Product, Order entities. Include utility types, generic types, discriminated unions, type guards, and mapped types examples.',
     language: 'typescript',
     category: 'component',
     tags: ['types', 'interfaces', 'utility'],
@@ -169,7 +314,8 @@ export const TEMPLATES: Template[] = [
     id: 'sql-schema',
     name: 'Database Schema',
     description: 'Complete database schema with relationships',
-    prompt: 'Create a SQL database schema for an e-commerce system. Include tables for users, products, categories, orders, order_items, reviews, and addresses. Add proper foreign keys, indexes, and constraints.',
+    prompt:
+      'Create a SQL database schema for an e-commerce system. Include tables for users, products, categories, orders, order_items, reviews, and addresses. Add proper foreign keys, indexes, and constraints.',
     language: 'sql',
     category: 'database',
     tags: ['schema', 'database', 'relations'],
@@ -178,7 +324,8 @@ export const TEMPLATES: Template[] = [
     id: 'sql-queries',
     name: 'Advanced Queries',
     description: 'Complex SQL queries with joins and aggregations',
-    prompt: 'Write advanced SQL queries including: complex JOINs across multiple tables, subqueries, CTEs (Common Table Expressions), window functions, aggregations with GROUP BY and HAVING, and performance-optimized queries.',
+    prompt:
+      'Write advanced SQL queries including: complex JOINs across multiple tables, subqueries, CTEs (Common Table Expressions), window functions, aggregations with GROUP BY and HAVING, and performance-optimized queries.',
     language: 'sql',
     category: 'database',
     tags: ['queries', 'joins', 'analytics'],
@@ -189,7 +336,8 @@ export const TEMPLATES: Template[] = [
     id: 'nextjs-blog',
     name: 'Blog with MDX',
     description: 'Next.js blog with markdown support',
-    prompt: 'Create a Next.js 14 blog application with App Router. Include a home page listing posts, individual post pages with MDX rendering, categories, search functionality, and SEO metadata. Use Server Components.',
+    prompt:
+      'Create a Next.js 14 blog application with App Router. Include a home page listing posts, individual post pages with MDX rendering, categories, search functionality, and SEO metadata. Use Server Components.',
     language: 'nextjs',
     category: 'fullstack',
     tags: ['blog', 'mdx', 'seo'],
@@ -198,7 +346,8 @@ export const TEMPLATES: Template[] = [
     id: 'nextjs-saas',
     name: 'SaaS Starter',
     description: 'Full SaaS boilerplate with auth and billing',
-    prompt: 'Create a Next.js 14 SaaS starter with App Router. Include authentication pages, dashboard layout, subscription/pricing page, settings page, and API route handlers. Use TypeScript and Tailwind.',
+    prompt:
+      'Create a Next.js 14 SaaS starter with App Router. Include authentication pages, dashboard layout, subscription/pricing page, settings page, and API route handlers. Use TypeScript and Tailwind.',
     language: 'nextjs',
     category: 'fullstack',
     tags: ['saas', 'auth', 'subscription'],
@@ -209,7 +358,8 @@ export const TEMPLATES: Template[] = [
     id: 'tailwind-components',
     name: 'UI Component Library',
     description: 'Reusable Tailwind components collection',
-    prompt: 'Create a collection of reusable Tailwind CSS components: buttons (variants), input fields, cards, modals, dropdowns, navigation bar, footer, alert/toast notifications, badges, and avatar components.',
+    prompt:
+      'Create a collection of reusable Tailwind CSS components: buttons (variants), input fields, cards, modals, dropdowns, navigation bar, footer, alert/toast notifications, badges, and avatar components.',
     language: 'tailwind',
     category: 'component',
     tags: ['ui', 'components', 'library'],
@@ -220,10 +370,153 @@ export const TEMPLATES: Template[] = [
     id: 'html-game',
     name: 'Canvas Game',
     description: 'Simple HTML5 canvas game',
-    prompt: 'Create an HTML5 canvas game - a simple space shooter. Include player movement with arrow keys, shooting with spacebar, enemy spawning, collision detection, score tracking, and game over state.',
+    prompt:
+      'Create an HTML5 canvas game - a simple space shooter. Include player movement with arrow keys, shooting with spacebar, enemy spawning, collision detection, score tracking, and game over state.',
     language: 'html',
     category: 'game',
     tags: ['game', 'canvas', 'interactive'],
+  },
+
+  // Bash Templates
+  {
+    id: 'bash-deploy',
+    name: 'Deploy Script',
+    description: 'Automated deployment script with rollback',
+    prompt:
+      'Create a Bash deployment script with: argument parsing for environment (staging/production), pre-deployment checks (disk space, dependencies), git pull and build steps, service restart with health check, automatic rollback on failure, and colored log output. Use set -euo pipefail.',
+    language: 'bash',
+    category: 'automation',
+    tags: ['deploy', 'devops', 'ci-cd'],
+  },
+  {
+    id: 'bash-setup',
+    name: 'Dev Environment Setup',
+    description: 'System setup script for new dev machines',
+    prompt:
+      'Create a Bash script that sets up a development environment: detect OS (macOS/Ubuntu), install Homebrew or apt packages (git, node, python, docker), configure shell (zsh with oh-my-zsh), set up SSH keys, clone project repos, and create aliases. Include --dry-run flag.',
+    language: 'bash',
+    category: 'automation',
+    tags: ['setup', 'environment', 'devops'],
+  },
+
+  // PHP Templates
+  {
+    id: 'php-api',
+    name: 'PHP REST API',
+    description: 'Clean REST API with routing and middleware',
+    prompt:
+      'Create a PHP 8.2+ REST API from scratch with: a simple router class, JSON request/response handling, middleware support (CORS, auth), CRUD endpoints for a "products" resource, PDO database abstraction, input validation, and proper error handling with HTTP status codes. No framework required.',
+    language: 'php',
+    category: 'api',
+    tags: ['backend', 'rest', 'api'],
+  },
+  {
+    id: 'php-auth',
+    name: 'PHP Authentication System',
+    description: 'Secure login/register with sessions and JWT',
+    prompt:
+      'Build a PHP 8+ authentication system with: user registration with password hashing (password_hash), login with session management, JWT token generation and validation, CSRF protection, rate limiting on login attempts, and a simple HTML login/register form. Use PDO for database.',
+    language: 'php',
+    category: 'component',
+    tags: ['auth', 'security', 'sessions'],
+  },
+
+  // Go Templates
+  {
+    id: 'go-api',
+    name: 'Go REST API',
+    description: 'HTTP server with routing and middleware',
+    prompt:
+      'Create a Go REST API using the standard net/http package with: a custom router with path parameters, middleware chain (logging, CORS, auth), JSON encode/decode helpers, CRUD handlers for a "tasks" resource, graceful shutdown, and structured error responses. Use Go modules (go.mod).',
+    language: 'go',
+    category: 'api',
+    tags: ['backend', 'rest', 'http'],
+  },
+  {
+    id: 'go-cli',
+    name: 'Go CLI Tool',
+    description: 'Command-line tool with subcommands',
+    prompt:
+      'Build a Go CLI application with: subcommands (init, run, status), flag parsing for each subcommand, colored terminal output, a config file reader (JSON/YAML), progress spinner for long operations, and proper error handling with exit codes. Use only the standard library.',
+    language: 'go',
+    category: 'automation',
+    tags: ['cli', 'tool', 'utility'],
+  },
+  {
+    id: 'go-concurrent',
+    name: 'Concurrent Worker Pool',
+    description: 'Goroutine worker pool with channels',
+    prompt:
+      'Create a Go program demonstrating concurrent programming: a worker pool pattern with configurable workers, job queue using channels, context-based cancellation, WaitGroup synchronization, rate limiting, error collection from workers, and a progress reporter. Include main() with example usage.',
+    language: 'go',
+    category: 'automation',
+    tags: ['concurrency', 'goroutines', 'channels'],
+  },
+
+  // Java Templates
+  {
+    id: 'java-api',
+    name: 'Java REST API',
+    description: 'Spring Boot REST API with JPA',
+    prompt:
+      'Create a Java Spring Boot REST API with: a main Application class, a User entity with JPA annotations, a UserRepository interface extending JpaRepository, a UserService with business logic, a UserController with CRUD endpoints (@GetMapping, @PostMapping, etc.), proper DTOs, exception handling with @ControllerAdvice, and application.properties config.',
+    language: 'java',
+    category: 'api',
+    tags: ['spring', 'backend', 'rest'],
+  },
+  {
+    id: 'java-patterns',
+    name: 'Design Patterns',
+    description: 'Common OOP design patterns in Java',
+    prompt:
+      'Implement common Java design patterns in a single file: Singleton (thread-safe), Factory Method, Observer, Strategy, Builder, and Decorator patterns. Each pattern should have a clear interface/abstract class, concrete implementations, and a demo in main() showing usage. Include Javadoc comments.',
+    language: 'java',
+    category: 'component',
+    tags: ['oop', 'patterns', 'architecture'],
+  },
+
+  // C Templates
+  {
+    id: 'c-data-structures',
+    name: 'Data Structures',
+    description: 'Linked list, stack, queue in C',
+    prompt:
+      'Create a C program implementing core data structures: a singly linked list with insert/delete/search/print, a stack using arrays with push/pop/peek, and a queue using arrays with enqueue/dequeue. Include proper memory management (malloc/free), header guards, error handling for overflow/underflow, and a main() function demonstrating all operations.',
+    language: 'c',
+    category: 'component',
+    tags: ['algorithms', 'data-structures', 'memory'],
+  },
+  {
+    id: 'c-file-io',
+    name: 'File I/O Utility',
+    description: 'File reading, writing, and parsing in C',
+    prompt:
+      'Create a C program for file operations: read a CSV file line by line, parse fields into a struct array, sort records by a field, write results to a new file, and print a formatted table to stdout. Include proper fopen/fclose error handling, dynamic memory allocation, and command-line argument parsing for input/output filenames.',
+    language: 'c',
+    category: 'automation',
+    tags: ['file-io', 'parsing', 'utility'],
+  },
+
+  // C++ Templates
+  {
+    id: 'cpp-modern',
+    name: 'Modern C++ Showcase',
+    description: 'C++17/20 features demo',
+    prompt:
+      'Create a modern C++ program showcasing C++17/20 features: std::optional, std::variant, structured bindings, if-constexpr, fold expressions, std::filesystem for directory listing, range-based algorithms, smart pointers (unique_ptr, shared_ptr), lambda expressions, and a simple template class. Include a main() demonstrating each feature with comments.',
+    language: 'cpp',
+    category: 'component',
+    tags: ['modern', 'c++17', 'features'],
+  },
+  {
+    id: 'cpp-oop',
+    name: 'OOP Class Hierarchy',
+    description: 'Inheritance, polymorphism, RAII in C++',
+    prompt:
+      'Create a C++ program demonstrating OOP: a Shape base class with pure virtual area()/perimeter(), derived Circle/Rectangle/Triangle classes, operator overloading (<<, ==), copy/move constructors, RAII resource management, a ShapeCollection using std::vector<std::unique_ptr<Shape>>, and factory method pattern. Include main() with polymorphic usage.',
+    language: 'cpp',
+    category: 'component',
+    tags: ['oop', 'raii', 'polymorphism'],
   },
 ];
 
@@ -257,43 +550,50 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
   onLanguageChange,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<TemplateCategory | 'all'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<
+    TemplateCategory | 'all'
+  >('all');
   const [hoveredTemplate, setHoveredTemplate] = useState<string | null>(null);
 
   // Filter templates by language, category, and search
   const filteredTemplates = TEMPLATES.filter((template) => {
-    const matchesLanguage = selectedLanguage === 'all' || template.language === selectedLanguage;
-    const matchesCategory = selectedCategory === 'all' || template.category === selectedCategory;
-    const matchesSearch = searchQuery === '' || 
+    const matchesLanguage =
+      selectedLanguage === 'all' || template.language === selectedLanguage;
+    const matchesCategory =
+      selectedCategory === 'all' || template.category === selectedCategory;
+    const matchesSearch =
+      searchQuery === '' ||
       template.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       template.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      template.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+      template.tags?.some((tag) =>
+        tag.toLowerCase().includes(searchQuery.toLowerCase())
+      );
     return matchesLanguage && matchesCategory && matchesSearch;
   });
 
   // Get language color
   const getLanguageColor = (langId: ProgrammingLanguage) => {
-    const lang = LANGUAGES.find(l => l.id === langId);
+    const lang = LANGUAGES.find((l) => l.id === langId);
     return lang?.color || '#6366f1';
   };
 
   const getLanguageIcon = (langId: ProgrammingLanguage) => {
-    const lang = LANGUAGES.find(l => l.id === langId);
+    const lang = LANGUAGES.find((l) => l.id === langId);
     return lang?.icon || '📄';
   };
 
   return (
     <>
       {/* Backdrop */}
-      <div 
+      <div
         className={`fixed inset-0 bg-black/20 backdrop-blur-sm z-50 transition-opacity duration-300 ${
           isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
         onClick={onClose}
       />
-      
+
       {/* Panel */}
-      <div 
+      <div
         className={`fixed top-0 right-0 h-full w-[480px] bg-[#0a0a0a] shadow-2xl z-50 transform transition-transform duration-300 ease-out flex flex-col ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
@@ -303,22 +603,46 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-xl font-bold text-gray-200">Templates</h2>
-              <p className="text-sm text-gray-500 mt-1">Choose a template to get started</p>
+              <p className="text-sm text-gray-500 mt-1">
+                Choose a template to get started
+              </p>
             </div>
             <button
               onClick={onClose}
               className="p-2 hover:bg-cyan-500/10 rounded-xl transition-colors"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5 text-gray-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
 
           {/* Search */}
           <div className="relative">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
             <input
               type="text"
@@ -352,7 +676,11 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                     ? 'text-white shadow-md'
                     : 'bg-[#111] text-gray-400 hover:bg-cyan-500/10 border border-cyan-900/30'
                 }`}
-                style={selectedLanguage === lang.id ? { backgroundColor: lang.color } : {}}
+                style={
+                  selectedLanguage === lang.id
+                    ? { backgroundColor: lang.color }
+                    : {}
+                }
               >
                 <span>{lang.icon}</span>
                 {lang.name}
@@ -395,8 +723,19 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
         <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
           {filteredTemplates.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto mb-3 opacity-50 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M12 12h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-12 w-12 mx-auto mb-3 opacity-50 text-cyan-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M12 12h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <p className="text-sm">No templates found</p>
               <p className="text-xs mt-1">Try a different filter or search</p>
@@ -406,7 +745,9 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
               <div
                 key={template.id}
                 className={`group relative bg-[#111] border border-cyan-900/30 rounded-2xl p-4 hover:border-cyan-500/30 hover:shadow-lg transition-all duration-200 ${
-                  hoveredTemplate === template.id ? 'ring-2 ring-cyan-500 ring-opacity-50' : ''
+                  hoveredTemplate === template.id
+                    ? 'ring-2 ring-cyan-500 ring-opacity-50'
+                    : ''
                 }`}
                 onMouseEnter={() => setHoveredTemplate(template.id)}
                 onMouseLeave={() => setHoveredTemplate(null)}
@@ -414,32 +755,41 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                 {/* Template Header */}
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span 
+                    <span
                       className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm"
-                      style={{ backgroundColor: getLanguageColor(template.language) }}
+                      style={{
+                        backgroundColor: getLanguageColor(template.language),
+                      }}
                     >
                       {getLanguageIcon(template.language)}
                     </span>
                     <div>
-                      <h3 className="font-semibold text-gray-200 text-sm">{template.name}</h3>
+                      <h3 className="font-semibold text-gray-200 text-sm">
+                        {template.name}
+                      </h3>
                       <p className="text-xs text-gray-500">
-                        {LANGUAGES.find(l => l.id === template.language)?.name}
+                        {
+                          LANGUAGES.find((l) => l.id === template.language)
+                            ?.name
+                        }
                       </p>
                     </div>
                   </div>
-                  <span 
+                  <span
                     className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase"
-                    style={{ 
+                    style={{
                       backgroundColor: `${getLanguageColor(template.language)}15`,
-                      color: getLanguageColor(template.language)
+                      color: getLanguageColor(template.language),
                     }}
                   >
-                    {CATEGORIES.find(c => c.id === template.category)?.name}
+                    {CATEGORIES.find((c) => c.id === template.category)?.name}
                   </span>
                 </div>
 
                 {/* Description */}
-                <p className="text-xs text-gray-400 mb-3 line-clamp-2">{template.description}</p>
+                <p className="text-xs text-gray-400 mb-3 line-clamp-2">
+                  {template.description}
+                </p>
 
                 {/* Tags */}
                 {template.tags && (
@@ -460,8 +810,19 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                   onClick={() => onUseTemplate(template)}
                   className="w-full py-2.5 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-600 hover:to-emerald-600 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.98]"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                    />
                   </svg>
                   Use Template
                 </button>
@@ -473,7 +834,8 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
         {/* Footer */}
         <div className="p-4 border-t border-cyan-900/30 bg-[#111]">
           <p className="text-xs text-gray-500 text-center">
-            {filteredTemplates.length} template{filteredTemplates.length !== 1 ? 's' : ''} available
+            {filteredTemplates.length} template
+            {filteredTemplates.length !== 1 ? 's' : ''} available
           </p>
         </div>
       </div>

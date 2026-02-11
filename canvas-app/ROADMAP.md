@@ -42,15 +42,15 @@ GenCraft Pro is a **complete app building platform** where:
 
 ## Core Principles
 
-| # | Principle | Description |
-|---|-----------|-------------|
-| 1 | **Editor-First** | Everything happens inside the browser editor |
-| 2 | **Agent-Managed** | AI agent is the DevOps engineer, not the developer |
-| 3 | **Zero Config** | No webpack, no docker, no CI files to write |
-| 4 | **Instant Preview** | Every change = instant live preview |
-| 5 | **One-Click Deploy** | Code → Production in one click |
-| 6 | **Sandboxed** | Every project/branch gets isolated environment |
-| 7 | **Auto Recovery** | Crashes auto-detected, auto-rolled-back |
+| #   | Principle            | Description                                        |
+| --- | -------------------- | -------------------------------------------------- |
+| 1   | **Editor-First**     | Everything happens inside the browser editor       |
+| 2   | **Agent-Managed**    | AI agent is the DevOps engineer, not the developer |
+| 3   | **Zero Config**      | No webpack, no docker, no CI files to write        |
+| 4   | **Instant Preview**  | Every change = instant live preview                |
+| 5   | **One-Click Deploy** | Code → Production in one click                     |
+| 6   | **Sandboxed**        | Every project/branch gets isolated environment     |
+| 7   | **Auto Recovery**    | Crashes auto-detected, auto-rolled-back            |
 
 ---
 
@@ -58,33 +58,33 @@ GenCraft Pro is a **complete app building platform** where:
 
 ### ✅ Built & Live
 
-| Component | Status | Location |
-|-----------|--------|----------|
-| Web Editor (Monaco-based) | ✅ Live | `canvas-app/` |
-| Code Generation (AI) | ✅ Live | `/api/canvas/generate` |
-| Chat Assistant (Master Coder) | ✅ Live | `/api/canvas/chat` |
-| Live Preview (Sandpack) | ✅ Live | `components/SandpackPreview.tsx` |
-| Code View + Split View | ✅ Live | `components/CodeEditor.tsx` |
-| File Tree (Multi-file) | ✅ Live | `components/FileTree.tsx` |
-| Templates Library | ✅ Live | `components/TemplatesPanel.tsx` |
-| Voice Input | ✅ Live | `components/VoiceInput.tsx` |
-| Image → Code | ✅ Live | `components/ImageToCode.tsx` |
-| Deploy Panel (S3/Vercel/Netlify) | ✅ Live | `components/DeployPanel.tsx` |
-| Auth Gate (Login/Signup) | ✅ Live | `App.tsx` |
-| Stripe Billing (3 plans) | ✅ Live | `components/PricingPaywall.tsx` |
-| App History (DB + localStorage) | ✅ Live | `services/canvasAppsService.ts` |
-| S3 Deploy (maula.ai subdomains) | ✅ Live | Backend `s3-deploy-service.js` |
+| Component                        | Status  | Location                                  |
+| -------------------------------- | ------- | ----------------------------------------- |
+| Web Editor (Monaco-based)        | ✅ Live | `canvas-app/`                             |
+| Code Generation (AI)             | ✅ Live | `/api/canvas/agent-stream` (tool calling) |
+| Chat Assistant (Master Coder)    | ✅ Live | `/api/canvas/chat`                        |
+| Live Preview (Sandpack)          | ✅ Live | `components/SandpackPreview.tsx`          |
+| Code View + Split View           | ✅ Live | `components/CodeEditor.tsx`               |
+| File Tree (Multi-file)           | ✅ Live | `components/FileTree.tsx`                 |
+| Templates Library                | ✅ Live | `components/TemplatesPanel.tsx`           |
+| Voice Input                      | ✅ Live | `components/VoiceInput.tsx`               |
+| Image → Code                     | ✅ Live | `components/ImageToCode.tsx`              |
+| Deploy Panel (S3/Vercel/Netlify) | ✅ Live | `components/DeployPanel.tsx`              |
+| Auth Gate (Login/Signup)         | ✅ Live | `App.tsx`                                 |
+| Stripe Billing (3 plans)         | ✅ Live | `components/PricingPaywall.tsx`           |
+| App History (DB + localStorage)  | ✅ Live | `services/canvasAppsService.ts`           |
+| S3 Deploy (maula.ai subdomains)  | ✅ Live | Backend `s3-deploy-service.js`            |
 
 ### ✅ Built & Committed (Phases 2-7)
 
-| Component | Status | Phase |
-|-----------|--------|-------|
-| Sandbox Environments | ✅ Complete | Phase 2 |
-| CI/CD Pipeline Automation | ✅ Complete | Phase 3 |
+| Component                     | Status      | Phase   |
+| ----------------------------- | ----------- | ------- |
+| Sandbox Environments          | ✅ Complete | Phase 2 |
+| CI/CD Pipeline Automation     | ✅ Complete | Phase 3 |
 | Asset Pipeline (images/video) | ✅ Complete | Phase 4 |
-| Managed Database per Project | ✅ Complete | Phase 5 |
-| Monitoring & Auto-Recovery | ✅ Complete | Phase 6 |
-| Full AI Agent Orchestrator | ✅ Complete | Phase 7 |
+| Managed Database per Project  | ✅ Complete | Phase 5 |
+| Monitoring & Auto-Recovery    | ✅ Complete | Phase 6 |
+| Full AI Agent Orchestrator    | ✅ Complete | Phase 7 |
 
 ---
 
@@ -123,8 +123,6 @@ canvas-app/                              # GenCraft Pro — Standalone Vite+Reac
 │   └── VoiceInput.tsx                   # Voice-to-text input for prompts
 │
 ├── services/                            # Business Logic Services
-│   ├── agentProcessor.ts                # Agent context builder + response processor
-│   ├── anthropicService.ts              # Direct Anthropic SDK calls (client-side fallback)
 │   ├── canvasAppsService.ts             # CRUD apps — /api/canvas/apps + localStorage fallback
 │   ├── canvasS3FilesService.ts          # S3 file management for multi-file projects
 │   ├── deploymentService.ts             # Deploy orchestrator — S3, Vercel, Netlify, etc.
@@ -277,7 +275,6 @@ canvas-app/
 │       └── LoadingSpinner.tsx           # 🆕 Loading states
 │
 ├── services/
-│   ├── agentProcessor.ts                # ✅ Exists — Agent context builder
 │   ├── canvasAppsService.ts             # ✅ Exists — App CRUD
 │   ├── deploymentService.ts             # ✅ Exists — Deploy orchestrator
 │   ├── editorBridge.ts                  # ✅ Exists — Editor state bridge
@@ -490,26 +487,26 @@ backend/services/
 
 ### What's Built
 
-| Feature | File | Status |
-|---------|------|--------|
-| GenCraft Pro branding | `index.html`, `App.tsx` | ✅ |
-| Auth gate (sign-in / sign-up) | `App.tsx` lines 766-800 | ✅ |
-| Stripe billing (3 plans) | `PricingPaywall.tsx` | ✅ |
-| Plan status bar | `PlanStatusBar.tsx` | ✅ |
-| Thank-you toast after checkout | `App.tsx` (showThankYou) | ✅ |
-| Left sidebar (340px) with tabs | `App.tsx` sidebar JSX | ✅ |
-| Chat tab (Master Coder) | `ChatBox.tsx` | ✅ |
-| Files tab (file tree) | `FileTree.tsx` | ✅ |
-| Templates tab | `TemplatesPanel.tsx` | ✅ |
-| History tab | `App.tsx` history section | ✅ |
-| Header bar with PREVIEW/CODE/SPLIT | `App.tsx` header JSX | ✅ |
-| Device frames (desktop/tablet/mobile) | `App.tsx` header icons | ✅ |
-| AI code generation (6 providers) | `/api/canvas/generate` | ✅ |
-| Auth + plan check on API | `generate/route.ts`, `chat/route.ts` | ✅ |
-| Voice input | `VoiceInput.tsx` | ✅ |
-| Image-to-code | `ImageToCode.tsx` | ✅ |
-| S3 deploy (slug.maula.ai) | `DeployPanel.tsx` + backend | ✅ |
-| App persistence (DB + localStorage) | `canvasAppsService.ts` | ✅ |
+| Feature                               | File                                 | Status |
+| ------------------------------------- | ------------------------------------ | ------ |
+| GenCraft Pro branding                 | `index.html`, `App.tsx`              | ✅     |
+| Auth gate (sign-in / sign-up)         | `App.tsx` lines 766-800              | ✅     |
+| Stripe billing (3 plans)              | `PricingPaywall.tsx`                 | ✅     |
+| Plan status bar                       | `PlanStatusBar.tsx`                  | ✅     |
+| Thank-you toast after checkout        | `App.tsx` (showThankYou)             | ✅     |
+| Left sidebar (340px) with tabs        | `App.tsx` sidebar JSX                | ✅     |
+| Chat tab (Master Coder)               | `ChatBox.tsx`                        | ✅     |
+| Files tab (file tree)                 | `FileTree.tsx`                       | ✅     |
+| Templates tab                         | `TemplatesPanel.tsx`                 | ✅     |
+| History tab                           | `App.tsx` history section            | ✅     |
+| Header bar with PREVIEW/CODE/SPLIT    | `App.tsx` header JSX                 | ✅     |
+| Device frames (desktop/tablet/mobile) | `App.tsx` header icons               | ✅     |
+| AI code generation (tool calling)     | `/api/canvas/agent-stream`           | ✅     |
+| Auth + plan check on API              | `generate/route.ts`, `chat/route.ts` | ✅     |
+| Voice input                           | `VoiceInput.tsx`                     | ✅     |
+| Image-to-code                         | `ImageToCode.tsx`                    | ✅     |
+| S3 deploy (slug.maula.ai)             | `DeployPanel.tsx` + backend          | ✅     |
+| App persistence (DB + localStorage)   | `canvasAppsService.ts`               | ✅     |
 
 ### Auth & Billing Flow
 
@@ -614,22 +611,22 @@ User visits /canvas-studio
 
 ### 2.2 Sandbox Lifecycle
 
-| Action | Endpoint | Description |
-|--------|----------|-------------|
-| Create | `POST /api/sandbox` | Spin up Docker container with project template |
-| Status | `GET /api/sandbox/:id` | Container health, ports, resource usage |
-| Execute | `POST /api/sandbox/:id/exec` | Run command (npm install, npm run build) |
-| Terminal | `WS /api/sandbox/:id/terminal` | WebSocket terminal (xterm.js) |
-| Logs | `GET /api/sandbox/:id/logs` | Stream container logs (SSE) |
-| Destroy | `DELETE /api/sandbox/:id` | Kill container, cleanup volumes |
+| Action   | Endpoint                       | Description                                    |
+| -------- | ------------------------------ | ---------------------------------------------- |
+| Create   | `POST /api/sandbox`            | Spin up Docker container with project template |
+| Status   | `GET /api/sandbox/:id`         | Container health, ports, resource usage        |
+| Execute  | `POST /api/sandbox/:id/exec`   | Run command (npm install, npm run build)       |
+| Terminal | `WS /api/sandbox/:id/terminal` | WebSocket terminal (xterm.js)                  |
+| Logs     | `GET /api/sandbox/:id/logs`    | Stream container logs (SSE)                    |
+| Destroy  | `DELETE /api/sandbox/:id`      | Kill container, cleanup volumes                |
 
 ### 2.3 Resource Limits per Plan
 
-| Plan | Sandboxes | RAM | CPU | Storage | Timeout |
-|------|-----------|-----|-----|---------|---------|
-| Weekly ($7) | 2 concurrent | 256MB | 0.5 CPU | 1GB | 30 min idle |
-| Monthly ($19) | 5 concurrent | 512MB | 1 CPU | 5GB | 60 min idle |
-| Yearly ($120) | 10 concurrent | 1GB | 2 CPU | 20GB | 120 min idle |
+| Plan          | Sandboxes     | RAM   | CPU     | Storage | Timeout      |
+| ------------- | ------------- | ----- | ------- | ------- | ------------ |
+| Weekly ($7)   | 2 concurrent  | 256MB | 0.5 CPU | 1GB     | 30 min idle  |
+| Monthly ($19) | 5 concurrent  | 512MB | 1 CPU   | 5GB     | 60 min idle  |
+| Yearly ($120) | 10 concurrent | 1GB   | 2 CPU   | 20GB    | 120 min idle |
 
 ### 2.4 Implementation Tasks
 
@@ -677,16 +674,16 @@ User visits /canvas-studio
 
 ### 3.2 Build Stages
 
-| # | Stage | What Happens | Time |
-|---|-------|-------------|------|
-| 1 | **Detect** | File change detected (save/push) | Instant |
-| 2 | **Install** | `npm install` (cached node_modules) | 5-15s |
-| 3 | **Lint** | ESLint + TypeScript check | 3-5s |
-| 4 | **Test** | Run test suite (if exists) | 5-30s |
-| 5 | **Build** | `npm run build` (frontend + backend) | 10-30s |
-| 6 | **Security** | Dependency audit + code scan | 3-5s |
-| 7 | **Preview** | Deploy to preview URL | 5-10s |
-| 8 | **Promote** | One-click → production | 3s |
+| #   | Stage        | What Happens                         | Time    |
+| --- | ------------ | ------------------------------------ | ------- |
+| 1   | **Detect**   | File change detected (save/push)     | Instant |
+| 2   | **Install**  | `npm install` (cached node_modules)  | 5-15s   |
+| 3   | **Lint**     | ESLint + TypeScript check            | 3-5s    |
+| 4   | **Test**     | Run test suite (if exists)           | 5-30s   |
+| 5   | **Build**    | `npm run build` (frontend + backend) | 10-30s  |
+| 6   | **Security** | Dependency audit + code scan         | 3-5s    |
+| 7   | **Preview**  | Deploy to preview URL                | 5-10s   |
+| 8   | **Promote**  | One-click → production               | 3s      |
 
 ### 3.3 Implementation Tasks
 
@@ -810,14 +807,14 @@ Upload (MP4/MOV/WebM)
 
 ### 5.2 Agent-Managed DB Operations
 
-| Operation | Trigger | Agent Action |
-|-----------|---------|-------------|
-| Create DB | New project | `CREATE DATABASE project_{id}` |
-| Migrate | Schema change detected | Run Prisma/Drizzle migrate |
-| Backup | Daily + before deploy | `pg_dump` → S3 |
-| Rollback | Deploy fails | Restore from latest backup |
-| Scale | High traffic detected | Increase connections/replicas |
-| Destroy | Project deleted | `DROP DATABASE` + cleanup backups |
+| Operation | Trigger                | Agent Action                      |
+| --------- | ---------------------- | --------------------------------- |
+| Create DB | New project            | `CREATE DATABASE project_{id}`    |
+| Migrate   | Schema change detected | Run Prisma/Drizzle migrate        |
+| Backup    | Daily + before deploy  | `pg_dump` → S3                    |
+| Rollback  | Deploy fails           | Restore from latest backup        |
+| Scale     | High traffic detected  | Increase connections/replicas     |
+| Destroy   | Project deleted        | `DROP DATABASE` + cleanup backups |
 
 ### 5.3 Implementation Tasks
 
@@ -859,14 +856,14 @@ Upload (MP4/MOV/WebM)
 
 ### 6.2 Auto-Recovery Rules
 
-| Condition | Detection | Action |
-|-----------|-----------|--------|
-| App crash | Health check fails 3x | Auto-restart container |
+| Condition       | Detection                | Action                          |
+| --------------- | ------------------------ | ------------------------------- |
+| App crash       | Health check fails 3x    | Auto-restart container          |
 | High error rate | >5% error rate for 5 min | Alert developer + auto-rollback |
-| OOM | Container killed | Increase memory limit + restart |
-| Disk full | >90% disk usage | Cleanup logs + alert |
-| SSL expiry | <7 days to expiry | Auto-renew cert |
-| Unresponsive | No response for 30s | Kill + restart |
+| OOM             | Container killed         | Increase memory limit + restart |
+| Disk full       | >90% disk usage          | Cleanup logs + alert            |
+| SSL expiry      | <7 days to expiry        | Auto-renew cert                 |
+| Unresponsive    | No response for 30s      | Kill + restart                  |
 
 ### 6.3 Implementation Tasks
 
@@ -911,16 +908,16 @@ Upload (MP4/MOV/WebM)
 
 ### 7.2 Agent Scenarios
 
-| Scenario | Developer Says | Agent Does |
-|----------|---------------|-----------|
-| Deploy | "make it live" | Build → test → deploy → health check |
-| Fix error | "it's broken" | Read logs → identify error → fix code → redeploy |
-| Scale | "it's slow" | Analyze metrics → add instances → optimize queries |
-| Migrate | "update database" | Generate migration → backup → run → verify |
-| Rollback | "go back" | Find last working version → rollback → verify |
-| Setup | "new project" | Scaffold → configure → sandbox → preview URL |
-| Optimize | "make it faster" | Analyze bundle → code split → cache → CDN |
-| Secure | "security check" | Audit deps → scan code → fix vulns → report |
+| Scenario  | Developer Says    | Agent Does                                         |
+| --------- | ----------------- | -------------------------------------------------- |
+| Deploy    | "make it live"    | Build → test → deploy → health check               |
+| Fix error | "it's broken"     | Read logs → identify error → fix code → redeploy   |
+| Scale     | "it's slow"       | Analyze metrics → add instances → optimize queries |
+| Migrate   | "update database" | Generate migration → backup → run → verify         |
+| Rollback  | "go back"         | Find last working version → rollback → verify      |
+| Setup     | "new project"     | Scaffold → configure → sandbox → preview URL       |
+| Optimize  | "make it faster"  | Analyze bundle → code split → cache → CDN          |
+| Secure    | "security check"  | Audit deps → scan code → fix vulns → report        |
 
 ### 7.3 Implementation Tasks
 
@@ -1067,41 +1064,41 @@ MonitoringEvent {
 
 ### ✅ Existing (Live)
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/verify` | Cookie | Verify session |
-| POST | `/api/canvas/generate` | ✅ + Plan | AI code generation |
-| POST | `/api/canvas/chat` | ✅ + Plan | Chat with Master Coder |
-| GET | `/api/canvas/apps` | ✅ | List user's apps |
-| POST | `/api/canvas/apps` | ✅ | Save new app |
-| GET | `/api/canvas/apps/:id` | ✅ | Get single app |
-| PUT | `/api/canvas/apps/:id` | ✅ | Update app |
-| DELETE | `/api/canvas/apps/:id` | ✅ | Delete app |
-| POST | `/api/canvas/studio-checkout` | ✅ | Create Stripe checkout |
-| GET | `/api/canvas/studio-plan` | ✅ | Check plan status |
-| POST | `/api/canvas/studio-verify` | ✅ | Verify purchase |
-| POST | `/api/canvas/deploy-external` | ✅ | Deploy to Vercel/Netlify |
+| Method | Endpoint                      | Auth      | Description                       |
+| ------ | ----------------------------- | --------- | --------------------------------- |
+| POST   | `/api/auth/verify`            | Cookie    | Verify session                    |
+| POST   | `/api/canvas/agent-stream`    | ✅ + Plan | AI code generation (tool calling) |
+| POST   | `/api/canvas/chat`            | ✅ + Plan | Chat with Master Coder            |
+| GET    | `/api/canvas/apps`            | ✅        | List user's apps                  |
+| POST   | `/api/canvas/apps`            | ✅        | Save new app                      |
+| GET    | `/api/canvas/apps/:id`        | ✅        | Get single app                    |
+| PUT    | `/api/canvas/apps/:id`        | ✅        | Update app                        |
+| DELETE | `/api/canvas/apps/:id`        | ✅        | Delete app                        |
+| POST   | `/api/canvas/studio-checkout` | ✅        | Create Stripe checkout            |
+| GET    | `/api/canvas/studio-plan`     | ✅        | Check plan status                 |
+| POST   | `/api/canvas/studio-verify`   | ✅        | Verify purchase                   |
+| POST   | `/api/canvas/deploy-external` | ✅        | Deploy to Vercel/Netlify          |
 
 ### 🆕 Planned
 
-| Method | Endpoint | Phase | Description |
-|--------|----------|-------|-------------|
-| POST | `/api/sandbox` | 2 | Create sandbox |
-| GET | `/api/sandbox/:id` | 2 | Sandbox status |
-| DELETE | `/api/sandbox/:id` | 2 | Destroy sandbox |
-| POST | `/api/sandbox/:id/exec` | 2 | Execute command |
-| WS | `/api/sandbox/:id/terminal` | 2 | Terminal session |
-| POST | `/api/build` | 3 | Trigger build |
-| GET | `/api/build/:id` | 3 | Build status |
-| GET | `/api/build/:id/logs` | 3 | Build logs (SSE) |
-| POST | `/api/deploy` | 3 | Deploy project |
-| GET | `/api/deploy/:id` | 3 | Deploy status |
-| POST | `/api/deploy/:id/rollback` | 3 | Rollback |
-| POST | `/api/assets/upload` | 4 | Upload asset |
-| GET | `/api/project/:id/db` | 5 | Database status |
-| POST | `/api/project/:id/db/migrate` | 5 | Run migration |
-| GET | `/api/monitoring/logs` | 6 | App logs (SSE) |
-| GET | `/api/monitoring/metrics` | 6 | Metrics dashboard |
+| Method | Endpoint                      | Phase | Description       |
+| ------ | ----------------------------- | ----- | ----------------- |
+| POST   | `/api/sandbox`                | 2     | Create sandbox    |
+| GET    | `/api/sandbox/:id`            | 2     | Sandbox status    |
+| DELETE | `/api/sandbox/:id`            | 2     | Destroy sandbox   |
+| POST   | `/api/sandbox/:id/exec`       | 2     | Execute command   |
+| WS     | `/api/sandbox/:id/terminal`   | 2     | Terminal session  |
+| POST   | `/api/build`                  | 3     | Trigger build     |
+| GET    | `/api/build/:id`              | 3     | Build status      |
+| GET    | `/api/build/:id/logs`         | 3     | Build logs (SSE)  |
+| POST   | `/api/deploy`                 | 3     | Deploy project    |
+| GET    | `/api/deploy/:id`             | 3     | Deploy status     |
+| POST   | `/api/deploy/:id/rollback`    | 3     | Rollback          |
+| POST   | `/api/assets/upload`          | 4     | Upload asset      |
+| GET    | `/api/project/:id/db`         | 5     | Database status   |
+| POST   | `/api/project/:id/db/migrate` | 5     | Run migration     |
+| GET    | `/api/monitoring/logs`        | 6     | App logs (SSE)    |
+| GET    | `/api/monitoring/metrics`     | 6     | Metrics dashboard |
 
 ---
 
@@ -1109,41 +1106,41 @@ MonitoringEvent {
 
 ### Current (Phase 1)
 
-| Layer | Technology | Purpose |
-|-------|-----------|---------|
-| **Frontend** | React 18 + TypeScript | Editor UI |
-| **Bundler** | Vite 6 | Build canvas-app |
-| **Styling** | Tailwind CSS 3 | UI styling |
-| **Preview** | Sandpack (CodeSandbox) | Live code preview |
-| **Editor** | CodeMirror (via Sandpack) | Code editing |
-| **Icons** | Lucide React | UI icons |
-| **API** | Next.js 14 API Routes | Backend endpoints |
-| **Backend** | Express.js | Canvas generation API |
-| **Database** | PostgreSQL (RDS) | Data persistence |
-| **ORM** | Prisma | Database queries |
-| **Cache** | Redis | Session cache |
-| **Storage** | AWS S3 | File storage + deploy |
-| **CDN** | Cloudflare | SSL + caching |
-| **Auth** | HttpOnly session cookies | Authentication |
-| **Billing** | Stripe | Subscriptions |
-| **AI** | Anthropic, OpenAI, Groq, Mistral, xAI, Gemini | Code generation |
-| **Hosting** | EC2 (Ubuntu) + PM2 | Server |
-| **Proxy** | Nginx | Reverse proxy + SSL |
+| Layer        | Technology                                    | Purpose               |
+| ------------ | --------------------------------------------- | --------------------- |
+| **Frontend** | React 18 + TypeScript                         | Editor UI             |
+| **Bundler**  | Vite 6                                        | Build canvas-app      |
+| **Styling**  | Tailwind CSS 3                                | UI styling            |
+| **Preview**  | Sandpack (CodeSandbox)                        | Live code preview     |
+| **Editor**   | CodeMirror (via Sandpack)                     | Code editing          |
+| **Icons**    | Lucide React                                  | UI icons              |
+| **API**      | Next.js 14 API Routes                         | Backend endpoints     |
+| **Backend**  | Express.js                                    | Canvas generation API |
+| **Database** | PostgreSQL (RDS)                              | Data persistence      |
+| **ORM**      | Prisma                                        | Database queries      |
+| **Cache**    | Redis                                         | Session cache         |
+| **Storage**  | AWS S3                                        | File storage + deploy |
+| **CDN**      | Cloudflare                                    | SSL + caching         |
+| **Auth**     | HttpOnly session cookies                      | Authentication        |
+| **Billing**  | Stripe                                        | Subscriptions         |
+| **AI**       | Anthropic, OpenAI, Groq, Mistral, xAI, Gemini | Code generation       |
+| **Hosting**  | EC2 (Ubuntu) + PM2                            | Server                |
+| **Proxy**    | Nginx                                         | Reverse proxy + SSL   |
 
 ### Planned (Phase 2+)
 
-| Layer | Technology | Purpose |
-|-------|-----------|---------|
-| **Editor** | Monaco Editor | Full VS Code experience |
-| **Terminal** | xterm.js + WebSocket | Embedded terminal |
-| **Containers** | Docker | Sandbox environments |
-| **Orchestration** | Docker Compose / K8s | Container management |
-| **Images** | Sharp | Image optimization |
-| **Video** | FFmpeg | Video transcoding |
-| **Git** | isomorphic-git | In-browser git |
-| **Monitoring** | Custom + Sentry | Error tracking |
-| **State** | Zustand | Frontend state management |
-| **CDN** | CloudFront | Asset delivery |
+| Layer             | Technology           | Purpose                   |
+| ----------------- | -------------------- | ------------------------- |
+| **Editor**        | Monaco Editor        | Full VS Code experience   |
+| **Terminal**      | xterm.js + WebSocket | Embedded terminal         |
+| **Containers**    | Docker               | Sandbox environments      |
+| **Orchestration** | Docker Compose / K8s | Container management      |
+| **Images**        | Sharp                | Image optimization        |
+| **Video**         | FFmpeg               | Video transcoding         |
+| **Git**           | isomorphic-git       | In-browser git            |
+| **Monitoring**    | Custom + Sentry      | Error tracking            |
+| **State**         | Zustand              | Frontend state management |
+| **CDN**           | CloudFront           | Asset delivery            |
 
 ---
 
