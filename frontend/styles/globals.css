@@ -742,25 +742,50 @@ textarea::placeholder {
 
 /* ── Chat message prose overrides (dark) ──── */
 .dark-theme .prose-p\:text-neural-600,
-.dark-theme .prose p {
-  color: #9ca3af !important;
+.dark-theme .prose p,
+.dark-theme .prose .text-neural-600 {
+  color: #d1d5db !important;
 }
 
 .dark-theme .prose-headings\:text-neural-800,
 .dark-theme .prose h1,
 .dark-theme .prose h2,
 .dark-theme .prose h3,
-.dark-theme .prose h4 {
-  color: #e5e7eb !important;
+.dark-theme .prose h4,
+.dark-theme .prose .text-neural-800 {
+  color: #f3f4f6 !important;
+}
+
+/* Assistant message bubble dark override */
+.dark-theme .bg-white.border.border-neural-100 {
+  background-color: #1e1e2e !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #d1d5db !important;
+}
+
+.dark-theme .text-neural-800 {
+  color: #f3f4f6 !important;
+}
+
+/* List item text inside dark assistant bubbles */
+.dark-theme .prose li .text-neural-600,
+.dark-theme .prose li div.flex-1 {
+  color: #d1d5db !important;
 }
 
 .dark-theme .prose-strong\:text-brand-600,
-.dark-theme .prose strong {
+.dark-theme .prose strong,
+.dark-theme .prose strong.text-brand-600 {
   color: #a78bfa !important;
+  -webkit-text-fill-color: #a78bfa !important;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
 }
 
 .dark-theme .prose-a\:text-brand-600,
-.dark-theme .prose a {
+.dark-theme .prose a,
+.dark-theme .prose a.text-brand-600 {
   color: #22d3ee !important;
 }
 
