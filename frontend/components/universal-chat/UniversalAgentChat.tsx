@@ -2312,6 +2312,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     style={
                       message.role !== 'user'
                         ? {
+                            color: '#E5E7EB',
                             fontSize: '14px',
                             lineHeight: '1.5',
                           }
@@ -2548,11 +2549,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                             </li>
                           );
                         },
-                        // Custom strong/bold text – solid color so dark-theme CSS can override
+                        // Custom strong/bold text with gradient
                         strong({ children, ...props }) {
                           return (
                             <strong
-                              className="font-bold text-brand-600"
+                              className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-accent-600"
                               {...props}
                             >
                               {children}
@@ -2637,10 +2638,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           if (isInline) {
                             return (
                               <code
-                                className={`px-1.5 py-0.5 rounded text-sky-600 ${className || ''}`}
+                                className={`px-1.5 py-0.5 rounded ${className || ''}`}
                                 style={{
-                                  border: '1px solid currentColor',
-                                  borderColor: 'rgba(2, 132, 199, 0.2)',
+                                  backgroundColor: '#f0f7ff',
+                                  color: '#0284c7',
+                                  border: '1px solid rgba(2, 132, 199, 0.2)',
                                 }}
                                 {...props}
                               >
