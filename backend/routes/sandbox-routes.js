@@ -431,13 +431,13 @@ router.get('/list', async (req, res) => {
 });
 
 /**
- * POST /api/sandbox/proxy/:sessionId/*
+ * POST /api/sandbox/proxy/:sessionId/{*path}
  * Proxy a request to the running sandbox container
  *
  * Example: POST /api/sandbox/proxy/sandbox-123/files/write
  *   -> proxied to http://<container-ip>:3000/files/write
  */
-router.all('/proxy/:sessionId/*', async (req, res) => {
+router.all('/proxy/:sessionId/{*path}', async (req, res) => {
   try {
     const { sessionId } = req.params;
     const sandbox = sandboxRegistry.get(sessionId);
@@ -460,7 +460,7 @@ router.all('/proxy/:sessionId/*', async (req, res) => {
     sandbox.lastActivity = Date.now();
 
     // Build target URL — strip /proxy/:sessionId from path
-    const targetPath = req.params[0] || '';
+    const targetPath = req.params.path || '';
     const targetUrl = `http://${sandbox.publicIp}:${ECS_CONFIG.containerPort}/${targetPath}`;
 
     // Forward request to sandbox container
