@@ -61,7 +61,7 @@
     "ai": "^6.0.5",
     "ai-app-monorepo": "file:..",
     "archiver": "^7.0.1",
-    "axios": "^1.13.2",
+    "axios": "^1.13.5",
     "bcryptjs": "^2.4.3",
     "body-parser": "^2.2.1",
     "bullmq": "^5.66.4",
