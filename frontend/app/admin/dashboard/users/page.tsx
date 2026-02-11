@@ -78,7 +78,7 @@ export default function UsersPage() {
         const params = new URLSearchParams({ page: String(page), limit: '50' });
         if (search) params.set('search', search);
         if (roleFilter) params.set('role', roleFilter);
-        const res = await fetch(`${API_BASE}/users?${params}`);
+        const res = await fetch(`${API_BASE}/users?${params}`, { credentials: 'include' });
         const json = await res.json();
         if (json.success) {
           setUsers(json.data.users);
@@ -96,7 +96,7 @@ export default function UsersPage() {
   const fetchUserDetail = async (userId: string) => {
     setDetailLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/users/${userId}`);
+      const res = await fetch(`${API_BASE}/users/${userId}`, { credentials: 'include' });
       const json = await res.json();
       if (json.success) setUserDetail(json.data);
     } catch (err) {
@@ -112,6 +112,7 @@ export default function UsersPage() {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role }),
+        credentials: 'include',
       });
       const json = await res.json();
       if (json.success) {
@@ -130,6 +131,7 @@ export default function UsersPage() {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isActive: !currentStatus }),
+        credentials: 'include',
       });
       const json = await res.json();
       if (json.success) {

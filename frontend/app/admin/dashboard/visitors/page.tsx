@@ -108,7 +108,7 @@ export default function VisitorsPage() {
         const params = new URLSearchParams({ page: String(page), limit: '50' });
         if (search) params.set('search', search);
         if (deviceFilter) params.set('device', deviceFilter);
-        const res = await fetch(`${API_BASE}/visitors?${params}`);
+        const res = await fetch(`${API_BASE}/visitors?${params}`, { credentials: 'include' });
         const json = await res.json();
         if (json.success) {
           setVisitors(json.data.visitors);
@@ -129,7 +129,7 @@ export default function VisitorsPage() {
       try {
         const params = new URLSearchParams({ page: String(page), limit: '50' });
         if (activeFilter) params.set('active', activeFilter);
-        const res = await fetch(`${API_BASE}/sessions?${params}`);
+        const res = await fetch(`${API_BASE}/sessions?${params}`, { credentials: 'include' });
         const json = await res.json();
         if (json.success) {
           setSessions(json.data.sessions);
@@ -146,7 +146,7 @@ export default function VisitorsPage() {
 
   const fetchVisitorDetail = async (visitorId: string) => {
     try {
-      const res = await fetch(`${API_BASE}/visitors/${visitorId}`);
+      const res = await fetch(`${API_BASE}/visitors/${visitorId}`, { credentials: 'include' });
       const json = await res.json();
       if (json.success) setVisitorDetail(json.data);
     } catch (err) {

@@ -20,7 +20,7 @@ export default function PageViewsPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/pageviews?period=${period}`);
+      const res = await fetch(`${API_BASE}/pageviews?period=${period}`, { credentials: 'include' });
       const json = await res.json();
       if (json.success) setData(json.data);
     } catch (err) {

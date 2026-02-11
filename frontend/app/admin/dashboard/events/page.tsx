@@ -40,7 +40,7 @@ export default function EventsPage() {
       });
       if (type) params.set('type', type);
       if (category) params.set('category', category);
-      const res = await fetch(`${API_BASE}/events?${params}`);
+      const res = await fetch(`${API_BASE}/events?${params}`, { credentials: 'include' });
       const json = await res.json();
       if (json.success) {
         setEvents(json.data.events);

@@ -30,7 +30,7 @@ export default function ToolsPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/tools?period=${period}`);
+      const res = await fetch(`${API_BASE}/tools?period=${period}`, { credentials: 'include' });
       const json = await res.json();
       if (json.success) setData(json.data);
     } catch (err) {

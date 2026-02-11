@@ -45,7 +45,8 @@ export default function ActivityPage() {
     setLoading(true);
     try {
       const res = await fetch(
-        `${API_BASE}/activity-log?page=${page}&limit=${limit}`
+        `${API_BASE}/activity-log?page=${page}&limit=${limit}`,
+        { credentials: 'include' }
       );
       const json = await res.json();
       if (json.success) {

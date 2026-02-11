@@ -26,7 +26,10 @@ function LoginPageContent() {
   // Redirect if already authenticated
   useEffect(() => {
     if (state.isAuthenticated) {
-      const redirectTo = searchParams.get('redirect') || '/dashboard/overview';
+      // Admin users auto-redirect to admin dashboard
+      const isAdmin = state.user?.role === 'admin';
+      const redirectParam = searchParams.get('redirect');
+      const redirectTo = redirectParam || (isAdmin ? '/admin/dashboard' : '/dashboard/overview');
       // Use window.location for external URLs, router.push for internal
       if (redirectTo.startsWith('http://') || redirectTo.startsWith('https://')) {
         window.location.href = redirectTo;
@@ -34,7 +37,7 @@ function LoginPageContent() {
         router.push(redirectTo);
       }
     }
-  }, [state.isAuthenticated, router, searchParams]);
+  }, [state.isAuthenticated, state.user, router, searchParams]);
 
   // Show loading state while checking auth
   if (state.isLoading) {

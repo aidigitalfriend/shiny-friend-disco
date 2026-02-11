@@ -32,6 +32,7 @@ import {
   initializeTracking,
   trackVisitorMiddleware,
   trackPageViewMiddleware,
+  trackApiMiddleware,
 } from './lib/tracking-middleware.js';
 import apiRouter from './routes/api-router.js';
 import { rateLimiters, cache } from './lib/cache.js';
@@ -74,6 +75,7 @@ app.use(cookieParser());
 app.use(initializeTracking);
 app.use(trackVisitorMiddleware);
 app.use(trackPageViewMiddleware);
+app.use(trackApiMiddleware);
 
 // ----------------------------
 // Lightweight metrics tracker
@@ -1114,6 +1116,7 @@ app.post('/api/auth/login', rateLimiters.auth, async (req, res) => {
         email: user.email,
         name: user.name,
         avatar: user.avatar,
+        role: user.role,
       },
     });
   } catch (error) {

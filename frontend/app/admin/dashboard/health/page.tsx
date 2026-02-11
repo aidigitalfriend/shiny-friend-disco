@@ -40,7 +40,7 @@ export default function HealthPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/health`);
+      const res = await fetch(`${API_BASE}/health`, { credentials: 'include' });
       const json = await res.json();
       if (json.success) setData(json.data);
     } catch (err) {

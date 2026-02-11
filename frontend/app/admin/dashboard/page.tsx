@@ -307,7 +307,7 @@ export default function AdminDashboardOverview() {
 
   const fetchOverview = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/overview`);
+      const res = await fetch(`${API_BASE}/overview`, { credentials: 'include' });
       const json = await res.json();
       if (json.success) setOverview(json.data);
     } catch (err) {
@@ -317,7 +317,7 @@ export default function AdminDashboardOverview() {
 
   const fetchRealtime = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/realtime`);
+      const res = await fetch(`${API_BASE}/realtime`, { credentials: 'include' });
       const json = await res.json();
       if (json.success) setRealtime(json.data);
       setLastRefresh(new Date());

@@ -32,8 +32,8 @@ export default function GeoPage() {
     setLoading(true);
     try {
       const [geoRes, devRes] = await Promise.all([
-        fetch(`${API_BASE}/geo`),
-        fetch(`${API_BASE}/devices`),
+        fetch(`${API_BASE}/geo`, { credentials: 'include' }),
+        fetch(`${API_BASE}/devices`, { credentials: 'include' }),
       ]);
       const [geoJson, devJson] = await Promise.all([
         geoRes.json(),

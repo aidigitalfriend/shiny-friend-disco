@@ -42,7 +42,7 @@ export default function ChatsPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/chats?period=${period}`);
+      const res = await fetch(`${API_BASE}/chats?period=${period}`, { credentials: 'include' });
       const json = await res.json();
       if (json.success) setData(json.data);
     } catch (err) {
