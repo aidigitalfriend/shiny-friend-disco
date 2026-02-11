@@ -1,46 +1,230 @@
 /**
  * Apps Routes - Handles app deployment and hosting functionality
- * 
- * POST /api/apps/deploy - Deploy a new app or update existing
+ *
+ * POST /api/apps/deploy - Deploy a new app (uploads to S3 for subdomain hosting)
  * POST /api/apps/unpublish - Take down a deployed app
  * GET /api/apps/deployments - Get list of user's deployed apps
- * GET /api/apps/:id - Get specific deployment info
+ * GET /api/apps/:subdomain - Get specific deployment info
+ * GET /api/apps/check/:subdomain - Check subdomain availability
+ * GET /api/apps/serve/:subdomain - Serve hosted app (fallback if NGINX not configured)
  */
 
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
 import crypto from 'crypto';
-import fs from 'fs/promises';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import {
+  S3Client,
+  PutObjectCommand,
+  DeleteObjectsCommand,
+  ListObjectsV2Command,
+  GetObjectCommand,
+} from '@aws-sdk/client-s3';
 
 const router = express.Router();
 const prisma = new PrismaClient();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// ─── S3 Config for App Hosting ────────────────────────────────
+const HOSTING_BUCKET =
+  process.env.APP_HOSTING_S3_BUCKET ||
+  process.env.AWS_S3_BUCKET ||
+  'one-last-ai-bucket';
+const AWS_REGION = process.env.AWS_REGION || 'ap-southeast-1';
+const APP_DOMAIN = process.env.APP_DOMAIN || 'onelastai.co';
 
-// Apps deployment directory
-const APPS_DIR = path.join(__dirname, '../deployed-apps');
+const s3 = new S3Client({
+  region: AWS_REGION,
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  },
+});
 
-// Ensure apps directory exists
-async function ensureAppsDir() {
+// S3 key prefix for hosted apps
+const S3_APPS_PREFIX = 'hosted-apps';
+
+/**
+ * Upload app files to S3
+ * Structure: hosted-apps/{subdomain}/index.html
+ *            hosted-apps/{subdomain}/metadata.json
+ */
+async function uploadAppToS3(subdomain, htmlContent, metadata) {
+  const uploads = [];
+
+  // Upload index.html
+  uploads.push(
+    s3.send(
+      new PutObjectCommand({
+        Bucket: HOSTING_BUCKET,
+        Key: `${S3_APPS_PREFIX}/${subdomain}/index.html`,
+        Body: Buffer.from(htmlContent, 'utf-8'),
+        ContentType: 'text/html; charset=utf-8',
+        CacheControl: 'public, max-age=300', // 5 min cache
+      })
+    )
+  );
+
+  // Upload metadata
+  uploads.push(
+    s3.send(
+      new PutObjectCommand({
+        Bucket: HOSTING_BUCKET,
+        Key: `${S3_APPS_PREFIX}/${subdomain}/metadata.json`,
+        Body: Buffer.from(JSON.stringify(metadata, null, 2), 'utf-8'),
+        ContentType: 'application/json',
+      })
+    )
+  );
+
+  await Promise.all(uploads);
+  console.log(
+    `[Apps][S3] Uploaded ${subdomain} to s3://${HOSTING_BUCKET}/${S3_APPS_PREFIX}/${subdomain}/`
+  );
+}
+
+/**
+ * Delete app files from S3
+ */
+async function deleteAppFromS3(subdomain) {
+  // List all objects under this subdomain prefix
+  const listResult = await s3.send(
+    new ListObjectsV2Command({
+      Bucket: HOSTING_BUCKET,
+      Prefix: `${S3_APPS_PREFIX}/${subdomain}/`,
+    })
+  );
+
+  if (!listResult.Contents || listResult.Contents.length === 0) return;
+
+  await s3.send(
+    new DeleteObjectsCommand({
+      Bucket: HOSTING_BUCKET,
+      Delete: {
+        Objects: listResult.Contents.map((obj) => ({ Key: obj.Key })),
+      },
+    })
+  );
+  console.log(
+    `[Apps][S3] Deleted ${subdomain} (${listResult.Contents.length} files)`
+  );
+}
+
+/**
+ * Get app metadata from S3
+ */
+async function getAppMetadata(subdomain) {
   try {
-    await fs.mkdir(APPS_DIR, { recursive: true });
+    const result = await s3.send(
+      new GetObjectCommand({
+        Bucket: HOSTING_BUCKET,
+        Key: `${S3_APPS_PREFIX}/${subdomain}/metadata.json`,
+      })
+    );
+    const body = await result.Body.transformToString();
+    return JSON.parse(body);
   } catch (err) {
-    console.error('Failed to create apps directory:', err);
+    if (err.name === 'NoSuchKey' || err.$metadata?.httpStatusCode === 404)
+      return null;
+    throw err;
   }
 }
-ensureAppsDir();
+
+/**
+ * Get app HTML from S3
+ */
+async function getAppHtml(subdomain) {
+  try {
+    const result = await s3.send(
+      new GetObjectCommand({
+        Bucket: HOSTING_BUCKET,
+        Key: `${S3_APPS_PREFIX}/${subdomain}/index.html`,
+      })
+    );
+    return await result.Body.transformToString();
+  } catch (err) {
+    if (err.name === 'NoSuchKey' || err.$metadata?.httpStatusCode === 404)
+      return null;
+    throw err;
+  }
+}
+
+/**
+ * List all deployed apps from S3
+ */
+async function listDeployedApps() {
+  const apps = [];
+  const listResult = await s3.send(
+    new ListObjectsV2Command({
+      Bucket: HOSTING_BUCKET,
+      Prefix: `${S3_APPS_PREFIX}/`,
+      Delimiter: '/',
+    })
+  );
+
+  if (!listResult.CommonPrefixes) return apps;
+
+  // Fetch metadata for each subdomain
+  const metadataPromises = listResult.CommonPrefixes.map(async (prefix) => {
+    const subdomain = prefix.Prefix.replace(`${S3_APPS_PREFIX}/`, '').replace(
+      '/',
+      ''
+    );
+    if (!subdomain) return null;
+    try {
+      const metadata = await getAppMetadata(subdomain);
+      if (metadata) {
+        return { ...metadata, fullUrl: `https://${subdomain}.${APP_DOMAIN}` };
+      }
+    } catch {
+      /* skip broken entries */
+    }
+    return null;
+  });
+
+  const results = await Promise.all(metadataPromises);
+  return results
+    .filter(Boolean)
+    .sort((a, b) => (b.deployedAt || 0) - (a.deployedAt || 0));
+}
 
 // Reserved subdomains that can't be used
 const RESERVED_SUBDOMAINS = [
-  'www', 'api', 'app', 'admin', 'dashboard', 'mail', 'email',
-  'ftp', 'smtp', 'pop', 'imap', 'test', 'staging', 'dev',
-  'auth', 'login', 'signup', 'register', 'cdn', 'assets',
-  'static', 'media', 'images', 'files', 'docs', 'help',
-  'support', 'status', 'blog', 'news', 'shop', 'store',
-  'billing', 'payment', 'checkout', 'cart', 'account'
+  'www',
+  'api',
+  'app',
+  'admin',
+  'dashboard',
+  'mail',
+  'email',
+  'ftp',
+  'smtp',
+  'pop',
+  'imap',
+  'test',
+  'staging',
+  'dev',
+  'auth',
+  'login',
+  'signup',
+  'register',
+  'cdn',
+  'assets',
+  'static',
+  'media',
+  'images',
+  'files',
+  'docs',
+  'help',
+  'support',
+  'status',
+  'blog',
+  'news',
+  'shop',
+  'store',
+  'billing',
+  'payment',
+  'checkout',
+  'cart',
+  'account',
 ];
 
 // Validate subdomain format
@@ -48,7 +232,10 @@ function isValidSubdomain(subdomain) {
   if (!subdomain || typeof subdomain !== 'string') return false;
   if (subdomain.length < 3 || subdomain.length > 30) return false;
   if (RESERVED_SUBDOMAINS.includes(subdomain.toLowerCase())) return false;
-  return /^[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(subdomain) || /^[a-z0-9]{3,}$/.test(subdomain);
+  return (
+    /^[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(subdomain) ||
+    /^[a-z0-9]{3,}$/.test(subdomain)
+  );
 }
 
 // Generate unique deployment ID
@@ -58,17 +245,25 @@ function generateDeploymentId() {
 
 /**
  * POST /api/apps/deploy
- * Deploy or update an app
+ * Deploy or update an app — uploads to S3 for subdomain hosting
  */
 router.post('/deploy', async (req, res) => {
   try {
-    const { appId, name, code, subdomain, hostingType = 'static', enableBackend = false } = req.body;
+    const {
+      appId,
+      name,
+      code,
+      subdomain,
+      hostingType = 'static',
+      enableBackend = false,
+      userId,
+    } = req.body;
 
     // Validate required fields
     if (!appId || !code) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: appId and code are required'
+        error: 'Missing required fields: appId and code are required',
       });
     }
 
@@ -77,7 +272,8 @@ router.post('/deploy', async (req, res) => {
     if (!isValidSubdomain(finalSubdomain)) {
       return res.status(400).json({
         success: false,
-        error: 'Invalid subdomain. Use 3-30 lowercase letters, numbers, and hyphens. Cannot start/end with hyphen.'
+        error:
+          'Invalid subdomain. Use 3-30 lowercase letters, numbers, and hyphens. Cannot start/end with hyphen.',
       });
     }
 
@@ -85,7 +281,21 @@ router.post('/deploy', async (req, res) => {
     if (RESERVED_SUBDOMAINS.includes(finalSubdomain.toLowerCase())) {
       return res.status(400).json({
         success: false,
-        error: `Subdomain "${finalSubdomain}" is reserved. Please choose a different one.`
+        error: `Subdomain "${finalSubdomain}" is reserved. Please choose a different one.`,
+      });
+    }
+
+    // Check if subdomain is taken by another user
+    const existingMeta = await getAppMetadata(finalSubdomain);
+    if (
+      existingMeta &&
+      existingMeta.userId &&
+      userId &&
+      existingMeta.userId !== userId
+    ) {
+      return res.status(409).json({
+        success: false,
+        error: 'This subdomain is already taken by another user.',
       });
     }
 
@@ -93,19 +303,10 @@ router.post('/deploy', async (req, res) => {
     const deploymentId = generateDeploymentId();
     const timestamp = Date.now();
 
-    // Create deployment directory
-    const deployDir = path.join(APPS_DIR, finalSubdomain);
-    await fs.mkdir(deployDir, { recursive: true });
-
-    // Write the HTML file
-    const indexPath = path.join(deployDir, 'index.html');
-    await fs.writeFile(indexPath, code, 'utf-8');
-
-    // Write metadata
-    const metadataPath = path.join(deployDir, 'metadata.json');
     const metadata = {
       deploymentId,
       appId,
+      userId: userId || null,
       name: name || 'Untitled App',
       subdomain: finalSubdomain,
       hostingType,
@@ -115,17 +316,15 @@ router.post('/deploy', async (req, res) => {
       status: 'live',
       codeSize: code.length,
     };
-    await fs.writeFile(metadataPath, JSON.stringify(metadata, null, 2), 'utf-8');
 
-    // In production, this would:
-    // 1. Upload to S3/CloudFlare R2
-    // 2. Configure NGINX/CloudFlare for subdomain routing
-    // 3. Set up SSL certificate
-    // For now, we simulate with local storage
+    // Upload to S3
+    await uploadAppToS3(finalSubdomain, code, metadata);
 
-    const fullUrl = `https://${finalSubdomain}.onelastai.co`;
+    const fullUrl = `https://${finalSubdomain}.${APP_DOMAIN}`;
 
-    console.log(`[Apps] Deployed app ${appId} to ${fullUrl}`);
+    console.log(
+      `[Apps] Deployed app ${appId} to ${fullUrl} (S3: ${HOSTING_BUCKET})`
+    );
 
     res.json({
       success: true,
@@ -134,21 +333,20 @@ router.post('/deploy', async (req, res) => {
       subdomain: finalSubdomain,
       status: 'live',
       deployedAt: timestamp,
-      message: `App deployed successfully to ${fullUrl}`
+      message: `App deployed successfully to ${fullUrl}`,
     });
-
   } catch (error) {
     console.error('[Apps] Deploy error:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to deploy app. Please try again.'
+      error: 'Failed to deploy app. Please try again.',
     });
   }
 });
 
 /**
  * POST /api/apps/unpublish
- * Take down a deployed app
+ * Take down a deployed app — removes from S3
  */
 router.post('/unpublish', async (req, res) => {
   try {
@@ -157,137 +355,62 @@ router.post('/unpublish', async (req, res) => {
     if (!deploymentId && !subdomain) {
       return res.status(400).json({
         success: false,
-        error: 'Missing deploymentId or subdomain'
+        error: 'Missing deploymentId or subdomain',
       });
     }
 
-    // Find deployment directory
     let targetSubdomain = subdomain;
-    
+
+    // If only deploymentId provided, find subdomain from S3 listings
     if (!targetSubdomain && deploymentId) {
-      // Search for deployment by ID
-      const dirs = await fs.readdir(APPS_DIR);
-      for (const dir of dirs) {
-        try {
-          const metadataPath = path.join(APPS_DIR, dir, 'metadata.json');
-          const metadata = JSON.parse(await fs.readFile(metadataPath, 'utf-8'));
-          if (metadata.deploymentId === deploymentId) {
-            targetSubdomain = dir;
-            break;
-          }
-        } catch {
-          continue;
-        }
-      }
+      const apps = await listDeployedApps();
+      const match = apps.find((a) => a.deploymentId === deploymentId);
+      if (match) targetSubdomain = match.subdomain;
     }
 
     if (!targetSubdomain) {
       return res.status(404).json({
         success: false,
-        error: 'Deployment not found'
+        error: 'Deployment not found',
       });
     }
 
-    // Remove deployment directory
-    const deployDir = path.join(APPS_DIR, targetSubdomain);
-    try {
-      await fs.rm(deployDir, { recursive: true, force: true });
-    } catch (err) {
-      console.error(`[Apps] Failed to remove directory ${deployDir}:`, err);
-    }
+    // Delete from S3
+    await deleteAppFromS3(targetSubdomain);
 
-    console.log(`[Apps] Unpublished app at ${targetSubdomain}.onelastai.co`);
+    console.log(`[Apps] Unpublished app at ${targetSubdomain}.${APP_DOMAIN}`);
 
     res.json({
       success: true,
-      message: 'App unpublished successfully'
+      message: 'App unpublished successfully',
     });
-
   } catch (error) {
     console.error('[Apps] Unpublish error:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to unpublish app'
+      error: 'Failed to unpublish app',
     });
   }
 });
 
 /**
  * GET /api/apps/deployments
- * Get list of deployed apps (for authenticated user)
+ * Get list of deployed apps
  */
 router.get('/deployments', async (req, res) => {
   try {
-    const deployments = [];
-    
-    // Read all deployment directories
-    try {
-      const dirs = await fs.readdir(APPS_DIR);
-      for (const dir of dirs) {
-        try {
-          const metadataPath = path.join(APPS_DIR, dir, 'metadata.json');
-          const metadata = JSON.parse(await fs.readFile(metadataPath, 'utf-8'));
-          deployments.push({
-            ...metadata,
-            fullUrl: `https://${metadata.subdomain}.onelastai.co`
-          });
-        } catch {
-          continue;
-        }
-      }
-    } catch (err) {
-      // No deployments directory or empty
-    }
-
-    // Sort by most recent
-    deployments.sort((a, b) => b.deployedAt - a.deployedAt);
+    const deployments = await listDeployedApps();
 
     res.json({
       success: true,
       deployments,
-      count: deployments.length
+      count: deployments.length,
     });
-
   } catch (error) {
     console.error('[Apps] Get deployments error:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to get deployments'
-    });
-  }
-});
-
-/**
- * GET /api/apps/:subdomain
- * Get specific deployment info
- */
-router.get('/:subdomain', async (req, res) => {
-  try {
-    const { subdomain } = req.params;
-    
-    const metadataPath = path.join(APPS_DIR, subdomain, 'metadata.json');
-    
-    try {
-      const metadata = JSON.parse(await fs.readFile(metadataPath, 'utf-8'));
-      res.json({
-        success: true,
-        deployment: {
-          ...metadata,
-          fullUrl: `https://${metadata.subdomain}.onelastai.co`
-        }
-      });
-    } catch (err) {
-      return res.status(404).json({
-        success: false,
-        error: 'Deployment not found'
-      });
-    }
-
-  } catch (error) {
-    console.error('[Apps] Get deployment error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Failed to get deployment info'
+      error: 'Failed to get deployments',
     });
   }
 });
@@ -299,12 +422,12 @@ router.get('/:subdomain', async (req, res) => {
 router.get('/check/:subdomain', async (req, res) => {
   try {
     const { subdomain } = req.params;
-    
+
     if (!isValidSubdomain(subdomain)) {
       return res.json({
         success: true,
         available: false,
-        reason: 'Invalid subdomain format'
+        reason: 'Invalid subdomain format',
       });
     }
 
@@ -312,31 +435,90 @@ router.get('/check/:subdomain', async (req, res) => {
       return res.json({
         success: true,
         available: false,
-        reason: 'This subdomain is reserved'
+        reason: 'This subdomain is reserved',
       });
     }
 
-    // Check if directory exists
-    const deployDir = path.join(APPS_DIR, subdomain);
-    try {
-      await fs.access(deployDir);
+    // Check S3 for existing deployment
+    const metadata = await getAppMetadata(subdomain);
+    if (metadata) {
       return res.json({
         success: true,
         available: false,
-        reason: 'This subdomain is already taken'
-      });
-    } catch {
-      return res.json({
-        success: true,
-        available: true
+        reason: 'This subdomain is already taken',
       });
     }
 
+    return res.json({
+      success: true,
+      available: true,
+    });
   } catch (error) {
     console.error('[Apps] Check subdomain error:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to check subdomain availability'
+      error: 'Failed to check subdomain availability',
+    });
+  }
+});
+
+/**
+ * GET /api/apps/serve/:subdomain
+ * Serve a hosted app — NGINX reverse-proxies *.onelastai.co here,
+ * or can be hit directly for testing
+ */
+router.get('/serve/:subdomain', async (req, res) => {
+  try {
+    const { subdomain } = req.params;
+
+    const html = await getAppHtml(subdomain);
+    if (!html) {
+      return res.status(404).send(`
+        <!DOCTYPE html>
+        <html><head><title>App Not Found</title>
+        <style>body{font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#0a0a0a;color:#fff;}
+        .c{text-align:center;}.c h1{font-size:3rem;margin-bottom:1rem;}.c p{color:#888;}.c a{color:#6366f1;}</style></head>
+        <body><div class="c"><h1>404</h1><p>This app doesn't exist or has been unpublished.</p><p><a href="https://${APP_DOMAIN}">Go to ${APP_DOMAIN}</a></p></div></body></html>
+      `);
+    }
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.send(html);
+  } catch (error) {
+    console.error('[Apps] Serve error:', error);
+    res.status(500).send('Internal server error');
+  }
+});
+
+/**
+ * GET /api/apps/:subdomain
+ * Get specific deployment info
+ */
+router.get('/:subdomain', async (req, res) => {
+  try {
+    const { subdomain } = req.params;
+
+    const metadata = await getAppMetadata(subdomain);
+    if (!metadata) {
+      return res.status(404).json({
+        success: false,
+        error: 'Deployment not found',
+      });
+    }
+
+    res.json({
+      success: true,
+      deployment: {
+        ...metadata,
+        fullUrl: `https://${metadata.subdomain}.${APP_DOMAIN}`,
+      },
+    });
+  } catch (error) {
+    console.error('[Apps] Get deployment error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to get deployment info',
     });
   }
 });

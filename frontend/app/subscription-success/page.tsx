@@ -142,7 +142,9 @@ function SubscriptionSuccessContent() {
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-500/20">
             <Loader2 className="w-8 h-8 text-white animate-spin" />
           </div>
-          <h2 className="text-xl font-bold text-neural-800 mb-2">Verifying your subscription...</h2>
+          <h2 className="text-xl font-bold text-neural-800 mb-2">
+            Verifying your subscription...
+          </h2>
           <p className="text-neural-500">This may take a few moments</p>
         </div>
       </div>
@@ -158,9 +160,12 @@ function SubscriptionSuccessContent() {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
               <AlertTriangle className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Verification Failed</h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4">
+              Verification Failed
+            </h1>
             <p className="text-xl opacity-90 max-w-2xl mx-auto">
-              {errorMessage || 'We could not verify your subscription. Please try again or contact support.'}
+              {errorMessage ||
+                'We could not verify your subscription. Please try again or contact support.'}
             </p>
           </div>
         </section>
@@ -196,7 +201,9 @@ function SubscriptionSuccessContent() {
           <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/20 mb-6 shadow-lg">
             <CheckCircle className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Subscription Confirmed!</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">
+            Subscription Confirmed!
+          </h1>
           <p className="text-xl opacity-90 max-w-2xl mx-auto">
             You now have full access to{' '}
             <span className="font-bold text-white">{agentName}</span>
@@ -213,7 +220,9 @@ function SubscriptionSuccessContent() {
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
                   <CreditCard className="w-5 h-5 text-white" />
                 </div>
-                <h3 className="text-lg font-bold text-neural-800">Subscription Details</h3>
+                <h3 className="text-lg font-bold text-neural-800">
+                  Subscription Details
+                </h3>
                 <span className="ml-auto px-3 py-1 bg-green-100 text-green-700 text-sm font-medium rounded-full capitalize">
                   {subscriptionData.subscription.status}
                 </span>
@@ -262,36 +271,76 @@ function SubscriptionSuccessContent() {
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-neural-800">What&apos;s next?</h2>
+              <h2 className="text-2xl font-bold text-neural-800">
+                What&apos;s next?
+              </h2>
             </div>
 
             {agentSlug === 'gencraft-pro' ? (
               <div className="space-y-4">
                 {[
-                  { icon: Zap, text: 'Start building apps instantly with GenCraft Pro', color: 'from-blue-500 to-cyan-500' },
-                  { icon: MessageSquare, text: 'Generate full-stack applications from natural language', color: 'from-purple-500 to-pink-500' },
-                  { icon: LayoutDashboard, text: 'Manage billing or check status from your dashboard', color: 'from-orange-500 to-red-500' },
+                  {
+                    icon: Zap,
+                    text: 'Start building apps instantly with GenCraft Pro',
+                    color: 'from-blue-500 to-cyan-500',
+                  },
+                  {
+                    icon: MessageSquare,
+                    text: 'Generate full-stack applications from natural language',
+                    color: 'from-purple-500 to-pink-500',
+                  },
+                  {
+                    icon: LayoutDashboard,
+                    text: 'Manage billing or check status from your dashboard',
+                    color: 'from-orange-500 to-red-500',
+                  },
                 ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-brand-50 transition-colors">
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}>
+                  <div
+                    key={i}
+                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-brand-50 transition-colors"
+                  >
+                    <div
+                      className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}
+                    >
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <span className="text-neural-700 font-medium">{item.text}</span>
+                    <span className="text-neural-700 font-medium">
+                      {item.text}
+                    </span>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="space-y-4">
                 {[
-                  { icon: MessageSquare, text: 'Enjoy unlimited conversations with your subscribed agent', color: 'from-blue-500 to-cyan-500' },
-                  { icon: LayoutDashboard, text: 'Manage billing or cancel anytime from your dashboard', color: 'from-purple-500 to-pink-500' },
-                  { icon: Headphones, text: 'Need help? Visit the support center for quick assistance', color: 'from-orange-500 to-red-500' },
+                  {
+                    icon: MessageSquare,
+                    text: 'Enjoy unlimited conversations with your subscribed agent',
+                    color: 'from-blue-500 to-cyan-500',
+                  },
+                  {
+                    icon: LayoutDashboard,
+                    text: 'Manage billing or cancel anytime from your dashboard',
+                    color: 'from-purple-500 to-pink-500',
+                  },
+                  {
+                    icon: Headphones,
+                    text: 'Need help? Visit the support center for quick assistance',
+                    color: 'from-orange-500 to-red-500',
+                  },
                 ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-brand-50 transition-colors">
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}>
+                  <div
+                    key={i}
+                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-brand-50 transition-colors"
+                  >
+                    <div
+                      className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}
+                    >
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <span className="text-neural-700 font-medium">{item.text}</span>
+                    <span className="text-neural-700 font-medium">
+                      {item.text}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -303,7 +352,9 @@ function SubscriptionSuccessContent() {
         <div className="max-w-2xl mx-auto">
           <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 text-center text-white">
             <h2 className="text-2xl font-bold mb-2">Ready to get started?</h2>
-            <p className="opacity-90 mb-6">Jump right in and start using your subscription.</p>
+            <p className="opacity-90 mb-6">
+              Jump right in and start using your subscription.
+            </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/dashboard"
@@ -340,7 +391,8 @@ function SubscriptionSuccessContent() {
 
         {!agentSlug && (
           <p className="text-center text-sm text-neural-500 mt-6">
-            We couldn&apos;t detect which agent you subscribed to. Please return to the dashboard to continue.
+            We couldn&apos;t detect which agent you subscribed to. Please return
+            to the dashboard to continue.
           </p>
         )}
       </div>
@@ -357,7 +409,9 @@ export default function SubscriptionSuccessPage() {
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-500/20">
               <Loader2 className="w-8 h-8 text-white animate-spin" />
             </div>
-            <h2 className="text-xl font-bold text-neural-800 mb-2">Loading subscription details...</h2>
+            <h2 className="text-xl font-bold text-neural-800 mb-2">
+              Loading subscription details...
+            </h2>
             <p className="text-neural-500">Please wait</p>
           </div>
         </div>

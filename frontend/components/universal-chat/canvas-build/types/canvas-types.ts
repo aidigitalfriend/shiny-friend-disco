@@ -344,11 +344,11 @@ export const DEPLOY_PROVIDERS: ProviderConfig[] = [
     name: 'One Last AI Apps',
     icon: '🧠',
     color: '#06B6D4',
-    description: 'Deploy directly to apps.onelastai.co. No credentials needed!',
+    description: 'Deploy to your own subdomain at *.onelastai.co — no credentials needed! Free SSL included.',
     tokenUrl: '',
     tokenLabel: '',
     supportsPreview: true,
-    supportsCustomDomain: false,
+    supportsCustomDomain: true,
     supportsServerless: false,
     supportsDocker: false,
     supportedFrameworks: [
@@ -358,6 +358,8 @@ export const DEPLOY_PROVIDERS: ProviderConfig[] = [
       'vue',
       'svelte',
       'astro',
+      'express',
+      'fastapi',
     ],
   },
 ];

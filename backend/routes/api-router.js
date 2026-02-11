@@ -72,6 +72,12 @@ import appsRouter from './apps-routes.js';
 // Import App Hosting routes (Billing, Usage, Plans)
 import appHostingRouter from './app-hosting-routes.js';
 
+// Import Sandbox routes (ECS container lifecycle)
+import sandboxRouter from './sandbox-routes.js';
+
+// Import Admin Dashboard routes (analytics, monitoring, user management)
+import adminDashboardRouter from './admin-dashboard.js';
+
 const router = express.Router();
 
 // ============================================
@@ -289,6 +295,20 @@ router.use('/apps', appsRouter);
 
 router.use('/apps/hosting', apiLimiter);
 router.use('/apps/hosting', appHostingRouter);
+
+// ============================================
+// SANDBOX ROUTES (ECS Container Lifecycle)
+// ============================================
+
+router.use('/sandbox', apiLimiter);
+router.use('/sandbox', sandboxRouter);
+
+// ============================================
+// ADMIN DASHBOARD ROUTES
+// ============================================
+
+router.use('/admin/dashboard', apiLimiter);
+router.use('/admin/dashboard', adminDashboardRouter);
 
 // ============================================
 // ANALYTICS ROUTES
