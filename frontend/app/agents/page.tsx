@@ -28,7 +28,7 @@ export default function AgentsPage() {
         </div>
       </section>
 
-      <div className="container-custom pb-16">
+      <div className="container-custom pt-10 pb-16">
         <div className="grid-responsive">
           {agents.map((agent, index) => (
             <AgentCard key={agent.id} agent={agent} index={index} />
