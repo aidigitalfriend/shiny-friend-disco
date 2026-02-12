@@ -3,32 +3,47 @@
 > Standalone AI-Powered App Builder IDE
 > Stack: React 19 + Vite 6 + Tailwind 4 + Monaco Editor + Sandpack
 > Port: 3001 | Route: `/canvas-app/`
-> Last updated: February 11, 2026
+> Last updated: June 2025
 
 ---
 
 ## What It Is
 
-Canvas App is a **standalone browser-based IDE** (separate from the in-chat canvas-build). Users describe an app in natural language and the AI generates full working code with live preview. Supports 9+ programming languages, multi-file projects, deployment to 5 platforms, and an integrated AI video editor.
+Canvas App (branded "GenCraft Pro") is a **standalone browser-based IDE** (separate from the in-chat canvas-build). Users describe an app in natural language and the AI generates full working code with live preview. Supports 40+ programming languages, multi-file projects, deployment to 5 platforms, and an integrated AI video editor.
+
+### Two Modes
+
+| Mode | Frontend Entry | Backend Endpoint | Storage | AI Approach |
+|------|---------------|-----------------|---------|-------------|
+| **Quick Mode** (canvas-app) | `App.tsx` → `handleGenerate()` / `handleChatMessage()` | `POST /api/canvas/agent-stream` | File-based (CanvasFileManager) + S3 | LLM tool calling (35 tools, up to 10 rounds) |
+| **Builder Mode** | canvas-builder frontend (planned) | `POST /api/canvas-builder/generate` | Prisma (CanvasProject model) | Single-shot generation with JSON action blocks |
 
 ---
 
-## Tool Calling Architecture
+## Tool Calling Architecture (Quick Mode)
 
 ```
 Backend defines tools  →  LLM decides which to use  →  Backend executes  →  Results sent to frontend
 ```
 
 - Both `handleGenerate()` and `handleChatMessage()` POST to `/api/canvas/agent-stream`
-- Backend sends 15 tool definitions to LLM via API `tools` parameter
+- Backend sends **35 tool definitions** to LLM via API `tools` parameter
 - LLM returns structured `tool_use` blocks (Anthropic) or `tool_calls` (OpenAI)
 - Backend executes tools: real file CRUD, real terminal (sandboxed), real npm build
 - Results streamed to frontend via SSE — frontend applies file updates via `editorBridge`
 - Zero regex parsing of AI responses
 
+### Builder Mode AI Generation
+
+- `POST /api/canvas-builder/generate` uses `ai-canvas-provider.js` (shared service)
+- Single-shot generation: system prompt → LLM → JSON action blocks (`file.create`, `file.edit`, `file.delete`)
+- Parsed by `parseFileActions()` — supports JSON blocks and legacy `agent:` command blocks
+- Files merged into existing project and saved to Prisma `CanvasProject.files` JSON column
+- Provider priority: Mistral (codestral) → Groq → Cerebras → xAI → OpenAI → Anthropic → Gemini
+
 ---
 
-## Data Flow
+## Data Flow (Quick Mode)
 
 ```
 User types message in App.tsx
@@ -42,7 +57,7 @@ handleChatMessage() or handleGenerate()
     ↓
 canvas-routes.js /agent-stream endpoint:
     ├── Builds system prompt (CANVAS_SYSTEM_PROMPT + project context)
-    ├── Passes 15 CANVAS_TOOLS to LLM via tools parameter
+    ├── Passes 35 CANVAS_TOOLS to LLM via tools parameter
     ├── Streams text tokens → SSE { token: "..." }
     ↓
 LLM decides to call tools
@@ -50,12 +65,14 @@ LLM decides to call tools
     ├── canvas_file_edit   → executeCanvasTool()
     ├── canvas_terminal_run → sandbox execution
     ├── canvas_build_validate → real npm build
-    └── ... (15 tools total, up to 10 rounds)
+    └── ... (35 tools total, up to 10 rounds)
     ↓
 SSE events sent to frontend:
     ├── { token }         ← text chunk
     ├── { tool_start }    ← tool starting
+    ├── { tool_result }   ← tool execution result
     ├── { files }         ← updated project files
+    ├── { framework }     ← framework changed
     └── { done }          ← stream complete
     ↓
 App.tsx SSE handler:
@@ -71,7 +88,7 @@ App.tsx SSE handler:
 
 ```
 canvas-app/
-├── App.tsx                          # Main app component (~1,770 lines)
+├── App.tsx                          # Main app component (~1,697 lines)
 ├── index.tsx                        # React entry point (createRoot)
 ├── types.ts                         # TypeScript types (690 lines)
 │                                    #   ProgrammingLanguage (40+ values)
@@ -93,8 +110,8 @@ canvas-app/
 │   ├── PlanStatusBar.tsx            # Subscription status
 │   ├── PricingPaywall.tsx           # Pricing gate
 │   ├── Preview.tsx                  # HTML preview
-│   ├── SandpackPreview.tsx          # Live Sandpack preview
-│   ├── TemplatesPanel.tsx           # Starter templates (9 languages)
+│   ├── SandpackPreview.tsx          # Live Sandpack preview (~366 lines)
+│   ├── TemplatesPanel.tsx           # Starter templates (10 languages)
 │   ├── VoiceInput.tsx               # Voice → text input
 │   ├── AnalyticsDrawer.tsx          # Usage analytics
 │   ├── ai/                          # AI-specific components
@@ -120,18 +137,18 @@ canvas-app/
 │   ├── agentService.ts              # Agent operations API client
 │   ├── assetService.ts              # Media/asset management
 │   ├── buildService.ts              # Build pipeline + logs
-│   ├── canvasAppsService.ts         # App CRUD (database)
-│   ├── canvasS3FilesService.ts      # S3 file storage
+│   ├── canvasAppsService.ts         # App CRUD via /api/canvas-projects (~202 lines)
+│   ├── canvasS3FilesService.ts      # S3 file storage (~256 lines)
 │   ├── databaseService.ts           # DB schema, queries, migrations
-│   ├── deploymentService.ts         # 5-platform deployment
-│   ├── editorBridge.ts              # Code ↔ file tree sync (lang detection)
+│   ├── deploymentService.ts         # 5-platform deployment (~603 lines)
+│   ├── editorBridge.ts              # Code ↔ file tree sync, Zustand store (~903 lines)
 │   ├── gitService.ts                # In-memory virtual git
 │   ├── monitoringService.ts         # Error tracking, perf
 │   ├── projectBundler.ts            # Project bundler
-│   ├── sandboxService.ts            # Sandbox management
+│   ├── sandboxService.ts            # Sandbox API client (~84 lines)
 │   ├── speechService.ts             # Speech recognition
 │   ├── terminalService.ts           # Terminal service
-│   └── videoEditorService.ts        # Video editor API client + presets (~580 lines)
+│   └── videoEditorService.ts        # Video editor API client + presets (~839 lines)
 │
 ├── stores/                          # Zustand state stores
 │   ├── buildStore.ts
@@ -146,43 +163,193 @@ canvas-app/
 
 ---
 
-## Backend (Shared with Canvas Build)
+## Backend Architecture
 
-Both canvas-app and canvas-build share the same backend:
+Canvas has **4 route files** and **3 shared service libraries**, all mounted via `api-router.js`:
 
 ```
 backend/
 ├── lib/
-│   ├── canvas-tool-definitions.js   # 15 canvas tools with input_schema
-│   │   └── CANVAS_SYSTEM_PROMPT     # Multi-language system prompt
-│   └── canvas-tool-executor.js      # Tool execution engine (sandbox, build)
+│   ├── ai-canvas-provider.js        # Shared AI client init + generation (483 lines)
+│   │   ├── get*Client()             # Lazy-init for 7 providers
+│   │   ├── generateWithProvider()   # Single-shot text generation (all 7 providers)
+│   │   ├── getDefaultProvider()     # Priority: Mistral > Groq > Cerebras > xAI > OpenAI > Anthropic > Gemini
+│   │   ├── getMultiFileSystemPrompt()  # Framework-aware generation prompt
+│   │   └── parseFileActions()       # JSON + legacy action block parser
+│   │
+│   ├── canvas-tool-definitions.js   # 35 canvas tools with input_schema (1,003 lines)
+│   │   ├── CANVAS_SYSTEM_PROMPT     # Nova agent personality + multi-language prompt
+│   │   ├── CANVAS_TOOLS[]           # Full tool definitions array
+│   │   ├── getCanvasToolsForOpenAI()      # Convert to OpenAI function calling format
+│   │   └── getCanvasToolsForAnthropic()   # Convert to Anthropic tool_use format
+│   │
+│   └── canvas-tool-executor.js      # Tool execution engine (1,412 lines)
+│       ├── executeCanvasTool()      # Main dispatcher (switch/case for 35 tools)
+│       ├── File ops                 # In-memory file array mutation
+│       ├── Terminal sandbox         # child_process.exec in /tmp/canvas-sandbox-*
+│       └── Build validation         # Static analysis + framework checks
 │
 ├── routes/
-│   ├── canvas-routes.js             # POST /api/canvas/agent-stream (SSE)
-│   ├── canvas-deploy-routes.js      # Deploy to 5 platforms
-│   ├── canvas-project-routes.js     # Project CRUD
-│   └── canvas-builder-routes.js     # Build operations
+│   ├── canvas-routes.js             # /api/canvas/* — SSE streaming + legacy endpoints (1,279 lines)
+│   │   ├── POST /agent-stream       # ★ Primary: LLM tool calling loop (MAX_TOOL_ROUNDS=10)
+│   │   ├── POST /generate           # ⚠️ LEGACY: Single-shot generation (uses local generateWithProvider)
+│   │   ├── POST /stream             # ⚠️ LEGACY: Streaming generation (uses local generateWithProvider)
+│   │   └── GET /status              # Health check
+│   │
+│   ├── canvas-deploy-routes.js      # /api/canvas/* — Deployment + credentials (1,016 lines)
+│   │   ├── CRUD /credentials        # AES-256-CBC encrypted token storage
+│   │   ├── POST /deploy             # Route to 5 platform deployers
+│   │   ├── POST /build-validate     # Server-side file validation
+│   │   └── deployTo*()              # Vercel, Railway, Netlify, Cloudflare, OneLast AI
+│   │
+│   ├── canvas-project-routes.js     # /api/canvas-projects/* — File-based CRUD (573 lines)
+│   │   ├── Uses CanvasFileManager   # Saves projects as JSON files on disk
+│   │   ├── CRUD /:projectId         # Root-level project routes
+│   │   ├── CRUD /projects/*         # Nested project routes
+│   │   └── POST /projects/:id/export  # Export project
+│   │
+│   └── canvas-builder-routes.js     # /api/canvas-builder/* — Prisma-based CRUD (1,176 lines)
+│       ├── Uses Prisma ORM          # Saves projects to PostgreSQL
+│       ├── CRUD /projects/*         # Full project management
+│       ├── POST /generate           # ★ AI generation (uses ai-canvas-provider.js)
+│       ├── POST /projects/:id/build   # ⚠️ SIMULATED (setTimeout, not real)
+│       ├── POST /projects/:id/deploy  # ⚠️ SIMULATED (setTimeout, not real)
+│       ├── POST /projects/from-template # Create from template
+│       ├── POST /projects/:id/fork  # Fork public project
+│       ├── GET /gallery             # Public project gallery
+│       └── GET /projects/:id/export # JSON/ZIP export
+│
+├── services/canvas/
+│   └── canvas-file-manager.js       # File-system project storage (280 lines)
+│       └── Saves to canvas-projects/{userId}/{projectId}.json
 ```
 
-### Canvas Tool Reference (15 tools)
+### Route Mounting (api-router.js)
 
-| Tool                     | Purpose                                   | Key Params                     |
-| ------------------------ | ----------------------------------------- | ------------------------------ |
-| `canvas_file_create`     | Create new project file                   | filename, content, language    |
-| `canvas_file_edit`       | Edit/overwrite existing file              | filename, content              |
-| `canvas_file_delete`     | Delete file from project                  | filename                       |
-| `canvas_file_rename`     | Rename/move file (also changes extension) | from, to                       |
-| `canvas_file_read`       | Read file contents                        | filename                       |
-| `canvas_file_copy`       | Copy file to new path                     | source, destination            |
-| `canvas_list_directory`  | List files/folders in project directory   | path, recursive                |
-| `canvas_terminal_run`    | Execute shell command in sandbox          | command                        |
-| `canvas_install_package` | Install npm/pip/cargo package             | package_name, package_manager  |
-| `canvas_build_validate`  | Run build and return errors               | —                              |
-| `canvas_search_files`    | Search across project files               | query, file_pattern            |
-| `canvas_preview_url`     | Get preview URL                           | —                              |
-| `canvas_git_commit`      | Commit current state to virtual git       | message                        |
-| `canvas_deploy`          | Deploy to platform                        | platform                       |
-| `canvas_explain_code`    | Explain code in a file                    | filename, start_line, end_line |
+| Mount Path | Route File | Rate Limiter |
+|-----------|-----------|-------------|
+| `/api/canvas` | canvas-routes.js | apiLimiter |
+| `/api/canvas` | canvas-deploy-routes.js | apiLimiter |
+| `/api/canvas-projects` | canvas-project-routes.js | apiLimiter |
+| `/api/canvas-builder` | canvas-builder-routes.js | apiLimiter |
+
+### Two Parallel Project Storage Systems
+
+> **⚠️ Known Issue**: There are two independent project storage backends that do NOT share data.
+
+| System | Route Prefix | Storage | Used By |
+|--------|-------------|---------|---------|
+| **File-based** | `/api/canvas-projects` | JSON files on disk (`canvas-projects/` dir) | canvas-app frontend (`canvasAppsService.ts`) |
+| **Prisma-based** | `/api/canvas-builder` | PostgreSQL (`canvas_projects` table) | canvas-builder-routes (`/generate`, `/build`, `/deploy`) |
+
+The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deploying, it creates/updates a `CanvasProject` record in Prisma. But projects created via `canvas-project-routes.js` (file-based) are invisible to the builder system.
+
+---
+
+### Canvas Tool Reference (35 tools)
+
+#### Category 1: File System (7 tools)
+
+| Tool | Purpose | Key Params |
+|------|---------|-----------|
+| `canvas_file_create` | Create new project file | filename, content, language |
+| `canvas_file_edit` | Edit/overwrite existing file | filename, content |
+| `canvas_file_delete` | Delete file from project | filename |
+| `canvas_file_rename` | Rename/move file | from, to |
+| `canvas_file_read` | Read file contents | filename |
+| `canvas_file_copy` | Copy file to new path | source, destination |
+| `canvas_list_directory` | List files/folders | path, recursive |
+
+#### Category 2: Project & Build (7 tools)
+
+| Tool | Purpose | Key Params |
+|------|---------|-----------|
+| `canvas_terminal_run` | Execute shell command in sandbox | command |
+| `canvas_build_validate` | Run build and return errors | — |
+| `canvas_project_set_framework` | Set project framework | framework |
+| `canvas_project_add_dependency` | Add npm/pip package | packages |
+| `canvas_project_set_env` | Set environment variable | vars |
+| `canvas_search_files` | Search across project files | query, file_pattern |
+| `canvas_deploy` | Deploy to platform | platform |
+
+#### Category 3: Archive/ZIP (8 tools)
+
+| Tool | Purpose | Key Params |
+|------|---------|-----------|
+| `archive_core` | Create/extract/repack/split/merge | action, options |
+| `archive_edit` | Smart ZIP editing (no full extract) | action, options |
+| `archive_structure` | Structure analysis & transform | action, options |
+| `archive_security` | Zip bomb/symlink/password/encrypt | action, options |
+| `archive_bulk` | Bulk extract/rezip/rename/dedup | action, options |
+| `archive_convert` | ZIP↔TAR↔7Z↔RAR format conversion | action, options |
+| `archive_intelligence` | AI content intelligence | action, options |
+| `archive_deploy` | Dev/deployment packaging | action, options |
+
+#### Category 4: Dev Tools (4 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `dev_filesystem` | Filesystem operations (find, diff, sync) | web-dev-tools-service.js |
+| `dev_search` | Code search (AST, regex, semantic) | web-dev-tools-service.js |
+| `dev_intelligence` | Code analysis (complexity, deps, audit) | web-dev-tools-service.js |
+| `dev_debug` | Debugging (breakpoints, profiling, logs) | web-dev-tools-service.js |
+
+#### Category 5: Web/Frontend (4 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `web_analyze` | Performance/accessibility/SEO analysis | web-frontend-service.js |
+| `web_scaffold` | Generate components/pages/layouts | web-frontend-service.js |
+| `web_optimize` | Bundle/image/CSS optimization | web-frontend-service.js |
+| `web_transform` | Code transform (TS→JS, CSS-in-JS, etc.) | web-frontend-service.js |
+
+#### Category 6: Agent Intelligence (5 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `agent_memory` | Store/recall learnings from conversation | agent-intelligence-service.js |
+| `agent_safety` | Content safety checks | agent-intelligence-service.js |
+| `agent_ui` | Show notifications/approvals to user | agent-intelligence-service.js |
+| `agent_control` | Switch mode (plan/code/review/debug) | agent-intelligence-service.js |
+| `editor_select` | Navigate to file/line in editor | Built-in |
+
+---
+
+## Database Schema (PostgreSQL via Prisma)
+
+### Canvas Builder Tables (Prisma-managed)
+
+| Model | Table Name | Purpose |
+|-------|-----------|---------|
+| `CanvasProject` | `canvas_projects` | Full project storage (files as JSON, settings, deployment info) |
+| `CanvasBuild` | `canvas_builds` | Build records with logs, artifacts, timing |
+| `CanvasDeployment` | `canvas_deployments` | Deployment records (subdomain, URL, status, traffic) |
+| `CanvasTemplate` | `canvas_templates` | Starter templates (by category/framework) |
+
+### Chat Canvas Tables (Prisma-managed)
+
+| Model | Table Name | Purpose |
+|-------|-----------|---------|
+| `ChatCanvasFile` | `chat_canvas_files` | Files created in-chat canvas-build |
+| `ChatCanvasHistory` | `chat_canvas_history` | Action history for in-chat canvas |
+| `ChatCanvasProject` | `chat_canvas_projects` | Project metadata for in-chat canvas |
+
+### Enums
+
+- `CanvasFramework`: vite_react, nextjs, html, express, fastapi
+- `CanvasProjectStatus`: draft, building, deployed, error
+- `CanvasBuildStatus`: pending, building, success, failed
+- `CanvasDeploymentStatus`: pending, deploying, live, failed, stopped
+
+### Raw SQL Table (NOT in Prisma schema)
+
+> **⚠️ Known Issue**: This table is created via `CREATE TABLE IF NOT EXISTS` in canvas-deploy-routes.js
+
+| Table | Purpose |
+|-------|---------|
+| `canvas_deploy_credentials` | AES-256-CBC encrypted deployment tokens (Vercel, Railway, Netlify, Cloudflare) |
+
+Columns: id, user_id, provider, name, token (encrypted), team_id, is_valid, last_validated_at, created_at, updated_at. Unique constraint on (user_id, provider).
 
 ---
 
@@ -277,7 +444,7 @@ Detects language from file extension for syntax highlighting:
 | `fileCopy()` executor function added          | ✅ Done | Validates source exists, dest doesn't, uses detectLanguage |
 | `listDirectory()` executor function added     | ✅ Done | Direct children or recursive, folders-first sorting        |
 | `CANVAS_SYSTEM_PROMPT` updated                | ✅ Done | Mentions copy + directory listing capabilities             |
-| Tool count 13 → 15                            | ✅ Done | canvas-build inherits automatically (shared backend)       |
+| Tool count 13 → 15                            | ✅ Done | Now 35 total with dev/web/agent tools added later          |
 
 ### ✅ Phase 4 — AI Video Editor (Complete)
 
@@ -387,6 +554,11 @@ canvas-app/
 - [ ] Extract CanvasPage monolith into smaller components (see ROADMAP.md)
 - [ ] Add language-specific linting in Monaco editor
 - [ ] Add multi-file project scaffolding per language (Go modules, Java packages, etc.)
+- [ ] Unify dual project storage systems (file-based ↔ Prisma-based)
+- [ ] Migrate `canvas_deploy_credentials` from raw SQL to Prisma schema
+- [ ] Remove dead legacy code (getSystemPrompt, local generateWithProvider, /generate + /stream endpoints)
+- [ ] Implement real build/deploy in canvas-builder-routes (currently simulated with setTimeout)
+- [ ] Tighten sandbox command blocking (add nc, python -c, curl|sh patterns)
 
 ---
 
@@ -440,9 +612,50 @@ canvas-app/
 
 ```
 backend/lib/
-├── archive-processing-service.js   # 8 exported tool handlers, S3 integration, ~1600 lines
+├── archive-processing-service.js   # 8 exported tool handlers, S3 integration, ~3,497 lines
 ├── agent-tools.js                  # +8 archive tool definitions in AVAILABLE_TOOLS array
 ├── agent-tools-service.js          # +8 dispatch cases + import
 frontend/app/api/agent/chat-stream/
 └── tool-definitions.ts             # +8 Anthropic-format archive tool definitions
 ```
+
+---
+
+### ✅ Phase 6 — Dev / Web / Agent Tools (Complete)
+
+Added 13 advanced tools (15 → 28, later combined with archive to reach 35 total):
+
+| What | Status | Details |
+|------|--------|---------|
+| 4 Dev Tools added | ✅ Done | dev_filesystem, dev_search, dev_intelligence, dev_debug |
+| 4 Web/Frontend Tools added | ✅ Done | web_analyze, web_scaffold, web_optimize, web_transform |
+| 5 Agent Intelligence Tools added | ✅ Done | agent_memory, agent_safety, agent_ui, agent_control, editor_select |
+| web-dev-tools-service.js | ✅ Done | 2,650 lines — filesystem, search, code analysis, debugging |
+| web-frontend-service.js | ✅ Done | 2,584 lines — scaffolding, optimization, transforms |
+| agent-intelligence-service.js | ✅ Done | 1,215 lines — memory, safety, UI, mode control |
+| canvas-tool-executor.js updated | ✅ Done | Dispatch cases for all 13 tools → proxy to services |
+| Tool count 15 → 35 (with archives) | ✅ Done | 7 file + 7 project + 8 archive + 4 dev + 4 web + 5 agent = 35 |
+
+---
+
+## Known Issues & Technical Debt
+
+### Critical
+
+1. **`canvas_deploy_credentials` raw SQL table**: Created via `CREATE TABLE IF NOT EXISTS` in canvas-deploy-routes.js. Not in Prisma schema — invisible to migrations, Prisma generate, and schema validation.
+
+2. **Dead legacy code in canvas-routes.js**: Lines 102-409 contain `getSystemPrompt()` and a local `generateWithProvider()` that duplicate `ai-canvas-provider.js`. Legacy `/generate` and `/stream` endpoints (lines 989-1240) use this dead code. The active `/agent-stream` endpoint does NOT use them.
+
+### High
+
+3. **Two parallel project storage systems**: `canvas-project-routes.js` stores projects as JSON files on disk via `CanvasFileManager`. `canvas-builder-routes.js` stores projects in PostgreSQL via Prisma. They don't share data. The deploy route (`canvas-deploy-routes.js`) only writes to Prisma.
+
+4. **Simulated build/deploy in canvas-builder-routes.js**: Both `POST /projects/:id/build` and `POST /projects/:id/deploy` use `setTimeout` to simulate completion. Neither actually builds or deploys code. Marked with `// TODO` comments.
+
+### Medium
+
+5. **Inconsistent auth middleware**: `canvas-routes.js` uses inline auth, `canvas-project-routes.js` uses `optionalAuth` with CanvasFileManager guest fallback, `canvas-deploy-routes.js` imports `requireAuth` from middleware, `canvas-builder-routes.js` defines its own `requireAuth`/`optionalAuth`.
+
+6. **Duplicate route patterns in canvas-project-routes.js**: Both `/:projectId` and `/projects/:projectId` handle load/update/delete — root-level uses `optionalAuth`, nested `/projects/*` uses `requireAuth`. This causes confusion about which endpoint the frontend should hit.
+
+7. **Sandbox command blocking gaps**: Terminal sandbox blocks 16 patterns (`rm -rf /`, `dd`, `wget`, `mkfs`, etc.) but allows `nc` (netcat), `python -c` (arbitrary code), and `curl ... | sh` piping patterns.

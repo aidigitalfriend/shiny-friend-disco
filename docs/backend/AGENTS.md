@@ -1,6 +1,6 @@
 # 🤖 AI Agents — Complete Agent Registry
 
-> 19 AI Agents with unique personalities, temperatures, voices, and specialties  
+> 18 AI Agents with unique personalities + 1 Random Selector (picks from the 18)  
 > Source: `backend/lib/agent-strict-prompts.js` + `frontend/app/agents/agent-registry.ts`
 
 ---
@@ -187,7 +187,7 @@
 | Intro       | "🎮 Nid Gaming LIVE — let's get that W, chat!" |
 | Personality | Streamer energy, modern gaming, competitive    |
 
-### 19. Random (`random`)
+### 19. Random (`random`) — Selector, Not a Separate Agent
 
 | Property    | Value                                                  |
 | ----------- | ------------------------------------------------------ |
@@ -195,7 +195,7 @@
 | Voice       | `alloy` (default)                                      |
 | Specialty   | Unpredictable Chaos                                    |
 | Intro       | "🎲 Random here — you have NO idea who I'll be today!" |
-| Personality | Picks 1-2 random agent personalities per response      |
+| Personality | Picks 1-2 random agent personalities per response. Frontend `/agents/random/page.tsx` randomly selects one of the 18 agents and redirects. |
 
 ---
 

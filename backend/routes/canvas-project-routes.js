@@ -194,7 +194,9 @@ router.post('/', optionalAuth, [
 
 /**
  * GET /api/canvas-projects/:projectId
- * Load a specific canvas project (root path - for canvas-app)
+ * Load a specific canvas project (root path - for canvas-app frontend)
+ * NOTE: Duplicate of /projects/:projectId below but with optionalAuth (allows guest access).
+ *       The /projects/* paths use requireAuth. Both exist for backward compatibility.
  */
 router.get('/:projectId', optionalAuth, [
   param('projectId').isString().isLength({ min: 1 }),

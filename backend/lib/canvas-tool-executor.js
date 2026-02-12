@@ -623,8 +623,10 @@ function isBlockedCommand(command) {
     /dd\s+if=/, // disk destroyer
     /:(){ :\|:& };:/, // fork bomb
     />\s*\/dev\/sda/, // overwrite disk
-    /curl.*\|\s*(bash|sh)/, // pipe curl to shell
-    /wget.*\|\s*(bash|sh)/, // pipe wget to shell
+    /curl.*\|\s*(bash|sh|zsh|python|node|perl|ruby)/, // pipe curl to interpreter
+    /wget.*\|\s*(bash|sh|zsh|python|node|perl|ruby)/, // pipe wget to interpreter
+    /curl.*-o\s*\//, // curl write to root paths
+    /wget.*-O\s*\//, // wget write to root paths
     /sudo\s/, // no sudo
     /chmod\s+777\s+\//, // chmod 777 root
     /chown\s.*\//, // chown root
@@ -633,6 +635,23 @@ function isBlockedCommand(command) {
     /passwd/, // change passwords
     /useradd|userdel/, // user management
     /eval\s*\(/, // eval in shell
+    /\bnc\s+-[le]/, // netcat listening/exec mode
+    /\bncat\s/, // ncat (netcat variant)
+    /\bsocat\s/, // socat network relay
+    /python[23]?\s+-c\s/, // python -c arbitrary code execution
+    /node\s+-e\s/, // node -e arbitrary code execution
+    /perl\s+-e\s/, // perl -e arbitrary code execution
+    /ruby\s+-e\s/, // ruby -e arbitrary code execution
+    /\bssh\s/, // ssh connections
+    /\bscp\s/, // scp file transfer
+    /\brsync\s.*:/, // rsync to remote
+    /\bcrontab\s/, // cron job manipulation
+    /\biptables\s/, // firewall rules
+    /\/etc\//, // access to system config
+    /\/proc\//, // access to proc filesystem
+    /\/sys\//, // access to sys filesystem
+    /\benv\s.*=.*\bsh\b/, // env-based shell execution
+    /\bxargs\s.*sh\b/, // xargs running shell
   ];
 
   for (const pattern of BLOCKED_PATTERNS) {

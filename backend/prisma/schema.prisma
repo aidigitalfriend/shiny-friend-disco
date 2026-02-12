@@ -81,6 +81,7 @@ model User {
   chatInteractions     ChatAnalyticsInteraction[]
   security             UserSecurity?
   canvasProjects       CanvasProject[]
+  canvasDeployCredentials CanvasDeployCredential[]
   appHostingPlans      AppHostingPlan[]
   appUsageRecords      AppUsageRecord[]
 
@@ -1508,6 +1509,26 @@ model CanvasTemplate {
   @@index([framework])
   @@index([isPremium])
   @@map("canvas_templates")
+}
+
+model CanvasDeployCredential {
+  id              String    @id @default(cuid())
+  userId          String
+  provider        String    @db.VarChar(50)  // vercel, railway, netlify, cloudflare
+  name            String    @default("Default") @db.VarChar(100)
+  token           String    @db.Text         // AES-256-CBC encrypted
+  teamId          String?   @db.VarChar(200)
+  isValid         Boolean   @default(true)
+  lastValidatedAt DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Relations
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
+  @@index([userId])
+  @@map("canvas_deploy_credentials")
 }
 
 // ============================================
