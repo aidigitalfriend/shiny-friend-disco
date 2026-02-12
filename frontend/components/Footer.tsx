@@ -132,6 +132,7 @@ export default function Footer() {
     { name: 'Resources', href: '/resources' },
     { name: 'Careers', href: '/resources/careers' },
     { name: 'All Tools', href: '/tools' },
+    { name: 'Security', href: '/security' },
     { name: 'Status', href: '/status' },
     { name: 'Rewards', href: '/rewards' },
   ]
