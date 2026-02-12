@@ -27,6 +27,12 @@ const AZURE_VISION_ENDPOINT =
 const AZURE_VISION_REGION = process.env.AZURE_VISION_REGION || 'eastus';
 const API_VERSION = '2024-02-01';
 
+// Content Safety is a separate Azure resource
+const AZURE_CONTENT_SAFETY_KEY = process.env.AZURE_CONTENT_SAFETY_KEY;
+const AZURE_CONTENT_SAFETY_ENDPOINT =
+  process.env.AZURE_CONTENT_SAFETY_ENDPOINT?.replace(/\/$/, '') ||
+  'https://content-safety-one-last-ai.cognitiveservices.azure.com';
+
 /**
  * Check if Azure Vision is configured
  */
@@ -249,14 +255,16 @@ export async function azureObjectDetect(imageBuffer) {
 export async function azureModerate(imageBuffer) {
   // Try Azure Content Safety API first
   try {
-    const url = `${AZURE_VISION_ENDPOINT}/contentsafety/image:analyze?api-version=2024-09-01`;
+    const csKey = AZURE_CONTENT_SAFETY_KEY || AZURE_VISION_KEY;
+    const csEndpoint = AZURE_CONTENT_SAFETY_ENDPOINT || AZURE_VISION_ENDPOINT;
+    const url = `${csEndpoint}/contentsafety/image:analyze?api-version=2024-09-01`;
 
     const base64Image = imageBuffer.toString('base64');
 
     const response = await fetch(url, {
       method: 'POST',
       headers: {
-        'Ocp-Apim-Subscription-Key': AZURE_VISION_KEY,
+        'Ocp-Apim-Subscription-Key': csKey,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
