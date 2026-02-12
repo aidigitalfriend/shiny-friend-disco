@@ -4,6 +4,17 @@ import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscriptions } from '@/contexts/SubscriptionContext';
 import Link from 'next/link';
+import {
+  Sparkles,
+  Check,
+  Lock,
+  Shield,
+  Zap,
+  ArrowRight,
+  Crown,
+  Paintbrush,
+  Bot,
+} from 'lucide-react';
 
 const GENCRAFT_PLANS = [
   {
@@ -21,6 +32,7 @@ const GENCRAFT_PLANS = [
     ],
     highlight: false,
     badge: null,
+    color: 'from-blue-500 to-cyan-500',
   },
   {
     id: 'monthly',
@@ -38,6 +50,7 @@ const GENCRAFT_PLANS = [
     ],
     highlight: true,
     badge: 'Most Popular',
+    color: 'from-brand-500 to-accent-500',
   },
   {
     id: 'yearly',
@@ -55,6 +68,7 @@ const GENCRAFT_PLANS = [
     ],
     highlight: false,
     badge: 'Best Value',
+    color: 'from-emerald-500 to-green-500',
   },
 ];
 
@@ -92,7 +106,9 @@ export default function PricingPage() {
       const data = await res.json();
 
       if (data.alreadySubscribed) {
-        setError(`You already have an active ${data.existingSubscription?.plan} plan.`);
+        setError(
+          `You already have an active ${data.existingSubscription?.plan} plan.`
+        );
         setLoading(null);
         return;
       }
@@ -104,160 +120,253 @@ export default function PricingPage() {
       }
 
       window.location.href = data.url;
-    } catch (err) {
+    } catch {
       setError('Something went wrong. Please try again.');
       setLoading(null);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-gray-950">
-      {/* Hero */}
-      <section className="pt-20 pb-8 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 rounded-full px-4 py-1.5 mb-6">
-            <span className="text-purple-400 text-sm font-medium">✨ GenCraft Pro</span>
+    <div className="min-h-screen bg-gray-50">
+      {/* Hero Section */}
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+        <div className="container-custom text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
+            <Paintbrush className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
-            Build Apps with{' '}
-            <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              AI Power
-            </span>
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">
+            GenCraft Pro Pricing
           </h1>
-          <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
-            Generate full-stack applications from natural language. Powered by cutting-edge AI models.
-            Choose your plan and start building today.
+          <p className="text-xl opacity-90 max-w-3xl mx-auto mb-6">
+            Generate full-stack applications from natural language. Powered by
+            cutting-edge AI models. Choose your plan and start building today.
           </p>
+
+          {/* Agent Pricing Badge */}
+          <Link
+            href="/pricing/overview"
+            className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 rounded-full px-5 py-2.5 transition-all duration-300 group"
+          >
+            <Bot className="w-4 h-4" />
+            <span className="text-sm font-medium">
+              Looking for AI Agent subscriptions? View Agent Pricing
+            </span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
         </div>
       </section>
 
-      {/* Pricing Cards */}
-      <section className="pb-20 px-4">
-        <div className="max-w-5xl mx-auto">
-          {error && (
-            <div className="max-w-md mx-auto mb-8 bg-red-500/10 border border-red-500/30 rounded-lg p-4 text-center">
-              <p className="text-red-400 text-sm">{error}</p>
+      <div className="container-custom section-padding">
+        {/* Quick Stats */}
+        <div className="max-w-4xl mx-auto mb-12">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
+            <div className="grid grid-cols-3 gap-4">
+              <div className="text-center p-4 bg-brand-50 rounded-lg">
+                <div className="text-2xl font-bold text-brand-600">3</div>
+                <div className="text-xs text-neural-600">Flexible Plans</div>
+              </div>
+              <div className="text-center p-4 bg-accent-50 rounded-lg">
+                <div className="text-2xl font-bold text-accent-600">
+                  $10/mo
+                </div>
+                <div className="text-xs text-neural-600">Starting From</div>
+              </div>
+              <div className="text-center p-4 bg-green-50 rounded-lg">
+                <div className="text-2xl font-bold text-green-600">47%</div>
+                <div className="text-xs text-neural-600">Max Savings</div>
+              </div>
             </div>
-          )}
+          </div>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            {GENCRAFT_PLANS.map((plan) => (
-              <div
-                key={plan.id}
-                className={`relative rounded-2xl border backdrop-blur-sm transition-all duration-300 hover:scale-[1.02] ${
-                  plan.highlight
-                    ? 'bg-gradient-to-b from-purple-500/10 to-pink-500/5 border-purple-500/40 shadow-lg shadow-purple-500/10'
-                    : 'bg-gray-800/40 border-gray-700/50 hover:border-gray-600/60'
-                }`}
-              >
-                {plan.badge && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span
-                      className={`px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${
-                        plan.highlight
-                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-                          : 'bg-emerald-500/90 text-white'
-                      }`}
-                    >
-                      {plan.badge}
+        {/* Error */}
+        {error && (
+          <div className="max-w-md mx-auto mb-8 bg-red-50 border border-red-200 rounded-xl p-4 text-center">
+            <p className="text-red-600 text-sm">{error}</p>
+          </div>
+        )}
+
+        {/* Pricing Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto mb-16">
+          {GENCRAFT_PLANS.map((plan) => (
+            <div
+              key={plan.id}
+              className={`relative group bg-white rounded-2xl shadow-sm border transition-all duration-300 hover:shadow-lg ${
+                plan.highlight
+                  ? 'border-brand-300 shadow-md ring-2 ring-brand-100'
+                  : 'border-neural-100 hover:border-brand-200'
+              }`}
+            >
+              {plan.badge && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <span
+                    className={`px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide shadow-sm ${
+                      plan.highlight
+                        ? 'bg-gradient-to-r from-brand-500 to-accent-500 text-white'
+                        : 'bg-gradient-to-r from-emerald-500 to-green-500 text-white'
+                    }`}
+                  >
+                    {plan.badge}
+                  </span>
+                </div>
+              )}
+
+              <div className="p-6 lg:p-8">
+                <div className="flex items-center gap-3 mb-3">
+                  <div
+                    className={`w-10 h-10 rounded-xl bg-gradient-to-br ${plan.color} flex items-center justify-center group-hover:scale-110 transition-transform`}
+                  >
+                    {plan.highlight ? (
+                      <Crown className="w-5 h-5 text-white" />
+                    ) : plan.id === 'yearly' ? (
+                      <Sparkles className="w-5 h-5 text-white" />
+                    ) : (
+                      <Zap className="w-5 h-5 text-white" />
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-neural-800">
+                      {plan.name}
+                    </h3>
+                  </div>
+                </div>
+                <p className="text-sm text-neural-500 mb-6">
+                  {plan.description}
+                </p>
+
+                <div className="flex items-baseline gap-1 mb-8">
+                  <span className="text-4xl lg:text-5xl font-extrabold text-neural-900">
+                    ${plan.price}
+                  </span>
+                  <span className="text-neural-400 text-lg">{plan.period}</span>
+                </div>
+
+                <ul className="space-y-3 mb-8">
+                  {plan.features.map((feature, i) => (
+                    <li key={i} className="flex items-start gap-3">
+                      <div
+                        className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 ${
+                          plan.highlight
+                            ? 'bg-brand-100 text-brand-600'
+                            : 'bg-green-100 text-green-600'
+                        }`}
+                      >
+                        <Check className="w-3 h-3" />
+                      </div>
+                      <span className="text-sm text-neural-600">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {isSubscribed ? (
+                  <div className="w-full py-3 rounded-xl bg-green-50 border border-green-200 text-center">
+                    <span className="text-green-600 font-semibold text-sm flex items-center justify-center gap-2">
+                      <Check className="w-4 h-4" />
+                      Active Subscription
                     </span>
                   </div>
-                )}
-
-                <div className="p-6 lg:p-8">
-                  <h3 className="text-xl font-bold text-white mb-1">{plan.name}</h3>
-                  <p className="text-sm text-gray-400 mb-6">{plan.description}</p>
-
-                  <div className="flex items-baseline gap-1 mb-8">
-                    <span className="text-4xl lg:text-5xl font-extrabold text-white">${plan.price}</span>
-                    <span className="text-gray-400 text-lg">{plan.period}</span>
-                  </div>
-
-                  <ul className="space-y-3 mb-8">
-                    {plan.features.map((feature, i) => (
-                      <li key={i} className="flex items-start gap-3">
+                ) : (
+                  <button
+                    onClick={() => handleSubscribe(plan.id)}
+                    disabled={!!loading}
+                    className={`w-full py-3 rounded-xl font-semibold text-sm transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                      plan.highlight
+                        ? 'bg-gradient-to-r from-brand-500 to-accent-500 hover:from-brand-600 hover:to-accent-600 text-white shadow-lg shadow-brand-500/25'
+                        : 'bg-neural-800 hover:bg-neural-900 text-white'
+                    }`}
+                  >
+                    {loading === plan.id ? (
+                      <span className="flex items-center justify-center gap-2">
                         <svg
-                          className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
-                            plan.highlight ? 'text-purple-400' : 'text-emerald-400'
-                          }`}
-                          fill="none"
+                          className="animate-spin h-4 w-4"
                           viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2.5}
                         >
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            fill="none"
+                          />
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                          />
                         </svg>
-                        <span className="text-gray-300 text-sm">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {isSubscribed ? (
-                    <div className="w-full py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-center">
-                      <span className="text-emerald-400 font-semibold text-sm">✓ Active Subscription</span>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => handleSubscribe(plan.id)}
-                      disabled={!!loading}
-                      className={`w-full py-3 rounded-xl font-semibold text-sm transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                        plan.highlight
-                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg shadow-purple-500/25'
-                          : 'bg-white/10 hover:bg-white/15 text-white border border-white/10'
-                      }`}
-                    >
-                      {loading === plan.id ? (
-                        <span className="flex items-center justify-center gap-2">
-                          <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                          </svg>
-                          Processing...
-                        </span>
-                      ) : (
-                        `Get ${plan.name} Plan`
-                      )}
-                    </button>
-                  )}
-                </div>
+                        Processing...
+                      </span>
+                    ) : (
+                      `Get ${plan.name} Plan`
+                    )}
+                  </button>
+                )}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+        </div>
 
-          {/* Footer info */}
-          <div className="mt-12 text-center space-y-4">
-            <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-500">
-              <span className="flex items-center gap-1.5">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
+        {/* Trust Badges */}
+        <div className="max-w-4xl mx-auto mb-12">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
+            <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-neural-500">
+              <span className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
+                  <Lock className="w-4 h-4 text-neural-600" />
+                </div>
                 Secure payment via Stripe
               </span>
-              <span className="flex items-center gap-1.5">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
+              <span className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
+                  <Shield className="w-4 h-4 text-neural-600" />
+                </div>
                 No auto-renewal
               </span>
-              <span className="flex items-center gap-1.5">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
+              <span className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
+                  <Zap className="w-4 h-4 text-neural-600" />
+                </div>
                 Instant access
               </span>
             </div>
-            <p className="text-sm text-gray-600">
-              All plans are one-time purchases. No recurring charges. Access expires at the end of your plan period.
+            <p className="text-center text-sm text-neural-400 mt-4">
+              All plans are one-time purchases. No recurring charges. Access
+              expires at the end of your plan period.
             </p>
-            <Link
-              href="/agents"
-              className="inline-block text-sm text-purple-400 hover:text-purple-300 transition-colors"
-            >
-              Looking for AI Agent subscriptions? →
-            </Link>
           </div>
         </div>
-      </section>
+
+        {/* CTA Section */}
+        <div className="max-w-4xl mx-auto mt-16">
+          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-white">
+            <h2 className="text-3xl font-bold mb-4">
+              Want AI Agent Subscriptions?
+            </h2>
+            <p className="text-lg opacity-90 mb-8">
+              Explore pricing for all 18 AI agents with unique personalities,
+              voice capabilities, and specialized skills.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                href="/pricing/overview"
+                className="btn-primary bg-white text-brand-600 hover:bg-neural-50 inline-flex items-center gap-2"
+              >
+                View Agent Pricing
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/agents"
+                className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 inline-flex items-center gap-2"
+              >
+                Explore AI Agents
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
