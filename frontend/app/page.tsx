@@ -150,16 +150,12 @@ export default function HomePage() {
       <AgentCardsMarquee />
 
       {/* Real-time Analytics Section - Image Left */}
-      <section className="section-padding bg-gradient-to-br from-neural-950 via-neural-900 to-brand-950 text-white overflow-hidden relative">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-brand-500 rounded-full filter blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent-500 rounded-full filter blur-3xl"></div>
-        </div>
+      <section className="section-padding bg-gray-50 overflow-hidden relative">
         <div className="container-custom relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left - Image */}
             <div className="relative order-2 lg:order-1">
-              <div className="relative rounded-2xl shadow-2xl border border-brand-500/20 overflow-hidden h-[400px] md:h-[450px]">
+              <div className="relative rounded-2xl shadow-lg border border-neural-200 overflow-hidden h-[400px] md:h-[450px]">
                 <Image
                   src="/images/products/analytics-dashboard.jpeg"
                   alt="Real-time Analytics"
@@ -168,35 +164,35 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-brand-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-xl shadow-brand-500/20">
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-brand-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/25">
                 <span className="text-4xl">📊</span>
               </div>
-              <div className="absolute -top-4 -right-4 bg-neural-800/80 backdrop-blur-sm rounded-xl p-4 border border-brand-500/30 hidden lg:block">
-                <div className="text-2xl font-bold text-brand-400">Live</div>
-                <div className="text-xs text-neural-300">Real-time Data</div>
+              <div className="absolute -top-4 -right-4 bg-white rounded-xl p-4 border border-neural-200 shadow-md hidden lg:block">
+                <div className="text-2xl font-bold bg-gradient-to-r from-brand-600 to-accent-600 bg-clip-text text-transparent">Live</div>
+                <div className="text-xs text-neural-500">Real-time Data</div>
               </div>
             </div>
             
             {/* Right - Content */}
             <div className="order-1 lg:order-2">
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-brand-500/15 rounded-full text-brand-300 text-sm font-medium mb-6 border border-brand-500/20">
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-brand-50 rounded-full text-brand-600 text-sm font-medium mb-6 border border-brand-200">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
                 Real-time Analytics
               </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight text-neural-800">
                 Monitor Your AI
-                <span className="bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent"> In Real-time</span>
+                <span className="bg-gradient-to-r from-brand-600 to-accent-600 bg-clip-text text-transparent"> In Real-time</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-neural-600 mb-8 leading-relaxed">
                 Comprehensive dashboards, usage analytics, and performance insights. Track conversations, measure engagement, and optimize your AI interactions.
               </p>
               <ul className="space-y-4 mb-8">
                 {['Live conversation tracking', 'Usage & engagement metrics', 'Performance insights', 'Custom reporting dashboards', 'Export data anytime'].map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-3 text-neural-200">
-                    <span className="flex-shrink-0 w-6 h-6 bg-brand-500/20 rounded-full flex items-center justify-center">
-                      <svg className="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <li key={idx} className="flex items-center gap-3 text-neural-700">
+                    <span className="flex-shrink-0 w-6 h-6 bg-brand-100 rounded-full flex items-center justify-center">
+                      <svg className="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     </span>
@@ -216,33 +212,29 @@ export default function HomePage() {
       </section>
 
       {/* Enterprise Security Section - Image Right */}
-      <section className="section-padding bg-gradient-to-br from-neural-900 via-brand-950 to-neural-950 text-white overflow-hidden relative">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-96 h-96 bg-accent-500 rounded-full filter blur-3xl"></div>
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-brand-500 rounded-full filter blur-3xl animate-pulse"></div>
-        </div>
+      <section className="section-padding bg-white overflow-hidden relative">
         <div className="container-custom relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left - Content */}
             <div>
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-brand-500/15 rounded-full text-brand-300 text-sm font-medium mb-6 border border-brand-500/20">
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-brand-50 rounded-full text-brand-600 text-sm font-medium mb-6 border border-brand-200">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
                 Enterprise Security
               </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight text-neural-800">
                 Bank-Level
-                <span className="bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent"> Protection</span>
+                <span className="bg-gradient-to-r from-brand-600 to-accent-600 bg-clip-text text-transparent"> Protection</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-neural-600 mb-8 leading-relaxed">
                 SOC 2 compliance, end-to-end encryption, and privacy-first architecture. Your data stays protected and confidential at all times.
               </p>
               <ul className="space-y-4 mb-8">
                 {['End-to-end encryption', 'SOC 2 Type II certified', 'GDPR & HIPAA compliant', 'Privacy-first architecture', 'Regular security audits'].map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-3 text-neural-200">
-                    <span className="flex-shrink-0 w-6 h-6 bg-brand-500/20 rounded-full flex items-center justify-center">
-                      <svg className="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <li key={idx} className="flex items-center gap-3 text-neural-700">
+                    <span className="flex-shrink-0 w-6 h-6 bg-brand-100 rounded-full flex items-center justify-center">
+                      <svg className="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     </span>
@@ -260,7 +252,7 @@ export default function HomePage() {
             
             {/* Right - Image */}
             <div className="relative">
-              <div className="relative rounded-2xl shadow-2xl border border-brand-500/20 overflow-hidden h-[400px] md:h-[450px]">
+              <div className="relative rounded-2xl shadow-lg border border-neural-200 overflow-hidden h-[400px] md:h-[450px]">
                 <Image
                   src="/images/products/enterprise-security.jpeg"
                   alt="Enterprise Security"
@@ -269,12 +261,12 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-brand-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-xl shadow-brand-500/20">
+              <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-brand-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/25">
                 <span className="text-4xl">🔒</span>
               </div>
-              <div className="absolute -top-4 -left-4 bg-neural-800/80 backdrop-blur-sm rounded-xl p-4 border border-brand-500/30 hidden lg:block">
-                <div className="text-2xl font-bold text-brand-400">100%</div>
-                <div className="text-xs text-neural-300">Secure</div>
+              <div className="absolute -top-4 -left-4 bg-white rounded-xl p-4 border border-neural-200 shadow-md hidden lg:block">
+                <div className="text-2xl font-bold bg-gradient-to-r from-brand-600 to-accent-600 bg-clip-text text-transparent">100%</div>
+                <div className="text-xs text-neural-500">Secure</div>
               </div>
             </div>
           </div>
@@ -282,16 +274,12 @@ export default function HomePage() {
       </section>
 
       {/* Environment Configuration Section - Image Left */}
-      <section className="section-padding bg-gradient-to-br from-brand-950 via-neural-900 to-neural-950 text-white overflow-hidden relative">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-brand-500 rounded-full filter blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent-500 rounded-full filter blur-3xl"></div>
-        </div>
+      <section className="section-padding bg-gray-50 overflow-hidden relative">
         <div className="container-custom relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left - Image */}
             <div className="relative order-2 lg:order-1">
-              <div className="relative rounded-2xl shadow-2xl border border-brand-500/20 overflow-hidden h-[400px] md:h-[450px]">
+              <div className="relative rounded-2xl shadow-lg border border-neural-200 overflow-hidden h-[400px] md:h-[450px]">
                 <Image
                   src="/images/products/environment-config.jpeg"
                   alt="Environment Configuration"
@@ -300,35 +288,35 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-brand-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-xl shadow-brand-500/20">
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-brand-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/25">
                 <span className="text-4xl">⚙️</span>
               </div>
-              <div className="absolute -top-4 -right-4 bg-neural-800/80 backdrop-blur-sm rounded-xl p-4 border border-brand-500/30 hidden lg:block">
-                <div className="text-2xl font-bold text-brand-400">Easy</div>
-                <div className="text-xs text-neural-300">Setup</div>
+              <div className="absolute -top-4 -right-4 bg-white rounded-xl p-4 border border-neural-200 shadow-md hidden lg:block">
+                <div className="text-2xl font-bold bg-gradient-to-r from-brand-600 to-accent-600 bg-clip-text text-transparent">Easy</div>
+                <div className="text-xs text-neural-500">Setup</div>
               </div>
             </div>
             
             {/* Right - Content */}
             <div className="order-1 lg:order-2">
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-brand-500/15 rounded-full text-brand-300 text-sm font-medium mb-6 border border-brand-500/20">
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-brand-50 rounded-full text-brand-600 text-sm font-medium mb-6 border border-brand-200">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894zM15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
                 Environment Setup
               </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight text-neural-800">
                 Configure Your
-                <span className="bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent"> AI Services</span>
+                <span className="bg-gradient-to-r from-brand-600 to-accent-600 bg-clip-text text-transparent"> AI Services</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-neural-600 mb-8 leading-relaxed">
                 Set up API keys and configure multilingual AI services with our comprehensive environment variable guide. Quick setup, powerful results.
               </p>
               <ul className="space-y-4 mb-8">
                 {['Simple API key setup', 'Multi-provider support', 'Environment variables guide', 'Multilingual AI services', 'Detailed documentation'].map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-3 text-neural-200">
-                    <span className="flex-shrink-0 w-6 h-6 bg-brand-500/20 rounded-full flex items-center justify-center">
-                      <svg className="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <li key={idx} className="flex items-center gap-3 text-neural-700">
+                    <span className="flex-shrink-0 w-6 h-6 bg-brand-100 rounded-full flex items-center justify-center">
+                      <svg className="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     </span>
