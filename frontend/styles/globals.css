@@ -755,8 +755,11 @@ textarea::placeholder {
 }
 
 .dark-theme .prose-strong\:text-brand-600,
-.dark-theme .prose strong {
+.dark-theme .prose strong,
+.dark-theme .prose strong.text-brand-600 {
   color: #a78bfa !important;
+  -webkit-text-fill-color: #a78bfa !important;
+  background: none !important;
 }
 
 .dark-theme .prose-a\:text-brand-600,

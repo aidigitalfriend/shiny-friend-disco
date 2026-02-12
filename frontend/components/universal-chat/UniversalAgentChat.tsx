@@ -2549,11 +2549,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                             </li>
                           );
                         },
-                        // Custom strong/bold text with gradient
+                        // Custom strong/bold text – clean colored text, no background
                         strong({ children, ...props }) {
                           return (
                             <strong
-                              className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-accent-600"
+                              className="font-semibold text-brand-600"
                               {...props}
                             >
                               {children}
