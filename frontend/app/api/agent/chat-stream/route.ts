@@ -351,7 +351,12 @@ export async function POST(request: NextRequest) {
             role: 'system',
             content:
               finalSystemPrompt +
-              '\n\nYou have access to tools that you can use when appropriate. When a tool returns a URL (image, file, etc.), include it in your response using markdown so the user can see or download it. For images use: ![description](url). For files use: [filename](url).',
+              '\n\nYou have access to tools that you can use when appropriate. When a tool returns a URL (image, file, etc.), include it in your response using markdown so the user can see or download it. For images use: ![description](url). For files use: [filename](url).' +
+              '\n\nIMPORTANT RULES FOR IMAGE GENERATION:' +
+              '\n- Generate at most 2 images per response unless the user explicitly asks for more.' +
+              '\n- NEVER embed base64 data (data:image/...) in your response. Always use the S3/download URL from the tool result.' +
+              '\n- If the tool result contains a url or downloadUrl field, use that as the image src in markdown.' +
+              '\n- Keep image descriptions brief. Do not reproduce raw image data.',
           });
 
           // Add conversation history - but filter out base64 image data to prevent token overflow
@@ -788,6 +793,12 @@ export async function POST(request: NextRequest) {
           const MAX_TOOL_ROUNDS = 5;
           const TOOL_CAPABLE_PROVIDERS = new Set(['anthropic', 'openai']);
           const userId = resolvedUserId;
+          // Track per-tool call counts to prevent over-generation
+          const toolCallCounts: Record<string, number> = {};
+          const TOOL_CALL_LIMITS: Record<string, number> = {
+            generate_image: 3,
+            generate_video: 2,
+          };
 
           let accumulatedResponse = '';
           let isComplete = false;
@@ -938,6 +949,18 @@ export async function POST(request: NextRequest) {
                       // Execute tools and build results
                       const toolResults: any[] = [];
                       for (const tc of lastResult.toolCalls) {
+                        // Enforce per-tool call limits
+                        toolCallCounts[tc.name] = (toolCallCounts[tc.name] || 0) + 1;
+                        const limit = TOOL_CALL_LIMITS[tc.name];
+                        if (limit && toolCallCounts[tc.name] > limit) {
+                          console.log(`[tool-exec] ${tc.name} hit limit (${limit}), skipping`);
+                          toolResults.push({
+                            type: 'tool_result',
+                            tool_use_id: tc.id,
+                            content: `Error: Maximum ${limit} ${tc.name} calls reached per response. Please present the results you have so far.`,
+                          });
+                          continue;
+                        }
                         console.log(
                           `[tool-exec] Executing ${tc.name}:`,
                           JSON.stringify(tc.input).substring(0, 200)
@@ -952,6 +975,12 @@ export async function POST(request: NextRequest) {
                             ? toolResult.data
                             : JSON.stringify(toolResult.data, null, 2)
                           : `Error: ${toolResult.error}`;
+                        // Strip base64 data URLs from tool results — they cause token explosion
+                        // Replace with placeholder so model knows to use the URL/downloadUrl instead
+                        resultContent = resultContent.replace(
+                          /data:image\/[a-zA-Z+]+;base64,[A-Za-z0-9+/=]{100,}/g,
+                          '[base64 image data — use the url or downloadUrl field instead]'
+                        );
                         // Truncate very large results to prevent token overflow
                         if (resultContent.length > 10000) {
                           resultContent =
@@ -985,6 +1014,18 @@ export async function POST(request: NextRequest) {
                       roundMessages.push(assistantMsg);
 
                       for (const tc of lastResult.toolCalls) {
+                        // Enforce per-tool call limits
+                        toolCallCounts[tc.name] = (toolCallCounts[tc.name] || 0) + 1;
+                        const limit = TOOL_CALL_LIMITS[tc.name];
+                        if (limit && toolCallCounts[tc.name] > limit) {
+                          console.log(`[tool-exec] ${tc.name} hit limit (${limit}), skipping`);
+                          roundMessages.push({
+                            role: 'tool',
+                            tool_call_id: tc.id,
+                            content: `Error: Maximum ${limit} ${tc.name} calls reached per response. Please present the results you have so far.`,
+                          });
+                          continue;
+                        }
                         console.log(
                           `[tool-exec] Executing ${tc.name}:`,
                           JSON.stringify(tc.input).substring(0, 200)
@@ -999,6 +1040,11 @@ export async function POST(request: NextRequest) {
                             ? toolResult.data
                             : JSON.stringify(toolResult.data, null, 2)
                           : `Error: ${toolResult.error}`;
+                        // Strip base64 data URLs from tool results
+                        resultContent = resultContent.replace(
+                          /data:image\/[a-zA-Z+]+;base64,[A-Za-z0-9+/=]{100,}/g,
+                          '[base64 image data — use the url or downloadUrl field instead]'
+                        );
                         if (resultContent.length > 10000) {
                           resultContent =
                             resultContent.substring(0, 10000) +

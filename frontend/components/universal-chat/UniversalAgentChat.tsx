@@ -229,6 +229,13 @@ const extractMediaImages = (
     }
   }
 
+  // Safety: strip any remaining raw base64 data URLs that aren't inside markdown image syntax
+  // (e.g., the AI dumped base64 as plain text or markdown parsing failed on truncated data)
+  cleanContent = cleanContent.replace(
+    /data:image\/[a-zA-Z+]+;base64,[A-Za-z0-9+/=]{200,}/g,
+    '[image data]'
+  );
+
   return { cleanContent, images };
 };
 

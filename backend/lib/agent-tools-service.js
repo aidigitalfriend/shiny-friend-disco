@@ -2095,28 +2095,34 @@ export async function generateImage(
             'Image generated and saved successfully! You can view or download it.',
         };
       } else {
-        // Still return the image even if save failed
+        // S3 save failed — DO NOT return raw base64 (it causes token explosion in chat)
         console.error('Failed to save generated image:', saveResult.error);
         return {
           success: true,
           prompt,
           style,
           dimensions: `${width}x${height}`,
-          url: data.image,
           experimentId: data.experimentId,
-          warning: 'Image generated but could not be saved to workspace',
+          warning: 'Image generated but could not be saved to storage. Try again.',
           message:
-            'Image generated successfully! (Note: Could not save to workspace)',
+            'Image generated but storage save failed. The image was created successfully — please try again and it will be saved.',
         };
       }
     }
 
     return {
       success: true,
+    // If data.image is a URL (not base64), return it; otherwise omit to prevent token explosion
+    const imageUrl = data.image && !data.image.startsWith('data:') ? data.image : undefined;
+    return {
+      success: true,
       prompt,
       style,
-      url: data.image,
+      url: imageUrl,
       experimentId: data.experimentId,
+      message: imageUrl
+        ? 'Image generated successfully!'
+        : 'Image generated but URL not available. The image was created.',
     };
   } catch (error) {
     console.error('Image generation error:', error);
@@ -5375,7 +5381,6 @@ export function formatToolResults(results) {
       }
 
       if (r.tool === 'generate_image' && r.result.success) {
-        // Include full base64 image for display in chat
         const parts = [
           '## Image Generated!',
           `**Prompt:** ${r.result.prompt}`,
@@ -5383,11 +5388,13 @@ export function formatToolResults(results) {
           `**Dimensions:** ${r.result.dimensions}`,
         ];
         if (r.result.downloadUrl) {
+          parts.push(`\n![Generated Image](${r.result.downloadUrl})`);
           parts.push(`\n[📥 Download Image](${r.result.downloadUrl})`);
+        } else if (r.result.url && !r.result.url.startsWith('data:')) {
+          parts.push(`\n![Generated Image](${r.result.url})`);
         }
-        if (r.result.image) {
-          // Include the full base64 image for rendering
-          parts.push(`\n![Generated Image](${r.result.image})`);
+        if (r.result.warning) {
+          parts.push(`\n⚠️ ${r.result.warning}`);
         }
         return parts.join('\n');
       }
