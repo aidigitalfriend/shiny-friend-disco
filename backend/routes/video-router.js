@@ -15,8 +15,10 @@ import {
   getUsageInfo,
   VIDEO_MODELS,
   VIDEO_RATIOS,
+  IMAGE_VIDEO_RATIOS,
 } from '../services/video-generation-service.js';
 import { rateLimiters } from '../lib/cache.js';
+import { requireAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
@@ -29,9 +31,9 @@ const router = express.Router();
  *   - ratio: Video aspect ratio (landscape, portrait, square, widescreen)
  *   - duration: Duration in seconds (5 or 10)
  */
-router.post('/generate', rateLimiters.agent, async (req, res) => {
+router.post('/generate', requireAuth, rateLimiters.agent, async (req, res) => {
   try {
-    const { prompt, ratio = 'widescreen', duration = 5, userId } = req.body;
+    const { prompt, ratio = 'widescreen', duration = 5, model, userId } = req.body;
     
     if (!prompt || typeof prompt !== 'string') {
       return res.status(400).json({
@@ -58,6 +60,7 @@ router.post('/generate', rateLimiters.agent, async (req, res) => {
       prompt,
       ratio,
       duration: parseInt(duration) || 5,
+      model: model || undefined,
       userId: userId || req.userId || 'anonymous',
     });
     
@@ -99,9 +102,9 @@ router.post('/generate', rateLimiters.agent, async (req, res) => {
  *   - ratio: Video aspect ratio
  *   - duration: Duration in seconds (5 or 10)
  */
-router.post('/generate-from-image', rateLimiters.agent, async (req, res) => {
+router.post('/generate-from-image', requireAuth, rateLimiters.agent, async (req, res) => {
   try {
-    const { prompt, imageUrl, ratio = 'widescreen', duration = 5, userId } = req.body;
+    const { prompt, imageUrl, ratio = 'widescreen', duration = 5, model, userId } = req.body;
     
     if (!prompt || typeof prompt !== 'string') {
       return res.status(400).json({
@@ -122,6 +125,7 @@ router.post('/generate-from-image', rateLimiters.agent, async (req, res) => {
       imageUrl,
       ratio,
       duration: parseInt(duration) || 5,
+      model: model || undefined,
       userId: userId || req.userId || 'anonymous',
     });
     
@@ -158,7 +162,7 @@ router.post('/generate-from-image', rateLimiters.agent, async (req, res) => {
  * GET /api/video/status/:taskId
  * Check the status of a video generation task
  */
-router.get('/status/:taskId', async (req, res) => {
+router.get('/status/:taskId', requireAuth, async (req, res) => {
   try {
     const { taskId } = req.params;
     
@@ -198,7 +202,7 @@ router.get('/status/:taskId', async (req, res) => {
  * Query:
  *   - timeout: Max wait time in ms (default: 120000)
  */
-router.post('/wait/:taskId', async (req, res) => {
+router.post('/wait/:taskId', requireAuth, async (req, res) => {
   try {
     const { taskId } = req.params;
     const { timeout = 120000 } = req.query;
@@ -239,7 +243,7 @@ router.post('/wait/:taskId', async (req, res) => {
  * DELETE /api/video/cancel/:taskId
  * Cancel a video generation task
  */
-router.delete('/cancel/:taskId', async (req, res) => {
+router.delete('/cancel/:taskId', requireAuth, async (req, res) => {
   try {
     const { taskId } = req.params;
     
@@ -275,15 +279,26 @@ router.get('/models', (req, res) => {
     success: true,
     data: {
       models: Object.values(VIDEO_MODELS),
+      textToVideoRatios: Object.entries(VIDEO_RATIOS).map(([name, value]) => ({
+        name,
+        value,
+        label: name.charAt(0).toUpperCase() + name.slice(1),
+      })),
+      imageToVideoRatios: Object.entries(IMAGE_VIDEO_RATIOS).map(([name, value]) => ({
+        name,
+        value,
+        label: name.charAt(0).toUpperCase() + name.slice(1),
+      })),
+      // Keep backward compatible "ratios" key
       ratios: Object.entries(VIDEO_RATIOS).map(([name, value]) => ({
         name,
         value,
         label: name.charAt(0).toUpperCase() + name.slice(1),
       })),
-      durations: [
-        { value: 5, label: '5 seconds' },
-        { value: 10, label: '10 seconds' },
-      ],
+      durations: Array.from({ length: 9 }, (_, i) => ({
+        value: i + 2,
+        label: `${i + 2} seconds`,
+      })),
     },
   });
 });

@@ -1,42 +1,81 @@
 /**
  * Video Generation Service - RunwayML Integration
  * 
- * Provides text-to-video generation using RunwayML's Gen-3 Alpha Turbo model
- * for creating AI-generated videos from text prompts (story descriptions).
+ * Provides text-to-video and image-to-video generation using RunwayML API.
+ * Text-to-video uses gen4.5 model; image-to-video uses gen4_turbo model.
+ * 
+ * API Reference: https://docs.dev.runwayml.com/api
  */
 
 import RunwayML from '@runwayml/sdk';
 
-// Initialize RunwayML client
+// Initialize RunwayML client (singleton-ish)
+let _client = null;
 const getRunwayClient = () => {
+  if (_client) return _client;
   const apiKey = process.env.RUNWAYML_API_KEY;
   if (!apiKey) {
     throw new Error('RUNWAYML_API_KEY is not configured');
   }
-  return new RunwayML({ apiKey });
+  _client = new RunwayML({ apiKey });
+  return _client;
 };
 
 /**
  * Available video models and their configurations
+ * Updated per RunwayML API docs (2024-11-06 version)
  */
 export const VIDEO_MODELS = {
-  'gen3a_turbo': {
-    id: 'gen3a_turbo',
-    name: 'Gen-3 Alpha Turbo',
-    description: 'Fast, high-quality video generation',
+  'gen4.5': {
+    id: 'gen4.5',
+    name: 'Gen-4.5',
+    description: 'Latest high-quality text-to-video and image-to-video',
     maxDuration: 10,
     defaultDuration: 5,
+    supportsTextToVideo: true,
+    supportsImageToVideo: true,
+  },
+  'gen4_turbo': {
+    id: 'gen4_turbo',
+    name: 'Gen-4 Turbo',
+    description: 'Fast image-to-video generation',
+    maxDuration: 10,
+    defaultDuration: 5,
+    supportsTextToVideo: false,
+    supportsImageToVideo: true,
+  },
+  'veo3.1': {
+    id: 'veo3.1',
+    name: 'Veo 3.1',
+    description: 'Google Veo 3.1 video generation',
+    maxDuration: 10,
+    defaultDuration: 8,
+    supportsTextToVideo: true,
+    supportsImageToVideo: true,
   },
 };
 
+/** Default models per generation type */
+const DEFAULT_TEXT_MODEL = 'gen4.5';
+const DEFAULT_IMAGE_MODEL = 'gen4_turbo';
+
 /**
- * Video aspect ratios
+ * Video aspect ratios — text-to-video only supports landscape/portrait
+ * Image-to-video supports a wider set
  */
 export const VIDEO_RATIOS = {
-  'landscape': '1280:768',   // 16:9 landscape
-  'portrait': '768:1280',    // 9:16 portrait (mobile)
-  'square': '1024:1024',     // 1:1 square
-  'widescreen': '1280:720',  // HD widescreen
+  'landscape': '1280:720',   // HD landscape (text + image)
+  'portrait': '720:1280',    // HD portrait  (text + image)
+  'widescreen': '1280:720',  // alias for landscape
+};
+
+export const IMAGE_VIDEO_RATIOS = {
+  'landscape': '1280:720',
+  'portrait': '720:1280',
+  'square': '960:960',
+  'widescreen': '1584:672',
+  'cinematic': '1104:832',
+  'tall': '832:1104',
 };
 
 /**
@@ -53,24 +92,30 @@ export async function generateTextToVideo({
   prompt,
   ratio = 'widescreen',
   duration = 5,
+  model = DEFAULT_TEXT_MODEL,
   userId = 'anonymous',
 }) {
   try {
     const client = getRunwayClient();
     
-    // Validate and map ratio
+    // Text-to-video only supports 1280:720 and 720:1280
     const videoRatio = VIDEO_RATIOS[ratio] || VIDEO_RATIOS.widescreen;
     
-    // Validate duration (RunwayML supports 5 or 10 seconds)
-    const validDuration = duration === 10 ? 10 : 5;
+    // RunwayML accepts integer 2-10 seconds
+    const validDuration = Math.max(2, Math.min(10, Math.round(parseInt(duration) || 5)));
+    
+    // Only gen4.5, veo3.1, veo3.1_fast, veo3 are valid for text-to-video
+    const validModel = ['gen4.5', 'veo3.1', 'veo3.1_fast', 'veo3'].includes(model)
+      ? model
+      : DEFAULT_TEXT_MODEL;
     
     console.log(`[VideoGen] Starting text-to-video generation for user ${userId}`);
-    console.log(`[VideoGen] Prompt: ${prompt.substring(0, 100)}...`);
+    console.log(`[VideoGen] Model: ${validModel}, Prompt: ${prompt.substring(0, 100)}...`);
     console.log(`[VideoGen] Ratio: ${videoRatio}, Duration: ${validDuration}s`);
     
     // Create text-to-video task
     const task = await client.textToVideo.create({
-      model: 'gen3a_turbo',
+      model: validModel,
       promptText: prompt,
       ratio: videoRatio,
       duration: validDuration,
@@ -133,20 +178,27 @@ export async function generateImageToVideo({
   imageUrl,
   ratio = 'widescreen',
   duration = 5,
+  model = DEFAULT_IMAGE_MODEL,
   userId = 'anonymous',
 }) {
   try {
     const client = getRunwayClient();
     
-    const videoRatio = VIDEO_RATIOS[ratio] || VIDEO_RATIOS.widescreen;
-    const validDuration = duration === 10 ? 10 : 5;
+    // Image-to-video supports wider set of ratios
+    const videoRatio = IMAGE_VIDEO_RATIOS[ratio] || IMAGE_VIDEO_RATIOS.landscape;
+    const validDuration = Math.max(2, Math.min(10, Math.round(parseInt(duration) || 5)));
+    
+    // Valid image-to-video models: gen4.5, gen4_turbo, veo3.1, gen3a_turbo, veo3.1_fast, veo3
+    const validModel = ['gen4.5', 'gen4_turbo', 'veo3.1', 'gen3a_turbo', 'veo3.1_fast', 'veo3'].includes(model)
+      ? model
+      : DEFAULT_IMAGE_MODEL;
     
     console.log(`[VideoGen] Starting image-to-video for user ${userId}`);
-    console.log(`[VideoGen] Image: ${imageUrl}`);
+    console.log(`[VideoGen] Model: ${validModel}, Image: ${imageUrl}`);
     console.log(`[VideoGen] Prompt: ${prompt.substring(0, 100)}...`);
     
     const task = await client.imageToVideo.create({
-      model: 'gen4_turbo',
+      model: validModel,
       promptImage: imageUrl,
       promptText: prompt,
       ratio: videoRatio,
@@ -295,6 +347,7 @@ export async function waitForVideo(taskId, maxWaitMs = 300000, pollIntervalMs = 
 
 /**
  * Get organization usage/credits info
+ * API returns: { tier: { maxMonthlyCreditSpend, models }, creditBalance, usage: { models } }
  */
 export async function getUsageInfo() {
   try {
@@ -304,8 +357,12 @@ export async function getUsageInfo() {
     
     return {
       success: true,
-      organization: org.name,
-      credits: org.credits,
+      organization: {
+        creditBalance: org.creditBalance,
+        tier: org.tier,
+        usage: org.usage,
+      },
+      credits: org.creditBalance,
     };
   } catch (error) {
     console.error('[VideoGen] Error getting usage:', error);
@@ -325,4 +382,5 @@ export default {
   getUsageInfo,
   VIDEO_MODELS,
   VIDEO_RATIOS,
+  IMAGE_VIDEO_RATIOS,
 };
