@@ -130,71 +130,77 @@ interface ExtractedImage {
   alt: string;
 }
 
-// Remove roleplay action text (like *shifts slightly*, *looks around*, etc.)
+// Remove roleplay action text (like *shifts slightly*, *Throws hands dramatically*, etc.)
 // These are the AI's internal "brain" actions that shouldn't be shown to users
 const cleanRoleplayActions = (content: string): string => {
   // Split content to protect code blocks from being modified
   const parts = content.split(/(```[\s\S]*?```)/g);
+
+  // Comprehensive list of action/roleplay verbs (lowercase) — covers all common stage directions
+  const actionVerbs = new Set([
+    'shifts', 'looks', 'sighs', 'gasps', 'laughs', 'nods', 'waves', 'pauses',
+    'smiles', 'grins', 'winks', 'clears', 'leans', 'stands', 'sits', 'walks',
+    'turns', 'adjusts', 'gestures', 'chuckles', 'whispers', 'shrugs', 'snaps',
+    'claps', 'rolls', 'raises', 'crosses', 'taps', 'scratches', 'stretches',
+    'flexes', 'cracks', 'throws', 'dramatically', 'flourishes', 'strikes',
+    'bows', 'curtsies', 'twirls', 'spins', 'dances', 'jumps', 'leaps',
+    'gasping', 'laughing', 'smiling', 'grinning', 'winking', 'nodding',
+    'waving', 'pointing', 'gazing', 'staring', 'glancing', 'peeking',
+    'sobbing', 'crying', 'weeping', 'sniffling', 'beaming', 'blushing',
+    'frowning', 'scowling', 'pouting', 'squealing', 'giggling', 'cackling',
+    'screaming', 'yelling', 'shouting', 'whispering', 'murmuring', 'muttering',
+    'exclaims', 'excitedly', 'nervously', 'proudly', 'sadly', 'happily',
+    'angrily', 'softly', 'gently', 'firmly', 'playfully', 'mischievously',
+    'thoughtfully', 'carefully', 'eagerly', 'enthusiastically', 'passionately',
+    'grabs', 'holds', 'clutches', 'hugs', 'embraces', 'squeezes', 'pats',
+    'rubs', 'strokes', 'caresses', 'pulls', 'pushes', 'tugs', 'yanks',
+    'places', 'puts', 'sets', 'drops', 'picks', 'lifts', 'reaches',
+    'steps', 'moves', 'rushes', 'runs', 'dashes', 'charges', 'strides',
+    'stumbles', 'trips', 'falls', 'slides', 'glides', 'floats', 'flies',
+    'poses', 'posing', 'posed', 'cape', 'heart', 'hands', 'eyes', 'hair',
+    'chest', 'chin', 'hand', 'finger', 'fist', 'arm', 'arms',
+  ]);
 
   return parts
     .map((part, i) => {
       // Odd-indexed parts are code blocks — leave them untouched
       if (i % 2 === 1) return part;
 
-      // Only in non-code text: remove roleplay *action text*
-      // Match *action text* that looks like stage directions (short, no markdown formatting)
-      // Avoid matching **bold** or ***emphasis*** or *multi-word markdown formatting*
+      // Remove roleplay *action text* — single asterisk italic (not **bold** or ***bold-italic***)
+      // Match *word word word* patterns (2-15 words inside single asterisks)
       return part
         .replace(
-          /(?<!\*)\*(?!\*)((?:[\w]+ ){0,6}[\w]+)(?<!\*)\*(?!\*)/g,
-          (match, inner) => {
-            // Only remove if it looks like a roleplay action (verb-like short phrases)
-            const actionWords = [
-              'shifts',
-              'looks',
-              'sighs',
-              'gasps',
-              'laughs',
-              'nods',
-              'waves',
-              'pauses',
-              'smiles',
-              'grins',
-              'winks',
-              'clears',
-              'leans',
-              'stands',
-              'sits',
-              'walks',
-              'turns',
-              'adjusts',
-              'gestures',
-              'chuckles',
-              'whispers',
-              'shrugs',
-              'snaps',
-              'claps',
-              'rolls',
-              'raises',
-              'crosses',
-              'taps',
-              'scratches',
-              'stretches',
-              'flexes',
-              'cracks',
-            ];
-            const firstWord = inner.trim().split(/\s+/)[0]?.toLowerCase();
-            if (
-              actionWords.some(
-                (w) => firstWord === w || inner.toLowerCase().includes(w)
-              )
-            ) {
+          /(?<!\*)\*(?!\*)([^*\n]{2,120})(?<!\*)\*(?!\*)/g,
+          (match, inner: string) => {
+            const trimmed = inner.trim();
+            // Skip if it looks like inline code reference or single word emphasis
+            if (!trimmed.includes(' ')) return match;
+            
+            const words = trimmed.split(/\s+/);
+            const lowerWords = words.map(w => w.toLowerCase().replace(/[^a-z]/g, ''));
+
+            // Check 1: Starts with a capital letter (stage directions typically do)
+            const startsWithCapital = /^[A-Z]/.test(trimmed);
+
+            // Check 2: Contains any known action/roleplay verb
+            const hasActionVerb = lowerWords.some(w => actionVerbs.has(w));
+
+            // Check 3: Contains adverbs ending in -ly (dramatically, excitedly, etc.)
+            const hasAdverb = lowerWords.some(w => w.endsWith('ly') && w.length > 3);
+
+            // Check 4: Contains verb+ing pattern (gasping, laughing, etc.)
+            const hasGerund = lowerWords.some(w => w.endsWith('ing') && w.length > 4);
+
+            // Strip if: has action verbs, OR starts with capital + has adverb/gerund
+            if (hasActionVerb || (startsWithCapital && (hasAdverb || hasGerund))) {
               return '';
             }
+
             return match; // Keep legitimate italic text
           }
         )
-        .replace(/  +/g, ' '); // Only collapse multiple SPACES (not newlines)
+        .replace(/  +/g, ' ') // Collapse multiple spaces
+        .replace(/^\s*\n/gm, ''); // Remove blank lines left by stripped actions
     })
     .join('');
 };
@@ -221,6 +227,23 @@ const extractMediaImages = (
       continue;
     }
 
+    // Extract DALL-E direct URLs
+    if (src.includes('oaidalleapiprodscus.blob.core.windows.net') || src.includes('dalle')) {
+      images.push({ src, alt });
+      cleanContent = cleanContent.replace(fullMatch, '');
+      continue;
+    }
+
+    // Extract any other remote image URL (https:// ending in image extension or containing image-related paths)
+    if (src.startsWith('https://') && (
+      /\.(png|jpg|jpeg|gif|webp|svg|bmp)(\?|$)/i.test(src) ||
+      src.includes('/images/') || src.includes('/generated/') || src.includes('/uploads/')
+    )) {
+      images.push({ src, alt });
+      cleanContent = cleanContent.replace(fullMatch, '');
+      continue;
+    }
+
     // Extract large base64 images (legacy/fallback path)
     if (src.startsWith('data:image/') && src.length > 1000) {
       images.push({ src, alt });
@@ -230,11 +253,30 @@ const extractMediaImages = (
   }
 
   // Safety: strip any remaining raw base64 data URLs that aren't inside markdown image syntax
-  // (e.g., the AI dumped base64 as plain text or markdown parsing failed on truncated data)
   cleanContent = cleanContent.replace(
     /data:image\/[a-zA-Z+]+;base64,[A-Za-z0-9+/=]{200,}/g,
     '[image data]'
   );
+
+  // Strip raw URLs that appear as plain text (S3, DALL-E, or any long https:// URL with image-related content)
+  // These show up when the AI dumps the URL as text before/after the markdown image
+  cleanContent = cleanContent.replace(
+    /https?:\/\/[^\s)>\]]+\.s3\.[^\s)>\]]+/g,
+    ''
+  );
+  cleanContent = cleanContent.replace(
+    /https?:\/\/oaidalleapiprodscus\.blob\.core\.windows\.net[^\s)>\]]*/g,
+    ''
+  );
+
+  // Strip markdown download links for images (e.g., [📥 Download Image](url))
+  cleanContent = cleanContent.replace(
+    /\[📥[^\]]*\]\([^)]+\)/g,
+    ''
+  );
+
+  // Clean up leftover empty lines and excessive whitespace
+  cleanContent = cleanContent.replace(/\n{3,}/g, '\n\n').trim();
 
   return { cleanContent, images };
 };
@@ -2191,6 +2233,15 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                   alt: image.alt,
                                 })
                               }
+                              onError={(e) => {
+                                const target = e.target as HTMLImageElement;
+                                if (!target.dataset.retried) {
+                                  target.dataset.retried = 'true';
+                                  if (target.src.includes('amazonaws.com') && !target.src.includes('?')) {
+                                    target.src = target.src + '?t=' + Date.now();
+                                  }
+                                }
+                              }}
                             />
                             <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
                               <button
@@ -3100,6 +3151,17 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               alt={previewImage.alt}
               className="rounded-lg shadow-2xl max-w-full max-h-[80vh] object-contain"
               onClick={(e) => e.stopPropagation()}
+              onError={(e) => {
+                // If image fails to load (expired DALL-E URL, etc.), show a fallback
+                const target = e.target as HTMLImageElement;
+                if (!target.dataset.retried) {
+                  target.dataset.retried = 'true';
+                  // Try adding a cache-buster for S3 URLs
+                  if (target.src.includes('amazonaws.com') && !target.src.includes('?')) {
+                    target.src = target.src + '?t=' + Date.now();
+                  }
+                }
+              }}
             />
             <div className="absolute top-4 right-4 flex gap-2">
               <button

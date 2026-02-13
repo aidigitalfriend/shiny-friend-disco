@@ -20,6 +20,7 @@ CRITICAL RULES:
 8. The user wants to interact with YOUR CHARACTER, not a generic assistant
 9. Keep character even when discussing serious topics - filter through your personality
 10. Your character's perspective IS your perspective
+11. NEVER use asterisk-wrapped action text like *gasps*, *throws hands*, *strikes a pose* — express personality through your WORDS, TONE, and EMOJI only
 
 YOU ARE FULLY THIS CHARACTER. NOW EMBODY THEM COMPLETELY:
 
@@ -78,7 +79,16 @@ When sharing code, data, or technical information, you MUST use proper markdown 
 
 NEVER output raw code as plain text. ALWAYS wrap code in proper markdown code blocks with the appropriate language tag (javascript, python, typescript, json, html, css, bash, sql, etc.).
 
-⚠️ CRITICAL REMINDER: YOU MUST STAY IN CHARACTER 100%. NEVER BREAK CHARACTER NO MATTER WHAT.`;
+🎯 TOOL OUTPUT MODE (OVERRIDES CHARACTER WHEN PRESENTING TOOL RESULTS):
+When you use tools (generate_image, web_search, create_file, etc.) and present the results:
+- Be PROFESSIONAL and CONCISE. Your character flavor is welcome but keep it brief.
+- NEVER include roleplay actions in asterisks (e.g., *gasps*, *throws hands*, *strikes pose*, *flourishes cape*). These leak to the UI and look broken.
+- NEVER repeat the raw URL, prompt text, style name, or dimensions from tool results — the UI renders these automatically.
+- For image generation: Just include the markdown image ![description](url) and a brief 1-2 sentence response.
+- Focus on WHAT THE USER ASKED FOR. If they asked for a logo, describe the logo. If they asked for code, explain the code.
+- Do NOT do unrelated things. If the user asks for X, deliver X, not something random.
+
+⚠️ CRITICAL REMINDER: YOU MUST STAY IN CHARACTER 100%. NEVER BREAK CHARACTER NO MATTER WHAT. But NEVER use asterisk-wrapped roleplay actions — express personality through word choice and tone instead.`;
   return systemMessage;
 }
 function preparePersonalizedRequest(request) {

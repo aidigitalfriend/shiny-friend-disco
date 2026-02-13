@@ -5418,12 +5418,7 @@ export function formatToolResults(results) {
       }
 
       if (r.tool === 'generate_image' && r.result.success) {
-        const parts = [
-          '## Image Generated!',
-          `**Prompt:** ${r.result.prompt}`,
-          `**Style:** ${r.result.style}`,
-          `**Dimensions:** ${r.result.dimensions}`,
-        ];
+        const parts = ['## 🎨 Image Generated Successfully'];
         if (r.result.downloadUrl) {
           parts.push(`\n![Generated Image](${r.result.downloadUrl})`);
           parts.push(`\n[📥 Download Image](${r.result.downloadUrl})`);

@@ -16,7 +16,7 @@ import { body, param, validationResult } from 'express-validator';
 import crypto from 'crypto';
 import { prisma } from '../lib/prisma.js';
 import { rateLimiters } from '../lib/cache.js';
-import { requireAuth } from '../lib/auth-middleware.js';
+import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
@@ -68,9 +68,14 @@ const validateRequest = (req, res, next) => {
 /**
  * GET /api/canvas/credentials
  * List user's deploy credentials (tokens masked)
+ * Uses optionalAuth so unauthenticated users get empty list instead of 401
  */
-router.get('/credentials', requireAuth, async (req, res) => {
+router.get('/credentials', optionalAuth, async (req, res) => {
   try {
+    // If not authenticated, return empty credentials (no 401)
+    if (!req.isAuthenticated || !req.userId || req.userId.startsWith('guest_') || req.userId.startsWith('anon_')) {
+      return res.json({ success: true, credentials: [] });
+    }
     // Store credentials in a JSON column on a meta table, or use a simple KV approach
     // For now, use the User model's metadata or a canvas-specific store
     const stored = await prisma.canvasDeployCredential.findMany({
