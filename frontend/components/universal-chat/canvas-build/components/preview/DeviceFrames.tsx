@@ -36,7 +36,7 @@ const DeviceFrames: React.FC<DeviceFramesProps> = ({ device, children, className
                       <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
                     </div>
                     <div className="flex-1 mx-8">
-                      <div className="bg-white/[0.04] border border-white/[0.06] rounded-md px-3 py-0.5 text-[10px] text-gray-500 font-mono max-w-md mx-auto text-center">localhost:3000</div>
+                      <div className="bg-white/[0.04] border border-white/[0.06] rounded-md px-3 py-0.5 text-[10px] text-gray-500 font-mono max-w-md mx-auto text-center">preview.app</div>
                     </div>
                   </div>
                   <div className="h-[calc(100%-32px)] overflow-hidden bg-white">{children}</div>

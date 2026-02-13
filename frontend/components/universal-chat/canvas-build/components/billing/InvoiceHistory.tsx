@@ -29,7 +29,7 @@ interface InvoiceHistoryProps {
   className?: string;
 }
 
-const statusConfig: Record<InvoiceStatus, { icon: React.FC<any>; color: string; bg: string; label: string }> = {
+const statusConfig: Record<InvoiceStatus, { icon: React.ComponentType<{ size?: number; className?: string }>; color: string; bg: string; label: string }> = {
   paid:     { icon: Check,       color: 'text-emerald-400', bg: 'bg-emerald-500/10', label: 'Paid' },
   pending:  { icon: Clock,       color: 'text-amber-400',   bg: 'bg-amber-500/10',   label: 'Pending' },
   failed:   { icon: AlertCircle, color: 'text-red-400',     bg: 'bg-red-500/10',     label: 'Failed' },

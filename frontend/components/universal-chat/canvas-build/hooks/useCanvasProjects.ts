@@ -1,7 +1,10 @@
 /**
  * useCanvasProjects Hook
  * Manages canvas project persistence with backend API + localStorage fallback
- * All localStorage is user-scoped to prevent cross-user data leakage
+ * 
+ * NOTE: localStorage (not sessionStorage) is intentional here — projects must
+ * persist across browser sessions as a fallback when the backend API is unavailable.
+ * All keys are user-scoped to prevent cross-user data leakage.
  * 
  * Scoping Strategy:
  * - Authenticated users: userId-based scoping

@@ -1,6 +1,12 @@
 'use client';
 /**
  * GitPanel — Git status, staging, commits, diff viewer for canvas-build
+ *
+ * ARCHITECTURE NOTE: This is a pure presentational component — all data and
+ * callbacks come in via props (branch, files, commits, onStage, onCommit, etc.).
+ * The parent component (e.g. CanvasPage) is responsible for providing real
+ * git data from the backend API. This is intentional to keep the git UI
+ * decoupled from any specific backend implementation.
  */
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';

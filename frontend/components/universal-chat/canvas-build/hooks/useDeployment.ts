@@ -258,10 +258,10 @@ export function useDeployment(userId?: string | null): UseDeploymentResult {
         if (data.buildLogs) deployment.buildLogs = data.buildLogs;
         if (data.deployLogs) deployment.deployLogs.push(...(data.deployLogs || []));
         if (data.errors) {
-          deployment.errors = data.errors.map((e: any) => ({
+          deployment.errors = data.errors.map((e: { file?: string; message?: string }) => ({
             id: `err-${Date.now()}-${Math.random()}`,
             file: e.file || '',
-            message: e.message || e,
+            message: e.message || String(e),
             severity: 'error' as const,
           }));
           if (deployment.errors.length > 0) deployment.status = 'failed';
@@ -278,7 +278,7 @@ export function useDeployment(userId?: string | null): UseDeploymentResult {
 
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Deployment failed';
-      if ((error as any)?.name === 'AbortError') {
+      if ((error as Error & { name?: string })?.name === 'AbortError') {
         deployment.status = 'stopped';
         deployment.deployLogs.push('⏹️ Deployment cancelled by user');
       } else {

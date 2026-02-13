@@ -31,7 +31,7 @@ interface DomainManagerProps {
   className?: string;
 }
 
-const sslConfig: Record<SSLStatus, { icon: React.FC<any>; color: string; label: string }> = {
+const sslConfig: Record<SSLStatus, { icon: React.ComponentType<{ size?: number; className?: string }>; color: string; label: string }> = {
   active:  { icon: ShieldCheck, color: 'text-emerald-400', label: 'SSL Active' },
   pending: { icon: Shield,      color: 'text-amber-400',   label: 'SSL Pending' },
   error:   { icon: ShieldAlert, color: 'text-red-400',     label: 'SSL Error' },

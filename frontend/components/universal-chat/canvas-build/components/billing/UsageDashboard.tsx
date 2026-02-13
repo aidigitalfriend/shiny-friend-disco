@@ -26,7 +26,7 @@ interface UsageDashboardProps {
   className?: string;
 }
 
-const iconMap: Record<string, React.FC<any>> = { tokens: Zap, generations: MessageSquare, storage: HardDrive, compute: Cpu };
+const iconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = { tokens: Zap, generations: MessageSquare, storage: HardDrive, compute: Cpu };
 const colorMap: Record<string, { bar: string; text: string; bg: string }> = {
   tokens:      { bar: 'from-violet-500 to-purple-500', text: 'text-violet-400',  bg: 'bg-violet-500/10' },
   generations: { bar: 'from-cyan-500 to-blue-500',     text: 'text-cyan-400',    bg: 'bg-cyan-500/10' },

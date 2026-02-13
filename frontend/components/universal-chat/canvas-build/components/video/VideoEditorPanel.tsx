@@ -36,7 +36,7 @@ interface PlanStep {
   action: string;
   status: 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
   error?: string;
-  result?: any;
+  result?: Record<string, unknown>;
 }
 
 interface EditPlan {

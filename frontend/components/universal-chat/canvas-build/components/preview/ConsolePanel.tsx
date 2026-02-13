@@ -22,7 +22,7 @@ interface ConsolePanelProps {
   className?: string;
 }
 
-const levelConfig: Record<LogLevel, { icon: React.FC<any>; color: string; bg: string }> = {
+const levelConfig: Record<LogLevel, { icon: React.ComponentType<{ size?: number; className?: string }>; color: string; bg: string }> = {
   log: { icon: Info, color: 'text-gray-400', bg: 'bg-transparent' },
   info: { icon: Info, color: 'text-blue-400', bg: 'bg-blue-500/[0.03]' },
   warn: { icon: AlertTriangle, color: 'text-amber-400', bg: 'bg-amber-500/[0.03]' },

@@ -6,6 +6,26 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Mic, MicOff, Loader2, Volume2, X } from 'lucide-react';
 
+// Web Speech API type declarations (not in standard TS libs)
+interface SpeechRecognitionEvent {
+  resultIndex: number;
+  results: { [index: number]: { [index: number]: { transcript: string }; isFinal: boolean }; length: number };
+}
+interface SpeechRecognitionErrorEvent {
+  error: string;
+}
+interface SpeechRecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
 interface VoiceInputProps {
   onTranscript: (text: string) => void;
   onClose: () => void;
@@ -13,14 +33,15 @@ interface VoiceInputProps {
   placeholder?: string;
 }
 
-const SpeechRecognition = typeof window !== 'undefined' ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Web Speech API lacks standard TS types
+const SpeechRecognition = typeof window !== 'undefined' ? (window as unknown as Record<string, unknown>).SpeechRecognition || (window as unknown as Record<string, unknown>).webkitSpeechRecognition : null;
 
 const VoiceInput: React.FC<VoiceInputProps> = ({ onTranscript, onClose, isProcessing = false, placeholder = 'Click to speak...' }) => {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [volume, setVolume] = useState(0);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animationRef = useRef<number | null>(null);
@@ -33,13 +54,13 @@ const VoiceInput: React.FC<VoiceInputProps> = ({ onTranscript, onClose, isProces
     recognition.lang = 'en-US';
     recognition.onstart = () => { setIsListening(true); setError(null); };
     recognition.onend = () => { setIsListening(false); stopVolumeAnalysis(); };
-    recognition.onerror = (event: any) => {
+    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
       setIsListening(false); stopVolumeAnalysis();
       if (event.error === 'not-allowed') setError('Microphone access denied');
       else if (event.error === 'no-speech') setError('No speech detected');
       else setError(`Error: ${event.error}`);
     };
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
       let finalTranscript = '';
       let interimTranscript = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {

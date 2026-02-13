@@ -57,39 +57,51 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
   const [searchQuery, setSearchQuery] = useState('');
   const [logLevel, setLogLevel] = useState<string>('all');
   const [isLoading, setIsLoading] = useState(false);
+  const [apiAvailable, setApiAvailable] = useState(true);
 
   const fetchData = useCallback(async () => {
+    if (!apiAvailable) return;
     setIsLoading(true);
     try {
+      let res: Response;
       if (activeTab === 'logs') {
         const params = new URLSearchParams({ limit: '100' });
         if (logLevel !== 'all') params.set('level', logLevel);
         if (searchQuery) params.set('search', searchQuery);
-        const res = await fetch(`/api/monitoring/logs/${projectId}?${params}`, { credentials: 'include' });
-        const data = await res.json();
-        if (data.success) setLogs(data.logs || []);
+        res = await fetch(`/api/monitoring/logs/${projectId}?${params}`, { credentials: 'include' });
       } else if (activeTab === 'errors') {
-        const res = await fetch(`/api/monitoring/errors/${projectId}?resolved=false`, { credentials: 'include' });
-        const data = await res.json();
-        if (data.success) setErrors(data.groups || []);
+        res = await fetch(`/api/monitoring/errors/${projectId}?resolved=false`, { credentials: 'include' });
       } else if (activeTab === 'health') {
-        const res = await fetch(`/api/monitoring/health/${projectId}`, { credentials: 'include' });
-        const data = await res.json();
-        if (data.success) setHealth(data);
+        res = await fetch(`/api/monitoring/health/${projectId}`, { credentials: 'include' });
+      } else { setIsLoading(false); return; }
+      if (!res!.ok) {
+        if (res!.status === 404) setApiAvailable(false);
+        setIsLoading(false);
+        return;
       }
-    } catch { /* silent */ } finally { setIsLoading(false); }
-  }, [activeTab, projectId, logLevel, searchQuery]);
+      const data = await res!.json();
+      if (activeTab === 'logs' && data.success) setLogs(data.logs || []);
+      else if (activeTab === 'errors' && data.success) setErrors(data.groups || []);
+      else if (activeTab === 'health' && data.success) setHealth(data);
+    } catch {
+      setApiAvailable(false);
+    } finally { setIsLoading(false); }
+  }, [activeTab, projectId, logLevel, searchQuery, apiAvailable]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
-  useEffect(() => { const t = setInterval(fetchData, 30000); return () => clearInterval(t); }, [fetchData]);
+  useEffect(() => {
+    if (!apiAvailable) return;
+    const t = setInterval(fetchData, 30000);
+    return () => clearInterval(t);
+  }, [fetchData, apiAvailable]);
 
   const resolveError = async (fingerprint: string) => {
     try {
-      await fetch(`/api/monitoring/errors/${projectId}/resolve`, {
+      const res = await fetch(`/api/monitoring/errors/${projectId}/resolve`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify({ fingerprint }),
       });
-      setErrors(prev => prev.filter(e => e.fingerprint !== fingerprint));
+      if (res.ok) setErrors(prev => prev.filter(e => e.fingerprint !== fingerprint));
     } catch { /* silent */ }
   };
 
@@ -126,6 +138,15 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
+        {!apiAvailable ? (
+          <div className="flex flex-col items-center justify-center py-12 gap-2 px-4">
+            <Activity size={28} className="text-gray-600/40" />
+            <p className="text-xs text-gray-500 text-center">Monitoring is not available yet.</p>
+            <p className="text-[10px] text-gray-600 text-center">Deploy your project to enable real-time monitoring, logs, and error tracking.</p>
+            <button onClick={() => { setApiAvailable(true); fetchData(); }} className="mt-2 text-[10px] text-violet-400 hover:text-violet-300">Retry</button>
+          </div>
+        ) : (
+          <>
         {activeTab === 'logs' && (
           <div>
             <div className="flex items-center gap-2 px-3 py-2 border-b border-white/[0.04]">
@@ -251,6 +272,8 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
               </div>
             )}
           </div>
+        )}
+          </>
         )}
       </div>
     </div>

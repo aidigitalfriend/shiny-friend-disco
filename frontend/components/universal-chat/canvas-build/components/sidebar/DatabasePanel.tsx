@@ -26,7 +26,7 @@ interface TableSchema {
 
 interface QueryResult {
   columns: string[];
-  rows: any[][];
+  rows: (string | number | boolean | null)[][];
   rowCount: number;
   duration: number;
 }
@@ -54,14 +54,22 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
   const [isRunningQuery, setIsRunningQuery] = useState(false);
   const [view, setView] = useState<'schema' | 'query'>('schema');
   const [copied, setCopied] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const loadSchema = useCallback(async () => {
     setIsLoading(true);
+    setApiError(null);
     try {
       const res = await fetch(`/api/database/${projectId}/schema`, { credentials: 'include' });
+      if (!res.ok) {
+        setApiError(res.status === 404 ? 'Database inspection is not yet available for this project.' : `Server error (${res.status})`);
+        return;
+      }
       const data = await res.json();
       if (data.success) setTables(data.tables || []);
-    } catch {} finally { setIsLoading(false); }
+    } catch {
+      setApiError('Database service is not available yet.');
+    } finally { setIsLoading(false); }
   }, [projectId]);
 
   useEffect(() => { loadSchema(); }, [loadSchema]);
@@ -75,9 +83,15 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
         body: JSON.stringify({ query }),
       });
+      if (!res.ok) {
+        setApiError(res.status === 404 ? 'Query execution is not yet available.' : `Server error (${res.status})`);
+        return;
+      }
       const data = await res.json();
       if (data.success) setQueryResult(data.result);
-    } catch {} finally { setIsRunningQuery(false); }
+    } catch {
+      setApiError('Failed to execute query.');
+    } finally { setIsRunningQuery(false); }
   };
 
   const copyQuery = async () => {
@@ -105,6 +119,12 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
         <div className="flex-1 overflow-y-auto">
           {isLoading ? (
             <div className="flex items-center justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-gray-500" /></div>
+          ) : apiError ? (
+            <div className="flex flex-col items-center justify-center py-8 gap-2 px-4">
+              <Database className="w-6 h-6 text-gray-600/40" />
+              <span className="text-xs text-gray-500 text-center">{apiError}</span>
+              <span className="text-[10px] text-gray-600">This feature requires a database-enabled project.</span>
+            </div>
           ) : tables.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 gap-2">
               <Database className="w-6 h-6 text-gray-600/40" />

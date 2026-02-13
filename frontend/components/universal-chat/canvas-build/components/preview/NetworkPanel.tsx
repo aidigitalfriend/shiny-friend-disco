@@ -78,7 +78,7 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
             <div key={req.id} onClick={() => setSelectedId(req.id === selectedId ? null : req.id)} className={`flex items-center gap-1.5 px-3 py-1 border-b border-white/[0.02] cursor-pointer hover:bg-white/[0.02] ${selectedId === req.id ? 'bg-white/[0.04]' : ''}`}>
               <span className={`text-[9px] font-bold w-8 shrink-0 ${methodColors[req.method] || 'text-gray-400'}`}>{req.method}</span>
               <span className={`text-[10px] font-mono shrink-0 w-8 ${statusColor(req.status)}`}>{req.status}</span>
-              <span className="text-[10px] text-gray-400 flex-1 truncate font-mono">{new URL(req.url, 'http://localhost').pathname}</span>
+              <span className="text-[10px] text-gray-400 flex-1 truncate font-mono">{(() => { try { return new URL(req.url, window.location.origin).pathname; } catch { return req.url; } })()}</span>
               <span className="text-[9px] text-gray-600 shrink-0">{formatSize(req.size)}</span>
               <span className="text-[9px] text-gray-600 shrink-0">{req.duration}ms</span>
             </div>

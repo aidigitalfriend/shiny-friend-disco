@@ -57,9 +57,9 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ projectId, onDeployReady, class
 
   const loadBuilds = useCallback(async () => {
     try {
-      const res = await fetch(`/api/builds/${projectId}`, { credentials: 'include' });
+      const res = await fetch(`/api/canvas-builder/build/${projectId}/status`, { credentials: 'include' });
       const data = await res.json();
-      if (data.success) setBuilds(data.builds || []);
+      if (data.success) setBuilds(data.build ? [data.build] : []);
     } catch { /* silent */ }
   }, [projectId]);
 
@@ -69,7 +69,7 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ projectId, onDeployReady, class
   const streamLogs = useCallback((buildId: string) => {
     eventSourceRef.current?.close();
     setLogs([]);
-    const es = new EventSource(`/api/builds/${buildId}/logs`);
+    const es = new EventSource(`/api/canvas-builder/build/${buildId}/logs`);
     eventSourceRef.current = es;
     es.onmessage = (event) => {
       try {
@@ -90,7 +90,7 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ projectId, onDeployReady, class
   const handleStartBuild = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/builds', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ projectId }) });
+      const res = await fetch(`/api/canvas-builder/build/${projectId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ projectId }) });
       const data = await res.json();
       if (data.success && data.build) { setActiveBuild(data.build); setExpandedBuild(data.build.id); streamLogs(data.build.id); }
     } catch { /* silent */ } finally { setIsLoading(false); }
@@ -98,7 +98,7 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ projectId, onDeployReady, class
 
   const handleCancel = async (buildId: string) => {
     try {
-      await fetch(`/api/builds/${buildId}/cancel`, { method: 'POST', credentials: 'include' });
+      await fetch(`/api/canvas-builder/build/${buildId}/cancel`, { method: 'POST', credentials: 'include' });
       eventSourceRef.current?.close();
       setActiveBuild(prev => prev?.id === buildId ? { ...prev, status: 'cancelled' } : prev);
       loadBuilds();

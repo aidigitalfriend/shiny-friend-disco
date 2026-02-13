@@ -27,7 +27,7 @@ interface PreviewToolbarProps {
   isLoading?: boolean;
 }
 
-const devices: { type: DeviceType; icon: React.FC<any>; label: string }[] = [
+const devices: { type: DeviceType; icon: React.ComponentType<{ size?: number; className?: string }>; label: string }[] = [
   { type: 'desktop', icon: Monitor, label: 'Desktop' },
   { type: 'tablet', icon: Tablet, label: 'Tablet' },
   { type: 'mobile', icon: Smartphone, label: 'Mobile' },

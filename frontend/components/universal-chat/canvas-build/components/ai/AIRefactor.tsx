@@ -33,7 +33,7 @@ interface AIRefactorProps {
   className?: string;
 }
 
-const typeConfig: Record<RefactorType, { icon: React.FC<any>; color: string; label: string }> = {
+const typeConfig: Record<RefactorType, { icon: React.ComponentType<{ size?: number; className?: string }>; color: string; label: string }> = {
   extract: { icon: Code2, color: 'text-blue-400', label: 'Extract' },
   rename: { icon: FileText, color: 'text-amber-400', label: 'Rename' },
   simplify: { icon: Sparkles, color: 'text-violet-400', label: 'Simplify' },

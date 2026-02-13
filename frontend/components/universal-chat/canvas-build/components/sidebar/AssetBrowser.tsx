@@ -45,20 +45,29 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const loadAssets = useCallback(async () => {
     setIsLoading(true);
+    setApiError(null);
     try {
       const res = await fetch(`/api/assets/${projectId}`, { credentials: 'include' });
+      if (!res.ok) {
+        setApiError(res.status === 404 ? 'Asset management is not available yet.' : `Server error (${res.status})`);
+        return;
+      }
       const data = await res.json();
       if (data.success) setAssets(data.assets || []);
-    } catch {} finally { setIsLoading(false); }
+    } catch {
+      setApiError('Asset service is not available yet.');
+    } finally { setIsLoading(false); }
   }, [projectId]);
 
   useEffect(() => { loadAssets(); }, [loadAssets]);
 
   const uploadFile = async (file: File) => {
+    if (apiError) return;
     setIsUploading(true);
     setUploadProgress(0);
     try {
@@ -146,6 +155,13 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
       <div className="flex-1 overflow-y-auto p-2">
         {isLoading ? (
           <div className="flex items-center justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-gray-500" /></div>
+        ) : apiError ? (
+          <div className="flex flex-col items-center justify-center py-8 gap-2 px-4">
+            <FolderOpen className="w-8 h-8 text-gray-600/40" />
+            <span className="text-xs text-gray-500 text-center">{apiError}</span>
+            <span className="text-[10px] text-gray-600 text-center">Upload and CDN features will be available once the asset service is configured.</span>
+            <button onClick={loadAssets} className="mt-1 text-[10px] text-violet-400 hover:text-violet-300">Retry</button>
+          </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 gap-2">
             <FolderOpen className="w-8 h-8 text-gray-600/40" />

@@ -46,7 +46,7 @@ const Sparkline: React.FC<{ data: number[]; color: string; height?: number }> = 
   );
 };
 
-const MetricCard: React.FC<{ metric: HostingMetric; icon: React.FC<any>; color: string; sparkColor: string; delay: number }> = ({ metric, icon: Icon, color, sparkColor, delay }) => (
+const MetricCard: React.FC<{ metric: HostingMetric; icon: React.ComponentType<{ size?: number; className?: string }>; color: string; sparkColor: string; delay: number }> = ({ metric, icon: Icon, color, sparkColor, delay }) => (
   <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, type: 'spring', stiffness: 300, damping: 25 }}
     className="bg-[#111113] rounded-xl border border-white/[0.06] p-3 hover:border-white/[0.1] transition-colors group">
     <div className="flex items-start justify-between">
@@ -69,7 +69,7 @@ const MetricCard: React.FC<{ metric: HostingMetric; icon: React.FC<any>; color: 
 );
 
 const HostingDashboard: React.FC<HostingDashboardProps> = ({ stats, region, lastDeployedAt, className = '' }) => {
-  const cards: { metric: HostingMetric; icon: React.FC<any>; color: string; sparkColor: string }[] = [
+  const cards: { metric: HostingMetric; icon: React.ComponentType<{ size?: number; className?: string }>; color: string; sparkColor: string }[] = [
     { metric: stats.totalRequests,   icon: Activity,    color: 'text-violet-400',  sparkColor: '#8b5cf6' },
     { metric: stats.bandwidth,       icon: BarChart3,   color: 'text-cyan-400',    sparkColor: '#06b6d4' },
     { metric: stats.avgResponseTime, icon: Clock,       color: 'text-amber-400',   sparkColor: '#f59e0b' },
