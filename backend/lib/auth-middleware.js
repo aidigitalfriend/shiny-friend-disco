@@ -1,0 +1,189 @@
+/**
+ * SHARED AUTH MIDDLEWARE
+ * Centralized session-cookie authentication for all routes.
+ *
+ * Exports:
+ *   requireAuth  — returns 401 if no valid session found
+ *   optionalAuth — falls back to guest identity, never rejects
+ *   requireAdmin — extends requireAuth with role === 'admin' check
+ *
+ * Always sets:
+ *   req.userId          — user ID or guest ID string
+ *   req.isAuthenticated — boolean
+ *   req.user            — { id, email, name, role } when authenticated (optional on guest)
+ */
+
+import { prisma } from './prisma.js';
+
+/**
+ * Extract session identifier from request.
+ * Handles express-session, passport, and raw cookies (with duplicate-cookie safety).
+ * @returns {{ userId?: string, sessionId?: string }} or null
+ */
+function extractSession(req) {
+  // 1. Express-session / passport
+  if (req.session?.userId) return { userId: req.session.userId };
+  if (req.user?.id) return { userId: req.user.id };
+
+  // 2. Cookie lookup — handle duplicate cookies by taking the last value
+  const cookieHeader = req.headers?.cookie || '';
+  let sessionId = null;
+
+  for (const cookie of cookieHeader.split(';')) {
+    const eqIdx = cookie.indexOf('=');
+    if (eqIdx === -1) continue;
+    const name = cookie.slice(0, eqIdx).trim();
+    const value = cookie.slice(eqIdx + 1).trim();
+    if (name === 'sessionId' || name === 'session_id' || name === 'canvas_session') {
+      sessionId = value; // last wins (handles duplicates)
+    }
+  }
+
+  // 3. Fallback to express cookie-parser
+  if (!sessionId) {
+    sessionId =
+      req.cookies?.sessionId ||
+      req.cookies?.session_id ||
+      req.cookies?.canvas_session;
+  }
+
+  return sessionId ? { sessionId } : null;
+}
+
+/**
+ * Resolve a sessionId to a real user via Prisma.
+ * Returns user object or null.
+ */
+async function resolveUser(sessionId) {
+  if (!sessionId) return null;
+  try {
+    return await prisma.user.findFirst({
+      where: {
+        sessionId,
+        sessionExpiry: { gt: new Date() },
+      },
+      select: { id: true, email: true, name: true, role: true },
+    });
+  } catch (err) {
+    console.error('[Auth] DB lookup error:', err.message);
+    return null;
+  }
+}
+
+/**
+ * Strict auth — returns 401 if no valid authenticated session.
+ */
+export const requireAuth = async (req, res, next) => {
+  try {
+    const session = extractSession(req);
+
+    if (session?.userId) {
+      req.userId = session.userId;
+      req.isAuthenticated = true;
+      return next();
+    }
+
+    if (session?.sessionId) {
+      const user = await resolveUser(session.sessionId);
+      if (user) {
+        req.userId = user.id;
+        req.user = user;
+        req.isAuthenticated = true;
+        return next();
+      }
+    }
+
+    return res
+      .status(401)
+      .json({ success: false, error: 'Authentication required' });
+  } catch (err) {
+    console.error('[Auth] requireAuth error:', err.message);
+    return res
+      .status(401)
+      .json({ success: false, error: 'Authentication failed' });
+  }
+};
+
+/**
+ * Optional auth — tries to authenticate, falls back to guest identity.
+ * Never returns 401. Canvas routes use this for guest-accessible features.
+ */
+export const optionalAuth = async (req, res, next) => {
+  try {
+    const session = extractSession(req);
+
+    if (session?.userId) {
+      req.userId = session.userId;
+      req.isAuthenticated = true;
+      return next();
+    }
+
+    if (session?.sessionId) {
+      const user = await resolveUser(session.sessionId);
+      if (user) {
+        req.userId = user.id;
+        req.user = user;
+        req.isAuthenticated = true;
+        return next();
+      }
+
+      // Valid cookie but no DB match — treat as guest with stable ID
+      req.userId = `guest_${session.sessionId}`;
+      req.isAuthenticated = false;
+      return next();
+    }
+
+    // No session at all — anonymous
+    req.userId = `anon_${Date.now()}`;
+    req.isAuthenticated = false;
+    next();
+  } catch (err) {
+    console.error('[Auth] optionalAuth error:', err.message);
+    req.userId = `anon_${Date.now()}`;
+    req.isAuthenticated = false;
+    next();
+  }
+};
+
+/**
+ * Admin-only auth — requires authenticated user with role === 'admin'.
+ */
+export const requireAdmin = async (req, res, next) => {
+  try {
+    const session = extractSession(req);
+    let user = null;
+
+    if (session?.userId) {
+      // Already have userId — still need to verify admin role
+      user = await prisma.user.findUnique({
+        where: { id: session.userId },
+        select: { id: true, email: true, name: true, role: true },
+      });
+    } else if (session?.sessionId) {
+      user = await resolveUser(session.sessionId);
+    }
+
+    if (!user) {
+      return res
+        .status(401)
+        .json({ success: false, error: 'Authentication required' });
+    }
+
+    if (user.role !== 'admin') {
+      return res
+        .status(403)
+        .json({ success: false, error: 'Admin access required' });
+    }
+
+    req.userId = user.id;
+    req.user = user;
+    req.adminUser = user; // backwards compat with admin-dashboard
+    req.isAuthenticated = true;
+    next();
+  } catch (err) {
+    console.error('[Auth] requireAdmin error:', err.message);
+    return res
+      .status(401)
+      .json({ success: false, error: 'Authentication failed' });
+  }
+};

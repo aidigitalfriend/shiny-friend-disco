@@ -6,58 +6,12 @@
 
 import express from 'express';
 import { prisma } from '../lib/prisma.js';
+import { requireAdmin } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
-// ============================================
-// ADMIN AUTH MIDDLEWARE
-// ============================================
-
-async function requireAdmin(req, res, next) {
-  try {
-    // Use the same sessionId cookie as all other routes
-    const sessionId = req.cookies?.sessionId || req.cookies?.session_id;
-    if (!sessionId) {
-      return res
-        .status(401)
-        .json({
-          success: false,
-          message: 'Authentication required. Please log in.',
-        });
-    }
-
-    const user = await prisma.user.findFirst({
-      where: {
-        sessionId,
-        OR: [{ sessionExpiry: null }, { sessionExpiry: { gt: new Date() } }],
-      },
-    });
-
-    if (!user) {
-      return res
-        .status(401)
-        .json({
-          success: false,
-          message: 'Session expired. Please log in again.',
-        });
-    }
-
-    if (user.role !== 'admin') {
-      return res
-        .status(403)
-        .json({ success: false, message: 'Admin access required' });
-    }
-
-    req.adminUser = user;
-    next();
-  } catch (error) {
-    console.error('Admin auth error:', error);
-    res.status(500).json({ success: false, message: 'Auth error' });
-  }
-}
-
 // All admin dashboard routes require authenticated admin user
-// Uses the same session cookie from the normal /auth/login flow
+// Auth middleware imported from ../lib/auth-middleware.js
 router.use(requireAdmin);
 
 // ============================================

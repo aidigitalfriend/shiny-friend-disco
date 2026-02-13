@@ -16,6 +16,7 @@ import { body, param, validationResult } from 'express-validator';
 import crypto from 'crypto';
 import { prisma } from '../lib/prisma.js';
 import { rateLimiters } from '../lib/cache.js';
+import { requireAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
@@ -50,28 +51,7 @@ function decrypt(text) {
   }
 }
 
-// ============================================
-// AUTH MIDDLEWARE
-// ============================================
-
-const requireAuth = async (req, res, next) => {
-  try {
-    const userId = req.session?.userId || req.user?.id;
-    if (userId) {
-      req.userId = userId;
-      return next();
-    }
-    const sessionId = req.cookies?.sessionId || req.cookies?.canvas_session;
-    if (sessionId) {
-      req.userId = `guest_${sessionId}`;
-      return next();
-    }
-    return res.status(401).json({ success: false, error: 'Authentication required' });
-  } catch (error) {
-    console.error('[CanvasDeploy] Auth error:', error);
-    res.status(500).json({ success: false, error: 'Authentication error' });
-  }
-};
+// Auth middleware imported from ../lib/auth-middleware.js
 
 const validateRequest = (req, res, next) => {
   const errors = validationResult(req);
@@ -93,20 +73,20 @@ router.get('/credentials', requireAuth, async (req, res) => {
   try {
     // Store credentials in a JSON column on a meta table, or use a simple KV approach
     // For now, use the User model's metadata or a canvas-specific store
-    const stored = await prisma.$queryRawUnsafe(
-      `SELECT * FROM canvas_deploy_credentials WHERE user_id = $1 ORDER BY created_at DESC`,
-      req.userId
-    ).catch(() => []);
+    const stored = await prisma.canvasDeployCredential.findMany({
+      where: { userId: req.userId },
+      orderBy: { createdAt: 'desc' },
+    }).catch(() => []);
 
     const credentials = stored.map(c => ({
       id: c.id,
       provider: c.provider,
       name: c.name,
       token: '••••' + (decrypt(c.token) || '').slice(-4),
-      teamId: c.team_id || undefined,
-      isValid: c.is_valid,
-      lastValidated: c.last_validated_at ? new Date(c.last_validated_at).getTime() : undefined,
-      createdAt: new Date(c.created_at).getTime(),
+      teamId: c.teamId || undefined,
+      isValid: c.isValid,
+      lastValidated: c.lastValidatedAt ? new Date(c.lastValidatedAt).getTime() : undefined,
+      createdAt: new Date(c.createdAt).getTime(),
     }));
 
     res.json({ success: true, credentials });
@@ -131,26 +111,39 @@ router.post('/credentials', requireAuth, [
     const { provider, token, name, teamId } = req.body;
     const encryptedToken = encrypt(token);
 
-    // Ensure table exists
-    await ensureCredentialTable();
-
     // Validate the token first
     const isValid = await validateProviderToken(provider, token, teamId);
 
     // Upsert credential for this provider
-    const id = crypto.randomUUID();
-    await prisma.$executeRawUnsafe(
-      `INSERT INTO canvas_deploy_credentials (id, user_id, provider, name, token, team_id, is_valid, last_validated_at, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW(), NOW())
-       ON CONFLICT (user_id, provider) 
-       DO UPDATE SET token = $5, name = $4, team_id = $6, is_valid = $7, last_validated_at = NOW(), updated_at = NOW()`,
-      id, req.userId, provider, name || `${provider} Account`, encryptedToken, teamId || null, isValid
-    );
+    const credential = await prisma.canvasDeployCredential.upsert({
+      where: {
+        userId_provider: {
+          userId: req.userId,
+          provider,
+        },
+      },
+      update: {
+        token: encryptedToken,
+        name: name || `${provider} Account`,
+        teamId: teamId || null,
+        isValid,
+        lastValidatedAt: new Date(),
+      },
+      create: {
+        userId: req.userId,
+        provider,
+        name: name || `${provider} Account`,
+        token: encryptedToken,
+        teamId: teamId || null,
+        isValid,
+        lastValidatedAt: new Date(),
+      },
+    });
 
     res.json({
       success: true,
       credential: {
-        id,
+        id: credential.id,
         provider,
         name: name || `${provider} Account`,
         isValid,
@@ -171,10 +164,9 @@ router.delete('/credentials/:id', requireAuth, [
   param('id').isString(),
 ], validateRequest, async (req, res) => {
   try {
-    await prisma.$executeRawUnsafe(
-      `DELETE FROM canvas_deploy_credentials WHERE id = $1 AND user_id = $2`,
-      req.params.id, req.userId
-    );
+    await prisma.canvasDeployCredential.deleteMany({
+      where: { id: req.params.id, userId: req.userId },
+    });
     res.json({ success: true });
   } catch (error) {
     console.error('[CanvasDeploy] Delete credential error:', error);
@@ -188,27 +180,25 @@ router.delete('/credentials/:id', requireAuth, [
  */
 router.post('/credentials/:id/validate', requireAuth, rateLimiters.agent, async (req, res) => {
   try {
-    const rows = await prisma.$queryRawUnsafe(
-      `SELECT * FROM canvas_deploy_credentials WHERE id = $1 AND user_id = $2`,
-      req.params.id, req.userId
-    );
+    const cred = await prisma.canvasDeployCredential.findFirst({
+      where: { id: req.params.id, userId: req.userId },
+    });
 
-    if (!rows.length) {
+    if (!cred) {
       return res.status(404).json({ success: false, error: 'Credential not found' });
     }
 
-    const cred = rows[0];
     const token = decrypt(cred.token);
     if (!token) {
       return res.status(400).json({ success: false, error: 'Failed to decrypt credential' });
     }
 
-    const isValid = await validateProviderToken(cred.provider, token, cred.team_id);
+    const isValid = await validateProviderToken(cred.provider, token, cred.teamId);
 
-    await prisma.$executeRawUnsafe(
-      `UPDATE canvas_deploy_credentials SET is_valid = $1, last_validated_at = NOW() WHERE id = $2`,
-      isValid, req.params.id
-    );
+    await prisma.canvasDeployCredential.update({
+      where: { id: req.params.id },
+      data: { isValid, lastValidatedAt: new Date() },
+    });
 
     res.json({ success: true, isValid });
   } catch (error) {
@@ -243,30 +233,28 @@ router.post('/deploy', requireAuth, rateLimiters.agent, [
     if (provider !== 'onelastai') {
       if (!credentialId) {
         // Try to find by provider
-        const rows = await prisma.$queryRawUnsafe(
-          `SELECT * FROM canvas_deploy_credentials WHERE user_id = $1 AND provider = $2 AND is_valid = true LIMIT 1`,
-          req.userId, provider
-        ).catch(() => []);
+        const cred = await prisma.canvasDeployCredential.findFirst({
+          where: { userId: req.userId, provider, isValid: true },
+        }).catch(() => null);
 
-        if (!rows.length) {
+        if (!cred) {
           return res.status(400).json({
             success: false,
             error: `No valid ${provider} credentials found. Please add your API token first.`,
           });
         }
-        token = decrypt(rows[0].token);
-        teamId = rows[0].team_id;
+        token = decrypt(cred.token);
+        teamId = cred.teamId;
       } else {
-        const rows = await prisma.$queryRawUnsafe(
-          `SELECT * FROM canvas_deploy_credentials WHERE id = $1 AND user_id = $2`,
-          credentialId, req.userId
-        ).catch(() => []);
+        const cred = await prisma.canvasDeployCredential.findFirst({
+          where: { id: credentialId, userId: req.userId },
+        }).catch(() => null);
 
-        if (!rows.length) {
+        if (!cred) {
           return res.status(400).json({ success: false, error: 'Credential not found' });
         }
-        token = decrypt(rows[0].token);
-        teamId = rows[0].team_id;
+        token = decrypt(cred.token);
+        teamId = cred.teamId;
       }
 
       if (!token) {
@@ -922,31 +910,7 @@ async function deployToOnelastai(userId, projectName, files, subdomain) {
 // HELPERS
 // ============================================
 
-async function ensureCredentialTable() {
-  try {
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS canvas_deploy_credentials (
-        id TEXT PRIMARY KEY,
-        user_id TEXT NOT NULL,
-        provider TEXT NOT NULL,
-        name TEXT NOT NULL DEFAULT 'Default',
-        token TEXT NOT NULL,
-        team_id TEXT,
-        is_valid BOOLEAN DEFAULT true,
-        last_validated_at TIMESTAMP DEFAULT NOW(),
-        created_at TIMESTAMP DEFAULT NOW(),
-        updated_at TIMESTAMP DEFAULT NOW(),
-        UNIQUE(user_id, provider)
-      )
-    `);
-    await prisma.$executeRawUnsafe(
-      `CREATE INDEX IF NOT EXISTS idx_cred_user ON canvas_deploy_credentials(user_id)`
-    );
-  } catch (err) {
-    // Table likely already exists
-    console.debug('[CanvasDeploy] Table ensure:', err.message);
-  }
-}
+// Schema managed by Prisma — see CanvasDeployCredential model in schema.prisma
 
 async function validateProviderToken(provider, token, teamId) {
   try {

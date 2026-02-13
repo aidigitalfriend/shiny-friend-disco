@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
       .map(c => `${c.name}=${c.value}`)
       .join('; ');
 
-    const response = await fetch(`${BACKEND_URL}/api/canvas-projects/projects`, {
+    const response = await fetch(`${BACKEND_URL}/api/canvas-projects`, {
       headers: {
         'Content-Type': 'application/json',
         'Cookie': cookieHeader,
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
 
-    const response = await fetch(`${BACKEND_URL}/api/canvas-projects/projects`, {
+    const response = await fetch(`${BACKEND_URL}/api/canvas-projects`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

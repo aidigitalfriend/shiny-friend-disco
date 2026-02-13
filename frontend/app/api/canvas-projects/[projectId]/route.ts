@@ -14,7 +14,7 @@ export async function GET(
       .map(c => `${c.name}=${c.value}`)
       .join('; ');
 
-    const response = await fetch(`${BACKEND_URL}/api/canvas-projects/projects/${projectId}`, {
+    const response = await fetch(`${BACKEND_URL}/api/canvas-projects/${projectId}`, {
       headers: {
         'Content-Type': 'application/json',
         'Cookie': cookieHeader,
@@ -52,7 +52,7 @@ export async function PUT(
 
     const body = await request.json();
 
-    const response = await fetch(`${BACKEND_URL}/api/canvas-projects/projects/${projectId}`, {
+    const response = await fetch(`${BACKEND_URL}/api/canvas-projects/${projectId}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -90,7 +90,7 @@ export async function DELETE(
       .map(c => `${c.name}=${c.value}`)
       .join('; ');
 
-    const response = await fetch(`${BACKEND_URL}/api/canvas-projects/projects/${projectId}`, {
+    const response = await fetch(`${BACKEND_URL}/api/canvas-projects/${projectId}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',

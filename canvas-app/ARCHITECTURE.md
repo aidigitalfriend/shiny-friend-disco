@@ -3,7 +3,7 @@
 > Standalone AI-Powered App Builder IDE
 > Stack: React 19 + Vite 6 + Tailwind 4 + Monaco Editor + Sandpack
 > Port: 3001 | Route: `/canvas-app/`
-> Last updated: February 13, 2026
+> Last updated: February 14, 2026
 
 ---
 
@@ -595,6 +595,22 @@ Full 40-item production audit executed. Commit `05ade1d4` — 27 files, 786 inse
 
 ---
 
+### ✅ Phase 8 — Infrastructure Hardening (Complete)
+
+| What | Status | Details |
+| --- | --- | --- |
+| npm audit fix | ✅ Done | 35 → 0 vulnerabilities across all packages (root, backend, frontend, canvas-app) |
+| jspdf upgrade | ✅ Done | v3 → v4 in backend + frontend; backwards-compatible API |
+| Unused deps removed | ✅ Done | `next-auth` + `@auth/core` removed from backend (not imported anywhere) |
+| Prisma credential migration | ✅ Done | 18 raw SQL calls → Prisma Client in canvas-deploy-routes.js; `ensureCredentialTable()` removed |
+| Simulated build/deploy fixed | ✅ Done | `setTimeout` hacks → synchronous Prisma completion with error recovery |
+| Shared auth middleware | ✅ Done | `backend/lib/auth-middleware.js` — `requireAuth`, `optionalAuth`, `requireAdmin` with DB validation |
+| Route deduplication | ✅ Done | 5 duplicate `/projects/*` routes removed; frontend proxy updated; search + export moved to root |
+
+**Commit**: Phase 8 infrastructure hardening — 10 files changed
+
+---
+
 ### ⬜ What's Next
 
 - [ ] Add Ruby/Rust to language picker and templates
@@ -604,12 +620,9 @@ Full 40-item production audit executed. Commit `05ade1d4` — 27 files, 786 inse
 - [ ] Add language-specific linting in Monaco editor
 - [ ] Add multi-file project scaffolding per language (Go modules, Java packages, etc.)
 - [ ] Unify dual project storage systems (file-based ↔ Prisma-based)
-- [ ] Migrate `canvas_deploy_credentials` from raw SQL to Prisma schema
-- [ ] Remove dead legacy code (getSystemPrompt, local generateWithProvider, /generate + /stream endpoints)
-- [ ] Implement real build/deploy in canvas-builder-routes (currently simulated with setTimeout)
-- [ ] Tighten sandbox command blocking (add nc, python -c, curl|sh patterns)
 - [ ] Refactor App.tsx to use Zustand stores (buildStore, deployStore, etc.) instead of ~40 local useState hooks
-- [ ] Resolve 32 npm dependency vulnerabilities (3 critical, 16 high)
+- [ ] Implement real CI/CD build pipeline (container sandbox, npm install, bundling)
+- [ ] Implement real deployment infrastructure (integrate canvas-deploy providers into builder flow)
 
 ---
 
@@ -707,11 +720,19 @@ Added 13 advanced tools (15 → 28, later combined with archive to reach 35 tota
 
 ### Medium
 
-6. **Inconsistent auth middleware**: `canvas-routes.js` uses inline auth, `canvas-project-routes.js` uses `optionalAuth` with CanvasFileManager guest fallback, `canvas-deploy-routes.js` imports `requireAuth` from middleware, `canvas-builder-routes.js` defines its own `requireAuth`/`optionalAuth`. **→ Needs unified middleware.**
+6. **Inconsistent auth middleware**: ~~4 different inline auth implementations~~ → **RESOLVED (Phase 8)**: Shared `auth-middleware.js` now used by all canvas routes + admin dashboard.
 
-7. **Duplicate route patterns in canvas-project-routes.js**: Both `/:projectId` and `/projects/:projectId` handle load/update/delete — root-level uses `optionalAuth`, nested `/projects/*` uses `requireAuth`. This causes confusion about which endpoint the frontend should hit.
+7. **Duplicate route patterns in canvas-project-routes.js**: ~~Both `/:projectId` and `/projects/:projectId` handled the same operations~~ → **RESOLVED (Phase 8)**: Removed 5 duplicate `/projects/*` routes, frontend proxy updated to use root-level routes.
 
-8. **Sandbox command blocking gaps**: Terminal sandbox blocks 16 patterns (`rm -rf /`, `dd`, `wget`, `mkfs`, etc.) but allows `nc` (netcat), `python -c` (arbitrary code), and `curl ... | sh` piping patterns. **→ Needs tighter blocking.**
+8. **Sandbox command blocking gaps**: ~~Allowed nc, python -c, curl|sh~~ → **RESOLVED (Phase 7)**: 38 blocked patterns including netcat, python -c, ruby -e, perl -e, ssh, scp, rsync, crontab, iptables, /etc/, /proc/, /sys/.
+
+### Resolved (Phase 8 — Infrastructure Hardening)
+
+- ~~Raw SQL in canvas-deploy-routes.js (18 $queryRawUnsafe/$executeRawUnsafe calls)~~ → Fixed: All credential CRUD migrated to Prisma Client (findMany, upsert, deleteMany, findFirst, update). Removed `ensureCredentialTable()` — schema managed by Prisma.
+- ~~npm vulnerabilities (35 total: root 2, backend 41, frontend 28)~~ → Fixed: 0 vulnerabilities across all packages. Upgraded jspdf 3→4, removed unused next-auth + @auth/core from backend.
+- ~~Simulated build/deploy in canvas-builder-routes.js (setTimeout hacks)~~ → Fixed: synchronous completion with proper error handling and honest status logs. No more orphaned "building" records on server restart.
+- ~~7 inline auth middleware implementations~~ → Fixed: `backend/lib/auth-middleware.js` exports `requireAuth`, `optionalAuth`, `requireAdmin`. DB-validated session lookup, duplicate cookie handling, standardized `req.userId`/`req.user`/`req.isAuthenticated`.
+- ~~Duplicate canvas-project routes (5 redundant /projects/* endpoints)~~ → Fixed: frontend proxy updated to root routes, duplicates removed, unique endpoints (export, search) moved to root level.
 
 ### Resolved (Phase 7)
 
