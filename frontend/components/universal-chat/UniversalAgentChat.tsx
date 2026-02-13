@@ -30,7 +30,7 @@ import RealtimeVoiceChat from './RealtimeVoiceChat';
 import { CodeBlock } from './realtimeChatService';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscriptionStatus } from '@/hooks/useSubscriptionStatus';
-import Image from 'next/image';
+// Image import removed — using native <img> for external URLs (DALL-E, S3) to avoid Next.js proxy issues
 import { FormattedTime } from '@/components/FormattedDateTime';
 
 interface MessageAttachment {
@@ -2170,7 +2170,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     </div>
                   )}
 
-                  {/* Render extracted media images (S3 URLs or legacy base64) */}
+                  {/* Render extracted media images (S3 URLs or DALL-E URLs) */}
                   {(() => {
                     const { images } = extractMediaImages(message.content);
                     if (images.length === 0) return null;
@@ -2179,12 +2179,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       <div className="mb-3 space-y-3">
                         {images.map((image, idx) => (
                           <div key={idx} className="relative group">
-                            <Image
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
                               src={image.src}
-                              alt={image.alt}
-                              width={400}
-                              height={400}
-                              className="rounded-lg shadow-lg cursor-pointer hover:opacity-95 transition-opacity"
+                              alt={image.alt || 'Generated image'}
+                              className="rounded-lg shadow-lg cursor-pointer hover:opacity-95 transition-opacity max-w-full"
+                              style={{ maxHeight: '400px', objectFit: 'contain' }}
                               onClick={() =>
                                 setPreviewImage({
                                   src: image.src,
@@ -2409,19 +2409,18 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
                           return (
                             <div className="relative group my-3">
-                              <Image
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
                                 src={src}
-                                alt={alt}
-                                width={600}
-                                height={400}
-                                className="rounded-lg shadow-lg cursor-pointer hover:opacity-95 transition-opacity"
+                                alt={alt || 'Generated image'}
+                                className="rounded-lg shadow-lg cursor-pointer hover:opacity-95 transition-opacity max-w-full"
+                                style={{ maxHeight: '400px', objectFit: 'contain' }}
                                 onClick={() =>
                                   setPreviewImage({
                                     src: src || '',
                                     alt: alt || '',
                                   })
                                 }
-                                {...props}
                               />
                               <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
                                 <button
@@ -2447,56 +2446,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    // Handle base64 data URLs - create blob URL for new tab
-                                    if (src?.startsWith('data:')) {
-                                      try {
-                                        const [header, base64Data] =
-                                          src.split(',');
-                                        const mimeMatch =
-                                          header.match(/data:([^;]+)/);
-                                        const mimeType = mimeMatch
-                                          ? mimeMatch[1]
-                                          : 'image/png';
-
-                                        const byteCharacters = atob(base64Data);
-                                        const byteNumbers = new Array(
-                                          byteCharacters.length
-                                        );
-                                        for (
-                                          let i = 0;
-                                          i < byteCharacters.length;
-                                          i++
-                                        ) {
-                                          byteNumbers[i] =
-                                            byteCharacters.charCodeAt(i);
-                                        }
-                                        const byteArray = new Uint8Array(
-                                          byteNumbers
-                                        );
-                                        const blob = new Blob([byteArray], {
-                                          type: mimeType,
-                                        });
-                                        const blobUrl =
-                                          window.URL.createObjectURL(blob);
-                                        window.open(blobUrl, '_blank');
-                                        // Clean up after a delay
-                                        setTimeout(
-                                          () =>
-                                            window.URL.revokeObjectURL(blobUrl),
-                                          60000
-                                        );
-                                      } catch (err) {
-                                        console.error(
-                                          'Failed to open base64 image:',
-                                          err
-                                        );
-                                      }
-                                    } else {
-                                      window.open(src, '_blank');
-                                    }
+                                    // Open in the existing preview modal instead of new browser tab
+                                    setPreviewImage({
+                                      src: src || '',
+                                      alt: alt || '',
+                                    });
                                   }}
                                   className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
-                                  title="Open full size"
+                                  title="View full size"
                                 >
                                   <svg
                                     className="w-4 h-4"
@@ -2508,10 +2465,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                       strokeLinecap="round"
                                       strokeLinejoin="round"
                                       strokeWidth={2}
-                                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"
                                     />
                                   </svg>
-                                  Open
+                                  View
                                 </button>
                               </div>
                             </div>
@@ -3133,15 +3090,15 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       {/* Image Preview Modal */}
       {previewImage && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
           onClick={() => setPreviewImage(null)}
         >
-          <div className="relative max-w-[90vw] max-h-[90vh]">
-            <Image
+          <div className="relative flex flex-col items-center max-w-[90vw] max-h-[90vh]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={previewImage.src}
               alt={previewImage.alt}
-              fill
-              className="rounded-lg shadow-2xl"
+              className="rounded-lg shadow-2xl max-w-full max-h-[80vh] object-contain"
               onClick={(e) => e.stopPropagation()}
             />
             <div className="absolute top-4 right-4 flex gap-2">

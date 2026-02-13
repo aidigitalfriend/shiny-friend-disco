@@ -138,6 +138,9 @@ const nextConfig = {
       { protocol: 'https', hostname: 'one-last-ai-bucket.s3.ap-southeast-1.amazonaws.com' },
       { protocol: 'https', hostname: '*.s3.ap-southeast-1.amazonaws.com' },
       { protocol: 'https', hostname: '*.s3.amazonaws.com' },
+      // OpenAI DALL-E generated image hosting
+      { protocol: 'https', hostname: 'oaidalleapiprodscus.blob.core.windows.net' },
+      { protocol: 'https', hostname: '*.blob.core.windows.net' },
     ],
     unoptimized: false,
     // Fix CSP for Next.js images - allow inline scripts for Stripe, Cloudflare, Google Maps and other integrations
