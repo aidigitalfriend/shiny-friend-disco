@@ -3,7 +3,7 @@
 > Standalone AI-Powered App Builder IDE
 > Stack: React 19 + Vite 6 + Tailwind 4 + Monaco Editor + Sandpack
 > Port: 3001 | Route: `/canvas-app/`
-> Last updated: February 2026
+> Last updated: February 13, 2026
 
 ---
 
@@ -546,6 +546,55 @@ canvas-app/
 
 ---
 
+### ✅ Phase 7 — Production Audit & Hardening (Complete)
+
+Full 40-item production audit executed. Commit `05ade1d4` — 27 files, 786 insertions, 164 deletions.
+
+#### Security Fixes
+
+| What | Status | Details |
+|------|--------|--------|
+| API key exposure in `vite.config.ts` | ✅ Fixed | Removed `GEMINI_API_KEY` from Vite `define` block — was being bundled into client JS |
+| Localhost hardcode in `videoEditorService.ts` | ✅ Fixed | Changed `http://localhost:3005` fallback to `''` (relative URL) |
+| Source code in `localStorage` | ✅ Fixed | `editorBridge.ts` switched to `sessionStorage`, removed `files` from `partialize` |
+| Credential cache too long-lived | ✅ Fixed | `deploymentService.ts` TTL reduced 60s→30s, cache cleared on `visibilitychange` |
+| Hardcoded TTS voice | ✅ Fixed | `speechService.ts` `speak(text, voice?)` now accepts configurable voice |
+
+#### Fake Services → Real Backend Integration
+
+| What | Status | Details |
+|------|--------|--------|
+| `gitService.ts` | ✅ Rewritten | Backend-persisted commits via `canvasS3FilesService.syncFiles()` + `canvasAppsService.updateApp()` |
+| `terminalService.ts` | ✅ Rewritten | Sandbox-connected via `POST /api/sandbox/:id/exec`, local fallback with 10+ builtins |
+| `useBuild.ts` | ✅ Rewritten | Real `buildService.startBuild()` with polling loop (30 attempts × 2s), client-side fallback |
+| `useTerminal.ts` | ✅ Rewritten | Real `terminalService.execute()` with sandbox source indicator |
+
+#### Architecture Improvements
+
+| What | Status | Details |
+|------|--------|--------|
+| Error Boundary | ✅ Added | `components/shared/ErrorBoundary.tsx` — React class component with retry, reload, error reporting to `/api/analytics/error` |
+| Cmd+S Save | ✅ Added | `useEditor.ts` — keyboard shortcut calls `editorStore.saveToBackend()` |
+| Loading Skeletons | ✅ Added | `components/shared/PanelSkeleton.tsx` — `PanelSkeleton`, `CardSkeleton`, `ListSkeleton` |
+
+#### Branding Sweep (GenCraft → Canvas Studio)
+
+| File | What Changed |
+|------|--------------|
+| `App.tsx` | Welcome message, header logo, footer, localStorage key, agentId |
+| `MonacoEditor.tsx` | Theme `GENCRAFT_THEME` → `CANVAS_STUDIO_THEME`, `gencraft-dark` → `canvas-studio-dark` |
+| `Terminal.tsx` | Welcome banner |
+| `SandpackPreview.tsx` | Welcome text |
+| `editorStore.ts` | Default theme name |
+| `useAuth.ts` | Subscription agentId (2 locations) |
+| `PricingPaywall.tsx` | Header badge, footer, checkout agentId |
+| `styles.css` | Design system comment |
+| `package.json` | Name `canvas-studio`, version `2.1.0` |
+| `ARCHITECTURE.md`, `ROADMAP.md` | Titles, dates, descriptions |
+| `types.ts`, `index.html`, `metadata.json` | Headers, meta tags |
+
+---
+
 ### ⬜ What's Next
 
 - [ ] Add Ruby/Rust to language picker and templates
@@ -559,6 +608,8 @@ canvas-app/
 - [ ] Remove dead legacy code (getSystemPrompt, local generateWithProvider, /generate + /stream endpoints)
 - [ ] Implement real build/deploy in canvas-builder-routes (currently simulated with setTimeout)
 - [ ] Tighten sandbox command blocking (add nc, python -c, curl|sh patterns)
+- [ ] Refactor App.tsx to use Zustand stores (buildStore, deployStore, etc.) instead of ~40 local useState hooks
+- [ ] Resolve 32 npm dependency vulnerabilities (3 critical, 16 high)
 
 ---
 
@@ -642,20 +693,32 @@ Added 13 advanced tools (15 → 28, later combined with archive to reach 35 tota
 
 ### Critical
 
-1. **`canvas_deploy_credentials` raw SQL table**: Created via `CREATE TABLE IF NOT EXISTS` in canvas-deploy-routes.js. Not in Prisma schema — invisible to migrations, Prisma generate, and schema validation.
+1. **`canvas_deploy_credentials` raw SQL table**: Created via `CREATE TABLE IF NOT EXISTS` in canvas-deploy-routes.js. Not in Prisma schema — invisible to migrations, Prisma generate, and schema validation. **→ Needs migration to Prisma model.**
 
-2. **Dead legacy code in canvas-routes.js**: Lines 102-409 contain `getSystemPrompt()` and a local `generateWithProvider()` that duplicate `ai-canvas-provider.js`. Legacy `/generate` and `/stream` endpoints (lines 989-1240) use this dead code. The active `/agent-stream` endpoint does NOT use them.
+2. **Dead legacy code in canvas-routes.js**: Lines 102-409 contain `getSystemPrompt()` and a local `generateWithProvider()` that duplicate `ai-canvas-provider.js`. Legacy `/generate` and `/stream` endpoints (lines 989-1240) use this dead code. The active `/agent-stream` endpoint does NOT use them. **→ Needs removal.**
 
 ### High
 
 3. **Two parallel project storage systems**: `canvas-project-routes.js` stores projects as JSON files on disk via `CanvasFileManager`. `canvas-builder-routes.js` stores projects in PostgreSQL via Prisma. They don't share data. The deploy route (`canvas-deploy-routes.js`) only writes to Prisma.
 
-4. **Simulated build/deploy in canvas-builder-routes.js**: Both `POST /projects/:id/build` and `POST /projects/:id/deploy` use `setTimeout` to simulate completion. Neither actually builds or deploys code. Marked with `// TODO` comments.
+4. **Simulated build/deploy in canvas-builder-routes.js**: Both `POST /projects/:id/build` and `POST /projects/:id/deploy` use `setTimeout` to simulate completion. Neither actually builds or deploys code. Marked with `// TODO` comments. **→ Needs real implementation.**
+
+5. **32 npm dependency vulnerabilities**: 3 critical, 16 high, 11 moderate, 2 low — flagged by GitHub Dependabot. **→ Needs `npm audit fix`.**
 
 ### Medium
 
-5. **Inconsistent auth middleware**: `canvas-routes.js` uses inline auth, `canvas-project-routes.js` uses `optionalAuth` with CanvasFileManager guest fallback, `canvas-deploy-routes.js` imports `requireAuth` from middleware, `canvas-builder-routes.js` defines its own `requireAuth`/`optionalAuth`.
+6. **Inconsistent auth middleware**: `canvas-routes.js` uses inline auth, `canvas-project-routes.js` uses `optionalAuth` with CanvasFileManager guest fallback, `canvas-deploy-routes.js` imports `requireAuth` from middleware, `canvas-builder-routes.js` defines its own `requireAuth`/`optionalAuth`. **→ Needs unified middleware.**
 
-6. **Duplicate route patterns in canvas-project-routes.js**: Both `/:projectId` and `/projects/:projectId` handle load/update/delete — root-level uses `optionalAuth`, nested `/projects/*` uses `requireAuth`. This causes confusion about which endpoint the frontend should hit.
+7. **Duplicate route patterns in canvas-project-routes.js**: Both `/:projectId` and `/projects/:projectId` handle load/update/delete — root-level uses `optionalAuth`, nested `/projects/*` uses `requireAuth`. This causes confusion about which endpoint the frontend should hit.
 
-7. **Sandbox command blocking gaps**: Terminal sandbox blocks 16 patterns (`rm -rf /`, `dd`, `wget`, `mkfs`, etc.) but allows `nc` (netcat), `python -c` (arbitrary code), and `curl ... | sh` piping patterns.
+8. **Sandbox command blocking gaps**: Terminal sandbox blocks 16 patterns (`rm -rf /`, `dd`, `wget`, `mkfs`, etc.) but allows `nc` (netcat), `python -c` (arbitrary code), and `curl ... | sh` piping patterns. **→ Needs tighter blocking.**
+
+### Resolved (Phase 7)
+
+- ~~API key exposure in vite.config.ts~~ → Fixed: only `NODE_ENV` in define block
+- ~~Localhost hardcode in videoEditorService~~ → Fixed: relative URL fallback
+- ~~Source code persisted in localStorage~~ → Fixed: sessionStorage + files excluded from partialize
+- ~~Fake gitService / terminalService / useBuild / useTerminal~~ → Fixed: real backend integration
+- ~~No Error Boundary~~ → Fixed: production ErrorBoundary with error reporting
+- ~~No Cmd+S save shortcut~~ → Fixed: useEditor calls saveToBackend()
+- ~~GenCraft branding references~~ → Fixed: complete sweep to Canvas Studio / Maula AI
