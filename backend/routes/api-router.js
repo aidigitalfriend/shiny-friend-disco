@@ -78,6 +78,15 @@ import sandboxRouter from './sandbox-routes.js';
 // Import Admin Dashboard routes (analytics, monitoring, user management)
 import adminDashboardRouter from './admin-dashboard.js';
 
+// Import Canvas Database routes (schema inspection, query runner)
+import canvasDatabaseRouter from './canvas-database-routes.js';
+
+// Import Canvas Monitoring routes (logs, errors, health)
+import canvasMonitoringRouter from './canvas-monitoring-routes.js';
+
+// Import Canvas Asset routes (upload, list, delete project assets)
+import canvasAssetRouter from './canvas-asset-routes.js';
+
 const router = express.Router();
 
 // ============================================
@@ -309,6 +318,27 @@ router.use('/sandbox', sandboxRouter);
 
 router.use('/admin/dashboard', apiLimiter);
 router.use('/admin/dashboard', adminDashboardRouter);
+
+// ============================================
+// CANVAS DATABASE ROUTES (Schema inspection, query runner)
+// ============================================
+
+router.use('/database', apiLimiter);
+router.use('/database', canvasDatabaseRouter);
+
+// ============================================
+// CANVAS MONITORING ROUTES (Logs, errors, health)
+// ============================================
+
+router.use('/monitoring', apiLimiter);
+router.use('/monitoring', canvasMonitoringRouter);
+
+// ============================================
+// CANVAS ASSET ROUTES (Upload, list, delete project assets)
+// ============================================
+
+router.use('/assets', apiLimiter);
+router.use('/assets', canvasAssetRouter);
 
 // ============================================
 // ANALYTICS ROUTES

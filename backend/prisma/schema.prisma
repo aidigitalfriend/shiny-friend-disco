@@ -82,6 +82,7 @@ model User {
   security             UserSecurity?
   canvasProjects       CanvasProject[]
   canvasDeployCredentials CanvasDeployCredential[]
+  canvasAssets         CanvasAsset[]
   appHostingPlans      AppHostingPlan[]
   appUsageRecords      AppUsageRecord[]
 
@@ -1392,6 +1393,7 @@ model CanvasProject {
   user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   builds          CanvasBuild[]
   deployments     CanvasDeployment[]
+  assets          CanvasAsset[]
   forkedFrom      CanvasProject?       @relation("ProjectForks", fields: [forkedFromId], references: [id])
   forks           CanvasProject[]      @relation("ProjectForks")
   
@@ -1529,6 +1531,81 @@ model CanvasDeployCredential {
   @@unique([userId, provider])
   @@index([userId])
   @@map("canvas_deploy_credentials")
+}
+
+// ============================================
+// CANVAS ASSETS (Project files, images, fonts, etc.)
+// ============================================
+
+model CanvasAsset {
+  id              String    @id @default(cuid())
+  projectId       String
+  userId          String
+
+  // File info
+  type            String    @default("other") @db.VarChar(20) // image, video, font, document, other
+  originalName    String    @db.VarChar(255)
+  originalSize    Int       // bytes
+  optimizedSize   Int?      // bytes (after compression)
+  mimeType        String?   @db.VarChar(100)
+
+  // Storage
+  storagePath     String    @db.VarChar(500) // local or S3 path
+  cdnUrl          String    @db.VarChar(500)
+  thumbnailUrl    String?   @db.VarChar(500)
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Relations
+  project         CanvasProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
+  @@map("canvas_assets")
+}
+
+// ============================================
+// CANVAS MONITORING (Logs, errors, events)
+// ============================================
+
+model CanvasMonitoringLog {
+  id              String    @id @default(cuid())
+  projectId       String
+  severity        String    @default("info") @db.VarChar(10) // critical, error, warning, info, debug
+  message         String    @db.Text
+  source          String?   @db.VarChar(50) // build, deploy, runtime, sandbox
+  metadata        Json?
+
+  createdAt       DateTime  @default(now())
+
+  @@index([projectId])
+  @@index([severity])
+  @@index([createdAt])
+  @@map("canvas_monitoring_logs")
+}
+
+model CanvasErrorGroup {
+  id              String    @id @default(cuid())
+  projectId       String
+  fingerprint     String    // hash of error message + stack
+  message         String    @db.Text
+  severity        String    @default("error") @db.VarChar(10)
+  stack           String?   @db.Text
+  count           Int       @default(1)
+  resolved        Boolean   @default(false)
+  resolvedAt      DateTime?
+  firstSeen       DateTime  @default(now())
+  lastSeen        DateTime  @default(now())
+
+  @@unique([projectId, fingerprint])
+  @@index([projectId])
+  @@index([resolved])
+  @@index([lastSeen])
+  @@map("canvas_error_groups")
 }
 
 // ============================================
