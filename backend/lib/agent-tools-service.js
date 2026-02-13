@@ -393,7 +393,7 @@ export const AVAILABLE_TOOLS = {
   generate_image: {
     name: 'generate_image',
     description:
-      'Generate an AI image from a text description. Use when user asks to create, generate, or make an image, picture, artwork, or illustration.',
+      'Generate an AI image from a text description using DALL-E 3. Use when user asks to create, generate, or make an image, picture, artwork, or illustration.',
     parameters: {
       prompt: {
         type: 'string',
@@ -408,12 +408,12 @@ export const AVAILABLE_TOOLS = {
       },
       width: {
         type: 'number',
-        description: 'Image width (512-1024)',
+        description: 'Image width — mapped to DALL-E 3 sizes: 1024 (square/portrait) or 1792 (landscape)',
         default: 1024,
       },
       height: {
         type: 'number',
-        description: 'Image height (512-1024)',
+        description: 'Image height — mapped to DALL-E 3 sizes: 1024 (square/landscape) or 1792 (portrait)',
         default: 1024,
       },
     },
@@ -2037,10 +2037,29 @@ export async function deleteFile(filename, userId = 'default') {
 // IMAGE & VIDEO GENERATION
 // ═══════════════════════════════════════════════════════════════════
 
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
+// Style → DALL-E 3 prompt modifiers + vivid/natural setting
+const DALLE_STYLE_MAP = {
+  realistic:     { dalleStyle: 'natural',  modifier: '' },
+  artistic:      { dalleStyle: 'vivid',    modifier: ', artistic painting, creative expression, vibrant colors' },
+  anime:         { dalleStyle: 'vivid',    modifier: ', anime style, manga art, Japanese animation, cel-shaded' },
+  'oil-painting':{ dalleStyle: 'natural',  modifier: ', oil painting, classical art, textured brushstrokes, rich colors' },
+  watercolor:    { dalleStyle: 'vivid',    modifier: ', watercolor painting, soft colors, flowing edges, delicate' },
+  'digital-art': { dalleStyle: 'vivid',    modifier: ', digital art, modern illustration, clean lines, vibrant' },
+  '3d-render':   { dalleStyle: 'vivid',    modifier: ', 3D render, octane render, detailed lighting, photorealistic CGI' },
+  'pixel-art':   { dalleStyle: 'vivid',    modifier: ', pixel art, retro 8-bit style, nostalgic gaming aesthetic' },
+};
+
+// Map arbitrary width×height to DALL-E 3 supported sizes
+function mapToDalleSize(width, height) {
+  const ratio = width / height;
+  if (ratio > 1.3) return '1792x1024';      // Landscape
+  if (ratio < 0.77) return '1024x1792';      // Portrait
+  return '1024x1024';                         // Square (default)
+}
 
 /**
- * Generate an AI image using Stability AI
+ * Generate an AI image using OpenAI DALL-E 3
+ * Direct backend call — no frontend proxy, no base64, URL-based flow.
  */
 export async function generateImage(
   prompt,
@@ -2050,82 +2069,100 @@ export async function generateImage(
   userId = 'default'
 ) {
   try {
-    // Call the frontend API which handles Stability AI
-    const response = await fetch(`${FRONTEND_URL}/api/lab/image-generation`, {
+    const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+    if (!OPENAI_API_KEY) {
+      return {
+        success: false,
+        prompt,
+        error: 'Image generation service not configured (missing OpenAI API key)',
+      };
+    }
+
+    // Map style to DALL-E 3 parameters
+    const styleConfig = DALLE_STYLE_MAP[style] || DALLE_STYLE_MAP.realistic;
+    const enhancedPrompt = `${prompt}${styleConfig.modifier}`;
+    const dalleSize = mapToDalleSize(width, height);
+
+    console.log(`[ImageGen] DALL-E 3: "${prompt.substring(0, 60)}..." style=${style} size=${dalleSize}`);
+
+    // 1. Call OpenAI DALL-E 3 directly — returns a temporary URL (no base64)
+    const response = await fetch('https://api.openai.com/v1/images/generations', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, style, width, height }),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${OPENAI_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: 'dall-e-3',
+        prompt: enhancedPrompt,
+        n: 1,
+        size: dalleSize,
+        quality: 'standard',
+        style: styleConfig.dalleStyle,
+      }),
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Image generation failed');
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error?.message || `DALL-E 3 request failed: ${response.status}`);
     }
 
     const data = await response.json();
+    const tempUrl = data.data?.[0]?.url;
+    const revisedPrompt = data.data?.[0]?.revised_prompt;
 
-    // Save the image to S3 using the proper createFile function
-    if (data.image && data.image.startsWith('data:image')) {
-      const base64Data = data.image.split(',')[1];
-      const filename = `generated-image-${Date.now()}.png`;
-      const imageBuffer = Buffer.from(base64Data, 'base64');
-
-      // Use createFile to properly store in S3
-      const saveResult = await createFile(
-        filename,
-        imageBuffer,
-        '/images',
-        userId,
-        'image-generator'
-      );
-
-      if (saveResult.success) {
-        return {
-          success: true,
-          prompt,
-          style,
-          dimensions: `${width}x${height}`,
-          url: saveResult.s3Url || saveResult.downloadUrl,
-          s3Url: saveResult.s3Url,
-          filename: saveResult.filename,
-          path: saveResult.path,
-          downloadUrl: saveResult.downloadUrl,
-          experimentId: data.experimentId,
-          message:
-            'Image generated and saved successfully! You can view or download it.',
-        };
-      } else {
-        // S3 save failed — DO NOT return raw base64 (it causes token explosion in chat)
-        console.error('Failed to save generated image:', saveResult.error);
-        return {
-          success: true,
-          prompt,
-          style,
-          dimensions: `${width}x${height}`,
-          experimentId: data.experimentId,
-          warning: 'Image generated but could not be saved to storage. Try again.',
-          message:
-            'Image generated but storage save failed. The image was created successfully — please try again and it will be saved.',
-        };
-      }
+    if (!tempUrl) {
+      throw new Error('DALL-E 3 returned no image URL');
     }
 
-    return {
-      success: true,
-    // If data.image is a URL (not base64), return it; otherwise omit to prevent token explosion
-    const imageUrl = data.image && !data.image.startsWith('data:') ? data.image : undefined;
+    // 2. Download the image from OpenAI's temporary URL
+    const imageResponse = await fetch(tempUrl);
+    if (!imageResponse.ok) {
+      throw new Error(`Failed to download generated image: ${imageResponse.status}`);
+    }
+    const imageBuffer = Buffer.from(await imageResponse.arrayBuffer());
+
+    // 3. Upload to S3 for permanent storage
+    const filename = `generated-image-${Date.now()}.png`;
+    const saveResult = await createFile(
+      filename,
+      imageBuffer,
+      '/images',
+      userId,
+      'image-generator'
+    );
+
+    if (saveResult.success) {
+      return {
+        success: true,
+        prompt,
+        revisedPrompt,
+        style,
+        dimensions: dalleSize.replace('x', '×'),
+        url: saveResult.s3Url || saveResult.downloadUrl,
+        s3Url: saveResult.s3Url,
+        filename: saveResult.filename,
+        path: saveResult.path,
+        downloadUrl: saveResult.downloadUrl,
+        message: 'Image generated and saved successfully! You can view or download it.',
+      };
+    }
+
+    // S3 failed — return the temporary OpenAI URL as fallback (expires in ~1 hour)
+    console.warn('[ImageGen] S3 upload failed, returning temporary DALL-E URL:', saveResult.error);
     return {
       success: true,
       prompt,
+      revisedPrompt,
       style,
-      url: imageUrl,
-      experimentId: data.experimentId,
-      message: imageUrl
-        ? 'Image generated successfully!'
-        : 'Image generated but URL not available. The image was created.',
+      dimensions: dalleSize.replace('x', '×'),
+      url: tempUrl,
+      downloadUrl: tempUrl,
+      warning: 'Image saved to temporary storage. Link may expire — download it soon.',
+      message: 'Image generated successfully! Note: using temporary link, download recommended.',
     };
   } catch (error) {
-    console.error('Image generation error:', error);
+    console.error('[ImageGen] Error:', error);
     return {
       success: false,
       prompt,

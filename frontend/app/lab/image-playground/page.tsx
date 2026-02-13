@@ -77,14 +77,15 @@ export default function ImagePlaygroundPage() {
     setIsGenerating(true)
     
     try {
-      const response = await fetch('/api/lab/image-generation', {
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3005'
+      const response = await fetch(`${backendUrl}/api/media/generate-image`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt,
-          style: selectedStyle,
-          width: 1024,
-          height: 1024
+          style: selectedStyle === 'realistic' ? 'natural' : 'vivid',
+          size: '1024x1024',
+          quality: 'standard',
         })
       })
 
@@ -93,7 +94,13 @@ export default function ImagePlaygroundPage() {
       }
 
       const data = await response.json()
-      setGeneratedImage(data.image)
+      // media-service returns { images: [{ url, revisedPrompt }] }
+      const imageUrl = data.images?.[0]?.url
+      if (imageUrl) {
+        setGeneratedImage(imageUrl)
+      } else {
+        throw new Error('No image URL returned')
+      }
     } catch (error) {
       console.error('Generation error:', error)
       alert('Image generation failed. Please try again.')

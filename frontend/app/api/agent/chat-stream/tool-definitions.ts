@@ -443,7 +443,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'generate_image',
     description:
-      'Generate an AI image from a text description using DALL-E. Use when the user asks to create, generate, draw, or make an image, picture, artwork, illustration, or photo.',
+      'Generate an AI image from a text description using DALL-E 3. Use when the user asks to create, generate, draw, or make an image, picture, artwork, illustration, or photo. Images are saved to permanent storage and returned as URLs.',
     input_schema: {
       type: 'object',
       properties: {
@@ -467,11 +467,11 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
         },
         width: {
           type: 'number',
-          description: 'Image width (512-1024)',
+          description: 'Image width — use 1024 for square/portrait, 1792 for landscape',
         },
         height: {
           type: 'number',
-          description: 'Image height (512-1024)',
+          description: 'Image height — use 1024 for square/landscape, 1792 for portrait',
         },
       },
       required: ['prompt'],

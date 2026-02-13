@@ -769,16 +769,14 @@ You can make multiple tool calls if needed. After receiving tool results, provid
       size: config.size,
       quality: config.quality,
       style: config.style,
-      response_format: 'b64_json', // Use base64 instead of URL to avoid expiring Azure links
+      response_format: 'url', // URL-based — no base64 transfer
     });
     
-    // Convert base64 to data URL for consistent handling
-    const base64Image = response.data[0].b64_json;
-    const imageDataUrl = `data:image/png;base64,${base64Image}`;
+    const imageUrl = response.data[0].url;
     
     return {
-      url: imageDataUrl,
-      image: imageDataUrl,
+      url: imageUrl,
+      image: imageUrl,
       provider: 'openai',
       model: config.model,
       revisedPrompt: response.data[0].revised_prompt,
