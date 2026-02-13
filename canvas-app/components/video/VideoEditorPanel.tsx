@@ -197,13 +197,19 @@ const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_AP
 interface GenerateModel {
   id: string;
   name: string;
-  supportsText: boolean;
-  supportsImage: boolean;
+  supportsTextToVideo: boolean;
+  supportsImageToVideo: boolean;
+}
+
+interface RatioOption {
+  name: string;
+  value: string;
+  label: string;
 }
 
 interface GenerateConfig {
-  textToVideoRatios: Record<string, string>;
-  imageToVideoRatios: Record<string, string>;
+  textToVideoRatios: RatioOption[];
+  imageToVideoRatios: RatioOption[];
   durationRange: { min: number; max: number };
   models: GenerateModel[];
 }
@@ -229,28 +235,31 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
     fetch(`${API_BASE}/api/video/models`)
       .then((r) => r.json())
       .then((data) => {
-        if (data.success) {
+        if (data.success && data.data) {
+          const d = data.data;
           setConfig({
-            models: data.models || [],
-            textToVideoRatios: data.textToVideoRatios || {},
-            imageToVideoRatios: data.imageToVideoRatios || {},
-            durationRange: data.durationRange || { min: 2, max: 10 },
+            models: d.models || [],
+            textToVideoRatios: d.textToVideoRatios || [],
+            imageToVideoRatios: d.imageToVideoRatios || [],
+            durationRange: d.durations?.length
+              ? { min: d.durations[0].value, max: d.durations[d.durations.length - 1].value }
+              : { min: 2, max: 10 },
           });
-          if (data.models?.[0]) setSelectedModel(data.models[0].id);
+          if (d.models?.[0]) setSelectedModel(d.models[0].id);
         }
       })
       .catch(() => {});
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
   }, []);
 
-  const ratios = config
+  const ratios: RatioOption[] = config
     ? mode === 'text'
       ? config.textToVideoRatios
       : config.imageToVideoRatios
-    : {};
+    : [];
 
   const availableModels = config
-    ? config.models.filter((m) => (mode === 'text' ? m.supportsText : m.supportsImage))
+    ? config.models.filter((m) => (mode === 'text' ? m.supportsTextToVideo : m.supportsImageToVideo))
     : [];
 
   // Poll for task status
@@ -425,16 +434,16 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
       <div className="space-y-2">
         <label className="text-xs text-white/50">Aspect Ratio</label>
         <div className="flex flex-wrap gap-1.5">
-          {Object.entries(ratios).map(([key, value]) => (
+          {ratios.map((r) => (
             <button
-              key={key}
-              onClick={() => setSelectedRatio(key)}
+              key={r.name}
+              onClick={() => setSelectedRatio(r.name)}
               className={`px-3 py-1.5 rounded text-xs font-medium border transition-colors
-                ${selectedRatio === key
+                ${selectedRatio === r.name
                   ? 'bg-violet-600 border-violet-500 text-white'
                   : 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/30'}`}
             >
-              {key} <span className="text-white/30 ml-1">{value}</span>
+              {r.label} <span className="text-white/30 ml-1">{r.value}</span>
             </button>
           ))}
         </div>
