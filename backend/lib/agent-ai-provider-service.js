@@ -140,9 +140,9 @@ const AGENT_AI_ASSIGNMENTS = {
 };
 // Default config for ANY agent not in the hardcoded list
 const DEFAULT_AGENT_CONFIG = {
-  primaryProvider: 'openai',
-  fallbackProviders: ['anthropic', 'mistral', 'xai'],
-  model: 'gpt-4o',
+  primaryProvider: 'anthropic',
+  fallbackProviders: ['openai', 'mistral', 'xai'],
+  model: 'claude-sonnet-4-20250514',
   specializedFor: ['General assistance', 'Conversation', 'Problem solving'],
 };
 
