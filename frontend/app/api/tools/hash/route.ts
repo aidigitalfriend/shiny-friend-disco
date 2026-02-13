@@ -1,53 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-export async function OPTIONS(request: NextRequest) {
-  return new NextResponse(null, {
-    status: 200,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    },
-  });
-}
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3005';
 
-import crypto from 'crypto';
-
-export async function POST(req: NextRequest) {
+/**
+ * Proxy hash calculator to backend
+ */
+export async function POST(request: NextRequest) {
   try {
-    const { data, key } = await req.json();
-    // data is an array of bytes
-    const buf = Buffer.from(new Uint8Array(data));
-    const md5 = crypto.createHash('md5').update(buf).digest('hex');
-    let hmac: string | undefined;
-    if (key) {
-      hmac = crypto.createHmac('sha256', key).update(buf).digest('hex');
-    }
-    return NextResponse.json(
-      { md5, hmac },
-      {
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-        },
-      }
-    );
-  } catch (e: any) {
-    return NextResponse.json(
-      { error: e.message || 'Failed to hash' },
-      {
-        status: 400,
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-        },
+    const body = await request.json();
+
+    const response = await fetch(`${BACKEND_URL}/api/tools/hash`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
       },
-      {
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-        },
-      }
+      body: JSON.stringify(body),
+    });
+
+    const data = await response.json();
+
+    return NextResponse.json(data, { status: response.status });
+  } catch (error) {
+    console.error('Error proxying hash calculator to backend:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to calculate hash' },
+      { status: 500 }
     );
   }
 }

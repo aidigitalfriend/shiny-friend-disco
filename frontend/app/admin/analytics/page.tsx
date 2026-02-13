@@ -2,20 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Users, Activity, MousePointerClick, UserPlus, RefreshCw } from 'lucide-react'
-
-interface Stats {
-  users: { total: number; active: number }
-  pageViews: { total: number }
-  events: { total: number; signups: number; logins: number }
-}
-
-interface User {
-  _id: string
-  email: string
-  name: string
-  createdAt: string
-  lastLoginAt: string | null
-}
+import { adminAnalyticsService, Stats, User } from '@/services/adminAnalyticsService'
 
 export default function AdminAnalyticsPage() {
   const [stats, setStats] = useState<Stats | null>(null)
@@ -25,16 +12,13 @@ export default function AdminAnalyticsPage() {
   const fetchData = async () => {
     setLoading(true)
     try {
-      const [statsRes, usersRes] = await Promise.all([
-        fetch('/api/admin/analytics/stats'),
-        fetch('/api/admin/analytics/users')
+      const [stats, users] = await Promise.all([
+        adminAnalyticsService.getStats(),
+        adminAnalyticsService.getUsers()
       ])
 
-      const statsData = await statsRes.json()
-      const usersData = await usersRes.json()
-
-      setStats(statsData.data)
-      setUsers(usersData.data.users)
+      setStats(stats)
+      setUsers(users)
     } catch (err) {
       console.error('Failed to fetch analytics:', err)
     } finally {

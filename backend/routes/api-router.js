@@ -11,6 +11,7 @@ import rateLimit from 'express-rate-limit';
 import analyticsRouter from './analytics.js';
 import agentSubscriptionsRouter from './agentSubscriptions.js';
 import agentsRouter from './agents.js';
+import authRouter from './auth.js';
 import userRouter from './user.js';
 import gamificationRouter from './gamification.js';
 import communityRouter from './community.js';
@@ -23,6 +24,9 @@ import webinarsRouter from './webinars.js';
 import favoritesRouter from './favorites.js';
 import suggestionsRouter from './suggestions.js';
 import chatRouter from './chat.js';
+
+// Import Chat Sessions routes
+import chatSessionsRouter from './chat-sessions.js';
 
 // Import Agent Memory & Tools routes
 import agentMemoryRouter from './agent-memory-routes.js';
@@ -47,6 +51,12 @@ import uploadsRouter from './uploads.js';
 
 // Import Agent System (Orchestrator + Specialized Agents)
 import agentSystemRouter from './agent-system-routes.js';
+
+// Import Agent Chat Stream routes
+import agentChatStreamRouter from './agent-chat-stream.js';
+
+// Import Agent Performance routes
+import agentPerformanceRouter from './agent-performance.js';
 
 // Import AI Core (RAG, LangChain, LangGraph)
 import aiCoreRouter from './ai-core-routes.js';
@@ -78,6 +88,12 @@ import sandboxRouter from './sandbox-routes.js';
 // Import Admin Dashboard routes (analytics, monitoring, user management)
 import adminDashboardRouter from './admin-dashboard.js';
 
+// Import Admin Analytics routes
+import adminAnalyticsRouter from './admin-analytics.js';
+
+// Import Tools routes
+import toolsRouter from './tools.js';
+
 // Import Canvas Database routes (schema inspection, query runner)
 import canvasDatabaseRouter from './canvas-database-routes.js';
 
@@ -86,6 +102,9 @@ import canvasMonitoringRouter from './canvas-monitoring-routes.js';
 
 // Import Canvas Asset routes (upload, list, delete project assets)
 import canvasAssetRouter from './canvas-asset-routes.js';
+
+// Import Studio routes (AI chat with multiple providers)
+import studioRouter from './studio.js';
 
 const router = express.Router();
 
@@ -157,9 +176,7 @@ router.get('/version', (req, res) => {
 
 // Apply auth rate limiting to auth routes
 router.use('/auth', authLimiter);
-
-// Auth routes will be handled by frontend Next.js API routes
-// These are just placeholders for backend auth if needed
+router.use('/auth', authRouter);
 
 // ============================================
 // USER MANAGEMENT ROUTES
@@ -185,6 +202,14 @@ router.use('/agents', agentMemoryRouter);
 // Agent subscriptions
 router.use('/agent/subscriptions', apiLimiter);
 router.use('/agent/subscriptions', agentSubscriptionsRouter);
+
+// Agent chat stream
+router.use('/agent/chat-stream', apiLimiter);
+router.use('/agent/chat-stream', agentChatStreamRouter);
+
+// Agent performance
+router.use('/agent/performance', apiLimiter);
+router.use('/agent/performance', agentPerformanceRouter);
 
 // Agent strict prompts endpoint (serves prompts to frontend chat-stream)
 // Appends shared tool awareness to all agent prompts
@@ -320,6 +345,20 @@ router.use('/admin/dashboard', apiLimiter);
 router.use('/admin/dashboard', adminDashboardRouter);
 
 // ============================================
+// ADMIN ANALYTICS ROUTES
+// ============================================
+
+router.use('/admin/analytics', apiLimiter);
+router.use('/admin/analytics', adminAnalyticsRouter);
+
+// ============================================
+// TOOLS ROUTES
+// ============================================
+
+router.use('/tools', apiLimiter);
+router.use('/tools', toolsRouter);
+
+// ============================================
 // CANVAS DATABASE ROUTES (Schema inspection, query runner)
 // ============================================
 
@@ -418,6 +457,17 @@ router.use('/suggestions', suggestionsRouter);
 
 router.use('/chat', apiLimiter);
 router.use('/chat', chatRouter);
+
+// Chat Sessions routes
+router.use('/chat/sessions', apiLimiter);
+router.use('/chat/sessions', chatSessionsRouter);
+
+// ============================================
+// STUDIO ROUTES (AI Chat with Multiple Providers)
+// ============================================
+
+router.use('/studio', apiLimiter);
+router.use('/studio', studioRouter);
 
 // ============================================
 // SUBSCRIPTIONS ROUTES

@@ -1,538 +1,633 @@
+/**
+ * COMMUNITY ROUTES
+ * Backend implementation for community features
+ * Handles posts, comments, likes, and user interactions
+ */
+
 import express from 'express';
+import rateLimit from 'express-rate-limit';
+import prisma from '../lib/prisma.js';
+
 const router = express.Router();
 
-// Simple test route
-router.get('/test', (req, res) => {
-  res.json({ message: 'Community routes are working!' });
+// Rate limiting for community features
+const communityLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // 100 community actions per 15 min window
+  message: {
+    success: false,
+    message: 'Community rate limit exceeded. Please try again later.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
 });
 
-// Import all community models dynamically
-const loadModels = async () => {
-  try {
-    const CommunityPost = (await import('../models/CommunityPost.js')).default;
-    const CommunityComment = (await import('../models/CommunityComment.js'))
-      .default;
-    const CommunityLike = (await import('../models/CommunityLike.js')).default;
-    const CommunityMetrics = (await import('../models/CommunityMetrics.js'))
-      .default;
-    const CommunityGroup = (await import('../models/CommunityGroup.js'))
-      .default;
-    const CommunityMembership = (
-      await import('../models/CommunityMembership.js')
-    ).default;
-    const CommunityEvent = (await import('../models/CommunityEvent.js'))
-      .default;
-    const CommunityModeration = (
-      await import('../models/CommunityModeration.js')
-    ).default;
-    const User = (await import('../models/User.js')).default;
-    return {
-      CommunityPost,
-      CommunityComment,
-      CommunityLike,
-      CommunityMetrics,
-      CommunityGroup,
-      CommunityMembership,
-      CommunityEvent,
-      CommunityModeration,
-      User,
-    };
-  } catch (error) {
-    console.error('Failed to load community models:', error);
-    throw error;
-  }
-};
+// Apply rate limiting
+router.use(communityLimiter);
 
-// Activity logging helper
-const logActivity = async (
-  action,
-  resource,
-  resourceId,
-  userId = null,
-  metadata = {},
-) => {
+// ============================================
+// AUTHENTICATION MIDDLEWARE
+// ============================================
+
+async function authenticateUser(req, res, next) {
   try {
-    console.log(`[COMMUNITY_ACTIVITY] ${action} ${resource} ${resourceId}`, {
-      userId,
-      timestamp: new Date().toISOString(),
-      ...metadata,
+    const sessionId = req.cookies.session_id || req.cookies.sessionId;
+
+    if (!sessionId) {
+      return res.status(401).json({
+        success: false,
+        message: 'No session ID provided',
+      });
+    }
+
+    const sessionUser = await prisma.user.findFirst({
+      where: {
+        sessionId,
+        sessionExpiry: { gt: new Date() }
+      }
     });
-  } catch (error) {
-    console.error('Activity logging error:', error);
-  }
-};
 
+    if (!sessionUser) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired session',
+      });
+    }
+
+    req.userId = sessionUser.id;
+    req.user = sessionUser;
+    next();
+  } catch (error) {
+    console.error('Authentication error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Authentication failed',
+    });
+  }
+}
+
+// ============================================
 // GET /api/community/posts - List community posts
+// ============================================
+
 router.get('/posts', async (req, res) => {
   try {
-    console.log('🔍 Community posts endpoint called');
-    const models = await loadModels();
-    const { CommunityPost } = models;
-    const { category, search, limit = 20, before, author } = req.query;
-    console.log('📋 Query params:', {
-      category,
-      search,
-      limit,
-      before,
-      author,
-    });
-    
-    // Build Prisma-compatible query
-    const query = {};
+    const { category, search, limit = 30, before, author } = req.query;
+
+    // Build where clause
+    const where = {};
 
     if (category && ['general', 'agents', 'ideas', 'help'].includes(category)) {
-      query.category = category;
+      where.category = category;
     }
 
-    if (before) {
-      const date = new Date(before);
-      if (!isNaN(date.getTime())) {
-        query.createdAt = { $lt: date };
-      }
-    }
-
-    // Get all posts matching the base query
-    let posts = await CommunityPost.find(query);
-    
-    // Apply text search in JavaScript (Prisma doesn't support regex like MongoDB)
     if (search && search.trim()) {
-      const searchLower = search.trim().toLowerCase();
-      posts = posts.filter(p => 
-        (p.content && p.content.toLowerCase().includes(searchLower)) ||
-        (p.authorName && p.authorName.toLowerCase().includes(searchLower))
-      );
+      where.OR = [
+        { content: { contains: search.trim(), mode: 'insensitive' } },
+        { authorName: { contains: search.trim(), mode: 'insensitive' } },
+      ];
     }
 
     if (author) {
-      const authorLower = author.toLowerCase();
-      posts = posts.filter(p => 
-        p.authorName && p.authorName.toLowerCase().includes(authorLower)
-      );
+      where.authorName = { contains: author, mode: 'insensitive' };
     }
 
-    // Sort: pinned first, then by date
-    posts.sort((a, b) => {
-      if (a.isPinned && !b.isPinned) return -1;
-      if (!a.isPinned && b.isPinned) return 1;
-      return new Date(b.createdAt) - new Date(a.createdAt);
+    // Cursor-based pagination
+    if (before) {
+      const date = new Date(before);
+      if (!isNaN(date.getTime())) {
+        where.createdAt = { lt: date };
+      }
+    }
+
+    // Fetch posts sorted by pinned first, then by date
+    const posts = await prisma.communityPost.findMany({
+      where,
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            avatar: true,
+          },
+        },
+        _count: {
+          select: {
+            likes: true,
+            comments: true,
+          },
+        },
+      },
+      orderBy: [
+        { isPinned: 'desc' },
+        { createdAt: 'desc' },
+      ],
+      take: Math.min(parseInt(limit), 100),
     });
 
-    // Apply limit
-    posts = posts.slice(0, Math.min(parseInt(limit) || 20, 50));
-
-    await logActivity('LIST', 'posts', 'multiple', null, {
-      count: posts.length,
-      filters: { category, search, author },
-    });
+    // Format posts for frontend
+    const formattedPosts = posts.map(post => ({
+      id: post.id,
+      content: post.content,
+      category: post.category,
+      authorId: post.authorId,
+      authorName: post.authorName,
+      authorAvatar: post.author?.avatar || '👤',
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt,
+      isPinned: post.isPinned,
+      likesCount: post._count.likes,
+      commentsCount: post._count.comments,
+      tags: post.tags || [],
+    }));
 
     res.json({
       success: true,
-      count: posts.length,
-      data: posts,
+      data: formattedPosts,
     });
+
   } catch (error) {
-    console.error('Community posts list error:', error);
+    console.error('Get community posts error:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to fetch posts',
-      details: error.message,
+      message: 'Failed to get community posts',
     });
   }
 });
 
+// ============================================
 // POST /api/community/posts - Create new post
-router.post('/posts', async (req, res) => {
-  try {
-    const {
-      content,
-      category = 'general',
-      authorName,
-      authorAvatar = '👤',
-    } = req.body;
+// ============================================
 
-    if (
-      !content ||
-      typeof content !== 'string' ||
-      content.trim().length === 0
-    ) {
+router.post('/posts', authenticateUser, async (req, res) => {
+  try {
+    const { content, category = 'general', tags = [] } = req.body;
+    const userId = req.userId;
+    const user = req.user;
+
+    if (!content || !content.trim()) {
       return res.status(400).json({
         success: false,
-        error: 'Content is required',
+        message: 'Post content is required',
       });
     }
 
     if (!['general', 'agents', 'ideas', 'help'].includes(category)) {
       return res.status(400).json({
         success: false,
-        error: 'Invalid category',
+        message: 'Invalid category',
       });
     }
 
-    if (!authorName) {
-      return res.status(400).json({
-        success: false,
-        error: 'Author name is required',
-      });
-    }
-
-    const post = await CommunityPost.create({
-      authorId: null, // TODO: Add auth and set real user ID
-      authorName: String(authorName).slice(0, 80),
-      authorAvatar: String(authorAvatar || '👤').slice(0, 8),
-      content: content.trim(),
-      category,
-      isPinned: false,
+    const post = await prisma.communityPost.create({
+      data: {
+        content: content.trim(),
+        category,
+        authorId: userId,
+        authorName: user.name || 'Anonymous',
+        tags,
+      },
+      include: {
+        _count: {
+          select: {
+            likes: true,
+            comments: true,
+          },
+        },
+      },
     });
 
-    await logActivity('CREATE', 'post', post._id.toString(), null, {
-      category,
-      authorName,
-      contentLength: content.length,
-    });
-
-    res.json({
+    res.status(201).json({
       success: true,
-      data: post,
+      data: {
+        id: post.id,
+        content: post.content,
+        category: post.category,
+        authorId: post.authorId,
+        authorName: post.authorName,
+        authorAvatar: user.avatar || '👤',
+        createdAt: post.createdAt,
+        updatedAt: post.updatedAt,
+        isPinned: post.isPinned,
+        likesCount: post._count.likes,
+        commentsCount: post._count.comments,
+        tags: post.tags,
+      },
     });
+
   } catch (error) {
-    console.error('Community post creation error:', error);
+    console.error('Create community post error:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to create post',
+      message: 'Failed to create community post',
     });
   }
 });
 
-// GET /api/community/posts/:id - Get specific post
-router.get('/posts/:id', async (req, res) => {
+// ============================================
+// GET /api/community/posts/:postId - Get specific post with comments
+// ============================================
+
+router.get('/posts/:postId', async (req, res) => {
   try {
-    const post = await CommunityPost.findById(req.params.id).lean();
+    const { postId } = req.params;
+
+    const post = await prisma.communityPost.findUnique({
+      where: { id: postId },
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            avatar: true,
+          },
+        },
+        comments: {
+          include: {
+            author: {
+              select: {
+                id: true,
+                name: true,
+                avatar: true,
+              },
+            },
+            _count: {
+              select: {
+                likes: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+        _count: {
+          select: {
+            likes: true,
+          },
+        },
+      },
+    });
 
     if (!post) {
       return res.status(404).json({
         success: false,
-        error: 'Post not found',
+        message: 'Post not found',
       });
     }
 
-    await logActivity('VIEW', 'post', post._id.toString(), null);
-
-    res.json({
-      success: true,
-      data: post,
-    });
-  } catch (error) {
-    console.error('Community post fetch error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Failed to fetch post',
-    });
-  }
-});
-
-// GET /api/community/metrics - Get community metrics
-router.get('/metrics', async (req, res) => {
-  try {
-    const { period = 'daily', groupId: _groupId } = req.query;
-
-    // Basic stats
-    const totalPosts = await CommunityPost.countDocuments();
-    const totalComments = await CommunityComment.countDocuments();
-    const totalLikes = await CommunityLike.countDocuments();
-
-    // Category breakdown - simplified without MongoDB aggregate
-    // Get all posts and count by category in JavaScript
-    const allPosts = await CommunityPost.find({});
-    const categoryMap = {};
-    allPosts.forEach(post => {
-      const cat = post.category || 'uncategorized';
-      categoryMap[cat] = (categoryMap[cat] || 0) + 1;
-    });
-    const postsByCategory = Object.entries(categoryMap)
-      .map(([_id, count]) => ({ _id, count }))
-      .sort((a, b) => b.count - a.count);
-
-    // Recent activity (last 7 days)
-    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const recentPosts = await CommunityPost.countDocuments({
-      createdAt: { $gte: weekAgo },
-    });
-    const recentComments = await CommunityComment.countDocuments({
-      createdAt: { $gte: weekAgo },
-    });
-
-    const metrics = {
-      overview: {
-        totalPosts,
-        totalComments,
-        totalLikes,
-        recentPosts,
-        recentComments,
-      },
-      categories: postsByCategory,
-      period,
-      generatedAt: new Date().toISOString(),
+    // Format post with comments
+    const formattedPost = {
+      id: post.id,
+      content: post.content,
+      category: post.category,
+      authorId: post.authorId,
+      authorName: post.authorName,
+      authorAvatar: post.author?.avatar || '👤',
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt,
+      isPinned: post.isPinned,
+      likesCount: post._count.likes,
+      commentsCount: post.comments.length,
+      tags: post.tags || [],
+      comments: post.comments.map(comment => ({
+        id: comment.id,
+        content: comment.content,
+        authorId: comment.authorId,
+        authorName: comment.authorName,
+        authorAvatar: comment.author?.avatar || '👤',
+        createdAt: comment.createdAt,
+        updatedAt: comment.updatedAt,
+        likesCount: comment._count.likes,
+      })),
     };
 
-    await logActivity('VIEW', 'metrics', 'overview', null, { period });
-
     res.json({
       success: true,
-      data: metrics,
+      data: formattedPost,
     });
+
   } catch (error) {
-    console.error('Community metrics error:', error);
+    console.error('Get community post error:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to fetch metrics',
+      message: 'Failed to get community post',
     });
   }
 });
 
-// GET /api/community/presence - Get active users (simplified)
-router.get('/presence', async (req, res) => {
+// ============================================
+// DELETE /api/community/posts/:postId - Delete post
+// ============================================
+
+router.delete('/posts/:postId', authenticateUser, async (req, res) => {
   try {
-    // Simple presence simulation - in production this would use websockets
-    const activeUsers = [
-      {
-        name: 'Alex Chen',
-        avatar: '🧠',
-        status: 'online',
-        lastSeen: new Date(),
-      },
-      {
-        name: 'Priya',
-        avatar: '⚙️',
-        status: 'away',
-        lastSeen: new Date(Date.now() - 300000),
-      },
-      { name: 'Jordan', avatar: '🚀', status: 'online', lastSeen: new Date() },
-    ];
+    const { postId } = req.params;
+    const userId = req.userId;
 
-    await logActivity('VIEW', 'presence', 'active_users', null);
-
-    res.json({
-      success: true,
-      count: activeUsers.length,
-      data: activeUsers,
+    // Check if user owns the post
+    const post = await prisma.communityPost.findUnique({
+      where: { id: postId },
     });
-  } catch (error) {
-    console.error('Community presence error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Failed to fetch presence data',
-    });
-  }
-});
 
-// POST /api/community/presence/ping - Update user presence
-router.post('/presence/ping', async (req, res) => {
-  try {
-    const { userName, status = 'online' } = req.body;
-
-    if (!userName) {
-      return res.status(400).json({
+    if (!post) {
+      return res.status(404).json({
         success: false,
-        error: 'User name is required',
+        message: 'Post not found',
       });
     }
 
-    await logActivity('PING', 'presence', userName, null, { status });
+    if (post.authorId !== userId) {
+      return res.status(403).json({
+        success: false,
+        message: 'You can only delete your own posts',
+      });
+    }
+
+    // Delete post (cascade will handle comments and likes)
+    await prisma.communityPost.delete({
+      where: { id: postId },
+    });
 
     res.json({
       success: true,
-      data: {
-        userName,
-        status,
-        timestamp: new Date().toISOString(),
-      },
+      message: 'Post deleted successfully',
     });
+
   } catch (error) {
-    console.error('Community presence ping error:', error);
+    console.error('Delete community post error:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to update presence',
+      message: 'Failed to delete community post',
     });
   }
 });
 
-// GET /api/community/top-members - Get top community contributors
+// ============================================
+// POST /api/community/posts/:postId/like - Like/unlike post
+// ============================================
+
+router.post('/posts/:postId/like', authenticateUser, async (req, res) => {
+  try {
+    const { postId } = req.params;
+    const userId = req.userId;
+
+    // Check if post exists
+    const post = await prisma.communityPost.findUnique({
+      where: { id: postId },
+    });
+
+    if (!post) {
+      return res.status(404).json({
+        success: false,
+        message: 'Post not found',
+      });
+    }
+
+    // Check if user already liked this post
+    const existingLike = await prisma.communityLike.findUnique({
+      where: {
+        userId_postId: {
+          userId,
+          postId,
+        },
+      },
+    });
+
+    if (existingLike) {
+      // Unlike - remove the like
+      await prisma.communityLike.delete({
+        where: {
+          userId_postId: {
+            userId,
+            postId,
+          },
+        },
+      });
+
+      res.json({
+        success: true,
+        action: 'unliked',
+        message: 'Post unliked',
+      });
+    } else {
+      // Like - add the like
+      await prisma.communityLike.create({
+        data: {
+          userId,
+          postId,
+        },
+      });
+
+      res.json({
+        success: true,
+        action: 'liked',
+        message: 'Post liked',
+      });
+    }
+
+  } catch (error) {
+    console.error('Like community post error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to like/unlike post',
+    });
+  }
+});
+
+// ============================================
+// POST /api/community/posts/:postId/comments - Add comment
+// ============================================
+
+router.post('/posts/:postId/comments', authenticateUser, async (req, res) => {
+  try {
+    const { postId } = req.params;
+    const { content } = req.body;
+    const userId = req.userId;
+    const user = req.user;
+
+    if (!content || !content.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Comment content is required',
+      });
+    }
+
+    // Check if post exists
+    const post = await prisma.communityPost.findUnique({
+      where: { id: postId },
+    });
+
+    if (!post) {
+      return res.status(404).json({
+        success: false,
+        message: 'Post not found',
+      });
+    }
+
+    const comment = await prisma.communityComment.create({
+      data: {
+        content: content.trim(),
+        postId,
+        authorId: userId,
+        authorName: user.name || 'Anonymous',
+      },
+      include: {
+        _count: {
+          select: {
+            likes: true,
+          },
+        },
+      },
+    });
+
+    res.status(201).json({
+      success: true,
+      data: {
+        id: comment.id,
+        content: comment.content,
+        authorId: comment.authorId,
+        authorName: comment.authorName,
+        authorAvatar: user.avatar || '👤',
+        createdAt: comment.createdAt,
+        updatedAt: comment.updatedAt,
+        likesCount: comment._count.likes,
+      },
+    });
+
+  } catch (error) {
+    console.error('Create community comment error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to create comment',
+    });
+  }
+});
+
+// ============================================
+// GET /api/community/top-members - Get top community members
+// ============================================
+
 router.get('/top-members', async (req, res) => {
   try {
     const { limit = 10 } = req.query;
 
-    // Get all posts and aggregate in JavaScript (Prisma-compatible)
-    const allPosts = await CommunityPost.find({});
-    
-    // Group by author
-    const authorMap = {};
-    allPosts.forEach(post => {
-      const author = post.authorName || 'Anonymous';
-      if (!authorMap[author]) {
-        authorMap[author] = {
-          _id: author,
-          posts: 0,
-          avatar: post.authorAvatar,
-          lastPost: post.createdAt,
-        };
-      }
-      authorMap[author].posts += 1;
-      if (new Date(post.createdAt) > new Date(authorMap[author].lastPost)) {
-        authorMap[author].lastPost = post.createdAt;
-      }
+    // Get users with post and comment counts
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        avatar: true,
+        _count: {
+          select: {
+            communityPosts: true,
+            communityComments: true,
+          },
+        },
+      },
+      orderBy: [
+        { communityPosts: { _count: 'desc' } },
+        { communityComments: { _count: 'desc' } },
+      ],
+      take: Math.min(parseInt(limit), 50),
     });
-    
-    // Sort by post count and limit
-    const topPosters = Object.values(authorMap)
-      .sort((a, b) => b.posts - a.posts)
-      .slice(0, Math.min(parseInt(limit) || 10, 50));
 
-    await logActivity('VIEW', 'top_members', 'leaderboard', null);
+    // Calculate engagement score
+    const topMembers = users.map(user => ({
+      id: user.id,
+      name: user.name || 'Anonymous',
+      avatar: user.avatar || '👤',
+      postsCount: user._count.communityPosts,
+      commentsCount: user._count.communityComments,
+      engagementScore: user._count.communityPosts * 3 + user._count.communityComments,
+    }));
 
     res.json({
       success: true,
-      count: topPosters.length,
-      data: topPosters.map((member) => ({
-        name: member._id,
-        avatar: member.avatar,
-        posts: member.posts,
-        lastPost: member.lastPost,
-      })),
+      data: topMembers,
     });
+
   } catch (error) {
-    console.error('Community top members error:', error);
+    console.error('Get top members error:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to fetch top members',
+      message: 'Failed to get top members',
     });
   }
 });
 
-// GET /api/community/stream - Get activity stream
+// ============================================
+// GET /api/community/stream - Get community activity stream
+// ============================================
+
 router.get('/stream', async (req, res) => {
   try {
     const { limit = 20 } = req.query;
 
-    // Get recent posts and comments as activity stream
-    const recentPosts = await CommunityPost.find()
-      .sort({ createdAt: -1 })
-      .limit(Math.min(parseInt(limit) || 20, 50))
-      .select('authorName authorAvatar content category createdAt')
-      .lean();
-
-    const activities = recentPosts.map((post) => ({
-      type: 'post',
-      id: post._id,
-      author: {
-        name: post.authorName,
-        avatar: post.authorAvatar,
+    // Get recent activity counts
+    const totalMembers = await prisma.user.count();
+    const onlineNow = await prisma.session.count({
+      where: {
+        isActive: true,
+        lastActivity: { gt: new Date(Date.now() - 5 * 60 * 1000) }, // Last 5 minutes
       },
-      action: 'created a post',
-      content:
-        post.content.substring(0, 100) +
-        (post.content.length > 100 ? '...' : ''),
+    });
+    const totalPosts = await prisma.communityPost.count();
+    const postsThisWeek = await prisma.communityPost.count({
+      where: {
+        createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+      },
+    });
+
+    // Get recent posts
+    const recentPosts = await prisma.communityPost.findMany({
+      take: Math.min(parseInt(limit), 50),
+      orderBy: { createdAt: 'desc' },
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            avatar: true,
+          },
+        },
+        _count: {
+          select: {
+            likes: true,
+            comments: true,
+          },
+        },
+      },
+    });
+
+    const formattedPosts = recentPosts.map(post => ({
+      id: post.id,
+      content: post.content.substring(0, 200) + (post.content.length > 200 ? '...' : ''),
       category: post.category,
-      timestamp: post.createdAt,
+      authorName: post.authorName,
+      authorAvatar: post.author?.avatar || '👤',
+      createdAt: post.createdAt,
+      likesCount: post._count.likes,
+      commentsCount: post._count.comments,
     }));
 
-    await logActivity('VIEW', 'activity_stream', 'recent', null);
-
     res.json({
       success: true,
-      count: activities.length,
-      data: activities,
+      data: {
+        stats: {
+          totalMembers,
+          onlineNow,
+          totalPosts,
+          postsThisWeek,
+        },
+        recentPosts: formattedPosts,
+      },
     });
+
   } catch (error) {
-    console.error('Community stream error:', error);
+    console.error('Get community stream error:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to fetch activity stream',
+      message: 'Failed to get community stream',
     });
-  }
-});
-
-// POST /api/community/posts/:id/like - Like a post
-router.post('/posts/:id/like', async (req, res) => {
-  try {
-    const { id: postId } = req.params;
-    const userId = req.headers['x-user-id'];
-    const userEmail = req.headers['x-user-email'];
-
-    if (!userId) {
-      return res
-        .status(401)
-        .json({ success: false, error: 'Authentication required' });
-    }
-
-    // Check if already liked
-    const existingLike = await CommunityLike.findOne({ postId, userId });
-    if (existingLike) {
-      return res.status(400).json({ success: false, error: 'Already liked' });
-    }
-
-    // Create like record
-    const like = new CommunityLike({
-      postId,
-      userId,
-      userEmail,
-      createdAt: new Date(),
-    });
-    await like.save();
-
-    // Update post likes count
-    const post = await CommunityPost.findById(postId);
-    if (post) {
-      post.likesCount = (post.likesCount || 0) + 1;
-      await post.save();
-    }
-
-    await logActivity('LIKE', 'post', postId, userId, { userEmail });
-
-    res.json({
-      success: true,
-      data: { postId, liked: true, likesCount: post?.likesCount || 0 },
-    });
-  } catch (error) {
-    console.error('Like post error:', error);
-    res.status(500).json({ success: false, error: 'Failed to like post' });
-  }
-});
-
-// POST /api/community/posts/:id/unlike - Unlike a post
-router.post('/posts/:id/unlike', async (req, res) => {
-  try {
-    const { id: postId } = req.params;
-    const userId = req.headers['x-user-id'];
-
-    if (!userId) {
-      return res
-        .status(401)
-        .json({ success: false, error: 'Authentication required' });
-    }
-
-    // Remove like record
-    const result = await CommunityLike.deleteOne({ postId, userId });
-
-    if (result.deletedCount === 0) {
-      return res.status(400).json({ success: false, error: 'Not liked' });
-    }
-
-    // Update post likes count
-    const post = await CommunityPost.findById(postId);
-    if (post) {
-      post.likesCount = Math.max(0, (post.likesCount || 1) - 1);
-      await post.save();
-    }
-
-    await logActivity('UNLIKE', 'post', postId, userId);
-
-    res.json({
-      success: true,
-      data: { postId, liked: false, likesCount: post?.likesCount || 0 },
-    });
-  } catch (error) {
-    console.error('Unlike post error:', error);
-    res.status(500).json({ success: false, error: 'Failed to unlike post' });
   }
 });
 

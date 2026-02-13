@@ -1,10 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import express from 'express';
+import prisma from '../lib/prisma.js';
 
-const AGENT_MAP: Record<
-  string,
-  { name: string; type: string; avatar: string }
-> = {
+const router = express.Router();
+
+const AGENT_MAP = {
   einstein: { name: 'Einstein', type: 'Physics & Science', avatar: '🧠' },
   'tech-wizard': {
     name: 'Tech Wizard',
@@ -30,34 +29,31 @@ const AGENT_MAP: Record<
   default: { name: 'AI Assistant', type: 'General Purpose', avatar: '🤖' },
 };
 
-function resolveAgent(agentId?: string) {
+function resolveAgent(agentId) {
   if (!agentId) {
     return AGENT_MAP.default;
   }
   return AGENT_MAP[agentId] || AGENT_MAP.default;
 }
 
-function calculateTrend(current: number, previous: number) {
+function calculateTrend(current, previous) {
   if (previous === 0) {
-    return { change: current > 0 ? '+100%' : '+0%', trend: 'up' as const };
+    return { change: '+100%', trend: 'up' };
   }
   const percentChange = ((current - previous) / previous) * 100;
   const change = `${percentChange >= 0 ? '+' : ''}${percentChange.toFixed(1)}%`;
   return {
     change,
-    trend: percentChange >= 0 ? ('up' as const) : ('down' as const),
+    trend: percentChange >= 0 ? 'up' : 'down',
   };
 }
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { agentId: string } }
-) {
+router.get('/performance/:agentId', async (req, res) => {
   try {
-    const sessionId = request.cookies.get('session_id')?.value ||
-                      request.cookies.get('sessionId')?.value;
+    const sessionId = req.cookies.get('session_id')?.value ||
+                      req.cookies.get('sessionId')?.value;
     if (!sessionId) {
-      return NextResponse.json({ message: 'No session ID' }, { status: 401 });
+      return res.status(401).json({ message: 'No session ID' });
     }
 
     // Find user by session using Prisma
@@ -69,17 +65,16 @@ export async function GET(
     });
 
     if (!sessionUser) {
-      return NextResponse.json(
-        { message: 'Invalid or expired session' },
-        { status: 401 }
+      return res.status(401).json(
+        { message: 'Invalid or expired session' }
       );
     }
 
     const userId = sessionUser.id;
-    const agentIdParam = params.agentId;
-    const timeRange = request.nextUrl.searchParams.get('timeRange') || '7d';
+    const agentIdParam = req.params.agentId;
+    const timeRange = req.query.timeRange || '7d';
     const now = new Date();
-    let startDate: Date;
+    let startDate;
 
     switch (timeRange) {
       case '1d':
@@ -133,7 +128,7 @@ export async function GET(
     currentSessions.forEach((session) => {
       totalMessages += session.messages?.length || 0;
       // Get duration from stats if available
-      const stats = session.stats as any;
+      const stats = session.stats;
       if (stats?.durationMs) {
         totalDurationMs += stats.durationMs;
       } else {
@@ -174,7 +169,7 @@ export async function GET(
 
     previousSessions.forEach((session) => {
       prevTotalMessages += session.messages?.length || 0;
-      const stats = session.stats as any;
+      const stats = session.stats;
       if (stats?.durationMs) {
         prevTotalDurationMs += stats.durationMs;
       } else {
@@ -219,7 +214,7 @@ export async function GET(
         (now.getTime() - lastUpdate.getTime()) / (1000 * 60)
       );
       
-      let timeAgo: string;
+      let timeAgo;
       if (minutesAgo < 1) {
         timeAgo = 'Just now';
       } else if (minutesAgo < 60) {
@@ -291,7 +286,7 @@ export async function GET(
         satisfaction: {
           value: Math.round(satisfactionScore * 10) / 10,
           change: '+0.1',
-          trend: 'up' as const,
+          trend: 'up',
         },
       },
       recentActivity: transformedActivity,
@@ -300,12 +295,13 @@ export async function GET(
       dataRefreshed: new Date().toISOString(),
     };
 
-    return NextResponse.json({ success: true, data: performanceData });
+    res.json({ success: true, data: performanceData });
   } catch (error) {
     console.error('Agent performance error:', error);
-    return NextResponse.json(
-      { message: 'Internal server error', error: String(error) },
-      { status: 500 }
+    res.status(500).json(
+      { message: 'Internal server error', error: String(error) }
     );
   }
-}
+});
+
+export default router;

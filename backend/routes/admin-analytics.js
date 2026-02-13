@@ -34,7 +34,7 @@ router.get('/stats', async (req, res) => {
 router.get('/users', async (req, res) => {
   try {
     // Using Prisma-compatible model adapter
-    const users = await User.findMany({});
+    const users = await User.find({});
     
     res.json({ success: true, data: { users: users.slice(0, 100) } });
   } catch (_error) {

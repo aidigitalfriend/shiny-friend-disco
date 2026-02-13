@@ -1,71 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
 
-export const dynamic = 'force-dynamic';
+// Use internal backend URL for server-to-server communication
+const BACKEND_URL = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('🚪 Logout endpoint called');
+    const backendResponse = await fetch(`${BACKEND_URL}/api/auth/logout`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        cookie: request.headers.get('cookie') || '',
+      },
+    });
 
-    // Get the session ID from cookies
-    const sessionId = request.cookies.get('session_id')?.value || 
-                      request.cookies.get('sessionId')?.value;
+    const data = await backendResponse.json();
 
-    // Clear session from database if we have one
-    if (sessionId) {
-      try {
-        await prisma.user.updateMany({
-          where: { sessionId },
-          data: {
-            sessionId: null,
-            sessionExpiry: null,
-          },
-        });
-        console.log('✅ Session cleared from database');
-      } catch (dbError) {
-        console.error('⚠️ Failed to clear session from DB:', dbError);
-      }
+    // Forward cookies from backend response
+    const response = NextResponse.json(data, { status: backendResponse.status });
+
+    // Copy set-cookie headers from backend
+    const setCookieHeaders = backendResponse.headers.get('set-cookie');
+    if (setCookieHeaders) {
+      response.headers.set('set-cookie', setCookieHeaders);
     }
 
-    // Create response
-    const response = NextResponse.json(
-      { success: true, message: 'Logged out successfully' },
-      { status: 200 }
-    );
-
-    // Clear the session_id HttpOnly cookie
-    response.cookies.set('session_id', '', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 0,
-      path: '/',
-    });
-
-    // Also clear sessionId cookie (backend uses this name)
-    response.cookies.set('sessionId', '', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 0,
-      path: '/',
-    });
-
-    // Clear visitorId cookie too
-    response.cookies.set('visitorId', '', {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 0,
-      path: '/',
-    });
-
-    console.log('✅ All auth cookies cleared');
     return response;
   } catch (error) {
-    console.error('❌ Logout error:', error);
+    console.error('Auth logout proxy error:', error);
     return NextResponse.json(
-      { success: false, message: 'Logout failed' }, 
+      {
+        success: false,
+        message: 'Failed to process logout request',
+        details: error instanceof Error ? error.message : 'Unknown error',
+      },
       { status: 500 }
     );
   }
