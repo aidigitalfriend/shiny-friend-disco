@@ -82,13 +82,13 @@ async function playPCMAudio(base64Audio: string, sampleRate: number, channels: n
  * Speak text using backend TTS API
  * Falls back to browser TTS if backend unavailable
  */
-export async function speak(text: string): Promise<void> {
+export async function speak(text: string, voice?: string): Promise<void> {
   try {
     const response = await fetch(TTS_API_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ text, voice: 'Kore' }),
+      body: JSON.stringify({ text, voice: voice || 'Kore' }),
     });
 
     if (!response.ok) {

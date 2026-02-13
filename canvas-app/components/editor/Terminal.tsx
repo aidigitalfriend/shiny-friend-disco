@@ -77,7 +77,7 @@ const Terminal: React.FC<TerminalProps> = ({ sessionId, className = '' }) => {
 
         // Welcome message
         term.writeln('\x1b[38;2;124;58;237m╭──────────────────────────────────╮\x1b[0m');
-        term.writeln('\x1b[38;2;124;58;237m│\x1b[0m  \x1b[1;38;2;167;139;250m⚡ GenCraft Pro Terminal\x1b[0m          \x1b[38;2;124;58;237m│\x1b[0m');
+        term.writeln('\x1b[38;2;124;58;237m│\x1b[0m  \x1b[1;38;2;167;139;250m⚡ Canvas Studio Terminal\x1b[0m         \x1b[38;2;124;58;237m│\x1b[0m');
         term.writeln('\x1b[38;2;124;58;237m╰──────────────────────────────────╯\x1b[0m');
         term.writeln('');
         term.write('\x1b[38;2;34;211;238m❯\x1b[0m ');

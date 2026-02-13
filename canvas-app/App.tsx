@@ -240,10 +240,10 @@ const App: React.FC = () => {
         const planData = await planRes.json();
 
         if (planData.success && planData.subscriptions) {
-          // Check for gencraft-pro or canvas plan
+          // Check for canvas-studio or canvas plan
           const canvasSub = planData.subscriptions.find(
             (s: any) =>
-              s.agentId === 'gencraft-pro' ||
+              s.agentId === 'canvas-studio' ||
               s.plan === 'weekly' ||
               s.plan === 'monthly' ||
               s.plan === 'yearly'
@@ -337,7 +337,7 @@ const App: React.FC = () => {
   // Sidebar discovery animation - runs once on first load
   useEffect(() => {
     // Check if user has already seen the animation
-    const hasSeen = localStorage.getItem('gencraft_sidebar_animated');
+    const hasSeen = localStorage.getItem('canvas_sidebar_animated');
     if (hasSeen) {
       setHasSeenSidebarAnimation(true);
       return;
@@ -362,7 +362,7 @@ const App: React.FC = () => {
         // Animation complete
         setSidebarHighlightIndex(null);
         setHasSeenSidebarAnimation(true);
-        localStorage.setItem('gencraft_sidebar_animated', 'true');
+        localStorage.setItem('canvas_sidebar_animated', 'true');
       }
     };
 
@@ -962,7 +962,7 @@ const App: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-white font-bold text-sm mb-1">
-                  🎉 Welcome to GenCraft Pro!
+                  🎉 Welcome to Canvas Studio!
                 </h3>
                 <p className="text-gray-400 text-xs leading-relaxed">
                   Your plan is now active. Start building amazing apps with AI —
@@ -1046,9 +1046,9 @@ const App: React.FC = () => {
             </div>
             <div className="hidden lg:block">
               <h1 className="text-[10px] font-bold text-white leading-none">
-                GenCraft
+                Canvas
               </h1>
-              <p className="text-[7px] text-gray-500">Pro</p>
+              <p className="text-[7px] text-gray-500">Studio</p>
             </div>
           </div>
 
@@ -1494,7 +1494,7 @@ const App: React.FC = () => {
             {/* Panel Footer */}
             <div className="px-3 py-2 border-t border-white/[0.06] text-center shrink-0">
               <span className="text-[9px] text-gray-600">
-                GenCraft Pro &middot; Powered by Maula AI
+                Canvas Studio &middot; Powered by Maula AI
               </span>
             </div>
           </div>

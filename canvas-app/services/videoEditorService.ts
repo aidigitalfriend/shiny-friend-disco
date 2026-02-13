@@ -11,7 +11,7 @@
  */
 
 const API_BASE =
-  (import.meta as any).env?.VITE_API_URL || 'http://localhost:3005';
+  (import.meta as any).env?.VITE_API_URL || '';
 
 // ═══════════════════════════════════════════════════════════════════
 // TYPES

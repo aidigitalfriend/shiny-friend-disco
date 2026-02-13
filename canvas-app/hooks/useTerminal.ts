@@ -1,9 +1,10 @@
 /**
  * useTerminal — Terminal session management hook
- * Wraps terminalStore for convenient usage
+ * PRODUCTION: Uses terminalService for real/sandbox execution
  */
 import { useCallback } from 'react';
 import { useTerminalStore } from '../stores/terminalStore';
+import { terminalService } from '../services/terminalService';
 
 export function useTerminal() {
   const store = useTerminalStore();
@@ -15,15 +16,35 @@ export function useTerminal() {
   const executeCommand = useCallback(async (terminalId: string, command: string) => {
     store.addOutput(terminalId, { terminalId, type: 'stdout', text: `$ ${command}` });
 
-    // In real implementation, this sends to sandbox WebSocket
-    // For now simulate output
-    await new Promise((r) => setTimeout(r, 300));
-    store.addOutput(terminalId, { terminalId, type: 'stdout', text: `Executing: ${command}` });
+    try {
+      const result = await terminalService.execute(command);
+
+      if (result.output) {
+        const outputType = result.exitCode === 0 ? 'stdout' : 'stderr';
+        store.addOutput(terminalId, { terminalId, type: outputType, text: result.output });
+      }
+
+      // Show source indicator for debugging
+      if (result.source === 'sandbox') {
+        store.addOutput(terminalId, { 
+          terminalId, 
+          type: 'system', 
+          text: `[sandbox ${result.duration}ms]` 
+        });
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Execution error';
+      store.addOutput(terminalId, { terminalId, type: 'stderr', text: `Error: ${msg}` });
+    }
   }, [store]);
 
   const writeToTerminal = useCallback((terminalId: string, text: string, type: 'stdout' | 'stderr' | 'system' = 'stdout') => {
     store.addOutput(terminalId, { terminalId, type, text });
   }, [store]);
+
+  const connectSandbox = useCallback(async (sandboxId: string) => {
+    return terminalService.connectSandbox(sandboxId);
+  }, []);
 
   return {
     sessions: store.sessions,
@@ -40,5 +61,7 @@ export function useTerminal() {
     toggleVisible: store.toggleVisible,
     setHeight: store.setHeight,
     renameSession: store.renameSession,
+    connectSandbox,
+    isSandboxConnected: terminalService.isSandboxConnected.bind(terminalService),
   };
 }

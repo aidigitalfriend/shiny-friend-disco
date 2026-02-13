@@ -20,7 +20,17 @@ import {
 // In-memory cache to avoid repeated API calls within same session
 let credentialsCache: DeploymentCredentials[] | null = null;
 let credentialsCacheTime = 0;
-const CACHE_TTL = 60_000; // 1 minute
+const CACHE_TTL = 30_000; // 30 seconds — short to minimize exposure window
+
+// Clear cache on page/tab switch for security
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      credentialsCache = null;
+      credentialsCacheTime = 0;
+    }
+  });
+}
 
 /** Get all saved deployment credentials from database */
 export async function getCredentials(): Promise<DeploymentCredentials[]> {

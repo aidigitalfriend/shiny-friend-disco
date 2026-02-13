@@ -109,7 +109,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          agentId: 'gencraft-pro',
+          agentId: 'canvas-studio',
           plan: planId,
           userId,
           email: userEmail,
@@ -156,7 +156,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
       <div className="text-center mb-10">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/20 text-violet-300 text-sm font-medium mb-4">
           <Sparkles className="w-4 h-4" />
-          GenCraft Pro
+          Canvas Studio Pro
         </div>
         <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
           Build Websites with AI
@@ -275,7 +275,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
       {/* Footer */}
       <div className="text-center">
         <p className="text-white/30 text-xs">
-          Powered by Stripe • SSL encrypted • No auto-renewal • GenCraft Pro by Maula AI
+          Powered by Stripe • SSL encrypted • No auto-renewal • Maula AI Canvas Studio
         </p>
       </div>
     </div>

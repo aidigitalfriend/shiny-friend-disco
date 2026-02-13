@@ -109,7 +109,7 @@ body {
 .syntax-tag { @apply text-pink-400; }
 .syntax-attribute { @apply text-cyan-300; }
 
-/* ── GenCraft Pro Design System ── */
+/* ── Canvas Studio Design System ── */
 
 /* Shimmer animation for loading states */
 @keyframes shimmer {

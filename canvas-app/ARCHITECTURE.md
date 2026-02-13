@@ -3,13 +3,13 @@
 > Standalone AI-Powered App Builder IDE
 > Stack: React 19 + Vite 6 + Tailwind 4 + Monaco Editor + Sandpack
 > Port: 3001 | Route: `/canvas-app/`
-> Last updated: June 2025
+> Last updated: February 2026
 
 ---
 
 ## What It Is
 
-Canvas App (branded "GenCraft Pro") is a **standalone browser-based IDE** (separate from the in-chat canvas-build). Users describe an app in natural language and the AI generates full working code with live preview. Supports 40+ programming languages, multi-file projects, deployment to 5 platforms, and an integrated AI video editor.
+Canvas Studio (formerly "GenCraft Pro") is a **standalone browser-based IDE** (separate from the in-chat canvas-build). Users describe an app in natural language and the AI generates full working code with live preview. Supports 40+ programming languages, multi-file projects, deployment to 5 platforms, and an integrated AI video editor.
 
 ### Two Modes
 

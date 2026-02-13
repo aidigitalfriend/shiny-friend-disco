@@ -4,9 +4,11 @@
  */
 import { useCallback, useEffect } from 'react';
 import { useEditorSettingsStore, EditorSettings, ProblemItem } from '../stores/editorStore';
+import { useEditorStore } from '../services/editorBridge';
 
 export function useEditor() {
   const store = useEditorSettingsStore();
+  const editorStore = useEditorStore();
 
   // Open a file in a tab
   const openFile = useCallback((path: string, name?: string, language?: string) => {
@@ -27,33 +29,58 @@ export function useEditor() {
     store.closeTab(path);
   }, [store]);
 
+  // Save project
+  const saveProject = useCallback(async () => {
+    try {
+      const success = await editorStore.saveToBackend();
+      if (success) {
+        console.log('[Editor] Project saved via Cmd+S');
+      }
+      return success;
+    } catch (err) {
+      console.error('[Editor] Save failed:', err);
+      return false;
+    }
+  }, [editorStore]);
+
   // Register keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const isMac = navigator.platform.includes('Mac');
       const modKey = isMac ? e.metaKey : e.ctrlKey;
 
+      // Cmd+S — Save project
+      if (modKey && e.key === 's') {
+        e.preventDefault();
+        saveProject();
+      }
+      // Cmd+P — Command palette
       if (modKey && e.key === 'p') {
         e.preventDefault();
         store.toggleCommandPalette();
       }
+      // Cmd+Shift+F — Search
       if (modKey && e.shiftKey && e.key === 'f') {
         e.preventDefault();
         store.toggleSearch();
       }
+      // Cmd+` — Toggle terminal
       if (modKey && e.key === '`') {
         e.preventDefault();
         store.toggleBottomPanel();
       }
+      // Cmd+B — Toggle sidebar
       if (modKey && e.key === 'b') {
         e.preventDefault();
         store.toggleSidebar();
       }
+      // Cmd+Z — Undo (browser default, just documenting)
+      // Cmd+Shift+Z — Redo (browser default, just documenting)
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [store]);
+  }, [store, saveProject]);
 
   return {
     // Tabs
@@ -97,5 +124,8 @@ export function useEditor() {
     toggleBottomPanel: store.toggleBottomPanel,
     setBottomPanelTab: store.setBottomPanelTab,
     setBottomPanelHeight: store.setBottomPanelHeight,
+
+    // Actions
+    saveProject,
   };
 }

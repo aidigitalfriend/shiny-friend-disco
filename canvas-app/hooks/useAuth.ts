@@ -66,7 +66,7 @@ export function useAuth(): UseAuthReturn {
       const data = await res.json();
       if (data.success && data.subscriptions) {
         const canvasSub = data.subscriptions.find((s: any) =>
-          s.agentId === 'gencraft-pro' || s.plan === 'weekly' || s.plan === 'monthly' || s.plan === 'yearly'
+          s.agentId === 'canvas-studio' || s.plan === 'weekly' || s.plan === 'monthly' || s.plan === 'yearly'
         );
         if (canvasSub) {
           const expiryDate = canvasSub.expiryDate ? new Date(canvasSub.expiryDate) : null;
@@ -115,7 +115,7 @@ export function useAuth(): UseAuthReturn {
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          agentId: 'gencraft-pro',
+          agentId: 'canvas-studio',
           plan: planType,
           userId: user.id,
           email: user.email,

@@ -1,9 +1,9 @@
-# 🚀 GenCraft Pro — Full Platform Roadmap & Architecture
+# 🚀 Canvas Studio — Full Platform Roadmap & Architecture
 
 > **You code. The agent runs everything else.**
 
-**Version:** 1.0.0
-**Last Updated:** February 7, 2026
+**Version:** 2.1.0
+**Last Updated:** June 2025
 **Status:** All Phases Complete ✅ · Phases 1-7 Built & Committed
 
 ---
@@ -31,7 +31,7 @@
 
 ## Vision
 
-GenCraft Pro is a **complete app building platform** where:
+Canvas Studio is a **complete app building platform** where:
 
 - **Developer** focuses ONLY on code + UI/UX inside a web editor
 - **AI Agent** handles everything else — build, test, deploy, infra, scaling, assets, sandboxes, rollbacks, monitoring
@@ -93,8 +93,8 @@ GenCraft Pro is a **complete app building platform** where:
 ### Current Structure (What Exists Today)
 
 ```
-canvas-app/                              # GenCraft Pro — Standalone Vite+React App
-├── index.html                           # Entry HTML — "GenCraft Pro - AI App Builder"
+canvas-app/                              # Canvas Studio — Standalone Vite+React App
+├── index.html                           # Entry HTML — "Maula AI Canvas Studio"
 ├── index.tsx                            # React mount point
 ├── App.tsx                              # Main app (1079 lines) — editor, sidebar, auth gate
 ├── types.ts                             # TypeScript types — GeneratedApp, ViewMode, ChatMessage, etc.
@@ -489,7 +489,7 @@ backend/services/
 
 | Feature                               | File                                 | Status |
 | ------------------------------------- | ------------------------------------ | ------ |
-| GenCraft Pro branding                 | `index.html`, `App.tsx`              | ✅     |
+| Canvas Studio branding                | `index.html`, `App.tsx`              | ✅     |
 | Auth gate (sign-in / sign-up)         | `App.tsx` lines 766-800              | ✅     |
 | Stripe billing (3 plans)              | `PricingPaywall.tsx`                 | ✅     |
 | Plan status bar                       | `PlanStatusBar.tsx`                  | ✅     |
@@ -1254,4 +1254,4 @@ https://maula.ai/canvas-studio
 
 ---
 
-> **GenCraft Pro — You code. The agent runs everything else.** 🚀
+> **Canvas Studio — You code. The agent runs everything else.** 🚀

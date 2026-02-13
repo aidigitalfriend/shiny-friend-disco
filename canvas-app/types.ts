@@ -1,5 +1,5 @@
 /**
- * GenCraft Types - Complete type definitions
+ * Canvas Studio Types - Complete type definitions
  */
 
 // Chat Messages

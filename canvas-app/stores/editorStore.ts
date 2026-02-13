@@ -144,7 +144,7 @@ const defaultSettings: EditorSettings = {
   autoSave: true,
   autoSaveDelay: 1000,
   formatOnSave: true,
-  theme: 'gencraft-dark',
+  theme: 'canvas-studio-dark',
 };
 
 const defaultSearch: SearchState = {

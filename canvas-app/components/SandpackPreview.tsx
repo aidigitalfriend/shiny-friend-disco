@@ -176,7 +176,7 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
 
           {/* Welcome text */}
           <h2 className="text-2xl font-bold text-white mb-2 tracking-tight animate-[fadeSlideUp_0.6s_ease-out]">
-            Welcome to GenCraft Pro
+            Welcome to Canvas Studio
           </h2>
           <p className="text-gray-400 text-center text-sm leading-relaxed mb-10 animate-[fadeSlideUp_0.6s_ease-out_0.1s_both]">
             Your AI-powered app builder. Describe what you want and watch it come to life.

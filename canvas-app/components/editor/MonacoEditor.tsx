@@ -18,8 +18,8 @@ interface MonacoEditorProps {
   className?: string;
 }
 
-// GenCraft Pro dark theme
-const GENCRAFT_THEME: MonacoEditor.IStandaloneThemeData = {
+// Canvas Studio dark theme
+const CANVAS_STUDIO_THEME: MonacoEditor.IStandaloneThemeData = {
   base: 'vs-dark',
   inherit: true,
   rules: [
@@ -124,9 +124,9 @@ const MonacoEditorComponent: React.FC<MonacoEditorProps> = ({
     (editor, monaco) => {
       editorRef.current = editor;
 
-      // Register GenCraft Pro theme
-      monaco.editor.defineTheme('gencraft-dark', GENCRAFT_THEME);
-      monaco.editor.setTheme('gencraft-dark');
+      // Register Canvas Studio theme
+      monaco.editor.defineTheme('canvas-studio-dark', CANVAS_STUDIO_THEME);
+      monaco.editor.setTheme('canvas-studio-dark');
 
       // Save shortcut
       editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
@@ -178,7 +178,7 @@ const MonacoEditorComponent: React.FC<MonacoEditorProps> = ({
         height="100%"
         language={detectedLang}
         value={content}
-        theme="gencraft-dark"
+        theme="canvas-studio-dark"
         onChange={handleChange}
         onMount={handleMount}
         loading={

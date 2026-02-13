@@ -728,8 +728,19 @@ export const useEditorStore = create<EditorStore>()(
       }),
       {
         name: 'editor-bridge-storage',
+        storage: {
+          getItem: (name: string) => {
+            const value = sessionStorage.getItem(name);
+            return value ? JSON.parse(value) : null;
+          },
+          setItem: (name: string, value: unknown) => {
+            sessionStorage.setItem(name, JSON.stringify(value));
+          },
+          removeItem: (name: string) => {
+            sessionStorage.removeItem(name);
+          },
+        },
         partialize: (state) => ({
-          files: state.files,
           activeFilePath: state.activeFilePath,
           currentLanguage: state.currentLanguage,
           currentProjectId: state.currentProjectId,
