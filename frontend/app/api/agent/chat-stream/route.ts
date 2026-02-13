@@ -351,20 +351,21 @@ export async function POST(request: NextRequest) {
             role: 'system',
             content:
               finalSystemPrompt +
-              '\n\nYou have access to tools that you can use when appropriate. When a tool returns a URL (image, file, etc.), include it in your response using markdown so the user can see or download it. For images use: ![description](url). For files use: [filename](url).' +
+              '\n\nYou have access to tools that you can use when appropriate. For files, include a download link: [filename](url).' +
               '\n\nIMPORTANT RULES FOR IMAGE GENERATION:' +
               '\n- Generate at most 2 images per response unless the user explicitly asks for more.' +
-              '\n- NEVER embed base64 data (data:image/...) in your response. Always use the S3/download URL from the tool result.' +
-              '\n- If the tool result contains a url or downloadUrl field, use that as the image src in markdown.' +
-              '\n- Keep image descriptions brief. Do not reproduce raw image data.' +
+              '\n- NEVER embed base64 data (data:image/...) in your response.' +
+              '\n- After generating an image, the UI will AUTOMATICALLY display it with preview and download buttons. You do NOT need to include the image URL, markdown image, download link, or any URL in your text response.' +
+              '\n- NEVER output any URL starting with https:// in your response text when discussing generated images. The UI handles all image/file display.' +
+              '\n- Just write a brief 1-2 sentence description of what you created. Example: "Here is your logo featuring the company name in bold modern typography with a gradient blue background."' +
               '\n\nCRITICAL RESPONSE RULES:' +
               '\n- When presenting tool results (images, files, calculations, etc.), be PROFESSIONAL and CONCISE.' +
-              '\n- Do NOT include roleplay actions like *gasps*, *throws hands*, *strikes a pose*, *flourishes cape*, etc. in your response.' +
-              '\n- Do NOT repeat the raw URL, prompt text, style, or dimensions from tool results — the UI already displays these.' +
-              '\n- After generating an image, just include the markdown image and a brief 1-2 sentence description of what was created.' +
+              '\n- Do NOT include roleplay actions like *gasps*, *throws hands*, *strikes a pose*, *flourishes cape*, etc.' +
+              '\n- Do NOT repeat raw URLs, prompt text, style names, or dimensions from tool results.' +
+              '\n- NEVER output long URLs or links for generated images — the frontend renders images automatically.' +
               '\n- Focus on UNDERSTANDING the user\'s actual request and delivering exactly what they asked for.' +
-              '\n- If the user asks to create a logo, create a logo. If they ask for a website design, create that. Do not do random unrelated things.' +
-              '\n- NEVER wrap action descriptions in asterisks (*). Your responses should contain useful content, not theatrical stage directions.',
+              '\n- If the user asks to create a logo, create a logo. If they ask for a website design, create that.' +
+              '\n- NEVER wrap action descriptions in asterisks (*). Express personality through words and tone only.',
           });
 
           // Add conversation history - but filter out base64 image data to prevent token overflow

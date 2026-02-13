@@ -258,20 +258,39 @@ const extractMediaImages = (
     '[image data]'
   );
 
-  // Strip raw URLs that appear as plain text (S3, DALL-E, or any long https:// URL with image-related content)
-  // These show up when the AI dumps the URL as text before/after the markdown image
+  // === AGGRESSIVE URL STRIPPING ===
+  // Strip ALL long URLs (100+ chars) — these are always generated asset URLs, never useful user-facing links
   cleanContent = cleanContent.replace(
-    /https?:\/\/[^\s)>\]]+\.s3\.[^\s)>\]]+/g,
+    /https?:\/\/[^\s]{100,}/g,
+    ''
+  );
+
+  // Strip specific known image-hosting URLs of any length
+  cleanContent = cleanContent.replace(
+    /https?:\/\/[^\s)>\]]*\.s3\.[^\s)>\]]+/g,
     ''
   );
   cleanContent = cleanContent.replace(
-    /https?:\/\/oaidalleapiprodscus\.blob\.core\.windows\.net[^\s)>\]]*/g,
+    /https?:\/\/oaidalleapiprodscus[^\s)>\]]*/g,
+    ''
+  );
+
+  // Strip ALL markdown links that contain image/asset URLs
+  // Matches [any text](https://...s3...) or [any text](https://oaidalleapiprodscus...)
+  cleanContent = cleanContent.replace(
+    /\[[^\]]*\]\(https?:\/\/[^)]*(?:s3\.|oaidalleapiprodscus|blob\.core\.windows)[^)]*\)/g,
     ''
   );
 
   // Strip markdown download links for images (e.g., [📥 Download Image](url))
   cleanContent = cleanContent.replace(
     /\[📥[^\]]*\]\([^)]+\)/g,
+    ''
+  );
+
+  // Strip any remaining markdown links to image files
+  cleanContent = cleanContent.replace(
+    /\[[^\]]*(?:Download|View|Open|Image)[^\]]*\]\(https?:\/\/[^)]+\)/gi,
     ''
   );
 

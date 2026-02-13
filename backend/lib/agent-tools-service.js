@@ -5418,17 +5418,13 @@ export function formatToolResults(results) {
       }
 
       if (r.tool === 'generate_image' && r.result.success) {
-        const parts = ['## 🎨 Image Generated Successfully'];
-        if (r.result.downloadUrl) {
-          parts.push(`\n![Generated Image](${r.result.downloadUrl})`);
-          parts.push(`\n[📥 Download Image](${r.result.downloadUrl})`);
-        } else if (r.result.url && !r.result.url.startsWith('data:')) {
-          parts.push(`\n![Generated Image](${r.result.url})`);
+        // Only return the markdown image — no download links, no raw URLs, no metadata
+        // The frontend UI handles image display, download buttons, and preview modal
+        const imageUrl = r.result.downloadUrl || (r.result.url && !r.result.url.startsWith('data:') ? r.result.url : null);
+        if (imageUrl) {
+          return `![Generated Image](${imageUrl})`;
         }
-        if (r.result.warning) {
-          parts.push(`\n⚠️ ${r.result.warning}`);
-        }
-        return parts.join('\n');
+        return 'Image generated successfully.';
       }
 
       if (r.tool === 'generate_video' && r.result.success) {
