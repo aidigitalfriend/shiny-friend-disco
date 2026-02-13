@@ -15,6 +15,7 @@ import type {
 // ═══════════════════════════════════════════════════════════════════
 
 export type VideoEditorTab =
+  | 'generate'
   | 'upload'
   | 'edit'
   | 'presets'

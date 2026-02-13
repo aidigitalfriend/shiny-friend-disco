@@ -9,9 +9,10 @@ import {
   Sparkles, Download, Check, X, Clock, Loader2, ChevronRight,
   SkipForward, Zap, Volume2, Eye, Palette, Layers,
   MonitorPlay, FileVideo, RefreshCw, Send, Shield,
+  Video, ImageIcon, SlidersHorizontal, AlertCircle,
 } from 'lucide-react';
 
-type EditorTab = 'upload' | 'edit' | 'presets' | 'timeline' | 'export';
+type EditorTab = 'generate' | 'upload' | 'edit' | 'presets' | 'timeline' | 'export';
 
 interface VideoProject {
   id: string;
@@ -60,7 +61,7 @@ const formatBytes = (bytes: number): string => {
 };
 
 const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ projectId, className = '' }) => {
-  const [activeTab, setActiveTab] = useState<EditorTab>('upload');
+  const [activeTab, setActiveTab] = useState<EditorTab>('generate');
   const [project, setProject] = useState<VideoProject | null>(null);
   const [activePlan, setActivePlan] = useState<EditPlan | null>(null);
   const [prompt, setPrompt] = useState('');
@@ -111,6 +112,7 @@ const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ projectId, classNam
   };
 
   const tabs = [
+    { id: 'generate' as const, label: 'AI Generate', icon: Video, disabled: false },
     { id: 'upload' as const, label: 'Upload', icon: Upload, disabled: false },
     { id: 'edit' as const, label: 'AI Edit', icon: Wand2, disabled: !project },
     { id: 'presets' as const, label: 'Presets', icon: Zap, disabled: !project },
@@ -157,6 +159,9 @@ const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ projectId, classNam
 
       {/* Tab content */}
       <div className="flex-1 overflow-y-auto">
+        {/* AI Generate Tab */}
+        {activeTab === 'generate' && <InlineGenerateTab />}
+
         {/* Upload Tab */}
         {activeTab === 'upload' && (
           <div className="p-4 space-y-4">
@@ -311,3 +316,238 @@ const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ projectId, classNam
 };
 
 export default VideoEditorPanel;
+
+// ═══════════════════════════════════════════════════════════════════
+// INLINE AI GENERATE TAB — RunwayML text-to-video / image-to-video
+// ═══════════════════════════════════════════════════════════════════
+
+interface GenModel { id: string; name: string; supportsText: boolean; supportsImage: boolean }
+interface GenConfig { textToVideoRatios: Record<string, string>; imageToVideoRatios: Record<string, string>; durationRange: { min: number; max: number }; models: GenModel[] }
+
+function InlineGenerateTab() {
+  const [mode, setMode] = useState<'text' | 'image'>('text');
+  const [genPrompt, setGenPrompt] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [selectedModel, setSelectedModel] = useState('gen4.5');
+  const [selectedRatio, setSelectedRatio] = useState('landscape');
+  const [duration, setDuration] = useState(5);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [taskId, setTaskId] = useState<string | null>(null);
+  const [taskStatus, setTaskStatus] = useState<string | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [config, setConfig] = useState<GenConfig | null>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  React.useEffect(() => {
+    fetch('/api/video/models')
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          setConfig({ models: data.models || [], textToVideoRatios: data.textToVideoRatios || {}, imageToVideoRatios: data.imageToVideoRatios || {}, durationRange: data.durationRange || { min: 2, max: 10 } });
+          if (data.models?.[0]) setSelectedModel(data.models[0].id);
+        }
+      })
+      .catch(() => {});
+    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+  }, []);
+
+  const ratios = config ? (mode === 'text' ? config.textToVideoRatios : config.imageToVideoRatios) : {};
+  const availableModels = config ? config.models.filter(m => mode === 'text' ? m.supportsText : m.supportsImage) : [];
+
+  const startPolling = useCallback((id: string) => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/video/status/${id}`, { credentials: 'include' });
+        const data = await res.json();
+        if (data.success) {
+          setTaskStatus(data.status);
+          setProgress(data.progress || 0);
+          if (data.status === 'SUCCEEDED' && data.videoUrl) {
+            setGeneratedUrl(data.videoUrl); setIsGenerating(false);
+            if (pollRef.current) clearInterval(pollRef.current);
+          } else if (data.status === 'FAILED' || data.status === 'CANCELLED') {
+            setError(data.error || `Video generation ${data.status.toLowerCase()}`);
+            setIsGenerating(false);
+            if (pollRef.current) clearInterval(pollRef.current);
+          }
+        }
+      } catch { /* retry */ }
+    }, 3000);
+  }, []);
+
+  const handleGenerate = async () => {
+    if (!genPrompt.trim()) return;
+    setIsGenerating(true); setError(null); setGeneratedUrl(null); setTaskStatus('PENDING'); setProgress(0);
+    const endpoint = mode === 'text' ? '/api/video/generate' : '/api/video/generate-from-image';
+    const body: Record<string, unknown> = { prompt: genPrompt.trim(), model: selectedModel, ratio: selectedRatio, duration };
+    if (mode === 'image') body.imageUrl = imageUrl.trim();
+    try {
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(body) });
+      const data = await res.json();
+      if (data.success && data.taskId) { setTaskId(data.taskId); startPolling(data.taskId); }
+      else { setError(data.error || 'Failed to start generation'); setIsGenerating(false); }
+    } catch { setError('Network error — check connection'); setIsGenerating(false); }
+  };
+
+  const handleCancel = async () => {
+    if (!taskId) return;
+    try { await fetch(`/api/video/cancel/${taskId}`, { method: 'DELETE', credentials: 'include' }); } catch { /* best effort */ }
+    if (pollRef.current) clearInterval(pollRef.current);
+    setIsGenerating(false); setTaskStatus('CANCELLED');
+  };
+
+  const promptSuggestions = [
+    'A cinematic sunrise over a mountain range with fog',
+    'An astronaut floating through a neon-lit space station',
+    'A futuristic cityscape at night with flying cars',
+    'Ocean waves crashing on rocks during golden hour',
+    'A magical forest with bioluminescent plants at twilight',
+    'Close-up of coffee with steam rising in slow motion',
+  ];
+
+  return (
+    <div className="p-4 space-y-4">
+      {/* Mode toggle */}
+      <div className="flex gap-1 bg-white/5 rounded-lg p-1">
+        <button onClick={() => setMode('text')} className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-xs font-medium transition-colors ${mode === 'text' ? 'bg-violet-600 text-white' : 'text-white/50 hover:text-white/80'}`}>
+          <Type size={14} />Text → Video
+        </button>
+        <button onClick={() => setMode('image')} className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-xs font-medium transition-colors ${mode === 'image' ? 'bg-violet-600 text-white' : 'text-white/50 hover:text-white/80'}`}>
+          <ImageIcon size={14} />Image → Video
+        </button>
+      </div>
+
+      {/* Prompt */}
+      <div className="space-y-2">
+        <label className="text-xs text-white/50 flex items-center gap-1">
+          <Sparkles size={12} className="text-violet-400" />
+          {mode === 'text' ? 'Describe your video' : 'Describe the motion'}
+        </label>
+        <textarea value={genPrompt} onChange={e => setGenPrompt(e.target.value)}
+          placeholder={mode === 'text' ? 'e.g. A cinematic drone shot over a futuristic city at sunset...' : 'e.g. Slowly zoom in while the subject looks toward camera...'}
+          rows={3} className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-400 resize-none" />
+      </div>
+
+      {/* Image URL (image mode) */}
+      {mode === 'image' && (
+        <div className="space-y-2">
+          <label className="text-xs text-white/50">Source Image URL</label>
+          <input type="text" value={imageUrl} onChange={e => setImageUrl(e.target.value)} placeholder="https://example.com/image.jpg"
+            className="w-full bg-white/5 border border-white/10 rounded px-3 py-1.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-400" />
+        </div>
+      )}
+
+      {/* Model selector */}
+      <div className="space-y-2">
+        <label className="text-xs text-white/50 flex items-center gap-1"><SlidersHorizontal size={12} />Model</label>
+        <div className="flex flex-wrap gap-1.5">
+          {availableModels.map(m => (
+            <button key={m.id} onClick={() => setSelectedModel(m.id)}
+              className={`px-3 py-1.5 rounded text-xs font-medium border transition-colors ${selectedModel === m.id ? 'bg-violet-600 border-violet-500 text-white' : 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/30'}`}>
+              {m.name}
+            </button>
+          ))}
+          {!availableModels.length && !config && <span className="text-xs text-white/30">Loading models...</span>}
+        </div>
+      </div>
+
+      {/* Ratio selector */}
+      <div className="space-y-2">
+        <label className="text-xs text-white/50">Aspect Ratio</label>
+        <div className="flex flex-wrap gap-1.5">
+          {Object.entries(ratios).map(([key, value]) => (
+            <button key={key} onClick={() => setSelectedRatio(key)}
+              className={`px-3 py-1.5 rounded text-xs font-medium border transition-colors ${selectedRatio === key ? 'bg-violet-600 border-violet-500 text-white' : 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/30'}`}>
+              {key} <span className="text-white/30 ml-1">{value}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Duration slider */}
+      <div className="space-y-2">
+        <label className="text-xs text-white/50 flex items-center justify-between">
+          <span>Duration</span><span className="text-violet-400 font-medium">{duration}s</span>
+        </label>
+        <input type="range" min={config?.durationRange.min || 2} max={config?.durationRange.max || 10} step={1} value={duration} onChange={e => setDuration(Number(e.target.value))} className="w-full accent-violet-500" />
+        <div className="flex justify-between text-xs text-white/25">
+          <span>{config?.durationRange.min || 2}s</span><span>{config?.durationRange.max || 10}s</span>
+        </div>
+      </div>
+
+      {/* Generate / Cancel */}
+      {!isGenerating ? (
+        <button onClick={handleGenerate} disabled={!genPrompt.trim() || (mode === 'image' && !imageUrl.trim())}
+          className="w-full py-2.5 bg-violet-600 hover:bg-violet-500 disabled:bg-white/10 disabled:text-white/30 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+          <Video size={16} />Generate Video
+        </button>
+      ) : (
+        <button onClick={handleCancel}
+          className="w-full py-2.5 bg-red-600/80 hover:bg-red-500 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2">
+          <X size={14} />Cancel Generation
+        </button>
+      )}
+
+      {/* Status */}
+      {taskStatus && (
+        <div className={`rounded-lg p-3 border space-y-2 ${taskStatus === 'SUCCEEDED' ? 'bg-green-500/10 border-green-400/20' : taskStatus === 'FAILED' || taskStatus === 'CANCELLED' ? 'bg-red-500/10 border-red-400/20' : 'bg-violet-500/10 border-violet-400/20'}`}>
+          <div className="flex items-center gap-2">
+            {taskStatus === 'SUCCEEDED' ? <Check size={14} className="text-green-400" /> : taskStatus === 'FAILED' || taskStatus === 'CANCELLED' ? <X size={14} className="text-red-400" /> : <Loader2 size={14} className="text-violet-400 animate-spin" />}
+            <span className="text-xs font-medium">
+              {taskStatus === 'PENDING' && 'Starting generation...'}
+              {taskStatus === 'RUNNING' && `Generating video... ${progress}%`}
+              {taskStatus === 'THROTTLED' && 'Queued — waiting for capacity...'}
+              {taskStatus === 'SUCCEEDED' && 'Video generated successfully!'}
+              {taskStatus === 'FAILED' && 'Generation failed'}
+              {taskStatus === 'CANCELLED' && 'Generation cancelled'}
+            </span>
+          </div>
+          {(taskStatus === 'RUNNING' || taskStatus === 'PENDING') && (
+            <div className="w-full bg-white/10 rounded-full h-1.5">
+              <div className="bg-violet-500 h-1.5 rounded-full transition-all duration-500" style={{ width: `${Math.max(progress, taskStatus === 'PENDING' ? 5 : 0)}%` }} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Error */}
+      {error && (
+        <div className="flex items-start gap-2 p-3 bg-red-500/10 border border-red-400/20 rounded-lg">
+          <AlertCircle size={14} className="text-red-400 mt-0.5 flex-shrink-0" />
+          <span className="text-xs text-red-300">{error}</span>
+        </div>
+      )}
+
+      {/* Preview */}
+      {generatedUrl && (
+        <div className="space-y-2">
+          <div className="rounded-lg overflow-hidden bg-black border border-white/10">
+            <video src={generatedUrl} controls autoPlay className="w-full max-h-[300px]" preload="metadata" />
+          </div>
+          <a href={generatedUrl} download="ai-generated-video.mp4" target="_blank" rel="noopener noreferrer"
+            className="w-full py-2 bg-white/10 hover:bg-white/15 rounded-lg text-xs font-medium flex items-center justify-center gap-2">
+            <Download size={14} />Download Video
+          </a>
+        </div>
+      )}
+
+      {/* Suggestions */}
+      {!isGenerating && !generatedUrl && (
+        <div className="space-y-2">
+          <span className="text-xs text-white/40">Try these prompts</span>
+          <div className="flex flex-wrap gap-1.5">
+            {promptSuggestions.map(s => (
+              <button key={s} onClick={() => setGenPrompt(s)}
+                className="px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-xs text-white/60 hover:text-white transition-colors">
+                {s.length > 45 ? s.slice(0, 45) + '...' : s}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
