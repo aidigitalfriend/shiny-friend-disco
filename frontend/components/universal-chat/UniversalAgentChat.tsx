@@ -283,6 +283,21 @@ const extractMediaImages = (
     ''
   );
 
+  // Strip documentation/reference URLs (documentation sites, API docs, etc.)
+  // These look professional in docs but break conversation flow
+  cleanContent = cleanContent.replace(
+    /https?:\/\/(cloud\.|aws\.|\w+\.)?\w+\.(?:com|io|org|net)\/[^\s)>)]+(?:docs?|api|getting-started|quickstart|reference|tutorial|guide|help)[^\s)>)]*\b/gi,
+    ''
+  );
+  
+  // Strip any remaining standalone URLs in parentheses or as bare text (but preserve markdown links)
+  // Match: http(s)://... followed by space, newline, or punctuation (but not inside [text](url))
+  // Only strip if not inside [] or () already
+  cleanContent = cleanContent.replace(
+    /(?:^|\s)(https?:\/\/[^\s\)>]+)(?=[\s\n\.\,\;]|$)/gm,
+    ' '
+  );
+
   // Strip ALL markdown links that contain image/asset URLs
   // Matches [any text](https://...s3...) or [any text](https://oaidalleapiprodscus...)
   cleanContent = cleanContent.replace(
@@ -428,6 +443,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [previewImage, setPreviewImage] = useState<{
     src: string;
     alt: string;
+  } | null>(null);
+  const [pendingLink, setPendingLink] = useState<{
+    url: string;
+    text: string;
   } | null>(null);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(
     null
@@ -2603,17 +2622,25 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           );
                         },
                         // Custom link styling for readability in both themes
+                        // Shows confirmation dialog before opening
                         a({ children, href, ...props }) {
+                          if (!href) {
+                            return <span {...props}>{children}</span>;
+                          }
                           return (
-                            <a
-                              href={href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-brand-600 hover:underline font-medium"
+                            <button
+                              onClick={() => {
+                                setPendingLink({
+                                  url: href,
+                                  text: typeof children === 'string' ? children : String(children),
+                                });
+                              }}
+                              className="text-brand-600 hover:underline font-medium cursor-pointer bg-none border-none p-0"
+                              title={href}
                               {...props}
                             >
                               {children}
-                            </a>
+                            </button>
                           );
                         },
                         // Custom paragraph with better spacing
@@ -3288,6 +3315,42 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             <p className="text-center text-white/70 text-sm mt-3">
               Click outside or press close to exit preview
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Link Confirmation Dialog */}
+      {pendingLink && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4 shadow-2xl border border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+              🔗 Open External Link?
+            </h3>
+            <div className="bg-gray-50 rounded-lg p-3 mb-4 border border-gray-200 break-all">
+              <p className="text-sm font-mono text-gray-600">{pendingLink.url}</p>
+            </div>
+            <p className="text-gray-600 text-sm mb-6">
+              This will open in a new tab. Are you sure you want to continue?
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setPendingLink(null)}
+                className="flex-1 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-900 rounded-lg font-medium transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (pendingLink.url) {
+                    window.open(pendingLink.url, '_blank', 'noopener,noreferrer');
+                  }
+                  setPendingLink(null);
+                }}
+                className="flex-1 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition"
+              >
+                Open Link
+              </button>
+            </div>
           </div>
         </div>
       )}
