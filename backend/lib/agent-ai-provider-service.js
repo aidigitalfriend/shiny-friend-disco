@@ -138,6 +138,14 @@ const AGENT_AI_ASSIGNMENTS = {
     specializedFor: ['Creative projects', 'Artistic inspiration', 'Creative problem solving'],
   },
 };
+// Default config for ANY agent not in the hardcoded list
+const DEFAULT_AGENT_CONFIG = {
+  primaryProvider: 'openai',
+  fallbackProviders: ['anthropic', 'mistral', 'xai'],
+  model: 'gpt-4o',
+  specializedFor: ['General assistance', 'Conversation', 'Problem solving'],
+};
+
 class AgentAIProviderService {
   multiModalService;
   constructor() {
@@ -145,18 +153,23 @@ class AgentAIProviderService {
   }
   /**
    * Get AI configuration for specific agent
+   * Returns default config if agent not in hardcoded list
    */
   getAgentAIConfig(agentId) {
-    return AGENT_AI_ASSIGNMENTS[agentId] || null;
+    if (AGENT_AI_ASSIGNMENTS[agentId]) {
+      return AGENT_AI_ASSIGNMENTS[agentId];
+    }
+    // Return default config for ANY agent (dynamic agents, user-created, etc.)
+    return {
+      ...DEFAULT_AGENT_CONFIG,
+      agentId: agentId,
+    };
   }
   /**
    * Send chat message using optimal provider for agent
    */
   async sendAgentMessage(agentId, message, systemPrompt, options = {}) {
-    const config = this.getAgentAIConfig(agentId);
-    if (!config) {
-      throw new Error(`No AI configuration found for agent: ${agentId}`);
-    }
+    const config = this.getAgentAIConfig(agentId); // Always returns config (default if not hardcoded)
     const provider = options.forceProvider || config.primaryProvider;
     const model = options.model || config.model;
     try {
@@ -265,8 +278,16 @@ class AgentAIProviderService {
   }
   /**
    * Check if agent has AI configuration
+   * Now always returns true since we have default config for all agents
    */
   hasAIConfig(agentId) {
+    return true; // All agents now have config (default if not hardcoded)
+  }
+
+  /**
+   * Check if agent has CUSTOM (hardcoded) AI configuration
+   */
+  hasCustomAIConfig(agentId) {
     return agentId in AGENT_AI_ASSIGNMENTS;
   }
 
@@ -274,11 +295,7 @@ class AgentAIProviderService {
    * Send agent message with tool calling support
    */
   async sendAgentMessageWithTools(agentId, message, systemPrompt, tools = [], options = {}) {
-    const config = this.getAgentAIConfig(agentId);
-    if (!config) {
-      throw new Error(`No AI configuration found for agent: ${agentId}`);
-    }
-
+    const config = this.getAgentAIConfig(agentId); // Always returns config (default if not hardcoded)
     const provider = options.forceProvider || config.primaryProvider;
     const model = options.model || config.model;
 
