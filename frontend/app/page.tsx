@@ -5,7 +5,6 @@ import CommunityStats from '@/components/CommunityStats';
 import NewsletterSection from '@/components/NewsletterSection';
 import Link from 'next/link';
 import Image from 'next/image';
-import AgentShowcaseSection from '@/components/AgentShowcaseSection';
 import AIShowcaseSection from '@/components/AIShowcaseSection';
 import AgentCardsMarquee from '@/components/AgentCardsMarquee';
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyRequest, unauthorizedResponse } from '@/lib/validateAuth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -6,8 +7,15 @@ export const dynamic = 'force-dynamic';
 /**
  * POST /api/realtime/token
  * Get ephemeral token for OpenAI Realtime API
+ * Requires authentication — realtime voice sessions are premium.
  */
 export async function POST(request: NextRequest) {
+  // Require auth — voice sessions cost money
+  const authResult = verifyRequest(request);
+  if (!authResult.ok) {
+    return unauthorizedResponse('Authentication required for voice sessions');
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
@@ -58,13 +66,15 @@ export async function POST(request: NextRequest) {
     const session = await response.json();
 
     return NextResponse.json({
-      token: session.client_secret?.value || apiKey,
+      token: session.client_secret?.value,
       wsUrl: 'wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview',
       sessionId: session.id,
     });
 
   } catch (error: any) {
     console.error('[Realtime Token] Error:', error);
+
+    // NEVER fall back to raw API key
     return NextResponse.json(
       { error: error.message || 'Internal server error' },
       { status: 500 }

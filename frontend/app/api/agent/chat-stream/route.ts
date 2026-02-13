@@ -7,6 +7,7 @@ import {
   executeToolCall,
   getToolsForOpenAI,
 } from './tool-definitions';
+import { verifyRequestAsync } from '@/lib/validateAuth';
 
 // ═══════════════════════════════════════════════════════════════════
 // STRICT PROMPTS CACHE - Fetch from backend (single source of truth)
@@ -262,6 +263,24 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
 
+    // ═══════════════════════════════════════════════════════════════════
+    // AUTH — Extract userId from session cookie, NEVER trust body.userId
+    // Guests get an IP-based anonymous ID. Authenticated users get their
+    // real DB userId. This prevents userId spoofing attacks.
+    // ═══════════════════════════════════════════════════════════════════
+    let authenticatedUserId: string | null = null;
+    try {
+      const authResult = await verifyRequestAsync(request);
+      if (authResult.ok && authResult.user?.id) {
+        authenticatedUserId = authResult.user.id;
+      }
+    } catch {
+      // Auth verification failed — treat as guest
+    }
+    // For guests, use IP-based stable ID (never from body)
+    const guestId = `anon_${rateLimitKey}`;
+    const resolvedUserId = authenticatedUserId || guestId;
+
     // Extract settings from nested object if provided (from UniversalAgentChat)
     // or from top-level properties for backwards compatibility
     const settings = body.settings || {};
@@ -274,7 +293,6 @@ export async function POST(request: NextRequest) {
       maxTokens = settings.maxTokens || 4096,
       systemPrompt: requestedSystemPrompt = settings.systemPrompt,
       attachments = [],
-      userId: requestUserId,
       agentId,
     } = body;
 
@@ -769,7 +787,7 @@ export async function POST(request: NextRequest) {
           // ═══════════════════════════════════════════════════════════════════
           const MAX_TOOL_ROUNDS = 5;
           const TOOL_CAPABLE_PROVIDERS = new Set(['anthropic', 'openai']);
-          const userId = requestUserId || 'default';
+          const userId = resolvedUserId;
 
           let accumulatedResponse = '';
           let isComplete = false;
