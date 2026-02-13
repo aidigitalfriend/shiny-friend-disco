@@ -14,6 +14,16 @@ import { prisma } from '../lib/prisma.js';
 function convertMongoToPrisma(query) {
   const where = {};
   for (const [key, value] of Object.entries(query)) {
+    // Handle $or at the top level → Prisma OR
+    if (key === '$or' && Array.isArray(value)) {
+      where.OR = value.map(condition => convertMongoToPrisma(condition));
+      continue;
+    }
+    // Handle $and at the top level → Prisma AND
+    if (key === '$and' && Array.isArray(value)) {
+      where.AND = value.map(condition => convertMongoToPrisma(condition));
+      continue;
+    }
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       // Handle MongoDB operators
       const prismaOp = {};
@@ -1947,6 +1957,21 @@ class AgentFileAdapter {
     if (query.path) where.path = query.path;
     if (query.filename) where.filename = query.filename;
     if (query.isDeleted !== undefined) where.isDeleted = query.isDeleted;
+    if (query.agentId) where.agentId = query.agentId;
+    // Handle Mongoose-style $or queries → Prisma OR
+    if (query.$or && Array.isArray(query.$or)) {
+      where.OR = query.$or.map(condition => {
+        const orWhere = {};
+        for (const [key, val] of Object.entries(condition)) {
+          if (key !== '$or') orWhere[key] = val;
+        }
+        return orWhere;
+      });
+      // Remove individual fields that are part of $or to avoid conflict
+      // Keep only userId and isDeleted as top-level AND conditions
+      delete where.path;
+      delete where.filename;
+    }
     const result = await prisma.agentFile.findFirst({ where });
     return result ? Object.assign(new AgentFileAdapter(result), { _isNew: false }) : null;
   }
@@ -1956,6 +1981,19 @@ class AgentFileAdapter {
     if (query.userId) where.userId = query.userId;
     if (query.path) where.path = query.path;
     if (query.filename) where.filename = query.filename;
+    if (query.agentId) where.agentId = query.agentId;
+    // Handle $or queries
+    if (query.$or && Array.isArray(query.$or)) {
+      where.OR = query.$or.map(condition => {
+        const orWhere = {};
+        for (const [key, val] of Object.entries(condition)) {
+          if (key !== '$or') orWhere[key] = val;
+        }
+        return orWhere;
+      });
+      delete where.path;
+      delete where.filename;
+    }
     
     const existing = await prisma.agentFile.findFirst({ where });
     

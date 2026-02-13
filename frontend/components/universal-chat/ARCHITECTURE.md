@@ -563,7 +563,7 @@ DATABASE (PostgreSQL via Prisma ORM)
 ├── Agent System
 │   ├── Agent                               # id, name, type, personality, capabilities, settings
 │   ├── AgentSubscription                   # userId, agentId, plan, status, stripeSubscriptionId
-│   ├── AgentFile                           # agentId, filename, content, userId
+│   ├── AgentFile                           # agentId (nullable FK→Agent), filename, content, userId
 │   ├── AgentPersonalization                # agentId, userId, customSettings
 │   └── AgentMemory                         # agentId, userId, key, value, type, context
 │
@@ -680,12 +680,15 @@ TOOL CALLING FLOW:
   1. User sends message → route.ts builds messages + tool definitions
   2. LLM receives tools via API parameter (not system prompt)
   3. LLM decides to call tool → returns tool_use/tool_calls block
-  4. route.ts calls backend POST /api/agents/tools/execute
+  4. route.ts calls backend POST /api/agents/tools/execute (passes userId + agentId)
   5. Backend agent-tools-service.js runs the actual function
   6. Result fed back to LLM as tool_result message
   7. LLM writes final response incorporating tool data
-  8. Max 5 tool rounds per request (prevents infinite loops)
-  9. Frontend just renders — zero tool routing logic
+  8. Max 3 tool rounds per request (prevents infinite loops)
+  9. Consecutive tool failures tracked — after 2 failures of same tool, LLM told to stop retrying
+  10. Frontend just renders — zero tool routing logic
+  11. Tool call limits: generate_image(3), generate_video(2), create_file(3), read_file(3), list_files(3)
+  12. Tool notification tokens (🔧 *Using tool...*) cleaned from display by cleanRoleplayActions()
 
 AVAILABLE TOOLS (tool-definitions.ts → backend agent-tools-service.js):
   ├── Core
@@ -870,7 +873,7 @@ Production Server: ubuntu@47.130.228.100
 
 | What                                             | Status  | Details                                                                   |
 | ------------------------------------------------ | ------- | ------------------------------------------------------------------------- |
-| `route.ts` — Provider cascade + tool calling     | ✅ Done | Anthropic primary, 6 fallbacks, 5 tool rounds max                         |
+| `route.ts` — Provider cascade + tool calling     | ✅ Done | Anthropic primary, 6 fallbacks, 3 tool rounds max, failure tracking       |
 | `tool-definitions.ts` — TOOL_DEFINITIONS array   | ✅ Done | 19 tools with `input_schema` (Anthropic format)                           |
 | Backend `agent-tools.js` — AVAILABLE_TOOLS       | ✅ Done | Mirrors frontend definitions                                              |
 | Backend `agent-tools-service.js` — executeTool() | ✅ Done | 4,410 lines — actual tool execution engine                                |
@@ -937,10 +940,30 @@ See `canvas-app/ARCHITECTURE.md` for full details:
 | `mediaTools` array updated                                                                                | ✅ Done | 11 image tools + generate_image + ocr_image, all agents get full access         |
 | `generate_image` + `ocr_image` kept                                                                       | ✅ Done | AI-powered tools stay separate (DALL-E, Tesseract)                              |
 
+### ✅ Phase 5 — Critical Tool Calling & Rendering Fixes (Complete)
+
+| What                                                    | Status  | Details                                                                         |
+| ------------------------------------------------------- | ------- | ------------------------------------------------------------------------------- |
+| `schema.prisma` — AgentFile FK made optional            | ✅ Done | `agentId String?` + `agent Agent?` — was causing FK violation on create_file    |
+| `route.ts` — agentId passed through tool chain          | ✅ Done | `executeToolCall(name, input, userId, agentId)` — files linked to correct agent |
+| `route.ts` — MAX_TOOL_ROUNDS reduced 5→3               | ✅ Done | Prevents 23-minute wait when tools fail persistently                            |
+| `route.ts` — Consecutive tool failure tracking          | ✅ Done | `toolFailureCounts{}` — after 2 failures, LLM told to stop retrying            |
+| `route.ts` — Tool call limits expanded                  | ✅ Done | create_file(3), read_file(3), list_files(3) added to TOOL_CALL_LIMITS          |
+| `tool-definitions.ts` — executeToolCall accepts agentId | ✅ Done | 4th param `agentId?: string` passed to backend                                 |
+| `agent-tools-service.js` — createFile default null      | ✅ Done | `agentId = null` instead of `agentId = 'general'` (no FK violation)            |
+| `models/index.js` — $or query support                   | ✅ Done | AgentFileAdapter.findOne() + findOneAndUpdate() handle Mongo $or → Prisma OR   |
+| `models/index.js` — convertMongoToPrisma $or/$and       | ✅ Done | Global query converter now handles $or and $and operators                       |
+| `UniversalAgentChat.tsx` — Tool token cleanup            | ✅ Done | Strips 🔧 *Using tool...* notifications from displayed content                 |
+
+**Root Cause Analysis:**
+1. **create_file never worked** — `AgentFile.agentId` had FK constraint to `Agent.agentId`, default was `'general'` which doesn't exist in Agent table
+2. **23-minute responses** — Tool failure caused model to retry 5 rounds × multiple models × 6 providers. Each round streamed "Let me try again" text
+3. **Broken markdown** — Multiple providers streaming overlapping retry text + tool emojis created a mess that looked like raw markdown
+
 ### ⬜ What's Next
 
 - [ ] Add tool calling support to Mistral, xAI, Groq, Cerebras providers (currently text-only fallbacks)
-- [ ] Extract `UniversalAgentChat.tsx` monolith (3,303 lines) into sub-components
+- [ ] Extract `UniversalAgentChat.tsx` monolith (3,370 lines) into sub-components
 - [ ] Add Go/Java/PHP/C/C++/Rust support to `code-execution-service.js` EXECUTORS
 - [ ] Voice chat tool calling integration (currently text-only)
 - [ ] Canvas-build: extract CanvasPage.tsx monolith (3,494 lines)

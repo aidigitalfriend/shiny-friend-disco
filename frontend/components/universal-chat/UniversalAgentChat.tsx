@@ -133,8 +133,16 @@ interface ExtractedImage {
 // Remove roleplay action text (like *shifts slightly*, *Throws hands dramatically*, etc.)
 // These are the AI's internal "brain" actions that shouldn't be shown to users
 const cleanRoleplayActions = (content: string): string => {
+  // First: Strip tool notification tokens (🔧 *Using tool_name...*)
+  // These get streamed into content during tool calling and should never be visible
+  let cleaned = content
+    .replace(/🔧\s*\*Using\s+[^*]+\*\s*/g, '')  // 🔧 *Using create_file...*
+    .replace(/🔧\s*\*[^*]+\*\s*/g, '')            // Any other 🔧 *text* patterns
+    .replace(/🔧\s*/g, '')                         // Orphaned 🔧 emojis
+    .replace(/\n{3,}/g, '\n\n');                    // Clean up blank lines left behind
+
   // Split content to protect code blocks from being modified
-  const parts = content.split(/(```[\s\S]*?```)/g);
+  const parts = cleaned.split(/(```[\s\S]*?```)/g);
 
   // Comprehensive list of action/roleplay verbs (lowercase) — covers all common stage directions
   const actionVerbs = new Set([

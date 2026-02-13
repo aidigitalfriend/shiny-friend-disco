@@ -1654,7 +1654,7 @@ export async function createFile(
   content,
   folder = '',
   userId = 'default',
-  agentId = 'general'
+  agentId = null
 ) {
   try {
     const sanitizedFilename = path.basename(filename);
@@ -4915,7 +4915,8 @@ export async function executeTool(toolName, params) {
         params.filename,
         params.content,
         params.folder,
-        params.userId
+        params.userId,
+        params.agentId || null
       );
 
     case 'read_file':

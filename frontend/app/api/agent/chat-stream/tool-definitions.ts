@@ -1646,7 +1646,8 @@ export function getToolsForOpenAI(tools: ToolDefinition[]) {
 export async function executeToolCall(
   toolName: string,
   toolInput: Record<string, any>,
-  userId: string
+  userId: string,
+  agentId?: string
 ): Promise<{ success: boolean; data?: any; error?: string }> {
   try {
     console.log(`[tool-exec] Calling backend: ${toolName}`);
@@ -1657,7 +1658,7 @@ export async function executeToolCall(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tool: toolName,
-          params: { ...toolInput, userId },
+          params: { ...toolInput, userId, agentId },
         }),
       }
     );

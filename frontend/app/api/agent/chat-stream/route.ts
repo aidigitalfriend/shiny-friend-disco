@@ -799,7 +799,7 @@ export async function POST(request: NextRequest) {
           // CASCADE EXECUTION — Never fail, exhaust ALL providers
           // With tool calling loop: model calls tools → backend executes → results fed back
           // ═══════════════════════════════════════════════════════════════════
-          const MAX_TOOL_ROUNDS = 5;
+          const MAX_TOOL_ROUNDS = 3; // Reduced from 5 to prevent long waits on persistent failures
           const TOOL_CAPABLE_PROVIDERS = new Set(['anthropic', 'openai']);
           const userId = resolvedUserId;
           // Track per-tool call counts to prevent over-generation
@@ -807,7 +807,12 @@ export async function POST(request: NextRequest) {
           const TOOL_CALL_LIMITS: Record<string, number> = {
             generate_image: 3,
             generate_video: 2,
+            create_file: 3,
+            read_file: 3,
+            list_files: 3,
           };
+          // Track consecutive failures per tool — break loop after 2 failures of same tool
+          const toolFailureCounts: Record<string, number> = {};
 
           let accumulatedResponse = '';
           let isComplete = false;
@@ -977,13 +982,23 @@ export async function POST(request: NextRequest) {
                         const toolResult = await executeToolCall(
                           tc.name,
                           tc.input,
-                          userId
+                          userId,
+                          agentId
                         );
                         let resultContent = toolResult.success
                           ? typeof toolResult.data === 'string'
                             ? toolResult.data
                             : JSON.stringify(toolResult.data, null, 2)
                           : `Error: ${toolResult.error}`;
+                        // Track consecutive tool failures
+                        if (!toolResult.success) {
+                          toolFailureCounts[tc.name] = (toolFailureCounts[tc.name] || 0) + 1;
+                          if (toolFailureCounts[tc.name] >= 2) {
+                            resultContent = `Error: ${tc.name} has failed ${toolFailureCounts[tc.name]} consecutive times. Do NOT retry this tool. Present the content directly in your response instead.`;
+                          }
+                        } else {
+                          toolFailureCounts[tc.name] = 0; // Reset on success
+                        }
                         // Strip base64 data URLs from tool results — they cause token explosion
                         // Replace with placeholder so model knows to use the URL/downloadUrl instead
                         resultContent = resultContent.replace(
@@ -1042,13 +1057,23 @@ export async function POST(request: NextRequest) {
                         const toolResult = await executeToolCall(
                           tc.name,
                           tc.input,
-                          userId
+                          userId,
+                          agentId
                         );
                         let resultContent = toolResult.success
                           ? typeof toolResult.data === 'string'
                             ? toolResult.data
                             : JSON.stringify(toolResult.data, null, 2)
                           : `Error: ${toolResult.error}`;
+                        // Track consecutive tool failures
+                        if (!toolResult.success) {
+                          toolFailureCounts[tc.name] = (toolFailureCounts[tc.name] || 0) + 1;
+                          if (toolFailureCounts[tc.name] >= 2) {
+                            resultContent = `Error: ${tc.name} has failed ${toolFailureCounts[tc.name]} consecutive times. Do NOT retry this tool. Present the content directly in your response instead.`;
+                          }
+                        } else {
+                          toolFailureCounts[tc.name] = 0; // Reset on success
+                        }
                         // Strip base64 data URLs from tool results
                         resultContent = resultContent.replace(
                           /data:image\/[a-zA-Z+]+;base64,[A-Za-z0-9+/=]{100,}/g,

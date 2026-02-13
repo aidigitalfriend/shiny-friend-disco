@@ -218,7 +218,7 @@ enum SubscriptionStatus {
 
 model AgentFile {
   id           String   @id @default(cuid())
-  agentId      String   @default("general")
+  agentId      String?
   userId       String
   filename     String
   originalName String?
@@ -236,8 +236,8 @@ model AgentFile {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  // Relations
-  agent        Agent    @relation(fields: [agentId], references: [agentId], onDelete: Cascade)
+  // Relations — optional so files can be created without a valid agent
+  agent        Agent?   @relation(fields: [agentId], references: [agentId], onDelete: SetNull)
 
   @@index([agentId])
   @@index([userId])
