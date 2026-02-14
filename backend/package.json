@@ -13,8 +13,7 @@
     "db:push": "npx prisma db push",
     "db:migrate": "npx prisma migrate dev",
     "db:migrate:prod": "npx prisma migrate deploy",
-    "db:studio": "npx prisma studio",
-    "seed:core": "node scripts/populate-core-collections.js"
+    "db:studio": "npx prisma studio"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.2",
