@@ -4,7 +4,8 @@
  */
 import { useCallback, useEffect } from 'react';
 import { useEditorSettingsStore, EditorSettings, ProblemItem } from '../stores/editorStore';
-import { useEditorStore } from '../../backend/services/editorBridge';
+// Import editor bridge from backend lib (canvas support)
+const { useEditorStore } = require('../../backend/services/editorBridge');
 
 export function useEditor() {
   const store = useEditorSettingsStore();

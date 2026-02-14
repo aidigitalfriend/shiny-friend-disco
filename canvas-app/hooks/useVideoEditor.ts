@@ -6,13 +6,8 @@
  */
 import { useCallback } from 'react';
 import { useVideoEditorStore } from '../stores/videoEditorStore';
-import videoEditorService, {
-  type VideoProject,
-  type VideoPlan,
-  type VideoToolCall,
-  type VideoToolName,
-  type VideoPreset,
-} from '../../backend/services/videoEditorService';
+// Import video editor service from backend lib
+const videoEditorService = require('../../backend/services/videoEditorService');
 
 export function useVideoEditor(userId: string = 'default') {
   const store = useVideoEditorStore();
