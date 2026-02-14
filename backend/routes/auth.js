@@ -8,7 +8,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { TOTP } from 'otplib';
-import prisma from '../lib/prisma.js';
+import { prisma } from '../lib/prisma.js';
 
 const router = express.Router();
 

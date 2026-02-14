@@ -9,7 +9,7 @@
 
 import express from 'express';
 import rateLimit from 'express-rate-limit';
-import prisma from '../lib/prisma.js';
+import { prisma } from '../lib/prisma.js';
 
 const router = express.Router();
 
