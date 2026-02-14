@@ -1,15 +1,66 @@
 /**
  * AUTHENTICATION ROUTES
  * Backend implementation for user authentication
- * Handles login, signup, logout, password reset, etc.
+ * Handles login, signup, logout, password reset, 2FA, etc.
  */
 
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import { TOTP } from 'otplib';
 import prisma from '../lib/prisma.js';
 
 const router = express.Router();
+
+// Helper: set session cookies for cross-subdomain sharing
+function setSessionCookies(res, req, sessionId) {
+  const isProduction = req.headers['x-forwarded-proto'] === 'https' ||
+                      req.get('host')?.includes('onelastai.co');
+  const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+
+  // Clear any existing session cookies first
+  res.clearCookie('session_id', { path: '/', domain: cookieDomain });
+  res.clearCookie('sessionId', { path: '/', domain: cookieDomain });
+
+  const cookieOpts = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: '/',
+    domain: cookieDomain,
+  };
+
+  res.cookie('session_id', sessionId, cookieOpts);
+  res.cookie('sessionId', sessionId, cookieOpts);
+}
+
+// Helper: clear session cookies
+function clearSessionCookies(res, req) {
+  const isProduction = req.headers['x-forwarded-proto'] === 'https' ||
+                      req.get('host')?.includes('onelastai.co');
+  const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+
+  res.clearCookie('session_id', { path: '/', domain: cookieDomain });
+  res.clearCookie('sessionId', { path: '/', domain: cookieDomain });
+}
+
+// Helper: resolve session ID from cookies (handles duplicates)
+function resolveSessionId(req) {
+  let sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+
+  const rawCookie = req.headers.cookie || '';
+  const sessionIdMatches = rawCookie.match(/sessionId=([^;]+)/g);
+  const session_idMatches = rawCookie.match(/session_id=([^;]+)/g);
+
+  if (sessionIdMatches && sessionIdMatches.length > 1) {
+    sessionId = sessionIdMatches[sessionIdMatches.length - 1].split('=')[1];
+  } else if (session_idMatches && session_idMatches.length > 1) {
+    sessionId = session_idMatches[session_idMatches.length - 1].split('=')[1];
+  }
+
+  return sessionId;
+}
 
 // =====================================================
 // LOGIN ENDPOINT
@@ -50,48 +101,39 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // Generate secure session ID
-    const sessionId = crypto.randomBytes(32).toString('hex');
-    const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+    // Check if 2FA is enabled for this user
+    if (user.twoFactorEnabled) {
+      const tempToken = crypto.randomBytes(32).toString('hex');
+      const tempTokenExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
-    // Update user with session info and last login time
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { tempToken, tempTokenExpiry },
+      });
+
+      return res.json({
+        success: true,
+        requires2FA: true,
+        tempToken,
+        userId: user.id,
+        message: '2FA verification required',
+      });
+    }
+
+    // Generate session (no 2FA)
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: {
         sessionId,
         sessionExpiry,
-        lastLoginAt: new Date()
-      }
+        lastLoginAt: new Date(),
+      },
     });
 
-    // Set secure HttpOnly session cookies
-    const isProduction = req.headers['x-forwarded-proto'] === 'https' ||
-                        req.get('host')?.includes('onelastai.co');
-
-    // Domain set to .onelastai.co for cross-subdomain sharing
-    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
-
-    // Clear any existing session cookies first
-    res.clearCookie('session_id', { path: '/', domain: cookieDomain });
-    res.clearCookie('sessionId', { path: '/', domain: cookieDomain });
-
-    res.cookie('session_id', sessionId, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
-      path: '/',
-      domain: cookieDomain,
-    });
-
-    res.cookie('sessionId', sessionId, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/',
-      domain: cookieDomain,
-    });
+    setSessionCookies(res, req, sessionId);
 
     res.json({
       success: true,
@@ -100,6 +142,8 @@ router.post('/login', async (req, res) => {
         id: updatedUser.id,
         email: updatedUser.email,
         name: updatedUser.name,
+        avatar: updatedUser.avatar,
+        role: updatedUser.role,
         authMethod: updatedUser.authMethod,
         createdAt: updatedUser.createdAt,
         lastLoginAt: updatedUser.lastLoginAt,
@@ -172,32 +216,11 @@ router.post('/signup', async (req, res) => {
       data: {
         sessionId,
         sessionExpiry,
-        lastLoginAt: new Date()
-      }
+        lastLoginAt: new Date(),
+      },
     });
 
-    // Set session cookies
-    const isProduction = req.headers['x-forwarded-proto'] === 'https' ||
-                        req.get('host')?.includes('onelastai.co');
-    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
-
-    res.cookie('session_id', sessionId, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/',
-      domain: cookieDomain,
-    });
-
-    res.cookie('sessionId', sessionId, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/',
-      domain: cookieDomain,
-    });
+    setSessionCookies(res, req, sessionId);
 
     res.status(201).json({
       success: true,
@@ -206,6 +229,8 @@ router.post('/signup', async (req, res) => {
         id: updatedUser.id,
         email: updatedUser.email,
         name: updatedUser.name,
+        avatar: updatedUser.avatar,
+        role: updatedUser.role,
         authMethod: updatedUser.authMethod,
         createdAt: updatedUser.createdAt,
         lastLoginAt: updatedUser.lastLoginAt,
@@ -226,57 +251,173 @@ router.post('/signup', async (req, res) => {
 
 router.post('/logout', async (req, res) => {
   try {
-    // Clear session cookies
-    const isProduction = req.headers['x-forwarded-proto'] === 'https' ||
-                        req.get('host')?.includes('onelastai.co');
-    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+    const sessionId = resolveSessionId(req);
 
-    res.clearCookie('session_id', { path: '/', domain: cookieDomain });
-    res.clearCookie('sessionId', { path: '/', domain: cookieDomain });
+    // Clear server-side session
+    if (sessionId) {
+      const user = await prisma.user.findFirst({ where: { sessionId } });
+      if (user) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { sessionId: null, sessionExpiry: null },
+        });
+      }
+    }
+
+    clearSessionCookies(res, req);
+    res.json({ success: true, message: 'Logged out successfully' });
+  } catch (error) {
+    console.error('Logout error:', error);
+    clearSessionCookies(res, req);
+    res.json({ success: true });
+  }
+});
+
+// =====================================================
+// VERIFY 2FA DURING LOGIN
+// =====================================================
+
+router.post('/verify-2fa', async (req, res) => {
+  try {
+    const { tempToken, userId, code, isBackupCode } = req.body;
+
+    if (!tempToken || !userId || !code) {
+      return res.status(400).json({
+        success: false,
+        message: 'Token, user ID, and verification code are required',
+      });
+    }
+
+    if (!isBackupCode && (code.length !== 6 || !/^\d+$/.test(code))) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid verification code format',
+      });
+    }
+
+    // Find user with valid temp token
+    const user = await prisma.user.findFirst({
+      where: {
+        id: userId,
+        tempToken,
+        tempTokenExpiry: { gt: new Date() },
+      },
+      include: { security: true },
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired verification session. Please login again.',
+      });
+    }
+
+    let isValid = false;
+
+    if (isBackupCode) {
+      const backupCodes = user.backupCodes || user.security?.backupCodes || [];
+      const cleanCode = code.trim().toUpperCase();
+      const codeIndex = backupCodes.findIndex(bc => bc.toUpperCase() === cleanCode);
+
+      if (codeIndex !== -1) {
+        isValid = true;
+        const updatedCodes = [...backupCodes];
+        updatedCodes.splice(codeIndex, 1);
+
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { backupCodes: updatedCodes },
+        });
+
+        if (user.security) {
+          await prisma.userSecurity.update({
+            where: { userId: user.id },
+            data: { backupCodes: updatedCodes },
+          });
+        }
+      }
+    } else {
+      // TOTP verification
+      const twoFactorSecret = user.twoFactorSecret || user.security?.twoFactorSecret;
+
+      if (!twoFactorSecret) {
+        return res.status(400).json({
+          success: false,
+          message: '2FA is not properly configured. Please re-enable 2FA from security settings.',
+        });
+      }
+
+      const totp = new TOTP();
+      totp.options = { window: 2 };
+
+      isValid = totp.verify({ token: code, secret: twoFactorSecret });
+    }
+
+    if (!isValid) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid verification code. Please try again.',
+      });
+    }
+
+    // 2FA verified — create session
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        sessionId,
+        sessionExpiry,
+        lastLoginAt: new Date(),
+        tempToken: null,
+        tempTokenExpiry: null,
+      },
+    });
+
+    setSessionCookies(res, req, sessionId);
 
     res.json({
       success: true,
-      message: 'Logged out successfully',
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        avatar: user.avatar,
+        role: user.role,
+      },
     });
   } catch (error) {
-    console.error('Logout error:', error);
+    console.error('2FA verification error:', error);
     res.status(500).json({
       success: false,
-      message: 'Internal server error',
+      message: 'Failed to verify 2FA code',
     });
   }
 });
 
 // =====================================================
-// VERIFY SESSION ENDPOINT (alias for /verify)
+// GET SESSION ENDPOINT
 // =====================================================
 
 router.get('/session', async (req, res) => {
   try {
-    const sessionId = req.cookies.session_id || req.cookies.sessionId;
+    const sessionId = resolveSessionId(req);
 
     if (!sessionId) {
-      return res.json({
-        success: false,
-        user: null,
-      });
+      return res.json({ success: true, user: null });
     }
 
-    // Find user by session ID
     const user = await prisma.user.findFirst({
       where: {
         sessionId,
-        sessionExpiry: {
-          gt: new Date()
-        }
-      }
+        sessionExpiry: { gt: new Date() },
+      },
     });
 
     if (!user) {
-      return res.json({
-        success: false,
-        user: null,
-      });
+      clearSessionCookies(res, req);
+      return res.json({ success: true, user: null });
     }
 
     res.json({
@@ -285,18 +426,62 @@ router.get('/session', async (req, res) => {
         id: user.id,
         email: user.email,
         name: user.name,
+        avatar: user.avatar,
+        role: user.role,
         authMethod: user.authMethod,
         createdAt: user.createdAt,
         lastLoginAt: user.lastLoginAt,
       },
     });
   } catch (error) {
-    console.error('Verify session error:', error);
-    res.status(500).json({
-      success: false,
-      user: null,
-    });
+    console.error('Session error:', error);
+    res.json({ success: true, user: null });
   }
 });
+
+// =====================================================
+// VERIFY AUTH ENDPOINT (alias with { valid } field)
+// Used by frontend AuthContext, secure-auth-storage
+// =====================================================
+
+const handleAuthVerify = async (req, res) => {
+  try {
+    const sessionId = resolveSessionId(req);
+
+    if (!sessionId) {
+      return res.json({ valid: false, success: true, user: null });
+    }
+
+    const user = await prisma.user.findFirst({
+      where: {
+        sessionId,
+        sessionExpiry: { gt: new Date() },
+      },
+    });
+
+    if (!user) {
+      clearSessionCookies(res, req);
+      return res.json({ valid: false, success: true, user: null });
+    }
+
+    res.json({
+      valid: true,
+      success: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        avatar: user.avatar,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    console.error('Auth verify error:', error);
+    res.json({ valid: false, success: false, user: null });
+  }
+};
+
+router.get('/verify', handleAuthVerify);
+router.post('/verify', handleAuthVerify);
 
 export default router;

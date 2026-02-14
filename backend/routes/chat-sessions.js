@@ -1,7 +1,10 @@
 /**
- * CHAT SESSIONS ROUTES
- * Backend implementation for chat session management
- * Handles session CRUD operations with proper authentication
+ * CHAT SESSIONS ROUTES (Supplementary)
+ * Handles POST (create) and PUT (update) session operations.
+ * 
+ * NOTE: GET /, GET /:sessionId, and DELETE /:sessionId are handled by
+ * chat.js (mounted at /api/chat which has /sessions sub-routes).
+ * This router is mounted at /api/chat/sessions for the remaining CRUD ops.
  */
 
 import express from 'express';
@@ -90,59 +93,6 @@ function generateId() {
 }
 
 // ============================================
-// GET /api/chat/sessions - List all sessions for user
-// ============================================
-
-router.get('/', authenticateUser, async (req, res) => {
-  try {
-    const { agentId, limit = 50, offset = 0 } = req.query;
-    const userId = req.userId;
-
-    const where = {
-      userId,
-      ...(agentId && { agentId }),
-    };
-
-    const sessions = await prisma.chatSession.findMany({
-      where,
-      include: {
-        messages: {
-          orderBy: { createdAt: 'desc' },
-          take: 1, // Get latest message for preview
-        },
-      },
-      orderBy: { updatedAt: 'desc' },
-      take: parseInt(limit),
-      skip: parseInt(offset),
-    });
-
-    // Format sessions for frontend
-    const formattedSessions = sessions.map(session => ({
-      id: session.id,
-      agentId: session.agentId,
-      title: session.title || 'New Chat',
-      createdAt: session.createdAt,
-      updatedAt: session.updatedAt,
-      messageCount: session.messageCount || 0,
-      lastMessage: session.messages[0]?.content || '',
-      isActive: session.isActive,
-    }));
-
-    res.json({
-      success: true,
-      data: formattedSessions,
-    });
-
-  } catch (error) {
-    console.error('Get sessions error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to get sessions',
-    });
-  }
-});
-
-// ============================================
 // POST /api/chat/sessions - Create new session
 // ============================================
 
@@ -215,62 +165,6 @@ router.post('/', authenticateUser, async (req, res) => {
 });
 
 // ============================================
-// GET /api/chat/sessions/:sessionId - Get specific session
-// ============================================
-
-router.get('/:sessionId', authenticateUser, async (req, res) => {
-  try {
-    const { sessionId } = req.params;
-    const userId = req.userId;
-
-    const session = await prisma.chatSession.findFirst({
-      where: {
-        id: sessionId,
-        userId,
-      },
-      include: {
-        messages: {
-          orderBy: { createdAt: 'asc' },
-        },
-      },
-    });
-
-    if (!session) {
-      return res.status(404).json({
-        success: false,
-        message: 'Session not found',
-      });
-    }
-
-    res.json({
-      success: true,
-      data: {
-        id: session.id,
-        agentId: session.agentId,
-        title: session.title,
-        createdAt: session.createdAt,
-        updatedAt: session.updatedAt,
-        messageCount: session.messageCount,
-        isActive: session.isActive,
-        messages: session.messages.map(msg => ({
-          id: msg.id,
-          role: msg.role,
-          content: msg.content,
-          createdAt: msg.createdAt,
-        })),
-      },
-    });
-
-  } catch (error) {
-    console.error('Get session error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to get session',
-    });
-  }
-});
-
-// ============================================
 // PUT /api/chat/sessions/:sessionId - Update session
 // ============================================
 
@@ -309,49 +203,6 @@ router.put('/:sessionId', authenticateUser, async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to update session',
-    });
-  }
-});
-
-// ============================================
-// DELETE /api/chat/sessions/:sessionId - Delete session
-// ============================================
-
-router.delete('/:sessionId', authenticateUser, async (req, res) => {
-  try {
-    const { sessionId } = req.params;
-    const userId = req.userId;
-
-    // Delete messages first (cascade delete should handle this, but being explicit)
-    await prisma.chatMessage.deleteMany({
-      where: { sessionId },
-    });
-
-    // Delete session
-    const deleted = await prisma.chatSession.deleteMany({
-      where: {
-        id: sessionId,
-        userId,
-      },
-    });
-
-    if (deleted.count === 0) {
-      return res.status(404).json({
-        success: false,
-        message: 'Session not found',
-      });
-    }
-
-    res.json({
-      success: true,
-      message: 'Session deleted successfully',
-    });
-
-  } catch (error) {
-    console.error('Delete session error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to delete session',
     });
   }
 });
