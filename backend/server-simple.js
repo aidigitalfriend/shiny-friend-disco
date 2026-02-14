@@ -8,10 +8,6 @@ import dotenv from 'dotenv';
 // Load environment variables FIRST before any other imports
 dotenv.config();
 
-// Load AWS Secrets Manager secrets (if configured)
-import { loadSecretsToEnv } from './lib/aws-secrets-manager.js';
-await loadSecretsToEnv();
-
 import express from 'express';
 import { S3Client, HeadBucketCommand } from '@aws-sdk/client-s3';
 import cors from 'cors';
