@@ -103,6 +103,9 @@ import canvasMonitoringRouter from './canvas-monitoring-routes.js';
 // Import Canvas Asset routes (upload, list, delete project assets)
 import canvasAssetRouter from './canvas-asset-routes.js';
 
+// Import Canvas Video Editor routes (AI video editing pipeline)
+import canvasVideoEditorRouter from './canvas-video-editor-routes.js';
+
 // Import Studio routes (AI chat with multiple providers)
 import studioRouter from './studio.js';
 
@@ -378,6 +381,13 @@ router.use('/monitoring', canvasMonitoringRouter);
 
 router.use('/assets', apiLimiter);
 router.use('/assets', canvasAssetRouter);
+
+// ============================================
+// CANVAS VIDEO EDITOR ROUTES (AI Video Editing Pipeline)
+// ============================================
+
+router.use('/video-editor', apiLimiter);
+router.use('/video-editor', canvasVideoEditorRouter);
 
 // ============================================
 // ANALYTICS ROUTES

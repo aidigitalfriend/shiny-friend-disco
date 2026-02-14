@@ -2,13 +2,13 @@
  * useVideoEditor — React hook for AI Video Editor
  *
  * Orchestrates: upload → plan → execute → export
- * Connects canvas video API ↔ videoEditorStore ↔ UI
- * (BROWSER SPA: Uses canvasApi, not backend services directly)
+ * Calls backend /api/video-editor/* endpoints via fetch
  */
 import { useCallback } from 'react';
 import { useVideoEditorStore } from '../stores/videoEditorStore';
-// Import canvas API wrapper for video operations
-import canvasApi from '../services/canvasApi';
+import type { VideoProject, VideoPlan, VideoPreset, VideoToolName } from '../types';
+
+const API_BASE = (import.meta as any).env?.VITE_API_URL || '';
 
 export function useVideoEditor(userId: string = 'default') {
   const store = useVideoEditorStore();
@@ -18,7 +18,22 @@ export function useVideoEditor(userId: string = 'default') {
     async (file: File) => {
       store.setUploading(true, 0);
 
-      const result = await canvasApi.video.uploadVideo(file);
+      // POST /api/video-editor/upload (multipart)
+      const formData = new FormData();
+      formData.append('file', file);
+
+      let result: any = null;
+      try {
+        const response = await fetch(`${API_BASE}/api/video-editor/upload`, {
+          method: 'POST',
+          credentials: 'include',
+          body: formData,
+        });
+        const json = await response.json();
+        result = json.success ? json.data : null;
+      } catch {
+        result = null;
+      }
 
       if (!result) {
         store.setUploading(false);
@@ -40,10 +55,18 @@ export function useVideoEditor(userId: string = 'default') {
       store.setUploading(false);
 
       // Fetch metadata in background
-      const meta = await canvasApi.video.getMetadata(result.url);
-      if (meta) {
-        store.updateProjectMetadata(meta);
-      }
+      try {
+        const metaRes = await fetch(`${API_BASE}/api/video-editor/metadata`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ file: result.url }),
+        });
+        const metaJson = await metaRes.json();
+        if (metaJson.success && metaJson.data) {
+          store.updateProjectMetadata(metaJson.data);
+        }
+      } catch { /* ignore metadata failures */ }
 
       return project;
     },
@@ -65,10 +88,18 @@ export function useVideoEditor(userId: string = 'default') {
 
       store.setProject(project);
 
-      const meta = await canvasApi.video.getMetadata(url);
-      if (meta) {
-        store.updateProjectMetadata(meta);
-      }
+      try {
+        const metaRes = await fetch(`${API_BASE}/api/video-editor/metadata`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ file: url }),
+        });
+        const metaJson = await metaRes.json();
+        if (metaJson.success && metaJson.data) {
+          store.updateProjectMetadata(metaJson.data);
+        }
+      } catch { /* ignore */ }
 
       return project;
     },
@@ -82,16 +113,27 @@ export function useVideoEditor(userId: string = 'default') {
 
       store.setPlanning(true);
 
-      const planResult = await canvasApi.video.planVideo(
-        store.project.id,
-        prompt
-      );
+      let planResult: any = { interpretation: '', steps: [] };
+      try {
+        const response = await fetch(`${API_BASE}/api/video-editor/plan`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            prompt,
+            videoFile: store.project.sourceFile,
+            metadata: (store.project as any).sourceMetadata,
+          }),
+        });
+        const json = await response.json();
+        planResult = json.success ? json.data : planResult;
+      } catch { /* fallback to empty plan */ }
 
       const plan: VideoPlan = {
         id: `plan-${Date.now()}`,
         userPrompt: prompt,
         interpretation: planResult.interpretation,
-        steps: planResult.steps.map((s, i) => ({
+        steps: planResult.steps.map((s: any, i: number) => ({
           id: `step-${Date.now()}-${i}`,
           tool: s.tool,
           action: s.action,
@@ -124,7 +166,7 @@ export function useVideoEditor(userId: string = 'default') {
         id: `plan-${Date.now()}`,
         userPrompt: `Preset: ${preset.name}`,
         interpretation: preset.description,
-        steps: preset.steps.map((s, i) => ({
+        steps: preset.steps.map((s: any, i: number) => ({
           id: `step-${Date.now()}-${i}`,
           tool: s.tool,
           action: s.action,
@@ -154,17 +196,26 @@ export function useVideoEditor(userId: string = 'default') {
     store.updatePlanStatus('executing');
     store.setExecuting(true, 0);
 
-    // Execute plan steps
+    // Execute plan steps one by one via backend
     for (let stepIndex = 0; stepIndex < store.activePlan.steps.length; stepIndex++) {
       const step = store.activePlan.steps[stepIndex];
       store.updatePlanStep(stepIndex, { status: 'running' });
 
       try {
-        const result = await canvasApi.video.executeVideoTool({
-          tool: step.tool,
-          action: step.action,
-          params: step.params,
+        // POST /api/video-editor/execute-tool
+        const response = await fetch(`${API_BASE}/api/video-editor/execute-tool`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            tool: step.tool,
+            action: step.action,
+            params: step.params,
+          }),
         });
+
+        const json = await response.json();
+        const result = json.success ? json.data : null;
 
         store.updatePlanStep(stepIndex, { status: 'completed', result });
         store.setExecuting(true, stepIndex);
@@ -185,9 +236,9 @@ export function useVideoEditor(userId: string = 'default') {
           }
         }
       } catch (error) {
-        store.updatePlanStep(stepIndex, { 
-          status: 'failed', 
-          error: error instanceof Error ? error.message : 'Execution error'
+        store.updatePlanStep(stepIndex, {
+          status: 'failed',
+          error: error instanceof Error ? error.message : 'Execution error',
         });
       }
     }
@@ -228,28 +279,39 @@ export function useVideoEditor(userId: string = 'default') {
     ) => {
       if (!store.project) return null;
 
-      const result = await videoEditorService.executeVideoTool(
-        tool,
-        { file: store.project.sourceFile, action, options },
-        userId
-      );
+      try {
+        const response = await fetch(`${API_BASE}/api/video-editor/execute-tool`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            tool,
+            action,
+            params: { file: store.project.sourceFile, action, options },
+          }),
+        });
 
-      if (result.success && result.data) {
-        const r = result.data;
-        const outputUrl = r.url || r.s3Url || r.outputUrl;
-        if (outputUrl) {
-          store.addOutputFile({
-            url: outputUrl,
-            filename: r.filename || `${tool}-${action}`,
-            label: `${tool}:${action}`,
-            format: r.format || 'mp4',
-            size: r.size,
-          });
-          store.setPreviewUrl(outputUrl);
+        const json = await response.json();
+
+        if (json.success && json.data) {
+          const r = json.data;
+          const outputUrl = r.url || r.s3Url || r.outputUrl;
+          if (outputUrl) {
+            store.addOutputFile({
+              url: outputUrl,
+              filename: r.filename || `${tool}-${action}`,
+              label: `${tool}:${action}`,
+              format: r.format || 'mp4',
+              size: r.size,
+            });
+            store.setPreviewUrl(outputUrl);
+          }
         }
-      }
 
-      return result;
+        return json;
+      } catch (error) {
+        return { success: false, error: (error as Error).message };
+      }
     },
     [userId, store]
   );

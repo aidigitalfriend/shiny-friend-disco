@@ -28,6 +28,7 @@ export interface TerminalOutput {
 interface TerminalStoreState {
   sessions: TerminalSession[];
   activeSessionId: string | null;
+  sandboxSessionId: string | null;
   outputs: Map<string, TerminalOutput[]>;
   isVisible: boolean;
   height: number;
@@ -38,6 +39,7 @@ interface TerminalStoreActions {
   createSession: (name?: string, cwd?: string) => string;
   closeSession: (id: string) => void;
   setActiveSession: (id: string) => void;
+  setSandboxSessionId: (id: string | null) => void;
   addOutput: (terminalId: string, output: Omit<TerminalOutput, 'id' | 'timestamp'>) => void;
   clearOutput: (terminalId: string) => void;
   setConnected: (id: string, connected: boolean) => void;
@@ -54,6 +56,7 @@ export const useTerminalStore = create<TerminalStoreState & TerminalStoreActions
   subscribeWithSelector((set, get) => ({
     sessions: [],
     activeSessionId: null,
+    sandboxSessionId: null,
     outputs: new Map(),
     isVisible: false,
     height: 240,
@@ -94,6 +97,8 @@ export const useTerminalStore = create<TerminalStoreState & TerminalStoreActions
       }),
 
     setActiveSession: (id) => set({ activeSessionId: id }),
+
+    setSandboxSessionId: (id) => set({ sandboxSessionId: id }),
 
     addOutput: (terminalId, output) =>
       set((s) => {

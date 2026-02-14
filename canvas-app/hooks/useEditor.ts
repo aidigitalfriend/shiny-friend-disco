@@ -1,12 +1,12 @@
 /**
  * useEditor — Editor state management hook
  * Wraps editorSettingsStore for convenient component usage
- * Canvas-app is a browser SPA that calls API endpoints, not backend services directly
+ * Canvas-app is a browser SPA that calls backend /api/canvas-projects/* endpoints
  */
 import { useCallback, useEffect } from 'react';
 import { useEditorSettingsStore, EditorSettings, ProblemItem } from '../stores/editorStore';
-// Import canvas API wrapper for editor operations
-import canvasApi from '../services/canvasApi';
+
+const API_BASE = (import.meta as any).env?.VITE_API_URL || '';
 
 export function useEditor() {
   const store = useEditorSettingsStore();
@@ -30,22 +30,26 @@ export function useEditor() {
     store.closeTab(path);
   }, [store]);
 
-  // Save project to backend via API
-  const saveProject = useCallback(async () => {
+  // Save project to backend via PUT /api/canvas-projects/:projectId
+  const saveProject = useCallback(async (projectId?: string) => {
     try {
-      // Get current editor state from store
       const projectData = {
-        files: store.openedTabs, // or however you store file data
+        files: store.openedTabs,
         settings: store.editorSettings,
       };
-      
-      // Call API to save (you'll need to implement this endpoint)
-      const response = await fetch('/api/canvas/editor/save', {
-        method: 'POST',
+
+      // If we have a projectId, update that project; otherwise create a new one
+      const url = projectId
+        ? `${API_BASE}/api/canvas-projects/${projectId}`
+        : `${API_BASE}/api/canvas-projects/`;
+
+      const response = await fetch(url, {
+        method: projectId ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(projectData),
       });
-      
+
       const success = response.ok;
       if (success) {
         console.log('[Editor] Project saved via Cmd+S');

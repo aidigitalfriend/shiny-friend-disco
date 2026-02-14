@@ -687,3 +687,71 @@ export interface AgentCapability {
   icon: string;
   examples: string[];
 }
+
+// ==================== VIDEO EDITOR TYPES ====================
+
+export interface VideoProject {
+  id: string;
+  name: string;
+  sourceFile: string;
+  sourceMetadata?: {
+    duration?: number;
+    width?: number;
+    height?: number;
+    fps?: number;
+    codec?: string;
+    format?: string;
+    size?: number;
+  };
+  outputFiles: VideoOutputFile[];
+  plans: VideoPlan[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface VideoOutputFile {
+  url: string;
+  filename: string;
+  label: string;
+  format: string;
+  size?: number;
+}
+
+export type VideoToolName =
+  | 'ffmpeg'
+  | 'whisper'
+  | 'runway'
+  | 'stable_diffusion'
+  | 'caption'
+  | 'audio'
+  | 'transition'
+  | 'overlay';
+
+export interface VideoToolCall {
+  id: string;
+  tool: VideoToolName | string;
+  action: string;
+  params: Record<string, any>;
+  status: 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
+  result?: any;
+  error?: string;
+}
+
+export interface VideoPlan {
+  id: string;
+  userPrompt: string;
+  interpretation: string;
+  steps: VideoToolCall[];
+  status: 'planning' | 'ready' | 'executing' | 'completed' | 'failed' | 'cancelled';
+  createdAt: number;
+}
+
+export interface VideoPreset {
+  name: string;
+  description: string;
+  steps: {
+    tool: VideoToolName | string;
+    action: string;
+    options: Record<string, any>;
+  }[];
+}
