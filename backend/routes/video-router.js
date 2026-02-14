@@ -67,15 +67,13 @@ router.post('/generate', requireAuth, rateLimiters.agent, async (req, res) => {
     if (result.success) {
       res.json({
         success: true,
+        taskId: result.taskId,
+        status: 'PENDING',
         message: result.message,
-        data: {
-          taskId: result.taskId,
-          status: result.status,
-          prompt: result.prompt,
-          ratio: result.ratio,
-          duration: result.duration,
-          estimatedTime: result.estimatedTime,
-        },
+        prompt: result.prompt,
+        ratio: result.ratio,
+        duration: result.duration,
+        estimatedTime: result.estimatedTime,
       });
     } else {
       res.status(500).json({
@@ -132,16 +130,14 @@ router.post('/generate-from-image', requireAuth, rateLimiters.agent, async (req,
     if (result.success) {
       res.json({
         success: true,
+        taskId: result.taskId,
+        status: 'PENDING',
         message: result.message,
-        data: {
-          taskId: result.taskId,
-          status: result.status,
-          prompt: result.prompt,
-          imageUrl: result.imageUrl,
-          ratio: result.ratio,
-          duration: result.duration,
-          estimatedTime: result.estimatedTime,
-        },
+        prompt: result.prompt,
+        imageUrl: result.imageUrl,
+        ratio: result.ratio,
+        duration: result.duration,
+        estimatedTime: result.estimatedTime,
       });
     } else {
       res.status(500).json({
@@ -174,17 +170,19 @@ router.get('/status/:taskId', requireAuth, async (req, res) => {
     }
     
     const result = await checkVideoStatus(taskId);
-    
+
+    // Map service status to RunwayML-style uppercase for frontend polling
+    const STATUS_MAP = { completed: 'SUCCEEDED', failed: 'FAILED', cancelled: 'CANCELLED', processing: 'RUNNING' };
+    const uiStatus = STATUS_MAP[result.status] || result.status?.toUpperCase() || 'RUNNING';
+
     res.json({
       success: result.success,
-      data: {
-        taskId: result.taskId,
-        status: result.status,
-        videoUrl: result.videoUrl,
-        progress: result.progress,
-        error: result.error,
-        message: result.message,
-      },
+      taskId: result.taskId,
+      status: uiStatus,
+      videoUrl: result.videoUrl || null,
+      progress: result.progress || 0,
+      error: result.error || null,
+      message: result.message,
     });
   } catch (error) {
     console.error('[VideoRouter] Status check error:', error);
@@ -219,16 +217,17 @@ router.post('/wait/:taskId', requireAuth, async (req, res) => {
       Math.min(parseInt(timeout) || 120000, 300000), // Max 5 minutes
       5000 // Poll every 5 seconds
     );
-    
+
+    const STATUS_MAP = { completed: 'SUCCEEDED', failed: 'FAILED', cancelled: 'CANCELLED', processing: 'RUNNING' };
+    const uiStatus = STATUS_MAP[result.status] || result.status?.toUpperCase() || 'RUNNING';
+
     res.json({
       success: result.success,
-      data: {
-        taskId: result.taskId,
-        status: result.status,
-        videoUrl: result.videoUrl,
-        error: result.error,
-        message: result.message,
-      },
+      taskId: result.taskId,
+      status: uiStatus,
+      videoUrl: result.videoUrl || null,
+      error: result.error || null,
+      message: result.message,
     });
   } catch (error) {
     console.error('[VideoRouter] Wait error:', error);
