@@ -237,51 +237,92 @@ router.post(
       // Add current prompt
       conversationMessages.push({ role: 'user', content: prompt });
 
-      // ── Prepare tool definitions per provider ──
-      const isAnthropic = provider === 'anthropic';
-      const isGemini = provider === 'gemini';
+      // ── Provider Cascade — same as agent chat ──
+      // If one provider fails, try the next one automatically
+      const PROVIDER_CASCADE = [
+        { name: 'anthropic', model: 'claude-sonnet-4-20250514' },
+        { name: 'openai', model: 'gpt-4o' },
+        { name: 'groq', model: 'llama-3.3-70b-versatile' },
+        { name: 'mistral', model: 'mistral-large-latest' },
+        { name: 'xai', model: 'grok-2-latest' },
+        { name: 'cerebras', model: 'llama-3.3-70b' },
+      ];
+
+      // Start with requested provider, then cascade
+      let cascadeOrder = [...PROVIDER_CASCADE];
+      const requestedIndex = cascadeOrder.findIndex(p => p.name === provider);
+      if (requestedIndex > 0) {
+        // Move requested provider to front
+        const [requested] = cascadeOrder.splice(requestedIndex, 1);
+        cascadeOrder.unshift(requested);
+      }
 
       // ── Run the tool calling loop ──
       let currentFiles = [...projectFiles];
       let currentFramework = framework;
       const MAX_TOOL_ROUNDS = 10;
       let totalToolCalls = 0;
+      let activeProvider = provider;
+      let activeModel = modelId === 'auto' ? cascadeOrder[0].model : modelId;
 
       for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
         let streamResult;
+        let lastError = null;
 
-        try {
-          if (isAnthropic) {
-            streamResult = await streamAnthropicWithTools(
-              modelId,
-              systemPrompt,
-              conversationMessages,
-              send
+        // Try each provider in cascade until one succeeds
+        for (const providerConfig of cascadeOrder) {
+          const currentProvider = providerConfig.name;
+          const currentModel = providerConfig.model;
+          const isAnthropic = currentProvider === 'anthropic';
+          const isGemini = currentProvider === 'gemini';
+
+          try {
+            if (isAnthropic) {
+              streamResult = await streamAnthropicWithTools(
+                currentModel,
+                systemPrompt,
+                conversationMessages,
+                send
+              );
+            } else if (isGemini) {
+              streamResult = await streamGeminiFallback(
+                currentModel,
+                systemPrompt,
+                conversationMessages,
+                send
+              );
+            } else {
+              // OpenAI-compatible providers (openai, groq, cerebras, mistral, xai)
+              streamResult = await streamOpenAIWithTools(
+                currentProvider,
+                currentModel,
+                systemPrompt,
+                conversationMessages,
+                send
+              );
+            }
+            // Success! Update active provider and break cascade
+            activeProvider = currentProvider;
+            activeModel = currentModel;
+            lastError = null;
+            break;
+          } catch (streamErr) {
+            console.warn(
+              `[CanvasAgent] ${currentProvider} failed, trying next:`,
+              streamErr.message
             );
-          } else if (isGemini) {
-            // Gemini doesn't support tool calling in the same way — fallback to text + parse
-            streamResult = await streamGeminiFallback(
-              modelId,
-              systemPrompt,
-              conversationMessages,
-              send
-            );
-          } else {
-            // OpenAI-compatible providers (openai, groq, cerebras, mistral, xai)
-            streamResult = await streamOpenAIWithTools(
-              provider,
-              modelId,
-              systemPrompt,
-              conversationMessages,
-              send
-            );
+            lastError = streamErr;
+            // Continue to next provider in cascade
           }
-        } catch (streamErr) {
+        }
+
+        // If ALL providers failed, report error
+        if (lastError) {
           console.error(
-            `[CanvasAgent] Stream error on round ${round}:`,
-            streamErr
+            `[CanvasAgent] All providers failed on round ${round}:`,
+            lastError
           );
-          send({ error: `Provider error: ${streamErr.message}` });
+          send({ error: `All providers failed: ${lastError.message}` });
           break;
         }
 
@@ -305,7 +346,7 @@ router.post(
           sandboxDir,
         };
 
-        if (isAnthropic) {
+        if (activeProvider === 'anthropic') {
           // Anthropic format: assistant content blocks + user tool_result
           const assistantContent = [];
           if (streamResult.text) {
