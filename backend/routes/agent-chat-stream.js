@@ -10,18 +10,13 @@ const router = express.Router();
 // ═══════════════════════════════════════════════════════════════════
 const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3005';
 
-interface AgentPromptConfig {
-  systemPrompt: string;
-  temperature: number;
-}
+// AgentPromptConfig: { systemPrompt: string, temperature: number }
 
-let cachedStrictPrompts: Record<string, AgentPromptConfig> | null = null;
+let cachedStrictPrompts = null;
 let strictPromptsCacheTimestamp = 0;
 const STRICT_PROMPTS_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-async function fetchStrictAgentPrompts(): Promise<
-  Record<string, AgentPromptConfig>
-> {
+async function fetchStrictAgentPrompts() {
   const now = Date.now();
   if (
     cachedStrictPrompts &&
@@ -49,9 +44,7 @@ async function fetchStrictAgentPrompts(): Promise<
   return cachedStrictPrompts || {};
 }
 
-async function getStrictPromptForAgent(
-  agentId: string
-): Promise<AgentPromptConfig | null> {
+async function getStrictPromptForAgent(agentId) {
   const prompts = await fetchStrictAgentPrompts();
   return prompts[agentId] || null;
 }
@@ -77,10 +70,10 @@ function getApiKeys() {
 // Failed models are automatically removed after 5 minutes
 // ============================================================================
 const FAILED_MODEL_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
-const failedModelCache = new Map<string, number>(); // key: "provider:model", value: timestamp
+const failedModelCache = new Map(); // key: "provider:model", value: timestamp
 
 // Check if a model is in the failed cache
-function isModelFailed(provider: string, model: string): boolean {
+function isModelFailed(provider, model) {
   const key = `${provider}:${model}`;
   const failedAt = failedModelCache.get(key);
   if (!failedAt) return false;
@@ -94,14 +87,14 @@ function isModelFailed(provider: string, model: string): boolean {
 }
 
 // Mark a model as failed
-function markModelFailed(provider: string, model: string): void {
+function markModelFailed(provider, model) {
   const key = `${provider}:${model}`;
   failedModelCache.set(key, Date.now());
   console.log(`[chat-stream] Model ${model} marked as failed for 5 minutes`);
 }
 
 // Clean up expired cache entries periodically
-function cleanupFailedCache(): void {
+function cleanupFailedCache() {
   const now = Date.now();
   for (const [key, timestamp] of failedModelCache.entries()) {
     if (now - timestamp > FAILED_MODEL_CACHE_TTL) {
@@ -123,16 +116,9 @@ setInterval(cleanupFailedCache, 60 * 1000);
 // ALL models within each provider are exhausted.
 // ═══════════════════════════════════════════════════════════════════════════════
 
-interface ProviderConfig {
-  name: string;
-  apiUrl: string;
-  models: string[];
-  maxTokens: number;
-  supportsVision: boolean;
-  isAnthropic?: boolean;
-}
+// ProviderConfig: { name, apiUrl, models[], maxTokens, supportsVision, isAnthropic? }
 
-const PROVIDER_CASCADE: ProviderConfig[] = [
+const PROVIDER_CASCADE = [
   {
     name: 'anthropic',
     apiUrl: 'https://api.anthropic.com/v1/messages',
@@ -187,11 +173,8 @@ const PROVIDER_CASCADE: ProviderConfig[] = [
 ];
 
 // Get API key for a provider (supports openai backup key)
-function getProviderApiKey(
-  providerName: string,
-  apiKeys: ReturnType<typeof getApiKeys>
-): string | null {
-  const keyMap: Record<string, string | undefined> = {
+function getProviderApiKey(providerName, apiKeys) {
+  const keyMap = {
     anthropic: apiKeys.anthropic,
     openai: apiKeys.openai,
     mistral: apiKeys.mistral,
@@ -202,11 +185,11 @@ function getProviderApiKey(
   return keyMap[providerName] || null;
 }
 
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour
 const RATE_LIMIT_MAX_MESSAGES = 200; // 200 messages per hour - increased for better UX
 
-function getRateLimitKey(req: any): string {
+function getRateLimitKey(req) {
   const forwarded = req.headers['x-forwarded-for'];
   const ip = forwarded
     ? forwarded.split(',')[0]
@@ -214,7 +197,7 @@ function getRateLimitKey(req: any): string {
   return `agent-stream-${ip}`;
 }
 
-function checkRateLimit(key: string): { allowed: boolean; remaining: number } {
+function checkRateLimit(key) {
   const now = Date.now();
   const userLimit = rateLimitMap.get(key);
 
@@ -235,12 +218,7 @@ function checkRateLimit(key: string): { allowed: boolean; remaining: number } {
   };
 }
 
-interface Attachment {
-  name?: string;
-  type?: string;
-  url?: string;
-  data?: string;
-}
+// Attachment: { name?, type?, url?, data? }
 
 router.post('/chat-stream', async (req, res) => {
   try {
@@ -260,7 +238,7 @@ router.post('/chat-stream', async (req, res) => {
     // Guests get an IP-based anonymous ID. Authenticated users get their
     // real DB userId. This prevents userId spoofing attacks.
     // ═══════════════════════════════════════════════════════════════════
-    let authenticatedUserId: string | null = null;
+    let authenticatedUserId = null;
     try {
       const authResult = await verifyRequestAsync(req);
       if (authResult.ok && authResult.user?.id) {
