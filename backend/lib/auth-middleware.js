@@ -3,9 +3,10 @@
  * Centralized session-cookie authentication for all routes.
  *
  * Exports:
- *   requireAuth  — returns 401 if no valid session found
- *   optionalAuth — falls back to guest identity, never rejects
- *   requireAdmin — extends requireAuth with role === 'admin' check
+ *   requireAuth        — returns 401 if no valid session found
+ *   optionalAuth       — falls back to guest identity, never rejects
+ *   requireAdmin       — extends requireAuth with role === 'admin' check
+ *   verifyRequestAsync — inline auth check, returns { ok, user? }
  *
  * Always sets:
  *   req.userId          — user ID or guest ID string
@@ -187,3 +188,30 @@ export const requireAdmin = async (req, res, next) => {
       .json({ success: false, error: 'Authentication failed' });
   }
 };
+
+/**
+ * Verify request authentication without middleware side-effects.
+ * Returns { ok: boolean, user?: { id, email, name, role } }
+ * Use in route handlers that need to check auth inline.
+ */
+export async function verifyRequestAsync(req) {
+  try {
+    const session = extractSession(req);
+
+    if (session?.userId) {
+      return { ok: true, user: { id: session.userId } };
+    }
+
+    if (session?.sessionId) {
+      const user = await resolveUser(session.sessionId);
+      if (user) {
+        return { ok: true, user };
+      }
+    }
+
+    return { ok: false };
+  } catch (err) {
+    console.error('[Auth] verifyRequestAsync error:', err.message);
+    return { ok: false };
+  }
+}
