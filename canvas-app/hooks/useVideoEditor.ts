@@ -2,12 +2,13 @@
  * useVideoEditor — React hook for AI Video Editor
  *
  * Orchestrates: upload → plan → execute → export
- * Connects videoEditorService ↔ videoEditorStore ↔ UI
+ * Connects canvas video API ↔ videoEditorStore ↔ UI
+ * (BROWSER SPA: Uses canvasApi, not backend services directly)
  */
 import { useCallback } from 'react';
 import { useVideoEditorStore } from '../stores/videoEditorStore';
-// Import video editor service from backend lib
-const videoEditorService = require('../../backend/services/videoEditorService');
+// Import canvas API wrapper for video operations
+import canvasApi from '../services/canvasApi';
 
 export function useVideoEditor(userId: string = 'default') {
   const store = useVideoEditorStore();
@@ -17,9 +18,7 @@ export function useVideoEditor(userId: string = 'default') {
     async (file: File) => {
       store.setUploading(true, 0);
 
-      const result = await videoEditorService.uploadVideo(file, (percent) => {
-        store.setUploading(true, percent);
-      });
+      const result = await canvasApi.video.uploadVideo(file);
 
       if (!result) {
         store.setUploading(false);
@@ -41,10 +40,7 @@ export function useVideoEditor(userId: string = 'default') {
       store.setUploading(false);
 
       // Fetch metadata in background
-      const meta = await videoEditorService.getVideoMetadata(
-        result.url,
-        userId
-      );
+      const meta = await canvasApi.video.getMetadata(result.url);
       if (meta) {
         store.updateProjectMetadata(meta);
       }
@@ -69,14 +65,14 @@ export function useVideoEditor(userId: string = 'default') {
 
       store.setProject(project);
 
-      const meta = await videoEditorService.getVideoMetadata(url, userId);
+      const meta = await canvasApi.video.getMetadata(url);
       if (meta) {
         store.updateProjectMetadata(meta);
       }
 
       return project;
     },
-    [userId, store]
+    [store]
   );
 
   // ── AI Plan from natural language ────────────────────────────
@@ -86,11 +82,9 @@ export function useVideoEditor(userId: string = 'default') {
 
       store.setPlanning(true);
 
-      const planResult = await videoEditorService.planFromPrompt(
-        prompt,
-        store.project.sourceFile,
-        store.project.sourceMetadata,
-        userId
+      const planResult = await canvasApi.video.planVideo(
+        store.project.id,
+        prompt
       );
 
       const plan: VideoPlan = {
@@ -118,7 +112,7 @@ export function useVideoEditor(userId: string = 'default') {
 
       return plan;
     },
-    [userId, store]
+    [store]
   );
 
   // ── Apply a preset pipeline ──────────────────────────────────
@@ -160,31 +154,43 @@ export function useVideoEditor(userId: string = 'default') {
     store.updatePlanStatus('executing');
     store.setExecuting(true, 0);
 
-    await videoEditorService.executePlan(
-      store.activePlan,
-      userId,
-      (stepIndex, update) => {
-        store.updatePlanStep(stepIndex, update);
+    // Execute plan steps
+    for (let stepIndex = 0; stepIndex < store.activePlan.steps.length; stepIndex++) {
+      const step = store.activePlan.steps[stepIndex];
+      store.updatePlanStep(stepIndex, { status: 'running' });
+
+      try {
+        const result = await canvasApi.video.executeVideoTool({
+          tool: step.tool,
+          action: step.action,
+          params: step.params,
+        });
+
+        store.updatePlanStep(stepIndex, { status: 'completed', result });
         store.setExecuting(true, stepIndex);
 
         // If step completed with output, add to project outputs
-        if (update.status === 'completed' && update.result) {
-          const r = update.result as any;
-          const outputUrl = r.url || r.s3Url || r.outputUrl;
+        if (result) {
+          const outputUrl = result.url || result.s3Url || result.outputUrl;
           if (outputUrl) {
             store.addOutputFile({
               url: outputUrl,
-              filename: r.filename || `output-${stepIndex}`,
-              label: `${store.activePlan!.steps[stepIndex].tool}:${store.activePlan!.steps[stepIndex].action}`,
-              format: r.format || 'mp4',
-              size: r.size,
+              filename: result.filename || `output-${stepIndex}`,
+              label: `${step.tool}:${step.action}`,
+              format: result.format || 'mp4',
+              size: result.size,
             });
             // Update preview to latest output
             store.setPreviewUrl(outputUrl);
           }
         }
+      } catch (error) {
+        store.updatePlanStep(stepIndex, { 
+          status: 'failed', 
+          error: error instanceof Error ? error.message : 'Execution error'
+        });
       }
-    );
+    }
 
     // Determine final status
     const steps = useVideoEditorStore.getState().activePlan?.steps || [];
@@ -205,7 +211,7 @@ export function useVideoEditor(userId: string = 'default') {
     }
 
     store.setActiveTab('export');
-  }, [userId, store]);
+  }, [store]);
 
   // ── Cancel execution ─────────────────────────────────────────
   const cancelExecution = useCallback(() => {

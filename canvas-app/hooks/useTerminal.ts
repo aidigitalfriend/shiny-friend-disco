@@ -1,11 +1,12 @@
 /**
  * useTerminal — Terminal session management hook
- * PRODUCTION: Uses terminalService for real/sandbox execution
+ * BROWSER SPA: Uses canvasApi to call backend terminal endpoints
+ * (Does NOT import terminalService directly)
  */
 import { useCallback } from 'react';
 import { useTerminalStore } from '../stores/terminalStore';
-// Import terminal service from backend lib
-const terminalService = require('../../backend/services/terminalService').default || require('../../backend/services/terminalService');
+// Import canvas API wrapper for terminal operations
+import canvasApi from '../services/canvasApi';
 
 export function useTerminal() {
   const store = useTerminalStore();
@@ -18,7 +19,8 @@ export function useTerminal() {
     store.addOutput(terminalId, { terminalId, type: 'stdout', text: `$ ${command}` });
 
     try {
-      const result = await terminalService.execute(command);
+      // Call canvas terminal API endpoint
+      const result = await canvasApi.terminal.executeCommand(command);
 
       if (result.output) {
         const outputType = result.exitCode === 0 ? 'stdout' : 'stderr';
@@ -44,7 +46,10 @@ export function useTerminal() {
   }, [store]);
 
   const connectSandbox = useCallback(async (sandboxId: string) => {
-    return terminalService.connectSandbox(sandboxId);
+    // Call API to connect sandbox
+    return await fetch(`/api/canvas/terminal/sandbox/${sandboxId}`, {
+      method: 'POST'
+    }).then(res => res.json());
   }, []);
 
   return {

@@ -1,15 +1,15 @@
 /**
  * useEditor — Editor state management hook
  * Wraps editorSettingsStore for convenient component usage
+ * Canvas-app is a browser SPA that calls API endpoints, not backend services directly
  */
 import { useCallback, useEffect } from 'react';
 import { useEditorSettingsStore, EditorSettings, ProblemItem } from '../stores/editorStore';
-// Import editor bridge from backend lib (canvas support)
-const { useEditorStore } = require('../../backend/services/editorBridge');
+// Import canvas API wrapper for editor operations
+import canvasApi from '../services/canvasApi';
 
 export function useEditor() {
   const store = useEditorSettingsStore();
-  const editorStore = useEditorStore();
 
   // Open a file in a tab
   const openFile = useCallback((path: string, name?: string, language?: string) => {
@@ -30,10 +30,23 @@ export function useEditor() {
     store.closeTab(path);
   }, [store]);
 
-  // Save project
+  // Save project to backend via API
   const saveProject = useCallback(async () => {
     try {
-      const success = await editorStore.saveToBackend();
+      // Get current editor state from store
+      const projectData = {
+        files: store.openedTabs, // or however you store file data
+        settings: store.editorSettings,
+      };
+      
+      // Call API to save (you'll need to implement this endpoint)
+      const response = await fetch('/api/canvas/editor/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(projectData),
+      });
+      
+      const success = response.ok;
       if (success) {
         console.log('[Editor] Project saved via Cmd+S');
       }
@@ -42,7 +55,7 @@ export function useEditor() {
       console.error('[Editor] Save failed:', err);
       return false;
     }
-  }, [editorStore]);
+  }, [store]);
 
   // Register keyboard shortcuts
   useEffect(() => {

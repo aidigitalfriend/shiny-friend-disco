@@ -1,11 +1,13 @@
 /**
  * useBuild — Build pipeline hook
- * PRODUCTION: Calls real build API via buildService
+ * Calls backend /api/canvas/build API endpoint (NOT backend services directly)
  */
 import { useCallback } from 'react';
 import { useBuildStore } from '../stores/buildStore';
-// Import build service from backend lib
-const buildService = require('../../backend/services/buildService').default || require('../../backend/services/buildService');
+import { canvasBuildAPI } from '../services/canvasApi';
+
+// Use canvasApi wrapper to call backend endpoints
+import canvasApi from '../services/canvasApi';
 
 export function useBuild() {
   const store = useBuildStore();
@@ -16,9 +18,8 @@ export function useBuild() {
     store.updateBuildStatus(buildId, 'building');
 
     try {
-      // Call real build API
-      const result = await buildService.startBuild({
-        projectId,
+      // Call canvas build API endpoint
+      const result = await canvasApi.build.startBuild(projectId, {
         files: {},
         framework: 'static',
         buildCommand: 'npm run build',
@@ -32,7 +33,7 @@ export function useBuild() {
         const resultBuildId = result.id || buildId;
 
         while (attempts < maxAttempts) {
-          const status = await buildService.getBuild(resultBuildId);
+          const status = await canvasApi.build.getBuildStatus(resultBuildId);
           
           if (status.status === 'success') {
             store.addBuildLog('✓ Build completed successfully');
