@@ -4,7 +4,7 @@
  */
 import { useCallback } from 'react';
 import { useBuildStore } from '../stores/buildStore';
-import { buildService } from '../services/buildService';
+import { buildService } from '../../backend/services/buildService';
 
 export function useBuild() {
   const store = useBuildStore();

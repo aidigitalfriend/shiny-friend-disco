@@ -12,7 +12,7 @@ import videoEditorService, {
   type VideoToolCall,
   type VideoToolName,
   type VideoPreset,
-} from '../services/videoEditorService';
+} from '../../backend/services/videoEditorService';
 
 export function useVideoEditor(userId: string = 'default') {
   const store = useVideoEditorStore();

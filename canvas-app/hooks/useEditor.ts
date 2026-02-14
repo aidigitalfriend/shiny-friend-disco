@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect } from 'react';
 import { useEditorSettingsStore, EditorSettings, ProblemItem } from '../stores/editorStore';
-import { useEditorStore } from '../services/editorBridge';
+import { useEditorStore } from '../../backend/services/editorBridge';
 
 export function useEditor() {
   const store = useEditorSettingsStore();

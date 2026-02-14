@@ -8,7 +8,7 @@ import type {
   VideoProject,
   VideoPlan,
   VideoToolCall,
-} from '../services/videoEditorService';
+} from '../../backend/services/videoEditorService';
 
 // ═══════════════════════════════════════════════════════════════════
 // TYPES

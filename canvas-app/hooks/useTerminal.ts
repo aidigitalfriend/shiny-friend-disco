@@ -4,7 +4,7 @@
  */
 import { useCallback } from 'react';
 import { useTerminalStore } from '../stores/terminalStore';
-import { terminalService } from '../services/terminalService';
+import { terminalService } from '../../backend/services/terminalService';
 
 export function useTerminal() {
   const store = useTerminalStore();
