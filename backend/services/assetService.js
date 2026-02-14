@@ -4,30 +4,11 @@
  */
 const API_BASE = '/api/canvas/assets';
 
-export interface Asset {
-  id: string;
-  name: string;
-  url: string;
-  thumbnailUrl?: string;
-  size: number;
-  type: 'image' | 'font' | 'icon' | 'video' | 'other';
-  mimeType: string;
-  width?: number;
-  height?: number;
-  uploadedAt: string;
-}
-
-export interface UploadProgress {
-  loaded: number;
-  total: number;
-  percent: number;
-}
-
 export const assetService = {
   async upload(
-    file: File,
-    onProgress?: (progress: UploadProgress) => void
-  ): Promise<Asset> {
+    file,
+    onProgress?: (progress) => void
+  ): Promise {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       const formData = new FormData();
@@ -44,28 +25,21 @@ export const assetService = {
       });
 
       xhr.addEventListener('load', () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          resolve(JSON.parse(xhr.responseText));
-        } else {
-          reject(new Error(`Upload failed: ${xhr.statusText}`));
-        }
-      });
-
-      xhr.addEventListener('error', () => reject(new Error('Upload failed')));
+        if (xhr.status >= 200 && xhr.status  reject(new Error('Upload failed')));
       xhr.withCredentials = true;
       xhr.open('POST', `${API_BASE}/upload`);
       xhr.send(formData);
     });
   },
 
-  async list(projectId?: string): Promise<Asset[]> {
+  async list(projectId?): Promise {
     const url = projectId ? `${API_BASE}?projectId=${projectId}` : API_BASE;
     const res = await fetch(url, { credentials: 'include' });
     if (!res.ok) throw new Error(`Failed to list assets: ${res.statusText}`);
     return res.json();
   },
 
-  async delete(assetId: string): Promise<void> {
+  async delete(assetId): Promise {
     const res = await fetch(`${API_BASE}/${assetId}`, {
       method: 'DELETE',
       credentials: 'include',
@@ -73,10 +47,10 @@ export const assetService = {
     if (!res.ok) throw new Error(`Failed to delete asset: ${res.statusText}`);
   },
 
-  async optimize(assetId: string, options?: { quality?: number; maxWidth?: number }): Promise<Asset> {
+  async optimize(assetId, options?): Promise {
     const res = await fetch(`${API_BASE}/${assetId}/optimize`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify(options || {}),
     });
@@ -85,7 +59,7 @@ export const assetService = {
   },
 
   /** Get a file type classification */
-  getFileType(mimeType: string): Asset['type'] {
+  getFileType(mimeType): Asset['type'] {
     if (mimeType.startsWith('image/')) return 'image';
     if (mimeType.startsWith('video/')) return 'video';
     if (mimeType.includes('font')) return 'font';
@@ -94,7 +68,7 @@ export const assetService = {
   },
 
   /** Format file size */
-  formatSize(bytes: number): string {
+  formatSize(bytes) {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / 1048576).toFixed(1)} MB`;

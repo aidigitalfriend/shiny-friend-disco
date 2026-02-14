@@ -11,30 +11,21 @@
  * - Command history and tab completion
  */
 
-export interface CommandResult {
-  output: string;
-  exitCode: number;
-  duration: number;
-  source: 'sandbox' | 'local';
-}
-
-type CommandHandler = (args: string[], cwd: string) => CommandResult;
-
-const FILE_SYSTEM = new Map<string, string>();
+const FILE_SYSTEM = new Map();
 
 // Built-in commands for local fallback
-const builtinCommands: Record<string, CommandHandler> = {
+const builtinCommands: Record = {
   echo: (args) => ({
     output: args.join(' '),
-    exitCode: 0,
-    duration: 5,
+    exitCode,
+    duration,
     source: 'local',
   }),
 
   pwd: (_args, cwd) => ({
-    output: cwd,
-    exitCode: 0,
-    duration: 5,
+    output,
+    exitCode,
+    duration,
     source: 'local',
   }),
 
@@ -67,55 +58,55 @@ const builtinCommands: Record<string, CommandHandler> = {
         const size = FILE_SYSTEM.get(`${cwd}/${f}`)?.length || 0;
         return `${isDir ? 'drwxr-xr-x' : '-rw-r--r--'}  1 user  staff  ${String(size).padStart(6)} ${f}`;
       }).join('\n');
-      return { output, exitCode: 0, duration: 10, source: 'local' as const };
+      return { output, exitCode, duration, source: 'local' };
     }
 
     return {
       output: files.length > 0 ? files.join('  ') : '',
-      exitCode: 0,
-      duration: 10,
-      source: 'local' as const,
+      exitCode,
+      duration,
+      source: 'local',
     };
   },
 
   cat: (args) => {
     const path = args[0];
-    if (!path) return { output: 'cat: missing operand', exitCode: 1, duration: 5, source: 'local' as const };
+    if (!path) return { output: 'cat: missing operand', exitCode, duration, source: 'local' };
     
     // Try multiple path resolutions
     const content = FILE_SYSTEM.get(path) || FILE_SYSTEM.get(`/project/${path}`) || FILE_SYSTEM.get(`/${path}`);
-    if (!content) return { output: `cat: ${path}: No such file or directory`, exitCode: 1, duration: 5, source: 'local' as const };
-    return { output: content, exitCode: 0, duration: 10, source: 'local' as const };
+    if (!content) return { output: `cat: ${path}: No such file or directory`, exitCode, duration, source: 'local' };
+    return { output, exitCode, duration, source: 'local' };
   },
 
   clear: () => ({
     output: '\x1b[2J\x1b[H',
-    exitCode: 0,
-    duration: 1,
-    source: 'local' as const,
+    exitCode,
+    duration,
+    source: 'local',
   }),
 
   help: () => ({
     output: [
       '╭─ Canvas Studio Terminal ──────────────╮',
       '│                                       │',
-      '│  Built-in: echo, pwd, ls, cat, clear  │',
-      '│  Tools: node, npm, npx, git, which    │',
-      '│  Info: help, env, whoami               │',
+      '│  Built-in, pwd, ls, cat, clear  │',
+      '│  Tools, npm, npx, git, which    │',
+      '│  Info, env, whoami               │',
       '│                                       │',
       '│  Connected to sandbox for real exec    │',
       '╰───────────────────────────────────────╯',
     ].join('\n'),
-    exitCode: 0,
-    duration: 5,
-    source: 'local' as const,
+    exitCode,
+    duration,
+    source: 'local',
   }),
 
   whoami: () => ({
     output: 'canvas-user',
-    exitCode: 0,
-    duration: 5,
-    source: 'local' as const,
+    exitCode,
+    duration,
+    source: 'local',
   }),
 
   env: () => ({
@@ -125,15 +116,15 @@ const builtinCommands: Record<string, CommandHandler> = {
       'SHELL=/bin/zsh',
       'TERM=xterm-256color',
     ].join('\n'),
-    exitCode: 0,
-    duration: 5,
-    source: 'local' as const,
+    exitCode,
+    duration,
+    source: 'local',
   }),
 
   which: (args) => {
     const cmd = args[0];
-    if (!cmd) return { output: '', exitCode: 1, duration: 5, source: 'local' as const };
-    const known: Record<string, string> = {
+    if (!cmd) return { output: '', exitCode, duration, source: 'local' };
+    const known: Record = {
       node: '/usr/local/bin/node',
       npm: '/usr/local/bin/npm',
       npx: '/usr/local/bin/npx',
@@ -142,26 +133,26 @@ const builtinCommands: Record<string, CommandHandler> = {
     };
     const path = known[cmd];
     return path 
-      ? { output: path, exitCode: 0, duration: 5, source: 'local' as const }
-      : { output: `${cmd} not found`, exitCode: 1, duration: 5, source: 'local' as const };
+      ? { output, exitCode, duration, source: 'local' }
+      : { output: `${cmd} not found`, exitCode, duration, source: 'local' };
   },
 
   date: () => ({
     output: new Date().toString(),
-    exitCode: 0,
-    duration: 5,
-    source: 'local' as const,
+    exitCode,
+    duration,
+    source: 'local',
   }),
 
   wc: (args) => {
     const path = args.find(a => !a.startsWith('-'));
-    if (!path) return { output: 'wc: missing operand', exitCode: 1, duration: 5, source: 'local' as const };
+    if (!path) return { output: 'wc: missing operand', exitCode, duration, source: 'local' };
     const content = FILE_SYSTEM.get(path) || FILE_SYSTEM.get(`/project/${path}`);
-    if (!content) return { output: `wc: ${path}: No such file or directory`, exitCode: 1, duration: 5, source: 'local' as const };
+    if (!content) return { output: `wc: ${path}: No such file or directory`, exitCode, duration, source: 'local' };
     const lines = content.split('\n').length;
     const words = content.split(/\s+/).filter(Boolean).length;
     const chars = content.length;
-    return { output: `  ${lines}  ${words}  ${chars} ${path}`, exitCode: 0, duration: 5, source: 'local' as const };
+    return { output: `  ${lines}  ${words}  ${chars} ${path}`, exitCode, duration, source: 'local' };
   },
 };
 
@@ -173,7 +164,7 @@ class TerminalService {
   private sandboxAvailable = false;
 
   /** Initialize with project files */
-  setFiles(files: Record<string, string>): void {
+  setFiles(files: Record) {
     FILE_SYSTEM.clear();
     for (const [path, content] of Object.entries(files)) {
       const normalizedPath = path.startsWith('/') ? path : `/${path}`;
@@ -182,7 +173,7 @@ class TerminalService {
   }
 
   /** Connect to a sandbox for real command execution */
-  async connectSandbox(sandboxId: string): Promise<boolean> {
+  async connectSandbox(sandboxId): Promise {
     this.sandboxId = sandboxId;
     try {
       const response = await fetch(`/api/sandbox/${sandboxId}`, {
@@ -200,9 +191,9 @@ class TerminalService {
   }
 
   /** Execute a command — tries sandbox first, falls back to local */
-  async execute(commandStr: string): Promise<CommandResult> {
+  async execute(commandStr): Promise {
     const trimmed = commandStr.trim();
-    if (!trimmed) return { output: '', exitCode: 0, duration: 0, source: 'local' };
+    if (!trimmed) return { output: '', exitCode, duration, source: 'local' };
 
     this.history.push(trimmed);
     this.historyIndex = this.history.length;
@@ -230,21 +221,21 @@ class TerminalService {
     // Unknown command
     return {
       output: `zsh: command not found: ${command}\nTip: Connect a sandbox for full shell access`,
-      exitCode: 127,
-      duration: 5,
+      exitCode,
+      duration,
       source: 'local',
     };
   }
 
   /** Execute command in sandbox */
-  private async executeSandbox(command: string): Promise<CommandResult | null> {
+  private async executeSandbox(command): Promise {
     if (!this.sandboxId) return null;
 
     const startTime = Date.now();
     try {
       const response = await fetch(`/api/sandbox/${this.sandboxId}/exec`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         credentials: 'include',
         body: JSON.stringify({ command, cwd: this.cwd }),
       });
@@ -271,11 +262,7 @@ class TerminalService {
   /** Navigate history (up = -1, down = 1) */
   navigateHistory(direction: -1 | 1): string | null {
     this.historyIndex += direction;
-    if (this.historyIndex < 0) {
-      this.historyIndex = 0;
-      return this.history[0] || null;
-    }
-    if (this.historyIndex >= this.history.length) {
+    if (this.historyIndex = this.history.length) {
       this.historyIndex = this.history.length;
       return null;
     }
@@ -283,12 +270,12 @@ class TerminalService {
   }
 
   /** Get current working directory */
-  getCwd(): string {
+  getCwd() {
     return this.cwd;
   }
 
   /** Change directory */
-  cd(path: string): boolean {
+  cd(path) {
     if (path === '..') {
       const parts = this.cwd.split('/').filter(Boolean);
       if (parts.length > 1) {
@@ -307,12 +294,12 @@ class TerminalService {
   }
 
   /** Check if sandbox is connected */
-  isSandboxConnected(): boolean {
+  isSandboxConnected() {
     return this.sandboxAvailable;
   }
 
   /** Tab completion */
-  tabComplete(partial: string): string[] {
+  tabComplete(partial): string[] {
     const completions: string[] = [];
     if (!partial.includes(' ')) {
       for (const cmd of Object.keys(builtinCommands)) {

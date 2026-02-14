@@ -4,31 +4,8 @@
  */
 const API_BASE = '/api/canvas/database';
 
-export interface DatabaseTable {
-  name: string;
-  columns: DatabaseColumn[];
-  rowCount?: number;
-}
-
-export interface DatabaseColumn {
-  name: string;
-  type: string;
-  nullable: boolean;
-  primaryKey: boolean;
-  defaultValue?: string;
-  foreignKey?: { table: string; column: string };
-}
-
-export interface Migration {
-  id: string;
-  name: string;
-  appliedAt?: string;
-  status: 'pending' | 'applied' | 'failed';
-  sql: string;
-}
-
 export const databaseService = {
-  async getTables(projectId: string): Promise<DatabaseTable[]> {
+  async getTables(projectId): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/tables`, {
       credentials: 'include',
     });
@@ -36,7 +13,7 @@ export const databaseService = {
     return res.json();
   },
 
-  async getSchema(projectId: string): Promise<string> {
+  async getSchema(projectId): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/schema`, {
       credentials: 'include',
     });
@@ -45,10 +22,10 @@ export const databaseService = {
     return data.schema;
   },
 
-  async executeQuery(projectId: string, query: string): Promise<{ rows: any[]; columns: string[] }> {
+  async executeQuery(projectId, query): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/query`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify({ query }),
     });
@@ -56,7 +33,7 @@ export const databaseService = {
     return res.json();
   },
 
-  async getMigrations(projectId: string): Promise<Migration[]> {
+  async getMigrations(projectId): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/migrations`, {
       credentials: 'include',
     });
@@ -64,7 +41,7 @@ export const databaseService = {
     return res.json();
   },
 
-  async runMigration(projectId: string, migrationId: string): Promise<void> {
+  async runMigration(projectId, migrationId): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/migrations/${migrationId}/apply`, {
       method: 'POST',
       credentials: 'include',
@@ -73,12 +50,12 @@ export const databaseService = {
   },
 
   async generateMigration(
-    projectId: string,
-    schemaChanges: string
-  ): Promise<Migration> {
+    projectId,
+    schemaChanges
+  ): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/migrations/generate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify({ changes: schemaChanges }),
     });
@@ -86,10 +63,10 @@ export const databaseService = {
     return res.json();
   },
 
-  async seed(projectId: string, seedData?: Record<string, any[]>): Promise<void> {
+  async seed(projectId, seedData?: Record): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/seed`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify({ data: seedData }),
     });
@@ -97,7 +74,7 @@ export const databaseService = {
   },
 
   /** Generate Prisma schema from tables */
-  tablesToPrismaSchema(tables: DatabaseTable[]): string {
+  tablesToPrismaSchema(tables) {
     const lines: string[] = [
       'generator client {',
       '  provider = "prisma-client-js"',
@@ -130,7 +107,7 @@ export const databaseService = {
   },
 };
 
-function mapSqlToPrismaType(sqlType: string): string {
+function mapSqlToPrismaType(sqlType) {
   const t = sqlType.toLowerCase();
   if (t.includes('int')) return 'Int';
   if (t.includes('varchar') || t.includes('text') || t.includes('char')) return 'String';

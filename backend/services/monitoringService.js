@@ -4,40 +4,8 @@
  */
 const API_BASE = '/api/canvas/monitoring';
 
-export interface ErrorEvent {
-  id: string;
-  message: string;
-  stack?: string;
-  file?: string;
-  line?: number;
-  column?: number;
-  timestamp: number;
-  userAgent?: string;
-  url?: string;
-  count: number;
-}
-
-export interface PerformanceMetric {
-  name: string;
-  value: number;
-  unit: 'ms' | 'bytes' | 'count';
-  timestamp: number;
-}
-
-export interface HealthCheck {
-  status: 'healthy' | 'degraded' | 'down';
-  uptime: number;
-  responseTime: number;
-  lastChecked: string;
-  services: {
-    name: string;
-    status: 'up' | 'down';
-    latency?: number;
-  }[];
-}
-
 export const monitoringService = {
-  async getErrors(projectId: string, limit = 50): Promise<ErrorEvent[]> {
+  async getErrors(projectId, limit = 50): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/errors?limit=${limit}`, {
       credentials: 'include',
     });
@@ -45,7 +13,7 @@ export const monitoringService = {
     return res.json();
   },
 
-  async getPerformance(projectId: string, timeRange = '24h'): Promise<PerformanceMetric[]> {
+  async getPerformance(projectId, timeRange = '24h'): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/performance?range=${timeRange}`, {
       credentials: 'include',
     });
@@ -53,7 +21,7 @@ export const monitoringService = {
     return res.json();
   },
 
-  async getHealth(projectId: string): Promise<HealthCheck> {
+  async getHealth(projectId): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/health`, {
       credentials: 'include',
     });
@@ -61,7 +29,7 @@ export const monitoringService = {
     return res.json();
   },
 
-  async resolveError(projectId: string, errorId: string): Promise<void> {
+  async resolveError(projectId, errorId): Promise {
     const res = await fetch(`${API_BASE}/${projectId}/errors/${errorId}/resolve`, {
       method: 'POST',
       credentials: 'include',
@@ -70,36 +38,36 @@ export const monitoringService = {
   },
 
   /** Client-side error capture */
-  captureError(error: Error, context?: Record<string, any>): ErrorEvent {
+  captureError(error, context?: Record): ErrorEvent {
     return {
       id: crypto.randomUUID(),
       message: error.message,
       stack: error.stack,
       timestamp: Date.now(),
-      count: 1,
+      count,
       ...context,
     };
   },
 
   /** Client-side performance measurement */
-  measurePerformance(name: string, fn: () => void): PerformanceMetric {
+  measurePerformance(name, fn: () => void): PerformanceMetric {
     const start = performance.now();
     fn();
     const duration = performance.now() - start;
     return {
       name,
-      value: duration,
+      value,
       unit: 'ms',
       timestamp: Date.now(),
     };
   },
 
   /** Collect Web Vitals */
-  async collectWebVitals(): Promise<Record<string, number>> {
-    const metrics: Record<string, number> = {};
+  async collectWebVitals(): Promise> {
+    const metrics: Record = {};
 
     if (typeof window !== 'undefined' && window.performance) {
-      const entries = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+      const entries = performance.getEntriesByType('navigation');
       if (entries.length > 0) {
         const nav = entries[0];
         metrics.ttfb = nav.responseStart - nav.requestStart;
@@ -117,7 +85,7 @@ export const monitoringService = {
   },
 
   /** Format uptime */
-  formatUptime(seconds: number): string {
+  formatUptime(seconds) {
     const days = Math.floor(seconds / 86400);
     const hours = Math.floor((seconds % 86400) / 3600);
     const mins = Math.floor((seconds % 3600) / 60);

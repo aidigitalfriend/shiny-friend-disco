@@ -18,7 +18,7 @@ import {
 /**
  * Extract pages from a multi-page HTML structure
  */
-export function extractPages(files: Record<string, string>): ProjectPage[] {
+export function extractPages(files: Record): ProjectPage[] {
   const pages: ProjectPage[] = [];
   
   for (const [path, content] of Object.entries(files)) {
@@ -27,9 +27,9 @@ export function extractPages(files: Record<string, string>): ProjectPage[] {
       const pagePath = htmlFileToRoute(path);
       
       pages.push({
-        path: pagePath,
+        path,
         title,
-        fileName: path.startsWith('/') ? path.slice(1) : path,
+        fileName: path.startsWith('/') ? path.slice(1) ,
         content,
       });
     }
@@ -50,37 +50,37 @@ export function extractPages(files: Record<string, string>): ProjectPage[] {
 /**
  * Extract CSS and JS assets from files
  */
-export function extractAssets(files: Record<string, string>): ProjectAsset[] {
+export function extractAssets(files: Record): ProjectAsset[] {
   const assets: ProjectAsset[] = [];
   
   for (const [path, content] of Object.entries(files)) {
     const cleanPath = path.startsWith('/') ? path.slice(1) : path;
     
     if (path.endsWith('.css') || path.endsWith('.scss') || path.endsWith('.sass')) {
-      assets.push({ path: cleanPath, content, type: 'css' });
+      assets.push({ path, content, type: 'css' });
     } else if (path.endsWith('.js') || path.endsWith('.jsx') || path.endsWith('.ts') || path.endsWith('.tsx')) {
-      assets.push({ path: cleanPath, content, type: 'js' });
+      assets.push({ path, content, type: 'js' });
     } else if (path.endsWith('.json') && !path.includes('package.json')) {
-      assets.push({ path: cleanPath, content, type: 'json' });
+      assets.push({ path, content, type: 'json' });
     } else if (!path.endsWith('.html') && !path.endsWith('.htm')) {
-      assets.push({ path: cleanPath, content, type: 'other' });
+      assets.push({ path, content, type: 'other' });
     }
   }
   
   return assets;
 }
 
-function extractTitle(html: string): string | null {
-  const match = html.match(/<title[^>]*>(.*?)<\/title>/i);
+function extractTitle(html): string | null {
+  const match = html.match(/]*>(.*?)/i);
   return match ? match[1].trim() : null;
 }
 
-function pathToTitle(path: string): string {
+function pathToTitle(path) {
   const name = path.split('/').pop()?.replace(/\.(html|htm)$/i, '') || 'Page';
   return name.charAt(0).toUpperCase() + name.slice(1).replace(/[-_]/g, ' ');
 }
 
-function htmlFileToRoute(filePath: string): string {
+function htmlFileToRoute(filePath) {
   let route = filePath
     .replace(/^\//, '')
     .replace(/\.(html|htm)$/i, '')
@@ -96,15 +96,15 @@ function htmlFileToRoute(filePath: string): string {
  * Bundle project files into a deployable multi-page project
  */
 export function bundleProject(
-  files: Record<string, string>,
-  projectName: string,
+  files: Record,
+  projectName,
   framework: MultiPageProject['framework'] = 'static',
 ): MultiPageProject {
   const pages = extractPages(files);
   const assets = extractAssets(files);
   
   const project: MultiPageProject = {
-    name: projectName,
+    name,
     framework,
     pages,
     assets,
@@ -120,8 +120,8 @@ export function bundleProject(
 /**
  * Convert a bundled project back to a flat file map for deployment
  */
-export function projectToFiles(project: MultiPageProject): Record<string, string> {
-  const files: Record<string, string> = {};
+export function projectToFiles(project): Record {
+  const files: Record = {};
   
   for (const page of project.pages) {
     files[page.fileName] = page.content;
@@ -150,34 +150,30 @@ export function projectToFiles(project: MultiPageProject): Record<string, string
  * Inject navigation between pages into HTML files
  */
 export function injectNavigation(
-  pages: ProjectPage[],
-  activePagePath: string,
-): string {
-  if (pages.length <= 1) return '';
-  
-  const links = pages.map(p => {
+  pages,
+  activePagePath,
+) {
+  if (pages.length  {
     const isActive = p.path === activePagePath;
-    return `<a href="${p.fileName}" class="nav-link ${isActive ? 'active' : ''}" style="color: ${isActive ? '#06b6d4' : '#9ca3af'}; text-decoration: none; padding: 8px 16px; font-size: 14px; transition: color 0.2s;">${p.title}</a>`;
+    return `${p.title}`;
   }).join('\n          ');
   
   return `
-    <nav style="display: flex; align-items: center; gap: 4px; padding: 12px 24px; background: #111; border-bottom: 1px solid #1f2937;">
-      <span style="color: #06b6d4; font-weight: bold; margin-right: 16px; font-size: 14px;">📄 Pages</span>
+    
+      📄 Pages
       ${links}
-    </nav>`;
+    `;
 }
 
 /**
  * Add navigation bar to all pages in the project
  */
-export function addNavigationToPages(pages: ProjectPage[]): ProjectPage[] {
-  if (pages.length <= 1) return pages;
-  
-  return pages.map(page => {
+export function addNavigationToPages(pages): ProjectPage[] {
+  if (pages.length  {
     const nav = injectNavigation(pages, page.path);
     let content = page.content;
     
-    const bodyMatch = content.match(/<body[^>]*>/i);
+    const bodyMatch = content.match(/]*>/i);
     if (bodyMatch) {
       const insertPos = content.indexOf(bodyMatch[0]) + bodyMatch[0].length;
       content = content.slice(0, insertPos) + '\n' + nav + '\n' + content.slice(insertPos);
@@ -190,17 +186,17 @@ export function addNavigationToPages(pages: ProjectPage[]): ProjectPage[] {
 // ==================== PACKAGE.JSON GENERATION ====================
 
 function generatePackageJson(
-  name: string,
+  name,
   framework: MultiPageProject['framework'],
-  files: Record<string, string>,
-): Record<string, unknown> {
+  files: Record,
+): Record {
   const safeName = name.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
   
-  const base: Record<string, unknown> = {
-    name: safeName,
+  const base: Record = {
+    name,
     version: '1.0.0',
     description: `${name} - Built with Maula.AI Canvas Studio`,
-    private: true,
+    private,
   };
   
   switch (framework) {
@@ -211,7 +207,7 @@ function generatePackageJson(
       base.scripts = { dev: 'vite', build: 'vite build', preview: 'vite preview' };
       base.devDependencies = { vite: '^5.4.0' };
       if (Object.keys(files).some(f => f.endsWith('.ts') || f.endsWith('.tsx'))) {
-        (base.devDependencies as Record<string, string>).typescript = '~5.6.0';
+        (base.devDependencies).typescript = '~5.6.0';
       }
       break;
     case 'react':
@@ -241,9 +237,9 @@ function generatePackageJson(
 
 function generateConfigFiles(
   framework: MultiPageProject['framework'],
-  pages: ProjectPage[],
-): Record<string, string> {
-  const configs: Record<string, string> = {};
+  pages,
+): Record {
+  const configs: Record = {};
   
   switch (framework) {
     case 'vite': {
@@ -280,29 +276,29 @@ export default defineConfig({
 /**
  * Validate project files for common build errors
  */
-export function validateProject(files: Record<string, string>): BuildError[] {
+export function validateProject(files: Record): BuildError[] {
   const errors: BuildError[] = [];
   
   for (const [path, content] of Object.entries(files)) {
     if (path.endsWith('.html')) {
-      if (!content.includes('<html') && !content.includes('<!DOCTYPE') && content.length > 50) {
+      if (!content.includes(' 50) {
         errors.push({
-          file: path,
-          message: 'HTML file missing <!DOCTYPE html> or <html> tag',
+          file,
+          message: 'HTML file missing  or  tag',
           severity: 'warning',
-          fixable: true,
-          suggestedFix: `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"></head><body>${content}</body></html>`,
+          fixable,
+          suggestedFix: `${content}`,
         });
       }
       
-      const openTags = (content.match(/<[a-z][a-z0-9]*[^>]*(?<!\/)\s*>/gi) || []).length;
-      const closeTags = (content.match(/<\/[a-z][a-z0-9]*>/gi) || []).length;
+      const openTags = (content.match(/]*(?/gi) || []).length;
+      const closeTags = (content.match(//gi) || []).length;
       if (Math.abs(openTags - closeTags) > 5) {
         errors.push({
-          file: path,
+          file,
           message: `Potentially unclosed HTML tags (${openTags} open, ${closeTags} close)`,
           severity: 'warning',
-          fixable: false,
+          fixable,
         });
       }
     }
@@ -317,10 +313,10 @@ export function validateProject(files: Record<string, string>): BuildError[] {
             const resolvedPath = resolvePath(path, modulePath);
             if (!files[resolvedPath] && !files[resolvedPath + '.js'] && !files[resolvedPath + '.ts']) {
               errors.push({
-                file: path,
+                file,
                 message: `Import not found: ${modulePath}`,
                 severity: 'error',
-                fixable: false,
+                fixable,
               });
             }
           }
@@ -332,7 +328,7 @@ export function validateProject(files: Record<string, string>): BuildError[] {
   return errors;
 }
 
-function resolvePath(from: string, relativePath: string): string {
+function resolvePath(from, relativePath) {
   const fromDir = from.split('/').slice(0, -1).join('/');
   const parts = [...fromDir.split('/'), ...relativePath.split('/')];
   const resolved: string[] = [];
@@ -351,7 +347,7 @@ function resolvePath(from: string, relativePath: string): string {
 
 // ==================== FRAMEWORK DETECTION ====================
 
-export function detectFramework(files: Record<string, string>): MultiPageProject['framework'] {
+export function detectFramework(files: Record): MultiPageProject['framework'] {
   const fileNames = Object.keys(files);
   const allContent = Object.values(files).join('\n');
   

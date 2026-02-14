@@ -4,28 +4,11 @@
  */
 const API_BASE = '/api/sandbox';
 
-export interface SandboxConfig {
-  files: Record<string, string>;
-  template?: 'react' | 'vue' | 'vanilla' | 'node';
-  dependencies?: Record<string, string>;
-  devDependencies?: Record<string, string>;
-  entry?: string;
-}
-
-export interface Sandbox {
-  id: string;
-  url: string;
-  previewUrl: string;
-  editorUrl: string;
-  createdAt: string;
-  status: 'creating' | 'ready' | 'error';
-}
-
 export const sandboxService = {
-  async create(config: SandboxConfig): Promise<Sandbox> {
+  async create(config): Promise {
     const res = await fetch(`${API_BASE}/create`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify(config),
     });
@@ -33,7 +16,7 @@ export const sandboxService = {
     return res.json();
   },
 
-  async fork(sandboxId: string): Promise<Sandbox> {
+  async fork(sandboxId): Promise {
     const res = await fetch(`${API_BASE}/${sandboxId}/fork`, {
       method: 'POST',
       credentials: 'include',
@@ -42,17 +25,17 @@ export const sandboxService = {
     return res.json();
   },
 
-  async update(sandboxId: string, files: Record<string, string>): Promise<void> {
+  async update(sandboxId, files: Record): Promise {
     const res = await fetch(`${API_BASE}/${sandboxId}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify({ files }),
     });
     if (!res.ok) throw new Error(`Failed to update sandbox: ${res.statusText}`);
   },
 
-  async delete(sandboxId: string): Promise<void> {
+  async delete(sandboxId): Promise {
     const res = await fetch(`${API_BASE}/${sandboxId}`, {
       method: 'DELETE',
       credentials: 'include',
@@ -60,7 +43,7 @@ export const sandboxService = {
     if (!res.ok) throw new Error(`Failed to delete sandbox: ${res.statusText}`);
   },
 
-  async get(sandboxId: string): Promise<Sandbox> {
+  async get(sandboxId): Promise {
     const res = await fetch(`${API_BASE}/${sandboxId}`, {
       credentials: 'include',
     });
@@ -68,14 +51,14 @@ export const sandboxService = {
     return res.json();
   },
 
-  async list(): Promise<Sandbox[]> {
+  async list(): Promise {
     const res = await fetch(API_BASE, { credentials: 'include' });
     if (!res.ok) throw new Error(`Failed to list sandboxes: ${res.statusText}`);
     return res.json();
   },
 
   /** Generate an embeddable preview URL */
-  getPreviewUrl(sandboxId: string): string {
+  getPreviewUrl(sandboxId) {
     return `${API_BASE}/${sandboxId}/preview`;
   },
 };

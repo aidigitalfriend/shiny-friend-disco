@@ -14,119 +14,18 @@ import { canvasS3FilesService } from './canvasS3FilesService';
 // ==================== TYPE DEFINITIONS ====================
 
 // File node for tree structure
-export interface FileNode {
-  name: string;
-  path: string;
-  type: 'file' | 'folder';
-  children?: FileNode[];
-  content?: string;
-  language?: string;
-}
-
 // Editor selection info
-export interface EditorSelection {
-  start: { line: number; column: number };
-  end: { line: number; column: number };
-  text: string;
-}
-
 // Editor cursor position
-export interface EditorCursor {
-  line: number;
-  column: number;
-}
-
 // Legacy AgentCommand type removed — tool calling handled by backend
 // See backend/lib/canvas-tool-definitions.js
 
 // ==================== ZUSTAND STORE DEFINITION ====================
 
-interface EditorState {
-  // File system
-  files: Record<string, string>;
-  activeFilePath: string;
-  unsavedPaths: string[];
-
-  // Cursor & Selection
-  currentSelection: EditorSelection | null;
-  currentCursor: EditorCursor;
-
-  // Project metadata
-  currentLanguage: ProgrammingLanguage;
-  currentProjectId: string | null;
-  projectName: string;
-  projectPrompt: string;
-
-  // Auto-save state
-  lastSavedAt: number | null;
-  isSaving: boolean;
-  saveError: string | null;
-}
-
-interface EditorActions {
-  // File operations
-  getFile: (path: string) => string | undefined;
-  updateFile: (path: string, content: string) => boolean;
-  createFile: (path: string, content?: string) => boolean;
-  deleteFile: (path: string) => boolean;
-  renameFile: (oldPath: string, newPath: string) => boolean;
-  getAllFilePaths: () => string[];
-  getProjectTree: () => FileNode[];
-
-  // Cursor & Selection
-  insertAt: (
-    path: string,
-    position: { line: number; column: number },
-    text: string
-  ) => boolean;
-  insertAtCursor: (text: string) => boolean;
-  replaceRange: (
-    path: string,
-    start: { line: number; column: number },
-    end: { line: number; column: number },
-    text: string
-  ) => boolean;
-  replaceSelection: (text: string) => boolean;
-  getSelection: () => EditorSelection | null;
-  setSelection: (selection: EditorSelection | null) => void;
-  getCursor: () => EditorCursor;
-  setCursor: (cursor: EditorCursor) => void;
-  getActiveFilePath: () => string;
-  setActiveFile: (path: string) => boolean;
-
-  // Language
-  setLanguage: (language: ProgrammingLanguage) => void;
-  getLanguage: () => ProgrammingLanguage;
-
-  // Code sync
-  loadFromCode: (code: string, language?: ProgrammingLanguage) => void;
-  toCode: () => string;
-  toProjectFiles: () => ProjectFile[];
-
-  // State management
-  hasUnsavedChanges: () => boolean;
-  markSaved: (path: string) => void;
-  markAllSaved: () => void;
-  clear: () => void;
-
-  // Project management
-  loadProject: (project: GeneratedApp) => void;
-  loadProjectFromS3: (projectId: string) => Promise<boolean>;
-  saveToBackend: () => Promise<boolean>;
-  syncToS3: () => Promise<boolean>;
-  setProjectMeta: (name: string, prompt: string, id?: string) => void;
-
-  // Agent context
-  getAgentContext: () => string;
-}
-
-type EditorStore = EditorState & EditorActions;
-
 // ==================== UTILITY FUNCTIONS ====================
 
-function detectLanguage(filename: string): string {
+function detectLanguage(filename) {
   const ext = filename.split('.').pop()?.toLowerCase();
-  const languageMap: Record<string, string> = {
+  const languageMap: Record = {
     html: 'html',
     htm: 'html',
     css: 'css',
@@ -159,8 +58,8 @@ function detectLanguage(filename: string): string {
   return languageMap[ext || ''] || 'plaintext';
 }
 
-function getExtensionForLanguage(language: ProgrammingLanguage): string {
-  const extMap: Record<string, string> = {
+function getExtensionForLanguage(language) {
+  const extMap: Record = {
     html: 'html',
     css: 'css',
     javascript: 'js',
@@ -185,9 +84,9 @@ function getExtensionForLanguage(language: ProgrammingLanguage): string {
   return extMap[language] || 'txt';
 }
 
-function buildFileTree(files: Record<string, string>): FileNode[] {
+function buildFileTree(files: Record): FileNode[] {
   const root: FileNode[] = [];
-  const folders: Map<string, FileNode> = new Map();
+  const folders: Map = new Map();
   const sortedPaths = Object.keys(files).sort();
 
   for (const filePath of sortedPaths) {
@@ -195,45 +94,10 @@ function buildFileTree(files: Record<string, string>): FileNode[] {
     let currentPath = '';
     let currentLevel = root;
 
-    for (let i = 0; i < parts.length; i++) {
-      const part = parts[i];
-      currentPath += '/' + part;
-      const isFile = i === parts.length - 1;
-
-      if (isFile) {
-        currentLevel.push({
-          name: part,
-          path: currentPath,
-          type: 'file',
-          content: files[filePath],
-          language: detectLanguage(part),
-        });
-      } else {
-        let folder = folders.get(currentPath);
-        if (!folder) {
-          folder = {
-            name: part,
-            path: currentPath,
-            type: 'folder',
-            children: [],
-          };
-          folders.set(currentPath, folder);
-          currentLevel.push(folder);
-        }
-        currentLevel = folder.children!;
-      }
-    }
-  }
-
-  return root;
-}
-
-// ==================== DEBOUNCED AUTO-SAVE ====================
-
-let saveTimeoutId: ReturnType<typeof setTimeout> | null = null;
+    for (let i = 0; i  | null = null;
 const AUTOSAVE_DELAY = 2000; // 2 seconds after last change
 
-function scheduleAutoSave(store: EditorStore) {
+function scheduleAutoSave(store) {
   if (saveTimeoutId) {
     clearTimeout(saveTimeoutId);
   }
@@ -251,23 +115,23 @@ function scheduleAutoSave(store: EditorStore) {
 
 // ==================== ZUSTAND STORE ====================
 
-export const useEditorStore = create<EditorStore>()(
+export const useEditorStore = create()(
   subscribeWithSelector(
     persist(
       (set, get) => ({
         // Initial state
-        files: { '/index.html': '' },
+        files,
         activeFilePath: '/index.html',
         unsavedPaths: [],
-        currentSelection: null,
-        currentCursor: { line: 1, column: 1 },
-        currentLanguage: 'html' as ProgrammingLanguage,
-        currentProjectId: null,
+        currentSelection,
+        currentCursor,
+        currentLanguage: 'html',
+        currentProjectId,
         projectName: 'Untitled',
         projectPrompt: '',
-        lastSavedAt: null,
-        isSaving: false,
-        saveError: null,
+        lastSavedAt,
+        isSaving,
+        saveError,
 
         // ==================== FILE OPERATIONS ====================
 
@@ -278,7 +142,7 @@ export const useEditorStore = create<EditorStore>()(
           if (!(path in files)) return false;
 
           set((state) => ({
-            files: { ...state.files, [path]: content },
+            files,
             unsavedPaths: state.unsavedPaths.includes(path)
               ? state.unsavedPaths
               : [...state.unsavedPaths, path],
@@ -293,7 +157,7 @@ export const useEditorStore = create<EditorStore>()(
           if (path in files) return false;
 
           set((state) => ({
-            files: { ...state.files, [path]: content },
+            files,
             unsavedPaths: [...state.unsavedPaths, path],
           }));
 
@@ -314,8 +178,8 @@ export const useEditorStore = create<EditorStore>()(
               : activeFilePath;
 
           set((state) => ({
-            files: newFiles,
-            activeFilePath: newActivePath,
+            files,
+            activeFilePath,
             unsavedPaths: state.unsavedPaths.filter((p) => p !== path),
           }));
 
@@ -333,9 +197,9 @@ export const useEditorStore = create<EditorStore>()(
           newFiles[newPath] = content;
 
           set((state) => ({
-            files: newFiles,
+            files,
             activeFilePath:
-              activeFilePath === oldPath ? newPath : activeFilePath,
+              activeFilePath === oldPath ? newPath ,
             unsavedPaths: [
               ...state.unsavedPaths.filter((p) => p !== oldPath),
               newPath,
@@ -360,7 +224,7 @@ export const useEditorStore = create<EditorStore>()(
           const lines = content.split('\n');
           const lineIndex = position.line - 1;
 
-          if (lineIndex < 0 || lineIndex > lines.length) return false;
+          if (lineIndex  lines.length) return false;
 
           if (lineIndex === lines.length) {
             lines.push(text);
@@ -388,7 +252,7 @@ export const useEditorStore = create<EditorStore>()(
           const startLine = start.line - 1;
           const endLine = end.line - 1;
 
-          if (startLine < 0 || endLine >= lines.length) return false;
+          if (startLine = lines.length) return false;
 
           const beforeStart = lines[startLine].slice(0, start.column - 1);
           const afterEnd = lines[endLine].slice(end.column - 1);
@@ -439,20 +303,20 @@ export const useEditorStore = create<EditorStore>()(
         // ==================== CODE SYNC ====================
 
         loadFromCode: (code, language = 'html') => {
-          const files: Record<string, string> = {};
+          const files: Record = {};
 
           if (language === 'html') {
             files['/index.html'] = code;
 
             // Extract substantial inline CSS
-            const styleMatch = code.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+            const styleMatch = code.match(/]*>([\s\S]*?)/i);
             if (styleMatch && styleMatch[1].trim().length > 100) {
               files['/styles.css'] = styleMatch[1].trim();
             }
 
             // Extract substantial inline JS
             const scriptMatch = code.match(
-              /<script[^>]*>([\s\S]*?)<\/script>/i
+              /]*>([\s\S]*?)/i
             );
             if (
               scriptMatch &&
@@ -469,7 +333,7 @@ export const useEditorStore = create<EditorStore>()(
           set({
             files,
             activeFilePath: Object.keys(files)[0],
-            currentLanguage: language,
+            currentLanguage,
             unsavedPaths: Object.keys(files),
           });
 
@@ -508,22 +372,22 @@ export const useEditorStore = create<EditorStore>()(
 
         clear: () =>
           set({
-            files: { '/index.html': '' },
+            files,
             activeFilePath: '/index.html',
             unsavedPaths: [],
-            currentSelection: null,
-            currentCursor: { line: 1, column: 1 },
-            currentProjectId: null,
+            currentSelection,
+            currentCursor,
+            currentProjectId,
             projectName: 'Untitled',
             projectPrompt: '',
-            lastSavedAt: null,
-            saveError: null,
+            lastSavedAt,
+            saveError,
           }),
 
         // ==================== PROJECT MANAGEMENT ====================
 
         loadProject: (project) => {
-          const files: Record<string, string> = {};
+          const files: Record = {};
 
           if (project.files && project.files.length > 0) {
             project.files.forEach((f) => {
@@ -539,7 +403,7 @@ export const useEditorStore = create<EditorStore>()(
             files,
             activeFilePath: Object.keys(files)[0] || '/index.html',
             currentLanguage: (project.language ||
-              'html') as ProgrammingLanguage,
+              'html'),
             currentProjectId: project.id,
             projectName: project.name,
             projectPrompt: project.prompt,
@@ -548,13 +412,13 @@ export const useEditorStore = create<EditorStore>()(
           });
         },
 
-        loadProjectFromS3: async (projectId: string) => {
+        loadProjectFromS3: async (projectId) => {
           try {
             console.log('[EditorBridge] Loading project files from S3...');
             const result = await canvasS3FilesService.loadProject(projectId);
 
             if (result.success && result.files && result.files.length > 0) {
-              const files: Record<string, string> = {};
+              const files: Record = {};
               result.files.forEach((f) => {
                 files[f.path] = typeof f.content === 'string' ? f.content : '';
               });
@@ -562,7 +426,7 @@ export const useEditorStore = create<EditorStore>()(
               set({
                 files,
                 activeFilePath: Object.keys(files)[0] || '/index.html',
-                currentProjectId: projectId,
+                currentProjectId,
                 unsavedPaths: [],
                 lastSavedAt: Date.now(),
               });
@@ -585,7 +449,7 @@ export const useEditorStore = create<EditorStore>()(
 
           if (state.isSaving) return false;
 
-          set({ isSaving: true, saveError: null });
+          set({ isSaving, saveError: null });
 
           try {
             const projectFiles = state.toProjectFiles();
@@ -595,11 +459,11 @@ export const useEditorStore = create<EditorStore>()(
               id: state.currentProjectId || `app_${Date.now()}`,
               name: state.projectName,
               prompt: state.projectPrompt,
-              code: mainCode,
+              code,
               timestamp: Date.now(),
               history: [],
               language: state.currentLanguage,
-              files: projectFiles,
+              files,
             };
 
             let result: GeneratedApp | null;
@@ -626,10 +490,10 @@ export const useEditorStore = create<EditorStore>()(
               await state.syncToS3();
 
               set({
-                isSaving: false,
+                isSaving,
                 lastSavedAt: Date.now(),
                 unsavedPaths: [],
-                currentProjectId: projectId,
+                currentProjectId,
               });
               console.log('[EditorBridge] Project saved successfully');
               return true;
@@ -640,7 +504,7 @@ export const useEditorStore = create<EditorStore>()(
             const errorMsg =
               error instanceof Error ? error.message : 'Save failed';
             console.error('[EditorBridge] Save error:', error);
-            set({ isSaving: false, saveError: errorMsg });
+            set({ isSaving, saveError: errorMsg });
             return false;
           }
         },
@@ -678,9 +542,9 @@ export const useEditorStore = create<EditorStore>()(
 
         setProjectMeta: (name, prompt, id) =>
           set({
-            projectName: name,
-            projectPrompt: prompt,
-            ...(id ? { currentProjectId: id } : {}),
+            projectName,
+            projectPrompt,
+            ...(id ? { currentProjectId: id } ),
           }),
 
         // ==================== AGENT CONTEXT ====================
@@ -728,15 +592,11 @@ export const useEditorStore = create<EditorStore>()(
       }),
       {
         name: 'editor-bridge-storage',
-        storage: {
-          getItem: (name: string) => {
-            const value = sessionStorage.getItem(name);
-            return value ? JSON.parse(value) : null;
-          },
-          setItem: (name: string, value: unknown) => {
+        storage,
+          setItem: (name, value) => {
             sessionStorage.setItem(name, JSON.stringify(value));
           },
-          removeItem: (name: string) => {
+          removeItem: (name) => {
             sessionStorage.removeItem(name);
           },
         },
@@ -761,19 +621,19 @@ export const useEditorStore = create<EditorStore>()(
  */
 class EditorBridgeWrapper {
   // File operations
-  getFile(path: string) {
+  getFile(path) {
     return useEditorStore.getState().getFile(path);
   }
-  updateFile(path: string, content: string) {
+  updateFile(path, content) {
     return useEditorStore.getState().updateFile(path, content);
   }
-  createFile(path: string, content?: string) {
+  createFile(path, content?) {
     return useEditorStore.getState().createFile(path, content);
   }
-  deleteFile(path: string) {
+  deleteFile(path) {
     return useEditorStore.getState().deleteFile(path);
   }
-  renameFile(oldPath: string, newPath: string) {
+  renameFile(oldPath, newPath) {
     return useEditorStore.getState().renameFile(oldPath, newPath);
   }
   getAllFilePaths() {
@@ -782,30 +642,30 @@ class EditorBridgeWrapper {
   getProjectTree() {
     return useEditorStore.getState().getProjectTree();
   }
-  createFolder(_path: string) {
+  createFolder(_path) {
     return true;
   } // Folders are virtual
 
   // Cursor & Selection
   insertAt(
-    path: string,
-    position: { line: number; column: number },
-    text: string
+    path,
+    position,
+    text
   ) {
     return useEditorStore.getState().insertAt(path, position, text);
   }
-  insertAtCursor(text: string) {
+  insertAtCursor(text) {
     return useEditorStore.getState().insertAtCursor(text);
   }
   replaceRange(
-    path: string,
-    start: { line: number; column: number },
-    end: { line: number; column: number },
-    text: string
+    path,
+    start,
+    end,
+    text
   ) {
     return useEditorStore.getState().replaceRange(path, start, end, text);
   }
-  replaceSelection(text: string) {
+  replaceSelection(text) {
     return useEditorStore.getState().replaceSelection(text);
   }
   getSelection() {
@@ -817,18 +677,18 @@ class EditorBridgeWrapper {
   getCursor() {
     return useEditorStore.getState().getCursor();
   }
-  setCursor(cursor: EditorCursor) {
+  setCursor(cursor) {
     useEditorStore.getState().setCursor(cursor);
   }
   getActiveFilePath() {
     return useEditorStore.getState().getActiveFilePath();
   }
-  setActiveFile(path: string) {
+  setActiveFile(path) {
     return useEditorStore.getState().setActiveFile(path);
   }
 
   // Language
-  setLanguage(language: ProgrammingLanguage) {
+  setLanguage(language) {
     useEditorStore.getState().setLanguage(language);
   }
   getLanguage() {
@@ -836,7 +696,7 @@ class EditorBridgeWrapper {
   }
 
   // Code sync
-  loadFromCode(code: string, language?: ProgrammingLanguage) {
+  loadFromCode(code, language?) {
     useEditorStore.getState().loadFromCode(code, language);
   }
   toCode() {
@@ -850,7 +710,7 @@ class EditorBridgeWrapper {
   hasUnsavedChanges() {
     return useEditorStore.getState().hasUnsavedChanges();
   }
-  markSaved(path: string) {
+  markSaved(path) {
     useEditorStore.getState().markSaved(path);
   }
   markAllSaved() {
@@ -861,10 +721,10 @@ class EditorBridgeWrapper {
   }
 
   // Project
-  loadProject(project: GeneratedApp) {
+  loadProject(project) {
     useEditorStore.getState().loadProject(project);
   }
-  loadProjectFromS3(projectId: string) {
+  loadProjectFromS3(projectId) {
     return useEditorStore.getState().loadProjectFromS3(projectId);
   }
   saveToBackend() {
@@ -873,7 +733,7 @@ class EditorBridgeWrapper {
   syncToS3() {
     return useEditorStore.getState().syncToS3();
   }
-  setProjectMeta(name: string, prompt: string, id?: string) {
+  setProjectMeta(name, prompt, id?) {
     useEditorStore.getState().setProjectMeta(name, prompt, id);
   }
 
@@ -883,7 +743,7 @@ class EditorBridgeWrapper {
   }
 
   // Event listeners (using Zustand subscribe)
-  onFileChange(listener: (path: string, content: string) => void) {
+  onFileChange(listener: (path, content) => void) {
     return useEditorStore.subscribe(
       (state) => state.files,
       (files, prevFiles) => {
@@ -903,7 +763,7 @@ class EditorBridgeWrapper {
     );
   }
 
-  onCursorChange(listener: (cursor: EditorCursor) => void) {
+  onCursorChange(listener: (cursor) => void) {
     return useEditorStore.subscribe((state) => state.currentCursor, listener);
   }
 }

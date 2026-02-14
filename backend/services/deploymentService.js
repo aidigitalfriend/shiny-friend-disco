@@ -33,21 +33,10 @@ if (typeof document !== 'undefined') {
 }
 
 /** Get all saved deployment credentials from database */
-export async function getCredentials(): Promise<DeploymentCredentials[]> {
+export async function getCredentials(): Promise {
   // Return cache if fresh
-  if (credentialsCache && Date.now() - credentialsCacheTime < CACHE_TTL) {
-    return credentialsCache;
-  }
-
-  try {
-    const response = await fetch('/api/canvas/credentials', {
-      credentials: 'include',
-    });
-    if (!response.ok) return [];
-    const data = await response.json();
-    
-    const creds: DeploymentCredentials[] = (data.credentials || []).map((c: any) => ({
-      platform: c.provider as DeploymentPlatform,
+  if (credentialsCache && Date.now() - credentialsCacheTime  ({
+      platform: c.provider,
       token: c.token, // Masked from backend (••••XXXX)
       teamId: c.teamId,
       label: c.name,
@@ -65,11 +54,11 @@ export async function getCredentials(): Promise<DeploymentCredentials[]> {
 }
 
 /** Save a deployment credential to database */
-export async function saveCredential(cred: DeploymentCredentials): Promise<boolean> {
+export async function saveCredential(cred): Promise {
   try {
     const response = await fetch('/api/canvas/credentials', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify({
         provider: cred.platform,
@@ -88,15 +77,15 @@ export async function saveCredential(cred: DeploymentCredentials): Promise<boole
 }
 
 /** Remove a deployment credential from database */
-export async function removeCredential(platform: DeploymentPlatform, label?: string): Promise<boolean> {
+export async function removeCredential(platform, label?): Promise {
   try {
     const creds = await getCredentials();
     const cred = creds.find(c => 
       label ? (c.platform === platform && c.label === label) : c.platform === platform
     );
-    if (!cred || !(cred as any).id) return false;
+    if (!cred || !(cred).id) return false;
 
-    const response = await fetch(`/api/canvas/credentials/${(cred as any).id}`, {
+    const response = await fetch(`/api/canvas/credentials/${(cred).id}`, {
       method: 'DELETE',
       credentials: 'include',
     });
@@ -110,28 +99,18 @@ export async function removeCredential(platform: DeploymentPlatform, label?: str
 }
 
 /** Get credential for a specific platform from database */
-export async function getCredentialForPlatform(platform: DeploymentPlatform): Promise<DeploymentCredentials | null> {
+export async function getCredentialForPlatform(platform): Promise {
   const creds = await getCredentials();
   return creds.find(c => c.platform === platform) || null;
 }
 
 /** Check if user has credentials for a platform */
-export async function hasCredentials(platform: DeploymentPlatform): Promise<boolean> {
+export async function hasCredentials(platform): Promise {
   const cred = await getCredentialForPlatform(platform);
   return cred !== null;
 }
 
 // ==================== DEPLOYMENT HISTORY (DATABASE) ====================
-
-export interface DeploymentHistoryEntry {
-  id: string;
-  platform: DeploymentPlatform;
-  projectName: string;
-  url?: string;
-  status: 'success' | 'failed';
-  timestamp: number;
-  error?: string;
-}
 
 // In-memory history for current session (written to DB via deploy endpoint)
 let sessionHistory: DeploymentHistoryEntry[] = [];
@@ -140,7 +119,7 @@ export function getDeploymentHistory(): DeploymentHistoryEntry[] {
   return sessionHistory;
 }
 
-export function addDeploymentHistory(entry: DeploymentHistoryEntry): void {
+export function addDeploymentHistory(entry) {
   sessionHistory.unshift(entry);
   if (sessionHistory.length > 20) {
     sessionHistory = sessionHistory.slice(0, 20);
@@ -148,17 +127,6 @@ export function addDeploymentHistory(entry: DeploymentHistoryEntry): void {
 }
 
 // ==================== PLATFORM METADATA ====================
-
-export interface PlatformInfo {
-  id: DeploymentPlatform;
-  name: string;
-  icon: string;
-  color: string;
-  tokenUrl: string;
-  tokenGuide: string;
-  features: string[];
-  requiresTeamId: boolean;
-}
 
 export const PLATFORMS: PlatformInfo[] = [
   {
@@ -169,7 +137,7 @@ export const PLATFORMS: PlatformInfo[] = [
     tokenUrl: '',
     tokenGuide: 'No token needed — deploy instantly with your Maula account!',
     features: ['Instant Deploy', 'Free SSL', 'Global CDN', 'Custom Subdomain', 'Shareable Link'],
-    requiresTeamId: false,
+    requiresTeamId,
   },
   {
     id: 'vercel',
@@ -179,7 +147,7 @@ export const PLATFORMS: PlatformInfo[] = [
     tokenUrl: 'https://vercel.com/account/tokens',
     tokenGuide: 'Go to Vercel → Settings → Tokens → Create Token',
     features: ['Automatic SSL', 'Edge Network', 'Instant Deploys', 'Preview URLs'],
-    requiresTeamId: false,
+    requiresTeamId,
   },
   {
     id: 'netlify',
@@ -189,7 +157,7 @@ export const PLATFORMS: PlatformInfo[] = [
     tokenUrl: 'https://app.netlify.com/user/applications#personal-access-tokens',
     tokenGuide: 'Go to Netlify → User Settings → Applications → Personal Access Tokens',
     features: ['Automatic SSL', 'CDN', 'Form Handling', 'Split Testing'],
-    requiresTeamId: false,
+    requiresTeamId,
   },
   {
     id: 'railway',
@@ -199,7 +167,7 @@ export const PLATFORMS: PlatformInfo[] = [
     tokenUrl: 'https://railway.app/account/tokens',
     tokenGuide: 'Go to Railway → Account → Tokens → Create Token',
     features: ['Auto Deploy', 'Databases', 'Background Jobs', 'Cron Jobs'],
-    requiresTeamId: false,
+    requiresTeamId,
   },
   {
     id: 'cloudflare',
@@ -209,38 +177,36 @@ export const PLATFORMS: PlatformInfo[] = [
     tokenUrl: 'https://dash.cloudflare.com/profile/api-tokens',
     tokenGuide: 'Go to Cloudflare → My Profile → API Tokens → Create Token',
     features: ['Edge Network', 'Workers', 'KV Storage', 'Fast Builds'],
-    requiresTeamId: true,
+    requiresTeamId,
   },
 ];
 
-export function getPlatformInfo(platform: DeploymentPlatform): PlatformInfo {
+export function getPlatformInfo(platform): PlatformInfo {
   return PLATFORMS.find(p => p.id === platform)!;
 }
 
 // ==================== DEPLOYMENT API ====================
-
-type StatusCallback = (status: DeploymentStatus) => void;
 
 /**
  * Deploy to Maula.ai hosting (S3 + subdomain)
  * No token needed — uses the backend Express API directly
  */
 export async function deployToMaula(
-  config: DeploymentConfig,
-  files: Record<string, string>,
-  onStatus?: StatusCallback,
-): Promise<DeploymentResult> {
+  config,
+  files: Record,
+  onStatus?,
+): Promise {
   onStatus?.({
     state: 'preparing',
     platform: 'maula',
-    progress: 10,
+    progress,
     message: 'Preparing project for Maula.ai...',
     logs: ['🚀 Deploying to Maula.ai...'],
   });
 
   try {
     // Clean file paths
-    const cleanFiles: Record<string, string> = {};
+    const cleanFiles: Record = {};
     for (const [path, content] of Object.entries(files)) {
       const cleanPath = path.startsWith('/') ? path.slice(1) : path;
       if (cleanPath && content) {
@@ -251,7 +217,7 @@ export async function deployToMaula(
     onStatus?.({
       state: 'uploading',
       platform: 'maula',
-      progress: 30,
+      progress,
       message: `Uploading ${Object.keys(cleanFiles).length} files...`,
       logs: ['🚀 Deploying to Maula.ai...', `📦 Uploading ${Object.keys(cleanFiles).length} files...`],
     });
@@ -259,11 +225,11 @@ export async function deployToMaula(
     // Call the backend Express API (port 3005 proxied through nginx)
     const response = await fetch('/api/canvas/deploy', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify({
         projectName: config.projectName,
-        files: cleanFiles,
+        files,
         type: 'html',
       }),
     });
@@ -271,7 +237,7 @@ export async function deployToMaula(
     onStatus?.({
       state: 'deploying',
       platform: 'maula',
-      progress: 70,
+      progress,
       message: 'Publishing to CDN...',
       logs: ['🚀 Deploying to Maula.ai...', `📦 Uploading ${Object.keys(cleanFiles).length} files...`, '🌐 Publishing to CDN...'],
     });
@@ -283,26 +249,26 @@ export async function deployToMaula(
       onStatus?.({
         state: 'error',
         platform: 'maula',
-        message: err,
+        message,
         logs: [err],
-        error: err,
+        error,
       });
       addDeploymentHistory({
         id: `deploy_${Date.now()}`,
         platform: 'maula',
         projectName: config.projectName,
         status: 'failed',
-        error: err,
+        error,
         timestamp: Date.now(),
       });
-      return { success: false, platform: 'maula', error: err, errorType: 'build', timestamp: Date.now() };
+      return { success, platform: 'maula', error, errorType: 'build', timestamp: Date.now() };
     }
 
     const url = data.url;
     onStatus?.({
       state: 'ready',
       platform: 'maula',
-      progress: 100,
+      progress,
       message: '✅ Live on Maula.ai!',
       logs: [
         '🚀 Deploying to Maula.ai...',
@@ -323,19 +289,19 @@ export async function deployToMaula(
     });
 
     return {
-      success: true,
+      success,
       platform: 'maula',
       url,
       deploymentId: data.deploymentId,
       buildLogs: [`Deployed ${data.filesUploaded || Object.keys(cleanFiles).length} files to ${url}`],
       timestamp: Date.now(),
     };
-  } catch (err: any) {
+  } catch (err) {
     const error = err.message || 'Network error';
     onStatus?.({
       state: 'error',
       platform: 'maula',
-      message: error,
+      message,
       logs: [error],
       error,
     });
@@ -347,7 +313,7 @@ export async function deployToMaula(
       error,
       timestamp: Date.now(),
     });
-    return { success: false, platform: 'maula', error, errorType: 'network', timestamp: Date.now() };
+    return { success, platform: 'maula', error, errorType: 'network', timestamp: Date.now() };
   }
 }
 
@@ -355,10 +321,10 @@ export async function deployToMaula(
  * Deploy the current project to a platform
  */
 export async function deployProject(
-  config: DeploymentConfig,
-  files: Record<string, string>,
-  onStatus?: StatusCallback,
-): Promise<DeploymentResult> {
+  config,
+  files: Record,
+  onStatus?,
+): Promise {
   // Maula hosting — no token needed, use dedicated function
   if (config.platform === 'maula') {
     return deployToMaula(config, files, onStatus);
@@ -368,7 +334,7 @@ export async function deployProject(
   
   if (!credential) {
     return {
-      success: false,
+      success,
       platform: config.platform,
       error: `No ${getPlatformInfo(config.platform).name} credentials found. Please add your API token in the Deploy panel.`,
       errorType: 'auth',
@@ -379,7 +345,7 @@ export async function deployProject(
   onStatus?.({
     state: 'preparing',
     platform: config.platform,
-    progress: 10,
+    progress,
     message: `Preparing project for ${getPlatformInfo(config.platform).name}...`,
     logs: ['Preparing deployment bundle...'],
   });
@@ -388,7 +354,7 @@ export async function deployProject(
     onStatus?.({
       state: 'uploading',
       platform: config.platform,
-      progress: 30,
+      progress,
       message: 'Uploading files...',
       logs: ['Preparing deployment bundle...', `Uploading ${Object.keys(files).length} files...`],
     });
@@ -396,14 +362,14 @@ export async function deployProject(
     // External deploys go through the backend canvas deploy API
     const response = await fetch('/api/canvas/deploy', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify({
         provider: config.platform,
         projectName: config.projectName,
         framework: config.framework || 'static',
         files: Object.entries(files).map(([path, content]) => ({
-          path: path.startsWith('/') ? path.slice(1) : path,
+          path: path.startsWith('/') ? path.slice(1) ,
           content,
         })),
         envVars: config.envVars,
@@ -414,7 +380,7 @@ export async function deployProject(
     onStatus?.({
       state: 'building',
       platform: config.platform,
-      progress: 60,
+      progress,
       message: 'Building project...',
       logs: ['Preparing deployment bundle...', `Uploading ${Object.keys(files).length} files...`, 'Build started...'],
     });
@@ -423,7 +389,7 @@ export async function deployProject(
 
     if (!response.ok || !data.success) {
       const result: DeploymentResult = {
-        success: false,
+        success,
         platform: config.platform,
         error: data.error || 'Deployment failed',
         errorType: data.errorType || 'build',
@@ -453,7 +419,7 @@ export async function deployProject(
 
     // Success!
     const result: DeploymentResult = {
-      success: true,
+      success,
       platform: config.platform,
       url: data.url,
       deploymentId: data.deploymentId,
@@ -464,7 +430,7 @@ export async function deployProject(
     onStatus?.({
       state: 'ready',
       platform: config.platform,
-      progress: 100,
+      progress,
       message: 'Deployed successfully!',
       logs: [...(data.buildLogs || []), '✅ Deployment complete!'],
       url: data.url,
@@ -480,13 +446,13 @@ export async function deployProject(
     });
 
     return result;
-  } catch (err: any) {
+  } catch (err) {
     const error = err.message || 'Network error during deployment';
     
     onStatus?.({
       state: 'error',
       platform: config.platform,
-      message: error,
+      message,
       logs: [error],
       error,
     });
@@ -501,7 +467,7 @@ export async function deployProject(
     });
 
     return {
-      success: false,
+      success,
       platform: config.platform,
       error,
       errorType: 'network',
@@ -514,14 +480,14 @@ export async function deployProject(
  * Auto-fix build errors by sending them to the AI agent
  */
 export async function requestBuildFix(
-  error: string,
-  buildLogs: string[],
-  files: Record<string, string>,
-): Promise<{ fixedFiles: Record<string, string>; explanation: string } | null> {
+  error,
+  buildLogs,
+  files: Record,
+): Promise; explanation: string } | null> {
   try {
     const response = await fetch('/api/canvas/build-validate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify({ error, buildLogs, files }),
     });
@@ -543,10 +509,10 @@ export async function requestBuildFix(
  * Get all files needed for deployment, including generated config files
  */
 export function prepareDeploymentFiles(
-  files: Record<string, string>,
-  config: DeploymentConfig,
-): Record<string, string> {
-  const deployFiles: Record<string, string> = {};
+  files: Record,
+  config,
+): Record {
+  const deployFiles: Record = {};
 
   for (const [path, content] of Object.entries(files)) {
     const cleanPath = path.startsWith('/') ? path.slice(1) : path;
@@ -554,11 +520,11 @@ export function prepareDeploymentFiles(
   }
 
   if (!deployFiles['package.json']) {
-    const pkg: Record<string, unknown> = {
+    const pkg: Record = {
       name: config.projectName.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
       version: '1.0.0',
       description: 'Built with Maula.AI Canvas Studio',
-      private: true,
+      private,
     };
 
     if (config.framework === 'static') {
@@ -572,8 +538,8 @@ export function prepareDeploymentFiles(
   }
 
   if (config.platform === 'vercel' && !deployFiles['vercel.json']) {
-    const vercelConfig: Record<string, unknown> = {
-      framework: config.framework === 'static' ? null : undefined,
+    const vercelConfig: Record = {
+      framework: config.framework === 'static' ? null ,
       buildCommand: config.buildCommand || (config.framework === 'static' ? undefined : 'npm run build'),
       outputDirectory: config.outputDir || (config.framework === 'static' ? '.' : 'dist'),
     };

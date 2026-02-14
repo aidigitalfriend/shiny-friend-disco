@@ -5,52 +5,16 @@
 
 const TTS_API_ENDPOINT = '/api/canvas/tts';
 
-function decode(base64: string): Uint8Array {
+function decode(base64): Uint8Array {
   const binaryString = atob(base64);
   const len = binaryString.length;
   const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
-  }
-  return bytes;
-}
-
-async function decodeAudioData(
-  data: Uint8Array,
-  ctx: AudioContext,
-  sampleRate: number,
-  numChannels: number,
-): Promise<AudioBuffer> {
+  for (let i = 0; i  {
   const dataInt16 = new Int16Array(data.buffer);
   const frameCount = dataInt16.length / numChannels;
   const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
 
-  for (let channel = 0; channel < numChannels; channel++) {
-    const channelData = buffer.getChannelData(channel);
-    for (let i = 0; i < frameCount; i++) {
-      channelData[i] = dataInt16[i * numChannels + channel] / 32768.0;
-    }
-  }
-  return buffer;
-}
-
-/**
- * Speak text using browser's built-in speech synthesis (fallback)
- */
-function speakWithBrowserTTS(text: string): void {
-  if ('speechSynthesis' in window) {
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
-    utterance.volume = 1.0;
-    window.speechSynthesis.speak(utterance);
-  }
-}
-
-/**
- * Play audio from MP3/MPEG base64 data
- */
-async function playAudioFromBase64(base64Audio: string): Promise<void> {
+  for (let channel = 0; channel  {
   const audioData = decode(base64Audio);
   const audioBlob = new Blob([audioData], { type: 'audio/mpeg' });
   const audioUrl = URL.createObjectURL(audioBlob);
@@ -63,8 +27,8 @@ async function playAudioFromBase64(base64Audio: string): Promise<void> {
 /**
  * Play PCM audio data (for Gemini TTS)
  */
-async function playPCMAudio(base64Audio: string, sampleRate: number, channels: number): Promise<void> {
-  const outputAudioContext = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)({ sampleRate });
+async function playPCMAudio(base64Audio, sampleRate, channels): Promise {
+  const outputAudioContext = new (window.AudioContext || (window as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)({ sampleRate });
   const audioBuffer = await decodeAudioData(
     decode(base64Audio),
     outputAudioContext,
@@ -82,11 +46,11 @@ async function playPCMAudio(base64Audio: string, sampleRate: number, channels: n
  * Speak text using backend TTS API
  * Falls back to browser TTS if backend unavailable
  */
-export async function speak(text: string, voice?: string): Promise<void> {
+export async function speak(text, voice?): Promise {
   try {
     const response = await fetch(TTS_API_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       credentials: 'include',
       body: JSON.stringify({ text, voice: voice || 'Kore' }),
     });

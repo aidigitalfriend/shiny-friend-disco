@@ -5,7 +5,7 @@ import { GeneratedApp } from '../types';
 
 const API_BASE = '/api/canvas-projects';
 
-interface ApiResponse<T> {
+interface ApiResponse {
   success: boolean;
   error?: string;
   app?: T;
@@ -18,24 +18,8 @@ interface ApiResponse<T> {
   };
 }
 
-interface CanvasAppData {
-  id: string;
-  name: string;
-  prompt: string;
-  code: string;
-  language: string;
-  provider?: string | null;
-  modelId?: string | null;
-  thumbnail?: string | null;
-  history?: any[];
-  isFavorite: boolean;
-  isPublic: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
 // Convert database app to frontend GeneratedApp format
-function toGeneratedApp(dbApp: CanvasAppData): GeneratedApp {
+function toGeneratedApp(dbApp): GeneratedApp {
   return {
     id: dbApp.id,
     name: dbApp.name,
@@ -43,14 +27,14 @@ function toGeneratedApp(dbApp: CanvasAppData): GeneratedApp {
     prompt: dbApp.prompt,
     timestamp: new Date(dbApp.createdAt).getTime(),
     history: dbApp.history || [],
-    language: dbApp.language as any,
+    language: dbApp.language,
     provider: dbApp.provider || undefined,
     modelId: dbApp.modelId || undefined,
   };
 }
 
 // Convert frontend GeneratedApp to database format
-function toDbFormat(app: GeneratedApp): Partial<CanvasAppData> {
+function toDbFormat(app): Partial {
   return {
     name: app.name,
     prompt: app.prompt,
@@ -64,7 +48,7 @@ function toDbFormat(app: GeneratedApp): Partial<CanvasAppData> {
 
 export const canvasAppsService = {
   // Fetch all apps for the user from database
-  async getApps(page = 1, limit = 50): Promise<GeneratedApp[]> {
+  async getApps(page = 1, limit = 50): Promise {
     try {
       const response = await fetch(`${API_BASE}?page=${page}&limit=${limit}`, {
         credentials: 'include',
@@ -78,7 +62,7 @@ export const canvasAppsService = {
         throw new Error('Failed to fetch apps');
       }
       
-      const data: ApiResponse<CanvasAppData> = await response.json();
+      const data: ApiResponse = await response.json();
       
       if (data.success && data.apps) {
         return data.apps.map(toGeneratedApp);
@@ -92,11 +76,11 @@ export const canvasAppsService = {
   },
 
   // Save a new app to database
-  async saveApp(app: GeneratedApp): Promise<GeneratedApp | null> {
+  async saveApp(app): Promise {
     try {
       const response = await fetch(API_BASE, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         credentials: 'include',
         body: JSON.stringify(toDbFormat(app)),
       });
@@ -109,7 +93,7 @@ export const canvasAppsService = {
         throw new Error('Failed to save app');
       }
       
-      const data: ApiResponse<CanvasAppData> = await response.json();
+      const data: ApiResponse = await response.json();
       
       if (data.success && data.app) {
         return toGeneratedApp(data.app);
@@ -123,11 +107,11 @@ export const canvasAppsService = {
   },
 
   // Update an existing app in database
-  async updateApp(id: string, updates: Partial<GeneratedApp>): Promise<GeneratedApp | null> {
+  async updateApp(id, updates: Partial): Promise {
     try {
       const response = await fetch(`${API_BASE}/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         credentials: 'include',
         body: JSON.stringify({
           name: updates.name,
@@ -146,7 +130,7 @@ export const canvasAppsService = {
         throw new Error('Failed to update app');
       }
       
-      const data: ApiResponse<CanvasAppData> = await response.json();
+      const data: ApiResponse = await response.json();
       
       if (data.success && data.app) {
         return toGeneratedApp(data.app);
@@ -160,7 +144,7 @@ export const canvasAppsService = {
   },
 
   // Delete an app from database
-  async deleteApp(id: string): Promise<boolean> {
+  async deleteApp(id): Promise {
     try {
       const response = await fetch(`${API_BASE}/${id}`, {
         method: 'DELETE',
@@ -183,7 +167,7 @@ export const canvasAppsService = {
   },
 
   // Delete all apps from database
-  async clearAll(): Promise<boolean> {
+  async clearAll(): Promise {
     try {
       const response = await fetch(API_BASE, {
         method: 'DELETE',
