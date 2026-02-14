@@ -14,31 +14,11 @@ const BACKEND_API_URL =
   'http://localhost:3005';
 
 // ═══════════════════════════════════════════════════════════════════
-// TYPE DEFINITIONS
+// TYPE DEFINITIONS (JSDoc)
+// ToolDefinition: { name: string, description: string, input_schema: { type: 'object', properties: {}, required?: string[] } }
+// ToolCall: { id: string, name: string, input: {} }
+// StreamResult: { success: boolean, text: string, finishReason: string, toolCalls?: ToolCall[] }
 // ═══════════════════════════════════════════════════════════════════
-
-export interface ToolDefinition {
-  name: string;
-  description: string;
-  input_schema: {
-    type: 'object';
-    properties: Record<string, any>;
-    required?: string[];
-  };
-}
-
-export interface ToolCall {
-  id: string;
-  name: string;
-  input: Record<string, any>;
-}
-
-export interface StreamResult {
-  success: boolean;
-  text: string;
-  finishReason: string;
-  toolCalls?: ToolCall[];
-}
 
 // ═══════════════════════════════════════════════════════════════════
 // TOOL DEFINITIONS — Anthropic format (input_schema)
@@ -46,7 +26,7 @@ export interface StreamResult {
 // The LLM sees these and decides when to use them.
 // ═══════════════════════════════════════════════════════════════════
 
-export const TOOL_DEFINITIONS: ToolDefinition[] = [
+export const TOOL_DEFINITIONS = [
   // ───────────────────────────────────────────────────────────────
   // CORE TOOLS
   // ───────────────────────────────────────────────────────────────
@@ -1623,9 +1603,9 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
  * Anthropic: { name, description, input_schema }
  * OpenAI:    { type: "function", function: { name, description, parameters } }
  */
-export function getToolsForOpenAI(tools: ToolDefinition[]) {
+export function getToolsForOpenAI(tools) {
   return tools.map((t) => ({
-    type: 'function' as const,
+    type: 'function',
     function: {
       name: t.name,
       description: t.description,
@@ -1643,12 +1623,7 @@ export function getToolsForOpenAI(tools: ToolDefinition[]) {
  * The backend's agent-tools-service.js handles the actual execution
  * (DuckDuckGo search, DALL-E calls, file operations, code sandbox, etc.)
  */
-export async function executeToolCall(
-  toolName: string,
-  toolInput: Record<string, any>,
-  userId: string,
-  agentId?: string
-): Promise<{ success: boolean; data?: any; error?: string }> {
+export async function executeToolCall(toolName, toolInput, userId, agentId) {
   try {
     console.log(`[tool-exec] Calling backend: ${toolName}`);
     const response = await fetch(
@@ -1685,6 +1660,6 @@ export async function executeToolCall(
     };
   } catch (error) {
     console.error(`[tool-exec] ${toolName} failed:`, error);
-    return { success: false, error: (error as Error).message };
+    return { success: false, error: error?.message || String(error) };
   }
 }
