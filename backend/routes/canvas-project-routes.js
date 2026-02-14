@@ -5,7 +5,7 @@
 
 import express from 'express';
 import { body, param, validationResult } from 'express-validator';
-import CanvasFileManager from '../services/canvas/canvas-file-manager.js';
+import CanvasFileManager from '../services/canvas-file-manager.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();

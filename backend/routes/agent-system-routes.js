@@ -4,19 +4,19 @@
  */
 
 import express from 'express';
-import orchestrator from '../services/agent-system/orchestrator.js';
-import codeExecutionService from '../services/agent-system/code-execution-service.js';
+import orchestrator from '../services/orchestrator.js';
+import codeExecutionService from '../services/code-execution-service.js';
 
 // Import individual agents for direct access
-import CodeGenerationAgent from '../services/agent-system/agents/code-generation-agent.js';
-import RefactorAgent from '../services/agent-system/agents/refactor-agent.js';
-import DebugAgent from '../services/agent-system/agents/debug-agent.js';
-import TestAgent from '../services/agent-system/agents/test-agent.js';
-import BuildAgent from '../services/agent-system/agents/build-agent.js';
-import DeployAgent from '../services/agent-system/agents/deploy-agent.js';
-import FileSystemAgent from '../services/agent-system/agents/filesystem-agent.js';
-import UIAgent from '../services/agent-system/agents/ui-agent.js';
-import DocumentationAgent from '../services/agent-system/agents/documentation-agent.js';
+import CodeGenerationAgent from '../services/code-generation-agent.js';
+import RefactorAgent from '../services/refactor-agent.js';
+import DebugAgent from '../services/debug-agent.js';
+import TestAgent from '../services/test-agent.js';
+import BuildAgent from '../services/build-agent.js';
+import DeployAgent from '../services/deploy-agent.js';
+import FileSystemAgent from '../services/filesystem-agent.js';
+import UIAgent from '../services/ui-agent.js';
+import DocumentationAgent from '../services/documentation-agent.js';
 
 const router = express.Router();
 

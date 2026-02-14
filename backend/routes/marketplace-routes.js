@@ -5,9 +5,9 @@
 
 import express from 'express';
 import crypto from 'crypto';
-import pluginSDK from '../services/marketplace/plugin-sdk.js';
-import sandboxLoader from '../services/marketplace/sandbox-loader.js';
-import permissionSystem from '../services/marketplace/permission-system.js';
+import pluginSDK from '../services/plugin-sdk.js';
+import sandboxLoader from '../services/sandbox-loader.js';
+import permissionSystem from '../services/permission-system.js';
 
 const router = express.Router();
 

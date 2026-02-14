@@ -6,9 +6,9 @@
  */
 
 import express from 'express';
-import ragEngine from '../services/ai-core/rag-engine.js';
-import langChainService from '../services/ai-core/langchain-service.js';
-import langGraphService from '../services/ai-core/langgraph-service.js';
+import ragEngine from '../services/rag-engine.js';
+import langChainService from '../services/langchain-service.js';
+import langGraphService from '../services/langgraph-service.js';
 
 const router = express.Router();
 

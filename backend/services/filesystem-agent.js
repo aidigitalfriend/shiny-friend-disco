@@ -480,7 +480,7 @@ Return a JSON response:
 
     try {
       // Import canvas manager dynamically to avoid circular dependencies
-      const { default: CanvasFileManager } = await import('../../canvas/canvas-file-manager.js');
+      const { default: CanvasFileManager } = await import('./canvas-file-manager.js');
       const canvasManager = new CanvasFileManager();
 
       if (taskLower.includes('list') || taskLower.includes('show projects')) {
