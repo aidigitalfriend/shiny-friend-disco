@@ -10,18 +10,18 @@ import OpenAI from 'openai';
 import Anthropic from '@anthropic-ai/sdk';
 
 // Import specialized agents
-import CodeGenerationAgent from './agents/code-generation-agent.js';
-import RefactorAgent from './agents/refactor-agent.js';
-import DebugAgent from './agents/debug-agent.js';
-import TestAgent from './agents/test-agent.js';
-import BuildAgent from './agents/build-agent.js';
-import DeployAgent from './agents/deploy-agent.js';
-import FileSystemAgent from './agents/filesystem-agent.js';
-import UIAgent from './agents/ui-agent.js';
-import DocumentationAgent from './agents/documentation-agent.js';
+import CodeGenerationAgent from './code-generation-agent.js';
+import RefactorAgent from './refactor-agent.js';
+import DebugAgent from './debug-agent.js';
+import TestAgent from './test-agent.js';
+import BuildAgent from './build-agent.js';
+import DeployAgent from './deploy-agent.js';
+import FileSystemAgent from './filesystem-agent.js';
+import UIAgent from './ui-agent.js';
+import DocumentationAgent from './documentation-agent.js';
 
 // Import AI Core services
-import ragEngine from '../ai-core/rag-engine.js';
+import ragEngine from './rag-engine.js';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
