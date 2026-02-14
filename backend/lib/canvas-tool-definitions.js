@@ -546,7 +546,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_dev_filesystem',
     description:
       'Project filesystem intelligence — tree views, file stats, diffs, duplicates, disk usage.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -571,7 +571,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_dev_search',
     description:
       'Advanced search — grep, find by name/content, regex search, find-and-replace.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -597,7 +597,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_dev_intelligence',
     description:
       'Code intelligence — symbols, references, definitions, language detection, imports, framework detection, outline.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -624,7 +624,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_dev_debug',
     description:
       'Debugging — error parsing, stack traces, lint, dependency audit, dead code, TODOs, env checking.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -653,7 +653,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_web_analyze',
     description:
       'Web analysis — HTML validation, CSS analysis, accessibility (WCAG), responsive, SEO, performance, bundle.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -679,7 +679,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_web_scaffold',
     description:
       'Generate scaffolding — components, routes, forms, auth flows, state stores, API clients, hooks.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -708,7 +708,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_web_optimize',
     description:
       'Web optimization — meta tags, sitemaps, robots.txt, manifest, service workers, caching strategies.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -736,7 +736,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_web_transform',
     description:
       'Web transforms — Tailwind config, dark mode, PWA, responsive wrapper, animations.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -762,7 +762,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_agent_memory',
     description:
       'Persistent agent memory — save, retrieve, clear, search, and get stats on stored knowledge.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -782,7 +782,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_agent_safety',
     description:
       'Permission and safety checks — request approval, check permissions, validate actions, audit log.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -810,7 +810,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_agent_ui',
     description:
       'UI notifications — show messages/warnings/errors, ask user questions, display toasts, progress.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -843,7 +843,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_agent_control',
     description:
       'Agent mode and task control — switch modes, get state, plan/delegate/cancel tasks.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
@@ -875,7 +875,7 @@ export const CANVAS_TOOLS = [
     name: 'canvas_editor_select',
     description:
       'Editor selection and cursor — get selection, insert at cursor, replace selection, get cursor position.',
-    parameters: {
+    input_schema: {
       type: 'object',
       properties: {
         action: {
