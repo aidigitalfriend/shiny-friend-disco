@@ -2799,10 +2799,42 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           );
                         },
                         // Custom link styling for readability in both themes
-                        // Shows confirmation dialog before opening
+                        // File download links trigger direct download; others show confirmation dialog
                         a({ children, href, ...props }) {
                           if (!href) {
                             return <span {...props}>{children}</span>;
+                          }
+                          // Direct download for agent file links
+                          const isFileDownload = href.includes('/api/agents/files/download') || href.includes('/api/uploads/');
+                          if (isFileDownload) {
+                            const filename = new URLSearchParams(href.split('?')[1] || '').get('path')?.split('/').pop() || 'download';
+                            return (
+                              <button
+                                onClick={async () => {
+                                  try {
+                                    const res = await fetch(href);
+                                    const blob = await res.blob();
+                                    const url = URL.createObjectURL(blob);
+                                    const a = document.createElement('a');
+                                    a.href = url;
+                                    a.download = filename;
+                                    document.body.appendChild(a);
+                                    a.click();
+                                    document.body.removeChild(a);
+                                    URL.revokeObjectURL(url);
+                                  } catch (err) {
+                                    console.error('Download failed:', err);
+                                  }
+                                }}
+                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium text-sm transition cursor-pointer border-none"
+                                title={`Download ${filename}`}
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                📥 Download {filename}
+                              </button>
+                            );
                           }
                           return (
                             <button
@@ -3512,41 +3544,76 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         </div>
       )}
 
-      {/* Link Confirmation Dialog */}
-      {pendingLink && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4 shadow-2xl border border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">
-              🔗 Open External Link?
-            </h3>
-            <div className="bg-gray-50 rounded-lg p-3 mb-4 border border-gray-200 break-all">
-              <p className="text-sm font-mono text-gray-600">{pendingLink.url}</p>
-            </div>
-            <p className="text-gray-600 text-sm mb-6">
-              This will open in a new tab. Are you sure you want to continue?
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setPendingLink(null)}
-                className="flex-1 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-900 rounded-lg font-medium transition"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  if (pendingLink.url) {
-                    window.open(pendingLink.url, '_blank', 'noopener,noreferrer');
-                  }
-                  setPendingLink(null);
-                }}
-                className="flex-1 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition"
-              >
-                Open Link
-              </button>
+      {/* Link Confirmation Dialog — file downloads get Download button, external links get Open */}
+      {pendingLink && (() => {
+        const isFileDownload = pendingLink.url.includes('/api/agents/files/download') || pendingLink.url.includes('/api/uploads/');
+        const filename = isFileDownload
+          ? new URLSearchParams(pendingLink.url.split('?')[1] || '').get('path')?.split('/').pop() || 'file'
+          : '';
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+            <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4 shadow-2xl border border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                {isFileDownload ? '📥 Download File?' : '🔗 Open External Link?'}
+              </h3>
+              <div className="bg-gray-50 rounded-lg p-3 mb-4 border border-gray-200 break-all">
+                <p className="text-sm font-mono text-gray-600">
+                  {isFileDownload ? filename : pendingLink.url}
+                </p>
+              </div>
+              <p className="text-gray-600 text-sm mb-6">
+                {isFileDownload
+                  ? `Download ${filename} to your device?`
+                  : 'This will open in a new tab. Are you sure you want to continue?'}
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setPendingLink(null)}
+                  className="flex-1 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-900 rounded-lg font-medium transition"
+                >
+                  Cancel
+                </button>
+                {isFileDownload ? (
+                  <button
+                    onClick={async () => {
+                      try {
+                        const res = await fetch(pendingLink.url);
+                        const blob = await res.blob();
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                      } catch (err) {
+                        console.error('Download failed:', err);
+                      }
+                      setPendingLink(null);
+                    }}
+                    className="flex-1 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition"
+                  >
+                    📥 Download File
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      if (pendingLink.url) {
+                        window.open(pendingLink.url, '_blank', 'noopener,noreferrer');
+                      }
+                      setPendingLink(null);
+                    }}
+                    className="flex-1 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition"
+                  >
+                    Open Link
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Voice Chat Upgrade Modal */}
       {showVoiceUpgradeModal && (
