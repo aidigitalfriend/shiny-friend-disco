@@ -319,7 +319,7 @@ router.post('/', async (req, res) => {
           role: 'system',
           content:
             finalSystemPrompt +
-            '\n\nYou have access to tools that you can use when appropriate. For files, include a download link: [filename](url).' +
+            '\n\nYou have access to tools that you can use when appropriate. After file/image tools run, the UI AUTOMATICALLY renders download buttons. Do NOT include any download URLs or links in your text response — just describe what was created.' +
             '\n\nCRITICAL — CODE REQUESTS:' +
             '\n- When a user asks you to "write code", "show code", "give me code", or similar, ALWAYS write the code DIRECTLY in your chat response using markdown code blocks (```language ... ```). Do NOT use the create_file tool.' +
             '\n- Only use create_file when the user EXPLICITLY asks to "save a file", "create a file", "download a file", or "make me a file I can download".' +

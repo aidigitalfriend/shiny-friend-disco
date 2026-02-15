@@ -2941,8 +2941,20 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           if (!href) {
                             return <span {...props}>{children}</span>;
                           }
-                          // Direct download for agent file links
-                          const isFileDownload = href.includes('/api/agents/files/download') || href.includes('/api/uploads/');
+                          // Detect any download-like URL (including hallucinated domains)
+                          // Patterns: /api/agents/files/download, api.agents.com/files/download, etc.
+                          const downloadPattern = /files\/download\?/i;
+                          let resolvedHref = href;
+                          let isFileDownload = href.includes('/api/agents/files/download') || href.includes('/api/uploads/');
+                          // Fix hallucinated external download URLs → rewrite to local relative path
+                          if (!isFileDownload && downloadPattern.test(href)) {
+                            const qIdx = href.indexOf('files/download?');
+                            if (qIdx !== -1) {
+                              resolvedHref = '/api/agents/' + href.slice(qIdx);
+                              isFileDownload = true;
+                            }
+                          }
+                          href = resolvedHref;
                           if (isFileDownload) {
                             const filename = new URLSearchParams(href.split('?')[1] || '').get('path')?.split('/').pop() || 'download';
                             return (
@@ -3622,7 +3634,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
       {/* Link Confirmation Dialog — file downloads get Download button, external links get Open */}
       {pendingLink && (() => {
-        const isFileDownload = pendingLink.url.includes('/api/agents/files/download') || pendingLink.url.includes('/api/uploads/');
+        const isFileDownload = pendingLink.url.includes('/api/agents/files/download') || pendingLink.url.includes('/api/uploads/') || /files\/download\?/i.test(pendingLink.url);
         const filename = isFileDownload
           ? new URLSearchParams(pendingLink.url.split('?')[1] || '').get('path')?.split('/').pop() || 'file'
           : '';
