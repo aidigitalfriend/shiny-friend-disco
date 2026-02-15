@@ -930,21 +930,29 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       if (response.ok) {
         const data = await response.json();
         if (data.success && data.sessions.length > 0) {
-          const formattedSessions = data.sessions.map((session: any) => ({
-            id: session.id,
-            name: session.name,
-            messages: session.messages
-              ? session.messages.map((msg: any) => ({
-                  id: msg.id || `msg-${Date.now()}-${Math.random()}`,
-                  role: msg.role,
-                  content: msg.content,
-                  timestamp: new Date(msg.timestamp || msg.createdAt),
-                }))
-              : [],
-            lastMessage: session.lastMessage,
-            messageCount: session.messageCount,
-            updatedAt: new Date(session.updatedAt),
-          }));
+          // Deduplicate sessions by id (in case of any DB-level duplicates)
+          const seen = new Set<string>();
+          const formattedSessions = data.sessions
+            .filter((session: any) => {
+              if (seen.has(session.id)) return false;
+              seen.add(session.id);
+              return true;
+            })
+            .map((session: any) => ({
+              id: session.id,
+              name: session.name,
+              messages: session.messages
+                ? session.messages.map((msg: any) => ({
+                    id: msg.id || `msg-${Date.now()}-${Math.random()}`,
+                    role: msg.role,
+                    content: msg.content,
+                    timestamp: new Date(msg.timestamp || msg.createdAt),
+                  }))
+                : [],
+              lastMessage: session.lastMessage,
+              messageCount: session.messageCount,
+              updatedAt: new Date(session.updatedAt),
+            }));
 
           setSessions(formattedSessions);
           setActiveSessionId(formattedSessions[0].id);
@@ -2051,14 +2059,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       if (!messageText.trim() && messageAttachments.length === 0) return;
       if (!activeSession || isLoading) return;
 
-      // Check if this session already exists in database (has been loaded from API)
-      // If not, it means it's a new session that needs to be created
-      const existingSession = sessions.find((s) => s.id === activeSession.id);
-      // Treat session as "new local" if it doesn't exist, has no real messages,
-      // or still has the default local ID (session-1, session-2, etc.)
+      // Only create a new DB session if this is a purely local session
+      // (e.g., the default "session-1" that hasn't been saved to DB yet).
+      // Sessions loaded from DB already exist — do NOT re-create them,
+      // even if their messages haven't been fetched into local state yet.
       const hasLocalId = /^session-\d+$/.test(activeSession.id);
-      const isNewLocalSession =
-        !existingSession || existingSession.messages.length <= 1 || hasLocalId;
+      const isNewLocalSession = hasLocalId;
 
       console.log('[DEBUG] sendMessageWithText:', {
         activeSessionId: activeSession.id,
