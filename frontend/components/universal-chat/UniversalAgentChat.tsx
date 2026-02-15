@@ -130,6 +130,25 @@ interface ExtractedImage {
   alt: string;
 }
 
+// Generate a short topic title from a user message (max 50 chars, trimmed to word boundary)
+const generateSessionTitle = (messageText: string): string => {
+  // Strip markdown, extra whitespace, and common prefixes
+  const cleaned = messageText
+    .replace(/[#*_~`>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!cleaned) return 'New Chat';
+
+  // If short enough, use as-is
+  if (cleaned.length <= 50) return cleaned;
+
+  // Trim to 50 chars at word boundary
+  const truncated = cleaned.slice(0, 50);
+  const lastSpace = truncated.lastIndexOf(' ');
+  return (lastSpace > 20 ? truncated.slice(0, lastSpace) : truncated) + '…';
+};
+
 // Remove roleplay action text (like *shifts slightly*, *Throws hands dramatically*, etc.)
 // These are the AI's internal "brain" actions that shouldn't be shown to users
 const cleanRoleplayActions = (content: string): string => {
@@ -1031,7 +1050,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     );
     try {
       const body: Record<string, any> = {
-        name: `Conversation ${sessions.length + 1}`,
+        name: 'New Chat',
         agentId: agent.id, // Always include agentId for proper separation
       };
 
@@ -1116,10 +1135,22 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     [activeSessionId]
   );
 
-  const handleRenameSession = useCallback((id: string, newName: string) => {
+  const handleRenameSession = useCallback(async (id: string, newName: string) => {
     setSessions((prev) =>
       prev.map((s) => (s.id === id ? { ...s, name: newName } : s))
     );
+
+    // Persist rename to backend
+    try {
+      await fetch(`/api/chat/sessions/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ title: newName }),
+      });
+    } catch (err) {
+      console.error('Failed to persist session rename:', err);
+    }
   }, []);
 
   const handleFeedback = useCallback(
@@ -2037,13 +2068,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
       let sessionIdToUse = activeSession.id;
       if (authState.isAuthenticated && isNewLocalSession) {
+        // Generate topic title from the first user message
+        const topicTitle = generateSessionTitle(messageText);
+
         try {
           const resp = await fetch('/api/chat/sessions', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify({
-              name: activeSession.name || `Conversation with ${agent.name}`,
+              name: topicTitle,
               agentId: agent.id,
             }),
           });
@@ -2051,10 +2085,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             const data = await resp.json();
             if (data.success && data.session) {
               sessionIdToUse = data.session.id;
-              // Update local session with the DB ID
+              // Update local session with the DB ID and topic-based name
               setSessions((prev) =>
                 prev.map((s) =>
-                  s.id === activeSession.id ? { ...s, id: data.session.id } : s
+                  s.id === activeSession.id ? { ...s, id: data.session.id, name: topicTitle } : s
                 )
               );
               setActiveSessionId(data.session.id);

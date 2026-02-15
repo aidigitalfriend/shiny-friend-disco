@@ -175,7 +175,7 @@ router.put('/:sessionId', authenticateUser, async (req, res) => {
     const userId = req.userId;
 
     const updateData = {};
-    if (title !== undefined) updateData.title = title;
+    if (title !== undefined) updateData.name = title;
     if (isActive !== undefined) updateData.isActive = isActive;
 
     const session = await prisma.chatSession.updateMany({
