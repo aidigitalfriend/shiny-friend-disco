@@ -757,6 +757,33 @@ router.post('/', async (req, res) => {
         }
 
         // ═══════════════════════════════════════════════════════════════════
+        // Helper: Build file_data for file tool preview panels on frontend
+        const FILE_TOOLS = new Set(['create_file', 'write_file', 'modify_file', 'read_file']);
+        function buildFileData(toolName, toolArgs, toolResult) {
+          if (!FILE_TOOLS.has(toolName) || !toolResult.success) return undefined;
+          try {
+            // For create/write/modify, content comes from args; for read, from result
+            let content, filename, path, folder;
+            if (toolName === 'read_file') {
+              const data = typeof toolResult.data === 'string' ? JSON.parse(toolResult.data) : toolResult.data;
+              content = data?.content || '';
+              filename = data?.filename || toolArgs?.filename || 'file';
+              path = data?.path || undefined;
+            } else {
+              content = toolArgs?.content || '';
+              filename = toolArgs?.filename || 'file';
+              path = toolArgs?.folder ? `${toolArgs.folder}/${filename}` : `/${filename}`;
+              folder = toolArgs?.folder || '';
+            }
+            // Truncate content for SSE (max 50KB to avoid SSE payload issues)
+            if (content && content.length > 50000) content = content.substring(0, 50000) + '\n... [truncated]';
+            return { filename, path, folder, content, tool: toolName };
+          } catch (e) {
+            console.warn('[buildFileData] Failed to extract file data:', e.message);
+            return undefined;
+          }
+        }
+
         // CASCADE EXECUTION — Never fail, exhaust ALL providers
         // With tool calling loop: model calls tools → backend executes → results fed back
         // ═══════════════════════════════════════════════════════════════════
@@ -930,8 +957,8 @@ router.post('/', async (req, res) => {
                         });
                         continue;
                       }
-                      // Emit structured tool_call event to frontend
-                      res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: tc.input })}
+                      // Emit structured tool_call event to frontend (strip content from file tools to keep SSE small)
+                      res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: FILE_TOOLS.has(tc.name) ? { filename: tc.input?.filename, folder: tc.input?.folder } : tc.input })}
 
 `);
                       console.log(
@@ -949,8 +976,9 @@ router.post('/', async (req, res) => {
                           ? toolResult.data
                           : JSON.stringify(toolResult.data, null, 2)
                         : `Error: ${toolResult.error}`;
-                      // Emit structured tool_result event to frontend
-                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200) })}
+                      // Emit structured tool_result event to frontend — include file_data for file ops
+                      const fileDataAnth = buildFileData(tc.name, tc.input, toolResult);
+                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataAnth ? { file_data: fileDataAnth } : {}) })}
 
 `);
                       // Track consecutive tool failures
@@ -1013,8 +1041,8 @@ router.post('/', async (req, res) => {
                         });
                         continue;
                       }
-                      // Emit structured tool_call event to frontend
-                      res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: tc.input })}
+                      // Emit structured tool_call event to frontend (strip content from file tools to keep SSE small)
+                      res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: FILE_TOOLS.has(tc.name) ? { filename: tc.input?.filename, folder: tc.input?.folder } : tc.input })}
 
 `);
                       console.log(
@@ -1032,8 +1060,9 @@ router.post('/', async (req, res) => {
                           ? toolResult.data
                           : JSON.stringify(toolResult.data, null, 2)
                         : `Error: ${toolResult.error}`;
-                      // Emit structured tool_result event to frontend
-                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200) })}
+                      // Emit structured tool_result event to frontend — include file_data for file ops
+                      const fileDataOAI = buildFileData(tc.name, tc.input, toolResult);
+                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}) })}
 
 `);
                       // Track consecutive tool failures

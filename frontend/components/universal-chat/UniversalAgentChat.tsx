@@ -32,6 +32,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSubscriptionStatus } from '@/hooks/useSubscriptionStatus';
 // Image import removed — using native <img> for external URLs (DALL-E, S3) to avoid Next.js proxy issues
 import { FormattedTime } from '@/components/FormattedDateTime';
+import { FileOperationsPanel, detectLanguage } from './FilePreviewPanel';
+import type { FileOperation } from './FilePreviewPanel';
 
 interface MessageAttachment {
   name: string;
@@ -48,6 +50,7 @@ interface Message {
   isStreaming?: boolean;
   codeBlocks?: CodeBlock[];
   attachments?: MessageAttachment[]; // Store attachments separately for display
+  fileOperations?: FileOperation[]; // File operations from tool calls
 }
 
 interface ChatSession {
@@ -2228,6 +2231,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         const decoder = new TextDecoder();
         let fullContent = '';
         let buffer = '';
+        const fileOps: FileOperation[] = [];
 
         while (true) {
           const { done, value } = await reader.read();
@@ -2288,6 +2292,23 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   const resultIcon = data.success ? '✅' : '❌';
                   const resultInfo = `\n${resultIcon} **${data.tool_name}** ${data.success ? 'completed' : 'failed'}\n\n`;
                   fullContent += resultInfo;
+
+                  // Capture file operation data for preview panel
+                  if (data.file_data && data.success) {
+                    const fd = data.file_data;
+                    fileOps.push({
+                      id: `fileop-${Date.now()}-${fileOps.length}`,
+                      tool: fd.tool || data.tool_name,
+                      filename: fd.filename || 'file',
+                      path: fd.path,
+                      folder: fd.folder,
+                      content: fd.content || '',
+                      language: detectLanguage(fd.filename || 'file'),
+                      success: true,
+                      timestamp: new Date(),
+                    });
+                  }
+
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === sessionIdToUse
@@ -2295,7 +2316,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                             ...s,
                             messages: s.messages.map((m) =>
                               m.id === assistantMessageId
-                                ? { ...m, content: fullContent }
+                                ? { ...m, content: fullContent, fileOperations: [...fileOps] }
                                 : m
                             ),
                           }
@@ -2316,6 +2337,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                     ...m,
                                     content: fullContent,
                                     isStreaming: false,
+                                    fileOperations: fileOps.length > 0 ? [...fileOps] : undefined,
                                   }
                                 : m
                             ),
@@ -3120,6 +3142,22 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     <span className="inline-block w-2 h-5 ml-1 bg-current animate-pulse rounded-sm" />
                   )}
                 </div>
+
+                {/* File operation preview panels */}
+                {message.role === 'assistant' && message.fileOperations && message.fileOperations.length > 0 && (
+                  <FileOperationsPanel
+                    fileOps={message.fileOperations}
+                    onOpenFile={(fileOp) => {
+                      // Open file in a new browser tab for viewing/editing
+                      const blob = new Blob([fileOp.content], { type: 'text/plain' });
+                      const url = URL.createObjectURL(blob);
+                      window.open(url, '_blank');
+                      // Also try to open in canvas editor if available
+                      const canvasUrl = `/apps/canvas?file=${encodeURIComponent(fileOp.path || fileOp.filename)}`;
+                      window.open(canvasUrl, 'canvas-editor');
+                    }}
+                  />
+                )}
 
 
 
