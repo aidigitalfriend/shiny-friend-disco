@@ -1384,21 +1384,27 @@ export async function executeToolCall(toolName, toolInput, userId, agentId) {
   }
 }
 
-// Tool count summary
+// ═══════════════════════════════════════════════════════════════════
+// TOOL CATEGORIES — 67 tools, organized by domain
+// Must stay in sync with TOOL_DEFINITIONS above.
+// ═══════════════════════════════════════════════════════════════════
 const TOOL_CATEGORIES = {
   'General/Utility': [
     'web_search',
     'fetch_url',
-    'get_current_time',
+    'execute_code',
     'calculate',
+    'get_current_time',
     'get_weather',
   ],
   'File & Folder': [
     'create_file',
     'read_file',
     'modify_file',
+    'write_file',
     'delete_file',
     'list_files',
+    'file_exists',
     'create_folder',
     'list_folders',
     'move_file',
@@ -1406,53 +1412,68 @@ const TOOL_CATEGORIES = {
     'rename_file',
     'zip_files',
     'unzip_files',
+    'get_project_tree',
   ],
   'Document/Text': [
     'parse_pdf',
     'parse_docx',
     'parse_csv',
-    'parse_markdown',
-    'extract_text',
+    'transcribe_audio',
   ],
-  Image: [
-    'analyze_image',
-    'view_image',
-    'edit_image',
-    'resize_image',
-    'crop_image',
-    'convert_image',
-    'ocr_image',
+  'Image Processing': [
+    'image_create',
+    'image_transform',
+    'image_convert',
+    'image_compose',
+    'image_filter',
+    'image_analyze',
+    'image_batch',
+    'image_background',
+    'image_face',
+    'image_ai',
+    'image_export',
     'generate_image',
   ],
-  Video: [
-    'analyze_video',
+  'Video Processing': [
+    'video_transform',
+    'video_convert',
+    'video_analyze',
+    'video_overlay',
+    'video_filter',
+    'video_audio',
+    'video_ai',
+    'video_batch',
     'generate_video',
-    'trim_video',
-    'extract_frames',
-    'convert_video',
   ],
-  Audio: ['analyze_audio', 'transcribe_audio', 'convert_audio'],
-  'Code/Project': [
-    'analyze_code',
-    'format_code',
-    'lint_code',
-    'parse_ast',
-    'refactor_code',
-    'generate_code',
-    'run_code',
-    'test_code',
+  'Archive/ZIP': [
+    'archive_core',
+    'archive_edit',
+    'archive_structure',
+    'archive_security',
+    'archive_bulk',
+    'archive_convert',
+    'archive_intelligence',
+    'archive_deploy',
   ],
-  'Search/Memory': [
-    'embed_content',
-    'semantic_search',
-    'store_vectors',
-    'cache_set',
-    'cache_get',
-    'save_memory',
-    'load_memory',
+  'Dev Tools': [
+    'dev_filesystem',
+    'dev_search',
+    'dev_intelligence',
+    'dev_debug',
   ],
-  'Storage/Cloud': ['upload_object', 'download_object', 'delete_object'],
-  Security: ['run_in_sandbox', 'validate_permissions'],
+  'Web/Frontend': [
+    'web_analyze',
+    'web_scaffold',
+    'web_optimize',
+    'web_transform',
+  ],
+  'Agent Intelligence': [
+    'agent_memory',
+    'agent_safety',
+    'agent_ui',
+    'agent_control',
+    'editor_select',
+  ],
 };
 
 /**
@@ -6093,135 +6114,54 @@ export function formatToolResults(results) {
 
 /**
  * Get tool descriptions for system prompt
+ * Auto-generated from TOOL_DEFINITIONS — always in sync.
  */
 export function getToolDescriptions() {
-  return `
-## Available Tools (70+ capabilities)
+  // Build category → tools mapping
+  const categoryTools = {};
+  for (const [cat, names] of Object.entries(TOOL_CATEGORIES)) {
+    categoryTools[cat] = names
+      .map((n) => TOOL_DEFINITIONS.find((t) => t.name === n))
+      .filter(Boolean);
+  }
 
-Use this format to invoke tools:
-[TOOL:tool_name]{"param1": "value1", "param2": "value2"}
+  // Category emoji map
+  const emoji = {
+    'General/Utility': '🔧',
+    'File & Folder': '📁',
+    'Document/Text': '📄',
+    'Image Processing': '🖼️',
+    'Video Processing': '🎥',
+    'Archive/ZIP': '📦',
+    'Dev Tools': '💻',
+    'Web/Frontend': '🌐',
+    'Agent Intelligence': '🤖',
+  };
 
-### 🔧 UTILITY TOOLS
-- **web_search** — Search the web: [TOOL:web_search]{"query": "latest AI news"}
-- **fetch_url** — Fetch webpage content: [TOOL:fetch_url]{"url": "https://example.com"}
-- **get_current_time** — Current date/time: [TOOL:get_current_time]{"timezone": "America/New_York"}
-- **calculate** — Math calculations: [TOOL:calculate]{"expression": "sqrt(144) + 5^2"}
-- **get_weather** — Weather forecast: [TOOL:get_weather]{"location": "London", "units": "metric"}
+  let desc = `## Available Tools (${TOOL_DEFINITIONS.length} capabilities)\n\n`;
+  desc += `Use this format to invoke tools:\n[TOOL:tool_name]{"param1": "value1", "param2": "value2"}\n\n`;
 
-### 📁 FILE & FOLDER TOOLS
-- **create_file** — Create a file: [TOOL:create_file]{"filename": "script.py", "content": "print('Hi!')", "folder": ""}
-- **read_file** — Read file contents: [TOOL:read_file]{"filename": "notes.txt"}
-- **write_file** — Create or overwrite: [TOOL:write_file]{"filename": "app.js", "content": "...", "folder": "src"}
-- **modify_file** — Edit file: [TOOL:modify_file]{"filename": "app.js", "content": "new text", "mode": "replace|append|find_replace|insert_at_line"}
-- **list_files** — List files: [TOOL:list_files]{"folder": "documents"}
-- **delete_file** — Delete a file: [TOOL:delete_file]{"filename": "old.txt"}
-- **file_exists** — Check existence: [TOOL:file_exists]{"path": "config.json"}
-- **get_project_tree** — Directory tree: [TOOL:get_project_tree]{"folder": "", "max_depth": 3}
-- **create_folder** — Create folder: [TOOL:create_folder]{"path": "projects/new"}
-- **list_folders** — List subfolders: [TOOL:list_folders]{"folder": ""}
-- **move_file** / **copy_file** / **rename_file** — File operations
-- **zip_files** — Compress to ZIP: [TOOL:zip_files]{"files": ["a.txt", "b.txt"], "output": "archive.zip"}
-- **unzip_files** — Extract ZIP: [TOOL:unzip_files]{"file": "archive.zip", "destination": "extracted"}
+  for (const [cat, tools] of Object.entries(categoryTools)) {
+    desc += `### ${emoji[cat] || '🔹'} ${cat}\n`;
+    for (const t of tools) {
+      // Build a compact param hint from required fields
+      const props = t.input_schema?.properties || {};
+      const req = t.input_schema?.required || [];
+      const params = req.length
+        ? req.map((r) => `"${r}": "..."`).join(', ')
+        : Object.keys(props).slice(0, 2).map((k) => `"${k}": "..."`).join(', ');
+      desc += `- **${t.name}** — ${t.description.split('.')[0]}. Example: [TOOL:${t.name}]{${params}}\n`;
+    }
+    desc += '\n';
+  }
 
-### 📄 DOCUMENT PARSING
-- **parse_pdf** — Extract from PDF: [TOOL:parse_pdf]{"file": "document.pdf"}
-- **parse_docx** — Extract from DOCX: [TOOL:parse_docx]{"file": "report.docx"}
-- **parse_csv** — Parse CSV data: [TOOL:parse_csv]{"file": "data.csv", "limit": 50}
-- **parse_markdown** — Render Markdown: [TOOL:parse_markdown]{"content": "# Hello"}
-- **extract_text** — Auto-detect and extract: [TOOL:extract_text]{"file": "document.pdf"}
-
-### 🖼️ IMAGE TOOLS
-- **generate_image** — AI image (DALL-E 3): [TOOL:generate_image]{"prompt": "sunset over mountains", "style": "realistic"}
-  Styles: realistic, artistic, anime, oil-painting, watercolor, digital-art, 3d-render, pixel-art
-- **view_image** — Image metadata: [TOOL:view_image]{"file": "photo.jpg"}
-- **resize_image** — Resize: [TOOL:resize_image]{"file": "photo.jpg", "width": 800, "height": 600}
-- **crop_image** — Crop region: [TOOL:crop_image]{"file": "photo.jpg", "x": 100, "y": 100, "width": 400, "height": 300}
-- **edit_image** — Apply filters: [TOOL:edit_image]{"file": "photo.jpg", "operations": [{"name": "blur", "value": 3}, "grayscale"]}
-- **convert_image** — Convert format: [TOOL:convert_image]{"image_url": "photo.jpg", "format": "png"}
-- **ocr_image** — Extract text (OCR): [TOOL:ocr_image]{"file": "screenshot.png", "language": "eng"}
-- **image_create** — Advanced creation: [TOOL:image_create]{"action": "generate|blank|gradient|pattern|screenshot", ...}
-- **image_transform** — Transform: [TOOL:image_transform]{"action": "resize|crop|rotate|flip|pad", ...}
-- **image_convert** — Format convert: [TOOL:image_convert]{"action": "format|compress|optimize", ...}
-- **image_compose** — Composite/layer: [TOOL:image_compose]{"action": "overlay|watermark|collage|merge", ...}
-- **image_filter** — Filters/effects: [TOOL:image_filter]{"action": "blur|sharpen|brightness|contrast|grayscale", ...}
-- **image_analyze** — Deep analysis: [TOOL:image_analyze]{"action": "metadata|histogram|dominant_colors|compare", ...}
-- **image_batch** — Batch process: [TOOL:image_batch]{"action": "resize_all|convert_all|watermark_all", ...}
-- **image_background** — Background ops: [TOOL:image_background]{"action": "remove|replace|blur", ...}
-- **image_face** — Face detection: [TOOL:image_face]{"action": "detect|blur|crop", ...}
-- **image_ai** — AI vision: [TOOL:image_ai]{"action": "analyze|describe|classify|generate", ...}
-- **image_export** — Export/optimize: [TOOL:image_export]{"action": "web|print|social|favicon", ...}
-
-### 🎥 VIDEO TOOLS
-- **generate_video** — AI video: [TOOL:generate_video]{"prompt": "cat playing", "duration": 4}
-- **analyze_video** — Video metadata: [TOOL:analyze_video]{"file": "video.mp4"}
-- **trim_video** — Trim segment: [TOOL:trim_video]{"file": "video.mp4", "start": 0, "end": 10}
-- **extract_frames** — Extract frames: [TOOL:extract_frames]{"file": "video.mp4", "timestamps": [1, 5, 10]}
-- **convert_video** — Convert format: [TOOL:convert_video]{"file": "video.avi", "format": "mp4"}
-- **video_transform** — Transform: [TOOL:video_transform]{"action": "trim|split|concat|speed|reverse|loop", ...}
-- **video_convert** — Advanced convert: [TOOL:video_convert]{"action": "format|codec|resolution|compress", ...}
-- **video_analyze** — Deep analysis: [TOOL:video_analyze]{"action": "info|scenes|quality|compare", ...}
-- **video_overlay** — Overlays: [TOOL:video_overlay]{"action": "text|image|watermark|subtitle", ...}
-- **video_filter** — Filters: [TOOL:video_filter]{"action": "color|blur|stabilize|denoise", ...}
-- **video_audio** — Audio ops: [TOOL:video_audio]{"action": "extract|replace|mix|volume|mute", ...}
-- **video_ai** — AI video: [TOOL:video_ai]{"action": "generate|upscale|interpolate|style", ...}
-- **video_batch** — Batch process: [TOOL:video_batch]{"action": "convert_all|thumbnail_all|compress_all", ...}
-
-### 🔊 AUDIO TOOLS
-- **analyze_audio** — Audio metadata: [TOOL:analyze_audio]{"file": "audio.mp3"}
-- **transcribe_audio** — Speech to text (Whisper): [TOOL:transcribe_audio]{"file": "speech.mp3", "language": "en"}
-- **convert_audio** — Convert format: [TOOL:convert_audio]{"file": "audio.wav", "format": "mp3"}
-
-### 💻 CODE TOOLS
-- **analyze_code** — Analyze structure (Tree-sitter AST): [TOOL:analyze_code]{"code": "function hello() {...}", "language": "javascript"}
-- **format_code** — Format with Prettier: [TOOL:format_code]{"code": "const x=1", "language": "javascript"}
-- **lint_code** — Lint with ESLint: [TOOL:lint_code]{"code": "var x = 1", "language": "javascript"}
-- **run_code** — Execute in sandbox: [TOOL:run_code]{"code": "console.log(2+2)", "language": "javascript"}
-- **parse_ast** — Parse AST: [TOOL:parse_ast]{"code": "...", "language": "javascript"}
-
-### 📦 ARCHIVE TOOLS
-- **archive_core** — Create/extract: [TOOL:archive_core]{"action": "create|extract|list|info", ...}
-- **archive_edit** — Edit contents: [TOOL:archive_edit]{"action": "add|remove|rename|update", ...}
-- **archive_structure** — Structure: [TOOL:archive_structure]{"action": "tree|find|diff|validate", ...}
-- **archive_security** — Security: [TOOL:archive_security]{"action": "encrypt|decrypt|password|verify", ...}
-- **archive_bulk** — Bulk ops: [TOOL:archive_bulk]{"action": "merge|split|batch_create|batch_extract", ...}
-- **archive_convert** — Convert: [TOOL:archive_convert]{"action": "zip_to_tar|tar_to_zip|compress", ...}
-- **archive_intelligence** — Smart analysis: [TOOL:archive_intelligence]{"action": "analyze|deduplicate|optimize", ...}
-- **archive_deploy** — Deploy packages: [TOOL:archive_deploy]{"action": "package|publish|install|verify", ...}
-
-### 🔧 DEVELOPER TOOLS
-- **dev_filesystem** — File ops: [TOOL:dev_filesystem]{"action": "tree|find|watch|diff|stats", ...}
-- **dev_search** — Code search: [TOOL:dev_search]{"action": "grep|regex|find_replace|semantic", ...}
-- **dev_intelligence** — Code intelligence: [TOOL:dev_intelligence]{"action": "analyze|refactor|dependencies|complexity", ...}
-- **dev_debug** — Debug tools: [TOOL:dev_debug]{"action": "trace|profile|inspect|log", ...}
-
-### 🌐 WEB & FRONTEND TOOLS
-- **web_analyze** — Web analysis: [TOOL:web_analyze]{"action": "audit|accessibility|performance|seo", ...}
-- **web_scaffold** — Project scaffolding: [TOOL:web_scaffold]{"action": "react|vue|next|html|api", ...}
-- **web_optimize** — Optimization: [TOOL:web_optimize]{"action": "minify|bundle|compress|lazy_load", ...}
-- **web_transform** — Code transform: [TOOL:web_transform]{"action": "transpile|polyfill|module|convert", ...}
-
-### 🧠 MEMORY & CACHE TOOLS
-- **save_memory** — Save to memory: [TOOL:save_memory]{"key": "user_prefs", "content": "likes dark mode", "tags": ["settings"]}
-- **load_memory** — Load from memory: [TOOL:load_memory]{"key": "user_prefs"} or [TOOL:load_memory]{"tags": ["settings"]}
-- **embed_content** — Create embeddings: [TOOL:embed_content]{"content": "text to embed"}
-- **semantic_search** — Semantic search: [TOOL:semantic_search]{"query": "find similar", "limit": 10}
-- **store_vectors** — Store embeddings: [TOOL:store_vectors]{"content": "...", "metadata": {}}
-- **cache_set** — Cache value: [TOOL:cache_set]{"key": "result", "value": {}, "ttl": 3600}
-- **cache_get** — Get cached: [TOOL:cache_get]{"key": "result"}
-
-### 🤖 AGENT INTELLIGENCE TOOLS
-- **agent_memory** — Agent memory: [TOOL:agent_memory]{"action": "save|load|search|clear", ...}
-- **agent_safety** — Safety checks: [TOOL:agent_safety]{"action": "check|set_mode|get_permissions", ...}
-- **agent_ui** — UI interactions: [TOOL:agent_ui]{"action": "notify|confirm|progress|toast", ...}
-- **agent_control** — Control agent: [TOOL:agent_control]{"action": "set_mode|get_status|pause|resume", ...}
-- **editor_select** — Editor integration: [TOOL:editor_select]{"action": "select|highlight|navigate|scroll", ...}
-
-IMPORTANT:
+  desc += `IMPORTANT:
 - Only use tools when necessary
 - Explain results naturally in your response
 - Use multiple tools in one response if needed
 - For image/video generation, be creative with prompts for better results
 `;
+  return desc;
 }
 
 export default {
