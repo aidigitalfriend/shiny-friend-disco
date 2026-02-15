@@ -1920,9 +1920,20 @@ class AgentFileAdapter {
       this._isNew = false;
       return this;
     } else {
+      const data = this._getData();
+      // Prisma requires relation syntax for agentId in updates
+      if ('agentId' in data) {
+        const agentIdVal = data.agentId;
+        delete data.agentId;
+        if (agentIdVal) {
+          data.agent = { connect: { agentId: agentIdVal } };
+        } else {
+          data.agent = { disconnect: true };
+        }
+      }
       const result = await prisma.agentFile.update({
         where: { id: this.id },
-        data: this._getData(),
+        data,
       });
       Object.assign(this, result);
       return this;
@@ -1930,7 +1941,7 @@ class AgentFileAdapter {
   }
 
   _getData() {
-    const { _isNew, id, createdAt, updatedAt, ...data } = this;
+    const { _isNew, id, createdAt, updatedAt, agent, ...data } = this;
     return data;
   }
 
@@ -2002,6 +2013,16 @@ class AgentFileAdapter {
       // Remove any _id field
       delete updateData._id;
       delete updateData.id;
+      // Prisma requires relation syntax for agentId in updates
+      if ('agentId' in updateData) {
+        const agentIdVal = updateData.agentId;
+        delete updateData.agentId;
+        if (agentIdVal) {
+          updateData.agent = { connect: { agentId: agentIdVal } };
+        } else {
+          updateData.agent = { disconnect: true };
+        }
+      }
       const result = await prisma.agentFile.update({
         where: { id: existing.id },
         data: updateData,
