@@ -31,6 +31,7 @@ import {
 import apiRouter from './routes/api-router.js';
 import { rateLimiters, cache } from './lib/cache.js';
 import { startSubscriptionExpirationCron } from './services/subscription-cron.js';
+import { updateEditorState } from './lib/agent-intelligence-service.js';
 
 const app = express();
 const server = createServer(app);
@@ -1031,6 +1032,19 @@ io.on('connection', (socket) => {
       position,
       timestamp: Date.now(),
     });
+  });
+
+  // ── Editor state sync for agent editor_select tool ──
+  // Frontend pushes cursor/selection state so the AI agent can read it
+  socket.on('editor-state', (data) => {
+    const { userId, activeFile, cursorLine, cursorCol, selection } = data || {};
+    if (!userId) return;
+    const state = {};
+    if (activeFile !== undefined) state.activeFile = activeFile;
+    if (cursorLine !== undefined) state.cursorLine = cursorLine;
+    if (cursorCol !== undefined) state.cursorCol = cursorCol;
+    if (selection !== undefined) state.selection = selection;
+    updateEditorState(userId, state);
   });
 
   socket.on('typing-start', (data) => {

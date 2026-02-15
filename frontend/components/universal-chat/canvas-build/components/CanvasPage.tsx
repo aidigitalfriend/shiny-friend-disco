@@ -11,6 +11,7 @@ import {
 import { useDeployment } from '../hooks/useDeployment';
 import { useCanvasAgent } from '../hooks/useCanvasAgent';
 import { useEditorBridge } from '../hooks/useEditorBridge';
+import { useEditorStateSync } from '../hooks/useEditorStateSync';
 import { useAuth } from '../../../../contexts/AuthContext';
 // Subscription check removed — provider selection simplified
 import ProjectFileTree from './ProjectFileTree';
@@ -1088,6 +1089,14 @@ export default function CanvasMode({
     onFrameworkChange: () => {}, // framework is auto-detected
     onPreviewUpdate: (html: string) => updatePreview(html),
     onSelectFile: (file: ProjectFile) => setSelectedFile(file),
+  });
+
+  // Sync editor cursor/selection state to backend for the editor_select agent tool
+  useEditorStateSync({
+    editorRef: editorBridge.editorRef,
+    editorReady: editorBridge.editorReady,
+    userId,
+    activeFilePath: selectedFile?.path ?? null,
   });
 
   // Restore chat messages once when opened, or seed with welcome message (user-scoped)

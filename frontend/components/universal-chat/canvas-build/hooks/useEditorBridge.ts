@@ -54,6 +54,8 @@ export interface EditorBridgeAPI {
   // Monaco ref — attach to <MonacoEditor onMount={handleEditorMount} />
   editorRef: React.MutableRefObject<MonacoEditor.IStandaloneCodeEditor | null>;
   handleEditorMount: (editor: MonacoEditor.IStandaloneCodeEditor) => void;
+  /** True once Monaco editor instance is mounted and ready */
+  editorReady: boolean;
 
   // ─── File System ───
   getFile: (path: string) => ProjectFile | undefined;
@@ -142,6 +144,7 @@ export function useEditorBridge(options: UseEditorBridgeOptions): EditorBridgeAP
   const editorRef = useRef<MonacoEditor.IStandaloneCodeEditor | null>(null);
 
   // ─── State ───
+  const [editorReady, setEditorReady] = useState(false);
   const [fileHistories, setFileHistories] = useState<Map<string, FileVersion[]>>(new Map());
   const [searchResults, setSearchResults] = useState<SearchResult | null>(null);
   const [terminalHistory, setTerminalHistory] = useState<ExecResult[]>([]);
@@ -154,6 +157,7 @@ export function useEditorBridge(options: UseEditorBridgeOptions): EditorBridgeAP
   // ─── Monaco Mount Handler ───
   const handleEditorMount = useCallback((editor: MonacoEditor.IStandaloneCodeEditor) => {
     editorRef.current = editor;
+    setEditorReady(true);
   }, []);
 
   // ─── Version History Helper ───
@@ -759,6 +763,7 @@ export function useEditorBridge(options: UseEditorBridgeOptions): EditorBridgeAP
   return {
     editorRef,
     handleEditorMount,
+    editorReady,
 
     // File System
     getFile,
