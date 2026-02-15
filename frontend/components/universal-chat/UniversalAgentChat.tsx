@@ -660,6 +660,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [isQuickActionsCollapsed, setIsQuickActionsCollapsed] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [hasSpeechRecognition, setHasSpeechRecognition] = useState(false);
+
+  // Live analytics state for the slim bar
+  const [streamAnalytics, setStreamAnalytics] = useState<{
+    tokenCount: number;
+    charCount: number;
+    requestActive: boolean;
+    toolsUsed: number;
+    startTime: number | null;
+    elapsedMs: number;
+  }>({ tokenCount: 0, charCount: 0, requestActive: false, toolsUsed: 0, startTime: null, elapsedMs: 0 });
   const [messageFeedback, setMessageFeedback] = useState<
     Record<string, 'up' | 'down' | null>
   >({});
@@ -724,6 +734,18 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       JSON.stringify(settings)
     );
   }, [settings, agent.id]);
+
+  // Live timer for stream analytics elapsed time
+  useEffect(() => {
+    if (!streamAnalytics.requestActive || !streamAnalytics.startTime) return;
+    const interval = setInterval(() => {
+      setStreamAnalytics(prev => ({
+        ...prev,
+        elapsedMs: Date.now() - (prev.startTime || Date.now()),
+      }));
+    }, 100);
+    return () => clearInterval(interval);
+  }, [streamAnalytics.requestActive, streamAnalytics.startTime]);
 
   const handleUpdateSettings = useCallback((next: Partial<AgentSettings>) => {
     setSettings((prev) => ({ ...prev, ...next }));
@@ -1232,6 +1254,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       );
 
       setIsLoading(true);
+      setStreamAnalytics({ tokenCount: 0, charCount: 0, requestActive: true, toolsUsed: 0, startTime: Date.now(), elapsedMs: 0 });
 
       const conversationHistory = activeSession.messages
         .slice(0, userMessageIndex)
@@ -1312,6 +1335,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
                 if (parsed.token) {
                   fullContent += parsed.token;
+                  setStreamAnalytics(prev => ({ ...prev, tokenCount: prev.tokenCount + 1, charCount: fullContent.length }));
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === activeSessionId
@@ -1330,6 +1354,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
                 // Handle tool call events in regenerate
                 if (parsed.event === 'tool_call') {
+                  setStreamAnalytics(prev => ({ ...prev, toolsUsed: prev.toolsUsed + 1 }));
                   const toolInfo = `\n\n🔧 **Using ${parsed.tool_name}...**\n`;
                   fullContent += toolInfo;
                   setSessions((prev) =>
@@ -1528,6 +1553,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       setEditingMessageId(null);
       setEditingContent('');
       setIsLoading(true);
+      setStreamAnalytics({ tokenCount: 0, charCount: 0, requestActive: true, toolsUsed: 0, startTime: Date.now(), elapsedMs: 0 });
 
       const conversationHistory = updatedMessages
         .slice(0, -1)
@@ -1732,6 +1758,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       } finally {
         setIsLoading(false);
+        setStreamAnalytics(prev => ({ ...prev, requestActive: false, elapsedMs: prev.startTime ? Date.now() - prev.startTime : 0 }));
         abortControllerRef.current = null;
       }
     },
@@ -2255,6 +2282,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
       const userInput = `${attachmentTextForApi}${messageText}`.trim();
       setIsLoading(true);
+      setStreamAnalytics({ tokenCount: 0, charCount: 0, requestActive: true, toolsUsed: 0, startTime: Date.now(), elapsedMs: 0 });
 
       const conversationHistory =
         sessions
@@ -2344,6 +2372,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
                 if (data.token) {
                   fullContent += data.token;
+                  setStreamAnalytics(prev => ({ ...prev, tokenCount: prev.tokenCount + 1, charCount: fullContent.length }));
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === sessionIdToUse
@@ -2362,6 +2391,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
                 // Handle structured tool events from backend
                 if (data.event === 'tool_call') {
+                  setStreamAnalytics(prev => ({ ...prev, toolsUsed: prev.toolsUsed + 1 }));
                   const toolInfo = `\n\n🔧 **Using ${data.tool_name}...**\n`;
                   fullContent += toolInfo;
                   setSessions((prev) =>
@@ -2582,6 +2612,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       } finally {
         setIsLoading(false);
+        setStreamAnalytics(prev => ({ ...prev, requestActive: false, elapsedMs: prev.startTime ? Date.now() - prev.startTime : 0 }));
         abortControllerRef.current = null;
       }
     },
@@ -3496,6 +3527,18 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           onToggleCollapse={() =>
             setIsQuickActionsCollapsed(!isQuickActionsCollapsed)
           }
+          onMicToggle={handleMicrophoneToggle}
+          onFileUpload={() => fileInputRef.current?.click()}
+          onVoiceCall={() => {
+            if (hasActiveSubscription) {
+              setIsVoiceChatOpen(true);
+            } else {
+              setShowVoiceUpgradeModal(true);
+            }
+          }}
+          isRecording={isRecording}
+          hasSpeechRecognition={hasSpeechRecognition}
+          streamAnalytics={streamAnalytics}
         />
 
         {/* Input Area */}
@@ -3547,53 +3590,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             }}
             className="flex items-center space-x-2"
           >
-            <button
-              type="button"
-              onClick={handleMicrophoneToggle}
-              className={`p-2.5 rounded-xl transition-all ${
-                isRecording
-                  ? 'bg-red-500 text-white animate-pulse ring-2 ring-red-300 ring-offset-2'
-                  : 'bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow-sm hover:from-brand-700 hover:to-accent-700 cursor-pointer'
-              }`}
-              title={
-                isRecording
-                  ? 'Click to stop recording'
-                  : hasSpeechRecognition
-                    ? 'Click to speak (Speech to Text)'
-                    : 'Speech recognition not available - Click to learn more'
-              }
-            >
-              {isRecording ? (
-                <StopIcon className="w-5 h-5" />
-              ) : (
-                <MicrophoneIcon className="w-5 h-5" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="p-2.5 rounded-xl transition-all bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow-sm hover:from-brand-700 hover:to-accent-700"
-              title="Upload File"
-            >
-              <PaperClipIcon className="w-5 h-5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (hasActiveSubscription) {
-                  setIsVoiceChatOpen(true);
-                } else {
-                  setShowVoiceUpgradeModal(true);
-                }
-              }}
-              className="p-2.5 rounded-xl transition-all bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow-sm hover:from-brand-700 hover:to-accent-700"
-              title="Voice Conversation (Premium)"
-            >
-              <PhoneIcon className="w-5 h-5" />
-            </button>
-
             <div className="flex-1 relative">
               <input
                 type="text"

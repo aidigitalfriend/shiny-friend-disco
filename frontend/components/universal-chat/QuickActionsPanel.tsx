@@ -14,6 +14,10 @@ import {
   BeakerIcon,
   ChevronDownIcon,
   ChevronUpIcon,
+  MicrophoneIcon,
+  PaperClipIcon,
+  PhoneIcon,
+  StopIcon,
 } from '@heroicons/react/24/outline';
 
 interface QuickAction {
@@ -24,11 +28,26 @@ interface QuickAction {
   category: string;
 }
 
+interface StreamAnalytics {
+  tokenCount: number;
+  charCount: number;
+  requestActive: boolean;
+  toolsUsed: number;
+  startTime: number | null;
+  elapsedMs: number;
+}
+
 interface QuickActionsPanelProps {
   onSelectAction: (prompt: string) => void;
   theme?: 'default' | 'neural';
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
+  onMicToggle?: () => void;
+  onFileUpload?: () => void;
+  onVoiceCall?: () => void;
+  isRecording?: boolean;
+  hasSpeechRecognition?: boolean;
+  streamAnalytics?: StreamAnalytics;
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
@@ -104,11 +123,35 @@ const QUICK_ACTIONS: QuickAction[] = [
   },
 ];
 
+function formatElapsed(ms: number): string {
+  if (ms < 1000) return '0.0s';
+  return (ms / 1000).toFixed(1) + 's';
+}
+
+function getStrengthColor(tokens: number): string {
+  if (tokens === 0) return 'bg-neural-200';
+  if (tokens < 50) return 'bg-blue-400';
+  if (tokens < 200) return 'bg-green-500';
+  if (tokens < 500) return 'bg-yellow-500';
+  return 'bg-orange-500';
+}
+
+function getStrengthWidth(tokens: number): number {
+  if (tokens === 0) return 0;
+  return Math.min((tokens / 600) * 100, 100);
+}
+
 export default function QuickActionsPanel({
   onSelectAction,
   theme = 'default',
   isCollapsed = false,
   onToggleCollapse,
+  onMicToggle,
+  onFileUpload,
+  onVoiceCall,
+  isRecording = false,
+  hasSpeechRecognition = false,
+  streamAnalytics,
 }: QuickActionsPanelProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
@@ -117,37 +160,137 @@ export default function QuickActionsPanel({
     ? QUICK_ACTIONS.filter((a) => a.category === selectedCategory)
     : QUICK_ACTIONS;
 
+  const analytics = streamAnalytics || {
+    tokenCount: 0,
+    charCount: 0,
+    requestActive: false,
+    toolsUsed: 0,
+    startTime: null,
+    elapsedMs: 0,
+  };
+
+  // ── Slim bar (always visible) ─────────────────────────────────
+  const slimBar = (
+    <div className="flex items-center h-9 px-2 gap-1.5">
+      {/* LEFT: 3 action icons */}
+      <div className="flex items-center gap-1 flex-shrink-0">
+        <button
+          type="button"
+          onClick={onMicToggle}
+          className={`p-1.5 rounded-lg transition-all ${
+            isRecording
+              ? 'bg-red-500 text-white animate-pulse'
+              : 'bg-gradient-to-r from-brand-600 to-accent-600 text-white hover:from-brand-700 hover:to-accent-700'
+          }`}
+          title={
+            isRecording
+              ? 'Stop recording'
+              : hasSpeechRecognition
+                ? 'Voice input'
+                : 'Speech not available'
+          }
+        >
+          {isRecording ? (
+            <StopIcon className="w-3.5 h-3.5" />
+          ) : (
+            <MicrophoneIcon className="w-3.5 h-3.5" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={onFileUpload}
+          className="p-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white hover:from-brand-700 hover:to-accent-700 transition-all"
+          title="Upload file"
+        >
+          <PaperClipIcon className="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={onVoiceCall}
+          className="p-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white hover:from-brand-700 hover:to-accent-700 transition-all"
+          title="Voice call"
+        >
+          <PhoneIcon className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      {/* CENTER: Live analytics bar */}
+      <div className="flex-1 mx-2 flex items-center gap-2 min-w-0">
+        {analytics.requestActive ? (
+          <>
+            <div className="flex-1 h-1.5 bg-neural-100 rounded-full overflow-hidden min-w-[60px]">
+              <div
+                className={`h-full rounded-full transition-all duration-150 ${getStrengthColor(analytics.tokenCount)}`}
+                style={{ width: `${getStrengthWidth(analytics.tokenCount)}%` }}
+              />
+            </div>
+            <div className="flex items-center gap-1.5 text-[10px] font-mono text-neural-500 flex-shrink-0 tabular-nums">
+              <span className="text-brand-600 font-semibold">{analytics.tokenCount} tok</span>
+              <span className="text-neural-300">|</span>
+              <span>{formatElapsed(analytics.elapsedMs)}</span>
+              {analytics.toolsUsed > 0 && (
+                <>
+                  <span className="text-neural-300">|</span>
+                  <span className="text-accent-600">{analytics.toolsUsed} 🔧</span>
+                </>
+              )}
+            </div>
+          </>
+        ) : analytics.tokenCount > 0 ? (
+          <div className="flex items-center gap-1.5 w-full text-[10px] font-mono text-neural-400 flex-shrink-0 tabular-nums">
+            <div className="flex-1 h-1 bg-neural-100 rounded-full overflow-hidden min-w-[40px]">
+              <div
+                className={`h-full rounded-full ${getStrengthColor(analytics.tokenCount)} opacity-50`}
+                style={{ width: `${getStrengthWidth(analytics.tokenCount)}%` }}
+              />
+            </div>
+            <span>{analytics.tokenCount} tok</span>
+            <span className="text-neural-300">|</span>
+            <span>{formatElapsed(analytics.elapsedMs)}</span>
+            {analytics.toolsUsed > 0 && (
+              <>
+                <span className="text-neural-300">|</span>
+                <span>{analytics.toolsUsed} 🔧</span>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="flex-1 h-1.5 bg-neural-50 rounded-full" />
+        )}
+      </div>
+
+      {/* RIGHT: Quick Actions toggle */}
+      <button
+        type="button"
+        onClick={onToggleCollapse}
+        className="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-neural-50 transition-colors flex-shrink-0"
+      >
+        <span className="text-[10px] font-semibold text-neural-500 tracking-wide uppercase">
+          Quick Actions
+        </span>
+        {isCollapsed ? (
+          <ChevronUpIcon className="w-3 h-3 text-neural-400" />
+        ) : (
+          <ChevronDownIcon className="w-3 h-3 text-neural-400" />
+        )}
+      </button>
+    </div>
+  );
+
   if (isCollapsed) {
     return (
-      <div
-        className="bg-white/90 px-4 py-2.5 backdrop-blur-sm cursor-pointer hover:bg-neural-50 transition-colors"
-        onClick={onToggleCollapse}
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-neural-500 tracking-wide uppercase">
-            Quick Actions
-          </span>
-          <ChevronUpIcon className="w-4 h-4 text-neural-400" />
-        </div>
+      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+        {slimBar}
       </div>
     );
   }
 
   return (
-    <div className="bg-white/90 backdrop-blur-sm">
-      {/* Header */}
-      <div
-        className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-neural-50 transition-colors"
-        onClick={onToggleCollapse}
-      >
-        <span className="text-xs font-semibold text-neural-500 tracking-wide uppercase">
-          Quick Actions
-        </span>
-        <ChevronDownIcon className="w-4 h-4 text-neural-400" />
-      </div>
+    <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+      {slimBar}
 
       {/* Category Filters */}
-      <div className="px-4 pb-2.5 flex flex-wrap gap-1.5">
+      <div className="px-4 pb-2.5 pt-1.5 flex flex-wrap gap-1.5">
         <button
           onClick={() => setSelectedCategory(null)}
           className={`px-3 py-1 text-xs font-medium rounded-full border transition-all ${
