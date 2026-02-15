@@ -27,6 +27,36 @@
 import { Queue, Worker, QueueEvents, FlowProducer } from 'bullmq';
 import IORedis from 'ioredis';
 
+// ─── Suppress BullMQ eviction policy spam ──────────────────────
+// Redis Cloud doesn't allow CONFIG SET; BullMQ logs this warning
+// per connection (~30x). We deduplicate it to a single notice.
+let _evictionWarned = false;
+const _origWarn = console.warn.bind(console);
+const _origError = console.error.bind(console);
+
+console.warn = (...args) => {
+  const msg = String(args[0] || '');
+  if (msg.includes('Eviction policy') || msg.includes('maxmemory-policy') || msg.includes('noeviction')) {
+    if (!_evictionWarned) {
+      _evictionWarned = true;
+      _origWarn('[JobQueue] ⚠️  Redis eviction policy is volatile-lru — change to "noeviction" in Redis Cloud dashboard for best BullMQ reliability.');
+    }
+    return;
+  }
+  _origWarn(...args);
+};
+console.error = (...args) => {
+  const msg = String(args[0] || '');
+  if (msg.includes('Eviction policy') || msg.includes('maxmemory-policy') || msg.includes('noeviction')) {
+    if (!_evictionWarned) {
+      _evictionWarned = true;
+      _origWarn('[JobQueue] ⚠️  Redis eviction policy is volatile-lru — change to "noeviction" in Redis Cloud dashboard for best BullMQ reliability.');
+    }
+    return;
+  }
+  _origError(...args);
+};
+
 // ─── Redis Connection ──────────────────────────────────────────
 const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
 
