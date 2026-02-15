@@ -33,6 +33,9 @@ const EXT_MAP: Record<string, string> = {
   vue: 'vue', svelte: 'svelte',
 };
 
+// File types that can be rendered as live previews
+const LIVE_PREVIEW_LANGUAGES = new Set(['html', 'svg']);
+
 export function detectLanguage(filename: string): string {
   const name = filename.toLowerCase();
   // Handle dotfiles and special names
@@ -61,9 +64,10 @@ interface FilePreviewPanelProps {
 }
 
 export default function FilePreviewPanel({ fileOp, onOpenFile }: FilePreviewPanelProps) {
-  const [expanded, setExpanded] = useState(true);
+  const canLivePreview = LIVE_PREVIEW_LANGUAGES.has(fileOp.language);
+  const [expanded, setExpanded] = useState(canLivePreview);
   const [copied, setCopied] = useState(false);
-  const [activeTab, setActiveTab] = useState<'preview' | 'raw'>('preview');
+  const [activeTab, setActiveTab] = useState<'live' | 'code'>(canLivePreview ? 'live' : 'code');
 
   const lines = useMemo(() => fileOp.content.split('\n'), [fileOp.content]);
   const lineCount = lines.length;
@@ -97,6 +101,14 @@ export default function FilePreviewPanel({ fileOp, onOpenFile }: FilePreviewPane
     e.stopPropagation();
     onOpenFile?.(fileOp);
   }, [fileOp, onOpenFile]);
+
+  // Open live preview in a new tab
+  const handleOpenInNewTab = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    const blob = new Blob([fileOp.content], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+  }, [fileOp.content]);
 
   return (
     <div className="my-3 rounded-xl border border-neural-200 overflow-hidden shadow-sm bg-[#0d1117]">
@@ -154,6 +166,20 @@ export default function FilePreviewPanel({ fileOp, onOpenFile }: FilePreviewPane
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
           </button>
+          {/* Open live in new tab — HTML only */}
+          {canLivePreview && (
+            <button
+              onClick={handleOpenInNewTab}
+              className="px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1 transition-colors text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 border border-emerald-500/20"
+              title="Open live in new tab"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              Live
+            </button>
+          )}
           {/* Open in editor */}
           {onOpenFile && (
             <button
@@ -173,13 +199,43 @@ export default function FilePreviewPanel({ fileOp, onOpenFile }: FilePreviewPane
       {/* ── Expanded content ── */}
       {expanded && (
         <div>
-          {/* Tab bar — only show for modify/write that have meaningful distinction */}
-          {(fileOp.tool === 'modify_file') && (
+          {/* Tab bar — Live / Code for HTML files, Preview / Raw for modify */}
+          {canLivePreview ? (
             <div className="flex border-b border-white/10 bg-[#0d1117]">
               <button
-                onClick={() => setActiveTab('preview')}
+                onClick={() => setActiveTab('live')}
+                className={`px-4 py-1.5 text-[11px] font-medium transition-colors flex items-center gap-1.5 ${
+                  activeTab === 'live'
+                    ? 'text-white border-b-2 border-emerald-400'
+                    : 'text-gray-500 hover:text-gray-300'
+                }`}
+              >
+                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                Live Preview
+              </button>
+              <button
+                onClick={() => setActiveTab('code')}
+                className={`px-4 py-1.5 text-[11px] font-medium transition-colors flex items-center gap-1.5 ${
+                  activeTab === 'code'
+                    ? 'text-white border-b-2 border-cyan-400'
+                    : 'text-gray-500 hover:text-gray-300'
+                }`}
+              >
+                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+                Code
+              </button>
+            </div>
+          ) : fileOp.tool === 'modify_file' ? (
+            <div className="flex border-b border-white/10 bg-[#0d1117]">
+              <button
+                onClick={() => setActiveTab('code')}
                 className={`px-4 py-1.5 text-[11px] font-medium transition-colors ${
-                  activeTab === 'preview'
+                  activeTab === 'code'
                     ? 'text-white border-b-2 border-cyan-400'
                     : 'text-gray-500 hover:text-gray-300'
                 }`}
@@ -187,9 +243,9 @@ export default function FilePreviewPanel({ fileOp, onOpenFile }: FilePreviewPane
                 Preview
               </button>
               <button
-                onClick={() => setActiveTab('raw')}
+                onClick={() => setActiveTab('live')}
                 className={`px-4 py-1.5 text-[11px] font-medium transition-colors ${
-                  activeTab === 'raw'
+                  activeTab === 'live'
                     ? 'text-white border-b-2 border-cyan-400'
                     : 'text-gray-500 hover:text-gray-300'
                 }`}
@@ -197,25 +253,42 @@ export default function FilePreviewPanel({ fileOp, onOpenFile }: FilePreviewPane
                 Raw
               </button>
             </div>
+          ) : null}
+
+          {/* Live preview iframe for HTML/SVG */}
+          {canLivePreview && activeTab === 'live' && (
+            <div className="relative bg-white rounded-b-none">
+              <iframe
+                srcDoc={fileOp.content}
+                title={`Live preview: ${fileOp.filename}`}
+                className="w-full border-0 rounded-none"
+                style={{ height: '420px', background: '#fff' }}
+                sandbox="allow-scripts allow-same-origin"
+              />
+              {/* Gradient fade at bottom to hint there's more */}
+              <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-[#0d1117] to-transparent pointer-events-none" />
+            </div>
           )}
 
           {/* Code content with line numbers */}
-          <div className="max-h-[400px] overflow-auto">
-            <table className="w-full border-collapse text-sm font-mono leading-relaxed">
-              <tbody>
-                {lines.map((line, i) => (
-                  <tr key={i} className="hover:bg-white/5">
-                    <td className="px-3 py-0 text-right text-gray-600 select-none align-top w-[1%] whitespace-nowrap border-r border-white/5">
-                      {i + 1}
-                    </td>
-                    <td className="px-3 py-0 text-[#e6edf3] whitespace-pre overflow-x-auto">
-                      {line || '\u00A0'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {(!canLivePreview || activeTab === 'code') && (
+            <div className="max-h-[400px] overflow-auto">
+              <table className="w-full border-collapse text-sm font-mono leading-relaxed">
+                <tbody>
+                  {lines.map((line, i) => (
+                    <tr key={i} className="hover:bg-white/5">
+                      <td className="px-3 py-0 text-right text-gray-600 select-none align-top w-[1%] whitespace-nowrap border-r border-white/5">
+                        {i + 1}
+                      </td>
+                      <td className="px-3 py-0 text-[#e6edf3] whitespace-pre overflow-x-auto">
+                        {line || '\u00A0'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {/* Footer with file info */}
           <div className="flex items-center justify-between px-3 py-1.5 bg-[#161b22] border-t border-white/10 text-[10px] text-gray-500">
