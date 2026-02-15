@@ -769,9 +769,6 @@ router.post('/', async (req, res) => {
         const TOOL_CALL_LIMITS = {
           generate_image: 3,
           generate_video: 2,
-          create_file: 3,
-          read_file: 3,
-          list_files: 3,
         };
         // Track consecutive failures per tool — break loop after 2 failures of same tool
         const toolFailureCounts = {};

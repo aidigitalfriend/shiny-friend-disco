@@ -1415,7 +1415,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'modify_file',
     description:
-      'Modify an existing file by replacing or appending content. Use when the user asks to edit, update, or change a file.',
+      'Modify an existing file. Supports 4 modes: replace (overwrite entire content), append (add to end), find_replace (find specific text and replace it), insert_at_line (insert content at a specific line number).',
     input_schema: {
       type: 'object',
       properties: {
@@ -1425,12 +1425,20 @@ export const TOOL_DEFINITIONS = [
         },
         content: {
           type: 'string',
-          description: 'New content or content to append',
+          description: 'New content, content to append, replacement text, or text to insert',
         },
         mode: {
           type: 'string',
           description: 'Operation mode',
-          enum: ['replace', 'append'],
+          enum: ['replace', 'append', 'find_replace', 'insert_at_line'],
+        },
+        find: {
+          type: 'string',
+          description: 'Text to find (required for find_replace mode)',
+        },
+        line: {
+          type: 'integer',
+          description: 'Line number to insert at (required for insert_at_line mode, 1-based)',
         },
       },
       required: ['filename', 'content'],
@@ -1590,6 +1598,63 @@ export const TOOL_DEFINITIONS = [
         },
       },
       required: ['zip_file'],
+    },
+  },
+  {
+    name: 'file_exists',
+    description:
+      'Check if a file or folder exists. Returns true/false without error. Use before reading or modifying to check existence.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        path: {
+          type: 'string',
+          description: 'File or folder path to check',
+        },
+      },
+      required: ['path'],
+    },
+  },
+  {
+    name: 'get_project_tree',
+    description:
+      'Get the full directory tree of all files and folders. Returns a recursive tree structure showing the entire project. Use to understand project structure.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        folder: {
+          type: 'string',
+          description: 'Root folder to start from (optional, defaults to root)',
+        },
+        max_depth: {
+          type: 'integer',
+          description: 'Maximum depth to recurse (optional, defaults to 10)',
+        },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'write_file',
+    description:
+      'Write content to a file. Creates the file if it does not exist, overwrites if it does. This is an upsert operation — use when you want to ensure a file has specific content regardless of whether it exists.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        filename: {
+          type: 'string',
+          description: 'Name or path of the file',
+        },
+        content: {
+          type: 'string',
+          description: 'Content to write to the file',
+        },
+        folder: {
+          type: 'string',
+          description: 'Folder path (optional)',
+        },
+      },
+      required: ['filename', 'content'],
     },
   },
 ];

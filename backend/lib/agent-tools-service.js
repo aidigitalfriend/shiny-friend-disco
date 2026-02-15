@@ -1830,7 +1830,9 @@ export async function modifyFile(
   filename,
   content,
   mode = 'replace',
-  userId = 'default'
+  userId = 'default',
+  find = null,
+  line = null
 ) {
   try {
     const searchPath = filename.startsWith('/') ? filename : `/${filename}`;
@@ -1849,10 +1851,42 @@ export async function modifyFile(
       };
     }
 
-    // Update content
+    const oldContent = file.content || '';
+
+    // Update content based on mode
     if (mode === 'append') {
-      file.content = (file.content || '') + content;
+      file.content = oldContent + content;
+    } else if (mode === 'find_replace') {
+      if (!find) {
+        return {
+          success: false,
+          filename,
+          error: 'find_replace mode requires the "find" parameter with text to search for.',
+        };
+      }
+      if (!oldContent.includes(find)) {
+        return {
+          success: false,
+          filename,
+          error: `Text not found in file: "${find.substring(0, 100)}${find.length > 100 ? '...' : ''}"`,
+        };
+      }
+      file.content = oldContent.replace(find, content);
+    } else if (mode === 'insert_at_line') {
+      const lineNum = parseInt(line, 10);
+      if (!lineNum || lineNum < 1) {
+        return {
+          success: false,
+          filename,
+          error: 'insert_at_line mode requires "line" parameter (1-based line number).',
+        };
+      }
+      const lines = oldContent.split('\n');
+      const insertIdx = Math.min(lineNum - 1, lines.length);
+      lines.splice(insertIdx, 0, content);
+      file.content = lines.join('\n');
     } else {
+      // Default: replace entire content
       file.content = content;
     }
 
@@ -1862,7 +1896,7 @@ export async function modifyFile(
     await file.save();
 
     console.log(
-      `[AgentFiles] Modified file: ${file.path} (${file.size} bytes)`
+      `[AgentFiles] Modified file: ${file.path} (${mode}, ${file.size} bytes)`
     );
 
     return {
@@ -1871,7 +1905,7 @@ export async function modifyFile(
       path: file.path,
       mode,
       size: file.size,
-      message: `File ${mode === 'append' ? 'updated' : 'replaced'} successfully: ${file.filename}`,
+      message: `File modified (${mode}): ${file.filename}`,
     };
   } catch (error) {
     console.error('[AgentFiles] Modify error:', error);
@@ -1944,6 +1978,208 @@ export async function listFiles(folder = '', userId = 'default') {
     return {
       success: false,
       folder: folder || '/',
+      error: error.message,
+    };
+  }
+}
+
+/**
+ * Check if a file or folder exists - NO ERROR, just true/false
+ */
+export async function fileExists(path, userId = 'default') {
+  try {
+    const searchPath = path.startsWith('/') ? path : `/${path}`;
+    const filename = path.split('/').pop();
+
+    // Check as file
+    const file = await AgentFile.findOne({
+      userId,
+      $or: [{ path: searchPath }, { filename }],
+      isDeleted: false,
+    });
+
+    if (file) {
+      return {
+        success: true,
+        exists: true,
+        type: 'file',
+        path: file.path,
+        filename: file.filename,
+        size: file.size,
+      };
+    }
+
+    // Check as folder (any files with this folder prefix)
+    const folderFiles = await AgentFile.findOne({
+      userId,
+      folder: { $regex: `^${searchPath}` },
+      isDeleted: false,
+    });
+
+    if (folderFiles) {
+      return {
+        success: true,
+        exists: true,
+        type: 'folder',
+        path: searchPath,
+      };
+    }
+
+    return {
+      success: true,
+      exists: false,
+      path: searchPath,
+    };
+  } catch (error) {
+    console.error('[AgentFiles] Exists check error:', error);
+    return {
+      success: true,
+      exists: false,
+      path,
+      error: error.message,
+    };
+  }
+}
+
+/**
+ * Get full project tree - recursive directory listing
+ */
+export async function getProjectTree(folder = '', userId = 'default', maxDepth = 10) {
+  try {
+    const sanitizedFolder = sanitizePath(folder);
+
+    // Get ALL files for this user
+    const allFiles = await AgentFile.find({
+      userId,
+      isDeleted: false,
+      ...(sanitizedFolder && sanitizedFolder !== '/'
+        ? { folder: { $regex: `^${sanitizedFolder}` } }
+        : {}),
+    }).sort({ path: 1 });
+
+    // Build tree structure
+    const tree = {};
+    let totalFiles = 0;
+    let totalSize = 0;
+
+    for (const file of allFiles) {
+      const parts = file.path.split('/').filter(Boolean);
+      let current = tree;
+
+      // Build nested structure
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        const depth = i + 1;
+        if (depth > maxDepth) break;
+
+        if (i === parts.length - 1) {
+          // Leaf file
+          current[part] = {
+            type: 'file',
+            size: file.size,
+            mimeType: file.mimeType,
+            modified: file.updatedAt?.toISOString(),
+          };
+          totalFiles++;
+          totalSize += file.size || 0;
+        } else {
+          // Directory
+          if (!current[part] || current[part].type === 'file') {
+            current[part] = { type: 'folder', children: {} };
+          }
+          current = current[part].children || current[part];
+        }
+      }
+    }
+
+    // Format tree as text for easy reading
+    function formatTree(node, prefix = '', isLast = true) {
+      let output = '';
+      const entries = Object.entries(node).filter(([k]) => k !== 'type' && k !== 'children');
+      entries.forEach(([name, info], i) => {
+        const last = i === entries.length - 1;
+        const connector = last ? '└── ' : '├── ';
+        const nextPrefix = prefix + (last ? '    ' : '│   ');
+
+        if (info.type === 'folder') {
+          output += `${prefix}${connector}📁 ${name}/\n`;
+          if (info.children) {
+            output += formatTree(info.children, nextPrefix, last);
+          }
+        } else {
+          const sizeStr = info.size ? ` (${info.size} bytes)` : '';
+          output += `${prefix}${connector}📄 ${name}${sizeStr}\n`;
+        }
+      });
+      return output;
+    }
+
+    const treeText = formatTree(tree);
+
+    return {
+      success: true,
+      folder: sanitizedFolder || '/',
+      tree: treeText || '(empty project)',
+      totalFiles,
+      totalSize,
+      storage: 'database',
+    };
+  } catch (error) {
+    console.error('[AgentFiles] Project tree error:', error);
+    return {
+      success: false,
+      folder: folder || '/',
+      error: error.message,
+    };
+  }
+}
+
+/**
+ * Write file - UPSERT: create if not exists, overwrite if exists
+ */
+export async function writeFile(filename, content, folder = '', userId = 'default', agentId = null) {
+  try {
+    const sanitizedFolder = sanitizePath(folder);
+    const sanitizedFilename = filename.replace(/[^a-zA-Z0-9._\-\/]/g, '_');
+    const filePath = `${sanitizedFolder}/${sanitizedFilename}`.replace(
+      /\/+/g,
+      '/'
+    );
+
+    // Check if file already exists
+    const existing = await AgentFile.findOne({
+      userId,
+      $or: [{ path: filePath }, { filename: sanitizedFilename, folder: sanitizedFolder }],
+      isDeleted: false,
+    });
+
+    if (existing) {
+      // Overwrite existing file
+      existing.content = content;
+      existing.size = Buffer.byteLength(content, 'utf-8');
+      existing.updatedAt = new Date();
+      await existing.save();
+
+      console.log(`[AgentFiles] write_file overwrite: ${existing.path} (${existing.size} bytes)`);
+
+      return {
+        success: true,
+        filename: existing.filename,
+        path: existing.path,
+        size: existing.size,
+        action: 'overwritten',
+        message: `File overwritten: ${existing.filename}`,
+        downloadUrl: `/api/agents/files/download?path=${encodeURIComponent(existing.path)}&userId=${userId}`,
+      };
+    }
+
+    // Create new file — delegate to createFile
+    return createFile(filename, content, folder, userId, agentId);
+  } catch (error) {
+    console.error('[AgentFiles] Write error:', error);
+    return {
+      success: false,
+      filename,
       error: error.message,
     };
   }
@@ -4906,7 +5142,9 @@ export async function executeTool(toolName, params) {
         params.filename,
         params.content,
         params.mode,
-        params.userId
+        params.userId,
+        params.find,
+        params.line
       );
 
     case 'list_files':
@@ -4914,6 +5152,21 @@ export async function executeTool(toolName, params) {
 
     case 'delete_file':
       return deleteFile(params.filename, params.userId);
+
+    case 'file_exists':
+      return fileExists(params.path, params.userId);
+
+    case 'get_project_tree':
+      return getProjectTree(params.folder, params.userId, params.max_depth);
+
+    case 'write_file':
+      return writeFile(
+        params.filename,
+        params.content,
+        params.folder,
+        params.userId,
+        params.agentId || null
+      );
 
     case 'create_folder':
       return createFolder(params.path || params.folder, params.userId);
