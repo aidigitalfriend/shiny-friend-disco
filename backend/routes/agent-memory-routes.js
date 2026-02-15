@@ -322,10 +322,6 @@ router.get('/files/download', async (req, res) => {
       return res.status(404).json({ success: false, error: 'File not found' });
     }
 
-    // Update last accessed time
-    file.lastAccessedAt = new Date();
-    await file.save();
-
     res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
     res.setHeader('Content-Type', file.mimeType || 'application/octet-stream');
 
