@@ -761,7 +761,8 @@ router.post('/', async (req, res) => {
         // With tool calling loop: model calls tools → backend executes → results fed back
         // ═══════════════════════════════════════════════════════════════════
         const MAX_TOOL_ROUNDS = 3; // Reduced from 5 to prevent long waits on persistent failures
-        const TOOL_CAPABLE_PROVIDERS = new Set(['anthropic', 'openai']);
+        // ALL providers get tools — Anthropic, OpenAI, Mistral, xAI, Groq, Cerebras
+        // If a provider doesn't support tools, it errors and cascade continues to next
         const userId = resolvedUserId;
         // Track per-tool call counts to prevent over-generation
         const toolCallCounts = {};
@@ -781,8 +782,9 @@ router.post('/', async (req, res) => {
 
         const cascadeOrder = [...PROVIDER_CASCADE];
 
+        const totalCascadeTokens = cascadeOrder.reduce((sum, p) => sum + p.maxTokens, 0);
         console.log(
-          `[cascade] Starting provider cascade (requested: ${provider}/${model})`
+          `[cascade] Starting provider cascade (requested: ${provider}/${model}) — total capacity: ${totalCascadeTokens.toLocaleString()} tokens across ${cascadeOrder.length} providers`
         );
 
         for (const providerConfig of cascadeOrder) {
@@ -812,18 +814,13 @@ router.post('/', async (req, res) => {
             });
           }
 
-          const providerMaxTokens = Math.min(
-            maxTokens,
-            providerConfig.maxTokens
-          );
+          // Use provider's FULL token capacity — not capped by frontend settings
+          // Cascade math: 8192 + 16384 + 16384 + 32768 + 8192 + 8192 = 90,112 total
+          // AI stops naturally at end_turn; maxTokens is just the ceiling
+          const providerMaxTokens = providerConfig.maxTokens;
 
-          // Only give tools to capable providers (Anthropic + OpenAI)
-          const supportsTools = TOOL_CAPABLE_PROVIDERS.has(
-            providerConfig.name
-          );
-          const toolsForProvider = supportsTools
-            ? TOOL_DEFINITIONS
-            : undefined;
+          // ALL providers get tools — cascade handles errors
+          const toolsForProvider = TOOL_DEFINITIONS;
 
           const keysToTry = apiKey ? [apiKey] : [];
           if (backupKey && !keysToTry.includes(backupKey))
