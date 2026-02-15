@@ -320,6 +320,10 @@ router.post('/', async (req, res) => {
           content:
             finalSystemPrompt +
             '\n\nYou have access to tools that you can use when appropriate. For files, include a download link: [filename](url).' +
+            '\n\nCRITICAL — CODE REQUESTS:' +
+            '\n- When a user asks you to "write code", "show code", "give me code", or similar, ALWAYS write the code DIRECTLY in your chat response using markdown code blocks (```language ... ```). Do NOT use the create_file tool.' +
+            '\n- Only use create_file when the user EXPLICITLY asks to "save a file", "create a file", "download a file", or "make me a file I can download".' +
+            '\n- If the user asks "write me a car racing game" or "write the codes", respond with the FULL code in a code block in your message. Do NOT call create_file.' +
             '\n\nIMPORTANT RULES FOR IMAGE GENERATION:' +
             '\n- Generate at most 2 images per response unless the user explicitly asks for more.' +
             '\n- NEVER embed base64 data (data:image/...) in your response.' +
@@ -869,6 +873,7 @@ router.post('/', async (req, res) => {
                     );
                   } else {
                     lastResult = await streamOpenAICompatible(
+                      providerConfig.apiUrl,
                       currentKey,
                       modelName,
                       roundMessages,

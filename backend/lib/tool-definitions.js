@@ -1377,7 +1377,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'create_file',
     description:
-      'Create a new file with specified content. Use when the user asks to create, write, save, or generate a file.',
+      'Create a new downloadable file. ONLY use when the user explicitly asks to save, download, or create a file they can access later. Do NOT use this when users ask to "write code" or "show code" — for those requests, write the code directly in your response using markdown code blocks instead.',
     input_schema: {
       type: 'object',
       properties: {

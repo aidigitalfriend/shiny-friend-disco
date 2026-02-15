@@ -1780,10 +1780,6 @@ export async function readFile(filename, userId = 'default') {
       };
     }
 
-    // Update last accessed time
-    file.lastAccessedAt = new Date();
-    await file.save();
-
     // Get content based on storage type
     let content = file.content;
 
@@ -1814,7 +1810,6 @@ export async function readFile(filename, userId = 'default') {
       mimeType: file.mimeType,
       modified: file.updatedAt.toISOString(),
       created: file.createdAt.toISOString(),
-      version: file.version,
       storageType: file.storageType,
       s3Url: file.s3Url || undefined,
     };
@@ -1854,20 +1849,6 @@ export async function modifyFile(
       };
     }
 
-    // Save previous version
-    if (file.content) {
-      file.previousVersions.push({
-        version: file.version,
-        content: file.content,
-        modifiedAt: file.updatedAt,
-        size: file.size,
-      });
-      // Keep only last 10 versions
-      if (file.previousVersions.length > 10) {
-        file.previousVersions = file.previousVersions.slice(-10);
-      }
-    }
-
     // Update content
     if (mode === 'append') {
       file.content = (file.content || '') + content;
@@ -1876,13 +1857,12 @@ export async function modifyFile(
     }
 
     file.size = Buffer.byteLength(file.content, 'utf-8');
-    file.version += 1;
     file.updatedAt = new Date();
 
     await file.save();
 
     console.log(
-      `[AgentFiles] Modified file: ${file.path} (v${file.version}, ${file.size} bytes)`
+      `[AgentFiles] Modified file: ${file.path} (${file.size} bytes)`
     );
 
     return {
@@ -1891,7 +1871,6 @@ export async function modifyFile(
       path: file.path,
       mode,
       size: file.size,
-      version: file.version,
       message: `File ${mode === 'append' ? 'updated' : 'replaced'} successfully: ${file.filename}`,
     };
   } catch (error) {
