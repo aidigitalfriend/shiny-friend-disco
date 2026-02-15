@@ -862,12 +862,29 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         if (!resp.ok) return;
         const data = await resp.json();
         if (data.success && data.session) {
-          let msgs = (data.session.messages || []).map((msg: any) => ({
-            id: msg.id || `msg-${Date.now()}-${Math.random()}`,
-            role: msg.role,
-            content: msg.content,
-            timestamp: new Date(msg.timestamp || msg.createdAt),
-          }));
+          let msgs = (data.session.messages || []).map((msg: any) => {
+            const base: any = {
+              id: msg.id || `msg-${Date.now()}-${Math.random()}`,
+              role: msg.role,
+              content: msg.content,
+              timestamp: new Date(msg.timestamp || msg.createdAt),
+            };
+            // Restore fileOperations from metadata if present
+            if (msg.metadata?.fileOperations?.length > 0) {
+              base.fileOperations = msg.metadata.fileOperations.map((op: any, idx: number) => ({
+                id: `fileop-restored-${msg.id}-${idx}`,
+                tool: op.tool,
+                filename: op.filename,
+                path: op.path,
+                folder: op.folder,
+                content: op.content || '',
+                language: op.language || detectLanguage(op.filename || 'file'),
+                success: true,
+                timestamp: new Date(msg.timestamp || msg.createdAt),
+              }));
+            }
+            return base;
+          });
 
           // Ensure there's always a welcome message at the start
           // Check if first message is already a welcome/greeting from assistant
@@ -2493,6 +2510,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               messagesToSave.push({
                 role: 'assistant',
                 content: fullContent.trim(),
+                ...(fileOps.length > 0 ? { metadata: { fileOperations: fileOps.map(op => ({ tool: op.tool, filename: op.filename, path: op.path, folder: op.folder, content: op.content, language: op.language })) } } : {}),
               });
             }
 

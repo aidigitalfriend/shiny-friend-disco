@@ -229,12 +229,14 @@ router.get(
             id: msg.id,
             role: msg.role,
             content: msg.content,
+            metadata: msg.metadata || {},
             createdAt: msg.createdAt,
           }))
         : interactionMessages.map(msg => ({
             id: msg._id?.toString() || `legacy-${Date.now()}-${Math.random()}`,
             role: msg.role,
             content: msg.content,
+            metadata: {},
             createdAt: msg.createdAt,
           }));
 
@@ -446,6 +448,7 @@ router.post(
     body('messages').isArray().notEmpty(),
     body('messages.*.role').isIn(['user', 'assistant', 'system']),
     body('messages.*.content').isString().notEmpty(),
+    body('messages.*.metadata').optional().isObject(),
   ],
   validateRequest,
   async (req, res) => {
@@ -471,7 +474,7 @@ router.post(
             sessionId,
             role: msg.role,
             content: msg.content,
-            metadata: {},
+            metadata: msg.metadata || {},
             createdAt: new Date(),
           },
         });
