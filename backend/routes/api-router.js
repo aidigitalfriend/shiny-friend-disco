@@ -37,6 +37,9 @@ import {
   AGENT_TEMPERATURES,
 } from '../lib/agent-strict-prompts.js';
 
+// Import personality integration (character enforcement wrapper)
+import { buildAgentSystemMessage } from '../lib/personality-integration.js';
+
 // Import Media Processing routes
 import mediaRouter from './media-routes.js';
 
@@ -239,9 +242,12 @@ TOOL USAGE RULES:
 
 router.get('/agent/prompts', (req, res) => {
   const data = {};
-  for (const [agentId, prompt] of Object.entries(STRICT_AGENT_PROMPTS)) {
+  for (const [agentId, _prompt] of Object.entries(STRICT_AGENT_PROMPTS)) {
+    // Use buildAgentSystemMessage() for FULL character enforcement:
+    // CHARACTER_ENFORCEMENT_PREFIX + personality prompt + formatting rules + URL rules + anti-asterisk rules
+    const fullSystemPrompt = buildAgentSystemMessage(agentId, '');
     data[agentId] = {
-      systemPrompt: prompt + TOOL_CAPABILITIES_BLOCK,
+      systemPrompt: fullSystemPrompt + TOOL_CAPABILITIES_BLOCK,
       temperature: AGENT_TEMPERATURES[agentId] || 0.7,
     };
   }

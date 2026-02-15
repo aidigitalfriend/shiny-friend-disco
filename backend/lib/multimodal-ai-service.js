@@ -53,9 +53,12 @@ class MultiModalAIService {
     this.initializeClients();
   }
   initializeClients() {
-    if (process.env.GEMINI_API_KEY) {
-      this.gemini = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      console.log('\u2705 Gemini initialized (PRIMARY)');
+    // Provider order MUST match main chat cascade: Anthropic → OpenAI → Mistral → xAI → Groq → Gemini → Cohere
+    if (process.env.ANTHROPIC_API_KEY) {
+      this.anthropic = new Anthropic({
+        apiKey: process.env.ANTHROPIC_API_KEY,
+      });
+      console.log('\u2705 Anthropic initialized (PRIMARY)');
     }
     if (process.env.OPENAI_API_KEY) {
       this.openai = new OpenAI({
@@ -69,17 +72,15 @@ class MultiModalAIService {
       });
       console.log('\u2705 Mistral initialized (TERTIARY)');
     }
-    if (process.env.ANTHROPIC_API_KEY) {
-      this.anthropic = new Anthropic({
-        apiKey: process.env.ANTHROPIC_API_KEY,
-      });
-      console.log('\u2705 Anthropic initialized (QUATERNARY)');
+    if (process.env.GEMINI_API_KEY) {
+      this.gemini = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      console.log('\u2705 Gemini initialized (FALLBACK)');
     }
     if (process.env.COHERE_API_KEY) {
       this.cohere = new CohereClient({
         token: process.env.COHERE_API_KEY,
       });
-      console.log('\u2705 Cohere initialized (FALLBACK)');
+      console.log('\u2705 Cohere initialized (LAST-RESORT)');
     }
     if (process.env.GROQ_API_KEY) {
       this.groq = new Groq({
@@ -398,12 +399,13 @@ You can make multiple tool calls if needed. After receiving tool results, provid
   }
 
   selectBestProvider() {
-    if (this.gemini) return 'gemini';
-    if (this.openai) return 'openai';
-    if (this.groq) return 'groq';
-    if (this.mistral) return 'mistral';
+    // Match main chat cascade: Anthropic → OpenAI → Mistral → xAI → Groq → Gemini → Cohere
     if (this.anthropic) return 'anthropic';
+    if (this.openai) return 'openai';
+    if (this.mistral) return 'mistral';
     if (this.xaiApiKey) return 'xai';
+    if (this.groq) return 'groq';
+    if (this.gemini) return 'gemini';
     if (this.cohere) return 'cohere';
     throw new Error('No AI provider available');
   }
@@ -417,12 +419,12 @@ You can make multiple tool calls if needed. After receiving tool results, provid
       topP: personality.topP,
     };
     const providers = [
-      'gemini',
-      'openai',
-      'groq',
-      'mistral',
       'anthropic',
+      'openai',
+      'mistral',
       'xai',
+      'groq',
+      'gemini',
       'cohere',
     ];
     for (const provider of providers) {
@@ -688,8 +690,8 @@ You can make multiple tool calls if needed. After receiving tool results, provid
     }
   }
   selectBestEmbeddingProvider() {
-    if (this.gemini) return 'gemini';
     if (this.openai) return 'openai';
+    if (this.gemini) return 'gemini';
     if (this.cohere) return 'cohere';
     throw new Error('No embedding provider available');
   }
