@@ -112,6 +112,9 @@ import canvasVideoEditorRouter from './canvas-video-editor-routes.js';
 // Import Studio routes (AI chat with multiple providers)
 import studioRouter from './studio.js';
 
+// Import Background Jobs routes
+import jobsRouter from './jobs.js';
+
 const router = express.Router();
 
 // ============================================
@@ -484,6 +487,13 @@ router.use('/chat/sessions', chatSessionsRouter);
 
 router.use('/studio', apiLimiter);
 router.use('/studio', studioRouter);
+
+// ============================================
+// BACKGROUND JOBS ROUTES
+// ============================================
+
+router.use('/jobs', apiLimiter);
+router.use('/jobs', jobsRouter);
 
 // ============================================
 // SUBSCRIPTIONS ROUTES

@@ -32,6 +32,8 @@ import apiRouter from './routes/api-router.js';
 import { rateLimiters, cache } from './lib/cache.js';
 import { startSubscriptionExpirationCron } from './services/subscription-cron.js';
 import { updateEditorState } from './lib/agent-intelligence-service.js';
+import { jobQueue } from './lib/job-queue.js';
+import { registerAllWorkers } from './lib/job-workers.js';
 
 const app = express();
 const server = createServer(app);
@@ -1097,6 +1099,19 @@ async function initializeServer() {
     // Start subscription cron job
     startSubscriptionExpirationCron();
 
+    // Initialize background job queue (BullMQ + Redis)
+    try {
+      jobQueue.init(io);
+      registerAllWorkers();
+      console.log('✅ Background job queue initialized');
+
+      // Schedule recurring maintenance jobs
+      await jobQueue.addRepeatable('session-cleanup', { maxAge: 30 }, '0 3 * * *', { name: 'daily-session-cleanup' }).catch(() => {});
+      await jobQueue.addRepeatable('analytics-rollup', { type: 'daily' }, '0 4 * * *', { name: 'daily-analytics' }).catch(() => {});
+    } catch (err) {
+      console.warn('⚠️  Job queue init failed (non-fatal):', err.message);
+    }
+
     // Start server
     server.listen(PORT, host, () => {
       console.log(`🚀 One Last AI Backend running on ${host}:${PORT}`);
@@ -1127,12 +1142,14 @@ async function initializeServer() {
 // Graceful shutdown
 process.on('SIGTERM', async () => {
   console.log('📴 SIGTERM received, shutting down...');
+  await jobQueue.shutdown().catch(() => {});
   await disconnectDatabase();
   process.exit(0);
 });
 
 process.on('SIGINT', async () => {
   console.log('📴 SIGINT received, shutting down...');
+  await jobQueue.shutdown().catch(() => {});
   await disconnectDatabase();
   process.exit(0);
 });
