@@ -6,7 +6,7 @@
  *   agent_memory    — save, get, clear, stats, search
  *   agent_safety    — request_approval, check_permission, validate_action, audit_log
  *   agent_ui        — show_message, show_warning, show_error, ask_user, show_toast, show_progress
- *   agent_control   — set_mode, get_state, cancel_task, plan_task, delegate_task, set_context
+ *   agent_control   — set_mode, get_state, cancel_task, set_context
  *   editor_select   — get_selection, insert_at_cursor, replace_selection, get_cursor_position
  *
  * Golden Rule: A powerful editor API makes a powerful agent.
@@ -803,7 +803,7 @@ export async function agentUI(params, userId = 'default') {
 
 // ═══════════════════════════════════════════════════════════════════
 // TOOL 4: agent_control
-// Actions: set_mode, get_state, cancel_task, plan_task, delegate_task, set_context
+// Actions: set_mode, get_state, cancel_task, set_context
 // ═══════════════════════════════════════════════════════════════════
 
 export async function agentControl(params, userId = 'default') {
@@ -914,84 +914,6 @@ export async function agentControl(params, userId = 'default') {
         };
       }
 
-      // ── plan_task ─────────────────────────────────────────────
-      case 'plan_task': {
-        const task = params.task;
-        const context = params.context || '';
-        if (!task) return { success: false, error: 'Missing required: task' };
-
-        const state = getOrCreateState(userId);
-        const taskId = `task_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-
-        const taskPlan = {
-          id: taskId,
-          task,
-          context,
-          status: 'planned',
-          createdAt: new Date().toISOString(),
-          steps: [
-            { step: 1, action: 'Analyze requirements', status: 'pending' },
-            { step: 2, action: 'Break into subtasks', status: 'pending' },
-            { step: 3, action: 'Execute sequentially', status: 'pending' },
-            { step: 4, action: 'Verify results', status: 'pending' },
-          ],
-        };
-
-        state.activeTasks.push(taskPlan);
-
-        appendAuditLog(userId, { action: 'task_planned', taskId, task });
-        return {
-          success: true,
-          taskId,
-          task,
-          context,
-          steps: taskPlan.steps,
-          message: `Task planned: "${task}" (${taskId}). 4 steps queued.`,
-          suggestedApproach:
-            'Use plan → user approval → apply changes flow for safe execution.',
-        };
-      }
-
-      // ── delegate_task ─────────────────────────────────────────
-      case 'delegate_task': {
-        const task = params.task;
-        const targetAgent = params.agent || params.agent_type || 'general';
-        if (!task) return { success: false, error: 'Missing required: task' };
-
-        const taskId = `delegate_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-
-        appendAuditLog(userId, {
-          action: 'task_delegated',
-          taskId,
-          task,
-          targetAgent,
-        });
-
-        return {
-          success: true,
-          taskId,
-          task,
-          delegatedTo: targetAgent,
-          status: 'delegated',
-          message: `Task delegated to ${targetAgent} agent: "${task}"`,
-          availableAgents: [
-            'tech-wizard',
-            'code-generation-agent',
-            'debug-agent',
-            'test-agent',
-            'build-agent',
-            'deploy-agent',
-            'ui-agent',
-            'design-agent',
-            'creative-agent',
-            'documentation-agent',
-            'writing-agent',
-            'research-agent',
-            'general-assistant',
-          ],
-        };
-      }
-
       // ── set_context ───────────────────────────────────────────
       case 'set_context': {
         const key = params.key;
@@ -1013,7 +935,7 @@ export async function agentControl(params, userId = 'default') {
       default:
         return {
           success: false,
-          error: `Unknown agent_control action: "${action}". Valid: set_mode, get_state, cancel_task, plan_task, delegate_task, set_context`,
+          error: `Unknown agent_control action: "${action}". Valid: set_mode, get_state, cancel_task, set_context`,
         };
     }
   } catch (error) {

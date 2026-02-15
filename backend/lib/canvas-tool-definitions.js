@@ -842,7 +842,7 @@ export const CANVAS_TOOLS = [
   {
     name: 'canvas_agent_control',
     description:
-      'Agent mode and task control — switch modes, get state, plan/delegate/cancel tasks.',
+      'Agent mode and task control — switch modes, get state, cancel tasks, set context.',
     input_schema: {
       type: 'object',
       properties: {
@@ -852,8 +852,6 @@ export const CANVAS_TOOLS = [
             'set_mode',
             'get_state',
             'cancel_task',
-            'plan_task',
-            'delegate_task',
             'set_context',
           ],
         },
@@ -861,12 +859,9 @@ export const CANVAS_TOOLS = [
           type: 'string',
           enum: ['chat', 'dev', 'review', 'plan', 'safe'],
         },
-        task: { type: 'string' },
         task_id: { type: 'string' },
-        agent: { type: 'string' },
         key: { type: 'string' },
         value: { type: 'string' },
-        context: { type: 'string' },
       },
       required: ['action'],
     },

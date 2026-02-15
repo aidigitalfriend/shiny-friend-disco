@@ -1162,64 +1162,6 @@ export const AVAILABLE_TOOLS = {
   },
 
   // ═══════════════════════════════════════════════════════════════════
-  // 🤝 AGENT CONTROL / WORKFLOW OPERATIONS
-  // ═══════════════════════════════════════════════════════════════════
-  plan_task: {
-    name: 'plan_task',
-    description:
-      'Create a task plan with steps. Use for complex task breakdown.',
-    parameters: {
-      task: { type: 'string', description: 'Task description', required: true },
-      context: {
-        type: 'string',
-        description: 'Additional context',
-        default: '',
-      },
-    },
-  },
-  delegate_task: {
-    name: 'delegate_task',
-    description:
-      'Delegate a subtask to another agent. Use for multi-agent collaboration.',
-    parameters: {
-      task: { type: 'string', description: 'Task to delegate', required: true },
-      agent_type: {
-        type: 'string',
-        description: 'Type of agent to delegate to',
-        required: true,
-      },
-    },
-  },
-  review_output: {
-    name: 'review_output',
-    description: 'Review and validate output quality. Use for quality checks.',
-    parameters: {
-      output: {
-        type: 'string',
-        description: 'Output to review',
-        required: true,
-      },
-      criteria: {
-        type: 'string',
-        description: 'Review criteria',
-        default: 'quality',
-      },
-    },
-  },
-  finalize_task: {
-    name: 'finalize_task',
-    description: 'Finalize and complete a task. Use to mark task completion.',
-    parameters: {
-      task_id: {
-        type: 'string',
-        description: 'Task identifier',
-        required: true,
-      },
-      result: { type: 'string', description: 'Final result', required: true },
-    },
-  },
-
-  // ═══════════════════════════════════════════════════════════════════
   // 🔐 EXECUTION / SECURITY OPERATIONS
   // ═══════════════════════════════════════════════════════════════════
   run_in_sandbox: {
@@ -1327,12 +1269,6 @@ const TOOL_CATEGORIES = {
     'load_memory',
   ],
   'Storage/Cloud': ['upload_object', 'download_object', 'delete_object'],
-  'Agent Control': [
-    'plan_task',
-    'delegate_task',
-    'review_output',
-    'finalize_task',
-  ],
   Security: ['run_in_sandbox', 'validate_permissions'],
 };
 
@@ -5242,49 +5178,6 @@ export async function loadMemory(key = null, tags = [], userId = 'default') {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// 🤝 AGENT CONTROL OPERATIONS
-// ═══════════════════════════════════════════════════════════════════
-
-/**
- * Plan a task
- */
-export async function planTask(task, context = '', _userId = 'default') {
-  try {
-    return {
-      success: true,
-      task,
-      context,
-      message:
-        'Task planning should be handled by the AI agent. Send this task to the chat for intelligent breakdown.',
-      suggestedSteps: [
-        '1. Analyze requirements',
-        '2. Break into subtasks',
-        '3. Execute sequentially',
-        '4. Verify results',
-      ],
-    };
-  } catch (error) {
-    return { success: false, error: error.message };
-  }
-}
-
-/**
- * Delegate task to another agent
- */
-export async function delegateTask(task, agentType, _userId = 'default') {
-  try {
-    return {
-      success: true,
-      task,
-      agentType,
-      message: `Task queued for ${agentType} agent. Multi-agent delegation is handled through the agent orchestration system.`,
-    };
-  } catch (error) {
-    return { success: false, error: error.message };
-  }
-}
-
 /**
  * Execute a tool by name
  */
@@ -5742,19 +5635,6 @@ export async function executeTool(toolName, params) {
     case 'load_memory':
       return loadMemory(params.key, params.tags || [], params.userId);
 
-    // ═══════════════════════════════════════════════════════════════
-    // AGENT CONTROL
-    // ═══════════════════════════════════════════════════════════════
-    case 'plan_task':
-      return planTask(params.task, params.context, params.userId);
-
-    case 'delegate_task':
-      return delegateTask(
-        params.task,
-        params.agent || params.agentType,
-        params.userId
-      );
-
     default:
       return {
         success: false,
@@ -6044,16 +5924,6 @@ You have access to powerful tools. Use this format:
 40. **load_memory** - Load from memory
     [TOOL:load_memory]{"key": "user_preferences"}
     [TOOL:load_memory]{"tags": ["settings"]}
-
-═══════════════════════════════════════════════════════════════════
-### 🤖 AGENT CONTROL TOOLS
-═══════════════════════════════════════════════════════════════════
-
-41. **plan_task** - Break down complex task
-    [TOOL:plan_task]{"task": "Build a website", "context": "React app"}
-
-42. **delegate_task** - Delegate to specialist agent
-    [TOOL:delegate_task]{"task": "Review code security", "agent": "security"}
 
 ═══════════════════════════════════════════════════════════════════
 

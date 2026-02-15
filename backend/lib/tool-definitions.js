@@ -1302,7 +1302,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'agent_control',
     description:
-      'Agent mode and task control — switch modes (chat/dev/review/plan/safe), get agent state, plan/delegate/cancel tasks, set context.',
+      'Agent mode and task control — switch modes (chat/dev/review/plan/safe), get agent state, cancel tasks, set context.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1312,8 +1312,6 @@ export const TOOL_DEFINITIONS = [
             'set_mode',
             'get_state',
             'cancel_task',
-            'plan_task',
-            'delegate_task',
             'set_context',
           ],
           description: 'Control action to perform',
@@ -1323,20 +1321,11 @@ export const TOOL_DEFINITIONS = [
           enum: ['chat', 'dev', 'review', 'plan', 'safe'],
           description: 'Agent mode to set (for set_mode)',
         },
-        task: {
-          type: 'string',
-          description: 'Task description (for plan_task/delegate_task)',
-        },
         task_id: { type: 'string', description: 'Task ID to cancel' },
-        agent: { type: 'string', description: 'Target agent for delegation' },
         key: { type: 'string', description: 'Context key (for set_context)' },
         value: {
           type: 'string',
           description: 'Context value (for set_context)',
-        },
-        context: {
-          type: 'string',
-          description: 'Additional context for planning',
         },
       },
       required: ['action'],
