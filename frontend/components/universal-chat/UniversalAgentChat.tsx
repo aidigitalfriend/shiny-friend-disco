@@ -133,13 +133,13 @@ interface ExtractedImage {
 // Remove roleplay action text (like *shifts slightly*, *Throws hands dramatically*, etc.)
 // These are the AI's internal "brain" actions that shouldn't be shown to users
 const cleanRoleplayActions = (content: string): string => {
-  // First: Strip tool notification tokens (🔧 *Using tool_name...*)
-  // These get streamed into content during tool calling and should never be visible
+  // Strip legacy tool notification tokens (🔧 *Using tool_name...* with single asterisks)
+  // These get streamed into content by the backend as regular tokens
+  // Preserve new structured markers (🔧 **Using tool_name...** with double asterisks)
   let cleaned = content
-    .replace(/🔧\s*\*Using\s+[^*]+\*\s*/g, '')  // 🔧 *Using create_file...*
-    .replace(/🔧\s*\*[^*]+\*\s*/g, '')            // Any other 🔧 *text* patterns
-    .replace(/🔧\s*/g, '')                         // Orphaned 🔧 emojis
-    .replace(/\n{3,}/g, '\n\n');                    // Clean up blank lines left behind
+    .replace(/🔧\s*\*(?!\*)Using\s+[^*]+\*(?!\*)\s*/g, '')  // 🔧 *Using create_file...* (single *)
+    .replace(/🔧\s*\*(?!\*)[^*]+\*(?!\*)\s*/g, '')            // Any other 🔧 *text* (single *)
+    .replace(/\n{3,}/g, '\n\n');                               // Clean up blank lines left behind
 
   // Split content to protect code blocks from being modified
   const parts = cleaned.split(/(```[\s\S]*?```)/g);
@@ -2009,6 +2009,46 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
                 if (data.token) {
                   fullContent += data.token;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === sessionIdToUse
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+
+                // Handle structured tool events from backend
+                if (data.event === 'tool_call') {
+                  const toolInfo = `\n\n🔧 **Using ${data.tool_name}...**\n`;
+                  fullContent += toolInfo;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === sessionIdToUse
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+
+                if (data.event === 'tool_result') {
+                  const resultIcon = data.success ? '✅' : '❌';
+                  const resultInfo = `\n${resultIcon} **${data.tool_name}** ${data.success ? 'completed' : 'failed'}\n\n`;
+                  fullContent += resultInfo;
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === sessionIdToUse

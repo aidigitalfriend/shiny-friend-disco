@@ -931,6 +931,10 @@ router.post('/', async (req, res) => {
                         });
                         continue;
                       }
+                      // Emit structured tool_call event to frontend
+                      res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: tc.input })}
+
+`);
                       console.log(
                         `[tool-exec] Executing ${tc.name}:`,
                         JSON.stringify(tc.input).substring(0, 200)
@@ -946,6 +950,10 @@ router.post('/', async (req, res) => {
                           ? toolResult.data
                           : JSON.stringify(toolResult.data, null, 2)
                         : `Error: ${toolResult.error}`;
+                      // Emit structured tool_result event to frontend
+                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200) })}
+
+`);
                       // Track consecutive tool failures
                       if (!toolResult.success) {
                         toolFailureCounts[tc.name] = (toolFailureCounts[tc.name] || 0) + 1;
@@ -1006,6 +1014,10 @@ router.post('/', async (req, res) => {
                         });
                         continue;
                       }
+                      // Emit structured tool_call event to frontend
+                      res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: tc.input })}
+
+`);
                       console.log(
                         `[tool-exec] Executing ${tc.name}:`,
                         JSON.stringify(tc.input).substring(0, 200)
@@ -1021,6 +1033,10 @@ router.post('/', async (req, res) => {
                           ? toolResult.data
                           : JSON.stringify(toolResult.data, null, 2)
                         : `Error: ${toolResult.error}`;
+                      // Emit structured tool_result event to frontend
+                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200) })}
+
+`);
                       // Track consecutive tool failures
                       if (!toolResult.success) {
                         toolFailureCounts[tc.name] = (toolFailureCounts[tc.name] || 0) + 1;
