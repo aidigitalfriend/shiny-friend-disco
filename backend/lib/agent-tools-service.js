@@ -297,6 +297,28 @@ export const AVAILABLE_TOOLS = {
       },
     },
   },
+  get_weather: {
+    name: 'get_weather',
+    description:
+      'Get current weather and forecast for any location. Use when user asks about weather, temperature, forecasts, or climate conditions.',
+    parameters: {
+      location: {
+        type: 'string',
+        description: 'City name, optionally with country code (e.g., "London", "Bangkok,TH", "New York,US")',
+        required: true,
+      },
+      units: {
+        type: 'string',
+        description: 'Temperature units: metric (°C), imperial (°F), or standard (K)',
+        default: 'metric',
+      },
+      forecast: {
+        type: 'boolean',
+        description: 'Include 5-day forecast (default false, just current weather)',
+        default: false,
+      },
+    },
+  },
   analyze_image: {
     name: 'analyze_image',
     description:
@@ -1244,6 +1266,7 @@ const TOOL_CATEGORIES = {
     'fetch_url',
     'get_current_time',
     'calculate',
+    'get_weather',
   ],
   'File & Folder': [
     'create_file',
@@ -1573,6 +1596,97 @@ export async function fetchUrl(url) {
     return {
       success: false,
       url,
+      error: error.message,
+    };
+  }
+}
+
+/**
+ * Get weather data from OpenWeatherMap
+ */
+export async function getWeather(location, units = 'metric', forecast = false) {
+  const apiKey = process.env.OPENWEATHERMAP_API_KEY;
+  if (!apiKey) {
+    return { success: false, error: 'OpenWeatherMap API key not configured' };
+  }
+
+  const unitLabel = units === 'imperial' ? '°F' : units === 'metric' ? '°C' : 'K';
+  const speedLabel = units === 'imperial' ? 'mph' : 'm/s';
+
+  try {
+    // Current weather
+    const currentUrl = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(location)}&units=${units}&appid=${apiKey}`;
+    const currentRes = await fetch(currentUrl, { signal: AbortSignal.timeout(10000) });
+    
+    if (!currentRes.ok) {
+      const errData = await currentRes.json().catch(() => ({}));
+      throw new Error(errData.message || `Weather API returned ${currentRes.status}`);
+    }
+
+    const current = await currentRes.json();
+    const result = {
+      success: true,
+      location: `${current.name}, ${current.sys?.country || ''}`,
+      coordinates: { lat: current.coord?.lat, lon: current.coord?.lon },
+      current: {
+        temperature: `${Math.round(current.main.temp)}${unitLabel}`,
+        feels_like: `${Math.round(current.main.feels_like)}${unitLabel}`,
+        temp_min: `${Math.round(current.main.temp_min)}${unitLabel}`,
+        temp_max: `${Math.round(current.main.temp_max)}${unitLabel}`,
+        humidity: `${current.main.humidity}%`,
+        pressure: `${current.main.pressure} hPa`,
+        condition: current.weather?.[0]?.main || 'Unknown',
+        description: current.weather?.[0]?.description || '',
+        icon: current.weather?.[0]?.icon ? `https://openweathermap.org/img/wn/${current.weather[0].icon}@2x.png` : null,
+        wind: {
+          speed: `${current.wind?.speed || 0} ${speedLabel}`,
+          direction: current.wind?.deg ? `${current.wind.deg}°` : 'N/A',
+        },
+        visibility: current.visibility ? `${(current.visibility / 1000).toFixed(1)} km` : 'N/A',
+        clouds: `${current.clouds?.all || 0}%`,
+        sunrise: current.sys?.sunrise ? new Date(current.sys.sunrise * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : null,
+        sunset: current.sys?.sunset ? new Date(current.sys.sunset * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : null,
+      },
+    };
+
+    // Optional 5-day forecast
+    if (forecast) {
+      const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(location)}&units=${units}&appid=${apiKey}`;
+      const forecastRes = await fetch(forecastUrl, { signal: AbortSignal.timeout(10000) });
+      
+      if (forecastRes.ok) {
+        const forecastData = await forecastRes.json();
+        // Group by day and take one reading per day (noon)
+        const dailyMap = {};
+        for (const item of forecastData.list || []) {
+          const date = item.dt_txt?.split(' ')[0];
+          const hour = item.dt_txt?.split(' ')[1];
+          if (!date) continue;
+          // Prefer noon reading, or first available
+          if (!dailyMap[date] || hour === '12:00:00') {
+            dailyMap[date] = {
+              date,
+              temperature: `${Math.round(item.main.temp)}${unitLabel}`,
+              temp_min: `${Math.round(item.main.temp_min)}${unitLabel}`,
+              temp_max: `${Math.round(item.main.temp_max)}${unitLabel}`,
+              humidity: `${item.main.humidity}%`,
+              condition: item.weather?.[0]?.main || 'Unknown',
+              description: item.weather?.[0]?.description || '',
+              wind_speed: `${item.wind?.speed || 0} ${speedLabel}`,
+            };
+          }
+        }
+        result.forecast = Object.values(dailyMap).slice(0, 5);
+      }
+    }
+
+    console.log(`[get_weather] Weather for ${result.location}: ${result.current.temperature}, ${result.current.description}`);
+    return result;
+  } catch (error) {
+    console.error('[get_weather] Error:', error.message);
+    return {
+      success: false,
+      location,
       error: error.message,
     };
   }
@@ -5190,6 +5304,9 @@ export async function executeTool(toolName, params) {
 
     case 'calculate':
       return calculate(params.expression);
+
+    case 'get_weather':
+      return getWeather(params.location, params.units, params.forecast);
 
     case 'analyze_image':
       return imageAI(
