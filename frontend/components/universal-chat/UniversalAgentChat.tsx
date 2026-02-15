@@ -1271,13 +1271,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
         const decoder = new TextDecoder();
         let fullContent = '';
+        let buffer = '';
+        const regenFileOps: FileOperation[] = [];
 
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
 
-          const chunk = decoder.decode(value, { stream: true });
-          const lines = chunk.split('\n');
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
 
           for (const line of lines) {
             if (line.startsWith('data: ')) {
@@ -1310,8 +1313,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
                 // Handle tool call events in regenerate
                 if (parsed.event === 'tool_call') {
-                  const toolCallInfo = `\n\n🔧 **Tool Call:** ${parsed.tool_name}\n${parsed.tool_args ? JSON.stringify(parsed.tool_args, null, 2) : ''}`;
-                  fullContent += toolCallInfo;
+                  const toolInfo = `\n\n🔧 **Using ${parsed.tool_name}...**\n`;
+                  fullContent += toolInfo;
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === activeSessionId
@@ -1328,28 +1331,28 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   );
                 }
 
-                if (parsed.event === 'tool_execution_start') {
-                  const executionInfo = `\n\n⚙️ **Executing:** ${parsed.tool_name}...`;
-                  fullContent += executionInfo;
-                  setSessions((prev) =>
-                    prev.map((s) =>
-                      s.id === activeSessionId
-                        ? {
-                            ...s,
-                            messages: s.messages.map((m) =>
-                              m.id === assistantMessageId
-                                ? { ...m, content: fullContent }
-                                : m
-                            ),
-                          }
-                        : s
-                    )
-                  );
-                }
+                // Handle tool_result events (with file_data capture)
+                if (parsed.event === 'tool_result') {
+                  const resultIcon = parsed.success ? '✅' : '❌';
+                  const resultInfo = `\n${resultIcon} **${parsed.tool_name}** ${parsed.success ? 'completed' : 'failed'}\n\n`;
+                  fullContent += resultInfo;
 
-                if (parsed.event === 'tool_results') {
-                  const resultsInfo = `\n\n✅ **Tool Results:** ${parsed.tool_name}\n\`\`\`\n${parsed.results}\n\`\`\``;
-                  fullContent += resultsInfo;
+                  // Capture file operation data for preview panel
+                  if (parsed.file_data && parsed.success) {
+                    const fd = parsed.file_data;
+                    regenFileOps.push({
+                      id: `fileop-${Date.now()}-${regenFileOps.length}`,
+                      tool: fd.tool || parsed.tool_name,
+                      filename: fd.filename || 'file',
+                      path: fd.path,
+                      folder: fd.folder,
+                      content: fd.content || '',
+                      language: detectLanguage(fd.filename || 'file'),
+                      success: true,
+                      timestamp: new Date(),
+                    });
+                  }
+
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === activeSessionId
@@ -1357,7 +1360,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                             ...s,
                             messages: s.messages.map((m) =>
                               m.id === assistantMessageId
-                                ? { ...m, content: fullContent }
+                                ? { ...m, content: fullContent, fileOperations: [...regenFileOps] }
                                 : m
                             ),
                           }
@@ -1367,8 +1370,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 }
 
                 if (parsed.event === 'follow_up') {
-                  const followUpInfo = `\n\n📝 **Follow-up:** ${parsed.content}`;
-                  fullContent += followUpInfo;
+                  fullContent += parsed.content || '';
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === activeSessionId
@@ -1410,7 +1412,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           }
         }
 
-        // Finalize message
+        // Finalize message with file operations
         setSessions((prev) =>
           prev.map((s) =>
             s.id === activeSessionId
@@ -1418,7 +1420,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   ...s,
                   messages: s.messages.map((m) =>
                     m.id === assistantMessageId
-                      ? { ...m, content: fullContent, isStreaming: false }
+                      ? {
+                          ...m,
+                          content: fullContent,
+                          isStreaming: false,
+                          fileOperations: regenFileOps.length > 0 ? [...regenFileOps] : m.fileOperations,
+                        }
                       : m
                   ),
                   lastMessage: fullContent.slice(0, 50),
@@ -1560,13 +1567,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
         const decoder = new TextDecoder();
         let fullContent = '';
+        let buffer = '';
+        const editFileOps: FileOperation[] = [];
 
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
 
-          const chunk = decoder.decode(value, { stream: true });
-          const lines = chunk.split('\n');
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
 
           for (const line of lines) {
             if (line.startsWith('data: ')) {
@@ -1596,6 +1606,62 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     )
                   );
                 }
+
+                // Handle tool events
+                if (parsed.event === 'tool_call') {
+                  const toolInfo = `\n\n🔧 **Using ${parsed.tool_name}...**\n`;
+                  fullContent += toolInfo;
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === activeSessionId
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
+
+                if (parsed.event === 'tool_result') {
+                  const resultIcon = parsed.success ? '✅' : '❌';
+                  const resultInfo = `\n${resultIcon} **${parsed.tool_name}** ${parsed.success ? 'completed' : 'failed'}\n\n`;
+                  fullContent += resultInfo;
+
+                  if (parsed.file_data && parsed.success) {
+                    const fd = parsed.file_data;
+                    editFileOps.push({
+                      id: `fileop-${Date.now()}-${editFileOps.length}`,
+                      tool: fd.tool || parsed.tool_name,
+                      filename: fd.filename || 'file',
+                      path: fd.path,
+                      folder: fd.folder,
+                      content: fd.content || '',
+                      language: detectLanguage(fd.filename || 'file'),
+                      success: true,
+                      timestamp: new Date(),
+                    });
+                  }
+
+                  setSessions((prev) =>
+                    prev.map((s) =>
+                      s.id === activeSessionId
+                        ? {
+                            ...s,
+                            messages: s.messages.map((m) =>
+                              m.id === assistantMessageId
+                                ? { ...m, content: fullContent, fileOperations: [...editFileOps] }
+                                : m
+                            ),
+                          }
+                        : s
+                    )
+                  );
+                }
               } catch {
                 // Skip invalid JSON
               }
@@ -1603,7 +1669,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           }
         }
 
-        // Finalize message
+        // Finalize message with file operations
         setSessions((prev) =>
           prev.map((s) =>
             s.id === activeSessionId
@@ -1611,7 +1677,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   ...s,
                   messages: s.messages.map((m) =>
                     m.id === assistantMessageId
-                      ? { ...m, content: fullContent, isStreaming: false }
+                      ? {
+                          ...m,
+                          content: fullContent,
+                          isStreaming: false,
+                          fileOperations: editFileOps.length > 0 ? [...editFileOps] : m.fileOperations,
+                        }
                       : m
                   ),
                   lastMessage: fullContent.slice(0, 50),
@@ -2357,6 +2428,51 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             }
           }
         }
+
+        // Process any remaining buffer data (e.g., if stream closed without trailing newline)
+        if (buffer.startsWith('data: ')) {
+          try {
+            const data = JSON.parse(buffer.slice(6));
+            if (data.event === 'tool_result' && data.file_data && data.success) {
+              const fd = data.file_data;
+              fileOps.push({
+                id: `fileop-${Date.now()}-${fileOps.length}`,
+                tool: fd.tool || data.tool_name,
+                filename: fd.filename || 'file',
+                path: fd.path,
+                folder: fd.folder,
+                content: fd.content || '',
+                language: detectLanguage(fd.filename || 'file'),
+                success: true,
+                timestamp: new Date(),
+              });
+            }
+          } catch {
+            // Skip invalid remaining buffer
+          }
+        }
+
+        // Safety net: ensure message is finalized with fileOperations even if 'done' event was missed
+        setSessions((prev) =>
+          prev.map((s) =>
+            s.id === sessionIdToUse
+              ? {
+                  ...s,
+                  messages: s.messages.map((m) =>
+                    m.id === assistantMessageId
+                      ? {
+                          ...m,
+                          content: fullContent,
+                          isStreaming: false,
+                          fileOperations: fileOps.length > 0 ? [...fileOps] : m.fileOperations,
+                        }
+                      : m
+                  ),
+                  lastMessage: fullContent.slice(0, 50),
+                }
+              : s
+          )
+        );
 
         // Save to database - only if we have valid content, authenticated, and a real session ID
         if (
