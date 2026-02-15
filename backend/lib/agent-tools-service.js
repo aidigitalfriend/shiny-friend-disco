@@ -1314,11 +1314,90 @@ const TOOL_CATEGORIES = {
 };
 
 /**
- * Web Search using DuckDuckGo Instant Answer API (free, no API key needed)
+ * Web Search using SerpAPI (Google results) with DuckDuckGo fallback
  */
 export async function webSearch(query, numResults = 5) {
+  const serpApiKey = process.env.SERPAPI_API_KEY;
+
+  // Try SerpAPI first (real Google results)
+  if (serpApiKey) {
+    try {
+      const encodedQuery = encodeURIComponent(query);
+      const response = await fetch(
+        `https://serpapi.com/search.json?q=${encodedQuery}&api_key=${serpApiKey}&num=${numResults}&engine=google`
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        const results = [];
+
+        // Answer box / featured snippet
+        if (data.answer_box) {
+          const ab = data.answer_box;
+          results.push({
+            title: ab.title || 'Answer',
+            snippet: ab.answer || ab.snippet || ab.result || '',
+            url: ab.link || '',
+            source: 'Google (Featured)',
+          });
+        }
+
+        // Knowledge graph
+        if (data.knowledge_graph) {
+          const kg = data.knowledge_graph;
+          results.push({
+            title: kg.title || 'Knowledge',
+            snippet: kg.description || kg.snippet || '',
+            url: kg.source?.link || kg.website || '',
+            source: kg.source?.name || 'Google Knowledge Graph',
+          });
+        }
+
+        // Organic results — the main search results
+        if (data.organic_results && data.organic_results.length > 0) {
+          for (const r of data.organic_results.slice(0, numResults)) {
+            results.push({
+              title: r.title || '',
+              snippet: r.snippet || '',
+              url: r.link || '',
+              source: r.source || r.displayed_link || 'Google',
+              date: r.date || undefined,
+            });
+          }
+        }
+
+        // Related questions (People Also Ask)
+        if (data.related_questions && data.related_questions.length > 0 && results.length < numResults) {
+          for (const rq of data.related_questions.slice(0, 2)) {
+            results.push({
+              title: rq.question || '',
+              snippet: rq.snippet || '',
+              url: rq.link || '',
+              source: 'People Also Ask',
+            });
+          }
+        }
+
+        if (results.length > 0) {
+          console.log(`[web_search] SerpAPI returned ${results.length} results for "${query}"`);
+          return {
+            success: true,
+            query,
+            results: results.slice(0, numResults),
+            totalResults: results.length,
+            engine: 'google',
+          };
+        }
+      } else {
+        console.warn(`[web_search] SerpAPI returned ${response.status}, falling back to DuckDuckGo`);
+      }
+    } catch (serpError) {
+      console.warn('[web_search] SerpAPI error, falling back to DuckDuckGo:', serpError.message);
+    }
+  }
+
+  // Fallback: DuckDuckGo Instant Answer API
   try {
-    // DuckDuckGo Instant Answer API
     const encodedQuery = encodeURIComponent(query);
     const response = await fetch(
       `https://api.duckduckgo.com/?q=${encodedQuery}&format=json&no_html=1&skip_disambig=1`
@@ -1358,14 +1437,13 @@ export async function webSearch(query, numResults = 5) {
       }
     }
 
-    // If no results from DDG, try a backup approach
     if (results.length === 0) {
-      // Return a message indicating search was attempted but no results
       return {
         success: true,
         query,
         results: [],
         message: `No instant results found for "${query}". The agent should try rephrasing or provide general knowledge.`,
+        engine: 'duckduckgo',
       };
     }
 
@@ -1374,6 +1452,7 @@ export async function webSearch(query, numResults = 5) {
       query,
       results: results.slice(0, numResults),
       totalResults: results.length,
+      engine: 'duckduckgo',
     };
   } catch (error) {
     console.error('Web search error:', error);
