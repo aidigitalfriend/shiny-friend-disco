@@ -256,7 +256,9 @@ router.post('/tools/execute', async (req, res) => {
     }
 
     const result = await agentTools.executeTool(tool, params || {});
-    res.json({ success: true, data: result });
+    // Propagate executeTool's own success flag — don't mask failures with success: true
+    const succeeded = result?.success !== false;
+    res.json({ success: succeeded, data: result, ...(succeeded ? {} : { error: result?.error || 'Tool execution failed' }) });
   } catch (error) {
     console.error('Error executing tool:', error);
     res.status(500).json({ success: false, error: error.message });

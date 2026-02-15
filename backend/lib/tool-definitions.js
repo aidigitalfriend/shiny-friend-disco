@@ -108,6 +108,105 @@ export const TOOL_DEFINITIONS = [
       required: [],
     },
   },
+  {
+    name: 'get_weather',
+    description:
+      'Get current weather and forecast for a location. Use when the user asks about weather conditions.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        location: {
+          type: 'string',
+          description: 'City name or location (e.g., "London", "New York, US")',
+        },
+        units: {
+          type: 'string',
+          description: 'Temperature units: metric (°C) or imperial (°F)',
+          enum: ['metric', 'imperial'],
+        },
+        forecast: {
+          type: 'boolean',
+          description: 'If true, return multi-day forecast instead of current weather',
+        },
+      },
+      required: ['location'],
+    },
+  },
+  {
+    name: 'generate_video',
+    description:
+      'Generate a short AI video from a text prompt using RunwayML. Returns video URL when processing completes.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        prompt: {
+          type: 'string',
+          description: 'Description of the video to generate',
+        },
+        duration: {
+          type: 'number',
+          description: 'Duration in seconds (4 or 8)',
+          enum: [4, 8],
+        },
+      },
+      required: ['prompt'],
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────────
+  // DOCUMENT PARSING TOOLS
+  // ───────────────────────────────────────────────────────────────
+  {
+    name: 'parse_pdf',
+    description:
+      'Extract text content from a PDF file. Use when the user uploads or asks about PDF documents.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the PDF file' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'parse_docx',
+    description:
+      'Extract text content from a Word document (.docx). Use for uploaded Word files.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the .docx file' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'parse_csv',
+    description:
+      'Parse CSV data into structured rows. Use for uploaded CSV files or data analysis.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the CSV file' },
+        delimiter: { type: 'string', description: 'Column delimiter (default: comma)' },
+        limit: { type: 'number', description: 'Max rows to return (default: 100)' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'transcribe_audio',
+    description:
+      'Transcribe speech to text from an audio file using OpenAI Whisper. Supports MP3, WAV, M4A, FLAC, WebM.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the audio file' },
+        language: { type: 'string', description: 'Language code (e.g., "en", "es", "ar")' },
+      },
+      required: ['file'],
+    },
+  },
 
   // ───────────────────────────────────────────────────────────────
   // IMAGE PROCESSING — 11 Consolidated Tools

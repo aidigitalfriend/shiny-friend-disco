@@ -5325,6 +5325,9 @@ export async function executeTool(toolName, params) {
     case 'calculate':
       return calculate(params.expression);
 
+    case 'execute_code':
+      return runCode(params.code, params.language, params.userId);
+
     case 'get_weather':
       return getWeather(params.location, params.units, params.forecast);
 
