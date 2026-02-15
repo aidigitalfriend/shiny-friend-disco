@@ -341,6 +341,83 @@ function CollapsibleCodePanel({ blocks }: { blocks: ExtractedCodeBlock[] }) {
   );
 }
 
+// Inline collapsible code panel — rendered directly inside ReactMarkdown flow
+// No regex needed: ReactMarkdown parses code blocks, this component renders them
+function InlineCodePanel({ code, language, lineCount, defaultExpanded }: {
+  code: string;
+  language: string;
+  lineCount: number;
+  defaultExpanded?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(defaultExpanded ?? false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
+  };
+
+  return (
+    <div className="my-3 rounded-xl border border-neural-200 overflow-hidden shadow-sm bg-[#0f0f0f]">
+      {/* Header bar — always visible */}
+      <div
+        className="flex items-center justify-between px-3 py-2 cursor-pointer select-none bg-[#1a1a2e] border-b border-white/10"
+        onClick={() => setExpanded(!expanded)}
+      >
+        <div className="flex items-center gap-2">
+          <svg
+            className={`w-3.5 h-3.5 text-gray-400 transition-transform ${expanded ? 'rotate-90' : ''}`}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+          <span className="text-xs font-mono text-cyan-400">{language}</span>
+          <span className="text-[10px] text-gray-500">{lineCount} lines</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={handleCopy}
+            className="px-2 py-0.5 rounded text-[11px] font-medium flex items-center gap-1 transition-colors text-gray-400 hover:text-white hover:bg-white/10"
+            title="Copy code"
+          >
+            {copied ? (
+              <>
+                <svg className="w-3.5 h-3.5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+                Copied
+              </>
+            ) : (
+              <>
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                Copy
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+      {/* Code content — collapsible */}
+      {expanded && (
+        <pre className="p-3 overflow-x-auto text-sm leading-relaxed" style={{ color: '#E5E7EB' }}>
+          <code className={`language-${language}`} style={{ whiteSpace: 'pre', display: 'block' }}>
+            {code}
+          </code>
+        </pre>
+      )}
+    </div>
+  );
+}
+
 const extractMediaImages = (
   content: string
 ): { cleanContent: string; images: ExtractedImage[] } => {
@@ -2899,20 +2976,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           const codeString = extractTextFromChildren(
                             children
                           ).replace(/\n$/, '');
-
-                          // In react-markdown v9+, check if code is inside a pre tag (block code)
-                          // If no language class and content doesn't have newlines, it's likely inline
                           const isInline =
                             !match && !String(children).includes('\n');
 
-                          const handleCopy = async () => {
-                            try {
-                              await navigator.clipboard.writeText(codeString);
-                            } catch (err) {
-                              console.error('Failed to copy:', err);
-                            }
-                          };
-
+                          // Inline code — small colored badge
                           if (isInline) {
                             return (
                               <code
@@ -2928,74 +2995,19 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               </code>
                             );
                           }
+
+                          // Block code — collapsible panel (inline in message flow)
+                          const lang = match ? match[1] : 'code';
+                          const lineCount = codeString.split('\n').length;
+                          const isStreaming = message.isStreaming;
+
                           return (
-                            <div className="relative group my-3">
-                              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
-                                <button
-                                  onClick={handleCopy}
-                                  className="px-2 py-1 rounded text-xs font-medium flex items-center gap-1 transition-colors"
-                                  style={{
-                                    backgroundColor: 'rgba(2, 132, 199, 0.1)',
-                                    color: '#0284c7',
-                                    border: '1px solid rgba(2, 132, 199, 0.3)',
-                                  }}
-                                  onMouseEnter={(e) => {
-                                    e.currentTarget.style.backgroundColor =
-                                      'rgba(2, 132, 199, 0.2)';
-                                    e.currentTarget.style.borderColor =
-                                      'rgba(2, 132, 199, 0.5)';
-                                  }}
-                                  onMouseLeave={(e) => {
-                                    e.currentTarget.style.backgroundColor =
-                                      'rgba(2, 132, 199, 0.1)';
-                                    e.currentTarget.style.borderColor =
-                                      'rgba(2, 132, 199, 0.3)';
-                                  }}
-                                  title="Copy code"
-                                >
-                                  <svg
-                                    className="w-4 h-4"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                                    />
-                                  </svg>
-                                  Copy
-                                </button>
-                              </div>
-                              <pre
-                                className={`rounded-lg border overflow-x-auto p-3 pr-20 ${className || ''}`}
-                                style={{
-                                  backgroundColor: '#0f0f0f',
-                                  borderColor: 'rgba(255, 255, 255, 0.1)',
-                                  boxShadow:
-                                    'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
-                                  color: '#E5E7EB',
-                                  whiteSpace: 'pre-wrap',
-                                  wordBreak: 'break-word',
-                                }}
-                              >
-                                <code
-                                  className={
-                                    match ? `language-${match[1]}` : ''
-                                  }
-                                  style={{
-                                    whiteSpace: 'pre',
-                                    wordBreak: 'break-word',
-                                    display: 'block',
-                                  }}
-                                  {...props}
-                                >
-                                  {children}
-                                </code>
-                              </pre>
-                            </div>
+                            <InlineCodePanel
+                              code={codeString}
+                              language={lang}
+                              lineCount={lineCount}
+                              defaultExpanded={isStreaming}
+                            />
                           );
                         },
                         // Custom pre element - pass through since code() handles block rendering
@@ -3065,11 +3077,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         const cleaned = message.role === 'assistant'
                           ? cleanRoleplayActions(extractMediaImages(message.content).cleanContent)
                           : extractMediaImages(message.content).cleanContent;
-                        // For assistant messages that finished streaming, strip code blocks from bubble
-                        // Code blocks render in the CollapsibleCodePanel below
-                        if (message.role === 'assistant' && !message.isStreaming) {
-                          return extractCodeBlocks(cleaned).textContent || cleaned;
-                        }
                         return cleaned;
                       })()}
                     </ReactMarkdown>
@@ -3080,14 +3087,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   )}
                 </div>
 
-                {/* Code blocks panel — separate from chat bubble for assistant messages */}
-                {message.role === 'assistant' && !message.isStreaming && (() => {
-                  const processed = message.role === 'assistant'
-                    ? cleanRoleplayActions(extractMediaImages(message.content).cleanContent)
-                    : message.content;
-                  const { codeBlocks } = extractCodeBlocks(processed);
-                  return <CollapsibleCodePanel blocks={codeBlocks} />;
-                })()}
+
 
                 <div
                   className={`text-xs mt-2 ${
