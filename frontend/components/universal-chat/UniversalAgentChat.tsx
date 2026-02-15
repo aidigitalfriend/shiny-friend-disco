@@ -527,12 +527,21 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     recognition.lang = 'en-US';
 
     recognition.onresult = (event: any) => {
-      let transcript = '';
+      let finalTranscript = '';
+      let interimTranscript = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript;
+        const text = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += text;
+        } else {
+          interimTranscript += text;
+        }
       }
-      console.log('[Speech] Transcript:', transcript);
-      setInputValue((prev) => `${prev.trim()} ${transcript}`.trim());
+      console.log('[Speech] Final:', finalTranscript, 'Interim:', interimTranscript);
+      // Only append final (committed) transcripts to avoid duplication
+      if (finalTranscript) {
+        setInputValue((prev) => `${prev.trim()} ${finalTranscript}`.trim());
+      }
     };
 
     recognition.onerror = (e: any) => {

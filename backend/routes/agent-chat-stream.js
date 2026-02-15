@@ -220,7 +220,7 @@ function checkRateLimit(key) {
 
 // Attachment: { name?, type?, url?, data? }
 
-router.post('/chat-stream', async (req, res) => {
+router.post('/', async (req, res) => {
   try {
     const rateLimitKey = getRateLimitKey(req);
     const rateLimit = checkRateLimit(rateLimitKey);
