@@ -213,6 +213,134 @@ const cleanRoleplayActions = (content: string): string => {
     .join('');
 };
 
+// Extract code blocks from content, returning text-only content + array of code blocks
+// Code blocks display in a separate collapsible panel below the chat bubble
+interface ExtractedCodeBlock {
+  language: string;
+  code: string;
+  index: number;
+}
+
+const extractCodeBlocks = (
+  content: string
+): { textContent: string; codeBlocks: ExtractedCodeBlock[] } => {
+  const codeBlocks: ExtractedCodeBlock[] = [];
+  const codeBlockRegex = /```(\w*)\n([\s\S]*?)```/g;
+  let match;
+  let idx = 0;
+
+  while ((match = codeBlockRegex.exec(content)) !== null) {
+    codeBlocks.push({
+      language: match[1] || 'code',
+      code: match[2].trimEnd(),
+      index: idx++,
+    });
+  }
+
+  // Remove code blocks from content, clean up excess newlines
+  const textContent = content
+    .replace(/```\w*\n[\s\S]*?```/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return { textContent, codeBlocks };
+};
+
+// Collapsible code panel component for extracted code blocks
+function CollapsibleCodePanel({ blocks }: { blocks: ExtractedCodeBlock[] }) {
+  const [expandedBlocks, setExpandedBlocks] = useState<Set<number>>(
+    () => new Set([0]) // First block expanded by default
+  );
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+
+  const toggleBlock = (idx: number) => {
+    setExpandedBlocks((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
+
+  const handleCopy = async (code: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedIdx(idx);
+      setTimeout(() => setCopiedIdx(null), 2000);
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
+  };
+
+  if (blocks.length === 0) return null;
+
+  return (
+    <div className="mt-2 space-y-2 w-full max-w-[80%]">
+      {blocks.map((block) => (
+        <div
+          key={block.index}
+          className="rounded-xl border border-neural-200 overflow-hidden shadow-sm bg-[#0f0f0f]"
+        >
+          {/* Header bar */}
+          <div
+            className="flex items-center justify-between px-3 py-2 cursor-pointer select-none bg-[#1a1a2e] border-b border-white/10"
+            onClick={() => toggleBlock(block.index)}
+          >
+            <div className="flex items-center gap-2">
+              <svg
+                className={`w-3.5 h-3.5 text-gray-400 transition-transform ${expandedBlocks.has(block.index) ? 'rotate-90' : ''}`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+              <span className="text-xs font-mono text-cyan-400">{block.language}</span>
+              <span className="text-[10px] text-gray-500">
+                {block.code.split('\n').length} lines
+              </span>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleCopy(block.code, block.index);
+                }}
+                className="px-2 py-0.5 rounded text-[11px] font-medium flex items-center gap-1 transition-colors text-gray-400 hover:text-white hover:bg-white/10"
+                title="Copy code"
+              >
+                {copiedIdx === block.index ? (
+                  <>
+                    <svg className="w-3.5 h-3.5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    Copy
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+          {/* Code content */}
+          {expandedBlocks.has(block.index) && (
+            <pre className="p-3 overflow-x-auto text-sm leading-relaxed" style={{ color: '#E5E7EB' }}>
+              <code className={`language-${block.language}`} style={{ whiteSpace: 'pre', display: 'block' }}>
+                {block.code}
+              </code>
+            </pre>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const extractMediaImages = (
   content: string
 ): { cleanContent: string; images: ExtractedImage[] } => {
@@ -2901,11 +3029,17 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         },
                       }}
                     >
-                      {message.role === 'assistant'
-                        ? cleanRoleplayActions(
-                            extractMediaImages(message.content).cleanContent
-                          )
-                        : extractMediaImages(message.content).cleanContent}
+                      {(() => {
+                        const cleaned = message.role === 'assistant'
+                          ? cleanRoleplayActions(extractMediaImages(message.content).cleanContent)
+                          : extractMediaImages(message.content).cleanContent;
+                        // For assistant messages that finished streaming, strip code blocks from bubble
+                        // Code blocks render in the CollapsibleCodePanel below
+                        if (message.role === 'assistant' && !message.isStreaming) {
+                          return extractCodeBlocks(cleaned).textContent || cleaned;
+                        }
+                        return cleaned;
+                      })()}
                     </ReactMarkdown>
                   </div>
                   {/* Blinking cursor during streaming */}
@@ -2913,6 +3047,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     <span className="inline-block w-2 h-5 ml-1 bg-current animate-pulse rounded-sm" />
                   )}
                 </div>
+
+                {/* Code blocks panel — separate from chat bubble for assistant messages */}
+                {message.role === 'assistant' && !message.isStreaming && (() => {
+                  const processed = message.role === 'assistant'
+                    ? cleanRoleplayActions(extractMediaImages(message.content).cleanContent)
+                    : message.content;
+                  const { codeBlocks } = extractCodeBlocks(processed);
+                  return <CollapsibleCodePanel blocks={codeBlocks} />;
+                })()}
+
                 <div
                   className={`text-xs mt-2 ${
                     message.role === 'user'
