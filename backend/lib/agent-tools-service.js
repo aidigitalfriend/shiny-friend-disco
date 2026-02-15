@@ -18,10 +18,9 @@ import { JSDOM } from 'jsdom';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
-import { promisify } from 'util';
-import { exec } from 'child_process';
 import AgentFile from '../models/AgentFile.js';
 import { prisma } from './prisma.js';
+import { cache } from './cache.js';
 import {
   S3Client,
   PutObjectCommand,
@@ -85,8 +84,6 @@ import {
   agentControl,
   editorSelect,
 } from './agent-intelligence-service.js';
-
-const execAsync = promisify(exec);
 
 // ═══════════════════════════════════════════════════════════════════
 // FFMPEG CONFIGURATION
@@ -1679,20 +1676,35 @@ export function getCurrentTime(timezone = 'UTC') {
  */
 export function calculate(expression) {
   try {
-    // Sanitize: only allow numbers, basic operators, parentheses, and math functions
-    const sanitized = expression
-      .replace(
-        /[^0-9+\-*/().%^sqrt\s,sincostalogexpabsfloorceileroundpowmin max]/gi,
-        ''
-      )
-      .trim();
+    // Strict whitelist tokenizer — rejects any character not in the allowed set
+    let remaining = expression.replace(/\s+/g, '');
+    const tokens = [];
 
-    if (!sanitized) {
-      throw new Error('Invalid expression');
+    while (remaining.length > 0) {
+      // Number (including decimals and scientific notation like 1.5e10)
+      let m = remaining.match(/^(\d+\.?\d*(?:e[+-]?\d+)?)/i);
+      if (m) { tokens.push(m[0]); remaining = remaining.slice(m[0].length); continue; }
+
+      // Operator, paren, comma, percent, caret
+      m = remaining.match(/^([+\-*/().%^,])/);
+      if (m) { tokens.push(m[0]); remaining = remaining.slice(1); continue; }
+
+      // Known math function names
+      m = remaining.match(/^(sqrt|sin|cos|tan|log|ln|exp|abs|floor|ceil|round|pow|min|max|pi)/i);
+      if (m) { tokens.push(m[0]); remaining = remaining.slice(m[0].length); continue; }
+
+      // Standalone 'e' for Euler's number (not followed by alpha)
+      if (/^e(?![a-z])/i.test(remaining)) {
+        tokens.push('e'); remaining = remaining.slice(1); continue;
+      }
+
+      throw new Error(`Invalid character in expression: "${remaining[0]}"`);
     }
 
-    // Replace common math functions with Math. equivalents
-    const prepared = sanitized
+    if (tokens.length === 0) throw new Error('Empty expression');
+
+    // Rebuild from validated tokens and replace with Math.* equivalents
+    const prepared = tokens.join('')
       .replace(/\^/g, '**')
       .replace(/sqrt\(/gi, 'Math.sqrt(')
       .replace(/sin\(/gi, 'Math.sin(')
@@ -1708,10 +1720,9 @@ export function calculate(expression) {
       .replace(/pow\(/gi, 'Math.pow(')
       .replace(/min\(/gi, 'Math.min(')
       .replace(/max\(/gi, 'Math.max(')
-      .replace(/pi/gi, 'Math.PI')
-      .replace(/e(?![xp])/gi, 'Math.E');
+      .replace(/\bpi\b/gi, 'Math.PI')
+      .replace(/\be\b/gi, 'Math.E');
 
-    // Evaluate using Function constructor (safer than eval)
     // eslint-disable-next-line no-new-func
     const result = new Function(`"use strict"; return (${prepared})`)();
 
@@ -2988,7 +2999,10 @@ export async function zipFiles(
     await archive.finalize();
     const zipBuffer = Buffer.concat(chunks);
 
-    // Save zip to Database
+    // Upload ZIP to S3 for reliable storage
+    const s3Key = `agent-files/${userId}/archives/${outputName}`;
+    const uploadResult = await uploadToS3(s3Key, zipBuffer, 'application/zip');
+
     const zipFile = new AgentFile({
       userId,
       filename: outputName,
@@ -2996,8 +3010,8 @@ export async function zipFiles(
       path: `/${outputName}`,
       mimeType: 'application/zip',
       size: zipBuffer.length,
-      storageType: 'database',
-      content: zipBuffer.toString('base64'),
+      s3Key,
+      s3Url: uploadResult.success ? uploadResult.url : undefined,
     });
 
     await zipFile.save();
@@ -3007,6 +3021,7 @@ export async function zipFiles(
       filename: outputName,
       size: zipBuffer.length,
       filesIncluded: files.length,
+      url: uploadResult.success ? uploadResult.url : undefined,
       message: `Created ${outputName} with ${files.length} files`,
     };
   } catch (error) {
@@ -3048,16 +3063,38 @@ export async function unzipFiles(
     for (const entry of directory.files) {
       if (entry.type === 'File') {
         const content = await entry.buffer();
-        const newFile = new AgentFile({
-          userId,
-          filename: entry.path,
-          folder: destFolder,
-          path: `${destFolder}/${entry.path}`,
-          mimeType: getMimeType(entry.path),
-          size: content.length,
-          storageType: 'database',
-          content: content.toString('utf-8'),
-        });
+        const entryMimeType = getMimeType(entry.path);
+        const isBinary = BINARY_EXTENSIONS.some(ext => entry.path.toLowerCase().endsWith(ext));
+
+        let fileData;
+        if (isBinary || content.length > MAX_DATABASE_SIZE) {
+          // Store binary/large files in S3
+          const s3Key = `agent-files/${userId}/extracted/${Date.now()}-${entry.path.replace(/\//g, '_')}`;
+          const uploadResult = await uploadToS3(s3Key, content, entryMimeType);
+          fileData = {
+            userId,
+            filename: entry.path,
+            folder: destFolder,
+            path: `${destFolder}/${entry.path}`,
+            mimeType: entryMimeType,
+            size: content.length,
+            s3Key,
+            s3Url: uploadResult.success ? uploadResult.url : undefined,
+          };
+        } else {
+          fileData = {
+            userId,
+            filename: entry.path,
+            folder: destFolder,
+            path: `${destFolder}/${entry.path}`,
+            mimeType: entryMimeType,
+            size: content.length,
+            storageType: 'database',
+            content: content.toString('utf-8'),
+          };
+        }
+
+        const newFile = new AgentFile(fileData);
         await newFile.save();
         extractedFiles.push(entry.path);
       }
@@ -3160,12 +3197,33 @@ export async function parseCsv(filePath, limit = 100, userId = 'default') {
 
     if (!file) return { success: false, error: `File not found: ${filePath}` };
 
+    // CSV line parser that handles quoted fields with commas
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
+          else { inQuotes = !inQuotes; }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
     const lines = file.content.split('\n').filter((l) => l.trim());
-    const headers = lines[0].split(',').map((h) => h.trim());
+    const headers = parseCSVLine(lines[0]);
     const rows = lines.slice(1, limit + 1).map((line) => {
-      const values = line.split(',');
+      const values = parseCSVLine(line);
       return headers.reduce((obj, h, i) => {
-        obj[h] = values[i]?.trim() || '';
+        obj[h] = values[i] || '';
         return obj;
       }, {});
     });
@@ -3328,19 +3386,33 @@ export async function resizeImage(
     if (!file)
       return { success: false, error: `Image not found: ${imagePath}` };
 
-    const buffer = Buffer.from(file.content, 'base64');
+    // Handle S3 storage for reading
+    let buffer;
+    if (file.storageType === 's3' && file.s3Key) {
+      const s3Result = await downloadFromS3(file.s3Key);
+      if (!s3Result.success)
+        return { success: false, error: 'Failed to download from S3' };
+      buffer = s3Result.content;
+    } else {
+      buffer = Buffer.from(file.content, 'base64');
+    }
+
     const resized = await sharp(buffer).resize(width, height).toBuffer();
 
     const newFilename = `resized-${Date.now()}-${file.filename}`;
+    const s3Key = `agent-files/${userId}/images/${newFilename}`;
+    const uploadResult = await uploadToS3(s3Key, resized, file.mimeType);
+
     const newFile = new AgentFile({
       userId,
+      agentId: 'image-tool',
       filename: newFilename,
       folder: file.folder,
       path: `${file.folder}/${newFilename}`,
       mimeType: file.mimeType,
       size: resized.length,
-      storageType: 'database',
-      content: resized.toString('base64'),
+      s3Key,
+      s3Url: uploadResult.success ? uploadResult.url : undefined,
     });
 
     await newFile.save();
@@ -3351,6 +3423,7 @@ export async function resizeImage(
       width,
       height,
       size: resized.length,
+      url: uploadResult.success ? uploadResult.url : undefined,
       image: `data:${file.mimeType};base64,${resized.toString('base64')}`,
     };
   } catch (error) {
@@ -3400,15 +3473,19 @@ export async function cropImage(
       .toBuffer();
 
     const newFilename = `cropped-${Date.now()}-${file.filename}`;
+    const s3Key = `agent-files/${userId}/images/${newFilename}`;
+    const uploadResult = await uploadToS3(s3Key, cropped, file.mimeType);
+
     const newFile = new AgentFile({
       userId,
+      agentId: 'image-tool',
       filename: newFilename,
       folder: file.folder,
       path: `${file.folder}/${newFilename}`,
       mimeType: file.mimeType,
       size: cropped.length,
-      storageType: 'database',
-      content: cropped.toString('base64'),
+      s3Key,
+      s3Url: uploadResult.success ? uploadResult.url : undefined,
     });
 
     await newFile.save();
@@ -3418,6 +3495,7 @@ export async function cropImage(
       filename: newFilename,
       region: { x, y, width, height },
       size: cropped.length,
+      url: uploadResult.success ? uploadResult.url : undefined,
       image: `data:${file.mimeType};base64,${cropped.toString('base64')}`,
     };
   } catch (error) {
@@ -3521,15 +3599,19 @@ export async function editImage(
     const edited = await processor.toBuffer();
 
     const newFilename = `edited-${Date.now()}-${file.filename}`;
+    const s3Key = `agent-files/${userId}/images/${newFilename}`;
+    const uploadResult = await uploadToS3(s3Key, edited, file.mimeType);
+
     const newFile = new AgentFile({
       userId,
+      agentId: 'image-tool',
       filename: newFilename,
       folder: file.folder,
       path: `${file.folder}/${newFilename}`,
       mimeType: file.mimeType,
       size: edited.length,
-      storageType: 'database',
-      content: edited.toString('base64'),
+      s3Key,
+      s3Url: uploadResult.success ? uploadResult.url : undefined,
     });
 
     await newFile.save();
@@ -3539,6 +3621,7 @@ export async function editImage(
       filename: newFilename,
       operations: appliedOps,
       size: edited.length,
+      url: uploadResult.success ? uploadResult.url : undefined,
       image: `data:${file.mimeType};base64,${edited.toString('base64')}`,
       message: `Applied ${appliedOps.length} operations: ${appliedOps.join(', ')}`,
     };
@@ -3691,7 +3774,7 @@ export async function analyzeVideo(videoPath, userId = 'default') {
                 codec: videoStream.codec_name,
                 width: videoStream.width,
                 height: videoStream.height,
-                fps: eval(videoStream.r_frame_rate || '0'),
+                fps: videoStream.r_frame_rate ? videoStream.r_frame_rate.split('/').reduce((a, b) => Number(a) / Number(b)) : 0,
                 aspectRatio: videoStream.display_aspect_ratio,
               }
             : null,
@@ -4383,20 +4466,25 @@ export async function analyzeCode(
     // Detect language if auto
     let detectedLanguage = language;
     if (language === 'auto') {
-      if (code.includes('import ') && code.includes('from '))
-        detectedLanguage = 'python';
-      else if (
-        code.includes('const ') ||
-        code.includes('let ') ||
-        code.includes('function')
-      )
-        detectedLanguage = 'javascript';
-      else if (
+      if (
         code.includes('interface ') ||
         code.includes(': string') ||
         code.includes(': number')
       )
         detectedLanguage = 'typescript';
+      else if (
+        code.includes('const ') ||
+        code.includes('let ') ||
+        code.includes('function ') ||
+        code.includes('=>')
+      )
+        detectedLanguage = 'javascript';
+      else if (
+        code.includes('def ') ||
+        code.includes('print(') ||
+        (code.includes('import ') && !code.includes(' from \'') && !code.includes(' from "'))
+      )
+        detectedLanguage = 'python';
       else detectedLanguage = 'javascript';
     }
 
@@ -4764,27 +4852,59 @@ export async function lintCode(
  */
 export async function runCode(code, language, _userId = 'default') {
   try {
-    // Only JavaScript can be safely executed
+    // Only JavaScript can be executed in the limited sandbox
     if (
       language.toLowerCase() === 'javascript' ||
       language.toLowerCase() === 'js'
     ) {
       const vm = await import('vm').then((m) => m.default).catch(() => null);
       if (vm) {
-        const context = {
-          console: { log: (...args) => outputs.push(args.join(' ')) },
-          result: null,
-        };
         const outputs = [];
 
-        vm.createContext(context);
-        vm.runInContext(code, context, { timeout: 5000 });
+        // Create a restricted context — no access to process/require/globals
+        const sandbox = Object.create(null);
+        sandbox.console = {
+          log: (...args) => outputs.push(args.join(' ')),
+          warn: (...args) => outputs.push(`[warn] ${args.join(' ')}`),
+          error: (...args) => outputs.push(`[error] ${args.join(' ')}`),
+        };
+        sandbox.Math = Math;
+        sandbox.JSON = JSON;
+        sandbox.Date = Date;
+        sandbox.parseInt = parseInt;
+        sandbox.parseFloat = parseFloat;
+        sandbox.isNaN = isNaN;
+        sandbox.isFinite = isFinite;
+        sandbox.Array = Array;
+        sandbox.Object = Object;
+        sandbox.String = String;
+        sandbox.Number = Number;
+        sandbox.Boolean = Boolean;
+        sandbox.Map = Map;
+        sandbox.Set = Set;
+        sandbox.RegExp = RegExp;
+        sandbox.Error = Error;
+        sandbox.Promise = Promise;
+        sandbox.result = null;
+
+        vm.createContext(sandbox);
+
+        // Block dangerous patterns before execution
+        const dangerous = /\b(process|require|import|globalThis|global|__dirname|__filename|Buffer|child_process|fs|net|http|eval|Function)\b/;
+        if (dangerous.test(code)) {
+          return {
+            success: false,
+            error: 'Code contains restricted keywords (process, require, import, etc.)',
+          };
+        }
+
+        vm.runInContext(code, sandbox, { timeout: 5000 });
 
         return {
           success: true,
           language,
           outputs,
-          result: context.result,
+          result: sandbox.result,
         };
       }
     }
@@ -5055,14 +5175,8 @@ export async function cacheInRedis(
   userId = 'default'
 ) {
   try {
-    const Redis = (await import('ioredis')).default;
-    const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
-
     const cacheKey = `agent:${userId}:${key}`;
-    const serialized = JSON.stringify(value);
-
-    await redis.setex(cacheKey, ttlSeconds, serialized);
-    await redis.quit();
+    await cache.set(cacheKey, JSON.stringify(value), ttlSeconds);
 
     return {
       success: true,
@@ -5080,21 +5194,14 @@ export async function cacheInRedis(
  */
 export async function getFromRedis(key, userId = 'default') {
   try {
-    const Redis = (await import('ioredis')).default;
-    const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
-
     const cacheKey = `agent:${userId}:${key}`;
-    const cached = await redis.get(cacheKey);
-    const ttl = await redis.ttl(cacheKey);
-
-    await redis.quit();
+    const cached = await cache.get(cacheKey);
 
     if (cached) {
       return {
         success: true,
         key: cacheKey,
         value: JSON.parse(cached),
-        ttlRemaining: ttl,
         message: `Cache hit for key: ${cacheKey}`,
       };
     } else {
@@ -5667,18 +5774,41 @@ export async function executeTool(toolName, params) {
  * Parse tool calls from AI response (for models that support function calling)
  */
 export function parseToolCalls(response) {
-  // Look for tool call patterns in the response
-  const toolCallPattern = /\[TOOL:(\w+)\]\s*({[^}]+})/g;
+  // Look for tool call patterns — extract JSON with balanced braces
   const toolCalls = [];
+  const toolPattern = /\[TOOL:(\w+)\]\s*\{/g;
 
   let match;
-  while ((match = toolCallPattern.exec(response)) !== null) {
-    try {
-      const toolName = match[1];
-      const params = JSON.parse(match[2]);
-      toolCalls.push({ tool: toolName, params });
-    } catch {
-      // Invalid JSON, skip
+  while ((match = toolPattern.exec(response)) !== null) {
+    const toolName = match[1];
+    const jsonStart = match.index + match[0].length - 1; // position of opening {
+
+    // Find matching closing brace (handles nested objects/arrays)
+    let depth = 0;
+    let inString = false;
+    let escape = false;
+    let jsonEnd = -1;
+
+    for (let i = jsonStart; i < response.length; i++) {
+      const ch = response[i];
+      if (escape) { escape = false; continue; }
+      if (ch === '\\' && inString) { escape = true; continue; }
+      if (ch === '"') { inString = !inString; continue; }
+      if (inString) continue;
+      if (ch === '{' || ch === '[') depth++;
+      else if (ch === '}' || ch === ']') {
+        depth--;
+        if (depth === 0) { jsonEnd = i + 1; break; }
+      }
+    }
+
+    if (jsonEnd > jsonStart) {
+      try {
+        const params = JSON.parse(response.slice(jsonStart, jsonEnd));
+        toolCalls.push({ tool: toolName, params });
+      } catch {
+        // Invalid JSON, skip
+      }
     }
   }
 
@@ -5786,172 +5916,131 @@ export function formatToolResults(results) {
  */
 export function getToolDescriptions() {
   return `
-## Available Tools (50+ Tools)
+## Available Tools (70+ capabilities)
 
-You have access to powerful tools. Use this format:
+Use this format to invoke tools:
 [TOOL:tool_name]{"param1": "value1", "param2": "value2"}
 
-═══════════════════════════════════════════════════════════════════
 ### 🔧 UTILITY TOOLS
-═══════════════════════════════════════════════════════════════════
+- **web_search** — Search the web: [TOOL:web_search]{"query": "latest AI news"}
+- **fetch_url** — Fetch webpage content: [TOOL:fetch_url]{"url": "https://example.com"}
+- **get_current_time** — Current date/time: [TOOL:get_current_time]{"timezone": "America/New_York"}
+- **calculate** — Math calculations: [TOOL:calculate]{"expression": "sqrt(144) + 5^2"}
+- **get_weather** — Weather forecast: [TOOL:get_weather]{"location": "London", "units": "metric"}
 
-1. **web_search** - Search the web
-   [TOOL:web_search]{"query": "latest AI news"}
-
-2. **fetch_url** - Fetch webpage content
-   [TOOL:fetch_url]{"url": "https://example.com"}
-
-3. **get_current_time** - Get current date/time
-   [TOOL:get_current_time]{"timezone": "America/New_York"}
-
-4. **calculate** - Math calculations
-   [TOOL:calculate]{"expression": "sqrt(144) + 5^2"}
-
-═══════════════════════════════════════════════════════════════════
 ### 📁 FILE & FOLDER TOOLS
-═══════════════════════════════════════════════════════════════════
+- **create_file** — Create a file: [TOOL:create_file]{"filename": "script.py", "content": "print('Hi!')", "folder": ""}
+- **read_file** — Read file contents: [TOOL:read_file]{"filename": "notes.txt"}
+- **write_file** — Create or overwrite: [TOOL:write_file]{"filename": "app.js", "content": "...", "folder": "src"}
+- **modify_file** — Edit file: [TOOL:modify_file]{"filename": "app.js", "content": "new text", "mode": "replace|append|find_replace|insert_at_line"}
+- **list_files** — List files: [TOOL:list_files]{"folder": "documents"}
+- **delete_file** — Delete a file: [TOOL:delete_file]{"filename": "old.txt"}
+- **file_exists** — Check existence: [TOOL:file_exists]{"path": "config.json"}
+- **get_project_tree** — Directory tree: [TOOL:get_project_tree]{"folder": "", "max_depth": 3}
+- **create_folder** — Create folder: [TOOL:create_folder]{"path": "projects/new"}
+- **list_folders** — List subfolders: [TOOL:list_folders]{"folder": ""}
+- **move_file** / **copy_file** / **rename_file** — File operations
+- **zip_files** — Compress to ZIP: [TOOL:zip_files]{"files": ["a.txt", "b.txt"], "output": "archive.zip"}
+- **unzip_files** — Extract ZIP: [TOOL:unzip_files]{"file": "archive.zip", "destination": "extracted"}
 
-5. **create_file** - Create a new file
-   [TOOL:create_file]{"filename": "script.py", "content": "print('Hi!')", "folder": ""}
+### 📄 DOCUMENT PARSING
+- **parse_pdf** — Extract from PDF: [TOOL:parse_pdf]{"file": "document.pdf"}
+- **parse_docx** — Extract from DOCX: [TOOL:parse_docx]{"file": "report.docx"}
+- **parse_csv** — Parse CSV data: [TOOL:parse_csv]{"file": "data.csv", "limit": 50}
+- **parse_markdown** — Render Markdown: [TOOL:parse_markdown]{"content": "# Hello"}
+- **extract_text** — Auto-detect and extract: [TOOL:extract_text]{"file": "document.pdf"}
 
-6. **read_file** - Read file contents
-   [TOOL:read_file]{"filename": "notes.txt"}
-
-7. **modify_file** - Edit existing file
-   [TOOL:modify_file]{"filename": "notes.txt", "content": "new content", "mode": "replace"}
-
-8. **list_files** - List files in folder
-   [TOOL:list_files]{"folder": "documents"}
-
-9. **delete_file** - Delete a file
-   [TOOL:delete_file]{"filename": "old.txt"}
-
-10. **create_folder** - Create new folder
-    [TOOL:create_folder]{"path": "projects/new-project"}
-
-11. **list_folders** - List only folders
-    [TOOL:list_folders]{"folder": ""}
-
-12. **move_file** - Move file to new location
-    [TOOL:move_file]{"source": "old/file.txt", "destination": "new/file.txt"}
-
-13. **copy_file** - Copy a file
-    [TOOL:copy_file]{"source": "original.txt", "destination": "backup.txt"}
-
-14. **rename_file** - Rename a file
-    [TOOL:rename_file]{"old_name": "old.txt", "new_name": "new.txt"}
-
-15. **zip_files** - Compress files into ZIP
-    [TOOL:zip_files]{"files": ["file1.txt", "file2.txt"], "output": "archive.zip"}
-
-16. **unzip_files** - Extract ZIP archive
-    [TOOL:unzip_files]{"file": "archive.zip", "destination": "extracted"}
-
-═══════════════════════════════════════════════════════════════════
-### 📄 DOCUMENT PARSING TOOLS
-═══════════════════════════════════════════════════════════════════
-
-17. **parse_pdf** - Extract text from PDF
-    [TOOL:parse_pdf]{"file": "document.pdf"}
-
-18. **parse_docx** - Extract text from Word doc
-    [TOOL:parse_docx]{"file": "report.docx"}
-
-19. **parse_csv** - Parse CSV data
-    [TOOL:parse_csv]{"file": "data.csv", "limit": 50}
-
-20. **parse_markdown** - Convert Markdown to HTML
-    [TOOL:parse_markdown]{"content": "# Hello World"}
-
-21. **extract_text** - Extract text from any doc
-    [TOOL:extract_text]{"file": "document.pdf"}
-
-═══════════════════════════════════════════════════════════════════
 ### 🖼️ IMAGE TOOLS
-═══════════════════════════════════════════════════════════════════
+- **generate_image** — AI image (DALL-E 3): [TOOL:generate_image]{"prompt": "sunset over mountains", "style": "realistic"}
+  Styles: realistic, artistic, anime, oil-painting, watercolor, digital-art, 3d-render, pixel-art
+- **view_image** — Image metadata: [TOOL:view_image]{"file": "photo.jpg"}
+- **resize_image** — Resize: [TOOL:resize_image]{"file": "photo.jpg", "width": 800, "height": 600}
+- **crop_image** — Crop region: [TOOL:crop_image]{"file": "photo.jpg", "x": 100, "y": 100, "width": 400, "height": 300}
+- **edit_image** — Apply filters: [TOOL:edit_image]{"file": "photo.jpg", "operations": [{"name": "blur", "value": 3}, "grayscale"]}
+- **convert_image** — Convert format: [TOOL:convert_image]{"image_url": "photo.jpg", "format": "png"}
+- **ocr_image** — Extract text (OCR): [TOOL:ocr_image]{"file": "screenshot.png", "language": "eng"}
+- **image_create** — Advanced creation: [TOOL:image_create]{"action": "generate|blank|gradient|pattern|screenshot", ...}
+- **image_transform** — Transform: [TOOL:image_transform]{"action": "resize|crop|rotate|flip|pad", ...}
+- **image_convert** — Format convert: [TOOL:image_convert]{"action": "format|compress|optimize", ...}
+- **image_compose** — Composite/layer: [TOOL:image_compose]{"action": "overlay|watermark|collage|merge", ...}
+- **image_filter** — Filters/effects: [TOOL:image_filter]{"action": "blur|sharpen|brightness|contrast|grayscale", ...}
+- **image_analyze** — Deep analysis: [TOOL:image_analyze]{"action": "metadata|histogram|dominant_colors|compare", ...}
+- **image_batch** — Batch process: [TOOL:image_batch]{"action": "resize_all|convert_all|watermark_all", ...}
+- **image_background** — Background ops: [TOOL:image_background]{"action": "remove|replace|blur", ...}
+- **image_face** — Face detection: [TOOL:image_face]{"action": "detect|blur|crop", ...}
+- **image_ai** — AI vision: [TOOL:image_ai]{"action": "analyze|describe|classify|generate", ...}
+- **image_export** — Export/optimize: [TOOL:image_export]{"action": "web|print|social|favicon", ...}
 
-22. **generate_image** - Generate AI image
-    [TOOL:generate_image]{"prompt": "sunset over mountains", "style": "realistic"}
-    Styles: realistic, artistic, anime, oil-painting, watercolor, digital-art, 3d-render, pixel-art
-
-23. **convert_image** - Convert image format
-    [TOOL:convert_image]{"image_url": "path/image.jpg", "format": "png"}
-
-24. **view_image** - Get image metadata
-    [TOOL:view_image]{"file": "photo.jpg"}
-
-25. **resize_image** - Resize image dimensions
-    [TOOL:resize_image]{"file": "photo.jpg", "width": 800, "height": 600}
-
-26. **crop_image** - Crop image region
-    [TOOL:crop_image]{"file": "photo.jpg", "x": 100, "y": 100, "width": 400, "height": 300}
-
-27. **ocr_image** - Extract text from image
-    [TOOL:ocr_image]{"file": "screenshot.png", "language": "en"}
-
-═══════════════════════════════════════════════════════════════════
 ### 🎥 VIDEO TOOLS
-═══════════════════════════════════════════════════════════════════
+- **generate_video** — AI video: [TOOL:generate_video]{"prompt": "cat playing", "duration": 4}
+- **analyze_video** — Video metadata: [TOOL:analyze_video]{"file": "video.mp4"}
+- **trim_video** — Trim segment: [TOOL:trim_video]{"file": "video.mp4", "start": 0, "end": 10}
+- **extract_frames** — Extract frames: [TOOL:extract_frames]{"file": "video.mp4", "timestamps": [1, 5, 10]}
+- **convert_video** — Convert format: [TOOL:convert_video]{"file": "video.avi", "format": "mp4"}
+- **video_transform** — Transform: [TOOL:video_transform]{"action": "trim|split|concat|speed|reverse|loop", ...}
+- **video_convert** — Advanced convert: [TOOL:video_convert]{"action": "format|codec|resolution|compress", ...}
+- **video_analyze** — Deep analysis: [TOOL:video_analyze]{"action": "info|scenes|quality|compare", ...}
+- **video_overlay** — Overlays: [TOOL:video_overlay]{"action": "text|image|watermark|subtitle", ...}
+- **video_filter** — Filters: [TOOL:video_filter]{"action": "color|blur|stabilize|denoise", ...}
+- **video_audio** — Audio ops: [TOOL:video_audio]{"action": "extract|replace|mix|volume|mute", ...}
+- **video_ai** — AI video: [TOOL:video_ai]{"action": "generate|upscale|interpolate|style", ...}
+- **video_batch** — Batch process: [TOOL:video_batch]{"action": "convert_all|thumbnail_all|compress_all", ...}
 
-28. **generate_video** - Generate AI video
-    [TOOL:generate_video]{"prompt": "cat playing", "duration": 4}
-
-29. **analyze_video** - Get video metadata
-    [TOOL:analyze_video]{"file": "video.mp4"}
-
-30. **trim_video** - Trim video segment
-    [TOOL:trim_video]{"file": "video.mp4", "start": 0, "end": 10}
-
-31. **extract_frames** - Extract video frames
-    [TOOL:extract_frames]{"file": "video.mp4", "timestamps": [1, 5, 10]}
-
-32. **convert_video** - Convert video format
-    [TOOL:convert_video]{"file": "video.avi", "format": "mp4"}
-
-═══════════════════════════════════════════════════════════════════
 ### 🔊 AUDIO TOOLS
-═══════════════════════════════════════════════════════════════════
+- **analyze_audio** — Audio metadata: [TOOL:analyze_audio]{"file": "audio.mp3"}
+- **transcribe_audio** — Speech to text (Whisper): [TOOL:transcribe_audio]{"file": "speech.mp3", "language": "en"}
+- **convert_audio** — Convert format: [TOOL:convert_audio]{"file": "audio.wav", "format": "mp3"}
 
-33. **analyze_audio** - Get audio metadata
-    [TOOL:analyze_audio]{"file": "audio.mp3"}
-
-34. **transcribe_audio** - Speech to text
-    [TOOL:transcribe_audio]{"file": "speech.mp3", "language": "en"}
-
-35. **convert_audio** - Convert audio format
-    [TOOL:convert_audio]{"file": "audio.wav", "format": "mp3"}
-
-═══════════════════════════════════════════════════════════════════
 ### 💻 CODE TOOLS
-═══════════════════════════════════════════════════════════════════
+- **analyze_code** — Analyze structure (Tree-sitter AST): [TOOL:analyze_code]{"code": "function hello() {...}", "language": "javascript"}
+- **format_code** — Format with Prettier: [TOOL:format_code]{"code": "const x=1", "language": "javascript"}
+- **lint_code** — Lint with ESLint: [TOOL:lint_code]{"code": "var x = 1", "language": "javascript"}
+- **run_code** — Execute in sandbox: [TOOL:run_code]{"code": "console.log(2+2)", "language": "javascript"}
+- **parse_ast** — Parse AST: [TOOL:parse_ast]{"code": "...", "language": "javascript"}
 
-36. **analyze_code** - Analyze code structure
-    [TOOL:analyze_code]{"code": "function hello() {...}", "language": "javascript"}
+### 📦 ARCHIVE TOOLS
+- **archive_core** — Create/extract: [TOOL:archive_core]{"action": "create|extract|list|info", ...}
+- **archive_edit** — Edit contents: [TOOL:archive_edit]{"action": "add|remove|rename|update", ...}
+- **archive_structure** — Structure: [TOOL:archive_structure]{"action": "tree|find|diff|validate", ...}
+- **archive_security** — Security: [TOOL:archive_security]{"action": "encrypt|decrypt|password|verify", ...}
+- **archive_bulk** — Bulk ops: [TOOL:archive_bulk]{"action": "merge|split|batch_create|batch_extract", ...}
+- **archive_convert** — Convert: [TOOL:archive_convert]{"action": "zip_to_tar|tar_to_zip|compress", ...}
+- **archive_intelligence** — Smart analysis: [TOOL:archive_intelligence]{"action": "analyze|deduplicate|optimize", ...}
+- **archive_deploy** — Deploy packages: [TOOL:archive_deploy]{"action": "package|publish|install|verify", ...}
 
-37. **format_code** - Format/beautify code
-    [TOOL:format_code]{"code": "function hello(){return true}", "language": "javascript"}
+### 🔧 DEVELOPER TOOLS
+- **dev_filesystem** — File ops: [TOOL:dev_filesystem]{"action": "tree|find|watch|diff|stats", ...}
+- **dev_search** — Code search: [TOOL:dev_search]{"action": "grep|regex|find_replace|semantic", ...}
+- **dev_intelligence** — Code intelligence: [TOOL:dev_intelligence]{"action": "analyze|refactor|dependencies|complexity", ...}
+- **dev_debug** — Debug tools: [TOOL:dev_debug]{"action": "trace|profile|inspect|log", ...}
 
-38. **run_code** - Execute code in sandbox
-    [TOOL:run_code]{"code": "console.log(2+2)", "language": "javascript"}
+### 🌐 WEB & FRONTEND TOOLS
+- **web_analyze** — Web analysis: [TOOL:web_analyze]{"action": "audit|accessibility|performance|seo", ...}
+- **web_scaffold** — Project scaffolding: [TOOL:web_scaffold]{"action": "react|vue|next|html|api", ...}
+- **web_optimize** — Optimization: [TOOL:web_optimize]{"action": "minify|bundle|compress|lazy_load", ...}
+- **web_transform** — Code transform: [TOOL:web_transform]{"action": "transpile|polyfill|module|convert", ...}
 
-═══════════════════════════════════════════════════════════════════
-### 🧠 MEMORY TOOLS
-═══════════════════════════════════════════════════════════════════
+### 🧠 MEMORY & CACHE TOOLS
+- **save_memory** — Save to memory: [TOOL:save_memory]{"key": "user_prefs", "content": "likes dark mode", "tags": ["settings"]}
+- **load_memory** — Load from memory: [TOOL:load_memory]{"key": "user_prefs"} or [TOOL:load_memory]{"tags": ["settings"]}
+- **embed_content** — Create embeddings: [TOOL:embed_content]{"content": "text to embed"}
+- **semantic_search** — Semantic search: [TOOL:semantic_search]{"query": "find similar", "limit": 10}
+- **store_vectors** — Store embeddings: [TOOL:store_vectors]{"content": "...", "metadata": {}}
+- **cache_set** — Cache value: [TOOL:cache_set]{"key": "result", "value": {}, "ttl": 3600}
+- **cache_get** — Get cached: [TOOL:cache_get]{"key": "result"}
 
-39. **save_memory** - Save to agent memory
-    [TOOL:save_memory]{"key": "user_preferences", "content": "likes dark mode", "tags": ["settings"]}
-
-40. **load_memory** - Load from memory
-    [TOOL:load_memory]{"key": "user_preferences"}
-    [TOOL:load_memory]{"tags": ["settings"]}
-
-═══════════════════════════════════════════════════════════════════
+### 🤖 AGENT INTELLIGENCE TOOLS
+- **agent_memory** — Agent memory: [TOOL:agent_memory]{"action": "save|load|search|clear", ...}
+- **agent_safety** — Safety checks: [TOOL:agent_safety]{"action": "check|set_mode|get_permissions", ...}
+- **agent_ui** — UI interactions: [TOOL:agent_ui]{"action": "notify|confirm|progress|toast", ...}
+- **agent_control** — Control agent: [TOOL:agent_control]{"action": "set_mode|get_status|pause|resume", ...}
+- **editor_select** — Editor integration: [TOOL:editor_select]{"action": "select|highlight|navigate|scroll", ...}
 
 IMPORTANT:
 - Only use tools when necessary
 - Explain results naturally in your response
 - Use multiple tools in one response if needed
-- Be creative with image/video prompts for better results
+- For image/video generation, be creative with prompts for better results
 `;
 }
 
@@ -6020,6 +6109,14 @@ export default {
   semanticSearch,
   cacheInRedis,
   getFromRedis,
+
+  // Weather
+  getWeather,
+
+  // Extended file operations
+  writeFile,
+  fileExists,
+  getProjectTree,
 
   // Memory operations
   saveMemory,
