@@ -61,7 +61,7 @@ interface FilePreviewPanelProps {
 }
 
 export default function FilePreviewPanel({ fileOp, onOpenFile }: FilePreviewPanelProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<'preview' | 'raw'>('preview');
 
