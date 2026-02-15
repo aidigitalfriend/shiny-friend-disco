@@ -6005,10 +6005,6 @@ export default {
   saveMemory,
   loadMemory,
 
-  // Agent control
-  planTask,
-  delegateTask,
-
   // Core functions
   executeTool,
   parseToolCalls,
