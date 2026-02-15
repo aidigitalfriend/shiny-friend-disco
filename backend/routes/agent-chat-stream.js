@@ -1,6 +1,6 @@
 import express from 'express';
 import { verifyRequestAsync } from '../lib/auth-middleware.js';
-import { TOOL_DEFINITIONS, executeToolCall } from '../lib/tool-definitions.js';
+import { TOOL_DEFINITIONS, executeToolCall, getToolsForOpenAI } from '../lib/agent-tools-service.js';
 
 const router = express.Router();
 

@@ -252,960 +252,1137 @@ function isBinaryFile(filename) {
 // Maximum size for database storage (1MB for text, all binary to S3)
 const MAX_DATABASE_SIZE = 1024 * 1024; // 1MB
 
-// Tool definitions that can be exposed to AI
-export const AVAILABLE_TOOLS = {
-  web_search: {
+const BACKEND_API_URL =
+  process.env.BACKEND_API_URL ||
+  process.env.BACKEND_URL ||
+  'http://localhost:3005';
+
+// ═══════════════════════════════════════════════════════════════════
+// TOOL DEFINITIONS — Anthropic format (input_schema)
+// Single source of truth for all tools the LLM sees.
+// Also used by getToolsForOpenAI() for OpenAI-compatible providers.
+// ═══════════════════════════════════════════════════════════════════
+
+export const TOOL_DEFINITIONS = [
+  // ───────────────────────────────────────────────────────────────
+  // CORE TOOLS
+  // ───────────────────────────────────────────────────────────────
+  {
     name: 'web_search',
     description:
-      'Search the web for current information. Use when you need up-to-date info or facts you are unsure about.',
-    parameters: {
-      query: {
-        type: 'string',
-        description: 'The search query',
-        required: true,
+      'Search the web for current information, facts, news, or research. Use when you need up-to-date info, real-time data, or facts you are unsure about.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'The search query' },
+        num_results: {
+          type: 'number',
+          description: 'Number of results to return (1-10)',
+        },
       },
-      num_results: {
-        type: 'number',
-        description: 'Number of results (1-10)',
-        default: 5,
-      },
+      required: ['query'],
     },
   },
-  fetch_url: {
+  {
     name: 'fetch_url',
     description:
-      'Fetch and extract content from a URL. Use when user shares a link or asks about a webpage.',
-    parameters: {
-      url: { type: 'string', description: 'The URL to fetch', required: true },
-    },
-  },
-  get_current_time: {
-    name: 'get_current_time',
-    description:
-      'Get the current date and time. Use when user asks about time or you need temporal context.',
-    parameters: {
-      timezone: {
-        type: 'string',
-        description: 'Timezone (e.g., America/New_York)',
-        default: 'UTC',
+      'Fetch and extract content from a URL or webpage. Use when the user shares a link or asks about a specific webpage.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'The URL to fetch content from' },
       },
+      required: ['url'],
     },
   },
-  calculate: {
+  {
+    name: 'execute_code',
+    description:
+      'Execute code in a sandboxed environment. Supports JavaScript, TypeScript, Python, and Bash. Use for calculations, data processing, algorithm testing, shell scripting, or when user asks to run code.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        code: { type: 'string', description: 'The code to execute' },
+        language: {
+          type: 'string',
+          description:
+            'Programming language: javascript, typescript, python, or bash',
+          enum: ['javascript', 'typescript', 'python', 'bash'],
+        },
+      },
+      required: ['code'],
+    },
+  },
+  {
     name: 'calculate',
     description:
-      'Perform mathematical calculations. Use for any math operations.',
-    parameters: {
-      expression: {
-        type: 'string',
-        description: 'Math expression to evaluate',
-        required: true,
+      'Perform mathematical calculations. Use for math operations, equations, unit conversions, or formulas.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        expression: {
+          type: 'string',
+          description:
+            'Math expression to evaluate (e.g., "2+2", "sqrt(16)", "sin(45)")',
+        },
       },
+      required: ['expression'],
     },
   },
-  get_weather: {
+  {
+    name: 'get_current_time',
+    description:
+      'Get the current date and time. Use when the user asks about the current time, date, or when you need temporal context.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        timezone: {
+          type: 'string',
+          description:
+            'Timezone (e.g., "America/New_York", "Asia/Karachi", "UTC")',
+        },
+      },
+      required: [],
+    },
+  },
+  {
     name: 'get_weather',
     description:
-      'Get current weather and forecast for any location. Use when user asks about weather, temperature, forecasts, or climate conditions.',
-    parameters: {
-      location: {
-        type: 'string',
-        description: 'City name, optionally with country code (e.g., "London", "Bangkok,TH", "New York,US")',
-        required: true,
+      'Get current weather and forecast for a location. Use when the user asks about weather conditions.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        location: {
+          type: 'string',
+          description: 'City name or location (e.g., "London", "New York, US")',
+        },
+        units: {
+          type: 'string',
+          description: 'Temperature units: metric (°C) or imperial (°F)',
+          enum: ['metric', 'imperial'],
+        },
+        forecast: {
+          type: 'boolean',
+          description: 'If true, return multi-day forecast instead of current weather',
+        },
       },
-      units: {
-        type: 'string',
-        description: 'Temperature units: metric (°C), imperial (°F), or standard (K)',
-        default: 'metric',
-      },
-      forecast: {
-        type: 'boolean',
-        description: 'Include 5-day forecast (default false, just current weather)',
-        default: false,
-      },
+      required: ['location'],
     },
   },
-  analyze_image: {
-    name: 'analyze_image',
-    description:
-      'Analyze an image and describe its contents. Use when user shares an image.',
-    parameters: {
-      image_url: {
-        type: 'string',
-        description: 'URL of the image',
-        required: true,
-      },
-    },
-  },
-  create_file: {
-    name: 'create_file',
-    description:
-      'Create a new file with specified content. Use when user asks to create, write, or save a file.',
-    parameters: {
-      filename: {
-        type: 'string',
-        description:
-          'Name of the file to create (e.g., "script.py", "notes.txt")',
-        required: true,
-      },
-      content: {
-        type: 'string',
-        description: 'Content to write to the file',
-        required: true,
-      },
-      folder: {
-        type: 'string',
-        description: 'Folder path (optional, defaults to workspace root)',
-        default: '',
-      },
-    },
-  },
-  read_file: {
-    name: 'read_file',
-    description:
-      'Read and return the contents of a file. Use when user asks to view, read, or open a file.',
-    parameters: {
-      filename: {
-        type: 'string',
-        description: 'Name or path of the file to read',
-        required: true,
-      },
-    },
-  },
-  modify_file: {
-    name: 'modify_file',
-    description:
-      'Modify an existing file by replacing content or appending to it. Use when user asks to edit, update, or change a file.',
-    parameters: {
-      filename: {
-        type: 'string',
-        description: 'Name or path of the file to modify',
-        required: true,
-      },
-      content: {
-        type: 'string',
-        description: 'New content (replaces file) or content to append',
-        required: true,
-      },
-      mode: {
-        type: 'string',
-        description: 'Operation mode: "replace" (default) or "append"',
-        default: 'replace',
-      },
-    },
-  },
-  list_files: {
-    name: 'list_files',
-    description:
-      'List files and folders in a directory. Use when user asks to see files, browse folders, or check what exists.',
-    parameters: {
-      folder: {
-        type: 'string',
-        description: 'Folder path to list (defaults to workspace root)',
-        default: '',
-      },
-    },
-  },
-  delete_file: {
-    name: 'delete_file',
-    description:
-      'Delete a file. Use when user explicitly asks to delete or remove a file.',
-    parameters: {
-      filename: {
-        type: 'string',
-        description: 'Name or path of the file to delete',
-        required: true,
-      },
-    },
-  },
-  generate_image: {
-    name: 'generate_image',
-    description:
-      'Generate an AI image from a text description using DALL-E 3. Use when user asks to create, generate, or make an image, picture, artwork, or illustration.',
-    parameters: {
-      prompt: {
-        type: 'string',
-        description: 'Detailed description of the image to generate',
-        required: true,
-      },
-      style: {
-        type: 'string',
-        description:
-          'Art style: realistic, artistic, anime, oil-painting, watercolor, digital-art, 3d-render, pixel-art',
-        default: 'realistic',
-      },
-      width: {
-        type: 'number',
-        description: 'Image width — mapped to DALL-E 3 sizes: 1024 (square/portrait) or 1792 (landscape)',
-        default: 1024,
-      },
-      height: {
-        type: 'number',
-        description: 'Image height — mapped to DALL-E 3 sizes: 1024 (square/landscape) or 1792 (portrait)',
-        default: 1024,
-      },
-    },
-  },
-  generate_video: {
+  {
     name: 'generate_video',
     description:
-      'Generate a short AI video from a text description. Use when user asks to create, generate, or make a video or animation.',
-    parameters: {
-      prompt: {
-        type: 'string',
-        description: 'Detailed description of the video to generate',
-        required: true,
+      'Generate a short AI video from a text prompt using RunwayML. Returns video URL when processing completes.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        prompt: {
+          type: 'string',
+          description: 'Description of the video to generate',
+        },
+        duration: {
+          type: 'number',
+          description: 'Duration in seconds (4 or 8)',
+          enum: [4, 8],
+        },
       },
-      duration: {
-        type: 'number',
-        description: 'Video duration in seconds (2-10)',
-        default: 4,
-      },
-    },
-  },
-  convert_image: {
-    name: 'convert_image',
-    description:
-      'Convert an image to a different format (PNG, JPEG, WebP). Use when user asks to convert an image format, save as PNG/JPG, or change image type.',
-    parameters: {
-      image_url: {
-        type: 'string',
-        description: 'URL or base64 data URL of the image to convert',
-        required: true,
-      },
-      format: {
-        type: 'string',
-        description: 'Target format: png, jpeg, webp',
-        default: 'png',
-      },
-      quality: {
-        type: 'number',
-        description: 'Quality for JPEG/WebP (1-100)',
-        default: 90,
-      },
+      required: ['prompt'],
     },
   },
 
-  // ═══════════════════════════════════════════════════════════════════
-  // 📁 FILE & FOLDER OPERATIONS (Extended)
-  // ═══════════════════════════════════════════════════════════════════
-  create_folder: {
-    name: 'create_folder',
-    description:
-      'Create a new folder/directory. Use when user wants to organize files into folders.',
-    parameters: {
-      folder_path: {
-        type: 'string',
-        description: 'Path of the folder to create',
-        required: true,
-      },
-    },
-  },
-  list_folders: {
-    name: 'list_folders',
-    description:
-      'List only folders/directories (not files). Use when user wants to see folder structure.',
-    parameters: {
-      folder: {
-        type: 'string',
-        description: 'Parent folder to list subfolders from',
-        default: '',
-      },
-    },
-  },
-  move_file: {
-    name: 'move_file',
-    description:
-      'Move a file from one location to another. Use when user wants to relocate a file.',
-    parameters: {
-      source: {
-        type: 'string',
-        description: 'Current file path',
-        required: true,
-      },
-      destination: {
-        type: 'string',
-        description: 'New file path',
-        required: true,
-      },
-    },
-  },
-  copy_file: {
-    name: 'copy_file',
-    description:
-      'Copy a file to a new location. Use when user wants to duplicate a file.',
-    parameters: {
-      source: {
-        type: 'string',
-        description: 'Source file path',
-        required: true,
-      },
-      destination: {
-        type: 'string',
-        description: 'Destination file path',
-        required: true,
-      },
-    },
-  },
-  rename_file: {
-    name: 'rename_file',
-    description: 'Rename a file. Use when user wants to change a file name.',
-    parameters: {
-      old_name: {
-        type: 'string',
-        description: 'Current filename',
-        required: true,
-      },
-      new_name: { type: 'string', description: 'New filename', required: true },
-    },
-  },
-  zip_files: {
-    name: 'zip_files',
-    description:
-      'Compress files into a ZIP archive. Use when user wants to create a zip file.',
-    parameters: {
-      files: {
-        type: 'array',
-        description: 'Array of file paths to compress',
-        required: true,
-      },
-      output_name: {
-        type: 'string',
-        description: 'Name of the output ZIP file',
-        default: 'archive.zip',
-      },
-    },
-  },
-  unzip_files: {
-    name: 'unzip_files',
-    description:
-      'Extract files from a ZIP archive. Use when user wants to unzip a file.',
-    parameters: {
-      zip_file: {
-        type: 'string',
-        description: 'Path to the ZIP file',
-        required: true,
-      },
-      destination: {
-        type: 'string',
-        description: 'Folder to extract files to',
-        default: '',
-      },
-    },
-  },
-
-  // ═══════════════════════════════════════════════════════════════════
-  // 📄 DOCUMENT / TEXT OPERATIONS
-  // ═══════════════════════════════════════════════════════════════════
-  parse_pdf: {
+  // ───────────────────────────────────────────────────────────────
+  // DOCUMENT PARSING TOOLS
+  // ───────────────────────────────────────────────────────────────
+  {
     name: 'parse_pdf',
     description:
-      'Extract text content from a PDF file. Use when user uploads or references a PDF.',
-    parameters: {
-      file_path: {
-        type: 'string',
-        description: 'Path to the PDF file',
-        required: true,
+      'Extract text content from a PDF file. Use when the user uploads or asks about PDF documents.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the PDF file' },
       },
+      required: ['file'],
     },
   },
-  parse_docx: {
+  {
     name: 'parse_docx',
     description:
-      'Extract text content from a Word document (.docx). Use when user uploads a Word file.',
-    parameters: {
-      file_path: {
-        type: 'string',
-        description: 'Path to the DOCX file',
-        required: true,
+      'Extract text content from a Word document (.docx). Use for uploaded Word files.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the .docx file' },
       },
+      required: ['file'],
     },
   },
-  parse_csv: {
+  {
     name: 'parse_csv',
     description:
-      'Parse CSV data and return structured results. Use for spreadsheet/data analysis.',
-    parameters: {
-      file_path: {
-        type: 'string',
-        description: 'Path to the CSV file',
-        required: true,
+      'Parse CSV data into structured rows. Use for uploaded CSV files or data analysis.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the CSV file' },
+        delimiter: { type: 'string', description: 'Column delimiter (default: comma)' },
+        limit: { type: 'number', description: 'Max rows to return (default: 100)' },
       },
-      limit: {
-        type: 'number',
-        description: 'Max rows to return',
-        default: 100,
-      },
+      required: ['file'],
     },
   },
-  parse_markdown: {
-    name: 'parse_markdown',
-    description:
-      'Parse and render Markdown content. Use for Markdown file operations.',
-    parameters: {
-      content: {
-        type: 'string',
-        description: 'Markdown content or file path',
-        required: true,
-      },
-    },
-  },
-  extract_text: {
-    name: 'extract_text',
-    description:
-      'Extract plain text from any document format. Universal text extractor.',
-    parameters: {
-      file_path: {
-        type: 'string',
-        description: 'Path to the document',
-        required: true,
-      },
-    },
-  },
-
-  // ═══════════════════════════════════════════════════════════════════
-  // 🖼️ IMAGE OPERATIONS (Extended)
-  // ═══════════════════════════════════════════════════════════════════
-  view_image: {
-    name: 'view_image',
-    description:
-      'Get image metadata and preview info. Use to inspect image details.',
-    parameters: {
-      image_path: {
-        type: 'string',
-        description: 'Path or URL of the image',
-        required: true,
-      },
-    },
-  },
-  edit_image: {
-    name: 'edit_image',
-    description:
-      'Apply edits to an image (filters, adjustments). Use for image modifications.',
-    parameters: {
-      image_path: {
-        type: 'string',
-        description: 'Path to the image',
-        required: true,
-      },
-      operations: {
-        type: 'array',
-        description: 'Array of operations: brightness, contrast, blur, sharpen',
-        required: true,
-      },
-    },
-  },
-  resize_image: {
-    name: 'resize_image',
-    description:
-      'Resize an image to specified dimensions. Use when user wants to change image size.',
-    parameters: {
-      image_path: {
-        type: 'string',
-        description: 'Path to the image',
-        required: true,
-      },
-      width: {
-        type: 'number',
-        description: 'New width in pixels',
-        required: true,
-      },
-      height: {
-        type: 'number',
-        description: 'New height in pixels',
-        required: true,
-      },
-    },
-  },
-  crop_image: {
-    name: 'crop_image',
-    description:
-      'Crop an image to specified region. Use when user wants to cut part of an image.',
-    parameters: {
-      image_path: {
-        type: 'string',
-        description: 'Path to the image',
-        required: true,
-      },
-      x: {
-        type: 'number',
-        description: 'X coordinate of crop start',
-        required: true,
-      },
-      y: {
-        type: 'number',
-        description: 'Y coordinate of crop start',
-        required: true,
-      },
-      width: { type: 'number', description: 'Crop width', required: true },
-      height: { type: 'number', description: 'Crop height', required: true },
-    },
-  },
-  ocr_image: {
-    name: 'ocr_image',
-    description:
-      'Extract text from an image using OCR. Use when user wants to read text in an image.',
-    parameters: {
-      image_path: {
-        type: 'string',
-        description: 'Path or URL of the image',
-        required: true,
-      },
-      language: {
-        type: 'string',
-        description: 'Language code (en, es, fr, etc.)',
-        default: 'en',
-      },
-    },
-  },
-
-  // ═══════════════════════════════════════════════════════════════════
-  // 🎥 VIDEO OPERATIONS
-  // ═══════════════════════════════════════════════════════════════════
-  analyze_video: {
-    name: 'analyze_video',
-    description:
-      'Analyze video metadata and content. Use to get video information.',
-    parameters: {
-      video_path: {
-        type: 'string',
-        description: 'Path or URL of the video',
-        required: true,
-      },
-    },
-  },
-  trim_video: {
-    name: 'trim_video',
-    description:
-      'Trim video to specified start and end times. Use for video cutting.',
-    parameters: {
-      video_path: {
-        type: 'string',
-        description: 'Path to the video',
-        required: true,
-      },
-      start_time: {
-        type: 'string',
-        description: 'Start time (HH:MM:SS or seconds)',
-        required: true,
-      },
-      end_time: {
-        type: 'string',
-        description: 'End time (HH:MM:SS or seconds)',
-        required: true,
-      },
-    },
-  },
-  extract_frames: {
-    name: 'extract_frames',
-    description:
-      'Extract frames/screenshots from a video. Use for video frame capture.',
-    parameters: {
-      video_path: {
-        type: 'string',
-        description: 'Path to the video',
-        required: true,
-      },
-      timestamps: {
-        type: 'array',
-        description: 'Array of timestamps to extract frames at',
-        required: true,
-      },
-    },
-  },
-  convert_video: {
-    name: 'convert_video',
-    description:
-      'Convert video to different format. Use for video format conversion.',
-    parameters: {
-      video_path: {
-        type: 'string',
-        description: 'Path to the video',
-        required: true,
-      },
-      format: {
-        type: 'string',
-        description: 'Target format: mp4, webm, avi, mov',
-        default: 'mp4',
-      },
-    },
-  },
-
-  // ═══════════════════════════════════════════════════════════════════
-  // 🔊 AUDIO OPERATIONS
-  // ═══════════════════════════════════════════════════════════════════
-  analyze_audio: {
-    name: 'analyze_audio',
-    description: 'Analyze audio file metadata. Use to get audio information.',
-    parameters: {
-      audio_path: {
-        type: 'string',
-        description: 'Path or URL of the audio',
-        required: true,
-      },
-    },
-  },
-  transcribe_audio: {
+  {
     name: 'transcribe_audio',
     description:
-      'Convert speech to text using AI transcription. Use for audio-to-text.',
-    parameters: {
-      audio_path: {
-        type: 'string',
-        description: 'Path to the audio file',
-        required: true,
+      'Transcribe speech to text from an audio file using OpenAI Whisper. Supports MP3, WAV, M4A, FLAC, WebM.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the audio file' },
+        language: { type: 'string', description: 'Language code (e.g., "en", "es", "ar")' },
       },
-      language: {
-        type: 'string',
-        description: 'Language code (en, es, fr, etc.)',
-        default: 'en',
-      },
-    },
-  },
-  convert_audio: {
-    name: 'convert_audio',
-    description:
-      'Convert audio to different format. Use for audio format conversion.',
-    parameters: {
-      audio_path: {
-        type: 'string',
-        description: 'Path to the audio file',
-        required: true,
-      },
-      format: {
-        type: 'string',
-        description: 'Target format: mp3, wav, ogg, flac',
-        default: 'mp3',
-      },
+      required: ['file'],
     },
   },
 
-  // ═══════════════════════════════════════════════════════════════════
-  // 💻 CODE / PROJECT OPERATIONS
-  // ═══════════════════════════════════════════════════════════════════
-  analyze_code: {
-    name: 'analyze_code',
+  // ───────────────────────────────────────────────────────────────
+  // IMAGE PROCESSING — 11 Consolidated Tools
+  // ───────────────────────────────────────────────────────────────
+  {
+    name: 'image_create',
     description:
-      'Analyze code for quality, complexity, and issues. Use for code review.',
-    parameters: {
-      code: {
-        type: 'string',
-        description: 'Code content or file path',
-        required: true,
+      'Create images from scratch (no source file needed). Actions: blank (solid color/transparent), gradient (linear gradient), pattern (grid/dots/stripes/checkerboard), placeholder (rectangle with text), svg_render (SVG→PNG), text_image (render text as image), sprite_sheet (compose multiple images into grid/strip sprite sheet).',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: {
+          type: 'string',
+          description: 'What to create',
+          enum: [
+            'blank',
+            'gradient',
+            'pattern',
+            'placeholder',
+            'svg_render',
+            'text_image',
+            'sprite_sheet',
+          ],
+        },
+        width: {
+          type: 'number',
+          description: 'Image width in pixels (default 800)',
+        },
+        height: {
+          type: 'number',
+          description: 'Image height in pixels (default 600)',
+        },
+        options: {
+          type: 'object',
+          description:
+            'Action-specific options. blank: {color}. gradient: {from_color, to_color, direction}. pattern: {type, spacing, color, background}. placeholder: {text, background, text_color}. svg_render: {svg}. text_image: {text, color, background, font_size}.',
+        },
       },
-      language: {
-        type: 'string',
-        description: 'Programming language',
-        default: 'auto',
-      },
+      required: ['action'],
     },
   },
-  format_code: {
-    name: 'format_code',
+  {
+    name: 'image_transform',
     description:
-      'Format/prettify code according to language standards. Use for code formatting.',
-    parameters: {
-      code: { type: 'string', description: 'Code to format', required: true },
-      language: {
-        type: 'string',
-        description: 'Programming language',
-        required: true,
+      'Geometry & spatial transformations. Actions: resize (absolute/percentage/aspect-locked), crop (region or smart crop), rotate (any angle), flip (horizontal/vertical), extend (add padding), trim (remove whitespace).',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Image path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'Transformation to apply',
+          enum: ['resize', 'crop', 'rotate', 'flip', 'extend', 'trim'],
+        },
+        options: {
+          type: 'object',
+          description:
+            'resize: {width, height, fit, percentage}. crop: {left, top, width, height, position}. rotate: {angle, background}. flip: {direction}. extend: {top, bottom, left, right, background}. trim: {threshold}.',
+        },
       },
+      required: ['file', 'action'],
     },
   },
-  refactor_code: {
-    name: 'refactor_code',
+  {
+    name: 'image_convert',
     description:
-      'Suggest refactoring improvements for code. Use for code optimization.',
-    parameters: {
-      code: { type: 'string', description: 'Code to refactor', required: true },
-      language: {
-        type: 'string',
-        description: 'Programming language',
-        default: 'auto',
+      'Format conversion, compression, optimization. Actions: format (PNG/JPG/WEBP/AVIF/TIFF/GIF), compress (quality or size-target), responsive (generate multiple sizes), thumbnail, auto_orient (auto-rotate by EXIF orientation tag).',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Image path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'Conversion type',
+          enum: ['format', 'compress', 'responsive', 'thumbnail', 'auto_orient'],
+        },
+        options: {
+          type: 'object',
+          description:
+            'format: {format, quality, lossless, progressive}. compress: {quality, max_size, format}. responsive: {sizes [{width, suffix}], format, quality}. thumbnail: {width, height, format}.',
+        },
       },
+      required: ['file', 'action'],
     },
   },
-  generate_code: {
-    name: 'generate_code',
+  {
+    name: 'image_compose',
     description:
-      'Generate code based on description. Use for code generation tasks.',
-    parameters: {
-      description: {
-        type: 'string',
-        description: 'Description of what the code should do',
-        required: true,
+      'Text overlays, watermarks, compositing, merging, collages, drop shadow. Actions: text_overlay, watermark, composite, merge, collage, shadow.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Base image path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'Composition type',
+          enum: ['text_overlay', 'watermark', 'composite', 'merge', 'collage', 'shadow'],
+        },
+        options: {
+          type: 'object',
+          description:
+            'text_overlay: {text, x, y, font_size, font_color, shadow}. watermark: {text OR image, position, opacity}. composite: {overlay, blend, gravity, opacity}. merge: {files, direction, gap}. collage: {files, columns, cell_width, cell_height, padding}.',
+        },
       },
-      language: {
-        type: 'string',
-        description: 'Target programming language',
-        required: true,
-      },
+      required: ['action'],
     },
   },
-  run_code: {
-    name: 'run_code',
+  {
+    name: 'image_filter',
     description:
-      'Execute code in a sandbox and return output. Use for code testing.',
-    parameters: {
-      code: { type: 'string', description: 'Code to execute', required: true },
-      language: {
-        type: 'string',
-        description: 'Programming language (python, javascript, etc.)',
-        required: true,
+      'Apply visual filters and effects. Pass array of filters: blur, sharpen, grayscale, sepia, invert, brightness, contrast, saturation, hue, gamma, normalize, threshold, tint, posterize, pixelate, median, clahe, vignette, noise, vintage, warm, cool, emboss, edge_detect.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Image path, filename, or URL' },
+        filters: {
+          type: 'array',
+          description: 'Filters to apply: [{name: "blur", value: 5}, {name: "grayscale"}]',
+          items: {
+            type: 'object',
+            properties: {
+              name: { type: 'string', description: 'Filter name' },
+              value: { type: 'number', description: 'Filter parameter value' },
+            },
+            required: ['name'],
+          },
+        },
       },
+      required: ['file', 'filters'],
     },
   },
-  test_code: {
-    name: 'test_code',
-    description: 'Generate and run tests for code. Use for test creation.',
-    parameters: {
-      code: { type: 'string', description: 'Code to test', required: true },
-      language: {
-        type: 'string',
-        description: 'Programming language',
-        required: true,
+  {
+    name: 'image_analyze',
+    description:
+      'Image analysis, metadata, validation, hashing, EXIF data, integrity check, perceptual hash, similarity. Actions: metadata, stats, validate, hash, dominant_colors, histogram, exif, corruption, perceptual_hash, similarity.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Image path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'Analysis type',
+          enum: ['metadata', 'stats', 'validate', 'hash', 'dominant_colors', 'histogram', 'exif', 'corruption', 'perceptual_hash', 'similarity'],
+        },
+        options: {
+          type: 'object',
+          description:
+            'validate: {max_width, max_height, max_size, allowed_formats}. hash: {algorithm}. dominant_colors: {count}. similarity: {compare_file, threshold}.',
+        },
       },
+      required: ['file', 'action'],
     },
   },
-  lint_code: {
-    name: 'lint_code',
+  {
+    name: 'image_batch',
     description:
-      'Lint code for errors and warnings using ESLint. Use for code quality checks.',
-    parameters: {
-      code: { type: 'string', description: 'Code to lint', required: true },
-      language: {
-        type: 'string',
-        description: 'Programming language (javascript, typescript)',
-        default: 'javascript',
+      'Bulk image processing pipeline. Apply chained operations to multiple images.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        files: { type: 'array', items: { type: 'string' }, description: 'Image paths to process' },
+        operations: {
+          type: 'array',
+          description: 'Pipeline: [{tool: "image_transform", action: "resize", options: {width: 800}}]',
+          items: {
+            type: 'object',
+            properties: { tool: { type: 'string' }, action: { type: 'string' }, options: { type: 'object' } },
+            required: ['tool', 'action'],
+          },
+        },
+        options: { type: 'object', description: 'Batch options: {fail_mode: "continue"|"stop"}' },
       },
+      required: ['files', 'operations'],
     },
   },
-  parse_ast: {
-    name: 'parse_ast',
+  {
+    name: 'image_background',
     description:
-      'Parse code into an Abstract Syntax Tree (AST) using Tree-sitter. Use for deep code analysis.',
-    parameters: {
-      code: { type: 'string', description: 'Code to parse', required: true },
-      language: {
-        type: 'string',
-        description: 'Programming language',
-        required: true,
+      'Background removal, replacement, and blur. Actions: remove (transparent PNG), replace (swap background), blur (blur background keeping foreground sharp).',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Image path, filename, or URL' },
+        action: { type: 'string', description: 'Background operation', enum: ['remove', 'replace', 'blur'] },
+        options: { type: 'object', description: 'remove: {target_color, tolerance}. replace: {color OR background_image}. blur: {blur/sigma}.' },
       },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'image_face',
+    description:
+      'Face detection, blurring, cropping, and landmark detection. Actions: detect, blur_faces, crop_face, landmarks, count.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Image path, filename, or URL' },
+        action: { type: 'string', description: 'Face operation', enum: ['detect', 'blur_faces', 'crop_face', 'landmarks', 'count'] },
+        options: { type: 'object', description: 'blur_faces: {blur/sigma}. crop_face: {padding (0-1)}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'image_ai',
+    description:
+      'AI-powered image understanding via vision models (GPT-4o, Claude, Gemini). Actions: describe, analyze, extract_text, compare, classify, qa.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Image path, filename, or URL' },
+        action: { type: 'string', description: 'AI analysis type', enum: ['describe', 'analyze', 'extract_text', 'compare', 'classify', 'qa'] },
+        options: { type: 'object', description: 'describe: {detail}. compare: {file_b}. qa: {question}. Any: {provider: "openai"|"anthropic"|"gemini"}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'image_export',
+    description:
+      'Export images to non-image formats. Actions: ascii, base64, data_url, raw_pixels.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Image path, filename, or URL' },
+        action: { type: 'string', description: 'Export format', enum: ['ascii', 'base64', 'data_url', 'raw_pixels'] },
+        options: { type: 'object', description: 'ascii: {width, charset}. base64: {format, quality}. data_url: {format, quality}.' },
+      },
+      required: ['file', 'action'],
     },
   },
 
-  // ═══════════════════════════════════════════════════════════════════
-  // 🔍 SEARCH / MEMORY OPERATIONS
-  // ═══════════════════════════════════════════════════════════════════
-  embed_content: {
-    name: 'embed_content',
+  // AI-powered image generation
+  {
+    name: 'generate_image',
     description:
-      'Create vector embeddings for content using OpenAI Embeddings API. Use for semantic search preparation.',
-    parameters: {
-      content: {
-        type: 'string',
-        description: 'Text content to embed',
-        required: true,
+      'Generate an AI image from a text description using DALL-E 3. Use when the user asks to create, generate, draw, or make an image, picture, artwork, illustration, or photo.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string', description: 'Detailed description of the image to generate' },
+        style: {
+          type: 'string',
+          description: 'Art style',
+          enum: ['realistic', 'artistic', 'anime', 'oil-painting', 'watercolor', 'digital-art', '3d-render', 'pixel-art'],
+        },
+        width: { type: 'number', description: 'Image width — use 1024 for square/portrait, 1792 for landscape' },
+        height: { type: 'number', description: 'Image height — use 1024 for square/landscape, 1792 for portrait' },
       },
-      model: {
-        type: 'string',
-        description:
-          'Embedding model (text-embedding-3-small, text-embedding-3-large)',
-        default: 'text-embedding-3-small',
-      },
-    },
-  },
-  semantic_search: {
-    name: 'semantic_search',
-    description:
-      'Search using semantic similarity with Qdrant vector database. Use for intelligent content search.',
-    parameters: {
-      query: { type: 'string', description: 'Search query', required: true },
-      collection: {
-        type: 'string',
-        description: 'Qdrant collection to search',
-        default: 'agent_memories',
-      },
-      limit: { type: 'number', description: 'Max results', default: 10 },
-    },
-  },
-  store_vectors: {
-    name: 'store_vectors',
-    description:
-      'Embed content and store vectors in Qdrant. Use to add searchable content.',
-    parameters: {
-      content: {
-        type: 'string',
-        description: 'Content to embed and store',
-        required: true,
-      },
-      collection: {
-        type: 'string',
-        description: 'Qdrant collection name',
-        default: 'agent_memories',
-      },
-      metadata: {
-        type: 'object',
-        description: 'Additional metadata to store',
-        default: {},
-      },
-    },
-  },
-  cache_set: {
-    name: 'cache_set',
-    description:
-      'Cache a value in Redis with TTL. Use for temporary fast storage.',
-    parameters: {
-      key: { type: 'string', description: 'Cache key', required: true },
-      value: {
-        type: 'any',
-        description: 'Value to cache (will be JSON serialized)',
-        required: true,
-      },
-      ttl: {
-        type: 'number',
-        description: 'Time-to-live in seconds',
-        default: 3600,
-      },
-    },
-  },
-  cache_get: {
-    name: 'cache_get',
-    description: 'Get a cached value from Redis. Use to retrieve cached data.',
-    parameters: {
-      key: {
-        type: 'string',
-        description: 'Cache key to retrieve',
-        required: true,
-      },
-    },
-  },
-  save_memory: {
-    name: 'save_memory',
-    description:
-      'Save information to agent memory for later recall. Use to remember things.',
-    parameters: {
-      key: {
-        type: 'string',
-        description: 'Memory key/identifier',
-        required: true,
-      },
-      content: {
-        type: 'string',
-        description: 'Content to remember',
-        required: true,
-      },
-      tags: {
-        type: 'array',
-        description: 'Tags for categorization',
-        default: [],
-      },
-    },
-  },
-  load_memory: {
-    name: 'load_memory',
-    description:
-      'Load previously saved memory. Use to recall saved information.',
-    parameters: {
-      key: {
-        type: 'string',
-        description: 'Memory key to load',
-        required: false,
-      },
-      tags: { type: 'array', description: 'Filter by tags', default: [] },
+      required: ['prompt'],
     },
   },
 
-  // ═══════════════════════════════════════════════════════════════════
-  // ☁️ STORAGE / CLOUD OPERATIONS
-  // ═══════════════════════════════════════════════════════════════════
-  upload_object: {
-    name: 'upload_object',
-    description:
-      'Upload a file to cloud storage (S3). Use for cloud file storage.',
-    parameters: {
-      file_path: {
-        type: 'string',
-        description: 'Local file path to upload',
-        required: true,
+  // ───────────────────────────────────────────────────────────────
+  // VIDEO TOOLS — 8 consolidated action-based tools
+  // ───────────────────────────────────────────────────────────────
+  {
+    name: 'video_transform',
+    description: 'Temporal & spatial transformations on video. Actions: trim, split, concat, speed, resize, crop_platform.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: { type: 'string', description: 'Transformation to apply', enum: ['trim', 'split', 'concat', 'speed', 'resize', 'crop_platform'] },
+        options: { type: 'object', description: 'trim: {start, end}. split: {parts}. concat: {files}. speed: {factor}. resize: {width, height}. crop_platform: {platform}.' },
       },
-      destination: {
-        type: 'string',
-        description: 'Cloud storage path',
-        required: true,
-      },
+      required: ['file', 'action'],
     },
   },
-  download_object: {
-    name: 'download_object',
-    description:
-      'Download a file from cloud storage. Use for cloud file retrieval.',
-    parameters: {
-      cloud_path: {
-        type: 'string',
-        description: 'Cloud storage path',
-        required: true,
+  {
+    name: 'video_convert',
+    description: 'Format conversion, compression, GIF creation, thumbnails. Actions: format, compress, gif, thumbnail, responsive.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: { type: 'string', description: 'Conversion type', enum: ['format', 'compress', 'gif', 'thumbnail', 'responsive'] },
+        options: { type: 'object', description: 'format: {format}. compress: {quality, max_size}. gif: {start, duration, width, fps}. thumbnail: {timestamp, width, height}.' },
       },
-      local_path: {
-        type: 'string',
-        description: 'Local destination path',
-        required: true,
-      },
+      required: ['file', 'action'],
     },
   },
-  delete_object: {
-    name: 'delete_object',
-    description:
-      'Delete a file from cloud storage. Use for cloud file removal.',
-    parameters: {
-      cloud_path: {
-        type: 'string',
-        description: 'Cloud storage path to delete',
-        required: true,
+  {
+    name: 'video_analyze',
+    description: 'Inspect and analyze video files. Actions: metadata, scenes, silence, validate.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: { type: 'string', description: 'Analysis type', enum: ['metadata', 'scenes', 'silence', 'validate'] },
+        options: { type: 'object', description: 'scenes: {threshold}. silence: {threshold, min_duration}.' },
       },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_overlay',
+    description: 'Text, subtitles, watermarks on video. Actions: text, subtitle_burn, watermark, lower_third, hook.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: { type: 'string', description: 'Overlay type', enum: ['text', 'subtitle_burn', 'watermark', 'lower_third', 'hook'] },
+        options: { type: 'object', description: 'text: {text, x, y, font_size, font_color}. subtitle_burn: {subtitle_file}. watermark: {watermark_file, position, opacity}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_filter',
+    description: 'Color correction, effects, stabilization. Actions: color_correct, cinematic, brightness, contrast, blur_bg, speed_ramp, stabilize.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: { type: 'string', description: 'Filter to apply', enum: ['color_correct', 'cinematic', 'brightness', 'contrast', 'blur_bg', 'speed_ramp', 'stabilize'] },
+        options: { type: 'object', description: 'color_correct: {brightness, contrast, saturation}. cinematic: {letterbox, color_temp, grain}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_audio',
+    description: 'Audio track manipulation. Actions: extract, replace, volume, normalize, fade, remove_noise, mute.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: { type: 'string', description: 'Audio operation', enum: ['extract', 'replace', 'volume', 'normalize', 'fade', 'remove_noise', 'mute'] },
+        options: { type: 'object', description: 'extract: {format}. replace: {audio_file}. volume: {level}. fade: {fade_in, fade_out}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_ai',
+    description: 'AI-powered video analysis. Actions: describe, transcribe, highlights, caption, moderate, smart_crop.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: { type: 'string', description: 'AI analysis type', enum: ['describe', 'transcribe', 'highlights', 'caption', 'moderate', 'smart_crop'] },
+        options: { type: 'object', description: 'describe: {detail, frame_count}. transcribe: {language}. highlights: {count}. caption: {language, format}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_batch',
+    description: 'Multi-step batch processing. Actions: process (one op to many files), pipeline (chain ops on one file).',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Batch type', enum: ['process', 'pipeline'] },
+        files: { type: 'array', items: { type: 'string' }, description: 'Video file paths (for process)' },
+        file: { type: 'string', description: 'Single video file (for pipeline)' },
+        operation: { type: 'object', description: 'For process: {tool, action, options}' },
+        steps: { type: 'array', items: { type: 'object' }, description: 'For pipeline: [{tool, action, options}]' },
+      },
+      required: ['action'],
     },
   },
 
-  // ═══════════════════════════════════════════════════════════════════
-  // 🔐 EXECUTION / SECURITY OPERATIONS
-  // ═══════════════════════════════════════════════════════════════════
-  run_in_sandbox: {
-    name: 'run_in_sandbox',
-    description:
-      'Execute code in isolated sandbox environment. Use for safe code execution.',
-    parameters: {
-      code: { type: 'string', description: 'Code to run', required: true },
-      language: {
-        type: 'string',
-        description: 'Programming language',
-        required: true,
+  // ───────────────────────────────────────────────────────────────
+  // ARCHIVE / ZIP TOOLS
+  // ───────────────────────────────────────────────────────────────
+  {
+    name: 'archive_core',
+    description: 'Core archive operations: create, extract, repack, rename, compress, split, merge.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Archive path, filename, or URL' },
+        action: { type: 'string', description: 'Operation', enum: ['create', 'extract', 'repack', 'rename', 'compress', 'split', 'merge'] },
+        options: { type: 'object', description: 'create: {files, format, name}. extract: {filter, flat}. split: {partSize}. merge: {archives}.' },
       },
-      timeout: {
-        type: 'number',
-        description: 'Execution timeout in seconds',
-        default: 30,
-      },
+      required: ['action'],
     },
   },
-  validate_permissions: {
-    name: 'validate_permissions',
-    description:
-      'Check if operation is permitted. Use for security validation.',
-    parameters: {
-      operation: {
-        type: 'string',
-        description: 'Operation to validate',
-        required: true,
+  {
+    name: 'archive_edit',
+    description: 'Smart ZIP editing without full extract. Actions: add_files, remove_files, replace_file, edit_text, patch_config, fix_paths.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Archive path, filename, or URL' },
+        action: { type: 'string', description: 'Edit operation', enum: ['add_files', 'remove_files', 'replace_file', 'edit_text', 'patch_config', 'fix_paths'] },
+        options: { type: 'object', description: 'add_files: {files}. remove_files: {names, patterns}. replace_file: {target, content}. edit_text: {target, find, replace}.' },
       },
-      resource: {
-        type: 'string',
-        description: 'Resource being accessed',
-        required: true,
-      },
+      required: ['file', 'action'],
     },
   },
-};
+  {
+    name: 'archive_structure',
+    description: 'Inspect and transform archive structure. Actions: inspect, detect_missing, validate_layout, normalize, flatten, nest, naming.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Archive path, filename, or URL' },
+        action: { type: 'string', description: 'Structure operation', enum: ['inspect', 'detect_missing', 'validate_layout', 'normalize', 'flatten', 'nest', 'naming'] },
+        options: { type: 'object', description: 'inspect: {showContent}. detect_missing: {expected}. validate_layout: {rules}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'archive_security',
+    description: 'Security & safety checks on archives. Actions: zip_bomb_check, size_limit, symlink_check, password_detect, encrypt, scan.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Archive path, filename, or URL' },
+        action: { type: 'string', description: 'Security check', enum: ['zip_bomb_check', 'size_limit', 'symlink_check', 'password_detect', 'encrypt', 'scan'] },
+        options: { type: 'object', description: 'size_limit: {maxSize, maxFiles}. encrypt: {password}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'archive_bulk',
+    description: 'Bulk operations on multiple archives. Actions: bulk_extract, bulk_rezip, auto_rename, deduplicate, chunk.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Primary archive path' },
+        action: { type: 'string', description: 'Bulk operation', enum: ['bulk_extract', 'bulk_rezip', 'auto_rename', 'deduplicate', 'chunk'] },
+        options: { type: 'object', description: 'bulk_extract: {archives}. chunk: {chunkSize}.' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'archive_convert',
+    description: 'Format conversion between archive types. Actions: zip_to_tar, tar_to_zip, zip_to_targz, targz_to_zip, zip_to_7z, rar_extract, fix_line_endings.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Archive to convert' },
+        action: { type: 'string', description: 'Conversion format', enum: ['zip_to_tar', 'tar_to_zip', 'zip_to_targz', 'targz_to_zip', 'zip_to_7z', 'rar_extract', 'fix_line_endings'] },
+        options: { type: 'object', description: 'fix_line_endings: {target, fileTypes}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'archive_intelligence',
+    description: 'AI-powered content analysis of archives. Actions: summarize, find_files, search_text, auto_readme, detect_project, flag_secrets.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Archive path, filename, or URL' },
+        action: { type: 'string', description: 'Intelligence operation', enum: ['summarize', 'find_files', 'search_text', 'auto_readme', 'detect_project', 'flag_secrets'] },
+        options: { type: 'object', description: 'find_files: {pattern, extensions}. search_text: {query, caseSensitive}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'archive_deploy',
+    description: 'Dev/deployment packaging. Actions: package_build, prepare_deploy, inject_env, strip_dev, size_optimize, version_tag.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Archive or directory path' },
+        action: { type: 'string', description: 'Deploy operation', enum: ['package_build', 'prepare_deploy', 'inject_env', 'strip_dev', 'size_optimize', 'version_tag'] },
+        options: { type: 'object', description: 'package_build: {buildDir, outputName}. inject_env: {envVars, targetFile}.' },
+      },
+      required: ['action'],
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────────
+  // DEVELOPER TOOLS
+  // ───────────────────────────────────────────────────────────────
+  {
+    name: 'dev_filesystem',
+    description: 'Project filesystem intelligence — tree views, file stats, diffs, duplicates, disk usage.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Filesystem operation', enum: ['project_tree', 'file_exists', 'file_stats', 'diff_files', 'find_duplicates', 'disk_usage'] },
+        path: { type: 'string', description: 'File or directory path' },
+        target: { type: 'string', description: 'Second file path for diff' },
+        options: { type: 'object', description: 'Action-specific options' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'dev_search',
+    description: 'Advanced search across project files — grep, find by name/content, regex, find-and-replace.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Search operation', enum: ['grep', 'find_by_name', 'find_by_content', 'regex_search', 'replace_in_files', 'find_and_replace'] },
+        pattern: { type: 'string', description: 'Search pattern or regex' },
+        directory: { type: 'string', description: 'Directory to search in' },
+        replacement: { type: 'string', description: 'Replacement text' },
+        options: { type: 'object', description: 'Action-specific options' },
+      },
+      required: ['action', 'pattern'],
+    },
+  },
+  {
+    name: 'dev_intelligence',
+    description: 'Code intelligence — symbol extraction, reference finding, language detection, import analysis, framework detection.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Intelligence operation', enum: ['get_symbols', 'find_references', 'go_to_definition', 'detect_language', 'analyze_imports', 'detect_framework', 'get_outline'] },
+        file: { type: 'string', description: 'File path to analyze' },
+        symbol: { type: 'string', description: 'Symbol name for reference/definition lookup' },
+        directory: { type: 'string', description: 'Directory for project-wide analysis' },
+        options: { type: 'object', description: 'Action-specific options' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'dev_debug',
+    description: 'Debugging tools — error parsing, stack trace analysis, lint checking, dependency audit, dead code detection.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Debug operation', enum: ['parse_error', 'analyze_stacktrace', 'lint_check', 'dependency_audit', 'dead_code', 'todos_scan', 'env_check'] },
+        file: { type: 'string', description: 'File path' },
+        error: { type: 'string', description: 'Error message or stack trace' },
+        directory: { type: 'string', description: 'Directory for scanning' },
+        options: { type: 'object', description: 'Action-specific options' },
+      },
+      required: ['action'],
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────────
+  // WEB & FRONTEND TOOLS
+  // ───────────────────────────────────────────────────────────────
+  {
+    name: 'web_analyze',
+    description: 'Web analysis — HTML validation, CSS analysis, accessibility audit, responsive audit, SEO audit, performance audit.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Analysis operation', enum: ['html_validate', 'css_analyze', 'accessibility_audit', 'responsive_audit', 'seo_audit', 'performance_audit', 'bundle_analyze'] },
+        file: { type: 'string', description: 'File path to analyze' },
+        content: { type: 'string', description: 'HTML/CSS content to analyze' },
+        directory: { type: 'string', description: 'Directory for project-wide audits' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'web_scaffold',
+    description: 'Generate web scaffolding — React/Next.js components, routes, forms, auth flows, state stores, API clients, hooks.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Scaffold operation', enum: ['component', 'route', 'form', 'auth_flow', 'state_store', 'api_client', 'hook', 'context'] },
+        name: { type: 'string', description: 'Name for the generated scaffold' },
+        template: { type: 'string', description: 'Template type' },
+        props: { type: 'array', description: 'Component props', items: { type: 'string' } },
+        fields: { type: 'array', description: 'Form fields', items: { type: 'object' } },
+        options: { type: 'object', description: 'Action-specific options' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'web_optimize',
+    description: 'Web optimization — meta tags, sitemaps, robots.txt, PWA manifest, service workers, caching strategies.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Optimization operation', enum: ['meta_tags', 'sitemap', 'robots_txt', 'manifest', 'service_worker', 'caching_strategy'] },
+        title: { type: 'string', description: 'Page/app title' },
+        description: { type: 'string', description: 'Page/app description' },
+        url: { type: 'string', description: 'Base URL' },
+        pages: { type: 'array', description: 'Pages for sitemap', items: { type: 'object' } },
+        options: { type: 'object', description: 'Action-specific options' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'web_transform',
+    description: 'Web transforms — Tailwind config, dark mode setup, PWA setup, responsive wrapper, animations.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'Transform operation', enum: ['tailwind_config', 'dark_mode', 'pwa_setup', 'responsive_wrapper', 'animation'] },
+        name: { type: 'string', description: 'Component/config name' },
+        type: { type: 'string', description: 'Animation type' },
+        options: { type: 'object', description: 'Action-specific options' },
+      },
+      required: ['action'],
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────────
+  // AGENT INTELLIGENCE
+  // ───────────────────────────────────────────────────────────────
+  {
+    name: 'agent_memory',
+    description: 'Persistent agent memory — save, retrieve, clear, search, and get stats on stored knowledge.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['save', 'get', 'clear', 'stats', 'search'], description: 'Memory operation' },
+        key: { type: 'string', description: 'Memory key' },
+        value: { type: 'string', description: 'Value to store' },
+        tags: { type: 'array', items: { type: 'string' }, description: 'Tags for organizing' },
+        importance: { type: 'number', description: 'Importance score 1-10' },
+        query: { type: 'string', description: 'Search query' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'agent_safety',
+    description: 'Permission and safety checks — request approval, check permissions, validate actions, view audit log.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['request_approval', 'check_permission', 'validate_action', 'audit_log'], description: 'Safety operation' },
+        target_action: { type: 'string', description: 'Action to check/approve' },
+        target_params: { type: 'object', description: 'Parameters of the action' },
+        reason: { type: 'string', description: 'Reason for approval request' },
+        severity: { type: 'string', enum: ['low', 'medium', 'high', 'critical'] },
+        limit: { type: 'number', description: 'Max audit log entries' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'agent_ui',
+    description: 'UI notifications — show messages/warnings/errors, ask user questions, display toasts, show progress.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['show_message', 'show_warning', 'show_error', 'ask_user', 'show_toast', 'show_progress'], description: 'UI action' },
+        text: { type: 'string', description: 'Message text' },
+        title: { type: 'string', description: 'Notification title' },
+        question: { type: 'string', description: 'Question for ask_user' },
+        options: { type: 'array', items: { type: 'string' }, description: 'Options for user' },
+        input_type: { type: 'string', enum: ['text', 'choice', 'confirm', 'number'] },
+        duration: { type: 'number', description: 'Display duration in ms' },
+        percent: { type: 'number', description: 'Progress percentage 0-100' },
+        label: { type: 'string', description: 'Progress label' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'agent_control',
+    description: 'Agent mode and task control — switch modes, get state, cancel tasks, set context.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['set_mode', 'get_state', 'cancel_task', 'set_context'], description: 'Control action' },
+        mode: { type: 'string', enum: ['chat', 'dev', 'review', 'plan', 'safe'], description: 'Agent mode' },
+        task_id: { type: 'string', description: 'Task ID to cancel' },
+        key: { type: 'string', description: 'Context key' },
+        value: { type: 'string', description: 'Context value' },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'editor_select',
+    description: 'Editor selection and cursor — get selection, insert at cursor, replace selection, get cursor position.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['get_selection', 'insert_at_cursor', 'replace_selection', 'get_cursor_position'], description: 'Editor action' },
+        text: { type: 'string', description: 'Text to insert or replace with' },
+        file: { type: 'string', description: 'File path' },
+        line: { type: 'number', description: 'Line number' },
+        column: { type: 'number', description: 'Column number' },
+      },
+      required: ['action'],
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────────
+  // FILE TOOLS
+  // ───────────────────────────────────────────────────────────────
+  {
+    name: 'create_file',
+    description:
+      'Create a new downloadable file. ONLY use when the user explicitly asks to save, download, or create a file. Do NOT use when users ask to "write code" — use markdown code blocks instead.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        filename: { type: 'string', description: 'Name of the file (e.g., "script.py")' },
+        content: { type: 'string', description: 'Content to write' },
+        folder: { type: 'string', description: 'Folder path (optional)' },
+      },
+      required: ['filename', 'content'],
+    },
+  },
+  {
+    name: 'read_file',
+    description: 'Read the contents of a file. Use when the user asks to view, read, open, or show a file.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        filename: { type: 'string', description: 'Name or path of the file' },
+      },
+      required: ['filename'],
+    },
+  },
+  {
+    name: 'modify_file',
+    description: 'Modify an existing file. Modes: replace, append, find_replace, insert_at_line.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        filename: { type: 'string', description: 'Name or path of the file' },
+        content: { type: 'string', description: 'New/appended/replacement/inserted content' },
+        mode: { type: 'string', description: 'Operation mode', enum: ['replace', 'append', 'find_replace', 'insert_at_line'] },
+        find: { type: 'string', description: 'Text to find (for find_replace)' },
+        line: { type: 'integer', description: 'Line number (for insert_at_line, 1-based)' },
+      },
+      required: ['filename', 'content'],
+    },
+  },
+  {
+    name: 'list_files',
+    description: 'List files and folders in a directory.',
+    input_schema: {
+      type: 'object',
+      properties: { folder: { type: 'string', description: 'Folder path to list' } },
+      required: [],
+    },
+  },
+  {
+    name: 'delete_file',
+    description: 'Delete a file. Use only when explicitly asked.',
+    input_schema: {
+      type: 'object',
+      properties: { filename: { type: 'string', description: 'File to delete' } },
+      required: ['filename'],
+    },
+  },
+  {
+    name: 'move_file',
+    description: 'Move a file to a different location.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        source: { type: 'string', description: 'Current path' },
+        destination: { type: 'string', description: 'New path' },
+      },
+      required: ['source', 'destination'],
+    },
+  },
+  {
+    name: 'copy_file',
+    description: 'Copy a file to a new location.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        source: { type: 'string', description: 'Source path' },
+        destination: { type: 'string', description: 'Destination path' },
+      },
+      required: ['source', 'destination'],
+    },
+  },
+  {
+    name: 'rename_file',
+    description: 'Rename a file.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        old_name: { type: 'string', description: 'Current name' },
+        new_name: { type: 'string', description: 'New name' },
+      },
+      required: ['old_name', 'new_name'],
+    },
+  },
+  {
+    name: 'create_folder',
+    description: 'Create a new folder/directory.',
+    input_schema: {
+      type: 'object',
+      properties: { path: { type: 'string', description: 'Folder path to create' } },
+      required: ['path'],
+    },
+  },
+  {
+    name: 'list_folders',
+    description: 'List folders/directories.',
+    input_schema: {
+      type: 'object',
+      properties: { folder: { type: 'string', description: 'Parent folder' } },
+      required: [],
+    },
+  },
+  {
+    name: 'zip_files',
+    description: 'Compress files into a ZIP archive.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        files: { type: 'array', items: { type: 'string' }, description: 'File paths to compress' },
+        output_name: { type: 'string', description: 'Output ZIP name' },
+      },
+      required: ['files'],
+    },
+  },
+  {
+    name: 'unzip_files',
+    description: 'Extract files from a ZIP archive.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        zip_file: { type: 'string', description: 'ZIP file to extract' },
+        destination: { type: 'string', description: 'Extract destination folder' },
+      },
+      required: ['zip_file'],
+    },
+  },
+  {
+    name: 'file_exists',
+    description: 'Check if a file or folder exists. Returns true/false.',
+    input_schema: {
+      type: 'object',
+      properties: { path: { type: 'string', description: 'Path to check' } },
+      required: ['path'],
+    },
+  },
+  {
+    name: 'get_project_tree',
+    description: 'Get the full directory tree of all files and folders.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        folder: { type: 'string', description: 'Root folder (optional)' },
+        max_depth: { type: 'integer', description: 'Max recursion depth (default 10)' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'write_file',
+    description: 'Write content to a file (upsert — creates or overwrites).',
+    input_schema: {
+      type: 'object',
+      properties: {
+        filename: { type: 'string', description: 'File name or path' },
+        content: { type: 'string', description: 'Content to write' },
+        folder: { type: 'string', description: 'Folder path (optional)' },
+      },
+      required: ['filename', 'content'],
+    },
+  },
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// FORMAT CONVERTERS
+// ═══════════════════════════════════════════════════════════════════
+
+/**
+ * Convert Anthropic tool format to OpenAI tool format
+ * Anthropic: { name, description, input_schema }
+ * OpenAI:    { type: "function", function: { name, description, parameters } }
+ */
+export function getToolsForOpenAI(tools) {
+  return tools.map((t) => ({
+    type: 'function',
+    function: {
+      name: t.name,
+      description: t.description,
+      parameters: t.input_schema,
+    },
+  }));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TOOL EXECUTION — Calls backend API
+// ═══════════════════════════════════════════════════════════════════
+
+/**
+ * Execute a tool call via backend POST /api/agents/tools/execute
+ * Includes permission check via agent-intelligence-service.js
+ */
+export async function executeToolCall(toolName, toolInput, userId, agentId) {
+  try {
+    // ⚡ ENFORCED MODE CHECK — block tools not allowed in current mode
+    try {
+      const { checkToolPermission } = await import('./agent-intelligence-service.js');
+      const permission = await checkToolPermission(toolName, userId);
+      if (!permission.allowed) {
+        console.log(`[tool-exec] BLOCKED: ${toolName} — ${permission.reason}`);
+        return { success: false, error: permission.reason };
+      }
+    } catch (permErr) {
+      // If permission check fails, allow execution (fail-open for resilience)
+      console.warn('[tool-exec] Permission check failed, allowing:', permErr.message);
+    }
+
+    console.log(`[tool-exec] Calling backend: ${toolName}`);
+    const response = await fetch(
+      `${BACKEND_API_URL}/api/agents/tools/execute`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tool: toolName,
+          params: { ...toolInput, userId, agentId },
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`[tool-exec] Backend error ${response.status}:`, errorText);
+      return {
+        success: false,
+        error: `Backend error: ${response.status}`,
+      };
+    }
+
+    const result = await response.json();
+
+    if (result.success) {
+      console.log(`[tool-exec] ${toolName} succeeded`);
+      return { success: true, data: result.data };
+    }
+
+    return {
+      success: false,
+      error: result.error || 'Tool execution failed',
+    };
+  } catch (error) {
+    console.error(`[tool-exec] ${toolName} failed:`, error);
+    return { success: false, error: error?.message || String(error) };
+  }
+}
 
 // Tool count summary
 const TOOL_CATEGORIES = {
@@ -6048,9 +6225,15 @@ IMPORTANT:
 }
 
 export default {
-  // Configuration
-  AVAILABLE_TOOLS,
+  // Tool definitions & conversion (was in tool-definitions.js)
+  TOOL_DEFINITIONS,
+  getToolsForOpenAI,
+  executeToolCall,
+  BACKEND_API_URL,
+
+  // Tool categories & descriptions
   TOOL_CATEGORIES,
+  getToolDescriptions,
 
   // Utility tools
   webSearch,
@@ -6129,5 +6312,4 @@ export default {
   executeTool,
   parseToolCalls,
   formatToolResults,
-  getToolDescriptions,
 };
