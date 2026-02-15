@@ -31,7 +31,7 @@ import {
 import apiRouter from './routes/api-router.js';
 import { rateLimiters, cache } from './lib/cache.js';
 import { startSubscriptionExpirationCron } from './services/subscription-cron.js';
-import { updateEditorState } from './lib/agent-intelligence-service.js';
+import { updateEditorState, setSocketIO } from './lib/agent-intelligence-service.js';
 import { jobQueue } from './lib/job-queue.js';
 import { registerAllWorkers } from './lib/job-workers.js';
 
@@ -47,6 +47,9 @@ const io = new Server(server, {
   },
 });
 const PORT = process.env.PORT || 3005;
+
+// Wire Socket.IO into agent intelligence service for real-time UI events
+setSocketIO(io);
 
 // Trust proxy - required for rate limiting behind nginx/load balancers
 app.set('trust proxy', 1);

@@ -21,6 +21,7 @@ import os from 'os';
 import { promisify } from 'util';
 import { exec } from 'child_process';
 import AgentFile from '../models/AgentFile.js';
+import { prisma } from './prisma.js';
 import {
   S3Client,
   PutObjectCommand,
@@ -76,6 +77,14 @@ import {
   webOptimize,
   webTransform,
 } from './web-frontend-service.js';
+
+import {
+  agentMemory,
+  agentSafety,
+  agentUI,
+  agentControl,
+  editorSelect,
+} from './agent-intelligence-service.js';
 
 const execAsync = promisify(exec);
 
@@ -5102,7 +5111,7 @@ export async function getFromRedis(key, userId = 'default') {
 }
 
 /**
- * Save to agent memory
+ * Save to agent memory (Prisma AgentMemory table)
  */
 export async function saveMemory(
   key,
@@ -5112,24 +5121,36 @@ export async function saveMemory(
   agentId = 'general'
 ) {
   try {
-    // Use Database to store memory
-    const memoryFile = new AgentFile({
-      userId,
-      agentId,
-      filename: `memory-${key}.json`,
-      folder: '/.memory',
-      path: `/.memory/memory-${key}.json`,
-      mimeType: 'application/json',
-      size: content.length,
-      storageType: 'database',
-      content: JSON.stringify({ key, content, tags, timestamp: new Date() }),
+    const memoryEntry = {
+      key,
+      value: content,
+      tags,
+      type: 'tool_memory',
+      timestamp: new Date().toISOString(),
+    };
+
+    const existing = await prisma.agentMemory.findUnique({
+      where: { agentId_userId: { agentId, userId } },
     });
 
-    await AgentFile.findOneAndUpdate(
-      { userId, path: `/.memory/memory-${key}.json` },
-      memoryFile.toObject(),
-      { upsert: true }
-    );
+    let memories = [];
+    if (existing?.memories) {
+      memories = Array.isArray(existing.memories) ? existing.memories : [];
+      const idx = memories.findIndex((m) => m.key === key);
+      if (idx >= 0) {
+        memories[idx] = memoryEntry;
+      } else {
+        memories.push(memoryEntry);
+      }
+    } else {
+      memories = [memoryEntry];
+    }
+
+    await prisma.agentMemory.upsert({
+      where: { agentId_userId: { agentId, userId } },
+      update: { memories, totalMemories: memories.length, lastAccessed: new Date() },
+      create: { agentId, userId, memories, totalMemories: memories.length, lastAccessed: new Date() },
+    });
 
     return {
       success: true,
@@ -5143,35 +5164,34 @@ export async function saveMemory(
 }
 
 /**
- * Load from agent memory
+ * Load from agent memory (Prisma AgentMemory table)
  */
-export async function loadMemory(key = null, tags = [], userId = 'default') {
+export async function loadMemory(key = null, tags = [], userId = 'default', agentId = 'general') {
   try {
-    const query = { userId, folder: '/.memory', isDeleted: false };
+    const record = await prisma.agentMemory.findUnique({
+      where: { agentId_userId: { agentId, userId } },
+    });
 
-    if (key) {
-      query.path = `/.memory/memory-${key}.json`;
+    if (!record) {
+      return { success: true, memories: [], count: 0 };
     }
 
-    const memories = await AgentFile.find(query);
+    let memories = Array.isArray(record.memories) ? record.memories : [];
 
-    const results = memories
-      .map((m) => {
-        try {
-          return JSON.parse(m.content);
-        } catch {
-          return { content: m.content };
-        }
-      })
-      .filter((m) => {
-        if (tags.length === 0) return true;
-        return tags.some((t) => m.tags?.includes(t));
-      });
+    if (key) {
+      memories = memories.filter((m) => m.key === key);
+    }
+
+    if (tags.length > 0) {
+      memories = memories.filter((m) =>
+        tags.some((t) => m.tags?.includes(t))
+      );
+    }
 
     return {
       success: true,
-      memories: results,
-      count: results.length,
+      memories,
+      count: memories.length,
     };
   } catch (error) {
     return { success: false, error: error.message };

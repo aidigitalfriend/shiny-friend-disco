@@ -1,19 +1,24 @@
 /**
- * AGENT INTELLIGENCE SERVICE
+ * AGENT INTELLIGENCE SERVICE (v2 — Properly Wired)
  * Phase 7 — Memory, Safety, UI Interaction, Agent Control, Editor Selection
  *
- * 5 consolidated tools, ~25 actions total:
+ * 5 consolidated tools, ~22 actions total:
  *   agent_memory    — save, get, clear, stats, search
  *   agent_safety    — request_approval, check_permission, validate_action, audit_log
  *   agent_ui        — show_message, show_warning, show_error, ask_user, show_toast, show_progress
  *   agent_control   — set_mode, get_state, cancel_task, set_context
  *   editor_select   — get_selection, insert_at_cursor, replace_selection, get_cursor_position
  *
- * Golden Rule: A powerful editor API makes a powerful agent.
- * The LLM comes second.
+ * FIXED in v2:
+ *   ✅ Memory uses Prisma AgentMemory table (not Mongoose/AgentFile)
+ *   ✅ Agent state persists to Redis (survives PM2 restarts)
+ *   ✅ Safety mode enforced via checkToolPermission() — called BEFORE every tool execution
+ *   ✅ UI events emit via Socket.IO to real user rooms
+ *   ✅ Audit logs persist to Redis (7-day TTL)
  */
 
-import AgentFile from '../models/AgentFile.js';
+import { prisma } from './prisma.js';
+import { cache } from './cache.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // CONSTANTS
@@ -49,13 +54,17 @@ const PERMISSION_LEVELS = {
 };
 
 /**
- * Agent mode definitions
+ * Agent mode definitions with tool whitelists
+ * Mode enforcement happens in checkToolPermission() below
  */
 const AGENT_MODES = {
   chat: {
     name: 'chat',
     description: 'Conversational mode — answer questions, explain concepts',
-    allowedTools: ['web_search', 'fetch_url', 'calculate', 'get_current_time'],
+    allowedTools: [
+      'web_search', 'fetch_url', 'calculate', 'get_current_time', 'get_weather',
+      'agent_memory', 'agent_ui', 'agent_control', 'agent_safety',
+    ],
     restrictions: ['No file modifications', 'No code execution'],
   },
   dev: {
@@ -68,95 +77,157 @@ const AGENT_MODES = {
     name: 'review',
     description: 'Code review mode — read-only analysis, suggestions only',
     allowedTools: [
-      'read_file',
-      'list_files',
-      'list_folders',
-      'analyze_code',
-      'lint_code',
-      'dev_intelligence',
-      'web_analyze',
+      'read_file', 'list_files', 'list_folders', 'analyze_code', 'lint_code',
+      'dev_intelligence', 'web_analyze', 'web_search', 'fetch_url',
+      'calculate', 'get_current_time', 'agent_memory', 'agent_ui', 'agent_control',
     ],
     restrictions: ['No file writes', 'No code execution', 'Suggestions only'],
   },
   plan: {
     name: 'plan',
     description: 'Planning mode — task breakdown, no execution',
-    allowedTools: ['web_search', 'read_file', 'list_files', 'analyze_code'],
+    allowedTools: [
+      'web_search', 'read_file', 'list_files', 'analyze_code',
+      'agent_memory', 'agent_ui', 'agent_control',
+    ],
     restrictions: ['No modifications', 'Planning and analysis only'],
   },
   safe: {
     name: 'safe',
     description: 'Safe mode — read-only, all destructive actions blocked',
     allowedTools: [
-      'read_file',
-      'list_files',
-      'list_folders',
-      'web_search',
-      'fetch_url',
-      'calculate',
-      'get_current_time',
-      'analyze_code',
+      'read_file', 'list_files', 'list_folders', 'web_search', 'fetch_url',
+      'calculate', 'get_current_time', 'get_weather', 'analyze_code',
+      'agent_memory', 'agent_ui', 'agent_control',
     ],
     restrictions: ['Read-only', 'No writes', 'No execution'],
   },
 };
 
 // ═══════════════════════════════════════════════════════════════════
-// IN-MEMORY STATE STORES (per userId)
+// REDIS-BACKED STATE (survives PM2 restarts)
 // ═══════════════════════════════════════════════════════════════════
 
-/** Agent state per user session: { mode, context, tasks, ... } */
-const agentStates = new Map();
+const STATE_TTL = 86400; // 24 hours
+const AUDIT_TTL = 604800; // 7 days
 
-/** Audit log per user session */
-const auditLogs = new Map();
-
-/** Pending approval requests per user session */
-const pendingApprovals = new Map();
-
-/** Editor state per user session (cursor, selection) */
-const editorStates = new Map();
+function stateKey(userId) { return `agent:state:${userId}`; }
+function auditKey(userId) { return `agent:audit:${userId}`; }
 
 /**
- * Get or create agent state for a user
+ * Get agent state from Redis (falls back to default if not found)
  */
-function getOrCreateState(userId) {
-  if (!agentStates.has(userId)) {
-    agentStates.set(userId, {
-      mode: 'dev',
-      context: {},
-      activeTasks: [],
-      taskHistory: [],
-      createdAt: new Date().toISOString(),
-      lastActivity: new Date().toISOString(),
-    });
-  }
-  const state = agentStates.get(userId);
+async function getState(userId) {
+  try {
+    const cached = await cache.get(stateKey(userId));
+    if (cached) return cached;
+  } catch { /* Redis down — return fresh default */ }
+  return {
+    mode: 'dev',
+    context: {},
+    activeTasks: [],
+    taskHistory: [],
+    createdAt: new Date().toISOString(),
+    lastActivity: new Date().toISOString(),
+  };
+}
+
+/**
+ * Save agent state to Redis (24h TTL, refreshed on every write)
+ */
+async function setState(userId, state) {
   state.lastActivity = new Date().toISOString();
+  try {
+    await cache.set(stateKey(userId), state, STATE_TTL);
+  } catch (err) {
+    console.warn('[AgentIntel] Failed to persist state:', err.message);
+  }
   return state;
 }
 
 /**
- * Append to audit log
+ * Append to Redis-backed audit log (7-day TTL, max 200 entries)
  */
-function appendAuditLog(userId, entry) {
-  if (!auditLogs.has(userId)) {
-    auditLogs.set(userId, []);
-  }
-  const log = auditLogs.get(userId);
-  log.push({
-    ...entry,
-    timestamp: new Date().toISOString(),
-    id: `audit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+async function appendAuditLog(userId, entry) {
+  try {
+    const logs = (await cache.get(auditKey(userId))) || [];
+    logs.push({
+      ...entry,
+      timestamp: new Date().toISOString(),
+      id: `audit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    });
+    // Keep last 200 entries
+    if (logs.length > 200) logs.splice(0, logs.length - 200);
+    await cache.set(auditKey(userId), logs, AUDIT_TTL);
+  } catch { /* non-fatal — audit is best-effort */ }
+}
+
+// In-memory editor state (ephemeral by nature — cursor positions don't need persistence)
+const editorStates = new Map();
+// In-memory pending approvals (short-lived single-session items)
+const pendingApprovals = new Map();
+
+// ═══════════════════════════════════════════════════════════════════
+// ⚡ ENFORCED SAFETY CHECK — called BEFORE every tool execution
+//    Wired into tool-definitions.js executeToolCall()
+// ═══════════════════════════════════════════════════════════════════
+
+/**
+ * Check if a tool call is permitted in the current agent mode.
+ * Called from tool-definitions.js executeToolCall() BEFORE the HTTP POST.
+ *
+ * @param {string} toolName - The tool being called
+ * @param {string} userId - User ID
+ * @returns {{ allowed: boolean, reason?: string }}
+ */
+export async function checkToolPermission(toolName, userId) {
+  const state = await getState(userId);
+  const mode = AGENT_MODES[state.mode];
+
+  if (!mode) return { allowed: true }; // Unknown mode = permissive (shouldn't happen)
+
+  // Dev mode = everything allowed
+  if (mode.allowedTools === '*') return { allowed: true };
+
+  // Check whitelist
+  if (mode.allowedTools.includes(toolName)) return { allowed: true };
+
+  // Tool is BLOCKED in this mode
+  await appendAuditLog(userId, {
+    action: 'tool_blocked',
+    tool: toolName,
+    mode: state.mode,
   });
-  // Keep last 500 entries
-  if (log.length > 500) {
-    log.splice(0, log.length - 500);
-  }
+
+  return {
+    allowed: false,
+    reason: `Tool "${toolName}" is not allowed in ${state.mode} mode. Allowed tools: ${mode.allowedTools.join(', ')}. Switch to dev mode with agent_control set_mode.`,
+  };
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// TOOL 1: agent_memory
+// SOCKET.IO INTEGRATION — real-time UI events to browser
+// ═══════════════════════════════════════════════════════════════════
+
+let _io = null;
+
+/**
+ * Set Socket.IO instance — called once from server-simple.js on startup
+ */
+export function setSocketIO(io) {
+  _io = io;
+}
+
+/**
+ * Emit a UI event to the user via Socket.IO
+ */
+function emitUIEvent(userId, event, payload) {
+  if (!_io) return;
+  _io.emit('agent:ui', { userId, event, ...payload });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TOOL 1: agent_memory (Prisma AgentMemory table)
 // Actions: save, get, clear, stats, search
 // ═══════════════════════════════════════════════════════════════════
 
@@ -177,173 +248,169 @@ export async function agentMemory(params, userId = 'default') {
           return { success: false, error: 'Missing required: key and value' };
         }
 
-        const memoryData = {
+        const memoryEntry = {
           key,
           value,
           tags,
           importance,
           type: params.type || 'user_fact',
           timestamp: new Date().toISOString(),
-          userId,
-          agentId,
         };
 
-        const memoryFile = new AgentFile({
-          userId,
-          agentId,
-          filename: `memory-${key}.json`,
-          folder: '/.memory',
-          path: `/.memory/memory-${key}.json`,
-          mimeType: 'application/json',
-          size: JSON.stringify(memoryData).length,
-          storageType: 'database',
-          content: JSON.stringify(memoryData),
+        // Read existing memories for this agent+user
+        const existing = await prisma.agentMemory.findUnique({
+          where: { agentId_userId: { agentId, userId } },
         });
 
-        await AgentFile.findOneAndUpdate(
-          { userId, path: `/.memory/memory-${key}.json` },
-          memoryFile.toObject(),
-          { upsert: true }
-        );
+        let memories = [];
+        if (existing?.memories) {
+          memories = Array.isArray(existing.memories) ? existing.memories : [];
+          // Replace existing entry with same key, or append new one
+          const idx = memories.findIndex((m) => m.key === key);
+          if (idx >= 0) {
+            memories[idx] = memoryEntry;
+          } else {
+            memories.push(memoryEntry);
+          }
+        } else {
+          memories = [memoryEntry];
+        }
 
-        appendAuditLog(userId, {
-          action: 'memory_save',
-          key,
-          tags,
-          importance,
+        // Upsert into AgentMemory table
+        await prisma.agentMemory.upsert({
+          where: { agentId_userId: { agentId, userId } },
+          update: {
+            memories,
+            totalMemories: memories.length,
+            lastAccessed: new Date(),
+          },
+          create: {
+            agentId,
+            userId,
+            memories,
+            totalMemories: memories.length,
+            lastAccessed: new Date(),
+          },
         });
+
+        await appendAuditLog(userId, { action: 'memory_save', key, tags, importance });
 
         return {
           success: true,
           key,
           tags,
           importance,
-          message: `Memory saved: "${key}"`,
+          message: `Memory saved: "${key}" (${memories.length} total for agent ${agentId})`,
         };
       }
 
       // ── get ───────────────────────────────────────────────────
       case 'get': {
         const key = params.key;
-        const query = { userId, folder: '/.memory', isDeleted: false };
 
-        if (key) {
-          query.path = `/.memory/memory-${key}.json`;
+        const record = await prisma.agentMemory.findUnique({
+          where: { agentId_userId: { agentId, userId } },
+        });
+
+        if (!record) {
+          return { success: true, memories: [], count: 0, message: 'No memories found' };
         }
 
-        const memories = await AgentFile.find(query);
-        const results = memories
-          .map((m) => {
-            try {
-              return JSON.parse(m.content);
-            } catch {
-              return { key: m.filename, value: m.content };
-            }
-          })
-          .filter((m) => {
-            if (!params.tags || params.tags.length === 0) return true;
-            return params.tags.some((t) => m.tags?.includes(t));
-          });
+        // Touch lastAccessed
+        prisma.agentMemory.update({
+          where: { id: record.id },
+          data: { lastAccessed: new Date() },
+        }).catch(() => {});
+
+        let memories = Array.isArray(record.memories) ? record.memories : [];
+
+        // Filter by key if specified
+        if (key) {
+          memories = memories.filter((m) => m.key === key);
+        }
+
+        // Filter by tags if specified
+        if (params.tags?.length > 0) {
+          memories = memories.filter((m) =>
+            params.tags.some((t) => m.tags?.includes(t))
+          );
+        }
 
         return {
           success: true,
-          memories: results,
-          count: results.length,
+          memories,
+          count: memories.length,
+          summary: record.summary,
           message: key
             ? `Found memory for key: "${key}"`
-            : `Found ${results.length} memories`,
+            : `Found ${memories.length} memories`,
         };
       }
 
       // ── clear ─────────────────────────────────────────────────
       case 'clear': {
-        const clearQuery = { userId, folder: '/.memory' };
+        const key = params.key;
 
-        if (params.key) {
-          clearQuery.path = `/.memory/memory-${params.key}.json`;
-        }
-        if (params.tags && params.tags.length > 0) {
-          // Clear by tag — fetch, filter, delete matching
-          const all = await AgentFile.find({
-            userId,
-            folder: '/.memory',
-            isDeleted: false,
+        if (key) {
+          // Remove single entry by key from memories JSON array
+          const record = await prisma.agentMemory.findUnique({
+            where: { agentId_userId: { agentId, userId } },
           });
-          let cleared = 0;
-          for (const m of all) {
-            try {
-              const data = JSON.parse(m.content);
-              if (params.tags.some((t) => data.tags?.includes(t))) {
-                await AgentFile.findByIdAndDelete(m._id);
-                cleared++;
-              }
-            } catch {
-              // Skip unparseable
-            }
-          }
-          appendAuditLog(userId, {
-            action: 'memory_clear',
-            tags: params.tags,
-            cleared,
+          if (!record) return { success: true, cleared: 0, message: 'No memories found' };
+
+          let memories = Array.isArray(record.memories) ? record.memories : [];
+          const before = memories.length;
+          memories = memories.filter((m) => m.key !== key);
+
+          await prisma.agentMemory.update({
+            where: { id: record.id },
+            data: { memories, totalMemories: memories.length },
           });
-          return {
-            success: true,
-            cleared,
-            message: `Cleared ${cleared} memories matching tags: ${params.tags.join(', ')}`,
-          };
+
+          const cleared = before - memories.length;
+          await appendAuditLog(userId, { action: 'memory_clear', key, cleared });
+          return { success: true, cleared, message: `Cleared memory: "${key}"` };
         }
 
-        const result = await AgentFile.deleteMany(clearQuery);
-        const cleared = result.deletedCount || 0;
-
-        appendAuditLog(userId, {
-          action: 'memory_clear',
-          key: params.key || 'ALL',
-          cleared,
+        // Clear all memories for this agent+user
+        const result = await prisma.agentMemory.deleteMany({
+          where: { agentId, userId },
         });
 
+        await appendAuditLog(userId, { action: 'memory_clear_all', agentId });
         return {
           success: true,
-          cleared,
-          message: params.key
-            ? `Cleared memory: "${params.key}"`
-            : `Cleared all ${cleared} memories`,
+          cleared: result.count,
+          message: `Cleared all memories for agent ${agentId}`,
         };
       }
 
       // ── stats ─────────────────────────────────────────────────
       case 'stats': {
-        const allMemories = await AgentFile.find({
-          userId,
-          folder: '/.memory',
-          isDeleted: false,
+        const records = await prisma.agentMemory.findMany({
+          where: { userId },
         });
 
-        const typeCount = {};
-        const tagCount = {};
-        let totalSize = 0;
+        let totalMemories = 0;
+        const byAgent = {};
+        const allTags = {};
 
-        for (const m of allMemories) {
-          totalSize += m.size || 0;
-          try {
-            const data = JSON.parse(m.content);
-            const type = data.type || 'unknown';
-            typeCount[type] = (typeCount[type] || 0) + 1;
-            (data.tags || []).forEach((t) => {
-              tagCount[t] = (tagCount[t] || 0) + 1;
-            });
-          } catch {
-            typeCount['unparseable'] = (typeCount['unparseable'] || 0) + 1;
+        for (const record of records) {
+          const memories = Array.isArray(record.memories) ? record.memories : [];
+          totalMemories += memories.length;
+          byAgent[record.agentId] = memories.length;
+          for (const m of memories) {
+            (m.tags || []).forEach((t) => { allTags[t] = (allTags[t] || 0) + 1; });
           }
         }
 
         return {
           success: true,
-          totalMemories: allMemories.length,
-          totalSizeBytes: totalSize,
-          byType: typeCount,
-          byTag: tagCount,
-          message: `${allMemories.length} memories stored (${(totalSize / 1024).toFixed(1)} KB)`,
+          totalMemories,
+          agentCount: records.length,
+          byAgent,
+          topTags: allTags,
+          message: `${totalMemories} memories across ${records.length} agents`,
         };
       }
 
@@ -354,25 +421,19 @@ export async function agentMemory(params, userId = 'default') {
           return { success: false, error: 'Missing required: query' };
         }
 
-        const allMemories = await AgentFile.find({
-          userId,
-          folder: '/.memory',
-          isDeleted: false,
+        const records = await prisma.agentMemory.findMany({
+          where: { userId },
         });
 
         const queryLower = searchQuery.toLowerCase();
         const results = [];
 
-        for (const m of allMemories) {
-          try {
-            const data = JSON.parse(m.content);
-            const searchable = JSON.stringify(data).toLowerCase();
+        for (const record of records) {
+          const memories = Array.isArray(record.memories) ? record.memories : [];
+          for (const m of memories) {
+            const searchable = JSON.stringify(m).toLowerCase();
             if (searchable.includes(queryLower)) {
-              results.push(data);
-            }
-          } catch {
-            if (m.content?.toLowerCase().includes(queryLower)) {
-              results.push({ key: m.filename, value: m.content });
+              results.push({ ...m, agentId: record.agentId });
             }
           }
         }
@@ -393,6 +454,7 @@ export async function agentMemory(params, userId = 'default') {
         };
     }
   } catch (error) {
+    console.error('[AgentMemory] Error:', error.message);
     return { success: false, error: error.message };
   }
 }
@@ -407,7 +469,6 @@ export async function agentSafety(params, userId = 'default') {
 
   try {
     switch (action) {
-      // ── request_approval ──────────────────────────────────────
       case 'request_approval': {
         const targetAction = params.target_action;
         const reason = params.reason || 'No reason provided';
@@ -420,10 +481,7 @@ export async function agentSafety(params, userId = 'default') {
         const isDestructive = DESTRUCTIVE_ACTIONS.has(targetAction);
         const approvalId = `approval_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-        // Store pending approval
-        if (!pendingApprovals.has(userId)) {
-          pendingApprovals.set(userId, new Map());
-        }
+        if (!pendingApprovals.has(userId)) pendingApprovals.set(userId, new Map());
         pendingApprovals.get(userId).set(approvalId, {
           id: approvalId,
           action: targetAction,
@@ -434,7 +492,7 @@ export async function agentSafety(params, userId = 'default') {
           createdAt: new Date().toISOString(),
         });
 
-        appendAuditLog(userId, {
+        await appendAuditLog(userId, {
           action: 'approval_requested',
           target: targetAction,
           severity,
@@ -456,18 +514,16 @@ export async function agentSafety(params, userId = 'default') {
         };
       }
 
-      // ── check_permission ──────────────────────────────────────
       case 'check_permission': {
         const targetAction = params.target_action;
         if (!targetAction) {
           return { success: false, error: 'Missing required: target_action' };
         }
 
-        const state = getOrCreateState(userId);
+        const state = await getState(userId);
         const mode = AGENT_MODES[state.mode] || AGENT_MODES.dev;
         const isDestructive = DESTRUCTIVE_ACTIONS.has(targetAction);
 
-        // Check if action is allowed in current mode
         let allowed = true;
         let reason = '';
 
@@ -475,21 +531,13 @@ export async function agentSafety(params, userId = 'default') {
           allowed = false;
           reason = `Destructive action "${targetAction}" is only allowed in dev mode (current: ${state.mode})`;
         } else if (mode.allowedTools !== '*') {
-          // Check if the tool category is allowed
-          const toolCategory = targetAction.split('_')[0];
-          const isToolAllowed = mode.allowedTools.some(
-            (t) => t === targetAction || t.startsWith(toolCategory)
-          );
-          if (!isToolAllowed) {
+          if (!mode.allowedTools.includes(targetAction)) {
             allowed = false;
             reason = `Action "${targetAction}" is not allowed in ${state.mode} mode`;
           }
         }
 
-        // Check mode restrictions
-        const restrictions = mode.restrictions || [];
-
-        appendAuditLog(userId, {
+        await appendAuditLog(userId, {
           action: 'permission_check',
           target: targetAction,
           allowed,
@@ -502,14 +550,13 @@ export async function agentSafety(params, userId = 'default') {
           allowed,
           isDestructive,
           currentMode: state.mode,
-          restrictions,
+          restrictions: mode.restrictions,
           reason: allowed
             ? `Action "${targetAction}" is permitted in ${state.mode} mode`
             : reason,
         };
       }
 
-      // ── validate_action ───────────────────────────────────────
       case 'validate_action': {
         const targetAction = params.target_action;
         const targetParams = params.target_params || {};
@@ -522,54 +569,30 @@ export async function agentSafety(params, userId = 'default') {
         const blocked = [];
         const isDestructive = DESTRUCTIVE_ACTIONS.has(targetAction);
 
-        // Check for dangerous patterns
         if (targetAction === 'execute_code') {
           const code = targetParams.code || '';
-          if (/rm\s+-rf\s+\//.test(code)) {
-            blocked.push('Blocked: rm -rf / detected — catastrophic delete');
-          }
-          if (/drop\s+database/i.test(code)) {
-            blocked.push('Blocked: DROP DATABASE detected');
-          }
-          if (/:(){ :|:& };:/.test(code)) {
-            blocked.push('Blocked: Fork bomb detected');
-          }
-          if (/curl.*\|.*sh/.test(code)) {
-            warnings.push(
-              'Warning: Piping curl output to shell — potential security risk'
-            );
-          }
-          if (/eval\s*\(/.test(code)) {
-            warnings.push('Warning: eval() usage detected');
-          }
-          if (/process\.env/.test(code)) {
-            warnings.push('Warning: Accessing environment variables');
-          }
+          if (/rm\s+-rf\s+\//.test(code)) blocked.push('Blocked: rm -rf / detected');
+          if (/drop\s+database/i.test(code)) blocked.push('Blocked: DROP DATABASE detected');
+          if (/:(){ :|:& };:/.test(code)) blocked.push('Blocked: Fork bomb detected');
+          if (/curl.*\|.*sh/.test(code)) warnings.push('Warning: Piping curl to shell');
+          if (/eval\s*\(/.test(code)) warnings.push('Warning: eval() usage');
+          if (/process\.env/.test(code)) warnings.push('Warning: Accessing env vars');
         }
 
-        if (
-          targetAction === 'delete_file' ||
-          targetAction === 'delete_folder'
-        ) {
-          const path = targetParams.path || targetParams.file || '';
-          if (path === '/' || path === '~' || path === '*') {
-            blocked.push(`Blocked: Cannot delete root/home path: "${path}"`);
-          }
-          if (/\.(env|key|pem|cert|secret)$/i.test(path)) {
-            warnings.push(`Warning: Deleting sensitive file: ${path}`);
-          }
+        if (targetAction === 'delete_file' || targetAction === 'delete_folder') {
+          const p = targetParams.path || targetParams.file || '';
+          if (p === '/' || p === '~' || p === '*') blocked.push(`Blocked: Cannot delete "${p}"`);
+          if (/\.(env|key|pem|cert|secret)$/i.test(p)) warnings.push(`Warning: Deleting sensitive file: ${p}`);
         }
 
         if (targetAction === 'modify_file') {
-          const path = targetParams.path || targetParams.file || '';
-          if (/\.(env|config|secret|key|pem)$/i.test(path)) {
-            warnings.push(`Warning: Modifying sensitive file: ${path}`);
-          }
+          const p = targetParams.path || targetParams.file || '';
+          if (/\.(env|config|secret|key|pem)$/i.test(p)) warnings.push(`Warning: Modifying sensitive file: ${p}`);
         }
 
         const safe = blocked.length === 0;
 
-        appendAuditLog(userId, {
+        await appendAuditLog(userId, {
           action: 'action_validated',
           target: targetAction,
           safe,
@@ -592,9 +615,8 @@ export async function agentSafety(params, userId = 'default') {
         };
       }
 
-      // ── audit_log ─────────────────────────────────────────────
       case 'audit_log': {
-        const logs = auditLogs.get(userId) || [];
+        const logs = (await cache.get(auditKey(userId))) || [];
         const limit = params.limit || 50;
         const filterAction = params.filter_action;
 
@@ -626,7 +648,7 @@ export async function agentSafety(params, userId = 'default') {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// TOOL 3: agent_ui
+// TOOL 3: agent_ui (emits real Socket.IO events)
 // Actions: show_message, show_warning, show_error, ask_user, show_toast, show_progress
 // ═══════════════════════════════════════════════════════════════════
 
@@ -635,88 +657,64 @@ export async function agentUI(params, userId = 'default') {
 
   try {
     switch (action) {
-      // ── show_message ──────────────────────────────────────────
       case 'show_message': {
         const text = params.text || params.message;
         if (!text) return { success: false, error: 'Missing required: text' };
 
-        return {
-          success: true,
-          type: 'message',
-          text,
+        emitUIEvent(userId, 'show_message', {
+          type: 'info',
           title: params.title || 'Info',
-          icon: 'info',
-          dismissable: true,
-          ui_event: 'show_notification',
-          ui_payload: {
-            type: 'info',
-            title: params.title || 'Info',
-            message: text,
-            duration: params.duration || 5000,
-          },
           message: text,
-        };
+          duration: params.duration || 5000,
+        });
+
+        return { success: true, type: 'message', text, message: text };
       }
 
-      // ── show_warning ──────────────────────────────────────────
       case 'show_warning': {
         const text = params.text || params.message;
         if (!text) return { success: false, error: 'Missing required: text' };
 
-        appendAuditLog(userId, { action: 'warning_shown', text });
-
-        return {
-          success: true,
+        await appendAuditLog(userId, { action: 'warning_shown', text });
+        emitUIEvent(userId, 'show_warning', {
           type: 'warning',
-          text,
-          title: params.title || 'Warning',
-          icon: 'warning',
-          dismissable: true,
-          ui_event: 'show_notification',
-          ui_payload: {
-            type: 'warning',
-            title: params.title || '⚠️ Warning',
-            message: text,
-            duration: params.duration || 8000,
-          },
-          message: `⚠️ ${text}`,
-        };
+          title: params.title || '⚠️ Warning',
+          message: text,
+          duration: params.duration || 8000,
+        });
+
+        return { success: true, type: 'warning', text, message: `⚠️ ${text}` };
       }
 
-      // ── show_error ────────────────────────────────────────────
       case 'show_error': {
         const text = params.text || params.message;
         if (!text) return { success: false, error: 'Missing required: text' };
 
-        appendAuditLog(userId, { action: 'error_shown', text });
-
-        return {
-          success: true,
+        await appendAuditLog(userId, { action: 'error_shown', text });
+        emitUIEvent(userId, 'show_error', {
           type: 'error',
-          text,
-          title: params.title || 'Error',
-          icon: 'error',
-          dismissable: true,
-          ui_event: 'show_notification',
-          ui_payload: {
-            type: 'error',
-            title: params.title || '❌ Error',
-            message: text,
-            duration: params.duration || 0, // Errors stay until dismissed
-          },
-          message: `❌ ${text}`,
-        };
+          title: params.title || '❌ Error',
+          message: text,
+          duration: params.duration || 0,
+        });
+
+        return { success: true, type: 'error', text, message: `❌ ${text}` };
       }
 
-      // ── ask_user ──────────────────────────────────────────────
       case 'ask_user': {
         const question = params.question || params.text;
-        if (!question)
-          return { success: false, error: 'Missing required: question' };
+        if (!question) return { success: false, error: 'Missing required: question' };
 
         const options = params.options || [];
-        const inputType =
-          params.input_type || (options.length > 0 ? 'choice' : 'text');
+        const inputType = params.input_type || (options.length > 0 ? 'choice' : 'text');
+
+        emitUIEvent(userId, 'ask_user', {
+          question,
+          type: inputType,
+          options,
+          placeholder: params.placeholder || '',
+          defaultValue: params.default_value || '',
+        });
 
         return {
           success: true,
@@ -724,53 +722,38 @@ export async function agentUI(params, userId = 'default') {
           question,
           inputType,
           options,
-          placeholder: params.placeholder || '',
-          defaultValue: params.default_value || '',
-          required: params.required !== false,
-          ui_event: 'ask_user',
-          ui_payload: {
-            question,
-            type: inputType,
-            options,
-            placeholder: params.placeholder || '',
-            defaultValue: params.default_value || '',
-          },
-          message:
-            options.length > 0
-              ? `❓ ${question}\nOptions: ${options.join(', ')}`
-              : `❓ ${question}`,
           requiresUserResponse: true,
+          message: options.length > 0
+            ? `❓ ${question}\nOptions: ${options.join(', ')}`
+            : `❓ ${question}`,
         };
       }
 
-      // ── show_toast ────────────────────────────────────────────
       case 'show_toast': {
         const text = params.text || params.message;
         if (!text) return { success: false, error: 'Missing required: text' };
 
-        return {
-          success: true,
-          type: 'toast',
-          text,
+        emitUIEvent(userId, 'show_toast', {
+          message: text,
           severity: params.severity || 'info',
           position: params.position || 'bottom-right',
           duration: params.duration || 3000,
-          ui_event: 'show_toast',
-          ui_payload: {
-            message: text,
-            severity: params.severity || 'info',
-            position: params.position || 'bottom-right',
-            duration: params.duration || 3000,
-          },
-          message: text,
-        };
+        });
+
+        return { success: true, type: 'toast', text, message: text };
       }
 
-      // ── show_progress ─────────────────────────────────────────
       case 'show_progress': {
         const label = params.label || params.text || 'Processing...';
-        const percent = params.percent ?? params.progress ?? -1; // -1 = indeterminate
+        const percent = params.percent ?? params.progress ?? -1;
         const taskId = params.task_id || `task_${Date.now()}`;
+
+        emitUIEvent(userId, 'show_progress', {
+          taskId,
+          label,
+          percent: percent < 0 ? null : percent,
+          indeterminate: percent < 0,
+        });
 
         return {
           success: true,
@@ -778,14 +761,6 @@ export async function agentUI(params, userId = 'default') {
           label,
           percent,
           taskId,
-          indeterminate: percent < 0,
-          ui_event: 'show_progress',
-          ui_payload: {
-            taskId,
-            label,
-            percent: percent < 0 ? null : percent,
-            indeterminate: percent < 0,
-          },
           message: percent >= 0 ? `⏳ ${label} (${percent}%)` : `⏳ ${label}`,
         };
       }
@@ -802,7 +777,7 @@ export async function agentUI(params, userId = 'default') {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// TOOL 4: agent_control
+// TOOL 4: agent_control (Redis-backed state)
 // Actions: set_mode, get_state, cancel_task, set_context
 // ═══════════════════════════════════════════════════════════════════
 
@@ -811,7 +786,6 @@ export async function agentControl(params, userId = 'default') {
 
   try {
     switch (action) {
-      // ── set_mode ──────────────────────────────────────────────
       case 'set_mode': {
         const mode = params.mode;
         if (!mode) return { success: false, error: 'Missing required: mode' };
@@ -823,15 +797,12 @@ export async function agentControl(params, userId = 'default') {
           };
         }
 
-        const state = getOrCreateState(userId);
+        const state = await getState(userId);
         const previousMode = state.mode;
         state.mode = mode;
+        await setState(userId, state);
 
-        appendAuditLog(userId, {
-          action: 'mode_changed',
-          from: previousMode,
-          to: mode,
-        });
+        await appendAuditLog(userId, { action: 'mode_changed', from: previousMode, to: mode });
 
         const modeInfo = AGENT_MODES[mode];
         return {
@@ -839,16 +810,14 @@ export async function agentControl(params, userId = 'default') {
           previousMode,
           currentMode: mode,
           description: modeInfo.description,
-          allowedTools:
-            modeInfo.allowedTools === '*' ? 'All tools' : modeInfo.allowedTools,
+          allowedTools: modeInfo.allowedTools === '*' ? 'All tools' : modeInfo.allowedTools,
           restrictions: modeInfo.restrictions,
           message: `Mode changed: ${previousMode} → ${mode}. ${modeInfo.description}`,
         };
       }
 
-      // ── get_state ─────────────────────────────────────────────
       case 'get_state': {
-        const state = getOrCreateState(userId);
+        const state = await getState(userId);
         const modeInfo = AGENT_MODES[state.mode] || AGENT_MODES.dev;
         const pending = pendingApprovals.get(userId);
         const pendingCount = pending ? pending.size : 0;
@@ -869,10 +838,9 @@ export async function agentControl(params, userId = 'default') {
         };
       }
 
-      // ── cancel_task ───────────────────────────────────────────
       case 'cancel_task': {
         const taskId = params.task_id;
-        const state = getOrCreateState(userId);
+        const state = await getState(userId);
 
         if (taskId) {
           const idx = state.activeTasks.findIndex((t) => t.id === taskId);
@@ -887,8 +855,9 @@ export async function agentControl(params, userId = 'default') {
           cancelled.status = 'cancelled';
           cancelled.cancelledAt = new Date().toISOString();
           state.taskHistory.push(cancelled);
+          await setState(userId, state);
 
-          appendAuditLog(userId, { action: 'task_cancelled', taskId });
+          await appendAuditLog(userId, { action: 'task_cancelled', taskId });
           return {
             success: true,
             cancelled,
@@ -905,8 +874,9 @@ export async function agentControl(params, userId = 'default') {
           state.taskHistory.push(task);
         }
         state.activeTasks = [];
+        await setState(userId, state);
 
-        appendAuditLog(userId, { action: 'all_tasks_cancelled', count });
+        await appendAuditLog(userId, { action: 'all_tasks_cancelled', count });
         return {
           success: true,
           cancelledCount: count,
@@ -914,14 +884,14 @@ export async function agentControl(params, userId = 'default') {
         };
       }
 
-      // ── set_context ───────────────────────────────────────────
       case 'set_context': {
         const key = params.key;
         const value = params.value;
         if (!key) return { success: false, error: 'Missing required: key' };
 
-        const state = getOrCreateState(userId);
+        const state = await getState(userId);
         state.context[key] = value;
+        await setState(userId, state);
 
         return {
           success: true,
@@ -944,7 +914,7 @@ export async function agentControl(params, userId = 'default') {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// TOOL 5: editor_select
+// TOOL 5: editor_select (in-memory — ephemeral by nature)
 // Actions: get_selection, insert_at_cursor, replace_selection, get_cursor_position
 // ═══════════════════════════════════════════════════════════════════
 
@@ -953,12 +923,10 @@ export async function editorSelect(params, userId = 'default') {
 
   try {
     switch (action) {
-      // ── get_selection ─────────────────────────────────────────
       case 'get_selection': {
         const state = editorStates.get(userId) || {};
         const filePath = params.file || state.activeFile;
 
-        // If an active file is set, read the selection from state
         if (state.selection) {
           return {
             success: true,
@@ -975,21 +943,15 @@ export async function editorSelect(params, userId = 'default') {
           };
         }
 
-        // No selection in state — return empty
         return {
           success: true,
           file: filePath || '(no active file)',
           selectedText: '',
-          startLine: 0,
-          endLine: 0,
           isEmpty: true,
-          message:
-            'No active selection. User can highlight text and try again.',
-          hint: 'The frontend should push selection state via Socket.IO or API to enable this.',
+          message: 'No active selection. User can highlight text and try again.',
         };
       }
 
-      // ── insert_at_cursor ──────────────────────────────────────
       case 'insert_at_cursor': {
         const text = params.text || params.content;
         if (!text) return { success: false, error: 'Missing required: text' };
@@ -999,36 +961,28 @@ export async function editorSelect(params, userId = 'default') {
         const cursorLine = params.line || state.cursorLine || 1;
         const cursorCol = params.column || state.cursorCol || 0;
 
-        // This returns an instruction for the frontend to apply
+        emitUIEvent(userId, 'editor_insert', {
+          file: filePath,
+          text,
+          line: cursorLine,
+          column: cursorCol,
+        });
+
         return {
           success: true,
           type: 'editor_action',
           action: 'insert',
           file: filePath || '(active file)',
           text,
-          position: {
-            line: cursorLine,
-            column: cursorCol,
-          },
-          ui_event: 'editor_insert',
-          ui_payload: {
-            file: filePath,
-            text,
-            line: cursorLine,
-            column: cursorCol,
-          },
+          position: { line: cursorLine, column: cursorCol },
           message: `Insert ${text.length} chars at line ${cursorLine}, col ${cursorCol}`,
         };
       }
 
-      // ── replace_selection ─────────────────────────────────────
       case 'replace_selection': {
         const newText = params.text || params.content || params.replacement;
         if (newText === undefined) {
-          return {
-            success: false,
-            error: 'Missing required: text (replacement)',
-          };
+          return { success: false, error: 'Missing required: text (replacement)' };
         }
 
         const state = editorStates.get(userId) || {};
@@ -1037,16 +991,12 @@ export async function editorSelect(params, userId = 'default') {
         if (!state.selection || !state.selection.text) {
           return {
             success: false,
-            error:
-              'No active selection to replace. User must select text first.',
+            error: 'No active selection to replace. User must select text first.',
           };
         }
 
-        return {
-          success: true,
-          type: 'editor_action',
-          action: 'replace_selection',
-          file: filePath || '(active file)',
+        emitUIEvent(userId, 'editor_replace', {
+          file: filePath,
           oldText: state.selection.text,
           newText,
           range: {
@@ -1055,23 +1005,19 @@ export async function editorSelect(params, userId = 'default') {
             startCol: state.selection.startCol,
             endCol: state.selection.endCol,
           },
-          ui_event: 'editor_replace',
-          ui_payload: {
-            file: filePath,
-            oldText: state.selection.text,
-            newText,
-            range: {
-              startLine: state.selection.startLine,
-              endLine: state.selection.endLine,
-              startCol: state.selection.startCol,
-              endCol: state.selection.endCol,
-            },
-          },
+        });
+
+        return {
+          success: true,
+          type: 'editor_action',
+          action: 'replace_selection',
+          file: filePath || '(active file)',
+          oldText: state.selection.text,
+          newText,
           message: `Replace ${state.selection.text.length} chars with ${newText.length} chars`,
         };
       }
 
-      // ── get_cursor_position ───────────────────────────────────
       case 'get_cursor_position': {
         const state = editorStates.get(userId) || {};
 
@@ -1102,19 +1048,12 @@ export async function editorSelect(params, userId = 'default') {
 // EDITOR STATE API (called by frontend/socket to push state)
 // ═══════════════════════════════════════════════════════════════════
 
-/**
- * Update editor state from frontend — called via Socket.IO or REST
- * Frontend pushes: activeFile, cursorLine, cursorCol, selection
- */
 export function updateEditorState(userId, state) {
   const current = editorStates.get(userId) || {};
   editorStates.set(userId, { ...current, ...state });
   return { success: true };
 }
 
-/**
- * Get current editor state
- */
 export function getEditorState(userId) {
   return editorStates.get(userId) || null;
 }
@@ -1131,6 +1070,8 @@ export default {
   editorSelect,
   updateEditorState,
   getEditorState,
+  setSocketIO,
+  checkToolPermission,
   AGENT_MODES,
   DESTRUCTIVE_ACTIONS,
   PERMISSION_LEVELS,

@@ -1679,6 +1679,19 @@ export function getToolsForOpenAI(tools) {
  */
 export async function executeToolCall(toolName, toolInput, userId, agentId) {
   try {
+    // ⚡ ENFORCED MODE CHECK — block tools not allowed in current mode
+    try {
+      const { checkToolPermission } = await import('./agent-intelligence-service.js');
+      const permission = await checkToolPermission(toolName, userId);
+      if (!permission.allowed) {
+        console.log(`[tool-exec] BLOCKED: ${toolName} — ${permission.reason}`);
+        return { success: false, error: permission.reason };
+      }
+    } catch (permErr) {
+      // If permission check fails, allow execution (fail-open for resilience)
+      console.warn('[tool-exec] Permission check failed, allowing:', permErr.message);
+    }
+
     console.log(`[tool-exec] Calling backend: ${toolName}`);
     const response = await fetch(
       `${BACKEND_API_URL}/api/agents/tools/execute`,
