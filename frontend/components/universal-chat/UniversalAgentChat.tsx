@@ -2068,8 +2068,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
       console.log('[DEBUG] sendMessageWithText:', {
         activeSessionId: activeSession.id,
-        existingSession: !!existingSession,
-        existingSessionMessages: existingSession?.messages?.length || 0,
         isNewLocalSession,
         hasLocalId,
         sessionsCount: sessions.length,
