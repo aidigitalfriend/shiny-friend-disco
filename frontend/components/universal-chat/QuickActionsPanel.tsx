@@ -227,7 +227,7 @@ export default function QuickActionsPanel({
 
   // ── Slim bar (always visible) ─────────────────────────────────
   const slimBar = (
-    <div className="flex items-center h-9 px-2 gap-1.5">
+    <div className="flex items-center h-9 px-2 gap-1.5 overflow-x-auto scrollbar-hide" style={{ WebkitOverflowScrolling: 'touch' }}>
       {/* LEFT: 3 action icons */}
       <div className="flex items-center gap-1 flex-shrink-0">
         <button
@@ -271,7 +271,7 @@ export default function QuickActionsPanel({
       </div>
 
       {/* CENTER: Live analytics bar */}
-      <div className="flex-1 mx-2 flex items-center gap-2 min-w-0">
+      <div className="flex-1 mx-2 flex items-center gap-2 min-w-[100px] flex-shrink-0">
         {analytics.requestActive ? (
           <>
             <div className="flex-1 h-1.5 bg-neural-100 rounded-full overflow-hidden min-w-[60px]">
@@ -316,7 +316,7 @@ export default function QuickActionsPanel({
       </div>
 
       {/* RIGHT: Memory + Stats + Actions toggles */}
-      <div className="flex items-center gap-1 flex-shrink-0">
+      <div className="flex items-center gap-1 flex-shrink-0 whitespace-nowrap">
         <button
           type="button"
           onClick={onToggleMemory}
