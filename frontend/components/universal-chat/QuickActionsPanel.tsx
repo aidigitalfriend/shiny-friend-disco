@@ -427,10 +427,9 @@ export default function QuickActionsPanel({
     return (
       <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
         {slimBar}
-        <div className="max-h-[340px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent">
-          <div className="px-4 pt-2 pb-3 space-y-3">
+        <div className="px-4 pt-2 pb-3 space-y-3">
 
-            {/* Master toggle */}
+            {/* Master toggle — always visible */}
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-xs font-semibold text-neural-700">Auto Memory</div>
@@ -454,7 +453,7 @@ export default function QuickActionsPanel({
                 {/* Divider */}
                 <div className="border-t border-neural-100" />
 
-                {/* Profile section */}
+                {/* Profile section — always visible */}
                 <div className="space-y-2">
                   <div className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider">Your Profile</div>
 
@@ -526,7 +525,7 @@ export default function QuickActionsPanel({
                   </div>
                 </div>
 
-                {/* Saved memories header */}
+                {/* Saved memories header — always visible */}
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider">
@@ -545,10 +544,11 @@ export default function QuickActionsPanel({
                   )}
                 </div>
 
-                {/* Memory items */}
+                {/* Memory items — SCROLLABLE AREA */}
+                <div className="max-h-[140px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent -mx-1 px-1">
                 {mem.memories.length > 0 ? (
                   <div className="space-y-1.5">
-                    {mem.memories.map((memory) => {
+                    {[...mem.memories].reverse().map((memory) => {
                       const cat = CATEGORY_COLORS[memory.category] || CATEGORY_COLORS.general;
                       return (
                         <div key={memory.id} className={`flex items-start gap-2 px-2.5 py-2 rounded-lg ${cat.bg} group`}>
@@ -579,8 +579,9 @@ export default function QuickActionsPanel({
                     <div className="text-[9px] text-neural-300 mt-0.5">Start chatting — the agent will automatically<br/>remember important facts about you</div>
                   </div>
                 )}
+                </div>
 
-                {/* Memory status indicator */}
+                {/* Memory status indicator — always visible */}
                 <div className="flex items-center gap-2 px-2.5 py-2 bg-brand-50 rounded-lg">
                   <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                   <span className="text-[10px] text-brand-600 font-medium">
@@ -599,7 +600,6 @@ export default function QuickActionsPanel({
               </div>
             )}
           </div>
-        </div>
       </div>
     );
   }
