@@ -18,6 +18,7 @@ import {
   PaperClipIcon,
   PhoneIcon,
   StopIcon,
+  ChartBarIcon,
 } from '@heroicons/react/24/outline';
 
 interface QuickAction {
@@ -37,6 +38,15 @@ interface StreamAnalytics {
   elapsedMs: number;
 }
 
+interface SessionStats {
+  totalRequests: number;
+  totalTokens: number;
+  totalToolsUsed: number;
+  totalMessages: number;
+  totalAttachments: number;
+  startedAt: number;
+}
+
 interface QuickActionsPanelProps {
   onSelectAction: (prompt: string) => void;
   theme?: 'default' | 'neural';
@@ -48,6 +58,9 @@ interface QuickActionsPanelProps {
   isRecording?: boolean;
   hasSpeechRecognition?: boolean;
   streamAnalytics?: StreamAnalytics;
+  activePanel?: 'quick-actions' | 'stats' | null;
+  onToggleStats?: () => void;
+  sessionStats?: SessionStats;
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
@@ -152,6 +165,9 @@ export default function QuickActionsPanel({
   isRecording = false,
   hasSpeechRecognition = false,
   streamAnalytics,
+  activePanel,
+  onToggleStats,
+  sessionStats,
 }: QuickActionsPanelProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
@@ -259,25 +275,55 @@ export default function QuickActionsPanel({
         )}
       </div>
 
-      {/* RIGHT: Quick Actions toggle */}
-      <button
-        type="button"
-        onClick={onToggleCollapse}
-        className="flex items-center gap-1 px-2 py-1 rounded-md hover:bg-neural-50 transition-colors flex-shrink-0"
-      >
-        <span className="text-[10px] font-semibold text-neural-500 tracking-wide uppercase">
-          Quick Actions
-        </span>
-        {isCollapsed ? (
-          <ChevronUpIcon className="w-3 h-3 text-neural-400" />
-        ) : (
-          <ChevronDownIcon className="w-3 h-3 text-neural-400" />
-        )}
-      </button>
+      {/* RIGHT: Stats + Quick Actions toggles */}
+      <div className="flex items-center gap-1 flex-shrink-0">
+        <button
+          type="button"
+          onClick={onToggleStats}
+          className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${
+            activePanel === 'stats'
+              ? 'bg-brand-50 text-brand-600'
+              : 'hover:bg-neural-50 text-neural-500'
+          }`}
+        >
+          <ChartBarIcon className="w-3 h-3" />
+          <span className="text-[10px] font-semibold tracking-wide uppercase">
+            Stats
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${
+            activePanel === 'quick-actions'
+              ? 'bg-brand-50 text-brand-600'
+              : 'hover:bg-neural-50 text-neural-500'
+          }`}
+        >
+          <span className="text-[10px] font-semibold tracking-wide uppercase">
+            Actions
+          </span>
+          {activePanel === 'quick-actions' ? (
+            <ChevronDownIcon className="w-3 h-3" />
+          ) : (
+            <ChevronUpIcon className="w-3 h-3" />
+          )}
+        </button>
+      </div>
     </div>
   );
 
-  if (isCollapsed) {
+  const stats = sessionStats || {
+    totalRequests: 0,
+    totalTokens: 0,
+    totalToolsUsed: 0,
+    totalMessages: 0,
+    totalAttachments: 0,
+    startedAt: Date.now(),
+  };
+
+  // Neither panel open — just show slim bar
+  if (!activePanel) {
     return (
       <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
         {slimBar}
@@ -285,6 +331,106 @@ export default function QuickActionsPanel({
     );
   }
 
+  // Stats panel
+  if (activePanel === 'stats') {
+    const reqPct = Math.min((stats.totalRequests / 50) * 100, 100);
+    const tokPct = Math.min((stats.totalTokens / 5000) * 100, 100);
+    return (
+      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+        {slimBar}
+        <div className="px-4 pt-2 pb-3">
+          {/* Gauges row */}
+          <div className="flex items-center gap-6 justify-center mb-3">
+            {/* Gauge 1: Requests */}
+            <div className="flex flex-col items-center">
+              <div className="relative w-16 h-16">
+                <svg viewBox="0 0 36 36" className="w-16 h-16 -rotate-90">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" strokeWidth="2.5" />
+                  <circle
+                    cx="18" cy="18" r="15.9" fill="none"
+                    stroke="url(#grad-req)" strokeWidth="2.5"
+                    strokeDasharray={`${reqPct} ${100 - reqPct}`}
+                    strokeLinecap="round"
+                    className="transition-all duration-500"
+                  />
+                  <defs>
+                    <linearGradient id="grad-req" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#3b82f6" />
+                      <stop offset="100%" stopColor="#6366f1" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-sm font-bold text-neural-700 tabular-nums">{stats.totalRequests}</span>
+                </div>
+              </div>
+              <span className="text-[10px] font-medium text-neural-500 mt-1">Requests</span>
+            </div>
+
+            {/* Gauge 2: Tokens */}
+            <div className="flex flex-col items-center">
+              <div className="relative w-16 h-16">
+                <svg viewBox="0 0 36 36" className="w-16 h-16 -rotate-90">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" strokeWidth="2.5" />
+                  <circle
+                    cx="18" cy="18" r="15.9" fill="none"
+                    stroke="url(#grad-tok)" strokeWidth="2.5"
+                    strokeDasharray={`${tokPct} ${100 - tokPct}`}
+                    strokeLinecap="round"
+                    className="transition-all duration-500"
+                  />
+                  <defs>
+                    <linearGradient id="grad-tok" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#10b981" />
+                      <stop offset="100%" stopColor="#06b6d4" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-sm font-bold text-neural-700 tabular-nums">
+                    {stats.totalTokens > 999 ? `${(stats.totalTokens / 1000).toFixed(1)}k` : stats.totalTokens}
+                  </span>
+                </div>
+              </div>
+              <span className="text-[10px] font-medium text-neural-500 mt-1">Tokens</span>
+            </div>
+          </div>
+
+          {/* Digital stats row */}
+          <div className="grid grid-cols-4 gap-2">
+            <div className="bg-neural-50 rounded-lg px-2.5 py-2 text-center">
+              <div className="text-lg font-bold text-brand-600 tabular-nums leading-tight">{stats.totalMessages}</div>
+              <div className="text-[9px] font-medium text-neural-400 uppercase tracking-wider">Messages</div>
+            </div>
+            <div className="bg-neural-50 rounded-lg px-2.5 py-2 text-center">
+              <div className="text-lg font-bold text-accent-600 tabular-nums leading-tight">{stats.totalRequests}</div>
+              <div className="text-[9px] font-medium text-neural-400 uppercase tracking-wider">Requests</div>
+            </div>
+            <div className="bg-neural-50 rounded-lg px-2.5 py-2 text-center">
+              <div className="text-lg font-bold text-green-600 tabular-nums leading-tight">
+                {stats.totalTokens > 999 ? `${(stats.totalTokens / 1000).toFixed(1)}k` : stats.totalTokens}
+              </div>
+              <div className="text-[9px] font-medium text-neural-400 uppercase tracking-wider">Tokens</div>
+            </div>
+            <div className="bg-neural-50 rounded-lg px-2.5 py-2 text-center">
+              <div className="text-lg font-bold text-orange-500 tabular-nums leading-tight">{stats.totalToolsUsed}</div>
+              <div className="text-[9px] font-medium text-neural-400 uppercase tracking-wider">Tools</div>
+            </div>
+          </div>
+
+          {/* Attachments count */}
+          {stats.totalAttachments > 0 && (
+            <div className="mt-2 flex items-center justify-center gap-1 text-[10px] text-neural-400">
+              <PaperClipIcon className="w-3 h-3" />
+              <span>{stats.totalAttachments} file{stats.totalAttachments !== 1 ? 's' : ''} attached</span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Quick Actions panel
   return (
     <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
       {slimBar}

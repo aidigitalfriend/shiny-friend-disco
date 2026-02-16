@@ -661,6 +661,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [hasSpeechRecognition, setHasSpeechRecognition] = useState(false);
 
+  // Which panel is open above input: 'quick-actions' | 'stats' | null (collapsed)
+  const [activePanel, setActivePanel] = useState<'quick-actions' | 'stats' | null>(null);
+
   // Live analytics state for the slim bar
   const [streamAnalytics, setStreamAnalytics] = useState<{
     tokenCount: number;
@@ -670,6 +673,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     startTime: number | null;
     elapsedMs: number;
   }>({ tokenCount: 0, charCount: 0, requestActive: false, toolsUsed: 0, startTime: null, elapsedMs: 0 });
+
+  // Per-session cumulative stats (keyed by session ID)
+  const [sessionStats, setSessionStats] = useState<Record<string, {
+    totalRequests: number;
+    totalTokens: number;
+    totalToolsUsed: number;
+    totalMessages: number;
+    totalAttachments: number;
+    startedAt: number;
+  }>>({});
   const [messageFeedback, setMessageFeedback] = useState<
     Record<string, 'up' | 'down' | null>
   >({});
@@ -1500,6 +1513,15 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       } finally {
         setIsLoading(false);
+        setStreamAnalytics(prev => {
+          const final = { ...prev, requestActive: false, elapsedMs: prev.startTime ? Date.now() - prev.startTime : 0 };
+          setSessionStats(ss => {
+            const sid = activeSessionId;
+            const cur = ss[sid] || { totalRequests: 0, totalTokens: 0, totalToolsUsed: 0, totalMessages: 0, totalAttachments: 0, startedAt: Date.now() };
+            return { ...ss, [sid]: { ...cur, totalRequests: cur.totalRequests + 1, totalTokens: cur.totalTokens + final.tokenCount, totalToolsUsed: cur.totalToolsUsed + final.toolsUsed } };
+          });
+          return final;
+        });
         abortControllerRef.current = null;
       }
     },
@@ -1758,7 +1780,15 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       } finally {
         setIsLoading(false);
-        setStreamAnalytics(prev => ({ ...prev, requestActive: false, elapsedMs: prev.startTime ? Date.now() - prev.startTime : 0 }));
+        setStreamAnalytics(prev => {
+          const final = { ...prev, requestActive: false, elapsedMs: prev.startTime ? Date.now() - prev.startTime : 0 };
+          setSessionStats(ss => {
+            const sid = activeSessionId;
+            const cur = ss[sid] || { totalRequests: 0, totalTokens: 0, totalToolsUsed: 0, totalMessages: 0, totalAttachments: 0, startedAt: Date.now() };
+            return { ...ss, [sid]: { ...cur, totalRequests: cur.totalRequests + 1, totalTokens: cur.totalTokens + final.tokenCount, totalToolsUsed: cur.totalToolsUsed + final.toolsUsed } };
+          });
+          return final;
+        });
         abortControllerRef.current = null;
       }
     },
@@ -2612,7 +2642,15 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       } finally {
         setIsLoading(false);
-        setStreamAnalytics(prev => ({ ...prev, requestActive: false, elapsedMs: prev.startTime ? Date.now() - prev.startTime : 0 }));
+        setStreamAnalytics(prev => {
+          const final = { ...prev, requestActive: false, elapsedMs: prev.startTime ? Date.now() - prev.startTime : 0 };
+          const sid = sessions.find(s => s.id === activeSessionId) ? activeSessionId : activeSessionId;
+          setSessionStats(ss => {
+            const cur = ss[sid] || { totalRequests: 0, totalTokens: 0, totalToolsUsed: 0, totalMessages: 0, totalAttachments: 0, startedAt: Date.now() };
+            return { ...ss, [sid]: { ...cur, totalRequests: cur.totalRequests + 1, totalTokens: cur.totalTokens + final.tokenCount, totalToolsUsed: cur.totalToolsUsed + final.toolsUsed } };
+          });
+          return final;
+        });
         abortControllerRef.current = null;
       }
     },
@@ -3523,9 +3561,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         <QuickActionsPanel
           onSelectAction={(prompt) => setInputValue(prompt)}
           theme={'default'}
-          isCollapsed={isQuickActionsCollapsed}
+          isCollapsed={activePanel !== 'quick-actions'}
           onToggleCollapse={() =>
-            setIsQuickActionsCollapsed(!isQuickActionsCollapsed)
+            setActivePanel(activePanel === 'quick-actions' ? null : 'quick-actions')
           }
           onMicToggle={handleMicrophoneToggle}
           onFileUpload={() => fileInputRef.current?.click()}
@@ -3539,6 +3577,17 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           isRecording={isRecording}
           hasSpeechRecognition={hasSpeechRecognition}
           streamAnalytics={streamAnalytics}
+          activePanel={activePanel}
+          onToggleStats={() =>
+            setActivePanel(activePanel === 'stats' ? null : 'stats')
+          }
+          sessionStats={(() => {
+            const s = activeSession;
+            const cumulative = sessionStats[activeSessionId] || { totalRequests: 0, totalTokens: 0, totalToolsUsed: 0, totalMessages: 0, totalAttachments: 0, startedAt: Date.now() };
+            const totalMessages = s ? s.messages.length : 0;
+            const totalAttachments = s ? s.messages.reduce((acc, m) => acc + (m.attachments?.length || 0), 0) : 0;
+            return { ...cumulative, totalMessages, totalAttachments };
+          })()}
         />
 
         {/* Input Area */}
