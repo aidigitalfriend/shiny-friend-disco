@@ -26,7 +26,7 @@ import {
 import EnhancedChatLayout from './EnhancedChatLayout';
 import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
-import type { MemorySettings } from './QuickActionsPanel';
+import type { MemorySettings, AutoMemory } from './QuickActionsPanel';
 import RealtimeVoiceChat from './RealtimeVoiceChat';
 import { CodeBlock } from './realtimeChatService';
 import { useAuth } from '@/contexts/AuthContext';
@@ -632,6 +632,18 @@ const getErrorInfo = (error: Error | string): ErrorInfo => {
   };
 };
 
+// Categorize an auto-extracted memory fact by keyword matching
+function categorizeMemory(fact: string): AutoMemory['category'] {
+  const f = fact.toLowerCase();
+  if (f.match(/\b(name is|i'm |i am |called |my name)\b/)) return 'personal';
+  if (f.match(/\b(work|job|role|company|team|career|profession|developer|engineer|designer)\b/)) return 'personal';
+  if (f.match(/\b(prefer|like|favorite|always use|style|format|usually)\b/)) return 'preference';
+  if (f.match(/\b(project|building|app|website|product|startup|repo)\b/)) return 'project';
+  if (f.match(/\b(interest|learn|study|topic|curious|explore)\b/)) return 'topic';
+  if (f.match(/\b(tone|formal|casual|concise|detailed|verbose|brief)\b/)) return 'style';
+  return 'general';
+}
+
 export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   // Auth
   const { state: authState } = useAuth();
@@ -670,20 +682,17 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     if (typeof window !== 'undefined') {
       try {
         const saved = localStorage.getItem('agent-memory-settings');
-        if (saved) return JSON.parse(saved);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          // Migrate from old format (had tone/language/topics/etc.) to new auto-memory format
+          if (!Array.isArray(parsed.memories)) {
+            return { enabled: parsed.enabled ?? false, userName: parsed.userName ?? '', memories: [] };
+          }
+          return parsed;
+        }
       } catch {}
     }
-    return {
-      enabled: false,
-      userName: '',
-      rememberPreferences: true,
-      rememberContext: true,
-      rememberStyle: true,
-      customInstructions: '',
-      tone: 'default' as const,
-      language: '',
-      topics: '',
-    };
+    return { enabled: false, userName: '', memories: [] };
   });
 
   const handleMemoryChange = (newSettings: MemorySettings) => {
@@ -691,18 +700,93 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     try { localStorage.setItem('agent-memory-settings', JSON.stringify(newSettings)); } catch {}
   };
 
+  const handleClearMemories = () => {
+    handleMemoryChange({ ...memorySettings, memories: [] });
+  };
+
+  const handleDeleteMemory = (id: string) => {
+    handleMemoryChange({ ...memorySettings, memories: memorySettings.memories.filter(m => m.id !== id) });
+  };
+
+  // Extract auto-memories from AI response (parses <!--MEMORY_EXTRACT:...-->)
+  const extractAndSaveMemories = useCallback((responseText: string): string => {
+    if (!memorySettings.enabled) return responseText;
+    const regex = /<!--MEMORY_EXTRACT:([\s\S]*?)-->/g;
+    let cleaned = responseText;
+    const newMemories: AutoMemory[] = [];
+
+    let match;
+    while ((match = regex.exec(responseText)) !== null) {
+      cleaned = cleaned.replace(match[0], '');
+      try {
+        const extracted = JSON.parse(match[1]);
+        if (Array.isArray(extracted)) {
+          for (const item of extracted) {
+            if (typeof item === 'string' && item.trim()) {
+              newMemories.push({
+                id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                fact: item.trim(),
+                category: categorizeMemory(item),
+                createdAt: Date.now(),
+              });
+            } else if (typeof item === 'object' && item.fact) {
+              newMemories.push({
+                id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                fact: item.fact.trim(),
+                category: item.category || categorizeMemory(item.fact),
+                createdAt: Date.now(),
+              });
+            }
+          }
+        }
+      } catch {
+        // If not valid JSON, try splitting by | or newlines
+        const parts = match[1].split(/[|\n]/).map((s: string) => s.trim()).filter(Boolean);
+        for (const part of parts) {
+          newMemories.push({
+            id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            fact: part,
+            category: categorizeMemory(part),
+            createdAt: Date.now(),
+          });
+        }
+      }
+    }
+
+    if (newMemories.length > 0) {
+      // Deduplicate against existing memories (simple overlap check)
+      const existingFacts = new Set(memorySettings.memories.map(m => m.fact.toLowerCase()));
+      const unique = newMemories.filter(m => !existingFacts.has(m.fact.toLowerCase()));
+      if (unique.length > 0) {
+        const updated = { ...memorySettings, memories: [...memorySettings.memories, ...unique].slice(-50) }; // Cap at 50 memories
+        handleMemoryChange(updated);
+      }
+    }
+
+    return cleaned.trim();
+  }, [memorySettings]);
+
   // Build memory context string to inject into system prompts
   const buildMemoryContext = (): string => {
     if (!memorySettings.enabled) return '';
     const parts: string[] = [];
     if (memorySettings.userName) parts.push(`The user's name is "${memorySettings.userName}". Address them by name when appropriate.`);
-    if (memorySettings.tone !== 'default') parts.push(`Use a ${memorySettings.tone} tone in all responses.`);
-    if (memorySettings.language) parts.push(`Respond in ${memorySettings.language} unless the user asks otherwise.`);
-    if (memorySettings.topics) parts.push(`The user is interested in: ${memorySettings.topics}. Tailor responses accordingly.`);
-    if (memorySettings.rememberPreferences) parts.push('Remember and apply the user\'s stated preferences throughout the conversation.');
-    if (memorySettings.rememberContext) parts.push('Maintain awareness of topics discussed earlier in this conversation.');
-    if (memorySettings.rememberStyle) parts.push('Adapt your communication style to match the user\'s preferred format.');
-    if (memorySettings.customInstructions.trim()) parts.push(`User\'s custom instructions: ${memorySettings.customInstructions.trim()}`);
+
+    // Include saved memories
+    if (memorySettings.memories.length > 0) {
+      parts.push('Key facts you have learned about this user from past conversations:');
+      for (const mem of memorySettings.memories.slice(-30)) { // Last 30 memories in prompt
+        parts.push(`- ${mem.fact}`);
+      }
+    }
+
+    // Memory extraction instruction (hidden from user, tells AI to output memory markers)
+    parts.push('');
+    parts.push('[MEMORY EXTRACTION - INTERNAL INSTRUCTION]');
+    parts.push('If you notice any NEW notable facts about the user during this conversation (their name, profession, skills, projects, preferences, tools they use, important dates, goals, etc.), append this invisible marker at the very end of your response:');
+    parts.push('<!--MEMORY_EXTRACT:["fact 1","fact 2"]-->');
+    parts.push('Rules: Maximum 3 facts per response. Only genuinely useful long-term facts. Do NOT repeat facts already listed above. Do NOT include this marker if nothing new is worth remembering. The marker must be the absolute last thing in your response.');
+
     return parts.length > 0 ? '\n\n[USER MEMORY & PREFERENCES]\n' + parts.join('\n') : '';
   };
 
@@ -1543,6 +1627,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           }
         }
 
+        // Extract auto-memories and clean response
+        const regenCleanContent = extractAndSaveMemories(fullContent);
+
         // Finalize message with file operations
         setSessions((prev) =>
           prev.map((s) =>
@@ -1553,13 +1640,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     m.id === assistantMessageId
                       ? {
                           ...m,
-                          content: fullContent,
+                          content: regenCleanContent,
                           isStreaming: false,
                           fileOperations: regenFileOps.length > 0 ? [...regenFileOps] : m.fileOperations,
                         }
                       : m
                   ),
-                  lastMessage: fullContent.slice(0, 50),
+                  lastMessage: regenCleanContent.slice(0, 50),
                 }
               : s
           )
@@ -1824,6 +1911,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           }
         }
 
+        // Extract auto-memories and clean response
+        const editCleanContent = extractAndSaveMemories(fullContent);
+
         // Finalize message with file operations
         setSessions((prev) =>
           prev.map((s) =>
@@ -1834,13 +1924,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     m.id === assistantMessageId
                       ? {
                           ...m,
-                          content: fullContent,
+                          content: editCleanContent,
                           isStreaming: false,
                           fileOperations: editFileOps.length > 0 ? [...editFileOps] : m.fileOperations,
                         }
                       : m
                   ),
-                  lastMessage: fullContent.slice(0, 50),
+                  lastMessage: editCleanContent.slice(0, 50),
                 }
               : s
           )
@@ -2582,6 +2672,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 }
 
                 if (data.done) {
+                  // Extract memories and strip markers before finalizing
+                  const doneCleanContent = extractAndSaveMemories(fullContent);
+                  fullContent = doneCleanContent;
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === sessionIdToUse
@@ -2591,13 +2684,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               m.id === assistantMessageId
                                 ? {
                                     ...m,
-                                    content: fullContent,
+                                    content: doneCleanContent,
                                     isStreaming: false,
                                     fileOperations: fileOps.length > 0 ? [...fileOps] : undefined,
                                   }
                                 : m
                             ),
-                            lastMessage: fullContent.slice(0, 50),
+                            lastMessage: doneCleanContent.slice(0, 50),
                           }
                         : s
                     )
@@ -2633,6 +2726,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           }
         }
 
+        // Extract auto-memories and clean response (strip <!--MEMORY_EXTRACT:...--> markers)
+        const sendCleanContent = extractAndSaveMemories(fullContent);
+        fullContent = sendCleanContent; // Update for downstream return
+
         // Safety net: ensure message is finalized with fileOperations even if 'done' event was missed
         setSessions((prev) =>
           prev.map((s) =>
@@ -2643,13 +2740,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     m.id === assistantMessageId
                       ? {
                           ...m,
-                          content: fullContent,
+                          content: sendCleanContent,
                           isStreaming: false,
                           fileOperations: fileOps.length > 0 ? [...fileOps] : m.fileOperations,
                         }
                       : m
                   ),
-                  lastMessage: fullContent.slice(0, 50),
+                  lastMessage: sendCleanContent.slice(0, 50),
                 }
               : s
           )
@@ -3701,6 +3798,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           }
           memorySettings={memorySettings}
           onMemoryChange={handleMemoryChange}
+          onClearMemories={handleClearMemories}
+          onDeleteMemory={handleDeleteMemory}
           sessionStats={(() => {
             const s = activeSession;
             const cumulative = sessionStats[activeSessionId] || { ...EMPTY_SESSION_STATS };
