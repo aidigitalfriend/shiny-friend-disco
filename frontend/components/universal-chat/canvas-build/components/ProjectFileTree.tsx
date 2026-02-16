@@ -11,19 +11,16 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import {
   FolderIcon,
   FolderOpenIcon,
-  DocumentIcon,
   PlusIcon,
   TrashIcon,
   PencilIcon,
   ChevronRightIcon,
   ChevronDownIcon,
-  EllipsisHorizontalIcon,
   DocumentPlusIcon,
   FolderPlusIcon,
-  ArrowPathIcon,
 } from '@heroicons/react/24/outline';
 import type { ProjectFile, ProjectFolder, FileLanguage } from '../types/canvas-types';
-import { buildFileTree, FILE_ICONS, FOLDER_ICON, getFileLanguage } from '../types/canvas-types';
+import { buildFileTree, FILE_ICONS, getFileLanguage } from '../types/canvas-types';
 
 // =============================================================================
 // TYPES

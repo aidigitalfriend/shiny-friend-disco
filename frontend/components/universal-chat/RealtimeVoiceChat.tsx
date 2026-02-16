@@ -199,7 +199,6 @@ export default function RealtimeVoiceChat({
       wsRef.current = ws;
 
       ws.onopen = async () => {
-        console.log('[RealtimeVoice] WebSocket connected, using voice:', selectedVoice);
         
         // Configure the session with agent-specific voice
         ws.send(JSON.stringify({
@@ -239,7 +238,6 @@ export default function RealtimeVoiceChat({
       };
 
       ws.onclose = () => {
-        console.log('[RealtimeVoice] WebSocket closed');
         setConnectionState('disconnected');
         stopAudioCapture();
       };
@@ -255,15 +253,12 @@ export default function RealtimeVoiceChat({
   const handleRealtimeEvent = (event: any) => {
     switch (event.type) {
       case 'session.created':
-        console.log('[RealtimeVoice] Session created');
         break;
 
       case 'session.updated':
-        console.log('[RealtimeVoice] Session updated');
         // Agent greets the user when session is ready — speaks first!
         if (wsRef.current?.readyState === WebSocket.OPEN) {
           const greeting = AGENT_VOICE_GREETINGS[agentId || ''] || `Hey! I'm ${agentName}. How can I help you today?`;
-          console.log('[RealtimeVoice] Agent greeting:', greeting);
           wsRef.current.send(JSON.stringify({
             type: 'response.create',
             response: {
@@ -284,7 +279,6 @@ export default function RealtimeVoiceChat({
         
         // Only send response.cancel if AI is actively responding
         if (hasActiveResponseRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
-          console.log('[RealtimeVoice] User interrupted AI - cancelling response');
           try {
             wsRef.current.send(JSON.stringify({
               type: 'response.cancel',
@@ -337,7 +331,6 @@ export default function RealtimeVoiceChat({
         break;
 
       case 'response.cancelled':
-        console.log('[RealtimeVoice] Response cancelled (user interrupted)');
         setSpeakingState('idle');
         hasActiveResponseRef.current = false;  // Response cancelled
         break;
@@ -347,7 +340,6 @@ export default function RealtimeVoiceChat({
         const errCode = event.error?.code || event.error?.type || '';
         // Ignore benign interruption-related errors
         if (errCode === 'response_already_completed' || errCode === 'response_not_found') {
-          console.log('[RealtimeVoice] Benign error (ignored):', errCode);
           break;
         }
         console.error('[RealtimeVoice] API error:', errCode, errMsg);

@@ -12,7 +12,6 @@ import {
   PlusIcon,
   TrashIcon,
   CheckCircleIcon,
-  XCircleIcon,
   ExclamationTriangleIcon,
   ArrowTopRightOnSquareIcon,
   EyeIcon,

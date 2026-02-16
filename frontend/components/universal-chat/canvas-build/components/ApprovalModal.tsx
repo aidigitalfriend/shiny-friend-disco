@@ -5,7 +5,7 @@
 'use client';
 
 import React from 'react';
-import { Shield, Check, X, FileText, Trash2, Edit, FilePlus, ArrowRight, AlertTriangle } from 'lucide-react';
+import { Shield, Check, FileText, Trash2, Edit, FilePlus, ArrowRight, AlertTriangle } from 'lucide-react';
 import type { PendingApproval, AgentBridgeAction } from '../types/canvas-agent-protocol';
 
 interface ApprovalModalProps {

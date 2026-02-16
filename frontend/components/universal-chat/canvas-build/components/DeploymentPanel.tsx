@@ -20,7 +20,6 @@ import {
   ExclamationTriangleIcon,
   ArrowTopRightOnSquareIcon,
   ClipboardDocumentIcon,
-  StopIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   WrenchScrewdriverIcon,

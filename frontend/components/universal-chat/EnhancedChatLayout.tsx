@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import {
   CodeBracketIcon,
   ChevronDownIcon,
@@ -18,7 +18,8 @@ import CanvasMode from './canvas-build/CanvasMode';
 import { ThemeProvider, useChatTheme, ChatTheme } from './ThemeContext';
 
 // Re-export for backward compatibility
-export { useChatTheme, ChatTheme } from './ThemeContext';
+export { useChatTheme } from './ThemeContext';
+export type { ChatTheme } from './ThemeContext';
 
 interface ChatSession {
   id: string;
@@ -72,7 +73,6 @@ function EnhancedChatLayoutContent({
   const { theme, toggleTheme } = useChatTheme();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isRightPanelCollapsed, setIsRightPanelCollapsed] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [activeLeftPanel, setActiveLeftPanel] = useState<
@@ -108,11 +108,6 @@ function EnhancedChatLayoutContent({
 
   // Theme-based styles
   const containerBg = 'bg-gray-50';
-
-  const headerBg = 'bg-white/80 border-gray-200 backdrop-blur-xl';
-
-  const textPrimary = 'text-gray-900';
-  const textSecondary = 'text-gray-600';
 
   return (
     <div
@@ -313,10 +308,6 @@ function EnhancedChatLayoutContent({
         {/* Right Sidebar Panel - mirrors left panel */}
         <div className="hidden md:block">
           <ChatRightPanel
-            isCollapsed={isRightPanelCollapsed}
-            onToggleCollapse={() =>
-              setIsRightPanelCollapsed(!isRightPanelCollapsed)
-            }
             theme={theme}
             isDarkMode={theme === 'neural'}
             agentId={agentId}
@@ -343,11 +334,6 @@ function EnhancedChatLayoutContent({
       />
     </div>
   );
-}
-
-// Inner component that uses context
-function EnhancedChatLayoutInner(props: EnhancedChatLayoutProps) {
-  return <EnhancedChatLayoutContent {...props} />;
 }
 
 // Main export that wraps with ThemeProvider

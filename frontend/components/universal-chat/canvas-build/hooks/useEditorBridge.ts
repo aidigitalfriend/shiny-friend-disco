@@ -15,7 +15,7 @@
  */
 'use client';
 
-import { useState, useCallback, useRef, useMemo } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import type { editor as MonacoEditor } from 'monaco-editor';
 import type { ProjectFile, ProjectPage, FileLanguage, ProjectFramework, BuildError } from '../types/canvas-types';
 import { getFileLanguage } from '../types/canvas-types';
@@ -31,7 +31,6 @@ import type {
   Toast,
   PendingApproval,
   AgentMode,
-  DiffHunk,
 } from '../types/canvas-agent-protocol';
 
 // =============================================================================

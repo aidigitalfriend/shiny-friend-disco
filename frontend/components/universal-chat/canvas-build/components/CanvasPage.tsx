@@ -25,11 +25,8 @@ import ToastContainer from './ToastContainer';
 import type {
   ProjectFile,
   ProjectPage,
-  FileLanguage,
-  AgentAction,
 } from '../types/canvas-types';
 import {
-  getFileLanguage,
   getMonacoLanguage,
   FILE_ICONS,
 } from '../types/canvas-types';
@@ -54,7 +51,6 @@ import {
   EyeIcon,
   ChevronDownIcon,
   ChatBubbleLeftRightIcon,
-  DocumentTextIcon,
   ClockIcon,
   EllipsisHorizontalIcon,
   Cog6ToothIcon,
@@ -1598,14 +1594,10 @@ export default function CanvasMode({
               if (event.tool_start) {
                 const { name } = event.tool_start;
                 toolActions.push(name);
-                console.log(`[Canvas] Tool started: ${name}`);
               }
 
               // ── Tool result received ──
-              if (event.tool_result) {
-                const { name, result } = event.tool_result;
-                console.log(`[Canvas] Tool result: ${name}`, result);
-              }
+              // (result logged in backend, not needed client-side)
 
               // ── Files updated by tool execution ──
               if (event.files) {
@@ -1656,11 +1648,6 @@ export default function CanvasMode({
                   setGeneratedCode(cleaned);
                   updatePreview(cleaned);
                 }
-              }
-
-              // ── Framework changed ──
-              if (event.framework) {
-                console.log(`[Canvas] Framework set to: ${event.framework}`);
               }
 
               // ── Stream complete ──

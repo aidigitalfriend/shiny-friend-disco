@@ -24,7 +24,6 @@ import {
   SpeakerWaveIcon,
   ArrowPathIcon,
   PencilIcon,
-  EllipsisVerticalIcon,
   XMarkIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline';
@@ -33,7 +32,12 @@ import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
 import type { MemorySettings, AutoMemory } from './QuickActionsPanel';
 import RealtimeVoiceChat from './RealtimeVoiceChat';
-import { CodeBlock } from './realtimeChatService';
+// CodeBlock type (was in realtimeChatService.ts)
+interface CodeBlock {
+  language: string;
+  code: string;
+  filename?: string;
+}
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscriptionStatus } from '@/hooks/useSubscriptionStatus';
 // Image import removed — using native <img> for external URLs (DALL-E, S3) to avoid Next.js proxy issues
@@ -240,134 +244,6 @@ const cleanRoleplayActions = (content: string): string => {
     })
     .join('');
 };
-
-// Extract code blocks from content, returning text-only content + array of code blocks
-// Code blocks display in a separate collapsible panel below the chat bubble
-interface ExtractedCodeBlock {
-  language: string;
-  code: string;
-  index: number;
-}
-
-const extractCodeBlocks = (
-  content: string
-): { textContent: string; codeBlocks: ExtractedCodeBlock[] } => {
-  const codeBlocks: ExtractedCodeBlock[] = [];
-  const codeBlockRegex = /```(\w*)\n([\s\S]*?)```/g;
-  let match;
-  let idx = 0;
-
-  while ((match = codeBlockRegex.exec(content)) !== null) {
-    codeBlocks.push({
-      language: match[1] || 'code',
-      code: match[2].trimEnd(),
-      index: idx++,
-    });
-  }
-
-  // Remove code blocks from content, clean up excess newlines
-  const textContent = content
-    .replace(/```\w*\n[\s\S]*?```/g, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-
-  return { textContent, codeBlocks };
-};
-
-// Collapsible code panel component for extracted code blocks
-function CollapsibleCodePanel({ blocks }: { blocks: ExtractedCodeBlock[] }) {
-  const [expandedBlocks, setExpandedBlocks] = useState<Set<number>>(
-    () => new Set([0]) // First block expanded by default
-  );
-  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-
-  const toggleBlock = (idx: number) => {
-    setExpandedBlocks((prev) => {
-      const next = new Set(prev);
-      if (next.has(idx)) next.delete(idx);
-      else next.add(idx);
-      return next;
-    });
-  };
-
-  const handleCopy = async (code: string, idx: number) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedIdx(idx);
-      setTimeout(() => setCopiedIdx(null), 2000);
-    } catch (err) {
-      console.error('Copy failed:', err);
-    }
-  };
-
-  if (blocks.length === 0) return null;
-
-  return (
-    <div className="mt-2 space-y-2 w-full max-w-[80%]">
-      {blocks.map((block) => (
-        <div
-          key={block.index}
-          className="rounded-xl border border-neural-200 overflow-hidden shadow-sm bg-[#0f0f0f]"
-        >
-          {/* Header bar */}
-          <div
-            className="flex items-center justify-between px-3 py-2 cursor-pointer select-none bg-[#1a1a2e] border-b border-white/10"
-            onClick={() => toggleBlock(block.index)}
-          >
-            <div className="flex items-center gap-2">
-              <svg
-                className={`w-3.5 h-3.5 text-gray-400 transition-transform ${expandedBlocks.has(block.index) ? 'rotate-90' : ''}`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-              <span className="text-xs font-mono text-cyan-400">{block.language}</span>
-              <span className="text-[10px] text-gray-500">
-                {block.code.split('\n').length} lines
-              </span>
-            </div>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleCopy(block.code, block.index);
-                }}
-                className="px-2 py-0.5 rounded text-[11px] font-medium flex items-center gap-1 transition-colors text-gray-400 hover:text-white hover:bg-white/10"
-                title="Copy code"
-              >
-                {copiedIdx === block.index ? (
-                  <>
-                    <svg className="w-3.5 h-3.5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                    Copy
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-          {/* Code content */}
-          {expandedBlocks.has(block.index) && (
-            <pre className="p-3 overflow-x-auto text-sm leading-relaxed" style={{ color: '#E5E7EB' }}>
-              <code className={`language-${block.language}`} style={{ whiteSpace: 'pre', display: 'block' }}>
-                {block.code}
-              </code>
-            </pre>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 // Inline collapsible code panel — rendered directly inside ReactMarkdown flow
 // No regex needed: ReactMarkdown parses code blocks, this component renders them
@@ -917,7 +793,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editingContent, setEditingContent] = useState<string>('');
-  const [userMenuOpenId, setUserMenuOpenId] = useState<string | null>(null);
   const [previewImage, setPreviewImage] = useState<{
     src: string;
     alt: string;
@@ -936,7 +811,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const recognitionRef = useRef<any>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const ttsAbortControllerRef = useRef<AbortController | null>(null);
   const ttsStoppedIntentionallyRef = useRef<boolean>(false);
@@ -1059,7 +934,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     const SR = getSpeechRecognition();
     if (!SR) {
       setIsRecording(false);
-      console.log('[Speech] Speech recognition not available');
       return;
     }
     const recognition = new SR();
@@ -1078,7 +952,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           interimTranscript += text;
         }
       }
-      console.log('[Speech] Final:', finalTranscript, 'Interim:', interimTranscript);
       // Only append final (committed) transcripts to avoid duplication
       if (finalTranscript) {
         setInputValue((prev) => `${prev.trim()} ${finalTranscript}`.trim());
@@ -1090,11 +963,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       setIsRecording(false);
     };
     recognition.onend = () => {
-      console.log('[Speech] Recognition ended');
       setIsRecording(false);
-    };
-    recognition.onstart = () => {
-      console.log('[Speech] Recognition started');
     };
 
     recognitionRef.current = recognition;
@@ -1120,12 +989,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     }
 
     if (isRecording) {
-      console.log('[Speech] Stopping...');
       recognition.stop();
       setIsRecording(false);
     } else {
-      console.log('[Speech] Requesting microphone permission...');
-
       // Request microphone permission first
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -1133,7 +999,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         });
         // Stop the stream immediately - we just needed to get permission
         stream.getTracks().forEach((track) => track.stop());
-        console.log('[Speech] Microphone permission granted');
       } catch (permissionError) {
         console.error(
           '[Speech] Microphone permission denied:',
@@ -1145,7 +1010,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         return;
       }
 
-      console.log('[Speech] Starting...');
       try {
         recognition.start();
         setIsRecording(true);
@@ -1337,41 +1201,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     [authState.isAuthenticated, authState.user, agent.id]
   );
 
-  // Legacy save session (for analytics/interactions)
-  const saveSession = useCallback(
-    async (session: ChatSession) => {
-      if (!authState.isAuthenticated || !authState.user) {
-        return;
-      }
-
-      try {
-        const response = await fetch('/api/chat/interactions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify({
-            conversationId: session.id,
-            ...(isValidObjectId(agent.id) ? { agentId: agent.id } : {}),
-            messages: session.messages.map((msg) => ({
-              role: msg.role,
-              content: msg.content,
-              timestamp: msg.timestamp,
-            })),
-          }),
-        });
-
-        if (!response.ok) {
-          console.error('Failed to save session');
-        }
-      } catch (error) {
-        console.error('Error saving session:', error);
-      }
-    },
-    [authState.isAuthenticated, authState.user, agent.id, isValidObjectId]
-  );
-
   // Load sessions on mount and when auth state changes
   useEffect(() => {
     loadSessions();
@@ -1386,10 +1215,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   // Handlers
   const handleNewSession = useCallback(async () => {
-    console.log(
-      '[DEBUG] handleNewSession called, current sessions:',
-      sessions.length
-    );
     try {
       const body: Record<string, any> = {
         name: 'New Chat',
@@ -1836,7 +1661,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const handleStartEdit = useCallback((messageId: string, content: string) => {
     setEditingMessageId(messageId);
     setEditingContent(content);
-    setUserMenuOpenId(null);
   }, []);
 
   // Cancel editing
@@ -2121,7 +1945,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const handleCopyUserMessage = useCallback(async (content: string) => {
     try {
       await navigator.clipboard.writeText(content);
-      setUserMenuOpenId(null);
     } catch (err) {
       console.error('Failed to copy message', err);
     }
@@ -2342,14 +2165,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   // Stop TTS function - immediately stops all audio and cancels pending requests
   const stopTTS = useCallback(() => {
-    console.log('[TTS] Stopping all audio...');
-
     // Mark as intentionally stopped to prevent fallback TTS
     ttsStoppedIntentionallyRef.current = true;
 
     // FIRST: Abort any pending TTS fetch requests
     if (ttsAbortControllerRef.current) {
-      console.log('[TTS] Aborting pending TTS request');
       ttsAbortControllerRef.current.abort();
       ttsAbortControllerRef.current = null;
     }
@@ -2371,7 +2191,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     }
     setSpeakingMessageId(null);
     speakingMessageIdRef.current = null;
-    console.log('[TTS] Stopped');
   }, []);
 
   const handleListenMessage = useCallback(
@@ -2380,20 +2199,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
       // Use ref for immediate state check (avoids stale closure)
       const currentlySpeaking = speakingMessageIdRef.current;
-      console.log(
-        '[TTS] handleListenMessage called, messageId:',
-        messageId,
-        'currently speaking:',
-        currentlySpeaking
-      );
 
       // If ANY audio is speaking, stop it first
       if (currentlySpeaking) {
-        console.log('[TTS] Stopping current audio');
         stopTTS();
         // If clicking the same message, just stop (don't restart)
         if (currentlySpeaking === messageId) {
-          console.log('[TTS] Same message - just stopping');
           return;
         }
         // Small delay to ensure audio is fully stopped before starting new
@@ -2423,7 +2234,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
       // Try ElevenLabs first, fall back to browser TTS
       try {
-        console.log('Attempting ElevenLabs TTS...');
         const response = await fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2433,30 +2243,18 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
         // Check if request was aborted while waiting
         if (currentAbortController.signal.aborted) {
-          console.log('[TTS] Request was aborted, not playing audio');
           return;
         }
 
         if (response.ok) {
-          console.log('ElevenLabs TTS successful, creating audio...');
           const audioBlob = await response.blob();
 
           // Check again if aborted during blob read
           if (currentAbortController.signal.aborted) {
-            console.log(
-              '[TTS] Request was aborted after blob, not playing audio'
-            );
             return;
           }
 
-          console.log(
-            'Audio blob size:',
-            audioBlob.size,
-            'type:',
-            audioBlob.type
-          );
           const audioUrl = URL.createObjectURL(audioBlob);
-          console.log('Audio URL created:', audioUrl);
           const audio = new Audio(audioUrl);
           ttsAudioRef.current = audio;
 
@@ -2471,9 +2269,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
             // Only fallback to browser TTS if NOT intentionally stopped
             if (!ttsStoppedIntentionallyRef.current) {
-              console.log(
-                '[TTS] Unintentional error, falling back to browser TTS'
-              );
               setSpeakingMessageId(null);
               speakingMessageIdRef.current = null;
               if ('speechSynthesis' in window) {
@@ -2489,14 +2284,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 window.speechSynthesis.speak(utterance);
               }
             } else {
-              console.log(
-                '[TTS] Intentionally stopped, NOT falling back to browser TTS'
-              );
+              // Intentionally stopped — don't fallback
             }
           };
 
           audio.onended = () => {
-            console.log('Audio playback ended');
             URL.revokeObjectURL(audioUrl);
             ttsAudioRef.current = null;
             setSpeakingMessageId(null);
@@ -2504,12 +2296,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           };
 
           audio.oncanplaythrough = () => {
-            console.log('Audio can play through, starting playback...');
+            // Ready to play
           };
 
           try {
             await audio.play();
-            console.log('Audio playback started successfully');
             return;
           } catch (playError) {
             console.error('Audio play() failed:', playError);
@@ -2529,7 +2320,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       } catch (err: any) {
         // Don't treat abort as an error - it's intentional
         if (err?.name === 'AbortError') {
-          console.log('[TTS] Request aborted (user clicked stop)');
           return;
         }
         console.warn('ElevenLabs TTS error:', err);
@@ -2538,7 +2328,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       }
 
       // Fallback to browser speechSynthesis
-      console.log('Using browser TTS fallback');
       if ('speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(cleanText);
         utterance.rate = 0.9;
@@ -2551,12 +2340,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           speakingMessageIdRef.current = null;
         };
 
-        utterance.onstart = () => {
-          console.log('Speech synthesis started');
-        };
-
         utterance.onend = () => {
-          console.log('Speech synthesis ended');
           setSpeakingMessageId(null);
           speakingMessageIdRef.current = null;
         };
@@ -2583,13 +2367,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       // even if their messages haven't been fetched into local state yet.
       const hasLocalId = /^session-\d+$/.test(activeSession.id);
       const isNewLocalSession = hasLocalId;
-
-      console.log('[DEBUG] sendMessageWithText:', {
-        activeSessionId: activeSession.id,
-        isNewLocalSession,
-        hasLocalId,
-        sessionsCount: sessions.length,
-      });
 
       let sessionIdToUse = activeSession.id;
       if (authState.isAuthenticated && isNewLocalSession) {
@@ -3060,14 +2837,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     ]
   );
 
-  // Send message from voice chat
-  const handleVoiceMessage = useCallback(
-    async (text: string): Promise<void> => {
-      await sendMessageWithText(text, []);
-    },
-    [sendMessageWithText]
-  );
-
   // ═══════════════════════════════════════════════════════════════
   // MODE-SPECIFIC HANDLERS
   // ═══════════════════════════════════════════════════════════════
@@ -3321,7 +3090,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       <div className="flex flex-col h-full">
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
-          {activeSession?.messages.map((message) => (
+          {activeSession?.messages.map((message) => {
+            // Extract media images once per message (avoid double-processing on every render)
+            const { cleanContent: messageCleanContent, images: messageImages } = extractMediaImages(message.content);
+
+            return (
             <div
               key={message.id}
               className={`flex ${
@@ -3380,12 +3153,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
                   {/* Render extracted media images (S3 URLs or DALL-E URLs) */}
                   {(() => {
-                    const { images } = extractMediaImages(message.content);
-                    if (images.length === 0) return null;
+                    if (messageImages.length === 0) return null;
 
                     return (
                       <div className="mb-3 space-y-3">
-                        {images.map((image, idx) => (
+                        {messageImages.map((image, idx) => (
                           <div key={idx} className="relative group">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -3700,14 +3472,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           );
                         },
                         // Custom list item with colorful number badge
-                        li({ children, ordered, index, ...props }) {
+                        li({ children, ...props }: any) {
                           // Check if parent is ordered list by looking at context
                           const isOrdered =
                             (props as any).node?.parent?.tagName === 'ol';
-                          if (isOrdered || ordered) {
+                          if (isOrdered) {
                             const num =
                               (props as any).node?.position?.start?.line ||
-                              index ||
                               0;
                             return (
                               <li className="flex items-start gap-3" {...props}>
@@ -3743,7 +3514,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         },
                         // Custom link styling for readability in both themes
                         // File download links trigger direct download; others show confirmation dialog
-                        a({ children, href, ...props }) {
+                        a({ children, href, ...props }: any) {
                           if (!href) {
                             return <span {...props}>{children}</span>;
                           }
@@ -3953,8 +3724,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     >
                       {(() => {
                         const cleaned = message.role === 'assistant'
-                          ? cleanRoleplayActions(extractMediaImages(message.content).cleanContent)
-                          : extractMediaImages(message.content).cleanContent;
+                          ? cleanRoleplayActions(messageCleanContent)
+                          : messageCleanContent;
                         return cleaned;
                       })()}
                     </ReactMarkdown>
@@ -4129,7 +3900,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 )}
               </div>
             </div>
-          ))}
+          );
+          })}
 
           {isLoading && (
             <div className="flex justify-start">

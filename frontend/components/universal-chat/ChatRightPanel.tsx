@@ -11,8 +11,6 @@ import {
 import CanvasMode from './canvas-build/CanvasMode';
 
 interface ChatRightPanelProps {
-  isCollapsed?: boolean;
-  onToggleCollapse?: () => void;
   theme?: 'default' | 'neural';
   isDarkMode?: boolean;
   agentId?: string;
@@ -24,8 +22,6 @@ interface ChatRightPanelProps {
 }
 
 export default function ChatRightPanel({
-  isCollapsed = false,
-  onToggleCollapse,
   theme = 'default',
   isDarkMode = false,
   agentId,

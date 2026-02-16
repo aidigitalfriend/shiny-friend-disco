@@ -14,7 +14,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { getCanvasSessionId, getCanvasStorageKey } from '../../../../lib/sessionManager';
+import { getCanvasSessionId } from '../../../../lib/sessionManager';
 
 export interface CanvasProject {
   id: string;
@@ -161,8 +161,6 @@ export function useCanvasProjects(
       const legacyChat = localStorage.getItem(LEGACY_CHAT_STORAGE_KEY);
       
       if (legacyProjects || legacyChat) {
-        console.log('[Canvas] Migrating legacy data to user-scoped storage');
-        
         // Note: We don't migrate automatically to prevent data cross-contamination
         // The user will start fresh with their own data
         localStorage.setItem(migrationKey, 'true');
@@ -250,7 +248,6 @@ export function useCanvasProjects(
 
       if (response.ok) {
         const data = await response.json();
-        console.log('[Canvas] Project saved to backend:', data.projectId || projectId);
         return { success: true, projectId: data.projectId || projectId };
       }
     } catch (err) {
@@ -341,7 +338,6 @@ export function useCanvasProjects(
       });
 
       if (response.ok) {
-        console.log('[Canvas] Project updated in backend:', projectId);
         return true;
       }
     } catch (err) {
@@ -360,7 +356,6 @@ export function useCanvasProjects(
       for (const project of projects) {
         await saveProject(project);
       }
-      console.log('[Canvas] All projects synced to backend');
     } catch (err) {
       console.error('[Canvas] Sync failed:', err);
     } finally {

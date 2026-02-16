@@ -11,14 +11,11 @@
  */
 
 import type {
-  ProjectFile,
   ProjectPage,
   FileLanguage,
   ProjectFramework,
   DeployProvider,
   BuildError,
-  BuildInfo,
-  DeploymentInfo,
 } from './canvas-types';
 
 // =============================================================================

@@ -16,7 +16,6 @@ import type {
   DeploymentInfo,
   DeployConfig,
   ProjectFile,
-  BuildError,
 } from '../types/canvas-types';
 
 interface UseDeploymentResult {
