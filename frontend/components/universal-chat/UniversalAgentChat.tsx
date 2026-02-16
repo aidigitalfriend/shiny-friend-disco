@@ -4292,7 +4292,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               </button>
 
               {modeMenuOpen && (
-                <div className="absolute bottom-full left-0 mb-1 w-52 bg-white rounded-xl border border-neural-200 shadow-lg z-50 overflow-hidden">
+                <div className="absolute bottom-full left-0 mb-1 w-56 bg-white rounded-xl border border-neural-200 shadow-2xl z-[100] overflow-hidden ring-1 ring-black/5 backdrop-blur-none"
+                  style={{ boxShadow: '0 -4px 24px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)' }}
+                >
                   {[
                     { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Chat', desc: 'Full AI assistant', color: 'text-brand-600', bgActive: 'bg-brand-50' },
                     { id: 'images' as const, icon: PhotoIcon, label: 'Images', desc: 'DALL-E 3 generation', color: 'text-purple-600', bgActive: 'bg-purple-50' },
