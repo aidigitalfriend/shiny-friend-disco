@@ -86,6 +86,7 @@ model User {
   appHostingPlans      AppHostingPlan[]
   appUsageRecords      AppUsageRecord[]
   memoryProfile        UserMemoryProfile?
+  preferences          UserPreferences?
 
   @@index([email])
   @@index([sessionId])
@@ -1731,4 +1732,35 @@ model UserMemoryProfile {
 
   @@index([userId])
   @@map("user_memory_profiles")
+}
+
+// ============================================
+// USER PREFERENCES - All client-side prefs stored in DB
+// ============================================
+
+model UserPreferences {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  
+  // Per-agent chat settings: { "agentId": { temperature, maxTokens, mode, systemPrompt } }
+  agentSettings Json @default("{}")
+  
+  // Per-agent chat themes: { "agentId": "default" | "neural" }
+  agentThemes   Json @default("{}")
+  
+  // Global site theme: "light" | "dark"
+  siteTheme     String @default("light")
+  
+  // Chat history stored in DB (JSONB) — keyed by agentId
+  // Each entry: { sessions: { sessionId: { id, name, messages, lastUpdated } }, activeSessionId }
+  chatHistory   Json @default("{}")
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relation
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_preferences")
 }

@@ -24,14 +24,21 @@ export default function ThemeToggle() {
   const toggleTheme = () => {
     const newTheme = !isDark;
     setIsDark(newTheme);
+    const themeStr = newTheme ? 'dark' : 'light';
     
     if (newTheme) {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
     } else {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
     }
+    localStorage.setItem('theme', themeStr);
+    // Persist to DB
+    fetch('/api/user/preferences/site-theme', {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ theme: themeStr }),
+    }).catch(() => {});
   };
 
   return (

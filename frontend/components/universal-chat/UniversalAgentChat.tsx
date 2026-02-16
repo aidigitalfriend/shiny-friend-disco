@@ -942,30 +942,69 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     model: agent.aiProvider?.model || 'claude-sonnet-4-20250514',
   });
 
-  // Load persisted settings per agent (only non-provider settings)
+  // Load persisted settings per agent (from DB with localStorage fallback)
+  const settingsLoadedRef = useRef(false);
   useEffect(() => {
     if (typeof window === 'undefined') return;
     setHasSpeechRecognition(!!getSpeechRecognition());
+
+    // Load from localStorage first (instant)
     const saved = localStorage.getItem(`agent-settings-${agent.id}`);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        // Only restore user preferences, NOT provider/model (those come from agent config)
         const { provider: _p, model: _m, ...safeSettings } = parsed;
         setSettings((prev) => ({ ...prev, ...safeSettings }));
       } catch (err) {
         console.error('Failed to parse saved settings', err);
       }
     }
+
+    // Then load from DB (overrides localStorage if available)
+    if (!settingsLoadedRef.current) {
+      settingsLoadedRef.current = true;
+      (async () => {
+        try {
+          const res = await fetch('/api/user/preferences', { credentials: 'include' });
+          if (res.ok) {
+            const json = await res.json();
+            if (json.success && json.data?.agentSettings?.[agent.id]) {
+              const dbSettings = json.data.agentSettings[agent.id];
+              const { provider: _p, model: _m, ...safeSettings } = dbSettings;
+              setSettings((prev) => ({ ...prev, ...safeSettings }));
+              // Sync to localStorage
+              try { localStorage.setItem(`agent-settings-${agent.id}`, JSON.stringify({ ...settings, ...safeSettings })); } catch {}
+            }
+          }
+        } catch {
+          // Fallback to localStorage (already loaded above)
+        }
+      })();
+    }
   }, [agent.id]);
 
-  // Persist settings
+  // Persist settings (localStorage + debounced DB save)
+  const settingsSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (typeof window === 'undefined') return;
     localStorage.setItem(
       `agent-settings-${agent.id}`,
       JSON.stringify(settings)
     );
+    // Debounced DB save
+    if (settingsSaveTimerRef.current) clearTimeout(settingsSaveTimerRef.current);
+    settingsSaveTimerRef.current = setTimeout(async () => {
+      try {
+        await fetch(`/api/user/preferences/agent-settings/${encodeURIComponent(agent.id)}`, {
+          method: 'PUT',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(settings),
+        });
+      } catch {
+        // Silent fail — localStorage has the data
+      }
+    }, 800);
   }, [settings, agent.id]);
 
   // Live timer for stream analytics elapsed time
