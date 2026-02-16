@@ -1755,6 +1755,15 @@ model UserPreferences {
   // Each entry: { sessions: { sessionId: { id, name, messages, lastUpdated } }, activeSessionId }
   chatHistory   Json @default("{}")
   
+  // Per-agent canvas chat messages: { "agentId": [{ id, role, content, timestamp }] }
+  canvasMessages Json @default("{}")
+  
+  // UI state flags: { "canvas_sidebar_animated_agentId": true, "canvas_migrated": true, ... }
+  uiFlags        Json @default("{}")
+  
+  // Per-message feedback: { "messageId": "up" | "down" }
+  messageFeedback Json @default("{}")
+  
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

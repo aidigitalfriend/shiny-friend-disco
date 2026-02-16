@@ -68,10 +68,6 @@ const getChatStorageKey = (userId: string | null, agentId?: string) => {
   return `canvasMessages_${baseId}`;
 };
 
-// Legacy key for migration
-const LEGACY_STORAGE_KEY = 'canvasHistory';
-const LEGACY_CHAT_STORAGE_KEY = 'canvasMessages';
-
 export function useCanvasProjects(
   userIdOrOptions?: string | null | UseCanvasProjectsOptions
 ): UseCanvasProjectsResult {
@@ -148,26 +144,47 @@ export function useCanvasProjects(
     loadProjects();
   }, [currentUserId, STORAGE_KEY]);
 
-  // Migrate legacy data on user login (one-time migration)
+  // Mark legacy migration via DB + localStorage (one-time)
   useEffect(() => {
     if (typeof window === 'undefined' || !currentUserId) return;
     
     const migrationKey = `canvas_migrated_${currentUserId}`;
-    if (localStorage.getItem(migrationKey)) return;
-    
-    try {
-      // Check for legacy data
-      const legacyProjects = localStorage.getItem(LEGACY_STORAGE_KEY);
-      const legacyChat = localStorage.getItem(LEGACY_CHAT_STORAGE_KEY);
-      
-      if (legacyProjects || legacyChat) {
-        // Note: We don't migrate automatically to prevent data cross-contamination
-        // The user will start fresh with their own data
-        localStorage.setItem(migrationKey, 'true');
+
+    const checkMigration = async () => {
+      // Check DB first
+      try {
+        const res = await fetch('/api/user/preferences', { credentials: 'include' });
+        if (res.ok) {
+          const data = await res.json();
+          const flags = data?.data?.uiFlags || {};
+          if (flags[migrationKey]) {
+            localStorage.setItem(migrationKey, 'true');
+            return;
+          }
+        }
+      } catch { /* fall through */ }
+
+      // Check localStorage
+      if (localStorage.getItem(migrationKey)) {
+        // Sync to DB
+        fetch('/api/user/preferences/ui-flags', {
+          method: 'PUT', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ [migrationKey]: true }),
+        }).catch(() => {});
+        return;
       }
-    } catch (err) {
-      console.error('[Canvas] Migration check failed:', err);
-    }
+
+      // Mark as migrated in both
+      localStorage.setItem(migrationKey, 'true');
+      fetch('/api/user/preferences/ui-flags', {
+        method: 'PUT', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [migrationKey]: true }),
+      }).catch(() => {});
+    };
+
+    checkMigration();
   }, [currentUserId]);
 
   // Save projects to localStorage whenever they change
@@ -376,27 +393,51 @@ export function useCanvasProjects(
   };
 }
 
-// Export chat history helpers (user/session-scoped)
-export function loadChatHistory(userId?: string | null, agentId?: string): ChatMessage[] {
+// Export chat history helpers (DB + localStorage)
+export async function loadChatHistory(userId?: string | null, agentId?: string): Promise<ChatMessage[]> {
+  const effectiveAgentId = agentId && agentId !== 'default' ? agentId : 'default';
+
+  // Try DB first
+  try {
+    const res = await fetch(`/api/user/preferences/canvas-messages/${effectiveAgentId}`, {
+      credentials: 'include',
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && Array.isArray(data.messages) && data.messages.length > 0) {
+        // Update localStorage cache
+        const key = getChatStorageKey(userId ?? null, agentId);
+        try { localStorage.setItem(key, JSON.stringify(data.messages)); } catch {}
+        return data.messages;
+      }
+    }
+  } catch { /* fall through */ }
+
+  // Fallback to localStorage
   if (typeof window === 'undefined') return [];
   const key = getChatStorageKey(userId ?? null, agentId);
   try {
     const stored = localStorage.getItem(key);
-    if (stored) {
-      return JSON.parse(stored);
-    }
-  } catch (err) {
-    console.error('[Canvas] Failed to load chat history:', err);
-  }
+    if (stored) return JSON.parse(stored);
+  } catch {}
   return [];
 }
 
 export function saveChatHistory(messages: ChatMessage[], userId?: string | null, agentId?: string): void {
   if (typeof window === 'undefined') return;
   const key = getChatStorageKey(userId ?? null, agentId);
+
+  // Immediate: localStorage
   try {
     localStorage.setItem(key, JSON.stringify(messages));
-  } catch (err) {
-    console.error('[Canvas] Failed to save chat history:', err);
-  }
+  } catch {}
+
+  // Fire-and-forget: DB
+  const effectiveAgentId = agentId && agentId !== 'default' ? agentId : 'default';
+  fetch(`/api/user/preferences/canvas-messages/${effectiveAgentId}`, {
+    method: 'PUT',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages }),
+  }).catch(() => {});
 }

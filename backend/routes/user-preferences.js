@@ -63,6 +63,9 @@ router.get('/', async (req, res) => {
           agentThemes: {},
           siteTheme: 'light',
           chatHistory: {},
+          canvasMessages: {},
+          uiFlags: {},
+          messageFeedback: {},
         },
       });
     }
@@ -74,6 +77,9 @@ router.get('/', async (req, res) => {
         agentThemes: safeJsonParse(prefs.agentThemes, {}),
         siteTheme: prefs.siteTheme || 'light',
         chatHistory: safeJsonParse(prefs.chatHistory, {}),
+        canvasMessages: safeJsonParse(prefs.canvasMessages, {}),
+        uiFlags: safeJsonParse(prefs.uiFlags, {}),
+        messageFeedback: safeJsonParse(prefs.messageFeedback, {}),
       },
     });
   } catch (error) {
@@ -183,6 +189,119 @@ router.put('/site-theme', async (req, res) => {
   } catch (error) {
     console.error('[user-preferences] site-theme error:', error.message);
     res.status(500).json({ success: false, message: 'Failed to save site theme' });
+  }
+});
+
+// ── GET /api/user/preferences/canvas-messages/:agentId ──────────
+// Load canvas chat messages for a specific agent
+router.get('/canvas-messages/:agentId', async (req, res) => {
+  try {
+    const { agentId } = req.params;
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const all = prefs ? safeJsonParse(prefs.canvasMessages, {}) : {};
+    res.json({ success: true, messages: all[agentId] || [] });
+  } catch (error) {
+    console.error('[user-preferences] canvas-messages GET error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to load canvas messages' });
+  }
+});
+
+// ── PUT /api/user/preferences/canvas-messages/:agentId ──────────
+// Save canvas chat messages for a specific agent
+router.put('/canvas-messages/:agentId', async (req, res) => {
+  try {
+    const { agentId } = req.params;
+    const { messages } = req.body;
+
+    if (!Array.isArray(messages)) {
+      return res.status(400).json({ success: false, message: 'messages must be an array' });
+    }
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const current = prefs ? safeJsonParse(prefs.canvasMessages, {}) : {};
+    current[agentId] = messages;
+
+    await prisma.userPreferences.upsert({
+      where: { userId: req.userId },
+      update: { canvasMessages: JSON.stringify(current) },
+      create: { userId: req.userId, canvasMessages: JSON.stringify(current) },
+    });
+
+    res.json({ success: true, message: 'Canvas messages saved' });
+  } catch (error) {
+    console.error('[user-preferences] canvas-messages PUT error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to save canvas messages' });
+  }
+});
+
+// ── PUT /api/user/preferences/ui-flags ──────────────────────────
+// Merge UI state flags (sidebar animation, migration markers, etc.)
+router.put('/ui-flags', async (req, res) => {
+  try {
+    const flags = req.body; // { key: value, ... }
+
+    if (!flags || typeof flags !== 'object') {
+      return res.status(400).json({ success: false, message: 'Body must be a JSON object' });
+    }
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const current = prefs ? safeJsonParse(prefs.uiFlags, {}) : {};
+    Object.assign(current, flags);
+
+    await prisma.userPreferences.upsert({
+      where: { userId: req.userId },
+      update: { uiFlags: JSON.stringify(current) },
+      create: { userId: req.userId, uiFlags: JSON.stringify(current) },
+    });
+
+    res.json({ success: true, message: 'UI flags saved' });
+  } catch (error) {
+    console.error('[user-preferences] ui-flags error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to save UI flags' });
+  }
+});
+
+// ── PUT /api/user/preferences/message-feedback ──────────────────
+// Save thumbs up/down feedback per message: { messageId: 'up' | 'down' | null }
+router.put('/message-feedback', async (req, res) => {
+  try {
+    const { messageId, feedback } = req.body; // feedback: 'up' | 'down' | null
+
+    if (!messageId || typeof messageId !== 'string') {
+      return res.status(400).json({ success: false, message: 'messageId is required' });
+    }
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const current = prefs ? safeJsonParse(prefs.messageFeedback, {}) : {};
+
+    if (feedback === null) {
+      delete current[messageId];
+    } else {
+      current[messageId] = feedback;
+    }
+
+    await prisma.userPreferences.upsert({
+      where: { userId: req.userId },
+      update: { messageFeedback: JSON.stringify(current) },
+      create: { userId: req.userId, messageFeedback: JSON.stringify(current) },
+    });
+
+    res.json({ success: true, message: 'Feedback saved' });
+  } catch (error) {
+    console.error('[user-preferences] message-feedback error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to save feedback' });
   }
 });
 

@@ -859,6 +859,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               // Sync to localStorage
               try { localStorage.setItem(`agent-settings-${agent.id}`, JSON.stringify({ ...settings, ...safeSettings })); } catch {}
             }
+            // Also load message feedback from DB
+            if (json.success && json.data?.messageFeedback) {
+              setMessageFeedback(json.data.messageFeedback);
+            }
           }
         } catch {
           // Fallback to localStorage (already loaded above)
@@ -1322,12 +1326,20 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   const handleFeedback = useCallback(
     (messageId: string, type: 'up' | 'down') => {
+      const newValue = messageFeedback[messageId] === type ? null : type;
       setMessageFeedback((prev) => ({
         ...prev,
-        [messageId]: prev[messageId] === type ? null : type,
+        [messageId]: newValue,
       }));
+      // Persist to DB
+      fetch('/api/user/preferences/message-feedback', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messageId, feedback: newValue }),
+      }).catch(() => {});
     },
-    []
+    [messageFeedback]
   );
 
   const handleCopyMessage = useCallback(async (id: string, content: string) => {

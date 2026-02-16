@@ -1095,37 +1095,73 @@ export default function CanvasMode({
     activeFilePath: selectedFile?.path ?? null,
   });
 
-  // Restore chat messages once when opened, or seed with welcome message (user-scoped)
+  // Debounce timer ref for DB saves
+  const dbSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isInitialLoadRef = useRef(true);
+
+  // Restore chat messages once when opened — DB first, localStorage fallback (user-scoped)
   useEffect(() => {
     if (!isOpen || hasLoadedMessages.current) return;
     hasLoadedMessages.current = true;
     if (typeof window === 'undefined') return;
 
-    try {
-      const storageKey = getMessagesStorageKey();
-      const stored = localStorage.getItem(storageKey);
-      if (stored) {
-        const parsed: ChatMessage[] = JSON.parse(stored).map((m: any) => ({
-          ...m,
-          timestamp: m.timestamp ? new Date(m.timestamp) : new Date(),
-        }));
-        if (parsed.length > 0) {
-          setMessages(parsed);
-          return;
-        }
-      }
-    } catch (err) {
-      console.error('Failed to load messages', err);
-    }
+    const loadMessages = async () => {
+      const effectiveAgentId = agentId && agentId !== 'default' ? agentId : 'default';
 
-    setMessages([
-      {
-        id: '1',
-        role: 'assistant',
-        content: `Hey there! 👋 I'm super excited to help you build something awesome today!\n\nSo what's on your mind? Got a cool idea brewing? Whether it's a slick landing page, a fancy dashboard, or even just a quick component - I'm all ears! 🎨\n\nOh and pro tip: you can also drop a screenshot of any design and I'll turn it into code for you! ✨\n\nWhat are we creating?`,
-        timestamp: new Date(),
-      },
-    ]);
+      // 1. Try loading from DB first (authenticated users)
+      try {
+        const res = await fetch(`/api/user/preferences/canvas-messages/${effectiveAgentId}`, {
+          credentials: 'include',
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.messages) && data.messages.length > 0) {
+            const parsed: ChatMessage[] = data.messages.map((m: any) => ({
+              ...m,
+              timestamp: m.timestamp ? new Date(m.timestamp) : new Date(),
+            }));
+            isInitialLoadRef.current = false;
+            setMessages(parsed);
+            // Update localStorage cache
+            const storageKey = getMessagesStorageKey();
+            localStorage.setItem(storageKey, JSON.stringify(data.messages));
+            return;
+          }
+        }
+      } catch { /* DB unavailable, fall through to localStorage */ }
+
+      // 2. Fallback to localStorage
+      try {
+        const storageKey = getMessagesStorageKey();
+        const stored = localStorage.getItem(storageKey);
+        if (stored) {
+          const parsed: ChatMessage[] = JSON.parse(stored).map((m: any) => ({
+            ...m,
+            timestamp: m.timestamp ? new Date(m.timestamp) : new Date(),
+          }));
+          if (parsed.length > 0) {
+            isInitialLoadRef.current = false;
+            setMessages(parsed);
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load messages', err);
+      }
+
+      // 3. Seed with welcome message
+      isInitialLoadRef.current = false;
+      setMessages([
+        {
+          id: '1',
+          role: 'assistant',
+          content: `Hey there! 👋 I'm super excited to help you build something awesome today!\n\nSo what's on your mind? Got a cool idea brewing? Whether it's a slick landing page, a fancy dashboard, or even just a quick component - I'm all ears! 🎨\n\nOh and pro tip: you can also drop a screenshot of any design and I'll turn it into code for you! ✨\n\nWhat are we creating?`,
+          timestamp: new Date(),
+        },
+      ]);
+    };
+
+    loadMessages();
   }, [isOpen]);
 
   // Auto-scroll chat
@@ -1166,43 +1202,67 @@ export default function CanvasMode({
     };
   }, [isOpen]);
 
-  // Sidebar discovery animation - runs once on first canvas open (user-scoped)
+  // Sidebar discovery animation - runs once on first canvas open (DB + localStorage)
   useEffect(() => {
     if (!isOpen) return;
 
-    // Check if user has already seen the animation
     const sidebarKey = getSidebarAnimatedKey();
-    const hasSeen = localStorage.getItem(sidebarKey);
-    if (hasSeen) {
-      setHasSeenSidebarAnimation(true);
-      return;
-    }
 
-    // Animation sequence: highlight each sidebar item with delay
-    // 0: logo, 1: new, 2: chat, 3: templates, 4: files, 5: preview,
-    // 6: desktop, 7: tablet, 8: mobile, 9: code, 10: split, 11: history, 12: settings
-    const totalItems = 13;
-    let currentIndex = 0;
+    // Check DB first, then localStorage
+    const checkAndAnimate = async () => {
+      // Check DB
+      try {
+        const res = await fetch('/api/user/preferences', { credentials: 'include' });
+        if (res.ok) {
+          const data = await res.json();
+          const flags = data?.data?.uiFlags || {};
+          if (flags[sidebarKey]) {
+            setHasSeenSidebarAnimation(true);
+            localStorage.setItem(sidebarKey, 'true');
+            return;
+          }
+        }
+      } catch { /* fall through */ }
 
-    const animateNext = () => {
-      if (currentIndex < totalItems) {
-        setSidebarHighlightIndex(currentIndex);
-        currentIndex++;
-        setTimeout(animateNext, 400);
-      } else {
-        // Animation complete
-        setSidebarHighlightIndex(null);
+      // Check localStorage
+      const hasSeen = localStorage.getItem(sidebarKey);
+      if (hasSeen) {
         setHasSeenSidebarAnimation(true);
-        localStorage.setItem(sidebarKey, 'true');
+        // Sync to DB
+        fetch('/api/user/preferences/ui-flags', {
+          method: 'PUT', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ [sidebarKey]: true }),
+        }).catch(() => {});
+        return;
       }
+
+      // Run animation
+      const totalItems = 13;
+      let currentIndex = 0;
+
+      const animateNext = () => {
+        if (currentIndex < totalItems) {
+          setSidebarHighlightIndex(currentIndex);
+          currentIndex++;
+          setTimeout(animateNext, 400);
+        } else {
+          setSidebarHighlightIndex(null);
+          setHasSeenSidebarAnimation(true);
+          localStorage.setItem(sidebarKey, 'true');
+          // Save to DB
+          fetch('/api/user/preferences/ui-flags', {
+            method: 'PUT', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ [sidebarKey]: true }),
+          }).catch(() => {});
+        }
+      };
+
+      setTimeout(() => animateNext(), 1500);
     };
 
-    // Start animation after a short delay
-    const startTimer = setTimeout(() => {
-      animateNext();
-    }, 1500);
-
-    return () => clearTimeout(startTimer);
+    checkAndAnimate();
   }, [isOpen]);
 
   // =============================================================================
@@ -1303,25 +1363,37 @@ export default function CanvasMode({
   // Note: History is now loaded via useCanvasProjects hook (backend + localStorage sync)
   // The historyEntries is derived from canvasProjects in the hook
 
-  // Persist chat messages to localStorage (user-scoped)
+  // Persist chat messages to localStorage (immediate) + DB (debounced 1s)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || isInitialLoadRef.current) return;
+    const serializedMessages = messages.map((m) => ({
+      ...m,
+      timestamp:
+        m.timestamp instanceof Date
+          ? m.timestamp.toISOString()
+          : m.timestamp,
+    }));
+
+    // Immediate: localStorage
     try {
-      const serialized = JSON.stringify(
-        messages.map((m) => ({
-          ...m,
-          timestamp:
-            m.timestamp instanceof Date
-              ? m.timestamp.toISOString()
-              : m.timestamp,
-        }))
-      );
       const storageKey = getMessagesStorageKey();
-      localStorage.setItem(storageKey, serialized);
+      localStorage.setItem(storageKey, JSON.stringify(serializedMessages));
     } catch (err) {
-      console.error('Failed to save messages', err);
+      console.error('Failed to save messages to localStorage', err);
     }
-  }, [messages, getMessagesStorageKey]);
+
+    // Debounced: DB save (1 second)
+    if (dbSaveTimerRef.current) clearTimeout(dbSaveTimerRef.current);
+    dbSaveTimerRef.current = setTimeout(() => {
+      const effectiveAgentId = agentId && agentId !== 'default' ? agentId : 'default';
+      fetch(`/api/user/preferences/canvas-messages/${effectiveAgentId}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: serializedMessages }),
+      }).catch(() => { /* silent — localStorage is primary fallback */ });
+    }, 1000);
+  }, [messages, getMessagesStorageKey, agentId]);
 
   const updatePreview = useCallback((code: string) => {
     if (previewRef.current) {
