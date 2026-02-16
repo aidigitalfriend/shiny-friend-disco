@@ -85,6 +85,7 @@ model User {
   canvasAssets         CanvasAsset[]
   appHostingPlans      AppHostingPlan[]
   appUsageRecords      AppUsageRecord[]
+  memoryProfile        UserMemoryProfile?
 
   @@index([email])
   @@index([sessionId])
@@ -1701,4 +1702,33 @@ model AppUsageRecord {
   @@index([periodStart, periodEnd])
   @@index([createdAt])
   @@map("app_usage_records")
+}
+
+// ============================================
+// USER MEMORY PROFILE - Auto-memory + profile settings
+// ============================================
+
+model UserMemoryProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  
+  // Profile fields
+  enabled     Boolean  @default(false)
+  userName    String   @default("")
+  language    String   @default("")
+  gender      String   @default("")
+  dateOfBirth String   @default("")
+  
+  // Auto-extracted memories stored as JSON array
+  // Each entry: { id, fact, category, createdAt }
+  memories    Json     @default("[]")
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relation
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_memory_profiles")
 }

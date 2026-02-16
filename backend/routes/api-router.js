@@ -28,6 +28,9 @@ import chatRouter from './chat.js';
 // Import Chat Sessions routes
 import chatSessionsRouter from './chat-sessions.js';
 
+// Import User Memory routes (memory profile + auto-memories)
+import userMemoryRouter from './user-memory.js';
+
 // Import Agent Memory & Tools routes
 import agentMemoryRouter from './agent-memory-routes.js';
 
@@ -196,6 +199,10 @@ router.use('/users', apiLimiter);
 router.use('/users', userRouter);
 router.use('/user', apiLimiter);
 router.use('/user', userRouter);
+
+// User memory settings (profile + auto-memories stored in DB)
+router.use('/user/memory', apiLimiter);
+router.use('/user/memory', userMemoryRouter);
 
 // ============================================
 // AGENT ROUTES

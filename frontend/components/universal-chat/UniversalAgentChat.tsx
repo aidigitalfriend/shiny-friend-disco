@@ -677,14 +677,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   // Which panel is open above input: 'quick-actions' | 'stats' | 'memory' | null (collapsed)
   const [activePanel, setActivePanel] = useState<'quick-actions' | 'stats' | 'memory' | null>(null);
 
-  // Memory settings — persisted to localStorage (global, NOT per-session)
+  // Memory settings — loaded from DB with localStorage as cache/fallback
   const [memorySettings, setMemorySettings] = useState<MemorySettings>(() => {
     if (typeof window !== 'undefined') {
       try {
         const saved = localStorage.getItem('agent-memory-settings');
         if (saved) {
           const parsed = JSON.parse(saved);
-          // Migrate: ensure all fields exist
           return {
             enabled: parsed.enabled ?? false,
             userName: parsed.userName ?? '',
@@ -699,9 +698,59 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     return { enabled: false, userName: '', language: '', gender: '', dateOfBirth: '', memories: [] };
   });
 
+  // Load memory from database on mount (overrides localStorage if available)
+  const memoryLoadedRef = useRef(false);
+  useEffect(() => {
+    if (memoryLoadedRef.current) return;
+    memoryLoadedRef.current = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/user/memory', { credentials: 'include' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            const dbSettings: MemorySettings = {
+              enabled: json.data.enabled ?? false,
+              userName: json.data.userName ?? '',
+              language: json.data.language ?? '',
+              gender: json.data.gender ?? '',
+              dateOfBirth: json.data.dateOfBirth ?? '',
+              memories: Array.isArray(json.data.memories) ? json.data.memories : [],
+            };
+            setMemorySettings(dbSettings);
+            try { localStorage.setItem('agent-memory-settings', JSON.stringify(dbSettings)); } catch {}
+          }
+        }
+      } catch {
+        // Fallback to localStorage (already loaded in initializer)
+      }
+    })();
+  }, []);
+
+  // Debounced save to database
+  const memorySaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveMemoryToDb = useCallback((settings: MemorySettings) => {
+    // Always save to localStorage immediately
+    try { localStorage.setItem('agent-memory-settings', JSON.stringify(settings)); } catch {}
+    // Debounce DB save (500ms)
+    if (memorySaveTimerRef.current) clearTimeout(memorySaveTimerRef.current);
+    memorySaveTimerRef.current = setTimeout(async () => {
+      try {
+        await fetch('/api/user/memory', {
+          method: 'PUT',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(settings),
+        });
+      } catch {
+        // Silent fail — localStorage has the data
+      }
+    }, 500);
+  }, []);
+
   const handleMemoryChange = (newSettings: MemorySettings) => {
     setMemorySettings(newSettings);
-    try { localStorage.setItem('agent-memory-settings', JSON.stringify(newSettings)); } catch {}
+    saveMemoryToDb(newSettings);
   };
 
   const handleClearMemories = () => {
