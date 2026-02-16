@@ -271,16 +271,16 @@ export default function QuickActionsPanel({
       </div>
 
       {/* CENTER: Live analytics bar */}
-      <div className="flex-1 mx-2 flex items-center gap-2 min-w-[100px] flex-shrink-0">
+      <div className="flex-1 mx-1.5 flex items-center gap-1.5 min-w-0 overflow-hidden">
         {analytics.requestActive ? (
           <>
-            <div className="flex-1 h-1.5 bg-neural-100 rounded-full overflow-hidden min-w-[60px]">
+            <div className="flex-1 h-1.5 bg-neural-100 rounded-full overflow-hidden min-w-[30px]">
               <div
                 className={`h-full rounded-full transition-all duration-150 ${getStrengthColor(analytics.tokenCount)}`}
                 style={{ width: `${getStrengthWidth(analytics.tokenCount)}%` }}
               />
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] font-mono text-neural-500 flex-shrink-0 tabular-nums">
+            <div className="flex items-center gap-1 text-[10px] font-mono text-neural-500 flex-shrink-0 tabular-nums">
               <span className="text-brand-600 font-semibold">{analytics.tokenCount} tok</span>
               <span className="text-neural-300">|</span>
               <span>{formatElapsed(analytics.elapsedMs)}</span>
@@ -293,8 +293,8 @@ export default function QuickActionsPanel({
             </div>
           </>
         ) : analytics.tokenCount > 0 ? (
-          <div className="flex items-center gap-1.5 w-full text-[10px] font-mono text-neural-400 flex-shrink-0 tabular-nums">
-            <div className="flex-1 h-1 bg-neural-100 rounded-full overflow-hidden min-w-[40px]">
+          <div className="flex items-center gap-1 w-full text-[10px] font-mono text-neural-400 flex-shrink-0 tabular-nums">
+            <div className="flex-1 h-1 bg-neural-100 rounded-full overflow-hidden min-w-[30px]">
               <div
                 className={`h-full rounded-full ${getStrengthColor(analytics.tokenCount)} opacity-50`}
                 style={{ width: `${getStrengthWidth(analytics.tokenCount)}%` }}
