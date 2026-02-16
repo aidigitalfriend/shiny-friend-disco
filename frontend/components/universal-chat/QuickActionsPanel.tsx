@@ -45,6 +45,18 @@ interface SessionStats {
   totalMessages: number;
   totalAttachments: number;
   startedAt: number;
+  // Upload breakdowns
+  imagesUploaded: number;
+  docsUploaded: number;
+  otherUploaded: number;
+  // Agent-generated file breakdowns
+  filesGenerated: number;
+  imagesGenerated: number;
+  codeGenerated: number;
+  documentsGenerated: number;
+  videosGenerated: number;
+  // Tool type breakdown
+  toolTypes: Record<string, number>;
 }
 
 interface QuickActionsPanelProps {
@@ -320,6 +332,15 @@ export default function QuickActionsPanel({
     totalMessages: 0,
     totalAttachments: 0,
     startedAt: Date.now(),
+    imagesUploaded: 0,
+    docsUploaded: 0,
+    otherUploaded: 0,
+    filesGenerated: 0,
+    imagesGenerated: 0,
+    codeGenerated: 0,
+    documentsGenerated: 0,
+    videosGenerated: 0,
+    toolTypes: {},
   };
 
   // Neither panel open — just show slim bar
@@ -335,94 +356,155 @@ export default function QuickActionsPanel({
   if (activePanel === 'stats') {
     const reqPct = Math.min((stats.totalRequests / 50) * 100, 100);
     const tokPct = Math.min((stats.totalTokens / 5000) * 100, 100);
+    const toolPct = Math.min((stats.totalToolsUsed / 30) * 100, 100);
+    const fmtTok = stats.totalTokens > 999 ? `${(stats.totalTokens / 1000).toFixed(1)}k` : String(stats.totalTokens);
+
+    // Top tool types (sorted by count)
+    const topTools = Object.entries(stats.toolTypes)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+    const maxToolCount = topTools.length > 0 ? topTools[0][1] : 1;
+
     return (
       <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
         {slimBar}
-        <div className="px-4 pt-2 pb-3">
-          {/* Gauges row */}
-          <div className="flex items-center gap-6 justify-center mb-3">
-            {/* Gauge 1: Requests */}
+        <div className="px-4 pt-2 pb-3 space-y-3">
+          {/* Gauges row — 3 gauges */}
+          <div className="flex items-center gap-5 justify-center">
+            {/* Gauge: Requests */}
             <div className="flex flex-col items-center">
-              <div className="relative w-16 h-16">
-                <svg viewBox="0 0 36 36" className="w-16 h-16 -rotate-90">
+              <div className="relative w-14 h-14">
+                <svg viewBox="0 0 36 36" className="w-14 h-14 -rotate-90">
                   <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" strokeWidth="2.5" />
-                  <circle
-                    cx="18" cy="18" r="15.9" fill="none"
-                    stroke="url(#grad-req)" strokeWidth="2.5"
-                    strokeDasharray={`${reqPct} ${100 - reqPct}`}
-                    strokeLinecap="round"
-                    className="transition-all duration-500"
-                  />
-                  <defs>
-                    <linearGradient id="grad-req" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#3b82f6" />
-                      <stop offset="100%" stopColor="#6366f1" />
-                    </linearGradient>
-                  </defs>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="url(#grad-req)" strokeWidth="2.5" strokeDasharray={`${reqPct} ${100 - reqPct}`} strokeLinecap="round" className="transition-all duration-500" />
+                  <defs><linearGradient id="grad-req" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#3b82f6" /><stop offset="100%" stopColor="#6366f1" /></linearGradient></defs>
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-sm font-bold text-neural-700 tabular-nums">{stats.totalRequests}</span>
+                  <span className="text-xs font-bold text-neural-700 tabular-nums">{stats.totalRequests}</span>
                 </div>
               </div>
-              <span className="text-[10px] font-medium text-neural-500 mt-1">Requests</span>
+              <span className="text-[9px] font-medium text-neural-500 mt-0.5">Requests</span>
             </div>
 
-            {/* Gauge 2: Tokens */}
+            {/* Gauge: Tokens */}
             <div className="flex flex-col items-center">
-              <div className="relative w-16 h-16">
-                <svg viewBox="0 0 36 36" className="w-16 h-16 -rotate-90">
+              <div className="relative w-14 h-14">
+                <svg viewBox="0 0 36 36" className="w-14 h-14 -rotate-90">
                   <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" strokeWidth="2.5" />
-                  <circle
-                    cx="18" cy="18" r="15.9" fill="none"
-                    stroke="url(#grad-tok)" strokeWidth="2.5"
-                    strokeDasharray={`${tokPct} ${100 - tokPct}`}
-                    strokeLinecap="round"
-                    className="transition-all duration-500"
-                  />
-                  <defs>
-                    <linearGradient id="grad-tok" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#10b981" />
-                      <stop offset="100%" stopColor="#06b6d4" />
-                    </linearGradient>
-                  </defs>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="url(#grad-tok)" strokeWidth="2.5" strokeDasharray={`${tokPct} ${100 - tokPct}`} strokeLinecap="round" className="transition-all duration-500" />
+                  <defs><linearGradient id="grad-tok" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#10b981" /><stop offset="100%" stopColor="#06b6d4" /></linearGradient></defs>
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-sm font-bold text-neural-700 tabular-nums">
-                    {stats.totalTokens > 999 ? `${(stats.totalTokens / 1000).toFixed(1)}k` : stats.totalTokens}
-                  </span>
+                  <span className="text-xs font-bold text-neural-700 tabular-nums">{fmtTok}</span>
                 </div>
               </div>
-              <span className="text-[10px] font-medium text-neural-500 mt-1">Tokens</span>
+              <span className="text-[9px] font-medium text-neural-500 mt-0.5">Tokens</span>
+            </div>
+
+            {/* Gauge: Tools */}
+            <div className="flex flex-col items-center">
+              <div className="relative w-14 h-14">
+                <svg viewBox="0 0 36 36" className="w-14 h-14 -rotate-90">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e5e7eb" strokeWidth="2.5" />
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="url(#grad-tool)" strokeWidth="2.5" strokeDasharray={`${toolPct} ${100 - toolPct}`} strokeLinecap="round" className="transition-all duration-500" />
+                  <defs><linearGradient id="grad-tool" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#f59e0b" /><stop offset="100%" stopColor="#ef4444" /></linearGradient></defs>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-xs font-bold text-neural-700 tabular-nums">{stats.totalToolsUsed}</span>
+                </div>
+              </div>
+              <span className="text-[9px] font-medium text-neural-500 mt-0.5">Tools</span>
             </div>
           </div>
 
-          {/* Digital stats row */}
-          <div className="grid grid-cols-4 gap-2">
-            <div className="bg-neural-50 rounded-lg px-2.5 py-2 text-center">
-              <div className="text-lg font-bold text-brand-600 tabular-nums leading-tight">{stats.totalMessages}</div>
-              <div className="text-[9px] font-medium text-neural-400 uppercase tracking-wider">Messages</div>
+          {/* Core counters row */}
+          <div className="grid grid-cols-4 gap-1.5">
+            <div className="bg-neural-50 rounded-lg px-2 py-1.5 text-center">
+              <div className="text-base font-bold text-brand-600 tabular-nums leading-tight">{stats.totalMessages}</div>
+              <div className="text-[8px] font-medium text-neural-400 uppercase tracking-wider">Messages</div>
             </div>
-            <div className="bg-neural-50 rounded-lg px-2.5 py-2 text-center">
-              <div className="text-lg font-bold text-accent-600 tabular-nums leading-tight">{stats.totalRequests}</div>
-              <div className="text-[9px] font-medium text-neural-400 uppercase tracking-wider">Requests</div>
+            <div className="bg-neural-50 rounded-lg px-2 py-1.5 text-center">
+              <div className="text-base font-bold text-accent-600 tabular-nums leading-tight">{stats.totalRequests}</div>
+              <div className="text-[8px] font-medium text-neural-400 uppercase tracking-wider">Requests</div>
             </div>
-            <div className="bg-neural-50 rounded-lg px-2.5 py-2 text-center">
-              <div className="text-lg font-bold text-green-600 tabular-nums leading-tight">
-                {stats.totalTokens > 999 ? `${(stats.totalTokens / 1000).toFixed(1)}k` : stats.totalTokens}
-              </div>
-              <div className="text-[9px] font-medium text-neural-400 uppercase tracking-wider">Tokens</div>
+            <div className="bg-neural-50 rounded-lg px-2 py-1.5 text-center">
+              <div className="text-base font-bold text-green-600 tabular-nums leading-tight">{fmtTok}</div>
+              <div className="text-[8px] font-medium text-neural-400 uppercase tracking-wider">Tokens</div>
             </div>
-            <div className="bg-neural-50 rounded-lg px-2.5 py-2 text-center">
-              <div className="text-lg font-bold text-orange-500 tabular-nums leading-tight">{stats.totalToolsUsed}</div>
-              <div className="text-[9px] font-medium text-neural-400 uppercase tracking-wider">Tools</div>
+            <div className="bg-neural-50 rounded-lg px-2 py-1.5 text-center">
+              <div className="text-base font-bold text-orange-500 tabular-nums leading-tight">{stats.totalToolsUsed}</div>
+              <div className="text-[8px] font-medium text-neural-400 uppercase tracking-wider">Tools</div>
             </div>
           </div>
 
-          {/* Attachments count */}
+          {/* Uploads section */}
           {stats.totalAttachments > 0 && (
-            <div className="mt-2 flex items-center justify-center gap-1 text-[10px] text-neural-400">
-              <PaperClipIcon className="w-3 h-3" />
-              <span>{stats.totalAttachments} file{stats.totalAttachments !== 1 ? 's' : ''} attached</span>
+            <div>
+              <div className="text-[9px] font-semibold text-neural-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <PaperClipIcon className="w-3 h-3" /> Uploads ({stats.totalAttachments})
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                <div className="bg-blue-50 rounded-lg px-2 py-1.5 text-center">
+                  <div className="text-sm font-bold text-blue-600 tabular-nums">{stats.imagesUploaded}</div>
+                  <div className="text-[8px] font-medium text-blue-400 uppercase">Images</div>
+                </div>
+                <div className="bg-purple-50 rounded-lg px-2 py-1.5 text-center">
+                  <div className="text-sm font-bold text-purple-600 tabular-nums">{stats.docsUploaded}</div>
+                  <div className="text-[8px] font-medium text-purple-400 uppercase">Documents</div>
+                </div>
+                <div className="bg-gray-50 rounded-lg px-2 py-1.5 text-center">
+                  <div className="text-sm font-bold text-gray-600 tabular-nums">{stats.otherUploaded}</div>
+                  <div className="text-[8px] font-medium text-gray-400 uppercase">Other</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Agent-generated files section */}
+          {stats.filesGenerated > 0 && (
+            <div>
+              <div className="text-[9px] font-semibold text-neural-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <SparklesIcon className="w-3 h-3" /> Agent Generated ({stats.filesGenerated})
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                <div className="bg-indigo-50 rounded-lg px-2 py-1.5 text-center">
+                  <div className="text-sm font-bold text-indigo-600 tabular-nums">{stats.imagesGenerated}</div>
+                  <div className="text-[8px] font-medium text-indigo-400 uppercase">Images</div>
+                </div>
+                <div className="bg-emerald-50 rounded-lg px-2 py-1.5 text-center">
+                  <div className="text-sm font-bold text-emerald-600 tabular-nums">{stats.codeGenerated}</div>
+                  <div className="text-[8px] font-medium text-emerald-400 uppercase">Code</div>
+                </div>
+                <div className="bg-amber-50 rounded-lg px-2 py-1.5 text-center">
+                  <div className="text-sm font-bold text-amber-600 tabular-nums">{stats.documentsGenerated}</div>
+                  <div className="text-[8px] font-medium text-amber-400 uppercase">Docs</div>
+                </div>
+                <div className="bg-rose-50 rounded-lg px-2 py-1.5 text-center">
+                  <div className="text-sm font-bold text-rose-600 tabular-nums">{stats.videosGenerated}</div>
+                  <div className="text-[8px] font-medium text-rose-400 uppercase">Video</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tool usage breakdown */}
+          {topTools.length > 0 && (
+            <div>
+              <div className="text-[9px] font-semibold text-neural-400 uppercase tracking-wider mb-1">Top Tools Used</div>
+              <div className="space-y-1">
+                {topTools.map(([name, count]) => (
+                  <div key={name} className="flex items-center gap-2">
+                    <span className="text-[10px] text-neural-500 w-24 truncate" title={name}>{name}</span>
+                    <div className="flex-1 h-2 bg-neural-100 rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-brand-400 to-accent-400 transition-all duration-500"
+                        style={{ width: `${(count / maxToolCount) * 100}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-semibold text-neural-600 tabular-nums w-5 text-right">{count}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

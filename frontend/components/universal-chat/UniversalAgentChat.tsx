@@ -682,7 +682,38 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     totalMessages: number;
     totalAttachments: number;
     startedAt: number;
+    imagesUploaded: number;
+    docsUploaded: number;
+    otherUploaded: number;
+    filesGenerated: number;
+    imagesGenerated: number;
+    codeGenerated: number;
+    documentsGenerated: number;
+    videosGenerated: number;
+    toolTypes: Record<string, number>;
   }>>({});
+
+  // Helpers to classify tool calls into generation categories
+  const IMAGE_GEN_TOOLS = new Set(['generate_image', 'generate_logo', 'view_image', 'ocr_image', 'image_generate', 'enhance_image']);
+  const CODE_GEN_TOOLS = new Set(['write_file', 'create_file', 'execute_code', 'run_code', 'execute_python', 'execute_javascript', 'code_execute']);
+  const DOC_GEN_TOOLS = new Set(['create_document', 'generate_document', 'write_document', 'generate_pdf', 'create_spreadsheet', 'generate_csv']);
+  const VIDEO_GEN_TOOLS = new Set(['generate_video', 'create_video', 'video_generate']);
+
+  const classifyToolAsGenerated = (toolName: string): { isGen: boolean; type: 'image' | 'code' | 'document' | 'video' | null } => {
+    if (IMAGE_GEN_TOOLS.has(toolName)) return { isGen: true, type: 'image' };
+    if (CODE_GEN_TOOLS.has(toolName)) return { isGen: true, type: 'code' };
+    if (DOC_GEN_TOOLS.has(toolName)) return { isGen: true, type: 'document' };
+    if (VIDEO_GEN_TOOLS.has(toolName)) return { isGen: true, type: 'video' };
+    return { isGen: false, type: null };
+  };
+
+  const EMPTY_SESSION_STATS = {
+    totalRequests: 0, totalTokens: 0, totalToolsUsed: 0, totalMessages: 0, totalAttachments: 0, startedAt: Date.now(),
+    imagesUploaded: 0, docsUploaded: 0, otherUploaded: 0,
+    filesGenerated: 0, imagesGenerated: 0, codeGenerated: 0, documentsGenerated: 0, videosGenerated: 0,
+    toolTypes: {} as Record<string, number>,
+  };
+
   const [messageFeedback, setMessageFeedback] = useState<
     Record<string, 'up' | 'down' | null>
   >({});
@@ -1295,6 +1326,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         )
       );
 
+      const regenToolNames: string[] = [];
+
       try {
         abortControllerRef.current = new AbortController();
 
@@ -1368,6 +1401,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 // Handle tool call events in regenerate
                 if (parsed.event === 'tool_call') {
                   setStreamAnalytics(prev => ({ ...prev, toolsUsed: prev.toolsUsed + 1 }));
+                  if (parsed.tool_name) regenToolNames.push(parsed.tool_name);
                   const toolInfo = `\n\n🔧 **Using ${parsed.tool_name}...**\n`;
                   fullContent += toolInfo;
                   setSessions((prev) =>
@@ -1517,8 +1551,19 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           const final = { ...prev, requestActive: false, elapsedMs: prev.startTime ? Date.now() - prev.startTime : 0 };
           setSessionStats(ss => {
             const sid = activeSessionId;
-            const cur = ss[sid] || { totalRequests: 0, totalTokens: 0, totalToolsUsed: 0, totalMessages: 0, totalAttachments: 0, startedAt: Date.now() };
-            return { ...ss, [sid]: { ...cur, totalRequests: cur.totalRequests + 1, totalTokens: cur.totalTokens + final.tokenCount, totalToolsUsed: cur.totalToolsUsed + final.toolsUsed } };
+            const cur = ss[sid] || { ...EMPTY_SESSION_STATS };
+            const toolTypes = { ...cur.toolTypes };
+            let imgGen = 0, codeGen = 0, docGen = 0, vidGen = 0;
+            for (const tn of regenToolNames) {
+              toolTypes[tn] = (toolTypes[tn] || 0) + 1;
+              const cls = classifyToolAsGenerated(tn);
+              if (cls.type === 'image') imgGen++;
+              else if (cls.type === 'code') codeGen++;
+              else if (cls.type === 'document') docGen++;
+              else if (cls.type === 'video') vidGen++;
+            }
+            const filesGen = imgGen + codeGen + docGen + vidGen;
+            return { ...ss, [sid]: { ...cur, totalRequests: cur.totalRequests + 1, totalTokens: cur.totalTokens + final.tokenCount, totalToolsUsed: cur.totalToolsUsed + final.toolsUsed, filesGenerated: cur.filesGenerated + filesGen, imagesGenerated: cur.imagesGenerated + imgGen, codeGenerated: cur.codeGenerated + codeGen, documentsGenerated: cur.documentsGenerated + docGen, videosGenerated: cur.videosGenerated + vidGen, toolTypes } };
           });
           return final;
         });
@@ -1603,6 +1648,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         )
       );
 
+      const editToolNames: string[] = [];
+
       try {
         abortControllerRef.current = new AbortController();
 
@@ -1674,6 +1721,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
                 // Handle tool events
                 if (parsed.event === 'tool_call') {
+                  if (parsed.tool_name) editToolNames.push(parsed.tool_name);
                   const toolInfo = `\n\n🔧 **Using ${parsed.tool_name}...**\n`;
                   fullContent += toolInfo;
                   setSessions((prev) =>
@@ -1784,8 +1832,19 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           const final = { ...prev, requestActive: false, elapsedMs: prev.startTime ? Date.now() - prev.startTime : 0 };
           setSessionStats(ss => {
             const sid = activeSessionId;
-            const cur = ss[sid] || { totalRequests: 0, totalTokens: 0, totalToolsUsed: 0, totalMessages: 0, totalAttachments: 0, startedAt: Date.now() };
-            return { ...ss, [sid]: { ...cur, totalRequests: cur.totalRequests + 1, totalTokens: cur.totalTokens + final.tokenCount, totalToolsUsed: cur.totalToolsUsed + final.toolsUsed } };
+            const cur = ss[sid] || { ...EMPTY_SESSION_STATS };
+            const toolTypes = { ...cur.toolTypes };
+            let imgGen = 0, codeGen = 0, docGen = 0, vidGen = 0;
+            for (const tn of editToolNames) {
+              toolTypes[tn] = (toolTypes[tn] || 0) + 1;
+              const cls = classifyToolAsGenerated(tn);
+              if (cls.type === 'image') imgGen++;
+              else if (cls.type === 'code') codeGen++;
+              else if (cls.type === 'document') docGen++;
+              else if (cls.type === 'video') vidGen++;
+            }
+            const filesGen = imgGen + codeGen + docGen + vidGen;
+            return { ...ss, [sid]: { ...cur, totalRequests: cur.totalRequests + 1, totalTokens: cur.totalTokens + final.tokenCount, totalToolsUsed: cur.totalToolsUsed + final.toolsUsed, filesGenerated: cur.filesGenerated + filesGen, imagesGenerated: cur.imagesGenerated + imgGen, codeGenerated: cur.codeGenerated + codeGen, documentsGenerated: cur.documentsGenerated + docGen, videosGenerated: cur.videosGenerated + vidGen, toolTypes } };
           });
           return final;
         });
@@ -2345,6 +2404,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         )
       );
 
+      const sendToolNames: string[] = [];
+
       try {
         abortControllerRef.current = new AbortController();
 
@@ -2422,6 +2483,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 // Handle structured tool events from backend
                 if (data.event === 'tool_call') {
                   setStreamAnalytics(prev => ({ ...prev, toolsUsed: prev.toolsUsed + 1 }));
+                  if (data.tool_name) sendToolNames.push(data.tool_name);
                   const toolInfo = `\n\n🔧 **Using ${data.tool_name}...**\n`;
                   fullContent += toolInfo;
                   setSessions((prev) =>
@@ -2646,8 +2708,19 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           const final = { ...prev, requestActive: false, elapsedMs: prev.startTime ? Date.now() - prev.startTime : 0 };
           const sid = sessions.find(s => s.id === activeSessionId) ? activeSessionId : activeSessionId;
           setSessionStats(ss => {
-            const cur = ss[sid] || { totalRequests: 0, totalTokens: 0, totalToolsUsed: 0, totalMessages: 0, totalAttachments: 0, startedAt: Date.now() };
-            return { ...ss, [sid]: { ...cur, totalRequests: cur.totalRequests + 1, totalTokens: cur.totalTokens + final.tokenCount, totalToolsUsed: cur.totalToolsUsed + final.toolsUsed } };
+            const cur = ss[sid] || { ...EMPTY_SESSION_STATS };
+            const toolTypes = { ...cur.toolTypes };
+            let imgGen = 0, codeGen = 0, docGen = 0, vidGen = 0;
+            for (const tn of sendToolNames) {
+              toolTypes[tn] = (toolTypes[tn] || 0) + 1;
+              const cls = classifyToolAsGenerated(tn);
+              if (cls.type === 'image') imgGen++;
+              else if (cls.type === 'code') codeGen++;
+              else if (cls.type === 'document') docGen++;
+              else if (cls.type === 'video') vidGen++;
+            }
+            const filesGen = imgGen + codeGen + docGen + vidGen;
+            return { ...ss, [sid]: { ...cur, totalRequests: cur.totalRequests + 1, totalTokens: cur.totalTokens + final.tokenCount, totalToolsUsed: cur.totalToolsUsed + final.toolsUsed, filesGenerated: cur.filesGenerated + filesGen, imagesGenerated: cur.imagesGenerated + imgGen, codeGenerated: cur.codeGenerated + codeGen, documentsGenerated: cur.documentsGenerated + docGen, videosGenerated: cur.videosGenerated + vidGen, toolTypes } };
           });
           return final;
         });
@@ -3583,10 +3656,23 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           }
           sessionStats={(() => {
             const s = activeSession;
-            const cumulative = sessionStats[activeSessionId] || { totalRequests: 0, totalTokens: 0, totalToolsUsed: 0, totalMessages: 0, totalAttachments: 0, startedAt: Date.now() };
+            const cumulative = sessionStats[activeSessionId] || { ...EMPTY_SESSION_STATS };
             const totalMessages = s ? s.messages.length : 0;
             const totalAttachments = s ? s.messages.reduce((acc, m) => acc + (m.attachments?.length || 0), 0) : 0;
-            return { ...cumulative, totalMessages, totalAttachments };
+            // Compute upload type breakdown from session messages
+            let imagesUploaded = 0, docsUploaded = 0, otherUploaded = 0;
+            if (s) {
+              for (const m of s.messages) {
+                if (m.attachments) {
+                  for (const att of m.attachments) {
+                    if (att.type?.startsWith('image/')) imagesUploaded++;
+                    else if (att.type?.match(/pdf|document|spreadsheet|presentation|text\/|json|xml|csv|markdown/)) docsUploaded++;
+                    else otherUploaded++;
+                  }
+                }
+              }
+            }
+            return { ...cumulative, totalMessages, totalAttachments, imagesUploaded, docsUploaded, otherUploaded };
           })()}
         />
 
