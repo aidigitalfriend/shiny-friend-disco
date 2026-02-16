@@ -26,6 +26,7 @@ import {
 import EnhancedChatLayout from './EnhancedChatLayout';
 import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
+import type { MemorySettings } from './QuickActionsPanel';
 import RealtimeVoiceChat from './RealtimeVoiceChat';
 import { CodeBlock } from './realtimeChatService';
 import { useAuth } from '@/contexts/AuthContext';
@@ -661,8 +662,49 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [hasSpeechRecognition, setHasSpeechRecognition] = useState(false);
 
-  // Which panel is open above input: 'quick-actions' | 'stats' | null (collapsed)
-  const [activePanel, setActivePanel] = useState<'quick-actions' | 'stats' | null>(null);
+  // Which panel is open above input: 'quick-actions' | 'stats' | 'memory' | null (collapsed)
+  const [activePanel, setActivePanel] = useState<'quick-actions' | 'stats' | 'memory' | null>(null);
+
+  // Memory settings — persisted to localStorage
+  const [memorySettings, setMemorySettings] = useState<MemorySettings>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('agent-memory-settings');
+        if (saved) return JSON.parse(saved);
+      } catch {}
+    }
+    return {
+      enabled: false,
+      userName: '',
+      rememberPreferences: true,
+      rememberContext: true,
+      rememberStyle: true,
+      customInstructions: '',
+      tone: 'default' as const,
+      language: '',
+      topics: '',
+    };
+  });
+
+  const handleMemoryChange = (newSettings: MemorySettings) => {
+    setMemorySettings(newSettings);
+    try { localStorage.setItem('agent-memory-settings', JSON.stringify(newSettings)); } catch {}
+  };
+
+  // Build memory context string to inject into system prompts
+  const buildMemoryContext = (): string => {
+    if (!memorySettings.enabled) return '';
+    const parts: string[] = [];
+    if (memorySettings.userName) parts.push(`The user's name is "${memorySettings.userName}". Address them by name when appropriate.`);
+    if (memorySettings.tone !== 'default') parts.push(`Use a ${memorySettings.tone} tone in all responses.`);
+    if (memorySettings.language) parts.push(`Respond in ${memorySettings.language} unless the user asks otherwise.`);
+    if (memorySettings.topics) parts.push(`The user is interested in: ${memorySettings.topics}. Tailor responses accordingly.`);
+    if (memorySettings.rememberPreferences) parts.push('Remember and apply the user\'s stated preferences throughout the conversation.');
+    if (memorySettings.rememberContext) parts.push('Maintain awareness of topics discussed earlier in this conversation.');
+    if (memorySettings.rememberStyle) parts.push('Adapt your communication style to match the user\'s preferred format.');
+    if (memorySettings.customInstructions.trim()) parts.push(`User\'s custom instructions: ${memorySettings.customInstructions.trim()}`);
+    return parts.length > 0 ? '\n\n[USER MEMORY & PREFERENCES]\n' + parts.join('\n') : '';
+  };
 
   // Live analytics state for the slim bar
   const [streamAnalytics, setStreamAnalytics] = useState<{
@@ -1342,7 +1384,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             settings: {
               temperature: settings.temperature,
               maxTokens: settings.maxTokens,
-              systemPrompt: settings.systemPrompt || agent.systemPrompt,
+              systemPrompt: (settings.systemPrompt || agent.systemPrompt) + buildMemoryContext(),
               provider: settings.provider,
               model: settings.model,
             },
@@ -1664,7 +1706,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             settings: {
               temperature: settings.temperature,
               maxTokens: settings.maxTokens,
-              systemPrompt: settings.systemPrompt || agent.systemPrompt,
+              systemPrompt: (settings.systemPrompt || agent.systemPrompt) + buildMemoryContext(),
               provider: settings.provider,
               model: settings.model,
             },
@@ -2422,7 +2464,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             settings: {
               temperature: settings.temperature,
               maxTokens: settings.maxTokens,
-              systemPrompt: settings.systemPrompt || agent.systemPrompt,
+              systemPrompt: (settings.systemPrompt || agent.systemPrompt) + buildMemoryContext(),
               provider: settings.provider,
               model: settings.model,
             },
@@ -3651,9 +3693,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           hasSpeechRecognition={hasSpeechRecognition}
           streamAnalytics={streamAnalytics}
           activePanel={activePanel}
+          onToggleMemory={() =>
+            setActivePanel(activePanel === 'memory' ? null : 'memory')
+          }
           onToggleStats={() =>
             setActivePanel(activePanel === 'stats' ? null : 'stats')
           }
+          memorySettings={memorySettings}
+          onMemoryChange={handleMemoryChange}
           sessionStats={(() => {
             const s = activeSession;
             const cumulative = sessionStats[activeSessionId] || { ...EMPTY_SESSION_STATS };

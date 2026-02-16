@@ -19,6 +19,7 @@ import {
   PhoneIcon,
   StopIcon,
   ChartBarIcon,
+  CpuChipIcon,
 } from '@heroicons/react/24/outline';
 
 interface QuickAction {
@@ -59,6 +60,18 @@ interface SessionStats {
   toolTypes: Record<string, number>;
 }
 
+export interface MemorySettings {
+  enabled: boolean;
+  userName: string;
+  rememberPreferences: boolean;
+  rememberContext: boolean;
+  rememberStyle: boolean;
+  customInstructions: string;
+  tone: 'default' | 'formal' | 'casual' | 'friendly' | 'professional';
+  language: string;
+  topics: string;
+}
+
 interface QuickActionsPanelProps {
   onSelectAction: (prompt: string) => void;
   theme?: 'default' | 'neural';
@@ -70,9 +83,12 @@ interface QuickActionsPanelProps {
   isRecording?: boolean;
   hasSpeechRecognition?: boolean;
   streamAnalytics?: StreamAnalytics;
-  activePanel?: 'quick-actions' | 'stats' | null;
+  activePanel?: 'quick-actions' | 'stats' | 'memory' | null;
   onToggleStats?: () => void;
+  onToggleMemory?: () => void;
   sessionStats?: SessionStats;
+  memorySettings?: MemorySettings;
+  onMemoryChange?: (settings: MemorySettings) => void;
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
@@ -179,7 +195,10 @@ export default function QuickActionsPanel({
   streamAnalytics,
   activePanel,
   onToggleStats,
+  onToggleMemory,
   sessionStats,
+  memorySettings,
+  onMemoryChange,
 }: QuickActionsPanelProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
@@ -287,12 +306,26 @@ export default function QuickActionsPanel({
         )}
       </div>
 
-      {/* RIGHT: Stats + Quick Actions toggles */}
+      {/* RIGHT: Memory + Stats + Actions toggles */}
       <div className="flex items-center gap-1 flex-shrink-0">
         <button
           type="button"
+          onClick={onToggleMemory}
+          className={`flex items-center gap-1 px-1.5 py-1 rounded-md transition-colors ${
+            activePanel === 'memory'
+              ? 'bg-brand-50 text-brand-600'
+              : 'hover:bg-neural-50 text-neural-500'
+          }`}
+        >
+          <CpuChipIcon className="w-3 h-3" />
+          <span className="text-[10px] font-semibold tracking-wide uppercase">
+            Memory
+          </span>
+        </button>
+        <button
+          type="button"
           onClick={onToggleStats}
-          className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${
+          className={`flex items-center gap-1 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'stats'
               ? 'bg-brand-50 text-brand-600'
               : 'hover:bg-neural-50 text-neural-500'
@@ -306,7 +339,7 @@ export default function QuickActionsPanel({
         <button
           type="button"
           onClick={onToggleCollapse}
-          className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors ${
+          className={`flex items-center gap-1 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'quick-actions'
               ? 'bg-brand-50 text-brand-600'
               : 'hover:bg-neural-50 text-neural-500'
@@ -348,6 +381,227 @@ export default function QuickActionsPanel({
     return (
       <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
         {slimBar}
+      </div>
+    );
+  }
+
+  // Memory panel
+  if (activePanel === 'memory') {
+    const mem = memorySettings || {
+      enabled: false,
+      userName: '',
+      rememberPreferences: true,
+      rememberContext: true,
+      rememberStyle: true,
+      customInstructions: '',
+      tone: 'default' as const,
+      language: '',
+      topics: '',
+    };
+    const update = (patch: Partial<MemorySettings>) => {
+      onMemoryChange?.({ ...mem, ...patch } as MemorySettings);
+    };
+
+    return (
+      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+        {slimBar}
+        <div className="max-h-[280px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent">
+          <div className="px-4 pt-2 pb-3 space-y-3">
+
+            {/* Master toggle */}
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs font-semibold text-neural-700">Agent Memory</div>
+                <div className="text-[10px] text-neural-400">Remember info across conversations</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => update({ enabled: !mem.enabled })}
+                className={`relative w-10 h-5 rounded-full transition-colors ${
+                  mem.enabled ? 'bg-brand-600' : 'bg-neural-200'
+                }`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${
+                  mem.enabled ? 'translate-x-5' : 'translate-x-0'
+                }`} />
+              </button>
+            </div>
+
+            {mem.enabled && (
+              <>
+                {/* Divider */}
+                <div className="border-t border-neural-100" />
+
+                {/* Your name */}
+                <div>
+                  <label className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider block mb-1">
+                    Your Name
+                  </label>
+                  <input
+                    type="text"
+                    value={mem.userName}
+                    onChange={(e) => update({ userName: e.target.value })}
+                    placeholder="What should the agent call you?"
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all placeholder:text-neural-300"
+                  />
+                </div>
+
+                {/* Preferred tone */}
+                <div>
+                  <label className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider block mb-1">
+                    Response Tone
+                  </label>
+                  <div className="grid grid-cols-5 gap-1">
+                    {(['default', 'casual', 'friendly', 'professional', 'formal'] as const).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => update({ tone: t })}
+                        className={`px-1.5 py-1 text-[10px] font-medium rounded-md border transition-all capitalize ${
+                          mem.tone === t
+                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                            : 'bg-white border-neural-200 text-neural-500 hover:border-brand-300'
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Memory toggles */}
+                <div className="space-y-2">
+                  <div className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider">Remember</div>
+
+                  {/* Toggle: Preferences */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm">⚙️</span>
+                      <div>
+                        <div className="text-[11px] font-medium text-neural-600">Preferences</div>
+                        <div className="text-[9px] text-neural-400">Language, formats, coding style</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => update({ rememberPreferences: !mem.rememberPreferences })}
+                      className={`relative w-8 h-4 rounded-full transition-colors ${
+                        mem.rememberPreferences ? 'bg-brand-500' : 'bg-neural-200'
+                      }`}
+                    >
+                      <span className={`absolute top-0.5 left-0.5 w-3 h-3 bg-white rounded-full shadow transition-transform ${
+                        mem.rememberPreferences ? 'translate-x-4' : 'translate-x-0'
+                      }`} />
+                    </button>
+                  </div>
+
+                  {/* Toggle: Context */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm">🧠</span>
+                      <div>
+                        <div className="text-[11px] font-medium text-neural-600">Conversation Context</div>
+                        <div className="text-[9px] text-neural-400">Topics discussed, questions asked</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => update({ rememberContext: !mem.rememberContext })}
+                      className={`relative w-8 h-4 rounded-full transition-colors ${
+                        mem.rememberContext ? 'bg-brand-500' : 'bg-neural-200'
+                      }`}
+                    >
+                      <span className={`absolute top-0.5 left-0.5 w-3 h-3 bg-white rounded-full shadow transition-transform ${
+                        mem.rememberContext ? 'translate-x-4' : 'translate-x-0'
+                      }`} />
+                    </button>
+                  </div>
+
+                  {/* Toggle: Communication style */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm">💬</span>
+                      <div>
+                        <div className="text-[11px] font-medium text-neural-600">Communication Style</div>
+                        <div className="text-[9px] text-neural-400">How you like responses structured</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => update({ rememberStyle: !mem.rememberStyle })}
+                      className={`relative w-8 h-4 rounded-full transition-colors ${
+                        mem.rememberStyle ? 'bg-brand-500' : 'bg-neural-200'
+                      }`}
+                    >
+                      <span className={`absolute top-0.5 left-0.5 w-3 h-3 bg-white rounded-full shadow transition-transform ${
+                        mem.rememberStyle ? 'translate-x-4' : 'translate-x-0'
+                      }`} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Preferred language */}
+                <div>
+                  <label className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider block mb-1">
+                    Preferred Language
+                  </label>
+                  <input
+                    type="text"
+                    value={mem.language}
+                    onChange={(e) => update({ language: e.target.value })}
+                    placeholder="e.g. English, Spanish, Hindi..."
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all placeholder:text-neural-300"
+                  />
+                </div>
+
+                {/* Topics of interest */}
+                <div>
+                  <label className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider block mb-1">
+                    Topics of Interest
+                  </label>
+                  <input
+                    type="text"
+                    value={mem.topics}
+                    onChange={(e) => update({ topics: e.target.value })}
+                    placeholder="e.g. web dev, AI, finance, fitness..."
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all placeholder:text-neural-300"
+                  />
+                </div>
+
+                {/* Custom instructions */}
+                <div>
+                  <label className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider block mb-1">
+                    Custom Instructions
+                  </label>
+                  <textarea
+                    value={mem.customInstructions}
+                    onChange={(e) => update({ customInstructions: e.target.value })}
+                    placeholder="Any special instructions for the agent...\ne.g. Always use TypeScript, keep responses concise, include code examples"
+                    rows={3}
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all resize-none placeholder:text-neural-300"
+                  />
+                </div>
+
+                {/* Memory status indicator */}
+                <div className="flex items-center gap-2 px-2.5 py-2 bg-brand-50 rounded-lg">
+                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-[10px] text-brand-600 font-medium">
+                    Memory active — Agent will remember your preferences
+                  </span>
+                </div>
+              </>
+            )}
+
+            {!mem.enabled && (
+              <div className="flex items-center gap-2 px-2.5 py-2 bg-neural-50 rounded-lg">
+                <div className="w-2 h-2 rounded-full bg-neural-300" />
+                <span className="text-[10px] text-neural-400 font-medium">
+                  Memory disabled — Agent won&apos;t persist info between sessions
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     );
   }
