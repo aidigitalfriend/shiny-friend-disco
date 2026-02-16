@@ -926,6 +926,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const { hasActiveSubscription } = useSubscriptionStatus();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -3001,6 +3002,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
     setInputValue('');
     setAttachments([]);
+    // Reset textarea height to single line
+    if (textareaRef.current) {
+      textareaRef.current.style.height = '40px';
+    }
 
     await sendMessageWithText(text, currentAttachments);
   }, [inputValue, attachments, activeSession, isLoading, sendMessageWithText]);
@@ -3925,7 +3930,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         />
 
         {/* Input Area */}
-        <div className="flex-shrink-0 px-4 py-2 border-t border-neural-100 bg-white/90 backdrop-blur-sm">
+        <div className="flex-shrink-0 px-4 py-1.5 border-t border-neural-100 bg-white/90 backdrop-blur-sm">
           <input
             ref={fileInputRef}
             type="file"
@@ -3971,22 +3976,38 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               e.preventDefault();
               handleSendMessage();
             }}
-            className="flex items-center space-x-2"
+            className="flex items-end space-x-2"
           >
             <div className="flex-1 relative">
-              <input
-                type="text"
+              <textarea
+                ref={textareaRef}
                 value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
+                onChange={(e) => {
+                  setInputValue(e.target.value);
+                  // Auto-resize: reset to 1 row then grow up to 4 lines
+                  const ta = e.target;
+                  ta.style.height = 'auto';
+                  const lineHeight = 24; // ~1.5rem per line
+                  const maxH = lineHeight * 4 + 16; // 4 lines + padding
+                  ta.style.height = Math.min(ta.scrollHeight, maxH) + 'px';
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (inputValue.trim() && !isLoading) handleSendMessage();
+                  }
+                }}
                 placeholder={`Message ${agent.name}...`}
-                className="w-full px-4 py-3 pr-12 rounded-xl border border-neural-200 bg-white text-neural-800 placeholder:text-neural-400 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
+                className="w-full px-4 py-2.5 pr-12 rounded-xl border border-neural-200 bg-white text-neural-800 placeholder:text-neural-400 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all resize-none leading-6 overflow-y-auto"
+                style={{ height: '40px', maxHeight: '112px' }}
+                rows={1}
                 disabled={isLoading}
               />
               {isLoading ? (
                 <button
                   type="button"
                   onClick={handleStopGeneration}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg bg-gradient-to-r from-red-500 to-rose-600 text-white transition-all hover:from-red-600 hover:to-rose-700"
+                  className="absolute right-2 bottom-2 p-2 rounded-lg bg-gradient-to-r from-red-500 to-rose-600 text-white transition-all hover:from-red-600 hover:to-rose-700"
                   title="Stop generating"
                 >
                   <StopIcon className="w-5 h-5" />
@@ -3995,7 +4016,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 <button
                   type="submit"
                   disabled={!inputValue.trim()}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:from-brand-700 hover:to-accent-700 shadow-sm"
+                  className="absolute right-2 bottom-2 p-2 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:from-brand-700 hover:to-accent-700 shadow-sm"
                   title="Send message"
                 >
                   <PaperAirplaneIcon className="w-5 h-5" />
@@ -4005,12 +4026,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           </form>
 
           {!hasSpeechRecognition && (
-            <p className="mt-1 text-[11px] text-neural-400">
+            <p className="mt-0.5 text-[11px] text-neural-400">
               Speech recognition not available in this browser.
             </p>
           )}
 
-          <div className="mt-1 text-center">
+          <div className="mt-0.5 text-center">
             <p className="text-[10px] text-neural-400">
               AI digital friend can make mistakes. Check important info.
             </p>
