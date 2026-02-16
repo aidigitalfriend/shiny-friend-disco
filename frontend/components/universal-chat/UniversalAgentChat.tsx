@@ -3984,11 +3984,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 value={inputValue}
                 onChange={(e) => {
                   setInputValue(e.target.value);
-                  // Auto-resize: reset to 1 row then grow up to 4 lines
+                  // Auto-resize: reset to 1 row then grow up to 10 lines
                   const ta = e.target;
                   ta.style.height = 'auto';
                   const lineHeight = 24; // ~1.5rem per line
-                  const maxH = lineHeight * 4 + 16; // 4 lines + padding
+                  const maxH = lineHeight * 10 + 16; // 10 lines + padding
                   ta.style.height = Math.min(ta.scrollHeight, maxH) + 'px';
                 }}
                 onKeyDown={(e) => {
@@ -3999,7 +3999,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 }}
                 placeholder={`Message ${agent.name}...`}
                 className="w-full px-4 py-2.5 pr-12 rounded-xl border border-neural-200 bg-white text-neural-800 placeholder:text-neural-400 focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all resize-none leading-6 overflow-y-auto"
-                style={{ height: '40px', maxHeight: '112px' }}
+                style={{ height: '40px', maxHeight: '256px' }}
                 rows={1}
                 disabled={isLoading}
               />
