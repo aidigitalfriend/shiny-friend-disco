@@ -227,7 +227,8 @@ export default function QuickActionsPanel({
 
   // ── Slim bar (always visible) ─────────────────────────────────
   const slimBar = (
-    <div className="flex items-center h-9 px-2 gap-1.5 overflow-x-auto scrollbar-hide" style={{ WebkitOverflowScrolling: 'touch' }}>
+    <div className="overflow-x-auto scrollbar-hide" style={{ WebkitOverflowScrolling: 'touch' as any }}>
+      <div className="flex items-center h-9 px-2 gap-1.5 w-max min-w-full">
       {/* LEFT: 3 action icons */}
       <div className="flex items-center gap-1 flex-shrink-0">
         <button
@@ -271,10 +272,10 @@ export default function QuickActionsPanel({
       </div>
 
       {/* CENTER: Live analytics bar */}
-      <div className="flex-1 mx-1.5 flex items-center gap-1.5 min-w-0 overflow-hidden">
+      <div className="flex items-center gap-1.5 flex-shrink-0" style={{ minWidth: '120px' }}>
         {analytics.requestActive ? (
           <>
-            <div className="flex-1 h-1.5 bg-neural-100 rounded-full overflow-hidden min-w-[30px]">
+            <div className="h-1.5 bg-neural-100 rounded-full overflow-hidden" style={{ width: '60px' }}>
               <div
                 className={`h-full rounded-full transition-all duration-150 ${getStrengthColor(analytics.tokenCount)}`}
                 style={{ width: `${getStrengthWidth(analytics.tokenCount)}%` }}
@@ -293,8 +294,8 @@ export default function QuickActionsPanel({
             </div>
           </>
         ) : analytics.tokenCount > 0 ? (
-          <div className="flex items-center gap-1 w-full text-[10px] font-mono text-neural-400 flex-shrink-0 tabular-nums">
-            <div className="flex-1 h-1 bg-neural-100 rounded-full overflow-hidden min-w-[30px]">
+          <div className="flex items-center gap-1 text-[10px] font-mono text-neural-400 flex-shrink-0 tabular-nums">
+            <div className="h-1 bg-neural-100 rounded-full overflow-hidden" style={{ width: '40px' }}>
               <div
                 className={`h-full rounded-full ${getStrengthColor(analytics.tokenCount)} opacity-50`}
                 style={{ width: `${getStrengthWidth(analytics.tokenCount)}%` }}
@@ -311,7 +312,7 @@ export default function QuickActionsPanel({
             )}
           </div>
         ) : (
-          <div className="flex-1 h-1.5 bg-neural-50 rounded-full" />
+          <div className="h-1.5 bg-neural-50 rounded-full" style={{ width: '60px' }} />
         )}
       </div>
 
@@ -363,6 +364,7 @@ export default function QuickActionsPanel({
             <ChevronUpIcon className="w-3 h-3" />
           )}
         </button>
+      </div>
       </div>
     </div>
   );
