@@ -64,6 +64,9 @@ import agentSystemRouter from './agent-system-routes.js';
 // Import Agent Chat Stream routes
 import agentChatStreamRouter from './agent-chat-stream.js';
 
+// Import Agent Search route (direct web search + AI summary)
+import agentSearchRouter from './agent-search.js';
+
 // Import Agent Performance routes
 import agentPerformanceRouter from './agent-performance.js';
 
@@ -229,6 +232,10 @@ router.use('/agent/subscriptions', agentSubscriptionsRouter);
 // Agent chat stream
 router.use('/agent/chat-stream', apiLimiter);
 router.use('/agent/chat-stream', agentChatStreamRouter);
+
+// Agent search (direct web search + AI summary)
+router.use('/agent/search', apiLimiter);
+router.use('/agent/search', agentSearchRouter);
 
 // Agent performance
 router.use('/agent/performance', apiLimiter);

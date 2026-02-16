@@ -264,6 +264,7 @@ router.post('/', async (req, res) => {
       systemPrompt: requestedSystemPrompt = settings.systemPrompt,
       attachments = [],
       agentId,
+      mode, // 'chat' (default) | 'code' | etc.
     } = body;
 
     // ═══════════════════════════════════════════════════════════════════
@@ -283,6 +284,26 @@ router.post('/', async (req, res) => {
           `[chat-stream] No strict prompt for ${agentId}, using frontend fallback`
         );
       }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // MODE OVERRIDE — When mode is 'code', override system prompt for
+    // focused code generation without tools. Lower temperature for precision.
+    // ═══════════════════════════════════════════════════════════════════
+    if (mode === 'code') {
+      systemPrompt = `You are an expert code-focused AI assistant. Your primary purpose is to write clean, efficient, production-ready code.
+
+RULES:
+- Always respond with code in properly formatted markdown code blocks (\`\`\`language ... \`\`\`)
+- Include clear comments explaining the logic
+- Follow best practices and idiomatic patterns for the language
+- If the user doesn't specify a language, use the most appropriate one
+- Provide complete, runnable code — not snippets or pseudocode
+- If multiple files are needed, clearly label each one
+- After the code, give a brief explanation of how it works
+- Do NOT use any tools — respond directly with code in your message`;
+      temperature = 0.3;
+      console.log(`[chat-stream] Code mode activated — using code-focused system prompt`);
     }
 
     if (!message?.trim()) {
