@@ -677,22 +677,26 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   // Which panel is open above input: 'quick-actions' | 'stats' | 'memory' | null (collapsed)
   const [activePanel, setActivePanel] = useState<'quick-actions' | 'stats' | 'memory' | null>(null);
 
-  // Memory settings — persisted to localStorage
+  // Memory settings — persisted to localStorage (global, NOT per-session)
   const [memorySettings, setMemorySettings] = useState<MemorySettings>(() => {
     if (typeof window !== 'undefined') {
       try {
         const saved = localStorage.getItem('agent-memory-settings');
         if (saved) {
           const parsed = JSON.parse(saved);
-          // Migrate from old format (had tone/language/topics/etc.) to new auto-memory format
-          if (!Array.isArray(parsed.memories)) {
-            return { enabled: parsed.enabled ?? false, userName: parsed.userName ?? '', memories: [] };
-          }
-          return parsed;
+          // Migrate: ensure all fields exist
+          return {
+            enabled: parsed.enabled ?? false,
+            userName: parsed.userName ?? '',
+            language: parsed.language ?? '',
+            gender: parsed.gender ?? '',
+            dateOfBirth: parsed.dateOfBirth ?? '',
+            memories: Array.isArray(parsed.memories) ? parsed.memories : [],
+          };
         }
       } catch {}
     }
-    return { enabled: false, userName: '', memories: [] };
+    return { enabled: false, userName: '', language: '', gender: '', dateOfBirth: '', memories: [] };
   });
 
   const handleMemoryChange = (newSettings: MemorySettings) => {
@@ -770,11 +774,21 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const buildMemoryContext = (): string => {
     if (!memorySettings.enabled) return '';
     const parts: string[] = [];
-    if (memorySettings.userName) parts.push(`The user's name is "${memorySettings.userName}". Address them by name when appropriate.`);
 
-    // Include saved memories
+    // Profile info
+    if (memorySettings.userName) parts.push(`The user's name is "${memorySettings.userName}". Address them by name when appropriate.`);
+    if (memorySettings.language) parts.push(`The user's preferred language is ${memorySettings.language}. Respond in ${memorySettings.language} unless they ask otherwise.`);
+    if (memorySettings.gender) parts.push(`The user's gender is ${memorySettings.gender}.`);
+    if (memorySettings.dateOfBirth) {
+      const dob = new Date(memorySettings.dateOfBirth);
+      const age = Math.floor((Date.now() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+      parts.push(`The user's date of birth is ${memorySettings.dateOfBirth} (age ~${age}).`);
+    }
+
+    // Include saved memories (from ALL sessions)
     if (memorySettings.memories.length > 0) {
-      parts.push('Key facts you have learned about this user from past conversations:');
+      parts.push('');
+      parts.push('Key facts learned about this user from past conversations (persisted across all sessions):');
       for (const mem of memorySettings.memories.slice(-30)) { // Last 30 memories in prompt
         parts.push(`- ${mem.fact}`);
       }

@@ -70,6 +70,9 @@ export interface AutoMemory {
 export interface MemorySettings {
   enabled: boolean;
   userName: string;
+  language: string;
+  gender: string;
+  dateOfBirth: string;
   memories: AutoMemory[];
 }
 
@@ -395,6 +398,9 @@ export default function QuickActionsPanel({
     const mem = memorySettings || {
       enabled: false,
       userName: '',
+      language: '',
+      gender: '',
+      dateOfBirth: '',
       memories: [],
     };
     const update = (patch: Partial<MemorySettings>) => {
@@ -421,7 +427,7 @@ export default function QuickActionsPanel({
     return (
       <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
         {slimBar}
-        <div className="max-h-[280px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent">
+        <div className="max-h-[340px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent">
           <div className="px-4 pt-2 pb-3 space-y-3">
 
             {/* Master toggle */}
@@ -448,24 +454,85 @@ export default function QuickActionsPanel({
                 {/* Divider */}
                 <div className="border-t border-neural-100" />
 
-                {/* Your name */}
-                <div>
-                  <label className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider block mb-1">
-                    Your Name
-                  </label>
-                  <input
-                    type="text"
-                    value={mem.userName}
-                    onChange={(e) => update({ userName: e.target.value })}
-                    placeholder="What should the agent call you?"
-                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all placeholder:text-neural-300"
-                  />
+                {/* Profile section */}
+                <div className="space-y-2">
+                  <div className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider">Your Profile</div>
+
+                  {/* Name */}
+                  <div>
+                    <label className="text-[10px] font-medium text-neural-400 block mb-0.5">Name</label>
+                    <input
+                      type="text"
+                      value={mem.userName}
+                      onChange={(e) => update({ userName: e.target.value })}
+                      placeholder="What should the agent call you?"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all placeholder:text-neural-300"
+                    />
+                  </div>
+
+                  {/* Language + Gender row */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] font-medium text-neural-400 block mb-0.5">Language</label>
+                      <select
+                        value={mem.language}
+                        onChange={(e) => update({ language: e.target.value })}
+                        className="w-full px-2 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all text-neural-600"
+                      >
+                        <option value="">Select...</option>
+                        <option value="English">English</option>
+                        <option value="Spanish">Spanish</option>
+                        <option value="French">French</option>
+                        <option value="German">German</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="Urdu">Urdu</option>
+                        <option value="Arabic">Arabic</option>
+                        <option value="Portuguese">Portuguese</option>
+                        <option value="Chinese">Chinese</option>
+                        <option value="Japanese">Japanese</option>
+                        <option value="Korean">Korean</option>
+                        <option value="Russian">Russian</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Turkish">Turkish</option>
+                        <option value="Dutch">Dutch</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-medium text-neural-400 block mb-0.5">Gender</label>
+                      <select
+                        value={mem.gender}
+                        onChange={(e) => update({ gender: e.target.value })}
+                        className="w-full px-2 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all text-neural-600"
+                      >
+                        <option value="">Select...</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Non-binary">Non-binary</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Date of Birth */}
+                  <div>
+                    <label className="text-[10px] font-medium text-neural-400 block mb-0.5">Date of Birth</label>
+                    <input
+                      type="date"
+                      value={mem.dateOfBirth}
+                      onChange={(e) => update({ dateOfBirth: e.target.value })}
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all text-neural-600"
+                    />
+                  </div>
                 </div>
 
                 {/* Saved memories header */}
                 <div className="flex items-center justify-between">
-                  <div className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider">
-                    Saved Memories ({mem.memories.length})
+                  <div>
+                    <div className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider">
+                      Saved Memories ({mem.memories.length})
+                    </div>
+                    <div className="text-[9px] text-neural-300">Persists across all sessions</div>
                   </div>
                   {mem.memories.length > 0 && (
                     <button
