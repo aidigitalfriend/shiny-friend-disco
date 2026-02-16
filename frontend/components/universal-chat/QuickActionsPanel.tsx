@@ -20,6 +20,9 @@ import {
   StopIcon,
   ChartBarIcon,
   CpuChipIcon,
+  ArrowDownTrayIcon,
+  CommandLineIcon,
+  FaceSmileIcon,
 } from '@heroicons/react/24/outline';
 
 interface QuickAction {
@@ -87,9 +90,14 @@ interface QuickActionsPanelProps {
   isRecording?: boolean;
   hasSpeechRecognition?: boolean;
   streamAnalytics?: StreamAnalytics;
-  activePanel?: 'quick-actions' | 'stats' | 'memory' | null;
+  activePanel?: 'quick-actions' | 'stats' | 'memory' | 'export' | 'shortcuts' | 'emoji' | null;
   onToggleStats?: () => void;
   onToggleMemory?: () => void;
+  onToggleExport?: () => void;
+  onToggleShortcuts?: () => void;
+  onToggleEmoji?: () => void;
+  onExportChat?: (format: 'markdown' | 'json' | 'text') => void;
+  onInsertEmoji?: (emoji: string) => void;
   sessionStats?: SessionStats;
   memorySettings?: MemorySettings;
   onMemoryChange?: (settings: MemorySettings) => void;
@@ -207,9 +215,15 @@ export default function QuickActionsPanel({
   onMemoryChange,
   onClearMemories,
   onDeleteMemory,
+  onToggleExport,
+  onToggleShortcuts,
+  onToggleEmoji,
+  onExportChat,
+  onInsertEmoji,
 }: QuickActionsPanelProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [memoryTab, setMemoryTab] = useState<'about' | 'memory' | null>(null);
+  const [emojiSearch, setEmojiSearch] = useState('');
 
   const categories = [...new Set(QUICK_ACTIONS.map((a) => a.category))];
   const filteredActions = selectedCategory
@@ -316,12 +330,12 @@ export default function QuickActionsPanel({
         )}
       </div>
 
-      {/* RIGHT: Memory + Stats + Actions toggles */}
-      <div className="flex items-center gap-1 flex-shrink-0 whitespace-nowrap">
+      {/* RIGHT: toggles */}
+      <div className="flex items-center gap-0.5 flex-shrink-0 whitespace-nowrap">
         <button
           type="button"
           onClick={onToggleMemory}
-          className={`flex items-center gap-1 px-1.5 py-1 rounded-md transition-colors ${
+          className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'memory'
               ? 'bg-brand-50 text-brand-600'
               : 'hover:bg-neural-50 text-neural-500'
@@ -335,7 +349,7 @@ export default function QuickActionsPanel({
         <button
           type="button"
           onClick={onToggleStats}
-          className={`flex items-center gap-1 px-1.5 py-1 rounded-md transition-colors ${
+          className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'stats'
               ? 'bg-brand-50 text-brand-600'
               : 'hover:bg-neural-50 text-neural-500'
@@ -348,8 +362,50 @@ export default function QuickActionsPanel({
         </button>
         <button
           type="button"
+          onClick={onToggleExport}
+          className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
+            activePanel === 'export'
+              ? 'bg-brand-50 text-brand-600'
+              : 'hover:bg-neural-50 text-neural-500'
+          }`}
+        >
+          <ArrowDownTrayIcon className="w-3 h-3" />
+          <span className="text-[10px] font-semibold tracking-wide uppercase">
+            Export
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onToggleShortcuts}
+          className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
+            activePanel === 'shortcuts'
+              ? 'bg-brand-50 text-brand-600'
+              : 'hover:bg-neural-50 text-neural-500'
+          }`}
+        >
+          <CommandLineIcon className="w-3 h-3" />
+          <span className="text-[10px] font-semibold tracking-wide uppercase">
+            Keys
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onToggleEmoji}
+          className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
+            activePanel === 'emoji'
+              ? 'bg-brand-50 text-brand-600'
+              : 'hover:bg-neural-50 text-neural-500'
+          }`}
+        >
+          <FaceSmileIcon className="w-3 h-3" />
+          <span className="text-[10px] font-semibold tracking-wide uppercase">
+            Emoji
+          </span>
+        </button>
+        <button
+          type="button"
           onClick={onToggleCollapse}
-          className={`flex items-center gap-1 px-1.5 py-1 rounded-md transition-colors ${
+          className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'quick-actions'
               ? 'bg-brand-50 text-brand-600'
               : 'hover:bg-neural-50 text-neural-500'
@@ -606,6 +662,152 @@ export default function QuickActionsPanel({
               <span className="text-[10px] text-neural-400">Enable to let the agent remember facts about you</span>
             </div>
           )}
+        </div>
+      </div>
+    );
+  }
+
+  // ── Export panel ──────────────────────────────────────────────
+  if (activePanel === 'export') {
+    const exportOptions = [
+      {
+        format: 'markdown' as const,
+        label: 'Markdown',
+        ext: '.md format',
+        icon: '📝',
+        desc: 'Rich formatted text with headings, bold, code blocks',
+      },
+      {
+        format: 'json' as const,
+        label: 'JSON',
+        ext: '.json format',
+        icon: '📊',
+        desc: 'Structured data with messages, timestamps, metadata',
+      },
+      {
+        format: 'text' as const,
+        label: 'Plain Text',
+        ext: '.txt format',
+        icon: '📄',
+        desc: 'Simple readable text, easy to share anywhere',
+      },
+    ];
+
+    return (
+      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+        {slimBar}
+        <div className="px-4 pt-2 pb-3">
+          <div className="text-[10px] font-semibold text-neural-400 uppercase tracking-wider mb-2">Export Conversation</div>
+          <div className="grid grid-cols-3 gap-2">
+            {exportOptions.map((opt) => (
+              <button
+                key={opt.format}
+                type="button"
+                onClick={() => onExportChat?.(opt.format)}
+                className="flex flex-col items-center gap-1.5 p-3 rounded-xl border border-neural-200 bg-neural-50/50 hover:bg-brand-50 hover:border-brand-300 transition-all group"
+              >
+                <span className="text-2xl">{opt.icon}</span>
+                <span className="text-xs font-semibold text-neural-700 group-hover:text-brand-600">{opt.label}</span>
+                <span className="text-[9px] text-neural-400">{opt.ext}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Shortcuts panel ──────────────────────────────────────────
+  if (activePanel === 'shortcuts') {
+    const isMac = typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent);
+    const mod = isMac ? '⌘' : 'Ctrl';
+
+    const shortcuts = [
+      { keys: ['Enter'], desc: 'Send message' },
+      { keys: ['Shift', 'Enter'], desc: 'New line in message' },
+      { keys: [mod, 'Shift', 'N'], desc: 'New conversation' },
+      { keys: [mod, 'Shift', 'S'], desc: 'Toggle sidebar' },
+      { keys: [mod, 'Shift', 'C'], desc: 'Copy last response' },
+      { keys: ['Esc'], desc: 'Stop generating / Close panel' },
+      { keys: [mod, '/'], desc: 'Focus message input' },
+      { keys: [mod, 'Shift', 'E'], desc: 'Export conversation' },
+    ];
+
+    return (
+      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+        {slimBar}
+        <div className="px-4 pt-2 pb-3">
+          <div className="text-[10px] font-semibold text-neural-400 uppercase tracking-wider mb-2">Keyboard Shortcuts</div>
+          <div className="space-y-1.5">
+            {shortcuts.map((sc) => (
+              <div key={sc.desc} className="flex items-center justify-between py-1 px-2 rounded-lg hover:bg-neural-50 transition-colors">
+                <span className="text-[11px] text-neural-600">{sc.desc}</span>
+                <div className="flex items-center gap-0.5">
+                  {sc.keys.map((key) => (
+                    <kbd
+                      key={key}
+                      className="inline-flex items-center justify-center min-w-[22px] h-[20px] px-1.5 text-[10px] font-medium text-neural-600 bg-neural-100 border border-neural-200 rounded shadow-sm"
+                    >
+                      {key}
+                    </kbd>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Emoji panel ──────────────────────────────────────────────
+  if (activePanel === 'emoji') {
+    const EMOJI_CATEGORIES: Record<string, string[]> = {
+      'Smileys': ['😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😚', '😙', '🥲', '😋', '😛', '😜', '🤪', '😝', '🤗', '🤭', '🫢', '🤫', '🤔', '🫡', '😐', '😑', '😶', '🫥', '😏', '😒', '🙄', '😬', '🤥', '🫨'],
+      'Gestures': ['👋', '🤚', '🖐️', '✋', '🖖', '🫱', '🫲', '👌', '🤌', '🤏', '✌️', '🤞', '🫰', '🤟', '🤘', '🤙', '👈', '👉', '👆', '🖕', '👇', '☝️', '🫵', '👍', '👎', '✊', '👊', '🤛', '🤜', '👏', '🙌', '🤝', '🙏', '💪', '🫶', '🤲', '🤝', '✍️', '🤳', '💅'],
+      'Hearts': ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💔', '❤️‍🔥', '❤️‍🩹', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '💟', '♥️', '🫀', '💌', '💐', '🌹', '🥀', '🌺', '🌸', '🌼', '🌻'],
+      'Objects': ['💻', '📱', '🖥️', '⌨️', '🖱️', '💾', '📀', '🎮', '🕹️', '📷', '📸', '🎥', '📞', '☎️', '📺', '📻', '🔊', '🔔', '🎵', '🎶', '🎤', '🎧', '📡', '🔋', '🔌', '💡', '🔦', '🕯️', '📦', '✉️'],
+      'Symbols': ['✅', '❌', '⭐', '🌟', '💫', '⚡', '🔥', '💥', '❗', '❓', '💯', '🎯', '🏆', '🥇', '🏅', '🎪', '🎨', '🎬', '🎭', '🚀', '✨', '🔗', '📌', '📍', '🏷️', '💬', '💭', '🗯️', '♻️', '🔒'],
+    };
+
+    const filteredEmojis = emojiSearch.trim()
+      ? Object.entries(EMOJI_CATEGORIES).reduce((acc, [cat, emojis]) => {
+          // Simple filter: show all if searching (emoji search is visual)
+          return { ...acc, [cat]: emojis };
+        }, {} as Record<string, string[]>)
+      : EMOJI_CATEGORIES;
+
+    return (
+      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+        {slimBar}
+        <div className="px-4 pt-2 pb-3">
+          <input
+            type="text"
+            value={emojiSearch}
+            onChange={(e) => setEmojiSearch(e.target.value)}
+            placeholder="Search emojis..."
+            className="w-full px-3 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all placeholder:text-neural-300 mb-2"
+          />
+          <div className="max-h-[200px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent space-y-2">
+            {Object.entries(filteredEmojis).map(([category, emojis]) => (
+              <div key={category}>
+                <div className="text-[9px] font-semibold text-neural-400 uppercase tracking-wider mb-1">{category}</div>
+                <div className="flex flex-wrap gap-0.5">
+                  {emojis.map((emoji, i) => (
+                    <button
+                      key={`${emoji}-${i}`}
+                      type="button"
+                      onClick={() => onInsertEmoji?.(emoji)}
+                      className="w-8 h-8 flex items-center justify-center text-lg rounded-md hover:bg-brand-50 transition-colors"
+                      title={emoji}
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     );

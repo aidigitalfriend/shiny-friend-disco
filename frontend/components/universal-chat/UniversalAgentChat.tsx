@@ -675,7 +675,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [hasSpeechRecognition, setHasSpeechRecognition] = useState(false);
 
   // Which panel is open above input: 'quick-actions' | 'stats' | 'memory' | null (collapsed)
-  const [activePanel, setActivePanel] = useState<'quick-actions' | 'stats' | 'memory' | null>(null);
+  const [activePanel, setActivePanel] = useState<'quick-actions' | 'stats' | 'memory' | 'export' | 'shortcuts' | 'emoji' | null>(null);
 
   // Memory settings — loaded from DB with localStorage as cache/fallback
   const [memorySettings, setMemorySettings] = useState<MemorySettings>(() => {
@@ -2250,6 +2250,66 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     link.click();
     URL.revokeObjectURL(url);
   }, [activeSession, agent.name]);
+
+  const handleExportChat = useCallback((format: 'markdown' | 'json' | 'text') => {
+    if (typeof window === 'undefined' || !activeSession) return;
+
+    let content: string;
+    let mimeType: string;
+    let ext: string;
+
+    if (format === 'json') {
+      const data = {
+        agent: agent.name,
+        session: activeSession.name,
+        exportedAt: new Date().toISOString(),
+        messages: activeSession.messages.map((m) => ({
+          role: m.role,
+          content: m.content,
+          timestamp: m.timestamp || null,
+        })),
+      };
+      content = JSON.stringify(data, null, 2);
+      mimeType = 'application/json';
+      ext = 'json';
+    } else if (format === 'text') {
+      content = activeSession.messages
+        .map((m) => {
+          const prefix = m.role === 'user' ? 'You' : agent.name;
+          return `${prefix}: ${m.content}`;
+        })
+        .join('\n\n');
+      mimeType = 'text/plain';
+      ext = 'txt';
+    } else {
+      content = [
+        `# ${agent.name} Chat Export`,
+        `**Session:** ${activeSession.name}`,
+        `**Date:** ${new Date().toISOString()}`,
+        '',
+        '---',
+        '',
+        ...activeSession.messages.map((m) => {
+          const prefix = m.role === 'user' ? '**You**' : `**${agent.name}**`;
+          return `${prefix}:\n${m.content}`;
+        }),
+      ].join('\n\n');
+      mimeType = 'text/markdown';
+      ext = 'md';
+    }
+
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${agent.name.replace(/\s+/g, '-').toLowerCase()}-chat.${ext}`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [activeSession, agent.name]);
+
+  const handleInsertEmoji = useCallback((emoji: string) => {
+    setInputValue((prev) => prev + emoji);
+  }, []);
 
   // Ref to track playing audio for TTS
   const ttsAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -3903,6 +3963,17 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           onToggleStats={() =>
             setActivePanel(activePanel === 'stats' ? null : 'stats')
           }
+          onToggleExport={() =>
+            setActivePanel(activePanel === 'export' ? null : 'export')
+          }
+          onToggleShortcuts={() =>
+            setActivePanel(activePanel === 'shortcuts' ? null : 'shortcuts')
+          }
+          onToggleEmoji={() =>
+            setActivePanel(activePanel === 'emoji' ? null : 'emoji')
+          }
+          onExportChat={handleExportChat}
+          onInsertEmoji={handleInsertEmoji}
           memorySettings={memorySettings}
           onMemoryChange={handleMemoryChange}
           onClearMemories={handleClearMemories}
