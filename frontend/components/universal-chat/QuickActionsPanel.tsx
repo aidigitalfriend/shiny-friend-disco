@@ -209,7 +209,7 @@ export default function QuickActionsPanel({
   onDeleteMemory,
 }: QuickActionsPanelProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [showMemoriesBox, setShowMemoriesBox] = useState(false);
+  const [memoryTab, setMemoryTab] = useState<'about' | 'memory' | null>(null);
 
   const categories = [...new Set(QUICK_ACTIONS.map((a) => a.category))];
   const filteredActions = selectedCategory
@@ -426,195 +426,185 @@ export default function QuickActionsPanel({
     };
 
     return (
-      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100 relative">
+      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
         {slimBar}
-        <div className="px-4 pt-2 pb-3 space-y-2.5 max-h-[240px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent">
+        <div className="px-3 pt-2 pb-2">
 
-            {/* Master toggle */}
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-xs font-semibold text-neural-700">Auto Memory</div>
-                <div className="text-[10px] text-neural-400">Agent auto-saves key facts from conversations</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => update({ enabled: !mem.enabled })}
-                className={`relative w-10 h-5 rounded-full transition-colors ${
-                  mem.enabled ? 'bg-brand-600' : 'bg-neural-200'
-                }`}
-              >
-                <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                  mem.enabled ? 'translate-x-5' : 'translate-x-0'
-                }`} />
-              </button>
+          {/* Toggle row */}
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <div className={`w-2 h-2 rounded-full ${mem.enabled ? 'bg-green-500 animate-pulse' : 'bg-neural-300'}`} />
+              <span className="text-[11px] font-semibold text-neural-600">{mem.enabled ? 'Auto Memory On' : 'Memory Off'}</span>
             </div>
+            <button
+              type="button"
+              onClick={() => update({ enabled: !mem.enabled })}
+              className={`relative w-9 h-[18px] rounded-full transition-colors ${mem.enabled ? 'bg-brand-600' : 'bg-neural-200'}`}
+            >
+              <span className={`absolute top-[2px] left-[2px] w-[14px] h-[14px] bg-white rounded-full shadow transition-transform ${mem.enabled ? 'translate-x-[18px]' : 'translate-x-0'}`} />
+            </button>
+          </div>
 
-            {mem.enabled && (
-              <>
-                <div className="border-t border-neural-100" />
+          {mem.enabled && (
+            <>
+              {/* Tab bar — About You | Memory */}
+              <div className="flex rounded-lg bg-neural-100 p-0.5 mb-2">
+                <button
+                  type="button"
+                  onClick={() => setMemoryTab(memoryTab === 'about' ? null : 'about')}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-semibold transition-all ${
+                    memoryTab === 'about'
+                      ? 'bg-white text-brand-600 shadow-sm'
+                      : 'text-neural-500 hover:text-neural-700'
+                  }`}
+                >
+                  <span>👋</span> About You
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMemoryTab(memoryTab === 'memory' ? null : 'memory')}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-semibold transition-all ${
+                    memoryTab === 'memory'
+                      ? 'bg-white text-brand-600 shadow-sm'
+                      : 'text-neural-500 hover:text-neural-700'
+                  }`}
+                >
+                  <span>🧠</span> Memory
+                  {mem.memories.length > 0 && (
+                    <span className="text-[9px] bg-brand-100 text-brand-600 px-1.5 py-0.5 rounded-full">{mem.memories.length}</span>
+                  )}
+                </button>
+              </div>
 
-                {/* Compact profile fields */}
-                <div className="space-y-1.5">
-                  <div className="text-[10px] font-semibold text-neural-500 uppercase tracking-wider">Your Profile</div>
-                  <input
-                    type="text"
-                    value={mem.userName}
-                    onChange={(e) => update({ userName: e.target.value })}
-                    placeholder="Your name"
-                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all placeholder:text-neural-300"
-                  />
-                  <div className="grid grid-cols-3 gap-1.5">
-                    <select
-                      value={mem.language}
-                      onChange={(e) => update({ language: e.target.value })}
-                      className="w-full px-1.5 py-1.5 text-[11px] rounded-lg border border-neural-200 bg-white focus:border-brand-400 outline-none transition-all text-neural-600"
-                    >
-                      <option value="">Language</option>
-                      <option value="English">English</option>
-                      <option value="Spanish">Spanish</option>
-                      <option value="French">French</option>
-                      <option value="German">German</option>
-                      <option value="Hindi">Hindi</option>
-                      <option value="Urdu">Urdu</option>
-                      <option value="Arabic">Arabic</option>
-                      <option value="Portuguese">Portuguese</option>
-                      <option value="Chinese">Chinese</option>
-                      <option value="Japanese">Japanese</option>
-                      <option value="Korean">Korean</option>
-                      <option value="Russian">Russian</option>
-                      <option value="Italian">Italian</option>
-                      <option value="Turkish">Turkish</option>
-                      <option value="Dutch">Dutch</option>
-                      <option value="Other">Other</option>
-                    </select>
-                    <select
-                      value={mem.gender}
-                      onChange={(e) => update({ gender: e.target.value })}
-                      className="w-full px-1.5 py-1.5 text-[11px] rounded-lg border border-neural-200 bg-white focus:border-brand-400 outline-none transition-all text-neural-600"
-                    >
-                      <option value="">Gender</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Non-binary">Non-binary</option>
-                      <option value="Prefer not to say">Prefer not to say</option>
-                    </select>
+              {/* About You section — expand/collapse */}
+              {memoryTab === 'about' && (
+                <div className="space-y-2 py-2 border-t border-neural-100">
+                  <div className="text-[10px] font-medium text-neural-400 uppercase tracking-wider">Tell the agent about yourself</div>
+                  <div>
+                    <label className="text-[10px] text-neural-400 mb-0.5 block">Name</label>
+                    <input
+                      type="text"
+                      value={mem.userName}
+                      onChange={(e) => update({ userName: e.target.value })}
+                      placeholder="What should the agent call you?"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all placeholder:text-neural-300"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] text-neural-400 mb-0.5 block">Language</label>
+                      <select
+                        value={mem.language}
+                        onChange={(e) => update({ language: e.target.value })}
+                        className="w-full px-2 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 outline-none transition-all text-neural-600"
+                      >
+                        <option value="">Select...</option>
+                        <option value="English">English</option>
+                        <option value="Spanish">Spanish</option>
+                        <option value="French">French</option>
+                        <option value="German">German</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="Urdu">Urdu</option>
+                        <option value="Arabic">Arabic</option>
+                        <option value="Portuguese">Portuguese</option>
+                        <option value="Chinese">Chinese</option>
+                        <option value="Japanese">Japanese</option>
+                        <option value="Korean">Korean</option>
+                        <option value="Russian">Russian</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Turkish">Turkish</option>
+                        <option value="Dutch">Dutch</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-neural-400 mb-0.5 block">Gender</label>
+                      <select
+                        value={mem.gender}
+                        onChange={(e) => update({ gender: e.target.value })}
+                        className="w-full px-2 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 outline-none transition-all text-neural-600"
+                      >
+                        <option value="">Select...</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Non-binary">Non-binary</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-neural-400 mb-0.5 block">Date of Birth</label>
                     <input
                       type="date"
                       value={mem.dateOfBirth}
                       onChange={(e) => update({ dateOfBirth: e.target.value })}
-                      className="w-full px-1.5 py-1.5 text-[11px] rounded-lg border border-neural-200 bg-white focus:border-brand-400 outline-none transition-all text-neural-600"
-                      title="Date of Birth"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 outline-none transition-all text-neural-600"
                     />
                   </div>
                 </div>
+              )}
 
-                {/* Saved Memories — button to open popup */}
-                <button
-                  type="button"
-                  onClick={() => setShowMemoriesBox(!showMemoriesBox)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg border transition-all ${
-                    showMemoriesBox
-                      ? 'border-brand-300 bg-brand-50 text-brand-700'
-                      : 'border-neural-200 bg-neural-50/50 hover:bg-neural-50 text-neural-600'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm">🧠</span>
-                    <span className="text-[11px] font-semibold">Saved Memories</span>
+              {/* Memory section — expand/collapse with internal scroll */}
+              {memoryTab === 'memory' && (
+                <div className="border-t border-neural-100 pt-2">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[10px] font-medium text-neural-400 uppercase tracking-wider">Saved memories · Persists across sessions</span>
                     {mem.memories.length > 0 && (
-                      <span className="text-[10px] bg-brand-100 text-brand-600 px-1.5 py-0.5 rounded-full font-medium">{mem.memories.length}</span>
+                      <button
+                        type="button"
+                        onClick={onClearMemories}
+                        className="text-[10px] text-red-400 hover:text-red-600 font-medium transition-colors"
+                      >
+                        Clear All
+                      </button>
                     )}
                   </div>
-                  <svg className={`w-3.5 h-3.5 transition-transform ${showMemoriesBox ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                </button>
-
-                {/* Status indicator */}
-                <div className="flex items-center gap-2 px-2.5 py-1.5 bg-brand-50 rounded-lg">
-                  <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                  <span className="text-[10px] text-brand-600 font-medium">Auto-memory active</span>
-                  <span className="text-[9px] text-neural-300 ml-auto">Persists across sessions</span>
-                </div>
-              </>
-            )}
-
-            {!mem.enabled && (
-              <div className="flex items-center gap-2 px-2.5 py-2 bg-neural-50 rounded-lg">
-                <div className="w-2 h-2 rounded-full bg-neural-300" />
-                <span className="text-[10px] text-neural-400 font-medium">
-                  Memory disabled — Agent won&apos;t save facts between sessions
-                </span>
-              </div>
-            )}
-          </div>
-
-        {/* Floating memories popup box */}
-        {showMemoriesBox && mem.enabled && (
-          <div className="absolute bottom-full left-0 right-0 mb-0 z-50">
-            <div className="mx-3 mb-1 bg-white rounded-xl shadow-xl border border-neural-200 overflow-hidden">
-              {/* Header */}
-              <div className="flex items-center justify-between px-4 py-2.5 bg-neural-50 border-b border-neural-100">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm">🧠</span>
-                  <span className="text-xs font-semibold text-neural-700">Saved Memories ({mem.memories.length})</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {mem.memories.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={onClearMemories}
-                      className="text-[10px] text-red-400 hover:text-red-600 font-medium transition-colors"
-                    >
-                      Clear All
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setShowMemoriesBox(false)}
-                    className="text-neural-400 hover:text-neural-600 transition-colors"
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                  </button>
-                </div>
-              </div>
-              {/* Scrollable memory list */}
-              <div className="max-h-[300px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent p-3">
-                {mem.memories.length > 0 ? (
-                  <div className="space-y-1.5">
-                    {[...mem.memories].reverse().map((memory) => {
-                      const cat = CATEGORY_COLORS[memory.category] || CATEGORY_COLORS.general;
-                      return (
-                        <div key={memory.id} className={`flex items-start gap-2 px-2.5 py-2 rounded-lg ${cat.bg} group`}>
-                          <div className="flex-1 min-w-0">
-                            <div className="text-[11px] text-neural-700 leading-snug">{memory.fact}</div>
-                            <div className="flex items-center gap-2 mt-1">
-                              <span className={`text-[9px] font-medium ${cat.text}`}>{cat.label}</span>
-                              <span className="text-[9px] text-neural-300">•</span>
-                              <span className="text-[9px] text-neural-400">{formatTimeAgo(memory.createdAt)}</span>
+                  <div className="max-h-[180px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent rounded-lg border border-neural-100 bg-neural-50/30">
+                    {mem.memories.length > 0 ? (
+                      <div className="p-2 space-y-1.5">
+                        {[...mem.memories].reverse().map((memory) => {
+                          const cat = CATEGORY_COLORS[memory.category] || CATEGORY_COLORS.general;
+                          return (
+                            <div key={memory.id} className={`flex items-start gap-2 px-2.5 py-2 rounded-lg ${cat.bg} group`}>
+                              <div className="flex-1 min-w-0">
+                                <div className="text-[11px] text-neural-700 leading-snug">{memory.fact}</div>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <span className={`text-[9px] font-medium ${cat.text}`}>{cat.label}</span>
+                                  <span className="text-[9px] text-neural-300">·</span>
+                                  <span className="text-[9px] text-neural-400">{formatTimeAgo(memory.createdAt)}</span>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => onDeleteMemory?.(memory.id)}
+                                className="text-neural-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 mt-0.5 flex-shrink-0"
+                                title="Delete memory"
+                              >
+                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                              </button>
                             </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => onDeleteMemory?.(memory.id)}
-                            className="text-neural-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 mt-0.5 flex-shrink-0"
-                            title="Delete memory"
-                          >
-                            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                          </button>
-                        </div>
-                      );
-                    })}
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="text-center py-6">
+                        <div className="text-2xl mb-1">🧠</div>
+                        <div className="text-[11px] text-neural-400">No memories yet</div>
+                        <div className="text-[9px] text-neural-300 mt-0.5">Chat with the agent and it will<br/>automatically remember key facts</div>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  <div className="text-center py-6">
-                    <div className="text-3xl mb-2">🧠</div>
-                    <div className="text-xs text-neural-400 font-medium">No memories yet</div>
-                    <div className="text-[10px] text-neural-300 mt-1">Start chatting — the agent will automatically<br/>remember important facts about you</div>
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {!mem.enabled && (
+            <div className="text-center py-2">
+              <span className="text-[10px] text-neural-400">Enable to let the agent remember facts about you</span>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     );
   }
