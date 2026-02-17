@@ -139,7 +139,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Login failed');
+
+      // Handle lockout (423) — account temporarily/permanently locked
+      if (response.status === 423) {
+        const lockMsg = data.message || 'Account is locked due to too many failed attempts.';
+        dispatch({ type: 'AUTH_ERROR', payload: lockMsg });
+        return { success: false, error: lockMsg, locked: true, tier: data.tier, retryAfter: data.retryAfter };
+      }
+
+      // Handle rate limit (429)
+      if (response.status === 429) {
+        const rateMsg = 'Too many requests. Please wait a moment and try again.';
+        dispatch({ type: 'AUTH_ERROR', payload: rateMsg });
+        return { success: false, error: rateMsg };
+      }
+
+      // Handle failed auth with attempts remaining info
+      if (!response.ok) {
+        let errorMsg = data.message || 'Login failed';
+        if (data.attemptsRemaining !== undefined && data.attemptsRemaining > 0) {
+          errorMsg += ` (${data.attemptsRemaining} attempt${data.attemptsRemaining === 1 ? '' : 's'} remaining before lockout)`;
+        }
+        if (data.locked && data.lockMessage) {
+          errorMsg = data.lockMessage;
+        }
+        throw new Error(errorMsg);
+      }
 
       // With HttpOnly cookies, no token is returned in response
       if (data.user) {
@@ -183,6 +208,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       const data = await response.json();
+
+      // Handle lockout (423)
+      if (response.status === 423) {
+        const lockMsg = data.message || 'Account is locked due to too many failed attempts.';
+        dispatch({ type: 'AUTH_ERROR', payload: lockMsg });
+        return { success: false, error: lockMsg, locked: true };
+      }
+
+      // Handle rate limit (429)
+      if (response.status === 429) {
+        const rateMsg = 'Too many requests. Please wait a moment and try again.';
+        dispatch({ type: 'AUTH_ERROR', payload: rateMsg });
+        return { success: false, error: rateMsg };
+      }
+
       if (!response.ok) throw new Error(data.message || 'Registration failed');
 
       // With HttpOnly cookies, no token is returned in response
