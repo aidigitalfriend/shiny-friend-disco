@@ -1547,11 +1547,14 @@ export function getToolsForOpenAI(tools) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// TOOL EXECUTION — Calls backend API
+// TOOL EXECUTION — Direct call (no HTTP self-loop)
 // ═══════════════════════════════════════════════════════════════════
 
 /**
- * Execute a tool call via backend POST /api/agents/tools/execute
+ * Execute a tool call directly via executeTool().
+ * Previously this made an HTTP POST to itself (/api/agents/tools/execute)
+ * which then called executeTool() — an unnecessary network round-trip.
+ * Now calls executeTool() directly in the same process.
  * Includes permission check via agent-intelligence-service.js
  */
 export async function executeToolCall(toolName, toolInput, userId, agentId) {
@@ -1569,38 +1572,20 @@ export async function executeToolCall(toolName, toolInput, userId, agentId) {
       console.warn('[tool-exec] Permission check failed, allowing:', permErr.message);
     }
 
-    console.log(`[tool-exec] Calling backend: ${toolName}`);
-    const response = await fetch(
-      `${BACKEND_API_URL}/api/agents/tools/execute`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tool: toolName,
-          params: { ...toolInput, userId, agentId },
-        }),
-      }
-    );
+    console.log(`[tool-exec] Executing directly: ${toolName}`);
+    const params = { ...toolInput, userId, agentId };
+    const result = await executeTool(toolName, params);
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`[tool-exec] Backend error ${response.status}:`, errorText);
-      return {
-        success: false,
-        error: `Backend error: ${response.status}`,
-      };
-    }
-
-    const result = await response.json();
-
-    if (result.success) {
+    // Normalize result shape (executeTool returns the raw result)
+    const succeeded = result?.success !== false;
+    if (succeeded) {
       console.log(`[tool-exec] ${toolName} succeeded`);
-      return { success: true, data: result.data };
+      return { success: true, data: result };
     }
 
     return {
       success: false,
-      error: result.error || 'Tool execution failed',
+      error: result?.error || 'Tool execution failed',
     };
   } catch (error) {
     console.error(`[tool-exec] ${toolName} failed:`, error);
