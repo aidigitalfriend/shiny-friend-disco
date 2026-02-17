@@ -297,6 +297,48 @@ async function handleCheckoutSessionCompleted(
         stripeSubscriptionId: subscription.id,
       },
     });
+  } else if (!existingSubscription && mode === 'payment' && metadata?.priceType === 'one_time') {
+    // One-time payment mode — create subscription record with calculated expiry
+    const planType = (metadata?.plan as 'daily' | 'weekly' | 'monthly' | 'yearly') || 'monthly';
+    const startDate = new Date();
+    const expiryDate = safeDateFromUnix(undefined, planType);
+
+    // Get amount from session
+    const amountTotal = session.amount_total ? session.amount_total / 100 : 0;
+
+    const agentSub = await prisma.agentSubscription.create({
+      data: {
+        userId: metadata?.userId as string,
+        agentId: metadata?.agentId as string,
+        plan: planType,
+        price: amountTotal,
+        status: 'active',
+        startDate,
+        expiryDate,
+        autoRenew: false,
+        stripeSubscriptionId: session.id,
+      },
+    });
+
+    console.log('✅ Agent subscription created (one-time payment):', agentSub.id);
+
+    // Create transaction record
+    await prisma.transaction.create({
+      data: {
+        transactionId: `txn_${Date.now()}_${session.id}`,
+        userId: metadata?.userId as string,
+        type: 'subscription',
+        item: {
+          agentId: metadata?.agentId,
+          agentName: metadata?.agentName,
+          plan: planType,
+        },
+        amount: amountTotal,
+        currency: 'USD',
+        status: 'completed',
+        stripeSubscriptionId: session.id,
+      },
+    });
   } else {
     console.log('ℹ️ Agent subscription already exists, skipping creation');
   }

@@ -392,41 +392,70 @@ export async function createCheckoutSession({
     throw new Error(`No Stripe price configured for agent "${agentId}" plan "${plan}". Please set STRIPE_PRICE_${agentId.toUpperCase().replace(/-/g, '-')}_${plan.toUpperCase()} environment variable.`);
   }
 
-  // Create checkout session for subscription with auto-cancel (NO auto-renewal)
-  // Uses recurring prices but cancels at period end = one-time purchase behavior
-  const session = await stripe.checkout.sessions.create({
-    mode: 'subscription',
-    payment_method_types: ['card'],
-    customer_email: userEmail,
-    // Remove locale to let Stripe auto-detect, or try 'auto'
-    // locale: 'auto', // Let Stripe auto-detect locale
-    line_items: [
-      {
-        price: planDetails.priceId,
-        quantity: 1,
+  // Retrieve the price from Stripe to determine if it's one-time or recurring
+  const stripePrice = await stripe.prices.retrieve(planDetails.priceId);
+  const isRecurring = stripePrice.type === 'recurring';
+
+  console.log('[Stripe] Price type:', { priceId: planDetails.priceId, type: stripePrice.type, isRecurring });
+
+  // Build checkout session params based on price type
+  if (isRecurring) {
+    // Recurring price → subscription mode with cancel at period end (no auto-renewal)
+    const session = await stripe.checkout.sessions.create({
+      mode: 'subscription',
+      payment_method_types: ['card'],
+      customer_email: userEmail,
+      client_reference_id: userId,
+      line_items: [
+        {
+          price: planDetails.priceId,
+          quantity: 1,
+        },
+      ],
+      subscription_data: {
+        metadata: {
+          userId,
+          agentId,
+          agentName,
+          plan,
+          cancelAtPeriodEnd: 'true',
+        },
       },
-    ],
-    subscription_data: {
-      // This is the key: subscription cancels at end of period = NO auto-renewal
+      success_url: successUrl,
+      cancel_url: cancelUrl,
       metadata: {
         userId,
         agentId,
         agentName,
         plan,
-        cancelAtPeriodEnd: 'true',
       },
-    },
-    success_url: successUrl,
-    cancel_url: cancelUrl,
-    metadata: {
-      userId,
-      agentId,
-      agentName,
-      plan,
-    },
-  });
-
-  return session;
+    });
+    return session;
+  } else {
+    // One-time price → payment mode (access duration tracked by backend)
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      payment_method_types: ['card'],
+      customer_email: userEmail,
+      client_reference_id: userId,
+      line_items: [
+        {
+          price: planDetails.priceId,
+          quantity: 1,
+        },
+      ],
+      success_url: successUrl,
+      cancel_url: cancelUrl,
+      metadata: {
+        userId,
+        agentId,
+        agentName,
+        plan,
+        priceType: 'one_time',
+      },
+    });
+    return session;
+  }
 }
 
 /**
