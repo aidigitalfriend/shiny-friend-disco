@@ -4,6 +4,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
+import hljs from 'highlight.js';
 import {
   PaperAirplaneIcon,
   MicrophoneIcon,
@@ -310,12 +311,25 @@ function InlineCodePanel({ code, language, lineCount, defaultExpanded }: {
           </button>
         </div>
       </div>
-      {/* Code content — collapsible */}
+      {/* Code content — collapsible with internal scrolling */}
       {expanded && (
-        <pre className="p-3 overflow-x-auto text-sm leading-relaxed" style={{ color: '#E5E7EB' }}>
-          <code className={`language-${language}`} style={{ whiteSpace: 'pre', display: 'block' }}>
-            {code}
-          </code>
+        <pre className="p-3 overflow-x-auto overflow-y-auto text-sm leading-relaxed" style={{ color: '#E5E7EB', maxHeight: '500px' }}>
+          <code
+            className={`hljs language-${language}`}
+            style={{ whiteSpace: 'pre', display: 'block' }}
+            dangerouslySetInnerHTML={{
+              __html: (() => {
+                try {
+                  if (language && language !== 'code' && hljs.getLanguage(language)) {
+                    return hljs.highlight(code, { language }).value;
+                  }
+                  return hljs.highlightAuto(code).value;
+                } catch {
+                  return code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                }
+              })()
+            }}
+          />
         </pre>
       )}
     </div>
