@@ -1485,6 +1485,7 @@ export async function webSearch(query, numResults = 5) {
   // Try SerpAPI first (real Google results)
   if (serpApiKey) {
     try {
+      console.log(`[web_search] Trying SerpAPI for "${query}" (key starts: ${serpApiKey.substring(0, 8)}...)`);
       const encodedQuery = encodeURIComponent(query);
       const response = await fetch(
         `https://serpapi.com/search.json?q=${encodedQuery}&api_key=${serpApiKey}&num=${numResults}&engine=google`
@@ -1550,9 +1551,12 @@ export async function webSearch(query, numResults = 5) {
             totalResults: results.length,
             engine: 'google',
           };
+        } else {
+          console.warn(`[web_search] SerpAPI response OK but 0 results extracted for "${query}". Had: answer_box=${!!data.answer_box}, knowledge_graph=${!!data.knowledge_graph}, organic_results=${data.organic_results?.length || 0}`);
         }
       } else {
-        console.warn(`[web_search] SerpAPI returned ${response.status}, falling back to DuckDuckGo`);
+        const errorBody = await response.text().catch(() => '');
+        console.warn(`[web_search] SerpAPI returned ${response.status}, falling back to DuckDuckGo. Body: ${errorBody.substring(0, 200)}`);
       }
     } catch (serpError) {
       console.warn('[web_search] SerpAPI error, falling back to DuckDuckGo:', serpError.message);

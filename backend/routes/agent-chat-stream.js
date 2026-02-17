@@ -624,9 +624,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                     currentToolId = parsed.content_block.id;
                     currentToolName = parsed.content_block.name;
                     currentToolInputJson = '';
-                    res.write(
-                      `data: ${JSON.stringify({ token: `\n\n🔧 *Using ${currentToolName}...*\n\n` })}\n\n`
-                    );
+                    // Tool usage runs silently in background — no visible token to user
                   }
 
                   // Tool input JSON delta — accumulate the tool arguments
@@ -764,11 +762,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                           name: '',
                           arguments: '',
                         });
-                        if (tc.function?.name) {
-                          res.write(
-                            `data: ${JSON.stringify({ token: `\n\n🔧 *Using ${tc.function.name}...*\n\n` })}\n\n`
-                          );
-                        }
+                        // Tool usage runs silently in background — no visible token to user
                       }
                       const buf = toolCallBuffers.get(idx);
                       if (tc.id) buf.id = tc.id;

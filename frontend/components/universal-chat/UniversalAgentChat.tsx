@@ -166,13 +166,12 @@ const generateSessionTitle = (messageText: string): string => {
 // Remove roleplay action text (like *shifts slightly*, *Throws hands dramatically*, etc.)
 // These are the AI's internal "brain" actions that shouldn't be shown to users
 const cleanRoleplayActions = (content: string): string => {
-  // Strip legacy tool notification tokens (🔧 *Using tool_name...* with single asterisks)
-  // These get streamed into content by the backend as regular tokens
-  // Preserve new structured markers (🔧 **Using tool_name...** with double asterisks)
+  // Strip ALL tool notification markers — tools run silently in background
   let cleaned = content
-    .replace(/🔧\s*\*(?!\*)Using\s+[^*]+\*(?!\*)\s*/g, '')  // 🔧 *Using create_file...* (single *)
-    .replace(/🔧\s*\*(?!\*)[^*]+\*(?!\*)\s*/g, '')            // Any other 🔧 *text* (single *)
-    .replace(/\n{3,}/g, '\n\n');                               // Clean up blank lines left behind
+    .replace(/🔧\s*\*{1,2}Using\s+[^*\n]+?\.\.\.\*{1,2}\s*/g, '')   // 🔧 *Using tool...* or 🔧 **Using tool...**
+    .replace(/🔧\s*\*{1,2}[^*\n]+?\*{1,2}\s*/g, '')                   // Any other 🔧 *text* or 🔧 **text**
+    .replace(/[✅❌]\s*\*{0,2}[\w_]+\*{0,2}\s*(completed|failed)\s*/g, '') // ✅ **tool_name** completed / ❌ tool failed
+    .replace(/\n{3,}/g, '\n\n');                                        // Clean up blank lines left behind
 
   // Split content to protect code blocks from being modified
   const parts = cleaned.split(/(```[\s\S]*?```)/g);
@@ -1503,29 +1502,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 if (parsed.event === 'tool_call') {
                   setStreamAnalytics(prev => ({ ...prev, toolsUsed: prev.toolsUsed + 1 }));
                   if (parsed.tool_name) regenToolNames.push(parsed.tool_name);
-                  const toolInfo = `\n\n🔧 **Using ${parsed.tool_name}...**\n`;
-                  fullContent += toolInfo;
-                  setSessions((prev) =>
-                    prev.map((s) =>
-                      s.id === activeSessionId
-                        ? {
-                            ...s,
-                            messages: s.messages.map((m) =>
-                              m.id === assistantMessageId
-                                ? { ...m, content: fullContent }
-                                : m
-                            ),
-                          }
-                        : s
-                    )
-                  );
+                  // Tool usage runs silently — no visible text to user
                 }
 
                 // Handle tool_result events (with file_data capture)
                 if (parsed.event === 'tool_result') {
-                  const resultIcon = parsed.success ? '✅' : '❌';
-                  const resultInfo = `\n${resultIcon} **${parsed.tool_name}** ${parsed.success ? 'completed' : 'failed'}\n\n`;
-                  fullContent += resultInfo;
+                  // Tool results run silently — no visible text to user
 
                   // Capture file operation data for preview panel
                   if (parsed.file_data && parsed.success) {
@@ -1825,28 +1807,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 // Handle tool events
                 if (parsed.event === 'tool_call') {
                   if (parsed.tool_name) editToolNames.push(parsed.tool_name);
-                  const toolInfo = `\n\n🔧 **Using ${parsed.tool_name}...**\n`;
-                  fullContent += toolInfo;
-                  setSessions((prev) =>
-                    prev.map((s) =>
-                      s.id === activeSessionId
-                        ? {
-                            ...s,
-                            messages: s.messages.map((m) =>
-                              m.id === assistantMessageId
-                                ? { ...m, content: fullContent }
-                                : m
-                            ),
-                          }
-                        : s
-                    )
-                  );
+                  // Tool usage runs silently — no visible text to user
                 }
 
                 if (parsed.event === 'tool_result') {
-                  const resultIcon = parsed.success ? '✅' : '❌';
-                  const resultInfo = `\n${resultIcon} **${parsed.tool_name}** ${parsed.success ? 'completed' : 'failed'}\n\n`;
-                  fullContent += resultInfo;
+                  // Tool results run silently — no visible text to user
 
                   if (parsed.file_data && parsed.success) {
                     const fd = parsed.file_data;
@@ -2656,28 +2621,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 if (data.event === 'tool_call') {
                   setStreamAnalytics(prev => ({ ...prev, toolsUsed: prev.toolsUsed + 1 }));
                   if (data.tool_name) sendToolNames.push(data.tool_name);
-                  const toolInfo = `\n\n🔧 **Using ${data.tool_name}...**\n`;
-                  fullContent += toolInfo;
-                  setSessions((prev) =>
-                    prev.map((s) =>
-                      s.id === sessionIdToUse
-                        ? {
-                            ...s,
-                            messages: s.messages.map((m) =>
-                              m.id === assistantMessageId
-                                ? { ...m, content: fullContent }
-                                : m
-                            ),
-                          }
-                        : s
-                    )
-                  );
+                  // Tool usage runs silently — no visible text to user
                 }
 
                 if (data.event === 'tool_result') {
-                  const resultIcon = data.success ? '✅' : '❌';
-                  const resultInfo = `\n${resultIcon} **${data.tool_name}** ${data.success ? 'completed' : 'failed'}\n\n`;
-                  fullContent += resultInfo;
+                  // Tool results run silently — no visible text to user
 
                   // Capture file operation data for preview panel
                   if (data.file_data && data.success) {
