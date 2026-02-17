@@ -28,7 +28,7 @@ import {
   XMarkIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline';
-import EnhancedChatLayout from './EnhancedChatLayout';
+import EnhancedChatLayout, { useChatTheme } from './EnhancedChatLayout';
 import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
 import type { MemorySettings, AutoMemory } from './QuickActionsPanel';
@@ -542,6 +542,8 @@ function categorizeMemory(fact: string): AutoMemory['category'] {
 export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   // Auth
   const { state: authState } = useAuth();
+  // Theme
+  const { isNeural: isDarkMode } = useChatTheme();
 
   // Sessions state
   const [sessions, setSessions] = useState<ChatSession[]>([
@@ -2988,9 +2990,23 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 <div
                   className={`prose prose-sm max-w-none ${
                     message.role === 'user'
-                      ? 'prose-invert prose-p:text-white prose-headings:text-white prose-strong:text-white prose-a:text-white/90 prose-li:text-white'
-                      : 'prose-p:text-neural-600 prose-headings:text-neural-800 prose-strong:text-brand-600 prose-strong:font-bold prose-a:text-brand-600 prose-li:text-neural-600 prose-em:text-neural-500'
+                      ? 'prose-invert prose-p:text-white prose-headings:text-white prose-strong:text-white prose-a:text-white/90 prose-li:text-white prose-em:text-white/80'
+                      : ''
                   }`}
+                  style={
+                    message.role !== 'user'
+                      ? {
+                          // Use CSS custom properties so prose children inherit readable colors
+                          '--tw-prose-body': isDarkMode ? '#d1d5db' : '#374151',
+                          '--tw-prose-headings': isDarkMode ? '#f3f4f6' : '#111827',
+                          '--tw-prose-bold': isDarkMode ? '#f9fafb' : '#111827',
+                          '--tw-prose-links': isDarkMode ? '#60a5fa' : '#0284c7',
+                          '--tw-prose-counters': isDarkMode ? '#9ca3af' : '#6b7280',
+                          '--tw-prose-bullets': isDarkMode ? '#9ca3af' : '#6b7280',
+                          '--tw-prose-quotes': isDarkMode ? '#d1d5db' : '#374151',
+                        } as React.CSSProperties
+                      : undefined
+                  }
                 >
                   {/* Display attachments (images as thumbnails) */}
                   {message.attachments && message.attachments.length > 0 && (
@@ -3185,7 +3201,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     style={
                       message.role !== 'user'
                         ? {
-                            color: '#E5E7EB',
+                            color: isDarkMode ? '#e5e7eb' : '#374151',
                             fontSize: '14px',
                             lineHeight: '1.5',
                           }
@@ -3505,16 +3521,30 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           const isInline =
                             !match && !String(children).includes('\n');
 
-                          // Inline code — small colored badge
+                          // Inline code — small colored badge (adapt to message role + theme)
                           if (isInline) {
+                            const isUserMsg = message.role === 'user';
+                            const inlineCodeStyle = isUserMsg
+                              ? {
+                                  backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                                  color: '#ffffff',
+                                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                                }
+                              : isDarkMode
+                                ? {
+                                    backgroundColor: 'rgba(96, 165, 250, 0.15)',
+                                    color: '#93c5fd',
+                                    border: '1px solid rgba(96, 165, 250, 0.25)',
+                                  }
+                                : {
+                                    backgroundColor: '#f0f7ff',
+                                    color: '#0284c7',
+                                    border: '1px solid rgba(2, 132, 199, 0.2)',
+                                  };
                             return (
                               <code
                                 className={`px-1.5 py-0.5 rounded ${className || ''}`}
-                                style={{
-                                  backgroundColor: '#f0f7ff',
-                                  color: '#0284c7',
-                                  border: '1px solid rgba(2, 132, 199, 0.2)',
-                                }}
+                                style={inlineCodeStyle}
                                 {...props}
                               >
                                 {children}

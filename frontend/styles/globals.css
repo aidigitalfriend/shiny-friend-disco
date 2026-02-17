@@ -547,10 +547,10 @@ textarea::placeholder {
 
 /* ── Text Colors ──────────────────────────── */
 .dark-theme .text-neural-500 {
-  color: #6b7280 !important;
+  color: #8b95a5 !important;
 }
 .dark-theme .text-neural-600 {
-  color: #9ca3af !important;
+  color: #c9d1d9 !important;
 }
 .dark-theme .text-neural-700 {
   color: #d1d5db !important;
@@ -769,19 +769,27 @@ textarea::placeholder {
 
 .dark-theme .prose-em\:text-neural-500,
 .dark-theme .prose em {
-  color: #6b7280 !important;
+  color: #b4bcd0 !important;
 }
 
 .dark-theme .prose-li\:text-neural-600,
 .dark-theme .prose li {
-  color: #9ca3af !important;
+  color: #c9d1d9 !important;
 }
 
 /* ── Code blocks (dark) ───────────────────── */
 .dark-theme .prose code {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-  color: #22d3ee !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(96, 165, 250, 0.15) !important;
+  color: #93c5fd !important;
+  border-color: rgba(96, 165, 250, 0.25) !important;
+}
+
+/* Inline code inside user messages (blue gradient) — white on translucent */
+.dark-theme .prose-invert code,
+.prose-invert code {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 .dark-theme .prose pre {
