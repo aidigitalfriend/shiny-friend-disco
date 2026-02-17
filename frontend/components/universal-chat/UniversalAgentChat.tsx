@@ -248,32 +248,33 @@ const cleanRoleplayActions = (content: string): string => {
 // Strip raw HTML tags from AI responses (outside of code blocks)
 // AI should use markdown only — raw HTML renders as ugly unformatted text
 const stripRawHTML = (content: string): string => {
-  // First: unwrap fake code blocks — triple backticks with no language that contain markdown
-  // AI models sometimes wrap markdown text in ``` ... ``` which gets rendered as code panels
-  content = content.replace(/```\s*\n([\s\S]*?)```/g, (match, inner: string) => {
-    const lines = inner.trim().split('\n');
-    const markdownSignals = [
-      /^\s*[-*]\s+\*\*/,        // - **bold list item
-      /^\s*#{1,4}\s+/,          // ## headings
-      /\*\*[^*]+\*\*/,          // **bold text**
-      /^\s*[-*]\s+/,            // - or * list items
-      /^\s*\d+\.\s+/,           // 1. numbered list
-      /[🌟🔮✨💡🎯🚀📁🎮💻⭐🔧✅❌🌙🔭🌠🌌🎆🎪🏆💎🔥⚡🌈]/,  // emojis
-      /^\s*---\s*$/,            // horizontal rules
-      /^\s*>\s+/,               // blockquotes
+  // Unwrap whole-response code block wrapper: if the AI wrapped the entire
+  // response in ``` ... ``` (no language), strip the outer backticks so
+  // ReactMarkdown can render inner content (including real code blocks) properly.
+  const trimmed = content.trim();
+  const lines = trimmed.split('\n');
+  if (
+    lines.length >= 3 &&
+    /^```\s*$/.test(lines[0]) &&
+    /^```\s*$/.test(lines[lines.length - 1])
+  ) {
+    // Check if the wrapped content contains markdown signals
+    const inner = lines.slice(1, -1);
+    const mdSignals = [
+      /\*\*[^*]+\*\*/,
+      /^\s*[-*]\s+/,
+      /^\s*#{1,4}\s+/,
+      /^\s*\d+\.\s+/,
+      /[🌟🔮✨💡🎯🚀📁🎮💻⭐🔧✅❌🌙🔭🌠🌌🎆🎪🏆💎🔥⚡🌈]/,
     ];
-    const markdownLineCount = lines.filter(line =>
-      markdownSignals.some(re => re.test(line))
-    ).length;
-    // If more than 30% of lines look like markdown, unwrap the code block
-    if (lines.length > 0 && markdownLineCount / lines.length > 0.3) {
-      return '\n' + inner.trim() + '\n';
+    const mdCount = inner.filter(l => mdSignals.some(r => r.test(l))).length;
+    if (inner.length > 0 && mdCount / inner.length > 0.15) {
+      content = inner.join('\n');
     }
-    return match; // Keep actual code blocks
-  });
+  }
 
-  // Split on remaining real code blocks to protect them
-  const parts = content.split(/(```[\s\S]*?```)/g);
+  // Split on real code blocks (with language labels) to protect them
+  const parts = content.split(/(```[a-zA-Z][\s\S]*?```)/g);
   return parts
     .map((part, i) => {
       // Odd-indexed parts are code blocks — leave untouched
@@ -318,6 +319,9 @@ const stripRawHTML = (content: string): string => {
       // Strip any remaining tags with inline style attributes (widget attempts)
       cleaned = cleaned.replace(/<[a-z][a-z0-9]*\s+[^>]*style\s*=\s*["'][^"']*["'][^>]*>/gi, '');
       cleaned = cleaned.replace(/<\/[a-z][a-z0-9]*>/gi, '');
+
+      // Clean up stray triple backticks (no language) left after unwrapping
+      cleaned = cleaned.replace(/^```\s*$/gm, '');
 
       // Clean up excessive whitespace left behind
       cleaned = cleaned.replace(/\n{4,}/g, '\n\n\n');
@@ -3717,29 +3721,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           const lang = match ? match[1] : 'code';
                           const lineCount = codeString.split('\n').length;
                           const isStreaming = message.isStreaming;
-
-                          // Safety check: if unlabeled "code" block contains markdown, render as text
-                          // This catches cases where AI wraps markdown in ``` without a language
-                          if (lang === 'code') {
-                            const mdSignals = [/\*\*[^*]+\*\*/, /^\s*[-*]\s+/, /^\s*#{1,4}\s+/, /^\s*\d+\.\s+/];
-                            const codeLines = codeString.split('\n');
-                            const mdCount = codeLines.filter(l => mdSignals.some(r => r.test(l))).length;
-                            if (codeLines.length > 1 && mdCount / codeLines.length > 0.25) {
-                              // Render as styled markdown-like block instead of code panel
-                              return (
-                                <div
-                                  className={`my-2 px-4 py-3 rounded-lg border-l-4 ${
-                                    isDarkMode
-                                      ? 'bg-gray-800/40 border-brand-500 text-gray-200'
-                                      : 'bg-neural-50 border-brand-400 text-neural-700'
-                                  }`}
-                                  style={{ whiteSpace: 'pre-wrap', fontSize: '14px', lineHeight: '1.6' }}
-                                >
-                                  {codeString}
-                                </div>
-                              );
-                            }
-                          }
 
                           return (
                             <InlineCodePanel
