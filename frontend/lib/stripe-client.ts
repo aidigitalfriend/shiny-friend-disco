@@ -385,6 +385,13 @@ export async function createCheckoutSession({
   // Get agent-specific plan details
   const planDetails = getAgentSubscriptionPlan(agentId, plan);
 
+  console.log('[Stripe] Plan details:', { agentId, plan, priceId: planDetails.priceId, productId: planDetails.productId });
+
+  // Validate priceId before calling Stripe
+  if (!planDetails.priceId || planDetails.priceId === 'undefined') {
+    throw new Error(`No Stripe price configured for agent "${agentId}" plan "${plan}". Please set STRIPE_PRICE_${agentId.toUpperCase().replace(/-/g, '-')}_${plan.toUpperCase()} environment variable.`);
+  }
+
   // Create checkout session for subscription with auto-cancel (NO auto-renewal)
   // Uses recurring prices but cancels at period end = one-time purchase behavior
   const session = await stripe.checkout.sessions.create({

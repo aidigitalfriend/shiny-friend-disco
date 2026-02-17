@@ -95,6 +95,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create Stripe checkout session
+    console.log('[Stripe Checkout] Creating session:', { agentId, agentName, plan, userId, userEmail });
     const session = await createCheckoutSession({
       agentId,
       agentName,
