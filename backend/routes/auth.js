@@ -10,7 +10,7 @@ import crypto from 'crypto';
 import { TOTP } from 'otplib';
 import { prisma } from '../lib/prisma.js';
 import { ADMIN_EMAILS } from '../lib/auth-middleware.js';
-import { authLockoutMiddleware, recordFailedAttempt, recordSuccessfulAuth } from '../lib/auth-lockout.js';
+import { checkLockout, recordFailedAttempt, recordSuccessfulAuth } from '../lib/auth-lockout.js';
 
 const router = express.Router();
 
@@ -68,7 +68,7 @@ function resolveSessionId(req) {
 // LOGIN ENDPOINT
 // =====================================================
 
-router.post('/login', authLockoutMiddleware, async (req, res) => {
+router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -80,13 +80,25 @@ router.post('/login', authLockoutMiddleware, async (req, res) => {
       });
     }
 
+    // Check if this email is locked out
+    const lockStatus = await checkLockout(email);
+    if (lockStatus.locked) {
+      return res.status(423).json({
+        success: false,
+        message: lockStatus.message,
+        locked: true,
+        tier: lockStatus.tier,
+        retryAfter: lockStatus.retryAfter,
+      });
+    }
+
     // Find user by email using Prisma
     const user = await prisma.user.findUnique({
       where: { email: email.toLowerCase() }
     });
 
     if (!user) {
-      const lockResult = await recordFailedAttempt(req, email);
+      const lockResult = await recordFailedAttempt(email, req);
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password',
@@ -100,7 +112,7 @@ router.post('/login', authLockoutMiddleware, async (req, res) => {
       ? await bcrypt.compare(password, user.password)
       : false;
     if (!isPasswordValid) {
-      const lockResult = await recordFailedAttempt(req, email);
+      const lockResult = await recordFailedAttempt(email, req);
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password',
@@ -144,7 +156,7 @@ router.post('/login', authLockoutMiddleware, async (req, res) => {
     setSessionCookies(res, req, sessionId);
 
     // Successful login — reset lockout
-    await recordSuccessfulAuth(req);
+    await recordSuccessfulAuth(email);
 
     res.json({
       success: true,
@@ -173,7 +185,7 @@ router.post('/login', authLockoutMiddleware, async (req, res) => {
 // SIGNUP ENDPOINT
 // =====================================================
 
-router.post('/signup', authLockoutMiddleware, async (req, res) => {
+router.post('/signup', async (req, res) => {
   try {
     const { email, name, password, authMethod } = req.body;
 
@@ -182,6 +194,18 @@ router.post('/signup', authLockoutMiddleware, async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Email and password are required',
+      });
+    }
+
+    // Check if this email is locked out
+    const lockStatus = await checkLockout(email);
+    if (lockStatus.locked) {
+      return res.status(423).json({
+        success: false,
+        message: lockStatus.message,
+        locked: true,
+        tier: lockStatus.tier,
+        retryAfter: lockStatus.retryAfter,
       });
     }
 
@@ -242,7 +266,7 @@ router.post('/signup', authLockoutMiddleware, async (req, res) => {
     setSessionCookies(res, req, sessionId);
 
     // Successful signup — reset any lockout
-    await recordSuccessfulAuth(req);
+    await recordSuccessfulAuth(email);
 
     res.status(201).json({
       success: true,

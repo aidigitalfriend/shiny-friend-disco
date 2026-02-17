@@ -1785,13 +1785,13 @@ model UserPreferences {
 
 model AuthLockout {
   id              String    @id @default(cuid())
-  ipAddress       String    @unique
+  email           String    @unique
   failedAttempts  Int       @default(0)
   lockoutTier     Int       @default(0)   // 0 = initial, 1 = after 15min, 2 = after 24h
   lockedUntil     DateTime?               // null = not locked, set when locked
   permanentlyLocked Boolean @default(false)
   lastFailedAt    DateTime?
-  lastAttemptEmail String?                 // last email attempted (for support reference)
+  lastFailedIp    String?                  // last IP that failed (for support reference)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
