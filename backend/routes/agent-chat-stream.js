@@ -71,6 +71,8 @@ function getApiKeys() {
 // ============================================================================
 const FAILED_MODEL_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 const failedModelCache = new Map(); // key: "provider:model", value: timestamp
+const failedProviderCache = new Map(); // key: provider name, value: timestamp — account-level failures
+const FAILED_PROVIDER_CACHE_TTL = 30 * 60 * 1000; // 30 minutes for account-level failures
 
 // Check if a model is in the failed cache
 function isModelFailed(provider, model) {
@@ -86,11 +88,43 @@ function isModelFailed(provider, model) {
   return true;
 }
 
+// Check if entire provider is failed (account-level: no credits, deactivated, etc.)
+function isProviderFailed(provider) {
+  const failedAt = failedProviderCache.get(provider);
+  if (!failedAt) return false;
+  if (Date.now() - failedAt > FAILED_PROVIDER_CACHE_TTL) {
+    failedProviderCache.delete(provider);
+    return false;
+  }
+  return true;
+}
+
 // Mark a model as failed
 function markModelFailed(provider, model) {
   const key = `${provider}:${model}`;
   failedModelCache.set(key, Date.now());
   console.log(`[chat-stream] Model ${model} marked as failed for 5 minutes`);
+}
+
+// Mark entire provider as failed (account-level errors skip all models)
+function markProviderFailed(provider, reason) {
+  failedProviderCache.set(provider, Date.now());
+  console.log(`[chat-stream] Provider ${provider} marked as ACCOUNT-FAILED for 30 minutes: ${reason}`);
+}
+
+// Detect account-level errors that affect ALL models in a provider
+function isAccountLevelError(errorStr) {
+  const accountErrors = [
+    'credit balance is too low',
+    'account_deactivated',
+    'account has been deactivated',
+    'insufficient_quota',
+    'billing',
+    'payment required',
+    'exceeded your current quota',
+  ];
+  const lower = (errorStr || '').toLowerCase();
+  return accountErrors.some(e => lower.includes(e));
 }
 
 // Clean up expired cache entries periodically
@@ -101,24 +135,62 @@ function cleanupFailedCache() {
       failedModelCache.delete(key);
     }
   }
+  for (const [key, timestamp] of failedProviderCache.entries()) {
+    if (now - timestamp > FAILED_PROVIDER_CACHE_TTL) {
+      failedProviderCache.delete(key);
+    }
+  }
 }
 
 // Run cleanup every minute
 setInterval(cleanupFailedCache, 60 * 1000);
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// PROVIDER CASCADE — Auto-fallback across ALL 7 LLM providers
+// PROVIDER CASCADE — Auto-fallback across ALL LLM providers
 // ═══════════════════════════════════════════════════════════════════════════════
-// Order: anthropic → openai → mistral → xai → groq → cerebras
-// If one provider fails or hits token limit, the next one picks up seamlessly.
-// If a response is truncated (token limit), the next provider continues from
-// where the previous left off. The system NEVER fails until ALL providers and
-// ALL models within each provider are exhausted.
+// Order: mistral → xai → groq → cerebras → anthropic → openai
+// Working providers first; dead accounts (no credits/deactivated) auto-cached.
+// Account-level failures skip entire provider for 30 minutes.
 // ═══════════════════════════════════════════════════════════════════════════════
 
 // ProviderConfig: { name, apiUrl, models[], maxTokens, supportsVision, isAnthropic? }
 
 const PROVIDER_CASCADE = [
+  // Prioritize providers with active accounts and best tool support
+  {
+    name: 'mistral',
+    apiUrl: 'https://api.mistral.ai/v1/chat/completions',
+    models: [
+      'mistral-large-latest',
+      'mistral-small-latest',
+      'codestral-latest',
+    ],
+    maxTokens: 16384,
+    supportsVision: true,
+  },
+  {
+    name: 'xai',
+    apiUrl: 'https://api.x.ai/v1/chat/completions',
+    models: ['grok-3-mini-fast'],
+    maxTokens: 32768,
+    supportsVision: true,
+  },
+  {
+    name: 'groq',
+    apiUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
+    maxTokens: 8192,
+    supportsVision: false,
+  },
+  {
+    name: 'cerebras',
+    apiUrl: 'https://api.cerebras.ai/v1/chat/completions',
+    models: ['llama-3.3-70b', 'llama3.1-8b'],
+    maxTokens: 8192,
+    supportsVision: false,
+  },
+  // Anthropic + OpenAI placed last — currently have account issues
+  // When credits/accounts are restored, move them back to top
   {
     name: 'anthropic',
     apiUrl: 'https://api.anthropic.com/v1/messages',
@@ -137,38 +209,6 @@ const PROVIDER_CASCADE = [
     models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
     maxTokens: 16384,
     supportsVision: true,
-  },
-  {
-    name: 'mistral',
-    apiUrl: 'https://api.mistral.ai/v1/chat/completions',
-    models: [
-      'mistral-large-latest',
-      'mistral-small-latest',
-      'codestral-latest',
-    ],
-    maxTokens: 16384,
-    supportsVision: true,
-  },
-  {
-    name: 'xai',
-    apiUrl: 'https://api.x.ai/v1/chat/completions',
-    models: ['grok-2-latest', 'grok-3-mini-fast'],
-    maxTokens: 32768,
-    supportsVision: true,
-  },
-  {
-    name: 'groq',
-    apiUrl: 'https://api.groq.com/openai/v1/chat/completions',
-    models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
-    maxTokens: 8192,
-    supportsVision: false,
-  },
-  {
-    name: 'cerebras',
-    apiUrl: 'https://api.cerebras.ai/v1/chat/completions',
-    models: ['llama-3.3-70b', 'llama3.1-8b'],
-    maxTokens: 8192,
-    supportsVision: false,
   },
 ];
 
@@ -487,7 +527,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
         // ═══════════════════════════════════════════════════════════════════
         // CASCADE STREAMING ENGINE
         // ═══════════════════════════════════════════════════════════════════
-        // Tries providers in order: anthropic → openai → mistral → xai → groq → cerebras
+        // Tries providers in order: mistral → xai → groq → cerebras → anthropic → openai
         // If a provider fails, automatically tries the next one.
         // If a response is truncated (token limit), the next provider CONTINUES
         // from where the previous left off — seamless to the user.
@@ -581,7 +621,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
               `[cascade] Anthropic ${modelName} failed:`,
               errorData
             );
-            throw new Error(`Anthropic API error: ${response.status}`);
+            throw new Error(`Anthropic API error: ${response.status} — ${errorData}`);
           }
 
           const reader = response.body?.getReader();
@@ -723,7 +763,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
           if (!response.ok) {
             const errorData = await response.text();
             console.error(`[cascade] ${modelName} failed:`, errorData);
-            throw new Error(`API error: ${response.status}`);
+            throw new Error(`API error: ${response.status} — ${errorData}`);
           }
 
           const reader = response.body?.getReader();
@@ -880,6 +920,14 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
           if (!apiKey && !backupKey) {
             console.log(
               `[cascade] Skipping ${providerConfig.name} — no API key`
+            );
+            continue;
+          }
+
+          // Skip entire provider if marked as account-failed (no credits, deactivated, etc.)
+          if (isProviderFailed(providerConfig.name)) {
+            console.log(
+              `[cascade] Skipping ${providerConfig.name} — account-level failure (cached)`
             );
             continue;
           }
@@ -1178,11 +1226,17 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                   break;
                 }
               } catch (err) {
+                const errMsg = err.message || String(err);
                 console.error(
                   `[cascade] ${providerConfig.name}/${modelName} error:`,
-                  err.message
+                  errMsg
                 );
                 markModelFailed(providerConfig.name, modelName);
+                // Detect account-level errors → skip ALL remaining models in this provider
+                if (isAccountLevelError(errMsg)) {
+                  markProviderFailed(providerConfig.name, errMsg);
+                  break; // Break out of model loop — skip rest of this provider
+                }
                 continue;
               }
             }
