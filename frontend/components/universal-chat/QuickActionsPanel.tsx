@@ -461,8 +461,26 @@ export default function QuickActionsPanel({
       memories: [],
     };
     const update = (patch: Partial<MemorySettings>) => {
+      // Enforce 18+ age requirement for date of birth
+      if (patch.dateOfBirth) {
+        const dob = new Date(patch.dateOfBirth);
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const monthDiff = today.getMonth() - dob.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+          age--;
+        }
+        if (age < 18) return; // Silently reject under-18
+      }
       onMemoryChange?.({ ...mem, ...patch } as MemorySettings);
     };
+
+    // Calculate max date (18 years ago today) for DOB picker
+    const maxDobDate = (() => {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() - 18);
+      return d.toISOString().split('T')[0];
+    })();
 
     const CATEGORY_COLORS: Record<string, { bg: string; text: string; label: string }> = {
       personal: { bg: 'bg-blue-50', text: 'text-blue-600', label: '👤 Personal' },
@@ -589,10 +607,11 @@ export default function QuickActionsPanel({
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] text-neural-400 mb-0.5 block">Date of Birth</label>
+                    <label className="text-[10px] text-neural-400 mb-0.5 block">Date of Birth <span className="text-neural-300">(18+ only)</span></label>
                     <input
                       type="date"
                       value={mem.dateOfBirth}
+                      max={maxDobDate}
                       onChange={(e) => update({ dateOfBirth: e.target.value })}
                       className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 outline-none transition-all text-neural-600"
                     />

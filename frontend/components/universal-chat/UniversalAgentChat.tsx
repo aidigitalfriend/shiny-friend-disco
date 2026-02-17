@@ -648,6 +648,20 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   }, []);
 
   const handleMemoryChange = (newSettings: MemorySettings) => {
+    // Enforce 18+ age requirement for date of birth
+    if (newSettings.dateOfBirth) {
+      const dob = new Date(newSettings.dateOfBirth);
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const monthDiff = today.getMonth() - dob.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+        age--;
+      }
+      if (age < 18) {
+        // Strip invalid DOB and don't save
+        newSettings = { ...newSettings, dateOfBirth: '' };
+      }
+    }
     setMemorySettings(newSettings);
     saveMemoryToDb(newSettings);
   };
