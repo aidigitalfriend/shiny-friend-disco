@@ -68,6 +68,7 @@ export interface AutoMemory {
   fact: string;
   category: 'personal' | 'preference' | 'project' | 'topic' | 'style' | 'general';
   createdAt: number;
+  sessionId?: string;
 }
 
 export interface MemorySettings {
@@ -101,8 +102,7 @@ interface QuickActionsPanelProps {
   sessionStats?: SessionStats;
   memorySettings?: MemorySettings;
   onMemoryChange?: (settings: MemorySettings) => void;
-  onClearMemories?: () => void;
-  onDeleteMemory?: (id: string) => void;
+
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
@@ -213,8 +213,6 @@ export default function QuickActionsPanel({
   sessionStats,
   memorySettings,
   onMemoryChange,
-  onClearMemories,
-  onDeleteMemory,
   onToggleExport,
   onToggleShortcuts,
   onToggleEmoji,
@@ -606,16 +604,8 @@ export default function QuickActionsPanel({
               {memoryTab === 'memory' && (
                 <div className="border-t border-neural-100 pt-2">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-medium text-neural-400 uppercase tracking-wider">Saved memories · Persists across sessions</span>
-                    {mem.memories.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={onClearMemories}
-                        className="text-[10px] text-red-400 hover:text-red-600 font-medium transition-colors"
-                      >
-                        Clear All
-                      </button>
-                    )}
+                    <span className="text-[10px] font-medium text-neural-400 uppercase tracking-wider">Saved memories · Auto-learned from chats</span>
+                    <span className="text-[9px] text-neural-300">Delete chat session to clear its memories</span>
                   </div>
                   <div className="max-h-[180px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent rounded-lg border border-neural-100 bg-neural-50/30">
                     {mem.memories.length > 0 ? (
@@ -632,14 +622,6 @@ export default function QuickActionsPanel({
                                   <span className="text-[9px] text-neural-400">{formatTimeAgo(memory.createdAt)}</span>
                                 </div>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => onDeleteMemory?.(memory.id)}
-                                className="text-neural-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 mt-0.5 flex-shrink-0"
-                                title="Delete memory"
-                              >
-                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                              </button>
                             </div>
                           );
                         })}

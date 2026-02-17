@@ -584,7 +584,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         if (saved) {
           const parsed = JSON.parse(saved);
           return {
-            enabled: parsed.enabled ?? false,
+            enabled: parsed.enabled ?? true,
             userName: parsed.userName ?? '',
             language: parsed.language ?? '',
             gender: parsed.gender ?? '',
@@ -594,7 +594,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       } catch {}
     }
-    return { enabled: false, userName: '', language: '', gender: '', dateOfBirth: '', memories: [] };
+    return { enabled: true, userName: '', language: '', gender: '', dateOfBirth: '', memories: [] };
   });
 
   // Load memory from database on mount (overrides localStorage if available)
@@ -609,7 +609,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           const json = await res.json();
           if (json.success && json.data) {
             const dbSettings: MemorySettings = {
-              enabled: json.data.enabled ?? false,
+              enabled: json.data.enabled ?? true,
               userName: json.data.userName ?? '',
               language: json.data.language ?? '',
               gender: json.data.gender ?? '',
@@ -652,16 +652,124 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     saveMemoryToDb(newSettings);
   };
 
-  const handleClearMemories = () => {
-    handleMemoryChange({ ...memorySettings, memories: [] });
-  };
+  // Auto-extract reference keywords/topics from a user message and save as memories
+  const autoExtractUserMemory = useCallback((userMessage: string, sessionId: string) => {
+    if (!memorySettings.enabled) return;
+    if (!userMessage || userMessage.length < 5) return;
 
-  const handleDeleteMemory = (id: string) => {
-    handleMemoryChange({ ...memorySettings, memories: memorySettings.memories.filter(m => m.id !== id) });
-  };
+    const newMemories: AutoMemory[] = [];
+    const msg = userMessage.trim();
+
+    // 1. Detect personal introductions (high-value)
+    const nameMatch = msg.match(/(?:my name is|i'm |i am |call me |this is )\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/i);
+    if (nameMatch) {
+      newMemories.push({
+        id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        fact: `User's name is ${nameMatch[1].trim()}`,
+        category: 'personal',
+        createdAt: Date.now(),
+        sessionId,
+      });
+    }
+
+    // 2. Detect profession/role
+    const roleMatch = msg.match(/(?:i work as|i'm a|i am a|my job is|my role is|i work at|i work for|i'm an|i am an)\s+(.{3,60}?)(?:\.|,|$)/i);
+    if (roleMatch) {
+      newMemories.push({
+        id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        fact: `Works as: ${roleMatch[1].trim()}`,
+        category: 'personal',
+        createdAt: Date.now(),
+        sessionId,
+      });
+    }
+
+    // 3. Detect preferences and likes/dislikes
+    const prefMatch = msg.match(/(?:i (?:love|like|prefer|enjoy|use|always use|hate|dislike))\s+(.{3,80}?)(?:\.|,|!|$)/i);
+    if (prefMatch) {
+      const verb = msg.match(/i (love|like|prefer|enjoy|use|always use|hate|dislike)/i)?.[1] || 'likes';
+      newMemories.push({
+        id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        fact: `User ${verb}: ${prefMatch[1].trim()}`,
+        category: 'preference',
+        createdAt: Date.now(),
+        sessionId,
+      });
+    }
+
+    // 4. Detect projects / what they're building
+    const projectMatch = msg.match(/(?:i'm building|i'm working on|my project|my app|my website|i'm developing|i'm creating)\s+(.{3,80}?)(?:\.|,|!|$)/i);
+    if (projectMatch) {
+      newMemories.push({
+        id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        fact: `Working on: ${projectMatch[1].trim()}`,
+        category: 'project',
+        createdAt: Date.now(),
+        sessionId,
+      });
+    }
+
+    // 5. Detect goals
+    const goalMatch = msg.match(/(?:i want to|i need to|my goal is|i'm trying to|help me)\s+(.{5,80}?)(?:\.|,|!|$)/i);
+    if (goalMatch) {
+      newMemories.push({
+        id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        fact: `Goal: ${goalMatch[1].trim()}`,
+        category: 'topic',
+        createdAt: Date.now(),
+        sessionId,
+      });
+    }
+
+    // 6. Extract key topic reference words (nouns > 4 chars, not stop words)
+    const topicStopWords = new Set([
+      'about', 'after', 'again', 'being', 'below', 'between', 'could', 'doing',
+      'during', 'every', 'first', 'found', 'going', 'great', 'having', 'hello',
+      'inside', 'know', 'large', 'later', 'maybe', 'might', 'never', 'other',
+      'please', 'quite', 'really', 'should', 'since', 'still', 'thanks', 'their',
+      'there', 'these', 'thing', 'think', 'those', 'through', 'today', 'under',
+      'until', 'using', 'value', 'want', 'where', 'which', 'while', 'would',
+      'write', 'your', 'have', 'with', 'this', 'that', 'what', 'when',
+      'from', 'they', 'been', 'some', 'them', 'than', 'each', 'make',
+      'like', 'just', 'also', 'very', 'much', 'many', 'most', 'more',
+      'does', 'will', 'can', 'how', 'its', 'don', 'not', 'but', 'are',
+      'was', 'were', 'had', 'has', 'for', 'the', 'and', 'all',
+    ]);
+    const words = msg.toLowerCase().match(/\b[a-z]{5,}\b/g) || [];
+    const significantWords = words.filter(w => !topicStopWords.has(w));
+    // Extract unique significant words (at most 5)
+    const uniqueTopics = [...new Set(significantWords)].slice(0, 5);
+    if (uniqueTopics.length >= 2) {
+      newMemories.push({
+        id: `mem-${Date.now()}-kw-${Math.random().toString(36).slice(2, 8)}`,
+        fact: `Discussed topics: ${uniqueTopics.join(', ')}`,
+        category: 'topic',
+        createdAt: Date.now(),
+        sessionId,
+      });
+    }
+
+    // Deduplicate against existing memories
+    if (newMemories.length > 0) {
+      const existingFacts = new Set(memorySettings.memories.map(m => m.fact.toLowerCase()));
+      const unique = newMemories.filter(m => !existingFacts.has(m.fact.toLowerCase()));
+      if (unique.length > 0) {
+        const updated = { ...memorySettings, memories: [...memorySettings.memories, ...unique].slice(-100) };
+        handleMemoryChange(updated);
+      }
+    }
+  }, [memorySettings, handleMemoryChange]);
+
+  // Delete memories associated with a specific session
+  const deleteSessionMemories = useCallback((sessionId: string) => {
+    const filtered = memorySettings.memories.filter(m => m.sessionId !== sessionId);
+    if (filtered.length !== memorySettings.memories.length) {
+      handleMemoryChange({ ...memorySettings, memories: filtered });
+    }
+  }, [memorySettings, handleMemoryChange]);
 
   // Extract auto-memories from AI response (parses <!--MEMORY_EXTRACT:...-->)
-  const extractAndSaveMemories = useCallback((responseText: string): string => {
+  const extractAndSaveMemories = useCallback((responseText: string, sessionId?: string): string => {
     if (!memorySettings.enabled) return responseText;
     const regex = /<!--MEMORY_EXTRACT:([\s\S]*?)-->/g;
     let cleaned = responseText;
@@ -680,6 +788,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 fact: item.trim(),
                 category: categorizeMemory(item),
                 createdAt: Date.now(),
+                sessionId,
               });
             } else if (typeof item === 'object' && item.fact) {
               newMemories.push({
@@ -687,6 +796,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 fact: item.fact.trim(),
                 category: item.category || categorizeMemory(item.fact),
                 createdAt: Date.now(),
+                sessionId,
               });
             }
           }
@@ -700,6 +810,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             fact: part,
             category: categorizeMemory(part),
             createdAt: Date.now(),
+            sessionId,
           });
         }
       }
@@ -710,7 +821,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       const existingFacts = new Set(memorySettings.memories.map(m => m.fact.toLowerCase()));
       const unique = newMemories.filter(m => !existingFacts.has(m.fact.toLowerCase()));
       if (unique.length > 0) {
-        const updated = { ...memorySettings, memories: [...memorySettings.memories, ...unique].slice(-50) }; // Cap at 50 memories
+        const updated = { ...memorySettings, memories: [...memorySettings.memories, ...unique].slice(-100) };
         handleMemoryChange(updated);
       }
     }
@@ -1306,6 +1417,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           }
         }
 
+        // Delete memories associated with this session
+        deleteSessionMemories(id);
+
         // Update local state after successful deletion
         setSessions((prev) => {
           const filtered = prev.filter((s) => s.id !== id);
@@ -1585,7 +1699,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
 
         // Extract auto-memories and clean response
-        const regenCleanContent = extractAndSaveMemories(fullContent);
+        const regenCleanContent = extractAndSaveMemories(fullContent, activeSessionId || undefined);
 
         // Finalize message with file operations
         setSessions((prev) =>
@@ -1851,7 +1965,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
 
         // Extract auto-memories and clean response
-        const editCleanContent = extractAndSaveMemories(fullContent);
+        const editCleanContent = extractAndSaveMemories(fullContent, activeSessionId || undefined);
 
         // Finalize message with file operations
         setSessions((prev) =>
@@ -2454,6 +2568,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       );
 
       const userInput = `${attachmentTextForApi}${messageText}`.trim();
+
+      // Auto-extract memory from every user message (proactive learning)
+      autoExtractUserMemory(messageText, sessionIdToUse);
+
       setIsLoading(true);
       setStreamAnalytics({ tokenCount: 0, charCount: 0, requestActive: true, toolsUsed: 0, startTime: Date.now(), elapsedMs: 0 });
 
@@ -2661,7 +2779,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
                 if (data.done) {
                   // Extract memories and strip markers before finalizing
-                  const doneCleanContent = extractAndSaveMemories(fullContent);
+                  const doneCleanContent = extractAndSaveMemories(fullContent, sessionIdToUse);
                   fullContent = doneCleanContent;
                   setSessions((prev) =>
                     prev.map((s) =>
@@ -2715,7 +2833,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
 
         // Extract auto-memories and clean response (strip <!--MEMORY_EXTRACT:...--> markers)
-        const sendCleanContent = extractAndSaveMemories(fullContent);
+        const sendCleanContent = extractAndSaveMemories(fullContent, sessionIdToUse);
         fullContent = sendCleanContent; // Update for downstream return
 
         // Safety net: ensure message is finalized with fileOperations even if 'done' event was missed
@@ -3827,8 +3945,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           onInsertEmoji={handleInsertEmoji}
           memorySettings={memorySettings}
           onMemoryChange={handleMemoryChange}
-          onClearMemories={handleClearMemories}
-          onDeleteMemory={handleDeleteMemory}
           sessionStats={(() => {
             const s = activeSession;
             const cumulative = sessionStats[activeSessionId] || { ...EMPTY_SESSION_STATS };
