@@ -254,13 +254,49 @@ const stripRawHTML = (content: string): string => {
     .map((part, i) => {
       // Odd-indexed parts are code blocks — leave untouched
       if (i % 2 === 1) return part;
+
       // Strip <script>...</script> and <style>...</style> blocks entirely
       let cleaned = part.replace(/<script[\s\S]*?<\/script>/gi, '');
       cleaned = cleaned.replace(/<style[\s\S]*?<\/style>/gi, '');
-      // Strip HTML tags with inline styles (like <div style="...">) — these are widget attempts
-      cleaned = cleaned.replace(/<[a-z][a-z0-9]*\s+[^>]*style\s*=\s*["'][^"']*["'][^>]*>[\s\S]*?<\/[a-z][a-z0-9]*>/gi, '');
-      // Strip remaining self-closing and block-level HTML tags
-      cleaned = cleaned.replace(/<\/?(div|span|button|table|thead|tbody|tr|td|th|iframe|form|input|select|option|textarea|label|section|article|header|footer|nav|main|aside|figure|figcaption|canvas|video|audio|source|link|meta|br\s*\/?)(\s[^>]*)?\/?>/gi, '');
+
+      // Convert HTML formatting tags to markdown equivalents (preserve content)
+      cleaned = cleaned.replace(/<\/?b>/gi, '**');
+      cleaned = cleaned.replace(/<\/?strong>/gi, '**');
+      cleaned = cleaned.replace(/<\/?i>/gi, '*');
+      cleaned = cleaned.replace(/<\/?em>/gi, '*');
+      cleaned = cleaned.replace(/<\/?u>/gi, '');
+      cleaned = cleaned.replace(/<\/?s>/gi, '~~');
+      cleaned = cleaned.replace(/<\/?del>/gi, '~~');
+      cleaned = cleaned.replace(/<\/?mark>/gi, '');
+      cleaned = cleaned.replace(/<\/?code>/gi, '`');
+      cleaned = cleaned.replace(/<br\s*\/?>/gi, '\n');
+      cleaned = cleaned.replace(/<hr\s*\/?>/gi, '\n---\n');
+      cleaned = cleaned.replace(/<\/p>/gi, '\n\n');
+      cleaned = cleaned.replace(/<p[^>]*>/gi, '');
+
+      // Convert <a href="url">text</a> to [text](url)
+      cleaned = cleaned.replace(/<a\s+[^>]*href\s*=\s*["']([^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)');
+
+      // Strip font/color tags — keep inner text
+      cleaned = cleaned.replace(/<\/?font[^>]*>/gi, '');
+      cleaned = cleaned.replace(/<\/?center>/gi, '');
+      cleaned = cleaned.replace(/<\/?small>/gi, '');
+      cleaned = cleaned.replace(/<\/?big>/gi, '');
+      cleaned = cleaned.replace(/<\/?sub>/gi, '');
+      cleaned = cleaned.replace(/<\/?sup>/gi, '');
+      cleaned = cleaned.replace(/<\/?abbr[^>]*>/gi, '');
+      cleaned = cleaned.replace(/<\/?details[^>]*>/gi, '');
+      cleaned = cleaned.replace(/<\/?summary[^>]*>/gi, '');
+
+      // Strip block-level and dangerous HTML tags (keep inner text)
+      cleaned = cleaned.replace(/<\/?(div|span|button|table|thead|tbody|tr|td|th|iframe|form|input|select|option|textarea|label|section|article|header|footer|nav|main|aside|figure|figcaption|canvas|video|audio|source|link|meta|img|svg|path|circle|rect|line|polyline|polygon|ellipse|g|defs|use|symbol|clipPath|mask|pattern|linearGradient|radialGradient|stop|text|tspan)(\s[^>]*)?\/?>/gi, '');
+
+      // Strip any remaining tags with inline style attributes (widget attempts)
+      cleaned = cleaned.replace(/<[a-z][a-z0-9]*\s+[^>]*style\s*=\s*["'][^"']*["'][^>]*>/gi, '');
+      cleaned = cleaned.replace(/<\/[a-z][a-z0-9]*>/gi, '');
+
+      // Clean up excessive whitespace left behind
+      cleaned = cleaned.replace(/\n{4,}/g, '\n\n\n');
       return cleaned;
     })
     .join('');
@@ -3489,17 +3525,17 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               {...props}
                             >
                               <span className="flex-shrink-0 w-2.5 h-2.5 mt-2 rounded-full bg-gradient-to-r from-brand-600 to-accent-600"></span>
-                              <div className="flex-1 text-neural-600">
+                              <div className={`flex-1 ${isDarkMode ? 'text-gray-200' : 'text-neural-600'}`}>
                                 {children}
                               </div>
                             </li>
                           );
                         },
-                        // Custom strong/bold text – clean colored text, no background
+                        // Custom strong/bold text – theme-aware
                         strong({ children, ...props }) {
                           return (
                             <strong
-                              className="font-semibold text-brand-600"
+                              className={`font-semibold ${isDarkMode ? 'text-white' : 'text-brand-600'}`}
                               {...props}
                             >
                               {children}
@@ -3576,18 +3612,18 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         p({ children, ...props }) {
                           return (
                             <p
-                              className="my-2 leading-relaxed text-neural-600"
+                              className={`my-2 leading-relaxed ${isDarkMode ? 'text-gray-200' : 'text-neural-600'}`}
                               {...props}
                             >
                               {children}
                             </p>
                           );
                         },
-                        // Custom headings with gradient colors
+                        // Custom headings — dark-mode aware
                         h1({ children, ...props }) {
                           return (
                             <h1
-                              className="text-xl font-bold my-3 text-neural-800"
+                              className={`text-xl font-bold my-3 ${isDarkMode ? 'text-gray-100' : 'text-neural-800'}`}
                               {...props}
                             >
                               {children}
@@ -3597,7 +3633,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         h2({ children, ...props }) {
                           return (
                             <h2
-                              className="text-lg font-bold my-2.5 text-neural-800"
+                              className={`text-lg font-bold my-2.5 ${isDarkMode ? 'text-gray-100' : 'text-neural-800'}`}
                               {...props}
                             >
                               {children}
@@ -3607,7 +3643,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         h3({ children, ...props }) {
                           return (
                             <h3
-                              className="text-base font-semibold my-2 text-neural-800"
+                              className={`text-base font-semibold my-2 ${isDarkMode ? 'text-gray-200' : 'text-neural-800'}`}
                               {...props}
                             >
                               {children}
@@ -3676,7 +3712,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           return (
                             <div className="overflow-x-auto my-4">
                               <table
-                                className="min-w-full border-collapse rounded-lg overflow-hidden bg-white shadow-sm border border-neural-100"
+                                className={`min-w-full border-collapse rounded-lg overflow-hidden shadow-sm border ${isDarkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-white border-neural-100'}`}
                                 {...props}
                               >
                                 {children}
@@ -3686,7 +3722,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         },
                         thead({ children, ...props }) {
                           return (
-                            <thead className="bg-brand-50" {...props}>
+                            <thead className={isDarkMode ? 'bg-gray-800' : 'bg-brand-50'} {...props}>
                               {children}
                             </thead>
                           );
@@ -3694,7 +3730,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         tbody({ children, ...props }) {
                           return (
                             <tbody
-                              className="divide-y divide-neural-100"
+                              className={`divide-y ${isDarkMode ? 'divide-gray-700' : 'divide-neural-100'}`}
                               {...props}
                             >
                               {children}
@@ -3703,7 +3739,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         },
                         tr({ children, ...props }) {
                           return (
-                            <tr className="hover:bg-brand-50/50" {...props}>
+                            <tr className={isDarkMode ? 'hover:bg-gray-700/50' : 'hover:bg-brand-50/50'} {...props}>
                               {children}
                             </tr>
                           );
@@ -3711,7 +3747,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         th({ children, ...props }) {
                           return (
                             <th
-                              className="px-4 py-3 text-left text-sm font-semibold text-neural-800"
+                              className={`px-4 py-3 text-left text-sm font-semibold ${isDarkMode ? 'text-gray-100' : 'text-neural-800'}`}
                               {...props}
                             >
                               {children}
@@ -3721,7 +3757,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         td({ children, ...props }) {
                           return (
                             <td
-                              className="px-4 py-3 text-sm text-neural-600"
+                              className={`px-4 py-3 text-sm ${isDarkMode ? 'text-gray-300' : 'text-neural-600'}`}
                               {...props}
                             >
                               {children}
