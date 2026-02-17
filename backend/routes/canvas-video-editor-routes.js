@@ -19,7 +19,7 @@
 
 import express from 'express';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
-import { executeTool } from '../lib/agent-tools-service.js';
+import { executeToolCall } from '../lib/agent-tools-service.js';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
@@ -185,13 +185,12 @@ router.post('/metadata', requireAuth, async (req, res) => {
       return res.status(400).json({ success: false, message: 'file is required' });
     }
 
-    const result = await executeTool('video_analyze', {
+    const result = await executeToolCall('video_analyze', {
       file,
       action: 'metadata',
-      userId: req.userId,
-    });
+    }, req.userId, null);
 
-    res.json({ success: true, data: result });
+    res.json({ success: result.success, data: result.data, ...(result.error ? { error: result.error } : {}) });
   } catch (error) {
     console.error('[VideoEditor] Metadata error:', error);
     res.status(500).json({ success: false, message: error.message });
@@ -212,13 +211,13 @@ router.post('/plan', requireAuth, async (req, res) => {
     }
 
     // Use the agent orchestrator tool to plan
-    const result = await executeTool('agent_orchestrator', {
+    const result = await executeToolCall('agent_orchestrator', {
       prompt: buildPlanningPrompt(prompt, videoFile, metadata),
-      userId: req.userId,
-    });
+    }, req.userId, null);
 
     // Parse AI response into structured plan
-    const text = result?.response || result?.text || JSON.stringify(result);
+    const resultData = result?.data || result;
+    const text = resultData?.response || resultData?.text || JSON.stringify(resultData);
     const jsonMatch = text.match(/\{[\s\S]*\}/);
 
     if (!jsonMatch) {
@@ -260,11 +259,10 @@ router.post('/execute-tool', requireAuth, async (req, res) => {
     const toolParams = {
       ...(params || {}),
       action: action || params?.action,
-      userId: req.userId,
     };
 
-    const result = await executeTool(tool, toolParams);
-    res.json({ success: true, data: result });
+    const result = await executeToolCall(tool, toolParams, req.userId, null);
+    res.json({ success: result.success, data: result.data, ...(result.error ? { error: result.error } : {}) });
   } catch (error) {
     console.error('[VideoEditor] Execute-tool error:', error);
     res.status(500).json({ success: false, message: error.message });
@@ -295,22 +293,22 @@ router.post('/execute-plan', requireAuth, async (req, res) => {
           action: step.action,
           ...(step.params || {}),
           options: step.options || step.params?.options || {},
-          userId: req.userId,
         };
 
         if (step.tool === 'video_batch') {
           delete toolParams.file;
         }
 
-        const result = await executeTool(step.tool, toolParams);
+        const result = await executeToolCall(step.tool, toolParams, req.userId, null);
+        const stepData = result?.data || result;
 
         // Chain outputs
-        const outputUrl = result?.url || result?.s3Url || result?.outputUrl || result?.filename;
+        const outputUrl = stepData?.url || stepData?.s3Url || stepData?.outputUrl || stepData?.filename;
         if (outputUrl && i < steps.length - 1) {
           currentFile = outputUrl;
         }
 
-        results.push({ stepIndex: i, status: 'completed', data: result });
+        results.push({ stepIndex: i, status: result?.success !== false ? 'completed' : 'failed', data: stepData });
       } catch (stepError) {
         results.push({ stepIndex: i, status: 'failed', error: stepError.message });
       }
@@ -343,14 +341,13 @@ router.post('/export', requireAuth, async (req, res) => {
     }
 
     const action = compress ? 'compress' : 'format';
-    const result = await executeTool('video_convert', {
+    const result = await executeToolCall('video_convert', {
       file,
       action,
       options: { format: format || 'mp4', quality: quality || 'high' },
-      userId: req.userId,
-    });
+    }, req.userId, null);
 
-    res.json({ success: true, data: result });
+    res.json({ success: result.success, data: result.data, ...(result.error ? { error: result.error } : {}) });
   } catch (error) {
     console.error('[VideoEditor] Export error:', error);
     res.status(500).json({ success: false, message: error.message });

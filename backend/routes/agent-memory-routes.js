@@ -255,10 +255,15 @@ router.post('/tools/execute', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Tool name required' });
     }
 
-    const result = await agentTools.executeTool(tool, params || {});
-    // Propagate executeTool's own success flag — don't mask failures with success: true
-    const succeeded = result?.success !== false;
-    res.json({ success: succeeded, data: result, ...(succeeded ? {} : { error: result?.error || 'Tool execution failed' }) });
+    // Route through executeToolCall for unified permission check + execution
+    const toolInput = { ...(params || {}) };
+    const userId = toolInput.userId || null;
+    const agentId = toolInput.agentId || null;
+    delete toolInput.userId;
+    delete toolInput.agentId;
+
+    const result = await agentTools.executeToolCall(tool, toolInput, userId, agentId);
+    res.json({ success: result.success, data: result.data, ...(result.error ? { error: result.error } : {}) });
   } catch (error) {
     console.error('Error executing tool:', error);
     res.status(500).json({ success: false, error: error.message });
