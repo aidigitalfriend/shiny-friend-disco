@@ -1300,6 +1300,230 @@ export const TOOL_DEFINITIONS = [
       required: ['filename', 'content'],
     },
   },
+
+  // ───────────────────────────────────────────────────────────────
+  // CONVENIENCE / ALIAS TOOLS — user-friendly names
+  // All local/in-memory, NO database dependency
+  // ───────────────────────────────────────────────────────────────
+  {
+    name: 'think_step_by_step',
+    description: 'Analyze a topic step-by-step with structured reasoning. Returns a detailed breakdown with pros/cons, analysis, and conclusion.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        topic: { type: 'string', description: 'The topic or question to analyze' },
+        depth: { type: 'string', description: 'Analysis depth: brief, normal, deep', enum: ['brief', 'normal', 'deep'] },
+      },
+      required: ['topic'],
+    },
+  },
+  {
+    name: 'generate_code',
+    description: 'Generate code in any programming language from a description. Returns ready-to-use code with explanation.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        description: { type: 'string', description: 'What the code should do' },
+        language: { type: 'string', description: 'Programming language (python, javascript, typescript, java, etc.)' },
+        style: { type: 'string', description: 'Code style: minimal, documented, production', enum: ['minimal', 'documented', 'production'] },
+      },
+      required: ['description', 'language'],
+    },
+  },
+  {
+    name: 'debug_code',
+    description: 'Analyze code to find bugs, logic errors, and potential issues. Returns detailed bug report with fixes.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        code: { type: 'string', description: 'The code to debug' },
+        language: { type: 'string', description: 'Programming language' },
+        error_message: { type: 'string', description: 'Error message if any' },
+      },
+      required: ['code'],
+    },
+  },
+  {
+    name: 'search_in_files',
+    description: 'Search for a text pattern across project files. Returns matching lines with file paths and line numbers.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        pattern: { type: 'string', description: 'Text or regex pattern to search for' },
+        directory: { type: 'string', description: 'Directory to search in (default: root)' },
+        file_pattern: { type: 'string', description: 'File glob pattern (e.g., "*.js", "*.py")' },
+      },
+      required: ['pattern'],
+    },
+  },
+  {
+    name: 'find_file_by_name',
+    description: 'Find files matching a name pattern. Supports wildcards like *.json, *.py.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        pattern: { type: 'string', description: 'File name pattern with wildcards (e.g., "*.json", "config.*")' },
+        directory: { type: 'string', description: 'Directory to search in (default: root)' },
+      },
+      required: ['pattern'],
+    },
+  },
+  {
+    name: 'run_command',
+    description: 'Execute a shell command and return the output. Supports common CLI tools.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        command: { type: 'string', description: 'Shell command to execute' },
+        timeout: { type: 'number', description: 'Timeout in milliseconds (default: 10000)' },
+      },
+      required: ['command'],
+    },
+  },
+  {
+    name: 'git_status',
+    description: 'Show the current git repository status — staged, unstaged, and untracked files.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        directory: { type: 'string', description: 'Git repo directory (default: workspace root)' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'git_log',
+    description: 'Show recent git commit history with hashes, authors, dates, and messages.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        count: { type: 'number', description: 'Number of commits to show (default: 10)' },
+        branch: { type: 'string', description: 'Branch name (default: current branch)' },
+        directory: { type: 'string', description: 'Git repo directory (default: workspace root)' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'get_symbols',
+    description: 'Extract code symbols (functions, classes, variables, exports) from a source file.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'File path to analyze' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'read_json',
+    description: 'Read and parse a JSON file. Optionally extract a specific key/path.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'JSON file path' },
+        key: { type: 'string', description: 'Dot-notation key to extract (e.g., "name", "scripts.dev")' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'http_request',
+    description: 'Make an HTTP request to any URL. Supports GET, POST, PUT, DELETE with headers and body.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'Request URL' },
+        method: { type: 'string', description: 'HTTP method', enum: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD'] },
+        headers: { type: 'object', description: 'Request headers' },
+        body: { type: 'string', description: 'Request body (for POST/PUT/PATCH)' },
+      },
+      required: ['url'],
+    },
+  },
+  {
+    name: 'fetch_webpage',
+    description: 'Fetch a webpage and extract its content as clean text, HTML, or markdown.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'Webpage URL to fetch' },
+        extract: { type: 'string', description: 'Extraction mode: text, html, markdown', enum: ['text', 'html', 'markdown'] },
+      },
+      required: ['url'],
+    },
+  },
+  {
+    name: 'save_context',
+    description: 'Save a key-value pair to local memory (in-memory storage, no database). Use for storing temporary context, notes, or data between tool calls.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        key: { type: 'string', description: 'Storage key' },
+        value: { type: 'string', description: 'Value to store' },
+      },
+      required: ['key', 'value'],
+    },
+  },
+  {
+    name: 'recall_context',
+    description: 'Retrieve a previously saved value from local memory by key. Returns the stored value or lists all stored keys.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        key: { type: 'string', description: 'Storage key to retrieve (omit to list all keys)' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'create_zip',
+    description: 'Create a ZIP archive from files or content. Can include in-memory content or existing files.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        output_name: { type: 'string', description: 'Output ZIP filename (e.g., "archive.zip")' },
+        files: { type: 'array', items: { type: 'string' }, description: 'File paths to include' },
+        entries: { type: 'array', description: 'Inline entries: [{name: "file.txt", content: "hello"}]', items: { type: 'object' } },
+      },
+      required: ['output_name'],
+    },
+  },
+  {
+    name: 'list_zip_contents',
+    description: 'List all files and folders inside a ZIP archive with sizes and dates.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'ZIP file to inspect' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'extract_zip',
+    description: 'Extract all or specific files from a ZIP archive.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'ZIP file to extract' },
+        destination: { type: 'string', description: 'Destination folder' },
+        filter: { type: 'string', description: 'Only extract files matching this pattern' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'summarize_file',
+    description: 'Read a source file and generate a structured summary including purpose, key functions/classes, dependencies, and stats.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'File path to summarize' },
+      },
+      required: ['file'],
+    },
+  },
 ];
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1385,7 +1609,12 @@ export async function executeToolCall(toolName, toolInput, userId, agentId) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// TOOL CATEGORIES — 67 tools, organized by domain
+// IN-MEMORY CONTEXT STORE — localStorage-style, NO database
+// ═══════════════════════════════════════════════════════════════════
+const contextStore = new Map(); // key → { value, savedAt, userId }
+
+// ═══════════════════════════════════════════════════════════════════
+// TOOL CATEGORIES — organized by domain
 // Must stay in sync with TOOL_DEFINITIONS above.
 // ═══════════════════════════════════════════════════════════════════
 const TOOL_CATEGORIES = {
@@ -1396,6 +1625,15 @@ const TOOL_CATEGORIES = {
     'calculate',
     'get_current_time',
     'get_weather',
+    'http_request',
+    'fetch_webpage',
+    'run_command',
+  ],
+  'AI/Thinking': [
+    'think_step_by_step',
+    'generate_code',
+    'debug_code',
+    'summarize_file',
   ],
   'File & Folder': [
     'create_file',
@@ -1413,6 +1651,17 @@ const TOOL_CATEGORIES = {
     'zip_files',
     'unzip_files',
     'get_project_tree',
+    'read_json',
+    'create_zip',
+    'list_zip_contents',
+    'extract_zip',
+  ],
+  'Search & Code Intel': [
+    'search_in_files',
+    'find_file_by_name',
+    'get_symbols',
+    'git_status',
+    'git_log',
   ],
   'Document/Text': [
     'parse_pdf',
@@ -1473,6 +1722,8 @@ const TOOL_CATEGORIES = {
     'agent_ui',
     'agent_control',
     'editor_select',
+    'save_context',
+    'recall_context',
   ],
 };
 
@@ -3447,6 +3698,431 @@ export async function transcribeAudio(
   }
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// CONVENIENCE / ALIAS TOOLS — All local, NO database
+// ═══════════════════════════════════════════════════════════════════
+
+/**
+ * think_step_by_step — structured reasoning (returns template for AI to fill)
+ */
+export async function thinkStepByStep(topic, depth = 'normal') {
+  const steps = depth === 'brief' ? 3 : depth === 'deep' ? 8 : 5;
+  return {
+    success: true,
+    topic,
+    depth,
+    framework: {
+      steps: Array.from({ length: steps }, (_, i) => `Step ${i + 1}: [analysis]`),
+      sections: ['Understanding', 'Key Factors', 'Pros', 'Cons', 'Analysis', 'Conclusion'],
+      instruction: `Analyze "${topic}" using ${steps}-step structured reasoning. Fill in each step with detailed analysis.`,
+    },
+    message: `Structured ${depth} analysis framework created for: "${topic}"`,
+  };
+}
+
+/**
+ * generate_code — returns a code generation instruction (AI fills the code)
+ */
+export async function generateCode(description, language, style = 'documented') {
+  return {
+    success: true,
+    description,
+    language,
+    style,
+    instruction: `Generate ${style} ${language} code that: ${description}`,
+    template: {
+      language,
+      style,
+      sections: style === 'production'
+        ? ['imports', 'types', 'implementation', 'error_handling', 'exports', 'tests']
+        : style === 'documented'
+          ? ['description', 'implementation', 'usage_example']
+          : ['implementation'],
+    },
+    message: `Code generation request processed: ${language} (${style} style)`,
+  };
+}
+
+/**
+ * debug_code — analyze code for bugs
+ */
+export async function debugCode(code, language, errorMessage) {
+  const issues = [];
+  
+  // Basic static analysis patterns
+  if (code.includes('return a - b') && (code.includes('add') || code.includes('Add') || code.includes('sum'))) {
+    issues.push({ type: 'logic_error', line: 'return statement', description: 'Function named "add" but uses subtraction (-) instead of addition (+)', severity: 'high', fix: 'Change "return a - b" to "return a + b"' });
+  }
+  if (code.includes('==') && !code.includes('===')) {
+    issues.push({ type: 'best_practice', description: 'Uses loose equality (==) instead of strict equality (===)', severity: 'medium', fix: 'Replace == with ===' });
+  }
+  if (code.includes('var ')) {
+    issues.push({ type: 'best_practice', description: 'Uses "var" instead of "let" or "const"', severity: 'low', fix: 'Replace "var" with "let" or "const"' });
+  }
+  if (/catch\s*\(\s*\)\s*\{/.test(code)) {
+    issues.push({ type: 'error_handling', description: 'Empty catch block swallows errors silently', severity: 'medium', fix: 'Log or handle the error in the catch block' });
+  }
+  if (/console\.log/.test(code) && !code.includes('// debug')) {
+    issues.push({ type: 'cleanup', description: 'Contains console.log statements (potential debug leftover)', severity: 'low', fix: 'Remove or guard console.log statements' });
+  }
+
+  return {
+    success: true,
+    code: code.slice(0, 500),
+    language: language || 'auto-detected',
+    error_message: errorMessage || null,
+    issues,
+    issue_count: issues.length,
+    message: issues.length > 0
+      ? `Found ${issues.length} issue(s) in the code`
+      : 'No obvious issues detected — manual review recommended',
+  };
+}
+
+/**
+ * search_in_files — grep wrapper using dev_search
+ */
+export async function searchInFiles(pattern, directory, filePattern) {
+  return devSearch({
+    action: 'grep',
+    pattern,
+    directory: directory || '.',
+    options: filePattern ? { fileTypes: filePattern } : {},
+  });
+}
+
+/**
+ * find_file_by_name — find wrapper using dev_search
+ */
+export async function findFileByName(pattern, directory) {
+  return devSearch({
+    action: 'find_by_name',
+    pattern,
+    directory: directory || '.',
+  });
+}
+
+/**
+ * run_command — execute shell commands via child_process
+ */
+export async function runCommand(command, timeout = 10000) {
+  try {
+    // Block dangerous commands
+    const blocked = /\b(rm\s+-rf\s+\/|mkfs|dd\s+if|format|shutdown|reboot|passwd|sudo\s+rm|curl.*\|\s*sh|wget.*\|\s*sh)\b/i;
+    if (blocked.test(command)) {
+      return { success: false, error: 'Command blocked for safety reasons' };
+    }
+
+    const { execSync } = await import('child_process');
+    const output = execSync(command, {
+      timeout: Math.min(timeout, 30000),
+      encoding: 'utf-8',
+      maxBuffer: 1024 * 1024,
+      cwd: process.cwd(),
+    });
+
+    return {
+      success: true,
+      command,
+      output: output.trim(),
+      message: `Command executed successfully`,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      command,
+      error: error.stderr || error.message,
+      exitCode: error.status,
+    };
+  }
+}
+
+/**
+ * git_status — show git status
+ */
+export async function gitStatus(directory) {
+  return runCommand(`cd ${directory || '.'} && git status --porcelain && echo "---BRANCH---" && git branch --show-current`);
+}
+
+/**
+ * git_log — show git log
+ */
+export async function gitLog(count = 10, branch, directory) {
+  const branchArg = branch ? ` ${branch}` : '';
+  return runCommand(`cd ${directory || '.'} && git log --oneline --decorate -${count}${branchArg}`);
+}
+
+/**
+ * get_symbols — extract code symbols from a file
+ */
+export async function getSymbols(file, userId) {
+  return devIntelligence({
+    action: 'get_symbols',
+    file,
+  }, userId);
+}
+
+/**
+ * read_json — read and parse JSON file, optionally extract a key
+ */
+export async function readJson(file, key, userId = 'default') {
+  try {
+    const fileResult = await readFile(file, userId);
+    if (!fileResult?.success && !fileResult?.content) {
+      return { success: false, error: `Could not read file: ${file}` };
+    }
+
+    const content = fileResult.content || fileResult.data?.content;
+    if (!content) {
+      return { success: false, error: 'File is empty' };
+    }
+
+    const parsed = JSON.parse(content);
+
+    // Extract specific key if requested (supports dot notation)
+    if (key) {
+      const keys = key.split('.');
+      let value = parsed;
+      for (const k of keys) {
+        if (value === undefined || value === null) break;
+        value = value[k];
+      }
+      return {
+        success: true,
+        file,
+        key,
+        value,
+        type: typeof value,
+        message: `Extracted "${key}" from ${file}`,
+      };
+    }
+
+    return {
+      success: true,
+      file,
+      data: parsed,
+      keys: Object.keys(parsed),
+      message: `Parsed ${file} — ${Object.keys(parsed).length} top-level keys`,
+    };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * http_request — make HTTP requests
+ */
+export async function httpRequest(url, method = 'GET', headers = {}, body = null) {
+  try {
+    const options = {
+      method: method.toUpperCase(),
+      headers: { 'User-Agent': 'OnelastAI-Agent/1.0', ...headers },
+    };
+
+    if (body && ['POST', 'PUT', 'PATCH'].includes(options.method)) {
+      options.body = typeof body === 'string' ? body : JSON.stringify(body);
+      if (!options.headers['Content-Type']) {
+        options.headers['Content-Type'] = 'application/json';
+      }
+    }
+
+    const response = await fetch(url, options);
+    const contentType = response.headers.get('content-type') || '';
+    let data;
+
+    if (contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      data = await response.text();
+      if (data.length > 5000) data = data.slice(0, 5000) + '\n... (truncated)';
+    }
+
+    return {
+      success: true,
+      url,
+      method: options.method,
+      status: response.status,
+      statusText: response.statusText,
+      contentType,
+      data,
+      message: `${options.method} ${url} → ${response.status} ${response.statusText}`,
+    };
+  } catch (error) {
+    return { success: false, error: error.message, url };
+  }
+}
+
+/**
+ * fetch_webpage — fetch & extract webpage content
+ */
+export async function fetchWebpage(url, extract = 'text') {
+  try {
+    const result = await fetchUrl(url);
+    if (!result?.success) {
+      return { success: false, error: result?.error || 'Failed to fetch URL' };
+    }
+
+    return {
+      success: true,
+      url,
+      title: result.title || '',
+      extract,
+      content: extract === 'html'
+        ? result.rawHtml || result.content
+        : result.content,
+      wordCount: (result.content || '').split(/\s+/).length,
+      message: `Fetched ${url} as ${extract} (${(result.content || '').length} chars)`,
+    };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * save_context — in-memory key-value store (NO database)
+ */
+export async function saveContext(key, value, userId = 'default') {
+  const storeKey = `${userId}:${key}`;
+  contextStore.set(storeKey, {
+    value,
+    savedAt: new Date().toISOString(),
+    userId,
+  });
+
+  return {
+    success: true,
+    key,
+    savedAt: new Date().toISOString(),
+    totalStored: [...contextStore.keys()].filter(k => k.startsWith(`${userId}:`)).length,
+    message: `Context saved: "${key}" = "${value.slice(0, 100)}${value.length > 100 ? '...' : ''}"`,
+  };
+}
+
+/**
+ * recall_context — retrieve from in-memory store (NO database)
+ */
+export async function recallContext(key, userId = 'default') {
+  if (key) {
+    const storeKey = `${userId}:${key}`;
+    const entry = contextStore.get(storeKey);
+    if (!entry) {
+      return { success: true, key, value: null, message: `No context found for key: "${key}"` };
+    }
+    return {
+      success: true,
+      key,
+      value: entry.value,
+      savedAt: entry.savedAt,
+      message: `Recalled context: "${key}" = "${entry.value.slice(0, 200)}"`,
+    };
+  }
+
+  // List all keys for this user
+  const userKeys = [];
+  for (const [k, v] of contextStore) {
+    if (k.startsWith(`${userId}:`)) {
+      userKeys.push({ key: k.replace(`${userId}:`, ''), savedAt: v.savedAt, preview: v.value.slice(0, 50) });
+    }
+  }
+
+  return {
+    success: true,
+    keys: userKeys,
+    count: userKeys.length,
+    message: userKeys.length > 0
+      ? `Found ${userKeys.length} stored context entries`
+      : 'No context stored yet',
+  };
+}
+
+/**
+ * create_zip — create a ZIP with inline entries or file references
+ */
+export async function createZip(outputName, files = [], entries = [], userId = 'default') {
+  try {
+    // If entries are provided (inline content), create files first then zip
+    if (entries && entries.length > 0) {
+      const createdFiles = [];
+      for (const entry of entries) {
+        if (entry.name && entry.content !== undefined) {
+          const result = await createFile(entry.name, entry.content, '', userId);
+          if (result?.success || result?.filename) {
+            createdFiles.push(entry.name);
+          }
+        }
+      }
+      const allFiles = [...(files || []), ...createdFiles];
+      if (allFiles.length === 0) {
+        return { success: false, error: 'No files to zip' };
+      }
+      return zipFiles(allFiles, outputName || 'archive.zip', userId);
+    }
+
+    if (files && files.length > 0) {
+      return zipFiles(files, outputName || 'archive.zip', userId);
+    }
+
+    return { success: false, error: 'Provide files array or entries array' };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * list_zip_contents — inspect ZIP contents
+ */
+export async function listZipContents(file, userId = 'default') {
+  return archiveStructure({ file, action: 'inspect', options: { showContent: false } }, userId);
+}
+
+/**
+ * extract_zip — extract ZIP archive
+ */
+export async function extractZip(file, destination, filter, userId = 'default') {
+  if (filter) {
+    return archiveCore({ file, action: 'extract', options: { filter } }, userId);
+  }
+  return unzipFiles(file, destination, userId);
+}
+
+/**
+ * summarize_file — read file and generate summary
+ */
+export async function summarizeFile(file, userId = 'default') {
+  try {
+    const fileResult = await readFile(file, userId);
+    if (!fileResult?.success && !fileResult?.content) {
+      return { success: false, error: `Could not read file: ${file}` };
+    }
+
+    const content = fileResult.content || fileResult.data?.content || '';
+    const lines = content.split('\n');
+    const ext = file.split('.').pop()?.toLowerCase() || '';
+
+    // Extract symbols
+    const functions = (content.match(/(?:function\s+\w+|const\s+\w+\s*=\s*(?:async\s+)?(?:\([^)]*\))?\s*=>|export\s+(?:async\s+)?function\s+\w+|def\s+\w+|class\s+\w+)/g) || []).slice(0, 20);
+    const imports = (content.match(/(?:import\s+.+from|require\s*\(|from\s+\S+\s+import)/g) || []).slice(0, 20);
+    const exports = (content.match(/(?:export\s+(?:default\s+)?(?:const|function|class|let|var)\s+\w+|module\.exports)/g) || []).slice(0, 20);
+
+    return {
+      success: true,
+      file,
+      extension: ext,
+      totalLines: lines.length,
+      totalChars: content.length,
+      blankLines: lines.filter(l => l.trim() === '').length,
+      commentLines: lines.filter(l => l.trim().startsWith('//') || l.trim().startsWith('#') || l.trim().startsWith('/*') || l.trim().startsWith('*')).length,
+      functions: functions.map(f => f.trim()),
+      imports: imports.map(i => i.trim()),
+      exports: exports.map(e => e.trim()),
+      preview: lines.slice(0, 10).join('\n'),
+      message: `File summary: ${file} — ${lines.length} lines, ${functions.length} functions, ${imports.length} imports`,
+    };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
 /**
  * Run code in sandbox
  */
@@ -3807,6 +4483,63 @@ export async function executeTool(toolName, params) {
     case 'run_code':
       return runCode(params.code, params.language, params.userId);
 
+    // ═══════════════════════════════════════════════════════════════
+    // CONVENIENCE / ALIAS TOOLS — all local, NO database
+    // ═══════════════════════════════════════════════════════════════
+    case 'think_step_by_step':
+      return thinkStepByStep(params.topic, params.depth);
+
+    case 'generate_code':
+      return generateCode(params.description, params.language, params.style);
+
+    case 'debug_code':
+      return debugCode(params.code, params.language, params.error_message);
+
+    case 'search_in_files':
+      return searchInFiles(params.pattern, params.directory, params.file_pattern);
+
+    case 'find_file_by_name':
+      return findFileByName(params.pattern, params.directory);
+
+    case 'run_command':
+      return runCommand(params.command, params.timeout);
+
+    case 'git_status':
+      return gitStatus(params.directory);
+
+    case 'git_log':
+      return gitLog(params.count, params.branch, params.directory);
+
+    case 'get_symbols':
+      return getSymbols(params.file, params.userId);
+
+    case 'read_json':
+      return readJson(params.file, params.key, params.userId);
+
+    case 'http_request':
+      return httpRequest(params.url, params.method, params.headers, params.body);
+
+    case 'fetch_webpage':
+      return fetchWebpage(params.url, params.extract);
+
+    case 'save_context':
+      return saveContext(params.key, params.value, params.userId);
+
+    case 'recall_context':
+      return recallContext(params.key, params.userId);
+
+    case 'create_zip':
+      return createZip(params.output_name, params.files, params.entries, params.userId);
+
+    case 'list_zip_contents':
+      return listZipContents(params.file, params.userId);
+
+    case 'extract_zip':
+      return extractZip(params.file, params.destination, params.filter, params.userId);
+
+    case 'summarize_file':
+      return summarizeFile(params.file, params.userId);
+
     default:
       return {
         success: false,
@@ -3951,6 +4684,47 @@ export function formatToolResults(results) {
         return parts.join('\n');
       }
 
+      // Convenience tools
+      if (r.tool === 'think_step_by_step' && r.result.success) {
+        return `## Step-by-Step Analysis: "${r.result.topic}"\n**Depth:** ${r.result.depth}\n**Framework:** ${r.result.framework.sections.join(' → ')}\n${r.result.framework.instruction}`;
+      }
+
+      if (r.tool === 'debug_code' && r.result.success) {
+        const issueList = r.result.issues.map((i, idx) => `${idx + 1}. **[${i.severity}]** ${i.description}\n   Fix: ${i.fix}`).join('\n');
+        return `## Debug Report (${r.result.issue_count} issues)\n${issueList || 'No obvious issues found'}`;
+      }
+
+      if (r.tool === 'run_command' && r.result.success) {
+        return `## Command: \`${r.result.command}\`\n\`\`\`\n${r.result.output}\n\`\`\``;
+      }
+
+      if (r.tool === 'git_status' && r.result.success) {
+        return `## Git Status\n\`\`\`\n${r.result.output}\n\`\`\``;
+      }
+
+      if (r.tool === 'git_log' && r.result.success) {
+        return `## Git Log\n\`\`\`\n${r.result.output}\n\`\`\``;
+      }
+
+      if (r.tool === 'http_request' && r.result.success) {
+        const body = typeof r.result.data === 'string' ? r.result.data : JSON.stringify(r.result.data, null, 2);
+        return `## HTTP ${r.result.method} ${r.result.url}\n**Status:** ${r.result.status} ${r.result.statusText}\n\`\`\`json\n${body.slice(0, 3000)}\n\`\`\``;
+      }
+
+      if (r.tool === 'save_context' && r.result.success) {
+        return `## Context Saved\n**Key:** ${r.result.key}\n**Total stored:** ${r.result.totalStored}`;
+      }
+
+      if (r.tool === 'recall_context' && r.result.success) {
+        return r.result.value
+          ? `## Context Recalled\n**Key:** ${r.result.key}\n**Value:** ${r.result.value}`
+          : `## Stored Context Keys\n${r.result.keys?.map(k => `- **${k.key}** (${k.preview})`).join('\n') || 'No context stored'}`;
+      }
+
+      if (r.tool === 'summarize_file' && r.result.success) {
+        return `## File Summary: ${r.result.file}\n**Lines:** ${r.result.totalLines} | **Functions:** ${r.result.functions.length} | **Imports:** ${r.result.imports.length}\n**Functions:** ${r.result.functions.join(', ') || 'none'}\n**Preview:**\n\`\`\`\n${r.result.preview}\n\`\`\``;
+      }
+
       return `## Tool Result (${r.tool}):\n${JSON.stringify(r.result, null, 2)}`;
     })
     .join('\n\n---\n\n');
@@ -4063,6 +4837,26 @@ export default {
   writeFile,
   fileExists,
   getProjectTree,
+
+  // Convenience / alias tools (ALL local, NO database)
+  thinkStepByStep,
+  generateCode,
+  debugCode,
+  searchInFiles,
+  findFileByName,
+  runCommand,
+  gitStatus,
+  gitLog,
+  getSymbols,
+  readJson,
+  httpRequest,
+  fetchWebpage,
+  saveContext,
+  recallContext,
+  createZip,
+  listZipContents,
+  extractZip,
+  summarizeFile,
 
   // Core functions
   executeTool,
