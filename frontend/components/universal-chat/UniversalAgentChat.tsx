@@ -3906,7 +3906,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               e.preventDefault();
               handleSendMessage();
             }}
-            className="flex items-end space-x-2"
+            className="flex items-center space-x-2"
           >
             {/* Mode Selector Dropdown */}
             <div className="relative flex-shrink-0" ref={modeMenuRef}>
@@ -4020,8 +4020,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             </p>
           )}
 
-          <div className="mt-0.5 text-center">
-            <p className="text-[10px] text-neural-400">
+          <div className="mt-1 pb-1 text-center">
+            <p className="text-[10px] text-neural-400 leading-tight">
               AI digital friend can make mistakes. Check important info.
             </p>
           </div>

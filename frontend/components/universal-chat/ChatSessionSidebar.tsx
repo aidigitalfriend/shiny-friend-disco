@@ -194,6 +194,13 @@ export default function ChatSessionSidebar({
             </button>
           ))}
         </div>
+
+        {/* Footer - Collapsed */}
+        <div className="p-2 border-t border-neural-100">
+          <div className="text-[9px] text-neural-400 text-center font-medium">
+            AI
+          </div>
+        </div>
       </div>
     );
   }
@@ -452,7 +459,7 @@ export default function ChatSessionSidebar({
       <div className="p-3 border-t border-neural-100">
         <div className="text-xs text-neural-400 text-center flex items-center justify-center space-x-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
-          <span>Powered by AI</span>
+          <span>Powered by One Last AI</span>
         </div>
       </div>
     </div>
