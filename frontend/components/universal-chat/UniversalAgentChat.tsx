@@ -245,6 +245,27 @@ const cleanRoleplayActions = (content: string): string => {
     .join('');
 };
 
+// Strip raw HTML tags from AI responses (outside of code blocks)
+// AI should use markdown only — raw HTML renders as ugly unformatted text
+const stripRawHTML = (content: string): string => {
+  // Split on code blocks to protect them
+  const parts = content.split(/(```[\s\S]*?```)/g);
+  return parts
+    .map((part, i) => {
+      // Odd-indexed parts are code blocks — leave untouched
+      if (i % 2 === 1) return part;
+      // Strip <script>...</script> and <style>...</style> blocks entirely
+      let cleaned = part.replace(/<script[\s\S]*?<\/script>/gi, '');
+      cleaned = cleaned.replace(/<style[\s\S]*?<\/style>/gi, '');
+      // Strip HTML tags with inline styles (like <div style="...">) — these are widget attempts
+      cleaned = cleaned.replace(/<[a-z][a-z0-9]*\s+[^>]*style\s*=\s*["'][^"']*["'][^>]*>[\s\S]*?<\/[a-z][a-z0-9]*>/gi, '');
+      // Strip remaining self-closing and block-level HTML tags
+      cleaned = cleaned.replace(/<\/?(div|span|button|table|thead|tbody|tr|td|th|iframe|form|input|select|option|textarea|label|section|article|header|footer|nav|main|aside|figure|figcaption|canvas|video|audio|source|link|meta|br\s*\/?)(\s[^>]*)?\/?>/gi, '');
+      return cleaned;
+    })
+    .join('');
+};
+
 // Inline collapsible code panel — rendered directly inside ReactMarkdown flow
 // No regex needed: ReactMarkdown parses code blocks, this component renders them
 function InlineCodePanel({ code, language, lineCount, defaultExpanded }: {
@@ -3711,7 +3732,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     >
                       {(() => {
                         const cleaned = message.role === 'assistant'
-                          ? cleanRoleplayActions(messageCleanContent)
+                          ? stripRawHTML(cleanRoleplayActions(messageCleanContent))
                           : messageCleanContent;
                         return cleaned;
                       })()}

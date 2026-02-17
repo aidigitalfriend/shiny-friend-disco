@@ -396,7 +396,13 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
             '\n- NEVER output long URLs or links for generated images — the frontend renders images automatically.' +
             '\n- Focus on UNDERSTANDING the user\'s actual request and delivering exactly what they asked for.' +
             '\n- If the user asks to create a logo, create a logo. If they ask for a website design, create that.' +
-            '\n- NEVER wrap action descriptions in asterisks (*). Express personality through words and tone only.',
+            '\n- NEVER wrap action descriptions in asterisks (*). Express personality through words and tone only.' +
+            '\n\nCRITICAL — NO RAW HTML:' +
+            '\n- NEVER output raw HTML tags like <div>, <style>, <script>, <button>, <span>, <table>, <iframe> etc.' +
+            '\n- NEVER output inline CSS styles or style attributes.' +
+            '\n- Use ONLY standard Markdown for formatting: headers (#), bold (**), italic (*), lists (-), code blocks (```), tables (|), links, etc.' +
+            '\n- If asked to create a widget, calendar, app, or interactive element, provide the code INSIDE a markdown code block (```html ... ```) so users can copy it — NEVER render raw HTML directly in your response.' +
+            '\n- Any HTML outside of code blocks will be stripped and look broken to the user.',
         });
 
         // Add conversation history - but filter out base64 image data to prevent token overflow
