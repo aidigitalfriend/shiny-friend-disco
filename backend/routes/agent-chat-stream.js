@@ -812,7 +812,13 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                       }
                       const buf = toolCallBuffers.get(idx);
                       if (tc.id) buf.id = tc.id;
-                      if (tc.function?.name) buf.name = tc.function.name;
+                      if (tc.function?.name) {
+                        // Only accept clean tool names (no spaces, max 50 chars)
+                        const name = tc.function.name;
+                        if (name.length <= 50 && /^[a-z_]+$/.test(name)) {
+                          buf.name = name;
+                        }
+                      }
                       if (tc.function?.arguments)
                         buf.arguments += tc.function.arguments;
                     }
@@ -831,8 +837,17 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
           }
 
           // Convert collected tool call buffers to tool calls
+          // Validate tool names — Mistral/other providers can garble tool calls
+          const VALID_TOOL_NAMES = new Set(TOOL_DEFINITIONS.map(t => t.name));
           const toolCalls = [];
           for (const [, buf] of toolCallBuffers) {
+            // Reject tool calls with invalid names (garbled by model)
+            if (!buf.name || !VALID_TOOL_NAMES.has(buf.name)) {
+              console.warn(
+                `[tool-parse] Rejected invalid tool name: "${(buf.name || '').substring(0, 80)}..."`
+              );
+              continue;
+            }
             try {
               toolCalls.push({
                 id: buf.id,
@@ -842,7 +857,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
             } catch (parseErr) {
               console.error(
                 '[tool-parse] Failed to parse tool arguments:',
-                buf.arguments
+                buf.arguments?.substring(0, 200)
               );
             }
           }
