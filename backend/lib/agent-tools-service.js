@@ -1455,7 +1455,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: 'save_context',
-    description: 'Save a key-value pair to local memory (in-memory storage, no database). Use for storing temporary context, notes, or data between tool calls.',
+    description: 'Save a key-value pair to persistent database storage (PostgreSQL). Use for storing context, notes, or data that persists across sessions.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1467,7 +1467,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: 'recall_context',
-    description: 'Retrieve a previously saved value from local memory by key. Returns the stored value or lists all stored keys.',
+    description: 'Retrieve a previously saved value from persistent database storage by key. Returns the stored value or lists all stored keys.',
     input_schema: {
       type: 'object',
       properties: {
@@ -1609,9 +1609,8 @@ export async function executeToolCall(toolName, toolInput, userId, agentId) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// IN-MEMORY CONTEXT STORE — localStorage-style, NO database
+// CONTEXT STORE — uses Prisma AgentMemory table (PostgreSQL)
 // ═══════════════════════════════════════════════════════════════════
-const contextStore = new Map(); // key → { value, savedAt, userId }
 
 // ═══════════════════════════════════════════════════════════════════
 // TOOL CATEGORIES — organized by domain
@@ -3979,60 +3978,87 @@ export async function fetchWebpage(url, extract = 'text') {
 }
 
 /**
- * save_context — in-memory key-value store (NO database)
+ * save_context — persistent database storage (PostgreSQL via Prisma AgentMemory table)
  */
-export async function saveContext(key, value, userId = 'default') {
-  const storeKey = `${userId}:${key}`;
-  contextStore.set(storeKey, {
-    value,
-    savedAt: new Date().toISOString(),
-    userId,
-  });
+export async function saveContext(key, value, userId = 'default', agentId = 'tech-wizard') {
+  try {
+    const result = await agentMemory({
+      action: 'save',
+      key,
+      value,
+      agentId: agentId || 'tech-wizard',
+      tags: ['context'],
+      importance: 5,
+      type: 'context',
+    }, userId);
 
-  return {
-    success: true,
-    key,
-    savedAt: new Date().toISOString(),
-    totalStored: [...contextStore.keys()].filter(k => k.startsWith(`${userId}:`)).length,
-    message: `Context saved: "${key}" = "${value.slice(0, 100)}${value.length > 100 ? '...' : ''}"`,
-  };
+    if (result?.success) {
+      return {
+        success: true,
+        key,
+        savedAt: new Date().toISOString(),
+        storage: 'database',
+        message: `Context saved to database: "${key}" = "${value.slice(0, 100)}${value.length > 100 ? '...' : ''}"`,
+      };
+    }
+    return { success: false, error: result?.error || 'Failed to save context' };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
 }
 
 /**
- * recall_context — retrieve from in-memory store (NO database)
+ * recall_context — retrieve from database (PostgreSQL via Prisma AgentMemory table)
  */
-export async function recallContext(key, userId = 'default') {
-  if (key) {
-    const storeKey = `${userId}:${key}`;
-    const entry = contextStore.get(storeKey);
-    if (!entry) {
-      return { success: true, key, value: null, message: `No context found for key: "${key}"` };
+export async function recallContext(key, userId = 'default', agentId = 'tech-wizard') {
+  try {
+    if (key) {
+      const result = await agentMemory({
+        action: 'get',
+        key,
+        agentId: agentId || 'tech-wizard',
+      }, userId);
+
+      if (!result?.success || !result?.memories?.length) {
+        return { success: true, key, value: null, storage: 'database', message: `No context found for key: "${key}"` };
+      }
+
+      const entry = result.memories[0];
+      return {
+        success: true,
+        key,
+        value: entry.value,
+        savedAt: entry.timestamp,
+        storage: 'database',
+        message: `Recalled context from database: "${key}" = "${(entry.value || '').slice(0, 200)}"`,
+      };
     }
+
+    // List all keys for this user
+    const result = await agentMemory({
+      action: 'get',
+      agentId: agentId || 'tech-wizard',
+    }, userId);
+
+    const allMemories = result?.memories || [];
+    const userKeys = allMemories.map(m => ({
+      key: m.key,
+      savedAt: m.timestamp,
+      preview: (m.value || '').slice(0, 50),
+    }));
+
     return {
       success: true,
-      key,
-      value: entry.value,
-      savedAt: entry.savedAt,
-      message: `Recalled context: "${key}" = "${entry.value.slice(0, 200)}"`,
+      keys: userKeys,
+      count: userKeys.length,
+      storage: 'database',
+      message: userKeys.length > 0
+        ? `Found ${userKeys.length} stored context entries in database`
+        : 'No context stored yet',
     };
+  } catch (error) {
+    return { success: false, error: error.message };
   }
-
-  // List all keys for this user
-  const userKeys = [];
-  for (const [k, v] of contextStore) {
-    if (k.startsWith(`${userId}:`)) {
-      userKeys.push({ key: k.replace(`${userId}:`, ''), savedAt: v.savedAt, preview: v.value.slice(0, 50) });
-    }
-  }
-
-  return {
-    success: true,
-    keys: userKeys,
-    count: userKeys.length,
-    message: userKeys.length > 0
-      ? `Found ${userKeys.length} stored context entries`
-      : 'No context stored yet',
-  };
 }
 
 /**
@@ -4523,10 +4549,10 @@ export async function executeTool(toolName, params) {
       return fetchWebpage(params.url, params.extract);
 
     case 'save_context':
-      return saveContext(params.key, params.value, params.userId);
+      return saveContext(params.key, params.value, params.userId, params.agentId);
 
     case 'recall_context':
-      return recallContext(params.key, params.userId);
+      return recallContext(params.key, params.userId, params.agentId);
 
     case 'create_zip':
       return createZip(params.output_name, params.files, params.entries, params.userId);
