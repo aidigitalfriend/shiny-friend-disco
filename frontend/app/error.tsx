@@ -11,19 +11,17 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <div>
-      <ErrorPage
-        code={500}
-        title="Something Went Wrong"
-        description="An unexpected error occurred. Our team has been notified and is working on a fix."
-        icon="⚡"
-        suggestion={error.digest ? `Error reference: ${error.digest}` : 'Please try again in a moment.'}
-        accentColor="red"
-        showHomeButton={true}
-        showBackButton={true}
-        showRetryButton={true}
-        showContactButton={true}
-      />
-    </div>
+    <ErrorPage
+      code={500}
+      title="Something Went Wrong"
+      description="An unexpected error occurred. Our team has been notified and is working on a fix."
+      icon="⚡"
+      suggestion={error.digest ? `Error reference: ${error.digest}` : 'Please try again in a moment.'}
+      heroColor="red"
+      showHomeButton={true}
+      showBackButton={true}
+      showRetryButton={true}
+      showContactButton={true}
+    />
   );
 }
