@@ -142,19 +142,6 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Auth-specific rate limiting (stricter)
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 30, // limit each IP to 30 auth attempts per 15 min window
-  message: {
-    success: false,
-    message: 'Too many authentication attempts, please try again later.',
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-  skipSuccessfulRequests: true, // Don't count successful logins/signups
-});
-
 // ============================================
 // API VERSIONING & HEALTH CHECKS
 // ============================================
@@ -193,8 +180,9 @@ router.get('/version', (req, res) => {
 // AUTHENTICATION ROUTES
 // ============================================
 
-// Apply auth rate limiting to auth routes
-router.use('/auth', authLimiter);
+// Auth routes — progressive lockout is handled per-route in auth.js
+// (authLockoutMiddleware on login/signup), so we use the general apiLimiter here
+router.use('/auth', apiLimiter);
 router.use('/auth', authRouter);
 
 // ============================================
