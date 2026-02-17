@@ -145,13 +145,14 @@ const apiLimiter = rateLimit({
 // Auth-specific rate limiting (stricter)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // limit each IP to 10 auth attempts per windowMs
+  max: 30, // limit each IP to 30 auth attempts per 15 min window
   message: {
     success: false,
     message: 'Too many authentication attempts, please try again later.',
   },
   standardHeaders: true,
   legacyHeaders: false,
+  skipSuccessfulRequests: true, // Don't count successful logins/signups
 });
 
 // ============================================
