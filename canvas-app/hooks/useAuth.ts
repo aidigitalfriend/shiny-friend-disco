@@ -1,8 +1,14 @@
 /**
  * useAuth — Authentication + Plan management hook
- * Handles session verification, plan checks, and Stripe checkout
+ * Single source of truth for session verification, plan checks,
+ * post-checkout handling, and Stripe checkout initiation.
+ *
+ * Replaces the inline auth useEffect that was duplicated in App.tsx.
  */
 import { useState, useEffect, useCallback } from 'react';
+import type { PlanInfo } from '../components/PlanStatusBar';
+
+export type { PlanInfo };
 
 export interface AuthUser {
   id: string;
@@ -11,25 +17,19 @@ export interface AuthUser {
   avatar?: string;
 }
 
-export interface PlanInfo {
-  id: string;
-  plan: string;
-  status: string;
-  expiryDate: string;
-  daysRemaining: number;
-  isExpired: boolean;
-}
-
 interface UseAuthReturn {
   user: AuthUser | null;
   plan: PlanInfo | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   hasPlan: boolean;
+  showThankYou: boolean;
+  dismissThankYou: () => void;
   error: string | null;
   login: (redirect?: string) => void;
   signup: (redirect?: string) => void;
   logout: () => Promise<void>;
+  clearUser: () => void;
   checkAuth: () => Promise<void>;
   checkPlan: () => Promise<void>;
   startCheckout: (planType: 'weekly' | 'monthly' | 'yearly') => Promise<void>;
@@ -41,6 +41,7 @@ export function useAuth(): UseAuthReturn {
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showThankYou, setShowThankYou] = useState(false);
 
   const checkAuth = useCallback(async () => {
     try {
@@ -69,15 +70,23 @@ export function useAuth(): UseAuthReturn {
           s.agentId === 'canvas-studio' || s.plan === 'weekly' || s.plan === 'monthly' || s.plan === 'yearly'
         );
         if (canvasSub) {
+          const startDate = new Date(canvasSub.startDate || canvasSub.createdAt);
           const expiryDate = canvasSub.expiryDate ? new Date(canvasSub.expiryDate) : null;
-          const daysRemaining = expiryDate ? Math.max(0, Math.ceil((expiryDate.getTime() - Date.now()) / 86400000)) : 999;
+          const now = new Date();
+          const daysRemaining = expiryDate
+            ? Math.max(0, Math.ceil((expiryDate.getTime() - now.getTime()) / 86400000))
+            : null;
+          const hoursRemaining = expiryDate
+            ? Math.max(0, Math.ceil((expiryDate.getTime() - now.getTime()) / 3600000))
+            : null;
           setPlan({
-            id: canvasSub.id,
-            plan: canvasSub.plan || 'monthly',
-            status: canvasSub.status || 'active',
-            expiryDate: expiryDate?.toISOString() || '',
+            type: (canvasSub.plan || 'monthly') as PlanInfo['type'],
+            price: canvasSub.price || 19,
+            startDate: startDate.toISOString(),
+            expiryDate: expiryDate?.toISOString() || null,
+            isLifetime: canvasSub.plan === 'yearly',
             daysRemaining,
-            isExpired: expiryDate ? expiryDate.getTime() < Date.now() : false,
+            hoursRemaining,
           });
         } else {
           setPlan(null);
@@ -141,13 +150,22 @@ export function useAuth(): UseAuthReturn {
         body: JSON.stringify({ sessionId, userId: user.id }),
       });
       const data = await res.json();
-      if (data.success) { await checkPlan(); return true; }
+      if (data.success) {
+        setShowThankYou(true);
+        setTimeout(() => setShowThankYou(false), 6000);
+        await checkPlan();
+        return true;
+      }
       return false;
     } catch {
       return false;
     }
   }, [user, checkPlan]);
 
+  const dismissThankYou = useCallback(() => setShowThankYou(false), []);
+  const clearUser = useCallback(() => setUser(null), []);
+
+  // On mount: check auth, then handle post-checkout redirect
   useEffect(() => {
     (async () => {
       setIsLoading(true);
@@ -156,18 +174,34 @@ export function useAuth(): UseAuthReturn {
     })();
   }, [checkAuth]);
 
-  useEffect(() => { if (user) checkPlan(); }, [user, checkPlan]);
+  // After auth resolves, check plan & handle purchase redirect
+  useEffect(() => {
+    if (!user) return;
+    checkPlan();
+
+    // Handle post-Stripe-checkout redirect
+    const params = new URLSearchParams(window.location.search);
+    const purchaseStatus = params.get('purchase');
+    const sessionId = params.get('session_id');
+    if (purchaseStatus === 'success' && sessionId) {
+      verifyPurchase(sessionId);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, [user, checkPlan, verifyPurchase]);
 
   return {
     user,
     plan,
     isLoading,
     isAuthenticated: !!user,
-    hasPlan: !!plan && !plan.isExpired,
+    hasPlan: !!plan,
+    showThankYou,
+    dismissThankYou,
     error,
     login,
     signup,
     logout,
+    clearUser,
     checkAuth,
     checkPlan,
     startCheckout,

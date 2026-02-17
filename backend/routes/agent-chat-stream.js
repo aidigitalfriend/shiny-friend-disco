@@ -287,8 +287,10 @@ router.post('/', async (req, res) => {
     }
 
     // ═══════════════════════════════════════════════════════════════════
-    // MODE OVERRIDE — When mode is 'code', override system prompt for
-    // focused code generation without tools. Lower temperature for precision.
+    // ═══════════════════════════════════════════════════════════════════
+    // MODE OVERRIDES — Adjust system prompt and temperature per mode.
+    // All modes still use the full streaming pipeline with history,
+    // attachments, DB sessions, and memory extraction.
     // ═══════════════════════════════════════════════════════════════════
     if (mode === 'code') {
       systemPrompt = `You are an expert code-focused AI assistant. Your primary purpose is to write clean, efficient, production-ready code.
@@ -304,6 +306,42 @@ RULES:
 - Do NOT use any tools — respond directly with code in your message`;
       temperature = 0.3;
       console.log(`[chat-stream] Code mode activated — using code-focused system prompt`);
+    }
+
+    if (mode === 'images') {
+      // The frontend pre-generates the image via /api/media/generate-image
+      // and includes the result in the message body within [IMAGE_GENERATED] tags.
+      // The AI should present the image beautifully and offer creative follow-ups.
+      const basePrompt = systemPrompt || '';
+      systemPrompt = `${basePrompt}
+
+IMAGE MODE INSTRUCTIONS:
+You are a creative image assistant. The user's message may contain [IMAGE_GENERATED] tags with a generated image URL and prompt details.
+- Display the image using markdown: ![description](url)
+- Describe the generated image in vivid detail.
+- Suggest creative variations, edits, or follow-up prompts.
+- If the image generation failed (see [IMAGE_GENERATION_FAILED] tags), explain the issue and suggest how to fix the prompt.
+- You can still answer general questions — image mode is the user's preference, not a strict limitation.
+- Keep the conversation natural and reference previous messages when relevant.`;
+      console.log(`[chat-stream] Images mode activated — using image-aware system prompt`);
+    }
+
+    if (mode === 'search') {
+      // The frontend pre-fetches web search results via /api/agent/search
+      // and includes them in the message body within [SEARCH_RESULTS] tags.
+      // The AI should synthesize the results with full conversation context.
+      const basePrompt = systemPrompt || '';
+      systemPrompt = `${basePrompt}
+
+SEARCH MODE INSTRUCTIONS:
+You are a search-augmented AI assistant. The user's message may contain [SEARCH_RESULTS] tags with fresh web search data.
+- Synthesize the search results into a clear, comprehensive answer.
+- Cite sources with linked references where relevant.
+- Add your own analysis and insights beyond what the search returned.
+- Reference previous conversation context when it helps provide a better answer.
+- If the search failed (see [SEARCH_FAILED] tags), answer from your own knowledge and suggest better search terms.
+- You can still handle general questions — search mode is the user's preference, not a strict limitation.`;
+      console.log(`[chat-stream] Search mode activated — using search-aware system prompt`);
     }
 
     if (!message?.trim()) {

@@ -4,8 +4,10 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 /**
- * /admin/login just redirects to the normal login page.
- * Admin dashboard uses the same auth — it just checks role === 'admin'.
+ * /admin/login — redirects to the normal user login page.
+ * Admin flow: sign in as a regular user first → navigate to /admin/dashboard
+ * → re-verify with password + optional 2FA.
+ * Only admin@onelastai.co, admin@onelast.ai, admin@maula.ai can proceed.
  */
 export default function AdminLoginPage() {
   const router = useRouter();

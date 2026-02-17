@@ -91,7 +91,7 @@ const initialState: ProjectState = {
 };
 
 export const useProjectStore = create<ProjectState & ProjectActions>()(
-  subscribeWithSelector((set, get) => ({
+  subscribeWithSelector(persist((set, get) => ({
     ...initialState,
 
     // Project lifecycle
@@ -167,5 +167,13 @@ export const useProjectStore = create<ProjectState & ProjectActions>()(
     setSaving: (saving) => set({ isSaving: saving }),
     setError: (error) => set({ error }),
     reset: () => set(initialState),
+  }), {
+    name: 'canvas-project-store',
+    version: 1,
+    partialize: (state) => ({
+      openFiles: state.openFiles,
+      activeFilePath: state.activeFilePath,
+      projectMeta: state.projectMeta,
+    }),
   }))
 );

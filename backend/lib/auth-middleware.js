@@ -147,7 +147,20 @@ export const optionalAuth = async (req, res, next) => {
 };
 
 /**
- * Admin-only auth — requires authenticated user with role === 'admin'.
+ * Admin email allow-list — ONLY these 3 emails may access admin routes.
+ * Must be signed in as a regular user first (same session).
+ */
+export const ADMIN_EMAILS = [
+  'admin@onelastai.co',
+  'admin@onelast.ai',
+  'admin@maula.ai',
+];
+
+/**
+ * Admin-only auth — requires:
+ *   1. Valid user session (same browser, same session as normal login)
+ *   2. User email must be in the ADMIN_EMAILS allow-list
+ *   3. A valid admin_access cookie (set after password + optional 2FA re-verification)
  */
 export const requireAdmin = async (req, res, next) => {
   try {
@@ -155,7 +168,6 @@ export const requireAdmin = async (req, res, next) => {
     let user = null;
 
     if (session?.userId) {
-      // Already have userId — still need to verify admin role
       user = await prisma.user.findUnique({
         where: { id: session.userId },
         select: { id: true, email: true, name: true, role: true },
@@ -170,15 +182,40 @@ export const requireAdmin = async (req, res, next) => {
         .json({ success: false, error: 'Authentication required' });
     }
 
-    if (user.role !== 'admin') {
+    // Check email allow-list (case-insensitive)
+    if (!ADMIN_EMAILS.includes(user.email.toLowerCase())) {
       return res
         .status(403)
         .json({ success: false, error: 'Admin access required' });
     }
 
-    req.userId = user.id;
-    req.user = user;
-    req.adminUser = user; // backwards compat with admin-dashboard
+    // Verify admin_access cookie (set after re-auth at admin gate)
+    const adminToken = req.cookies?.admin_access;
+    if (!adminToken) {
+      return res
+        .status(403)
+        .json({ success: false, error: 'Admin re-authentication required', code: 'ADMIN_REAUTH' });
+    }
+
+    // Validate the admin access token against DB
+    const adminUser = await prisma.user.findFirst({
+      where: {
+        id: user.id,
+        adminAccessToken: adminToken,
+        adminAccessExpiry: { gt: new Date() },
+      },
+      select: { id: true, email: true, name: true, role: true },
+    });
+
+    if (!adminUser) {
+      return res
+        .status(403)
+        .json({ success: false, error: 'Admin session expired. Please re-authenticate.', code: 'ADMIN_REAUTH' });
+    }
+
+    req.userId = adminUser.id;
+    req.user = adminUser;
+    req.adminUser = adminUser;
     req.isAuthenticated = true;
     next();
   } catch (err) {

@@ -3,7 +3,7 @@
  * Tracks build queue, logs, artifacts, and status
  */
 import { create } from 'zustand';
-import { subscribeWithSelector } from 'zustand/middleware';
+import { subscribeWithSelector, persist } from 'zustand/middleware';
 
 export interface BuildStep {
   id: string;
@@ -77,7 +77,7 @@ const defaultBuildConfig: BuildConfig = {
 let buildCounter = 0;
 
 export const useBuildStore = create<BuildStoreState & BuildStoreActions>()(
-  subscribeWithSelector((set, get) => ({
+  subscribeWithSelector(persist((set, get) => ({
     builds: [],
     currentBuild: null,
     buildConfig: defaultBuildConfig,
@@ -166,5 +166,12 @@ export const useBuildStore = create<BuildStoreState & BuildStoreActions>()(
     setBuildConfig: (config) => set((s) => ({ buildConfig: { ...s.buildConfig, ...config } })),
     setAutoRebuild: (auto) => set({ autoRebuild: auto }),
     clearBuilds: () => set({ builds: [], currentBuild: null, isBuilding: false, buildLogs: [] }),
+  }), {
+    name: 'canvas-build-store',
+    version: 1,
+    partialize: (state) => ({
+      buildConfig: state.buildConfig,
+      autoRebuild: state.autoRebuild,
+    }),
   }))
 );

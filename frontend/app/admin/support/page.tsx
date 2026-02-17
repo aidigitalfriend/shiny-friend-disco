@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   TicketIcon,
@@ -101,8 +102,23 @@ const supportAgents = [
   { id: 'agent3', name: 'Billing Support', email: 'billing@onelastai.co' },
 ];
 
+const ADMIN_EMAILS = ['admin@onelastai.co', 'admin@onelast.ai', 'admin@maula.ai'];
+
 export default function AdminSupportPage() {
+  const router = useRouter();
   const { state: authState } = useAuth();
+
+  // Admin email guard — redirect non-admin users
+  useEffect(() => {
+    if (authState.isAuthenticated === false) {
+      router.replace('/auth/login?redirect=/admin/support');
+      return;
+    }
+    if (authState.user && !ADMIN_EMAILS.includes(authState.user.email?.toLowerCase())) {
+      router.replace('/');
+    }
+  }, [authState.isAuthenticated, authState.user, router]);
+
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [stats, setStats] = useState<TicketStats>({
     total: 0, open: 0, inProgress: 0, waitingCustomer: 0, resolved: 0, closed: 0, breachedSla: 0, urgent: 0

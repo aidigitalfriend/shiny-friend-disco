@@ -1,8 +1,12 @@
 import express from 'express';
 import User from '../models/User.js';
 import { PageView, UserEvent } from '../models/Analytics.js';
+import { requireAdmin } from '../lib/auth-middleware.js';
 
 const router = express.Router();
+
+// All admin analytics routes require admin authentication
+router.use(requireAdmin);
 
 router.get('/stats', async (req, res) => {
   try {

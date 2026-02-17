@@ -9,6 +9,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { TOTP } from 'otplib';
 import { prisma } from '../lib/prisma.js';
+import { ADMIN_EMAILS } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
@@ -171,6 +172,14 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Email and password are required',
+      });
+    }
+
+    // Block reserved admin emails from public signup
+    if (ADMIN_EMAILS.includes(email.toLowerCase().trim())) {
+      return res.status(409).json({
+        success: false,
+        message: 'This email address is reserved and cannot be used for signup.',
       });
     }
 
@@ -483,5 +492,208 @@ const handleAuthVerify = async (req, res) => {
 
 router.get('/verify', handleAuthVerify);
 router.post('/verify', handleAuthVerify);
+
+// =====================================================
+// ADMIN ACCESS — CHECK IF CURRENT USER CAN ACCESS ADMIN
+// Returns whether the logged-in user is on the admin allow-list
+// and whether they have 2FA enabled (so frontend knows which form to show)
+// =====================================================
+
+router.post('/admin/check', async (req, res) => {
+  try {
+    const sessionId = resolveSessionId(req);
+    if (!sessionId) {
+      return res.status(401).json({ success: false, message: 'Not signed in' });
+    }
+
+    const user = await prisma.user.findFirst({
+      where: { sessionId, sessionExpiry: { gt: new Date() } },
+      select: { id: true, email: true, name: true, twoFactorEnabled: true },
+    });
+
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Session expired. Please sign in again.' });
+    }
+
+    // Check email allow-list
+    if (!ADMIN_EMAILS.includes(user.email.toLowerCase())) {
+      return res.status(403).json({
+        success: false,
+        message: 'This account does not have admin access.',
+      });
+    }
+
+    // Check if they already have a valid admin access token
+    const fullUser = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { adminAccessToken: true, adminAccessExpiry: true },
+    });
+
+    const hasValidAdminSession =
+      fullUser?.adminAccessToken &&
+      fullUser?.adminAccessExpiry &&
+      fullUser.adminAccessExpiry > new Date() &&
+      req.cookies?.admin_access === fullUser.adminAccessToken;
+
+    res.json({
+      success: true,
+      allowed: true,
+      user: { id: user.id, email: user.email, name: user.name },
+      twoFactorEnabled: user.twoFactorEnabled,
+      alreadyVerified: hasValidAdminSession,
+    });
+  } catch (error) {
+    console.error('Admin check error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
+// =====================================================
+// ADMIN ACCESS — VERIFY PASSWORD + OPTIONAL 2FA
+// Sets admin_access cookie valid for 4 hours
+// =====================================================
+
+router.post('/admin/verify-access', async (req, res) => {
+  try {
+    const { password, totpCode } = req.body;
+    const sessionId = resolveSessionId(req);
+
+    if (!sessionId) {
+      return res.status(401).json({ success: false, message: 'Not signed in' });
+    }
+
+    if (!password) {
+      return res.status(400).json({ success: false, message: 'Password is required' });
+    }
+
+    // Find the logged-in user
+    const user = await prisma.user.findFirst({
+      where: { sessionId, sessionExpiry: { gt: new Date() } },
+    });
+
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Session expired. Please sign in again.' });
+    }
+
+    // Check email allow-list
+    if (!ADMIN_EMAILS.includes(user.email.toLowerCase())) {
+      return res.status(403).json({ success: false, message: 'This account does not have admin access.' });
+    }
+
+    // Verify password
+    const isPasswordValid = user.password
+      ? await bcrypt.compare(password, user.password)
+      : false;
+
+    if (!isPasswordValid) {
+      return res.status(401).json({ success: false, message: 'Incorrect password.' });
+    }
+
+    // If 2FA is enabled, verify TOTP code
+    if (user.twoFactorEnabled) {
+      if (!totpCode) {
+        return res.status(400).json({
+          success: false,
+          message: '2FA code is required.',
+          requires2FA: true,
+        });
+      }
+
+      const twoFactorSecret = user.twoFactorSecret;
+      if (!twoFactorSecret) {
+        return res.status(400).json({
+          success: false,
+          message: '2FA is not properly configured. Please re-enable from security settings.',
+        });
+      }
+
+      const totp = new TOTP();
+      totp.options = { window: 2 };
+      const isValidTotp = totp.verify({ token: totpCode, secret: twoFactorSecret });
+
+      if (!isValidTotp) {
+        // Check backup codes as fallback
+        const backupCodes = user.backupCodes || [];
+        const cleanCode = totpCode.trim().toUpperCase();
+        const codeIndex = backupCodes.findIndex((bc) => bc.toUpperCase() === cleanCode);
+
+        if (codeIndex === -1) {
+          return res.status(401).json({ success: false, message: 'Invalid 2FA code.' });
+        }
+
+        // Consume the backup code
+        const updatedCodes = [...backupCodes];
+        updatedCodes.splice(codeIndex, 1);
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { backupCodes: updatedCodes },
+        });
+      }
+    }
+
+    // Generate admin access token — valid for 4 hours
+    const adminAccessToken = crypto.randomBytes(32).toString('hex');
+    const adminAccessExpiry = new Date(Date.now() + 4 * 60 * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { adminAccessToken, adminAccessExpiry },
+    });
+
+    // Set admin_access cookie
+    const isProduction =
+      req.headers['x-forwarded-proto'] === 'https' ||
+      req.get('host')?.includes('onelastai.co');
+    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+
+    res.cookie('admin_access', adminAccessToken, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      maxAge: 4 * 60 * 60 * 1000, // 4 hours
+      path: '/',
+      domain: cookieDomain,
+    });
+
+    res.json({
+      success: true,
+      message: 'Admin access granted.',
+      expiresAt: adminAccessExpiry.toISOString(),
+    });
+  } catch (error) {
+    console.error('Admin verify-access error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
+// =====================================================
+// ADMIN ACCESS — LOGOUT (clear admin_access cookie)
+// =====================================================
+
+router.post('/admin/logout', async (req, res) => {
+  try {
+    const sessionId = resolveSessionId(req);
+    if (sessionId) {
+      const user = await prisma.user.findFirst({ where: { sessionId } });
+      if (user) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { adminAccessToken: null, adminAccessExpiry: null },
+        });
+      }
+    }
+
+    const isProduction =
+      req.headers['x-forwarded-proto'] === 'https' ||
+      req.get('host')?.includes('onelastai.co');
+    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+
+    res.clearCookie('admin_access', { path: '/', domain: cookieDomain });
+    res.json({ success: true, message: 'Admin session ended.' });
+  } catch (error) {
+    console.error('Admin logout error:', error);
+    res.json({ success: true });
+  }
+});
 
 export default router;

@@ -2369,7 +2369,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   // Core message sending function - used by both typed input and voice
   const sendMessageWithText = useCallback(
-    async (messageText: string, messageAttachments: ChatAttachment[] = []) => {
+    async (messageText: string, messageAttachments: ChatAttachment[] = [], mode: 'chat' | 'images' | 'code' | 'search' = 'chat') => {
       if (!messageText.trim() && messageAttachments.length === 0) return;
       if (!activeSession || isLoading) return;
 
@@ -2476,6 +2476,55 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       setIsLoading(true);
       setStreamAnalytics({ tokenCount: 0, charCount: 0, requestActive: true, toolsUsed: 0, startTime: Date.now(), elapsedMs: 0 });
 
+      // ═══════════════════════════════════════════════════════════════
+      // MODE PRE-PROCESSING — Images & Search fetch extra data first,
+      // then the results are sent alongside the streaming chat request
+      // so the AI can provide context-aware responses with full history.
+      // ═══════════════════════════════════════════════════════════════
+      let modeContext = '';
+
+      if (mode === 'images') {
+        // Pre-generate image via DALL-E, then include the result in the streaming request
+        try {
+          const imgRes = await fetch('/api/media/generate-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ prompt: messageText, size: '1024x1024', quality: 'standard', style: 'vivid' }),
+          });
+          const imgData = await imgRes.json();
+          if (imgData.success) {
+            const imageUrl = imgData.url || imgData.data?.[0]?.url || '';
+            const revisedPrompt = imgData.revisedPrompt || imgData.revised_prompt || '';
+            modeContext = `[IMAGE_GENERATED]\nImage URL: ${imageUrl}\nOriginal prompt: ${messageText}\n${revisedPrompt ? `Revised prompt: ${revisedPrompt}` : ''}\n[/IMAGE_GENERATED]\n\nThe image has been generated successfully. Please present it beautifully to the user using markdown, describe what was created, and offer follow-up suggestions.`;
+          } else {
+            modeContext = `[IMAGE_GENERATION_FAILED]\nError: ${imgData.error || 'Unknown error'}\nPrompt: ${messageText}\n[/IMAGE_GENERATION_FAILED]\n\nThe image generation failed. Explain the error to the user and suggest how to fix the prompt.`;
+          }
+        } catch (imgErr: any) {
+          modeContext = `[IMAGE_GENERATION_FAILED]\nError: ${imgErr.message || 'Network error'}\nPrompt: ${messageText}\n[/IMAGE_GENERATION_FAILED]\n\nThe image generation failed due to a network error. Let the user know.`;
+        }
+      }
+
+      if (mode === 'search') {
+        // Pre-fetch web search results, then include them in the streaming request for AI synthesis
+        try {
+          const searchRes = await fetch('/api/agent/search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ query: messageText, agentId: agent.id }),
+          });
+          const searchData = await searchRes.json();
+          if (searchData.success && searchData.summary) {
+            modeContext = `[SEARCH_RESULTS]\n${searchData.summary}\n[/SEARCH_RESULTS]\n\nAbove are fresh web search results for the user's query. Synthesize these results into a comprehensive, well-structured answer. Cite sources where relevant. Add your own analysis and context from the conversation history.`;
+          } else {
+            modeContext = `[SEARCH_FAILED]\nNo results found for: ${messageText}\n[/SEARCH_FAILED]\n\nThe web search returned no results. Help the user by answering from your own knowledge and suggest refined search terms.`;
+          }
+        } catch (searchErr: any) {
+          modeContext = `[SEARCH_FAILED]\nError: ${searchErr.message || 'Network error'}\n[/SEARCH_FAILED]\n\nThe web search failed due to a network error. Answer the user's question from your own knowledge instead.`;
+        }
+      }
+
       const conversationHistory =
         sessions
           .find((s) => s.id === sessionIdToUse)
@@ -2512,19 +2561,23 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       try {
         abortControllerRef.current = new AbortController();
 
+        // Build the message to send — for images/search modes, append the pre-fetched context
+        const messageToSend = modeContext ? `${userInput}\n\n${modeContext}` : userInput;
+
         const response = await fetch('/api/agent/chat-stream', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            message: userInput,
+            message: messageToSend,
             conversationHistory,
             agentId: agent.id,
             agentName: agent.name,
+            mode: mode !== 'chat' ? mode : undefined,
             settings: {
-              temperature: settings.temperature,
-              maxTokens: settings.maxTokens,
+              temperature: mode === 'code' ? 0.3 : settings.temperature,
+              maxTokens: mode === 'code' ? 8192 : settings.maxTokens,
               systemPrompt: (settings.systemPrompt || agent.systemPrompt) + buildMemoryContext(),
               provider: settings.provider,
               model: settings.model,
@@ -2849,197 +2902,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     ]
   );
 
-  // ═══════════════════════════════════════════════════════════════
-  // MODE-SPECIFIC HANDLERS
-  // ═══════════════════════════════════════════════════════════════
-
-  // Images mode — direct DALL-E 3 generation
-  const handleImageMode = useCallback(async (prompt: string) => {
-    if (!prompt.trim() || !activeSession || isLoading) return;
-    const sessionIdToUse = activeSession.id;
-
-    // Add user message
-    const userMessage: Message = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: prompt,
-      timestamp: new Date(),
-    };
-    setSessions(prev => prev.map(s =>
-      s.id === sessionIdToUse ? { ...s, messages: [...s.messages, userMessage], lastMessage: prompt.slice(0, 50), messageCount: s.messages.length + 1, updatedAt: new Date() } : s
-    ));
-    setIsLoading(true);
-
-    // Show generating message
-    const assistantId = `asst-${Date.now()}`;
-    const genMessage: Message = { id: assistantId, role: 'assistant', content: '🎨 Generating image...', timestamp: new Date(), isStreaming: true };
-    setSessions(prev => prev.map(s =>
-      s.id === sessionIdToUse ? { ...s, messages: [...s.messages, genMessage], messageCount: s.messages.length + 1, updatedAt: new Date() } : s
-    ));
-
-    try {
-      const res = await fetch('/api/media/generate-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ prompt, size: '1024x1024', quality: 'standard', style: 'vivid' }),
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        const imageUrl = data.url || data.data?.[0]?.url || '';
-        const revisedPrompt = data.revisedPrompt || data.revised_prompt || '';
-        const content = `🎨 **Image Generated**\n\n![${prompt}](${imageUrl})\n\n${revisedPrompt ? `*Revised prompt: ${revisedPrompt}*` : ''}`;
-        setSessions(prev => prev.map(s =>
-          s.id === sessionIdToUse ? { ...s, messages: s.messages.map(m => m.id === assistantId ? { ...m, content, isStreaming: false } : m) } : s
-        ));
-      } else {
-        const errContent = `❌ Image generation failed: ${data.error || 'Unknown error'}`;
-        setSessions(prev => prev.map(s =>
-          s.id === sessionIdToUse ? { ...s, messages: s.messages.map(m => m.id === assistantId ? { ...m, content: errContent, isStreaming: false } : m) } : s
-        ));
-      }
-    } catch (err: any) {
-      const errContent = `❌ Image generation error: ${err.message || 'Network error'}`;
-      setSessions(prev => prev.map(s =>
-        s.id === sessionIdToUse ? { ...s, messages: s.messages.map(m => m.id === assistantId ? { ...m, content: errContent, isStreaming: false } : m) } : s
-      ));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [activeSession, isLoading]);
-
-  // Code mode — uses chat-stream with code-focused system prompt
-  const handleCodeMode = useCallback(async (prompt: string) => {
-    if (!prompt.trim() || !activeSession || isLoading) return;
-    const sessionIdToUse = activeSession.id;
-
-    const userMessage: Message = { id: `user-${Date.now()}`, role: 'user', content: prompt, timestamp: new Date() };
-    setSessions(prev => prev.map(s =>
-      s.id === sessionIdToUse ? { ...s, messages: [...s.messages, userMessage], lastMessage: prompt.slice(0, 50), messageCount: s.messages.length + 1, updatedAt: new Date() } : s
-    ));
-    setIsLoading(true);
-
-    const assistantId = `asst-${Date.now()}`;
-    const assistantMessage: Message = { id: assistantId, role: 'assistant', content: '', timestamp: new Date(), isStreaming: true };
-    setSessions(prev => prev.map(s =>
-      s.id === sessionIdToUse ? { ...s, messages: [...s.messages, assistantMessage], messageCount: s.messages.length + 1, updatedAt: new Date() } : s
-    ));
-
-    try {
-      abortControllerRef.current = new AbortController();
-      const conversationHistory = sessions.find(s => s.id === sessionIdToUse)?.messages
-        .filter(m => m.role !== 'assistant' || !m.isStreaming)
-        .map(m => ({ role: m.role, content: m.content })) || [];
-
-      const response = await fetch('/api/agent/chat-stream', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: prompt,
-          conversationHistory,
-          agentId: agent.id,
-          agentName: agent.name,
-          mode: 'code',
-          settings: { temperature: 0.3, maxTokens: 8192, provider: settings.provider, model: settings.model },
-        }),
-        signal: abortControllerRef.current.signal,
-      });
-
-      if (!response.ok) throw new Error('Failed to send message');
-
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('No response stream');
-
-      const decoder = new TextDecoder();
-      let fullContent = '';
-      let buffer = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              if (data.token) {
-                fullContent += data.token;
-                setSessions(prev => prev.map(s =>
-                  s.id === sessionIdToUse ? { ...s, messages: s.messages.map(m => m.id === assistantId ? { ...m, content: fullContent } : m) } : s
-                ));
-              }
-              if (data.done) {
-                setSessions(prev => prev.map(s =>
-                  s.id === sessionIdToUse ? { ...s, messages: s.messages.map(m => m.id === assistantId ? { ...m, content: fullContent, isStreaming: false } : m) } : s
-                ));
-              }
-            } catch {}
-          }
-        }
-      }
-    } catch (err: any) {
-      if (err.name !== 'AbortError') {
-        const errContent = `❌ Code generation error: ${err.message || 'Unknown error'}`;
-        setSessions(prev => prev.map(s =>
-          s.id === sessionIdToUse ? { ...s, messages: s.messages.map(m => m.id === assistantId ? { ...m, content: errContent, isStreaming: false } : m) } : s
-        ));
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  }, [activeSession, isLoading, sessions, agent.id, agent.name, settings.provider, settings.model]);
-
-  // Search mode — web search + AI summary
-  const handleSearchMode = useCallback(async (query: string) => {
-    if (!query.trim() || !activeSession || isLoading) return;
-    const sessionIdToUse = activeSession.id;
-
-    const userMessage: Message = { id: `user-${Date.now()}`, role: 'user', content: `🔍 ${query}`, timestamp: new Date() };
-    setSessions(prev => prev.map(s =>
-      s.id === sessionIdToUse ? { ...s, messages: [...s.messages, userMessage], lastMessage: query.slice(0, 50), messageCount: s.messages.length + 1, updatedAt: new Date() } : s
-    ));
-    setIsLoading(true);
-
-    const assistantId = `asst-${Date.now()}`;
-    const searchMsg: Message = { id: assistantId, role: 'assistant', content: '🔍 Searching the web...', timestamp: new Date(), isStreaming: true };
-    setSessions(prev => prev.map(s =>
-      s.id === sessionIdToUse ? { ...s, messages: [...s.messages, searchMsg], messageCount: s.messages.length + 1, updatedAt: new Date() } : s
-    ));
-
-    try {
-      const res = await fetch('/api/agent/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ query, agentId: agent.id }),
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        const content = data.summary || data.content || 'No results found.';
-        setSessions(prev => prev.map(s =>
-          s.id === sessionIdToUse ? { ...s, messages: s.messages.map(m => m.id === assistantId ? { ...m, content, isStreaming: false } : m) } : s
-        ));
-      } else {
-        const errContent = `❌ Search failed: ${data.error || 'Unknown error'}`;
-        setSessions(prev => prev.map(s =>
-          s.id === sessionIdToUse ? { ...s, messages: s.messages.map(m => m.id === assistantId ? { ...m, content: errContent, isStreaming: false } : m) } : s
-        ));
-      }
-    } catch (err: any) {
-      const errContent = `❌ Search error: ${err.message || 'Network error'}`;
-      setSessions(prev => prev.map(s =>
-        s.id === sessionIdToUse ? { ...s, messages: s.messages.map(m => m.id === assistantId ? { ...m, content: errContent, isStreaming: false } : m) } : s
-      ));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [activeSession, isLoading, agent.id]);
-
   const handleSendMessage = useCallback(async () => {
     if (
       (!inputValue.trim() && attachments.length === 0) ||
@@ -3058,22 +2920,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       textareaRef.current.style.height = '40px';
     }
 
-    // Route to mode-specific handler
-    if (chatMode === 'images') {
-      await handleImageMode(text);
-      return;
-    }
-    if (chatMode === 'code') {
-      await handleCodeMode(text);
-      return;
-    }
-    if (chatMode === 'search') {
-      await handleSearchMode(text);
-      return;
-    }
-
-    await sendMessageWithText(text, currentAttachments);
-  }, [inputValue, attachments, activeSession, isLoading, sendMessageWithText, chatMode, handleImageMode, handleCodeMode, handleSearchMode]);
+    // All modes flow through the unified sendMessageWithText pipeline
+    // which handles DB sessions, history, system prompt, attachments,
+    // saving, analytics, and memory extraction for every mode.
+    await sendMessageWithText(text, currentAttachments, chatMode);
+  }, [inputValue, attachments, activeSession, isLoading, sendMessageWithText, chatMode]);
 
   // Stop generation function
   const handleStopGeneration = useCallback(() => {
@@ -4070,7 +3921,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 {chatMode === 'code' && <CodeBracketIcon className="w-4 h-4 text-emerald-600" />}
                 {chatMode === 'search' && <MagnifyingGlassIcon className="w-4 h-4 text-blue-600" />}
                 <span className="hidden sm:inline">
-                  {chatMode === 'chat' ? 'Chat' : chatMode === 'images' ? 'Images' : chatMode === 'code' ? 'Code' : 'Search'}
+                  {chatMode === 'chat' ? 'Agent' : chatMode === 'images' ? 'Images' : chatMode === 'code' ? 'Code' : 'Search'}
                 </span>
                 <ChevronDownIcon className={`w-3 h-3 transition-transform ${modeMenuOpen ? 'rotate-180' : ''}`} />
               </button>
@@ -4080,7 +3931,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   style={{ boxShadow: '0 -4px 24px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)' }}
                 >
                   {[
-                    { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Chat', desc: 'Full AI assistant', color: 'text-brand-600', bgActive: 'bg-brand-50' },
+                    { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Agent', desc: 'Full AI assistant', color: 'text-brand-600', bgActive: 'bg-brand-50' },
                     { id: 'images' as const, icon: PhotoIcon, label: 'Images', desc: 'DALL-E 3 generation', color: 'text-purple-600', bgActive: 'bg-purple-50' },
                     { id: 'code' as const, icon: CodeBracketIcon, label: 'Code', desc: 'Code-focused assistant', color: 'text-emerald-600', bgActive: 'bg-emerald-50' },
                     { id: 'search' as const, icon: MagnifyingGlassIcon, label: 'Search', desc: 'Web search + summary', color: 'text-blue-600', bgActive: 'bg-blue-50' },
@@ -4095,7 +3946,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium text-neural-800 flex items-center gap-1.5">
                           {mode.label}
-                          {mode.id === 'chat' && <span className="text-[10px] bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded-full font-medium">Default</span>}
+                          {mode.id === 'chat' && <span className="text-[10px] bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded-full font-medium">Recommended</span>}
                         </div>
                         <div className="text-[11px] text-neural-400">{mode.desc}</div>
                       </div>

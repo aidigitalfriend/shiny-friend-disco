@@ -19,7 +19,7 @@ import VoiceInput from './components/VoiceInput';
 import ImageToCode from './components/ImageToCode';
 import DeployPanel from './components/DeployPanel';
 import Overlay from './components/Overlay';
-import { PlanInfo } from './components/PlanStatusBar';
+import { useAuth } from './hooks/useAuth';
 import canvasAppsService from './services/canvasAppsService';
 import { editorBridge, useEditorStore } from './services/editorBridge';
 import deploymentService from './services/deploymentService';
@@ -163,132 +163,21 @@ const App: React.FC = () => {
   const [hasSeenSidebarAnimation, setHasSeenSidebarAnimation] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
 
-  // Auth & Plan state
-  const [authUser, setAuthUser] = useState<{
-    id: string;
-    email: string;
-  } | null>(null);
-  const [activePlan, setActivePlan] = useState<PlanInfo | null>(null);
-  const [isCheckingPlan, setIsCheckingPlan] = useState(false);
-  const [showThankYou, setShowThankYou] = useState(false);
+  // Auth & Plan — single source of truth via useAuth hook
+  const {
+    user: authUser,
+    plan: activePlan,
+    isLoading: isCheckingPlan,
+    showThankYou,
+    dismissThankYou,
+    clearUser: clearAuthUser,
+  } = useAuth();
 
   // Analytics drawer state
   const [showAnalytics, setShowAnalytics] = useState(false);
   const sessionStartTimeRef = useRef<number>(Date.now());
 
-  // Check auth & plan status on mount
-  useEffect(() => {
-    const checkAuthAndPlan = async () => {
-      setIsCheckingPlan(true);
-      try {
-        // 1. Verify user session via existing backend endpoint
-        const authRes = await fetch('/api/auth/session', {
-          credentials: 'include',
-        });
-
-        if (!authRes.ok) {
-          setIsCheckingPlan(false);
-          // Not logged in — they can still browse, login prompt shown on action
-          return;
-        }
-
-        const authData = await authRes.json();
-        if (!authData.success || !authData.user) {
-          setIsCheckingPlan(false);
-          return;
-        }
-
-        setAuthUser({ id: authData.user.id, email: authData.user.email });
-
-        // 2. Check for post-checkout redirect (verify purchase)
-        const params = new URLSearchParams(window.location.search);
-        const purchaseStatus = params.get('purchase');
-        const sessionId = params.get('session_id');
-
-        if (purchaseStatus === 'success' && sessionId) {
-          // Verify the subscription via existing agent subscriptions endpoint
-          try {
-            const verifyRes = await fetch(
-              '/api/agent/subscriptions/verify-session',
-              {
-                method: 'POST',
-                credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sessionId, userId: authData.user.id }),
-              }
-            );
-            const verifyData = await verifyRes.json();
-            if (verifyData.success) {
-              console.log('✅ Canvas plan activated');
-              setShowThankYou(true);
-              setTimeout(() => setShowThankYou(false), 6000);
-            }
-          } catch (e) {
-            console.error('Plan verification error:', e);
-          }
-          // Clean URL params
-          window.history.replaceState({}, '', window.location.pathname);
-        }
-
-        // 3. Check plan status via existing agent subscriptions
-        const planRes = await fetch(
-          `/api/agent/subscriptions/user/${authData.user.id}?status=active`,
-          {
-            credentials: 'include',
-          }
-        );
-        const planData = await planRes.json();
-
-        if (planData.success && planData.subscriptions) {
-          // Check for canvas-studio or canvas plan
-          const canvasSub = planData.subscriptions.find(
-            (s: any) =>
-              s.agentId === 'canvas-studio' ||
-              s.plan === 'weekly' ||
-              s.plan === 'monthly' ||
-              s.plan === 'yearly'
-          );
-          if (canvasSub) {
-            const startDate = new Date(
-              canvasSub.startDate || canvasSub.createdAt
-            );
-            const expiryDate = canvasSub.expiryDate
-              ? new Date(canvasSub.expiryDate)
-              : null;
-            const now = new Date();
-            const daysRemaining = expiryDate
-              ? Math.max(
-                  0,
-                  Math.ceil((expiryDate.getTime() - now.getTime()) / 86400000)
-                )
-              : null;
-            const hoursRemaining = expiryDate
-              ? Math.max(
-                  0,
-                  Math.ceil((expiryDate.getTime() - now.getTime()) / 3600000)
-                )
-              : null;
-            setActivePlan({
-              type: canvasSub.plan || 'monthly',
-              price: canvasSub.price || 19,
-              startDate: startDate.toISOString(),
-              expiryDate: expiryDate?.toISOString() || null,
-              isLifetime: canvasSub.plan === 'yearly',
-              daysRemaining,
-              hoursRemaining,
-            });
-          }
-          // No plan is fine — user can still use the app
-        }
-      } catch (e) {
-        console.error('Auth/plan check error:', e);
-      } finally {
-        setIsCheckingPlan(false);
-      }
-    };
-
-    checkAuthAndPlan();
-  }, []);
+  // Auth & plan are handled by useAuth hook above — no inline effect needed
 
   // Load apps from database
   useEffect(() => {
@@ -335,44 +224,68 @@ const App: React.FC = () => {
   }, [editorMode, currentApp]);
 
   // Sidebar discovery animation - runs once on first load
+  // Persisted to DB via /api/user/preferences/ui-flags (falls back to localStorage for guests)
   useEffect(() => {
-    // Check if user has already seen the animation
-    const hasSeen = localStorage.getItem('canvas_sidebar_animated');
-    if (hasSeen) {
-      setHasSeenSidebarAnimation(true);
-      return;
-    }
+    let cancelled = false;
 
-    // Animation sequence: highlight each sidebar item with delay
-    const sidebarItems = [
-      'logo',
-      'workspace',
-      'assistant',
-      'history',
-      'settings',
-    ];
-    let currentIndex = 0;
-
-    const animateNext = () => {
-      if (currentIndex < sidebarItems.length) {
-        setSidebarHighlightIndex(currentIndex);
-        currentIndex++;
-        setTimeout(animateNext, 600);
-      } else {
-        // Animation complete
-        setSidebarHighlightIndex(null);
-        setHasSeenSidebarAnimation(true);
-        localStorage.setItem('canvas_sidebar_animated', 'true');
+    const checkAndAnimate = async () => {
+      // 1. Try DB first if authenticated
+      let hasSeen = false;
+      if (authUser) {
+        try {
+          const res = await fetch('/api/user/preferences', { credentials: 'include' });
+          if (res.ok) {
+            const data = await res.json();
+            hasSeen = !!data?.data?.uiFlags?.canvas_sidebar_animated;
+          }
+        } catch { /* fall through to localStorage */ }
       }
+      // 2. Fallback: check localStorage (guests or if API failed)
+      if (!hasSeen) {
+        hasSeen = localStorage.getItem('canvas_sidebar_animated') === 'true';
+      }
+
+      if (cancelled) return;
+      if (hasSeen) {
+        setHasSeenSidebarAnimation(true);
+        return;
+      }
+
+      // Animation sequence: highlight each sidebar item with delay
+      const sidebarItems = ['logo', 'workspace', 'assistant', 'history', 'settings'];
+      let currentIndex = 0;
+
+      const animateNext = () => {
+        if (cancelled) return;
+        if (currentIndex < sidebarItems.length) {
+          setSidebarHighlightIndex(currentIndex);
+          currentIndex++;
+          setTimeout(animateNext, 600);
+        } else {
+          // Animation complete — persist to DB + localStorage
+          setSidebarHighlightIndex(null);
+          setHasSeenSidebarAnimation(true);
+          localStorage.setItem('canvas_sidebar_animated', 'true');
+          if (authUser) {
+            fetch('/api/user/preferences/ui-flags', {
+              method: 'PUT',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ canvas_sidebar_animated: true }),
+            }).catch(() => {});
+          }
+        }
+      };
+
+      // Start animation after a short delay
+      setTimeout(() => {
+        if (!cancelled) animateNext();
+      }, 1000);
     };
 
-    // Start animation after a short delay
-    const startTimer = setTimeout(() => {
-      animateNext();
-    }, 1000);
-
-    return () => clearTimeout(startTimer);
-  }, []);
+    checkAndAnimate();
+    return () => { cancelled = true; };
+  }, [authUser]);
 
   // Save app to database
   const saveApp = useCallback(
@@ -464,7 +377,7 @@ const App: React.FC = () => {
       // Handle auth errors
       if (response.status === 401) {
         setGenState({ isGenerating: false, error: null, progressMessage: '' });
-        setAuthUser(null);
+        clearAuthUser();
         window.location.href = '/auth/login?redirect=/canvas-app';
         return;
       }
@@ -636,7 +549,7 @@ const App: React.FC = () => {
       // Handle auth errors
       if (response.status === 401) {
         setGenState({ isGenerating: false, error: null, progressMessage: '' });
-        setAuthUser(null);
+        clearAuthUser();
         window.location.href = '/auth/login?redirect=/canvas-app';
         return;
       }

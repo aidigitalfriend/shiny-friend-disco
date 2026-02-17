@@ -3,7 +3,7 @@
  * Tracks tabs, cursors, selections, theme, and settings
  */
 import { create } from 'zustand';
-import { subscribeWithSelector } from 'zustand/middleware';
+import { subscribeWithSelector, persist } from 'zustand/middleware';
 
 export interface EditorTab {
   path: string;
@@ -160,7 +160,7 @@ const defaultSearch: SearchState = {
 };
 
 export const useEditorSettingsStore = create<EditorStoreState & EditorStoreActions>()(
-  subscribeWithSelector((set, get) => ({
+  subscribeWithSelector(persist((set, get) => ({
     // Initial State
     tabs: [],
     activeTabPath: null,
@@ -252,5 +252,14 @@ export const useEditorSettingsStore = create<EditorStoreState & EditorStoreActio
     setBottomPanelHeight: (h) => set({ bottomPanelHeight: h }),
     setBottomPanelTab: (tab) => set({ bottomPanelTab: tab, isBottomPanelVisible: true }),
     toggleBottomPanel: () => set((s) => ({ isBottomPanelVisible: !s.isBottomPanelVisible })),
+  }), {
+    name: 'canvas-editor-settings',
+    version: 1,
+    partialize: (state) => ({
+      settings: state.settings,
+      isSidebarCollapsed: state.isSidebarCollapsed,
+      bottomPanelHeight: state.bottomPanelHeight,
+      bottomPanelTab: state.bottomPanelTab,
+    }),
   }))
 );

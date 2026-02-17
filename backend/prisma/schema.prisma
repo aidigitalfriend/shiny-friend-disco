@@ -54,6 +54,8 @@ model User {
   lockUntil            DateTime?
   tempToken            String?
   tempTokenExpiry      DateTime?
+  adminAccessToken     String?
+  adminAccessExpiry    DateTime?
 
   // Relations
   subscriptions        AgentSubscription[]
@@ -86,7 +88,7 @@ model User {
   appHostingPlans      AppHostingPlan[]
   appUsageRecords      AppUsageRecord[]
   memoryProfile        UserMemoryProfile?
-  preferences          UserPreferences?
+  userPreferences      UserPreferences?
 
   @@index([email])
   @@index([sessionId])

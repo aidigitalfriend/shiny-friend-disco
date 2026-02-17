@@ -14,7 +14,7 @@ export interface User {
 
 export const adminAnalyticsService = {
   async getStats(): Promise<Stats> {
-    const response = await fetch('/api/admin/analytics/stats');
+    const response = await fetch('/api/admin/analytics/stats', { credentials: 'include' });
     if (!response.ok) {
       throw new Error('Failed to fetch stats');
     }
@@ -23,7 +23,7 @@ export const adminAnalyticsService = {
   },
 
   async getUsers(): Promise<User[]> {
-    const response = await fetch('/api/admin/analytics/users');
+    const response = await fetch('/api/admin/analytics/users', { credentials: 'include' });
     if (!response.ok) {
       throw new Error('Failed to fetch users');
     }

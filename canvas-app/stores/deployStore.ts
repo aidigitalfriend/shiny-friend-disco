@@ -73,7 +73,7 @@ interface DeployStoreActions {
 let deployCounter = 0;
 
 export const useDeployStore = create<DeployStoreState & DeployStoreActions>()(
-  subscribeWithSelector((set, get) => ({
+  subscribeWithSelector(persist((set, get) => ({
     deployments: [],
     currentDeployment: null,
     isDeploying: false,
@@ -159,5 +159,13 @@ export const useDeployStore = create<DeployStoreState & DeployStoreActions>()(
 
     setMetrics: (metrics) => set({ metrics }),
     setSelectedPlatform: (platform) => set({ selectedPlatform: platform }),
+  }), {
+    name: 'canvas-deploy-store',
+    version: 1,
+    partialize: (state) => ({
+      deployments: state.deployments.slice(0, 20),
+      domains: state.domains,
+      selectedPlatform: state.selectedPlatform,
+    }),
   }))
 );

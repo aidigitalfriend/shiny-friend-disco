@@ -4,6 +4,7 @@
  * Manages: active project, plans, execution state, UI mode
  */
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import type {
   VideoProject,
   VideoPlan,
@@ -91,7 +92,7 @@ const initialState = {
 // STORE
 // ═══════════════════════════════════════════════════════════════════
 
-export const useVideoEditorStore = create<VideoEditorState>((set, get) => ({
+export const useVideoEditorStore = create<VideoEditorState>()(persist((set, get) => ({
   ...initialState,
 
   // ── Project ──────────────────────────────────────────────────
@@ -168,4 +169,10 @@ export const useVideoEditorStore = create<VideoEditorState>((set, get) => ({
 
   // ── Reset ────────────────────────────────────────────────────
   reset: () => set(initialState),
+}), {
+  name: 'canvas-video-editor',
+  version: 1,
+  partialize: (state) => ({
+    activeTab: state.activeTab,
+  }),
 }));
