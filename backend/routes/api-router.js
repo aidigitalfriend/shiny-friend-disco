@@ -190,10 +190,8 @@ router.use('/auth', authRouter);
 // ============================================
 
 // Support both /api/users/* and /api/user/* (frontend uses /api/user/*)
-router.use('/users', apiLimiter);
-router.use('/users', userRouter);
-router.use('/user', apiLimiter);
-router.use('/user', userRouter);
+// ⚠️ IMPORTANT: Mount more-specific /user/memory and /user/preferences BEFORE /user
+// so they don't get swallowed by userRouter's /preferences/:userId param route
 
 // User memory settings (profile + auto-memories stored in DB)
 router.use('/user/memory', apiLimiter);
@@ -202,6 +200,12 @@ router.use('/user/memory', userMemoryRouter);
 // User preferences (chat settings, themes, chat history — all in DB)
 router.use('/user/preferences', apiLimiter);
 router.use('/user/preferences', userPreferencesRouter);
+
+// Generic user routes (profile, settings, subscriptions, etc.)
+router.use('/users', apiLimiter);
+router.use('/users', userRouter);
+router.use('/user', apiLimiter);
+router.use('/user', userRouter);
 
 // ============================================
 // AGENT ROUTES
