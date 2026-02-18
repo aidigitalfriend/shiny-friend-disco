@@ -5010,7 +5010,21 @@ async function logToolUsage(toolName, command, args, userId, agentId, status = '
       },
     });
   } catch (_e) {
-    // Non-critical — don't break tool execution if logging fails
+    // Foreign key constraint on userId — retry without userId/agentId
+    try {
+      await prisma.toolUsage.create({
+        data: {
+          toolName,
+          command,
+          arguments: args ? JSON.parse(JSON.stringify(args)) : {},
+          status,
+          latencyMs,
+          occurredAt: new Date(),
+        },
+      });
+    } catch (_e2) {
+      // Non-critical — don't break tool execution if logging fails
+    }
   }
 }
 
