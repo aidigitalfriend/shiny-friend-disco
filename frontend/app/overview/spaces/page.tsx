@@ -715,7 +715,7 @@ export default function SpacesPage() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.02 }}
-                className="inline-flex items-center px-4 py-2 rounded-full bg-neural-50 border border-neural-200 text-sm text-neural-700 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 transition"
+                className="inline-flex items-center px-4 py-2 rounded-full bg-neural-50 border border-neural-200 text-sm font-semibold text-neural-900 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-800 transition"
               >
                 {cat}
               </motion.span>
@@ -816,7 +816,7 @@ export default function SpacesPage() {
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   className="w-full flex items-center justify-between p-5 text-left hover:bg-neural-100 transition-colors"
                 >
-                  <span className="font-semibold text-neural-800 pr-4">
+                  <span className="font-bold text-neural-900 pr-4">
                     {faq.q}
                   </span>
                   <ChevronDown
@@ -827,7 +827,7 @@ export default function SpacesPage() {
                 </button>
                 {openFaq === i && (
                   <div className="px-5 pb-5">
-                    <p className="text-neural-600 text-sm leading-relaxed">
+                    <p className="text-neural-800 font-medium text-sm leading-relaxed">
                       {faq.a}
                     </p>
                   </div>
