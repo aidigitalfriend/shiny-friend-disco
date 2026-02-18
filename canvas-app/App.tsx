@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   GeneratedApp,
-  ViewMode as LegacyViewMode,
   GenerationState,
   ChatMessage,
   ModelOption,
@@ -10,7 +9,6 @@ import {
   FileNode,
 } from './types';
 import SandpackPreview from './components/SandpackPreview';
-import CodeView from './components/CodeView';
 import CodeEditor from './components/CodeEditor';
 import FileTree from './components/FileTree';
 import ChatBox from './components/ChatBox';
@@ -42,10 +40,7 @@ import {
   Settings,
   Sparkles,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
-  PanelLeftClose,
-  PanelRightClose,
   Play,
   CheckCircle,
   Hammer,
@@ -225,7 +220,7 @@ const App: React.FC = () => {
         setCurrentApp((prev) => (prev ? { ...prev, code: newCode } : null));
       }
     };
-    editorBridge.onFileChange(handleFileChange);
+    return editorBridge.onFileChange(handleFileChange);
   }, [editorMode, currentApp]);
 
   // Sidebar discovery animation - runs once on first load
@@ -891,7 +886,7 @@ const App: React.FC = () => {
                 </div>
                 <h2 className="text-2xl font-bold text-white mb-2">Sign in to start building</h2>
                 <p className="text-gray-400 text-sm mb-8 leading-relaxed">
-                  Log in or create a free account to use GenCraft Pro Canvas Studio.
+                  Log in or create a free account to use One Last AI Canvas Studio.
                 </p>
                 <div className="flex flex-col gap-3 w-full">
                   <a
@@ -1458,8 +1453,8 @@ const App: React.FC = () => {
                     projectId={currentApp?.id || 'default'}
                     onInsertUrl={(url) => {
                       if (activeFilePath) {
-                        const current =
-                          editorBridge.getFile(activeFilePath) || '';
+                        const file = editorBridge.getFile(activeFilePath);
+                        const current = file?.content || '';
                         editorBridge.updateFile(
                           activeFilePath,
                           current + `\n/* Asset: ${url} */\n`
@@ -1496,7 +1491,7 @@ const App: React.FC = () => {
             {/* Panel Footer */}
             <div className="px-3 py-2 border-t border-white/[0.06] text-center shrink-0">
               <span className="text-[9px] text-gray-600">
-                Canvas Studio &middot; Powered by Maula AI
+                Canvas Studio &middot; Powered by One Last AI
               </span>
             </div>
           </div>

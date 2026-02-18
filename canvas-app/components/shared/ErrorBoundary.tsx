@@ -162,7 +162,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             {/* Footer */}
             <div className="px-6 py-3 border-t border-white/[0.06] text-center">
               <p className="text-[10px] text-white/30">
-                Maula AI Canvas Studio • Error #{this.state.errorCount}
+                One Last AI Canvas Studio • Error #{this.state.errorCount}
               </p>
             </div>
           </div>

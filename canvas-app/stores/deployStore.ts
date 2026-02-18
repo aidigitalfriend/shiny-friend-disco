@@ -8,7 +8,7 @@ import { subscribeWithSelector, persist } from 'zustand/middleware';
 export interface Deployment {
   id: string;
   projectId: string;
-  platform: 'maula-s3' | 'vercel' | 'netlify' | 'railway' | 'cloudflare';
+  platform: 'onelastai-s3' | 'vercel' | 'netlify' | 'railway' | 'cloudflare';
   status: 'queued' | 'deploying' | 'live' | 'failed' | 'rolled-back';
   url?: string;
   customDomain?: string;
@@ -80,7 +80,7 @@ export const useDeployStore = create<DeployStoreState & DeployStoreActions>()(
     deployLogs: [],
     domains: [],
     metrics: null,
-    selectedPlatform: 'maula-s3',
+    selectedPlatform: 'onelastai-s3',
 
     startDeployment: (projectId, platform) => {
       const id = `deploy_${++deployCounter}_${Date.now()}`;

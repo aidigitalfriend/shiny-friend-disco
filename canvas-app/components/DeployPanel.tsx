@@ -1,8 +1,8 @@
 /**
- * DeployPanel - Maula.ai Subdomain Hosting
- * Deploy projects to {your-site}.maula.ai — free SSL, CDN, instant shareable links
+ * DeployPanel - One Last AI Subdomain Hosting
+ * Deploy projects to {your-site}.onelastai.co — free SSL, CDN, instant shareable links
  * 
- * This is the canvas-app version (onelastai.co/canvas-app) — Maula hosting ONLY.
+ * This is the canvas-app version (onelastai.co/canvas-app) — One Last AI hosting ONLY.
  * For 3rd-party deploys (Vercel, Railway, etc.), see the deploy routes.
  */
 
@@ -36,7 +36,7 @@ interface DeployPanelProps {
   projectName: string;
   files: Record<string, string>;
   onClose: () => void;
-  onDeployComplete?: (url: string, platform: 'maula') => void;
+  onDeployComplete?: (url: string, platform: 'onelastai') => void;
   onFixBuildError?: (error: string, buildLogs: string[]) => void;
 }
 
@@ -64,7 +64,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
     setDeployStatus({ state: 'preparing', message: 'Preparing...', logs: [] });
 
     const config: DeploymentConfig = {
-      platform: 'maula',
+      platform: 'onelastai',
       projectName: projectName || 'canvas-project',
       framework: 'static',
     };
@@ -80,7 +80,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
 
     if (result.success && result.url) {
       setDeployUrl(result.url);
-      onDeployComplete?.(result.url, 'maula');
+      onDeployComplete?.(result.url, 'onelastai');
     }
     setHistory(deploymentService.getDeploymentHistory());
   };
@@ -110,7 +110,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
               <Rocket className="w-5 h-5 text-purple-400" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-gray-200">Deploy to Maula.ai</h2>
+              <h2 className="text-lg font-bold text-gray-200">Deploy to One Last AI</h2>
               <p className="text-xs text-gray-500 truncate max-w-[200px]">{projectName || 'Untitled'}</p>
             </div>
           </div>
@@ -159,7 +159,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                         <div>
                           <p className="text-lg font-bold text-gray-200">Publish Your App</p>
                           <p className="text-xs text-gray-400">
-                            Get a live link at <span className="text-purple-400 font-semibold">{(projectName || 'my-app').toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 20)}.maula.ai</span>
+                            Get a live link at <span className="text-purple-400 font-semibold">{(projectName || 'my-app').toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 20)}.onelastai.co</span>
                           </p>
                         </div>
                       </div>
@@ -203,7 +203,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                     <Loader2 className="w-5 h-5 text-purple-400 animate-spin" />
                     <div>
                       <p className="text-sm font-bold text-gray-200">{deployStatus.message}</p>
-                      <p className="text-xs text-gray-500">Publishing to Maula.ai</p>
+                      <p className="text-xs text-gray-500">Publishing to One Last AI</p>
                     </div>
                   </div>
                   {deployStatus.progress !== undefined && (
@@ -229,7 +229,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                     <Check className="w-5 h-5 text-emerald-400" />
                     <div>
                       <p className="text-sm font-bold text-emerald-400">Deployed Successfully! 🎉</p>
-                      <p className="text-[10px] text-emerald-400/70 mt-0.5">Your site is live on Maula.ai with free SSL & CDN</p>
+                      <p className="text-[10px] text-emerald-400/70 mt-0.5">Your site is live on One Last AI with free SSL & CDN</p>
                     </div>
                   </div>
                   
@@ -320,7 +320,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-gray-200 truncate">{entry.projectName}</p>
                       <p className="text-[10px] text-gray-500">
-                        {new Date(entry.timestamp).toLocaleDateString()} · Maula.ai
+                        {new Date(entry.timestamp).toLocaleDateString()} · One Last AI
                       </p>
                     </div>
                     {entry.status === 'success' ? (

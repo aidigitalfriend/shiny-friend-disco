@@ -310,7 +310,7 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                   className="text-sm font-bold text-amber-400 tracking-wider"
                   style={{ fontFamily: "'JetBrains Mono', monospace" }}
                 >
-                  MAULA_AI
+                  ONE_LAST_AI
                 </h2>
                 <p
                   className="text-[10px] text-gray-400"
@@ -438,7 +438,7 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
                 className="text-[10px] font-bold text-emerald-400 tracking-wider"
                 style={{ fontFamily: "'JetBrains Mono', monospace" }}
               >
-                MAULA_AI: AI_STUDIO
+                ONE_LAST_AI: AI_STUDIO
               </span>
             </div>
             <div className="flex items-center gap-1">

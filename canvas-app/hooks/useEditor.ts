@@ -51,9 +51,6 @@ export function useEditor() {
       });
 
       const success = response.ok;
-      if (success) {
-        console.log('[Editor] Project saved via Cmd+S');
-      }
       return success;
     } catch (err) {
       console.error('[Editor] Save failed:', err);

@@ -33,7 +33,7 @@ const PLANS: PricingPlan[] = [
       'Unlimited AI generations',
       'All AI models access',
       'Multi-page site builder',
-      'One-click deploy to Maula.ai',
+      'One-click deploy to onelastai.co',
       'Export & download code',
     ],
     color: '#3B82F6',
@@ -275,7 +275,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
       {/* Footer */}
       <div className="text-center">
         <p className="text-white/30 text-xs">
-          Powered by Stripe • SSL encrypted • No auto-renewal • Maula AI Canvas Studio
+          Powered by Stripe • SSL encrypted • No auto-renewal • One Last AI Canvas Studio
         </p>
       </div>
     </div>

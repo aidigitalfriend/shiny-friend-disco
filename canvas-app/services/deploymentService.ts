@@ -1,7 +1,7 @@
 /**
- * Deployment Service — Deploy projects to Maula.ai and 3rd-party platforms
+ * Deployment Service — Deploy projects to onelastai.co and 3rd-party platforms
  *
- * Primary: POST /api/canvas/deploy (Maula hosting, free for all users)
+ * Primary: POST /api/canvas/deploy (One Last AI hosting, free for all users)
  * Also supports: Vercel, Railway, Netlify, Cloudflare via backend routes
  *
  * Provides:
@@ -116,7 +116,7 @@ function prepareDeploymentFiles(
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// Deploy to Maula.ai (primary) via backend
+// Deploy to onelastai.co (primary) via backend
 // ═══════════════════════════════════════════════════════════════════
 
 async function deployProject(
@@ -130,7 +130,7 @@ async function deployProject(
     // Step 1: Preparing
     onStatus({
       state: 'preparing',
-      platform: config.platform || 'maula',
+      platform: config.platform || 'onelastai',
       progress: 10,
       message: 'Packaging files for deployment...',
       logs: ['Preparing files...'],
@@ -139,22 +139,18 @@ async function deployProject(
     // Step 2: Uploading
     onStatus({
       state: 'uploading',
-      platform: config.platform || 'maula',
+      platform: config.platform || 'onelastai',
       progress: 30,
-      message: 'Uploading to Maula.ai...',
+      message: 'Uploading to onelastai.co...',
       logs: ['Preparing files...', `Uploading ${files.length} files...`],
     });
-
-    // Map platform: 'maula' → 'onelastai' for backend
-    const backendProvider =
-      config.platform === 'maula' ? 'onelastai' : config.platform;
 
     const res = await fetch('/api/canvas/deploy', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        provider: backendProvider,
+        provider: config.platform || 'onelastai',
         projectName: config.projectName,
         files: files.map((f) => ({
           path: f.path,
@@ -173,7 +169,7 @@ async function deployProject(
     // Step 3: Building
     onStatus({
       state: 'building',
-      platform: config.platform || 'maula',
+      platform: config.platform || 'onelastai',
       progress: 60,
       message: 'Building project...',
       logs: [
@@ -189,7 +185,7 @@ async function deployProject(
 
       const failResult: DeploymentResult = {
         success: false,
-        platform: config.platform || 'maula',
+        platform: config.platform || 'onelastai',
         error: errorMsg,
         errorType: res.status === 401 ? 'auth' : 'build',
         buildLogs: [errorMsg],
@@ -198,7 +194,7 @@ async function deployProject(
 
       onStatus({
         state: 'error',
-        platform: config.platform || 'maula',
+        platform: config.platform || 'onelastai',
         message: errorMsg,
         error: errorMsg,
         logs: [errorMsg],
@@ -207,7 +203,7 @@ async function deployProject(
       addHistoryEntry({
         id: historyId,
         projectName: config.projectName,
-        platform: config.platform || 'maula',
+        platform: config.platform || 'onelastai',
         status: 'failed',
         error: errorMsg,
         timestamp: Date.now(),
@@ -222,7 +218,7 @@ async function deployProject(
     // Step 4: Success
     onStatus({
       state: 'ready',
-      platform: config.platform || 'maula',
+      platform: config.platform || 'onelastai',
       progress: 100,
       message: 'Deployed successfully!',
       url: deployUrl,
@@ -237,7 +233,7 @@ async function deployProject(
     addHistoryEntry({
       id: historyId,
       projectName: config.projectName,
-      platform: config.platform || 'maula',
+      platform: config.platform || 'onelastai',
       status: 'success',
       url: deployUrl,
       timestamp: Date.now(),
@@ -245,7 +241,7 @@ async function deployProject(
 
     return {
       success: true,
-      platform: config.platform || 'maula',
+      platform: config.platform || 'onelastai',
       url: deployUrl,
       deploymentId: data.deploymentId || data.id,
       timestamp: Date.now(),
@@ -255,7 +251,7 @@ async function deployProject(
 
     onStatus({
       state: 'error',
-      platform: config.platform || 'maula',
+      platform: config.platform || 'onelastai',
       message: errorMsg,
       error: errorMsg,
       logs: [errorMsg],
@@ -264,7 +260,7 @@ async function deployProject(
     addHistoryEntry({
       id: historyId,
       projectName: config.projectName,
-      platform: config.platform || 'maula',
+      platform: config.platform || 'onelastai',
       status: 'failed',
       error: errorMsg,
       timestamp: Date.now(),
@@ -272,7 +268,7 @@ async function deployProject(
 
     return {
       success: false,
-      platform: config.platform || 'maula',
+      platform: config.platform || 'onelastai',
       error: errorMsg,
       errorType: 'network',
       timestamp: Date.now(),
