@@ -95,7 +95,7 @@ export function SubscriptionGuard({
           <p className="text-neural-500 text-sm mt-6">
             New to One Last AI?{' '}
             <Link
-              href="/pricing"
+              href="/overview/pricing"
               className="text-brand-400 hover:text-brand-300"
             >
               View our plans

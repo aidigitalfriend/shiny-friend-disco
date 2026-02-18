@@ -558,7 +558,7 @@ export default function NewsPage() {
                       <li>Choose a subscription to unlock full features. You can manage or cancel anytime.</li>
                     </ol>
                     <div className="mt-3 flex gap-3">
-                      <Link href="/pricing" className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-sm font-semibold shadow-lg shadow-blue-500/25">View Plans</Link>
+                      <Link href="/overview/pricing" className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-sm font-semibold shadow-lg shadow-blue-500/25">View Plans</Link>
                       <Link href={selectedAgent.path} className="px-4 py-2 bg-neural-100 hover:bg-neural-200 border border-neural-200 rounded-xl text-sm text-neural-700">Launch Agent</Link>
                     </div>
                     <p className="text-amber-600 text-sm mt-3 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">💡 Pro tip: Our lowest subscription is just $1 — test an agent before committing to a larger plan.</p>
@@ -569,7 +569,7 @@ export default function NewsPage() {
                       This agent is currently in development and will be available soon! Stay tuned for updates.
                     </p>
                     <div className="flex gap-3">
-                      <Link href="/pricing" className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-xl text-sm font-semibold shadow-lg shadow-purple-500/25">View Current Plans</Link>
+                      <Link href="/overview/pricing" className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-xl text-sm font-semibold shadow-lg shadow-purple-500/25">View Current Plans</Link>
                       <Link href="/agents" className="px-4 py-2 bg-neural-100 hover:bg-neural-200 border border-neural-200 rounded-xl text-sm text-neural-700">Browse Available Agents</Link>
                     </div>
                     <p className="text-purple-600 text-sm mt-3">🔔 Sign up for our newsletter to be notified when new agents launch!</p>

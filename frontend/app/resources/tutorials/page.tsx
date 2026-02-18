@@ -528,7 +528,7 @@ export default function TutorialsPage() {
               <Link href="/agents" className="btn-primary bg-white text-brand-600 hover:bg-neural-50">
                 Browse All Agents
               </Link>
-              <Link href="/pricing" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600">
+              <Link href="/overview/pricing" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600">
                 View Pricing
               </Link>
             </div>

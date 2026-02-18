@@ -251,9 +251,13 @@
 ### Pricing & Payment
 | Route | Description |
 |-------|-------------|
-| `/pricing` | Pricing page |
-| `/pricing/overview` | Pricing overview |
-| `/pricing/per-agent` | Per-agent pricing |
+| `/overview` | Plans overview (3 product cards + FAQs) |
+| `/overview/per-agent` | Per-agent pricing |
+| `/overview/pricing` | GenCraft Pro pricing |
+| `/overview/spaces` | Spaces / maula.dev pricing |
+| `/pricing` | Redirect → `/overview/pricing` |
+| `/pricing/overview` | Redirect → `/overview` |
+| `/pricing/per-agent` | Redirect → `/overview/per-agent` |
 | `/payment` | Payment page |
 | `/payment/success` | Payment success |
 | `/payment/cancel` | Payment cancelled |

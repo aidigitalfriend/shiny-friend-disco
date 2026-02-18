@@ -811,7 +811,7 @@ export default function LiveSupportPage() {
                 {userProfile.subscription === 'Inactive' && (
                   <div className="pt-2 mt-2 border-t border-purple-100">
                     <Link
-                      href="/pricing"
+                      href="/overview/pricing"
                       className="block w-full text-center px-3 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg text-sm font-medium text-white transition-all shadow-lg shadow-purple-500/25"
                     >
                       Browse Agents ✨

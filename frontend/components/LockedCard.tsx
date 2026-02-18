@@ -36,7 +36,7 @@ export function LockedCard({ children, isLocked, title }: LockedCardProps) {
             plan.
           </p>
 
-          <Link href="/pricing">
+          <Link href="/overview/pricing">
             <button className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full font-semibold text-black text-sm hover:shadow-lg hover:shadow-yellow-500/50 transition-all transform hover:scale-105">
               <Crown className="w-4 h-4" />
               View Plans

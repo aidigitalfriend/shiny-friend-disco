@@ -45,7 +45,7 @@ export default function SolutionsOverview() {
             enhance productivity, and drive innovation across your organization.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/pricing" className="btn-primary">
+            <Link href="/overview/pricing" className="btn-primary">
               View Pricing
             </Link>
             <Link href="/support/book-consultation" className="btn-secondary">

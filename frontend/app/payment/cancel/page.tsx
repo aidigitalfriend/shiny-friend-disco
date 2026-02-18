@@ -83,7 +83,7 @@ function CancelContent() {
               <li>
                 • Want to learn more about plans?{' '}
                 <Link
-                  href="/pricing"
+                  href="/overview/pricing"
                   className="text-brand-600 hover:underline"
                 >
                   View Pricing

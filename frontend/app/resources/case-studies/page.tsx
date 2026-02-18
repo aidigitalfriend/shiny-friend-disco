@@ -133,7 +133,7 @@ export default function CaseStudies() {
             <Link href="/support/book-consultation" className="px-6 py-3 bg-white text-brand-600 font-semibold rounded-lg hover:bg-neural-50 transition-colors">
               Schedule a Consultation
             </Link>
-            <Link href="/pricing" className="px-6 py-3 border border-white text-white font-semibold rounded-lg hover:bg-white hover:text-brand-600 transition-colors">
+            <Link href="/overview/pricing" className="px-6 py-3 border border-white text-white font-semibold rounded-lg hover:bg-white hover:text-brand-600 transition-colors">
               View Pricing
             </Link>
           </div>

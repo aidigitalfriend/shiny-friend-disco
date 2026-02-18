@@ -125,7 +125,7 @@ export default function Footer() {
     { name: 'AI Studio', href: '/studio' },
     { name: 'AI Lab', href: '/lab' },
     { name: 'AI Interface', href: 'https://maula.onelastai.co', external: true },
-    { name: 'Pricing', href: '/pricing/overview' },
+    { name: 'Pricing', href: '/overview' },
     { name: 'Dashboard', href: '/dashboard/overview' },
     { name: 'Documentation', href: '/docs' },
     { name: 'Community', href: '/community/overview' },

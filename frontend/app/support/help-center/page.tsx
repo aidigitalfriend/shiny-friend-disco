@@ -100,7 +100,7 @@ const sections = [
         title: 'Pricing Plans',
         description: 'Explore our pricing options and choose the right plan',
         icon: ShoppingCart,
-        href: '/pricing',
+        href: '/overview',
         color: 'from-red-500 to-rose-500',
         features: ['Per-Agent Pricing', 'Feature Comparison', 'Plans Overview'],
       },

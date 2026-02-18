@@ -48,7 +48,7 @@ export default function EnterpriseAI() {
             <Link href="/support/book-consultation" className="btn-primary">
               Schedule Demo
             </Link>
-            <Link href="/pricing/overview" className="btn-secondary">
+            <Link href="/overview" className="btn-secondary">
               View Enterprise Pricing
             </Link>
           </div>
