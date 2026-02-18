@@ -3,7 +3,8 @@
  * Tracks build queue, logs, artifacts, and status
  */
 import { create } from 'zustand';
-import { subscribeWithSelector, persist } from 'zustand/middleware';
+import { subscribeWithSelector, persist, createJSONStorage } from 'zustand/middleware';
+import { dbStorage } from '../services/dbStorage';
 
 export interface BuildStep {
   id: string;
@@ -169,6 +170,7 @@ export const useBuildStore = create<BuildStoreState & BuildStoreActions>()(
   }), {
     name: 'canvas-build-store',
     version: 1,
+    storage: createJSONStorage(() => dbStorage),
     partialize: (state) => ({
       buildConfig: state.buildConfig,
       autoRebuild: state.autoRebuild,

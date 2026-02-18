@@ -3,7 +3,8 @@
  * Tracks tabs, cursors, selections, theme, and settings
  */
 import { create } from 'zustand';
-import { subscribeWithSelector, persist } from 'zustand/middleware';
+import { subscribeWithSelector, persist, createJSONStorage } from 'zustand/middleware';
+import { dbStorage } from '../services/dbStorage';
 
 export interface EditorTab {
   path: string;
@@ -255,6 +256,7 @@ export const useEditorSettingsStore = create<EditorStoreState & EditorStoreActio
   }), {
     name: 'canvas-editor-settings',
     version: 1,
+    storage: createJSONStorage(() => dbStorage),
     partialize: (state) => ({
       settings: state.settings,
       isSidebarCollapsed: state.isSidebarCollapsed,

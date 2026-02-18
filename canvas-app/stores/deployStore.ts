@@ -3,7 +3,8 @@
  * Tracks deployments, domains, rollbacks, and hosting
  */
 import { create } from 'zustand';
-import { subscribeWithSelector, persist } from 'zustand/middleware';
+import { subscribeWithSelector, persist, createJSONStorage } from 'zustand/middleware';
+import { dbStorage } from '../services/dbStorage';
 
 export interface Deployment {
   id: string;
@@ -162,6 +163,7 @@ export const useDeployStore = create<DeployStoreState & DeployStoreActions>()(
   }), {
     name: 'canvas-deploy-store',
     version: 1,
+    storage: createJSONStorage(() => dbStorage),
     partialize: (state) => ({
       deployments: state.deployments.slice(0, 20),
       domains: state.domains,

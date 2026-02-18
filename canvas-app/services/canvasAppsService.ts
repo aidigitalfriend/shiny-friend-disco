@@ -1,16 +1,29 @@
 /**
  * Canvas Apps Service — App CRUD via /api/canvas-projects
  *
- * Provides getApps(), saveApp(), updateApp() with backend persistence
- * and localStorage fallback for offline/guest usage.
+ * Provides getApps(), saveApp(), updateApp() with backend persistence.
+ * Uses DB-backed canvas-state for offline cache (replaces raw localStorage).
+ * Falls back to localStorage read for guests / when API unavailable.
  */
 import { GeneratedApp } from '../types';
 
 const API_BASE = '/api/canvas-projects';
 const LS_KEY = 'canvas_apps_cache';
+const STATE_API = '/api/user/preferences/canvas-state';
 
-/** Safe localStorage read */
-function readCache(): GeneratedApp[] {
+/** Read cache — try DB canvas-state first, fall back to localStorage */
+async function readCache(): Promise<GeneratedApp[]> {
+  try {
+    const res = await fetch(`${STATE_API}/${LS_KEY}`, { credentials: 'include' });
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json.data) && json.data.length > 0) {
+        return json.data;
+      }
+    }
+  } catch { /* fall through */ }
+
+  // Fallback to localStorage (guests / offline)
   try {
     const raw = localStorage.getItem(LS_KEY);
     return raw ? JSON.parse(raw) : [];
@@ -19,17 +32,30 @@ function readCache(): GeneratedApp[] {
   }
 }
 
-/** Safe localStorage write (keep last 50) */
-function writeCache(apps: GeneratedApp[]): void {
+/** Write cache to both DB canvas-state and localStorage */
+async function writeCache(apps: GeneratedApp[]): Promise<void> {
+  const trimmed = apps.slice(0, 50);
+
+  // Write to DB
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify(apps.slice(0, 50)));
-  } catch { /* quota exceeded — ignore */ }
+    await fetch(`${STATE_API}/${LS_KEY}`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(trimmed),
+    });
+  } catch { /* offline */ }
+
+  // Write to localStorage as fallback cache
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(trimmed));
+  } catch { /* quota exceeded */ }
 }
 
 const canvasAppsService = {
   /**
    * Fetch all apps for the authenticated user.
-   * Falls back to localStorage cache on network error.
+   * Falls back to DB-backed cache on network error.
    */
   async getApps(): Promise<GeneratedApp[]> {
     try {
@@ -39,7 +65,7 @@ const canvasAppsService = {
 
       if (!res.ok) {
         console.warn('[canvasAppsService] GET failed, using cache');
-        return readCache();
+        return await readCache();
       }
 
       const data = await res.json();
@@ -47,12 +73,12 @@ const canvasAppsService = {
         (p: any) => normalizeApp(p)
       );
 
-      // Update local cache
-      writeCache(apps);
+      // Update cache
+      await writeCache(apps);
       return apps;
     } catch (err) {
       console.warn('[canvasAppsService] Network error, using cache:', err);
-      return readCache();
+      return await readCache();
     }
   },
 
@@ -80,20 +106,20 @@ const canvasAppsService = {
 
       if (!res.ok) {
         console.error('[canvasAppsService] saveApp failed:', res.status);
-        return fallbackSave(app);
+        return await fallbackSave(app);
       }
 
       const data = await res.json();
       const saved = normalizeApp(data.project || data.data || data);
 
       // Update cache
-      const cache = readCache();
-      writeCache([saved, ...cache.filter((a) => a.id !== saved.id)]);
+      const cache = await readCache();
+      await writeCache([saved, ...cache.filter((a) => a.id !== saved.id)]);
 
       return saved;
     } catch (err) {
       console.error('[canvasAppsService] saveApp error:', err);
-      return fallbackSave(app);
+      return await fallbackSave(app);
     }
   },
 
@@ -125,20 +151,20 @@ const canvasAppsService = {
 
       if (!res.ok) {
         console.error('[canvasAppsService] updateApp failed:', res.status);
-        return fallbackUpdate(id, updates);
+        return await fallbackUpdate(id, updates);
       }
 
       const data = await res.json();
       const updated = normalizeApp(data.project || data.data || data);
 
       // Update cache
-      const cache = readCache();
-      writeCache(cache.map((a) => (a.id === id ? updated : a)));
+      const cache = await readCache();
+      await writeCache(cache.map((a) => (a.id === id ? updated : a)));
 
       return updated;
     } catch (err) {
       console.error('[canvasAppsService] updateApp error:', err);
-      return fallbackUpdate(id, updates);
+      return await fallbackUpdate(id, updates);
     }
   },
 
@@ -153,13 +179,13 @@ const canvasAppsService = {
       });
 
       // Remove from cache regardless
-      const cache = readCache();
-      writeCache(cache.filter((a) => a.id !== id));
+      const cache = await readCache();
+      await writeCache(cache.filter((a) => a.id !== id));
 
       return res.ok;
     } catch {
-      const cache = readCache();
-      writeCache(cache.filter((a) => a.id !== id));
+      const cache = await readCache();
+      await writeCache(cache.filter((a) => a.id !== id));
       return false;
     }
   },
@@ -183,28 +209,28 @@ function normalizeApp(raw: any): GeneratedApp {
   };
 }
 
-/** localStorage-only save fallback for offline/guest */
-function fallbackSave(app: GeneratedApp): GeneratedApp {
+/** DB-backed save fallback for offline/guest */
+async function fallbackSave(app: GeneratedApp): Promise<GeneratedApp> {
   const saved = {
     ...app,
     id: app.id || `local_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     timestamp: app.timestamp || Date.now(),
   };
-  const cache = readCache();
-  writeCache([saved, ...cache.filter((a) => a.id !== saved.id)]);
+  const cache = await readCache();
+  await writeCache([saved, ...cache.filter((a) => a.id !== saved.id)]);
   return saved;
 }
 
-/** localStorage-only update fallback */
-function fallbackUpdate(
+/** DB-backed update fallback */
+async function fallbackUpdate(
   id: string,
   updates: Partial<GeneratedApp>
-): GeneratedApp | null {
-  const cache = readCache();
+): Promise<GeneratedApp | null> {
+  const cache = await readCache();
   const existing = cache.find((a) => a.id === id);
   if (!existing) return null;
   const updated = { ...existing, ...updates };
-  writeCache(cache.map((a) => (a.id === id ? updated : a)));
+  await writeCache(cache.map((a) => (a.id === id ? updated : a)));
   return updated;
 }
 

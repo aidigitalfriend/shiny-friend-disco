@@ -56,7 +56,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   const [history, setHistory] = useState<DeploymentHistoryEntry[]>([]);
 
   useEffect(() => {
-    setHistory(deploymentService.getDeploymentHistory());
+    deploymentService.getDeploymentHistory().then(setHistory);
   }, []);
 
   const handleDeploy = async () => {
@@ -82,7 +82,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
       setDeployUrl(result.url);
       onDeployComplete?.(result.url, 'onelastai');
     }
-    setHistory(deploymentService.getDeploymentHistory());
+    deploymentService.getDeploymentHistory().then(setHistory);
   };
 
   const handleCopyUrl = () => {

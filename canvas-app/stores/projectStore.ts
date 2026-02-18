@@ -3,7 +3,8 @@
  * Fiber-optimized with subscribeWithSelector for granular re-renders
  */
 import { create } from 'zustand';
-import { subscribeWithSelector, persist } from 'zustand/middleware';
+import { subscribeWithSelector, persist, createJSONStorage } from 'zustand/middleware';
+import { dbStorage } from '../services/dbStorage';
 import { GeneratedApp, ProgrammingLanguage, FileNode } from '../types';
 
 export interface ProjectMeta {
@@ -170,6 +171,7 @@ export const useProjectStore = create<ProjectState & ProjectActions>()(
   }), {
     name: 'canvas-project-store',
     version: 1,
+    storage: createJSONStorage(() => dbStorage),
     partialize: (state) => ({
       openFiles: state.openFiles,
       activeFilePath: state.activeFilePath,

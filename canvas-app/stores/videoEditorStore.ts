@@ -4,7 +4,8 @@
  * Manages: active project, plans, execution state, UI mode
  */
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { dbStorage } from '../services/dbStorage';
 import type {
   VideoProject,
   VideoPlan,
@@ -172,6 +173,7 @@ export const useVideoEditorStore = create<VideoEditorState>()(persist((set, get)
 }), {
   name: 'canvas-video-editor',
   version: 1,
+  storage: createJSONStorage(() => dbStorage),
   partialize: (state) => ({
     activeTab: state.activeTab,
   }),

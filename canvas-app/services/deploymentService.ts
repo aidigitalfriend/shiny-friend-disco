@@ -37,13 +37,27 @@ export interface BuildFixResult {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// History Storage (localStorage — per-device, non-critical)
+// History Storage (DB-backed via /api/user/preferences/canvas-state)
+// Falls back to localStorage for guests / offline
 // ═══════════════════════════════════════════════════════════════════
 
 const HISTORY_KEY = 'canvas_deploy_history';
 const MAX_HISTORY = 50;
+const STATE_API = '/api/user/preferences/canvas-state';
 
-function readHistory(): DeploymentHistoryEntry[] {
+async function readHistory(): Promise<DeploymentHistoryEntry[]> {
+  // 1. Try DB
+  try {
+    const res = await fetch(`${STATE_API}/${HISTORY_KEY}`, { credentials: 'include' });
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json.data) && json.data.length > 0) {
+        return json.data;
+      }
+    }
+  } catch { /* fall through */ }
+
+  // 2. Fallback to localStorage (guests / offline)
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
     return raw ? JSON.parse(raw) : [];
@@ -52,15 +66,28 @@ function readHistory(): DeploymentHistoryEntry[] {
   }
 }
 
-function writeHistory(entries: DeploymentHistoryEntry[]): void {
+async function writeHistory(entries: DeploymentHistoryEntry[]): Promise<void> {
+  const trimmed = entries.slice(0, MAX_HISTORY);
+
+  // Write DB
   try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(0, MAX_HISTORY)));
-  } catch { /* ignore */ }
+    await fetch(`${STATE_API}/${HISTORY_KEY}`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(trimmed),
+    });
+  } catch { /* offline — localStorage has the data */ }
+
+  // Write localStorage as cache
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+  } catch { /* quota exceeded */ }
 }
 
-function addHistoryEntry(entry: DeploymentHistoryEntry): void {
-  const history = readHistory();
-  writeHistory([entry, ...history.filter((e) => e.id !== entry.id)]);
+async function addHistoryEntry(entry: DeploymentHistoryEntry): Promise<void> {
+  const history = await readHistory();
+  await writeHistory([entry, ...history.filter((e) => e.id !== entry.id)]);
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -200,7 +227,7 @@ async function deployProject(
         logs: [errorMsg],
       });
 
-      addHistoryEntry({
+      await addHistoryEntry({
         id: historyId,
         projectName: config.projectName,
         platform: config.platform || 'onelastai',
@@ -230,7 +257,7 @@ async function deployProject(
       ],
     });
 
-    addHistoryEntry({
+    await addHistoryEntry({
       id: historyId,
       projectName: config.projectName,
       platform: config.platform || 'onelastai',
@@ -257,7 +284,7 @@ async function deployProject(
       logs: [errorMsg],
     });
 
-    addHistoryEntry({
+    await addHistoryEntry({
       id: historyId,
       projectName: config.projectName,
       platform: config.platform || 'onelastai',

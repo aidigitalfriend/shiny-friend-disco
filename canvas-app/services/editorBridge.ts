@@ -6,7 +6,8 @@
  * Provides a Zustand store (useEditorStore) for component-level subscriptions.
  */
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { dbStorage } from './dbStorage';
 import { FileNode, EditorSelection, EditorCursor } from '../types';
 
 export type { EditorSelection, EditorCursor };
@@ -246,6 +247,7 @@ export const useEditorStore = create<EditorStoreState & EditorStoreActions>()(
     {
       name: 'canvas-editor-bridge',
       version: 1,
+      storage: createJSONStorage(() => dbStorage),
       partialize: (state) => ({
         activeFilePath: state.activeFilePath,
       }),

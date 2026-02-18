@@ -365,4 +365,108 @@ router.put('/message-feedback', async (req, res) => {
   }
 });
 
+// ── GET /api/user/preferences/canvas-state ──────────────────────
+// Returns all canvas-app store states at once (for initial hydration)
+router.get('/canvas-state', async (req, res) => {
+  try {
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const canvasState = prefs ? safeJsonParse(prefs.canvasState, {}) : {};
+    res.json({ success: true, data: canvasState });
+  } catch (error) {
+    console.error('[user-preferences] canvas-state GET all error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to load canvas state' });
+  }
+});
+
+// ── GET /api/user/preferences/canvas-state/:key ─────────────────
+// Load a single canvas store's state by key
+router.get('/canvas-state/:key', async (req, res) => {
+  try {
+    const { key } = req.params;
+    if (!key || typeof key !== 'string') {
+      return res.status(400).json({ success: false, message: 'key is required' });
+    }
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const canvasState = prefs ? safeJsonParse(prefs.canvasState, {}) : {};
+    const data = canvasState[key] ?? null;
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[user-preferences] canvas-state GET error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to load canvas state' });
+  }
+});
+
+// ── PUT /api/user/preferences/canvas-state/:key ─────────────────
+// Save / replace state for a single canvas store key
+// Body: the full state object for that key (arbitrary JSON)
+router.put('/canvas-state/:key', async (req, res) => {
+  try {
+    const { key } = req.params;
+    const value = req.body; // Zustand persist payload or any JSON
+
+    if (!key || typeof key !== 'string') {
+      return res.status(400).json({ success: false, message: 'key is required' });
+    }
+    if (value === undefined || value === null) {
+      return res.status(400).json({ success: false, message: 'Body must be a JSON value' });
+    }
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const canvasState = prefs ? safeJsonParse(prefs.canvasState, {}) : {};
+    canvasState[key] = value;
+
+    await prisma.userPreferences.upsert({
+      where: { userId: req.userId },
+      update: { canvasState: JSON.stringify(canvasState) },
+      create: { userId: req.userId, canvasState: JSON.stringify(canvasState) },
+    });
+
+    res.json({ success: true, message: 'Canvas state saved' });
+  } catch (error) {
+    console.error('[user-preferences] canvas-state PUT error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to save canvas state' });
+  }
+});
+
+// ── DELETE /api/user/preferences/canvas-state/:key ──────────────
+// Remove a single canvas store key
+router.delete('/canvas-state/:key', async (req, res) => {
+  try {
+    const { key } = req.params;
+    if (!key || typeof key !== 'string') {
+      return res.status(400).json({ success: false, message: 'key is required' });
+    }
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    if (prefs) {
+      const canvasState = safeJsonParse(prefs.canvasState, {});
+      delete canvasState[key];
+
+      await prisma.userPreferences.update({
+        where: { userId: req.userId },
+        data: { canvasState: JSON.stringify(canvasState) },
+      });
+    }
+
+    res.json({ success: true, message: 'Canvas state removed' });
+  } catch (error) {
+    console.error('[user-preferences] canvas-state DELETE error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to remove canvas state' });
+  }
+});
+
 export default router;
