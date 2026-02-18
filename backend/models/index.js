@@ -1765,9 +1765,10 @@ class UserFavoritesAdapter {
     return result ? Object.assign(new UserFavoritesAdapter(result), { _isNew: false }) : null;
   }
 
-  static async find(query = {}) {
-    const results = await prisma.userFavorites.findMany({ where: convertMongoToPrisma(query), orderBy: { createdAt: 'desc' } });
-    return results.map(r => Object.assign(new UserFavoritesAdapter(r), { _isNew: false }));
+  static find(query = {}) {
+    const promise = prisma.userFavorites.findMany({ where: convertMongoToPrisma(query), orderBy: { createdAt: 'desc' } })
+      .then(results => results.map(r => Object.assign(new UserFavoritesAdapter(r), { _isNew: false })));
+    return new QueryBuilder(promise, UserFavoritesAdapter);
   }
 
   static async findOneAndUpdate(query, update, options = {}) {
@@ -1789,6 +1790,24 @@ class UserFavoritesAdapter {
 
   static async countDocuments(query = {}) {
     return prisma.userFavorites.count({ where: convertMongoToPrisma(query) });
+  }
+
+  static async deleteOne(query) {
+    const existing = await prisma.userFavorites.findFirst({ where: convertMongoToPrisma(query) });
+    if (existing) {
+      await prisma.userFavorites.delete({ where: { id: existing.id } });
+      return { deletedCount: 1 };
+    }
+    return { deletedCount: 0 };
+  }
+
+  static async distinct(field, query = {}) {
+    const results = await prisma.userFavorites.findMany({
+      where: convertMongoToPrisma(query),
+      select: { [field]: true },
+      distinct: [field],
+    });
+    return results.map(r => r[field]).filter(Boolean);
   }
 }
 
@@ -2088,9 +2107,16 @@ class CommunitySuggestionAdapter {
     return data;
   }
 
-  static async find(query = {}) {
-    const results = await prisma.communitySuggestion.findMany({ where: convertMongoToPrisma(query), orderBy: { createdAt: 'desc' } });
-    return results.map(r => Object.assign(new CommunitySuggestionAdapter(r), { _isNew: false }));
+  static find(query = {}) {
+    const promise = prisma.communitySuggestion.findMany({ where: convertMongoToPrisma(query), orderBy: { createdAt: 'desc' } })
+      .then(results => results.map(r => Object.assign(new CommunitySuggestionAdapter(r), { _isNew: false })));
+    return new QueryBuilder(promise, CommunitySuggestionAdapter);
+  }
+
+  static findOne(query) {
+    const promise = prisma.communitySuggestion.findFirst({ where: convertMongoToPrisma(query) })
+      .then(result => result ? Object.assign(new CommunitySuggestionAdapter(result), { _isNew: false }) : null);
+    return new QueryBuilder(promise, CommunitySuggestionAdapter);
   }
 
   static async findById(id) {

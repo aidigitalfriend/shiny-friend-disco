@@ -514,7 +514,7 @@ router.use('/jobs', jobsRouter);
 // ============================================
 
 router.use('/subscriptions', apiLimiter);
-// Mount existing subscription router if available
+router.use('/subscriptions', agentSubscriptionsRouter);
 
 // ============================================
 // ERROR HANDLING
