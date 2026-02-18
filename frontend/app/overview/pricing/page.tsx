@@ -452,10 +452,10 @@ export default function PricingPage() {
         {/* What You Can Do With GenCraft Pro */}
         <div className="max-w-6xl mx-auto mb-16">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-3">
+            <h2 className="text-3xl font-bold text-neural-800 mb-3">
               What You Can Build with GenCraft Pro
             </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
+            <p className="text-neural-600 max-w-2xl mx-auto">
               A browser-based AI IDE that generates full-stack applications from
               natural language descriptions. Here&apos;s everything included in every plan.
             </p>
@@ -467,15 +467,15 @@ export default function PricingPage() {
               return (
                 <div
                   key={i}
-                  className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow"
+                  className="bg-white rounded-xl border border-neural-100 p-6 shadow-sm hover:shadow-md transition-shadow"
                 >
                   <div className="w-11 h-11 bg-brand-50 rounded-xl flex items-center justify-center mb-4">
                     <Icon className="w-5 h-5 text-brand-600" />
                   </div>
-                  <h3 className="font-semibold text-gray-900 mb-2">
+                  <h3 className="font-semibold text-neural-800 mb-2">
                     {cap.title}
                   </h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">
+                  <p className="text-sm text-neural-600 leading-relaxed">
                     {cap.description}
                   </p>
                 </div>
@@ -486,20 +486,20 @@ export default function PricingPage() {
 
         {/* Feature Comparison Table */}
         <div className="max-w-5xl mx-auto mb-16">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
-            <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
-              <h2 className="text-2xl font-bold text-gray-900">
+          <div className="bg-white rounded-2xl border border-neural-200 shadow-lg overflow-hidden">
+            <div className="p-6 border-b border-neural-200 bg-gradient-to-r from-neural-50 to-white">
+              <h2 className="text-2xl font-bold text-neural-800">
                 Plan Comparison
               </h2>
-              <p className="text-gray-600 mt-1">
+              <p className="text-neural-600 mt-1">
                 Every plan includes all features — you only choose your billing cycle
               </p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 border-b border-gray-200">
+                <thead className="bg-neural-50 border-b border-neural-200">
                   <tr>
-                    <th className="px-6 py-4 text-left font-semibold text-gray-900">
+                    <th className="px-6 py-4 text-left font-semibold text-neural-800">
                       Feature
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-blue-600">
@@ -535,11 +535,11 @@ export default function PricingPage() {
                   ].map((row, i) => (
                     <tr
                       key={i}
-                      className={`border-b border-gray-100 ${
-                        i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'
+                      className={`border-b border-neural-100 ${
+                        i % 2 === 0 ? 'bg-white' : 'bg-neural-50/50'
                       }`}
                     >
-                      <td className="px-6 py-3.5 font-medium text-gray-900">
+                      <td className="px-6 py-3.5 font-medium text-neural-800">
                         {row.feature}
                       </td>
                       {(['w', 'm', 'y'] as const).map((key) => (
@@ -568,7 +568,7 @@ export default function PricingPage() {
                           ) : (
                             <span
                               className={`font-medium ${
-                                key === 'm' ? 'text-brand-600' : 'text-gray-600'
+                                key === 'm' ? 'text-brand-600' : 'text-neural-600'
                               }`}
                             >
                               {row[key]}
@@ -607,7 +607,7 @@ export default function PricingPage() {
                 Instant access
               </span>
             </div>
-            <p className="text-center text-sm text-neural-400 mt-4">
+            <p className="text-center text-sm text-neural-500 mt-4">
               All plans are one-time purchases. No recurring charges. Access
               expires at the end of your plan period.
             </p>
@@ -621,7 +621,7 @@ export default function PricingPage() {
               <HelpCircle className="w-4 h-4" />
               Common Questions
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-3">
+            <h2 className="text-3xl font-bold text-neural-800 mb-3">
               Frequently Asked Questions
             </h2>
           </div>
@@ -693,21 +693,21 @@ export default function PricingPage() {
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-xl border border-neural-200 shadow-sm overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors"
+        className="w-full flex items-center justify-between p-5 text-left hover:bg-neural-50 transition-colors"
       >
-        <span className="font-semibold text-gray-900 pr-4">{q}</span>
+        <span className="font-semibold text-neural-800 pr-4">{q}</span>
         <ChevronDown
-          className={`w-5 h-5 text-gray-400 flex-shrink-0 transition-transform duration-200 ${
+          className={`w-5 h-5 text-neural-400 flex-shrink-0 transition-transform duration-200 ${
             open ? 'rotate-180' : ''
           }`}
         />
       </button>
       {open && (
         <div className="px-5 pb-5">
-          <p className="text-gray-600 text-sm leading-relaxed">{a}</p>
+          <p className="text-neural-600 text-sm leading-relaxed">{a}</p>
         </div>
       )}
     </div>
