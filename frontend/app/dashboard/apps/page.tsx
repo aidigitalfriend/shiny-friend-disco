@@ -153,21 +153,6 @@ interface DashboardData {
   };
 }
 
-interface PricingPlan {
-  tier: string;
-  name: string;
-  price: { monthly: number; yearly: number };
-  limits: {
-    maxApps: number;
-    maxBandwidthFormatted: string;
-    maxRequestsPerMonth: number;
-    maxStorageFormatted: string;
-    customDomain: boolean;
-    prioritySupport: boolean;
-  };
-  features: string[];
-}
-
 // ── Helpers ────────────────────────────────────────────────
 
 const statusConfig: Record<
@@ -323,7 +308,7 @@ function UsageMeter({
 
 // ── Tabs ───────────────────────────────────────────────────
 
-type TabId = 'overview' | 'projects' | 'billing' | 'pricing';
+type TabId = 'overview' | 'projects' | 'billing';
 
 // ── Main Page ──────────────────────────────────────────────
 
@@ -333,33 +318,23 @@ export default function AppsDashboardPage() {
     state.user?.id ||
     ((state.user as Record<string, unknown>)?.userId as string | undefined);
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
-  const [pricing, setPricing] = useState<PricingPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [upgrading, setUpgrading] = useState(false);
   const [actionError, setActionError] = useState('');
 
   // ── Fetch dashboard data ─────────────────────────────────
   const fetchDashboard = useCallback(async () => {
     if (!userId) return;
     try {
-      const [dashRes, priceRes] = await Promise.all([
-        fetch(`/api/apps/hosting/dashboard/${userId}`, {
-          credentials: 'include',
-        }),
-        fetch('/api/apps/hosting/pricing'),
-      ]);
+      const dashRes = await fetch(`/api/apps/hosting/dashboard/${userId}`, {
+        credentials: 'include',
+      });
 
       if (dashRes.ok) {
         const data = await dashRes.json();
         if (data.success) setDashboard(data.dashboard);
-      }
-
-      if (priceRes.ok) {
-        const data = await priceRes.json();
-        if (data.success) setPricing(data.plans);
       }
     } catch (err) {
       console.error('Failed to fetch dashboard:', err);
@@ -418,51 +393,6 @@ export default function AppsDashboardPage() {
     }
   };
 
-  const handleUpgrade = async (
-    tier: string,
-    billingCycle: string = 'monthly'
-  ) => {
-    if (!userId) return;
-    setUpgrading(true);
-    try {
-      const res = await fetch('/api/apps/hosting/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          userId,
-          tier,
-          billingCycle,
-          email: state.user?.email,
-          successUrl: `${window.location.origin}/dashboard/apps?session_id={CHECKOUT_SESSION_ID}`,
-          cancelUrl: `${window.location.origin}/dashboard/apps`,
-        }),
-      });
-      const data = await res.json();
-      if (data.success && data.url) {
-        window.location.href = data.url;
-      } else {
-        // Fallback: direct plan creation (dev mode)
-        const directRes = await fetch('/api/apps/hosting/plan', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ userId, tier, billingCycle }),
-        });
-        const directData = await directRes.json();
-        if (directData.success) {
-          fetchDashboard();
-        } else {
-          setActionError(directData.error || 'Failed to upgrade');
-        }
-      }
-    } catch {
-      setActionError('Failed to start checkout');
-    } finally {
-      setUpgrading(false);
-    }
-  };
-
   const handleCancelPlan = async () => {
     if (!dashboard?.plan?.id) return;
     if (
@@ -492,7 +422,6 @@ export default function AppsDashboardPage() {
     { id: 'overview', label: 'Overview', icon: BarChart3 },
     { id: 'projects', label: 'Projects', icon: Code2 },
     { id: 'billing', label: 'Billing', icon: CreditCard },
-    { id: 'pricing', label: 'Plans & Pricing', icon: Crown },
   ];
 
   return (
@@ -624,13 +553,13 @@ export default function AppsDashboardPage() {
                       </div>
                       <div className="flex items-center gap-3">
                         {dashboard.plan.tier !== 'business' && (
-                          <button
-                            onClick={() => setActiveTab('pricing')}
+                          <Link
+                            href="/overview/pricing"
                             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
                           >
                             <ArrowUpRight className="h-4 w-4" />
                             Upgrade Plan
-                          </button>
+                          </Link>
                         )}
                         {dashboard.plan.tier !== 'free' && (
                           <button
@@ -817,8 +746,8 @@ export default function AppsDashboardPage() {
                         Open Builder <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </Link>
-                    <button
-                      onClick={() => setActiveTab('pricing')}
+                    <Link
+                      href="/overview/pricing"
                       className="group bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-brand-200 transition-all text-left"
                     >
                       <Crown className="h-6 w-6 text-amber-500" />
@@ -831,7 +760,7 @@ export default function AppsDashboardPage() {
                       <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
                         View Plans <ArrowRight className="h-3.5 w-3.5" />
                       </span>
-                    </button>
+                    </Link>
                     <Link
                       href="/dashboard"
                       className="group bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-brand-200 transition-all"
@@ -1063,12 +992,12 @@ export default function AppsDashboardPage() {
                       </div>
                       <div className="flex gap-3">
                         {dashboard.plan.tier !== 'business' && (
-                          <button
-                            onClick={() => setActiveTab('pricing')}
+                          <Link
+                            href="/overview/pricing"
                             className="px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
                           >
                             Upgrade
-                          </button>
+                          </Link>
                         )}
                         {dashboard.plan.tier !== 'free' && (
                           <button
@@ -1191,165 +1120,6 @@ export default function AppsDashboardPage() {
                       <span className="text-lg font-bold text-slate-900">
                         ${dashboard.billing.totalSpent.toFixed(2)}
                       </span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ──── PRICING TAB ──── */}
-              {activeTab === 'pricing' && (
-                <div className="space-y-8">
-                  <div className="text-center max-w-2xl mx-auto">
-                    <h2 className="text-3xl font-bold text-slate-900">
-                      Choose Your Hosting Plan
-                    </h2>
-                    <p className="text-slate-500 mt-3">
-                      Scale your apps with more bandwidth, storage, and
-                      deployments. Upgrade or downgrade anytime.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {pricing.map((plan) => {
-                      const isCurrentPlan = dashboard.plan.tier === plan.tier;
-                      const badge = tierBadge[plan.tier] || tierBadge.free;
-                      const BadgeIcon = badge.icon;
-                      const isPopular = plan.tier === 'pro';
-
-                      return (
-                        <div
-                          key={plan.tier}
-                          className={`relative bg-white rounded-2xl border p-6 shadow-sm transition-all ${
-                            isPopular
-                              ? 'border-brand-300 shadow-brand-100 ring-1 ring-brand-200'
-                              : isCurrentPlan
-                                ? 'border-emerald-300 bg-emerald-50/30'
-                                : 'border-slate-200 hover:border-slate-300'
-                          }`}
-                        >
-                          {isPopular && (
-                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-brand-600 text-white text-xs font-semibold rounded-full">
-                              Most Popular
-                            </div>
-                          )}
-                          {isCurrentPlan && (
-                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-emerald-600 text-white text-xs font-semibold rounded-full">
-                              Current Plan
-                            </div>
-                          )}
-
-                          <div className="flex items-center gap-2 mb-4 mt-2">
-                            <BadgeIcon className="h-5 w-5 text-slate-600" />
-                            <h3 className="text-lg font-bold text-slate-900">
-                              {plan.name}
-                            </h3>
-                          </div>
-
-                          <div className="mb-6">
-                            <span className="text-3xl font-bold text-slate-900">
-                              ${plan.price.monthly}
-                            </span>
-                            <span className="text-slate-400 text-sm">/mo</span>
-                            {plan.price.yearly > 0 && (
-                              <p className="text-xs text-slate-400 mt-1">
-                                or ${plan.price.yearly}/yr (save{' '}
-                                {Math.round(
-                                  100 -
-                                    (plan.price.yearly /
-                                      (plan.price.monthly * 12)) *
-                                      100
-                                )}
-                                %)
-                              </p>
-                            )}
-                          </div>
-
-                          <ul className="space-y-2.5 mb-6">
-                            {plan.features.map((f, i) => (
-                              <li
-                                key={i}
-                                className="flex items-start gap-2 text-sm text-slate-600"
-                              >
-                                <Check className="h-4 w-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                                {f}
-                              </li>
-                            ))}
-                          </ul>
-
-                          {isCurrentPlan ? (
-                            <button
-                              disabled
-                              className="w-full px-4 py-2.5 text-sm font-semibold text-emerald-700 bg-emerald-100 rounded-xl cursor-default"
-                            >
-                              <CheckCircle2 className="inline h-4 w-4 mr-1.5" />
-                              Current Plan
-                            </button>
-                          ) : plan.tier === 'free' ? (
-                            <button
-                              disabled={dashboard.plan.tier === 'free'}
-                              onClick={handleCancelPlan}
-                              className="w-full px-4 py-2.5 text-sm font-semibold text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50 transition disabled:opacity-50"
-                            >
-                              Downgrade to Free
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() =>
-                                handleUpgrade(plan.tier, 'monthly')
-                              }
-                              disabled={upgrading}
-                              className={`w-full px-4 py-2.5 text-sm font-semibold rounded-xl transition disabled:opacity-50 ${
-                                isPopular
-                                  ? 'bg-brand-600 text-white hover:bg-brand-700'
-                                  : 'text-brand-600 border border-brand-200 hover:bg-brand-50'
-                              }`}
-                            >
-                              {upgrading ? (
-                                <Loader2 className="inline h-4 w-4 animate-spin mr-1.5" />
-                              ) : (
-                                <ArrowUpRight className="inline h-4 w-4 mr-1.5" />
-                              )}
-                              {dashboard.plan.tier === 'free'
-                                ? 'Get Started'
-                                : 'Upgrade'}
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* FAQ */}
-                  <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm max-w-3xl mx-auto">
-                    <h3 className="text-lg font-semibold text-slate-900 mb-6">
-                      Frequently Asked Questions
-                    </h3>
-                    <div className="space-y-5">
-                      {[
-                        {
-                          q: 'Can I upgrade or downgrade at any time?',
-                          a: "Yes, you can change your plan anytime. When upgrading, you're charged the new rate immediately. When downgrading, your current plan stays active until expiry.",
-                        },
-                        {
-                          q: 'What happens if I exceed my limits?',
-                          a: "You'll receive a warning when you reach 80% of any limit. Once you exceed a limit, new deployments may be paused until you upgrade or the next billing cycle.",
-                        },
-                        {
-                          q: 'How does the free plan work?',
-                          a: 'The free plan lets you deploy 1 app with 100 MB of bandwidth and 1,000 requests per month. Perfect for personal projects and testing.',
-                        },
-                        {
-                          q: 'Do I need GenCraft Pro to use hosting?',
-                          a: 'No, hosting plans are separate from GenCraft Pro. GenCraft Pro gives you AI building capabilities, while hosting plans handle deployment and serving.',
-                        },
-                      ].map((faq, i) => (
-                        <div key={i}>
-                          <h4 className="text-sm font-semibold text-slate-800">
-                            {faq.q}
-                          </h4>
-                          <p className="text-sm text-slate-500 mt-1">{faq.a}</p>
-                        </div>
-                      ))}
                     </div>
                   </div>
                 </div>
