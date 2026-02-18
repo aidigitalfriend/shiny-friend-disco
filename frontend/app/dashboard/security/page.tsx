@@ -107,8 +107,9 @@ export default function SecuritySettingsPage() {
     },
   ];
 
-  const normalizeDevices = useCallback((devices: any[] = []): TrustedDevice[] =>
-    devices.map((device, index) => ({
+  const normalizeDevices = useCallback((rawDevices: unknown = []): TrustedDevice[] => {
+    const devices = Array.isArray(rawDevices) ? rawDevices : [];
+    return devices.map((device, index) => ({
       id: String(device.id ?? device._id ?? index),
       name:
         device.name || device.deviceName || device.model || 'Unknown Device',
@@ -118,10 +119,12 @@ export default function SecuritySettingsPage() {
       browser: device.browser || device.userAgent || 'Unknown browser',
       current: Boolean(device.current ?? device.isCurrent ?? false),
       ipAddress: device.ipAddress || device.ip || '',
-    })), []);
+    }));
+  }, []);
 
-  const normalizeSessions = useCallback((sessions: any[] = []): ActiveSession[] =>
-    sessions.map((session, index) => ({
+  const normalizeSessions = useCallback((rawSessions: unknown = []): ActiveSession[] => {
+    const sessions = Array.isArray(rawSessions) ? rawSessions : [];
+    return sessions.map((session, index) => ({
       id: String(session.id ?? session._id ?? index),
       createdAt: session.createdAt || new Date().toISOString(),
       lastActivity:
@@ -132,17 +135,20 @@ export default function SecuritySettingsPage() {
       browser: detectBrowser(session.userAgent || ''),
       device: detectDevice(session.userAgent || ''),
       location: session.location || 'Current Session',
-    })), []);
+    }));
+  }, []);
 
-  const normalizeLoginHistory = useCallback((history: any[] = []): LoginHistoryEntry[] =>
-    history.map((entry, index) => ({
+  const normalizeLoginHistory = useCallback((rawHistory: unknown = []): LoginHistoryEntry[] => {
+    const history = Array.isArray(rawHistory) ? rawHistory : [];
+    return history.map((entry, index) => ({
       id: String(entry.id ?? entry._id ?? index),
       date: entry.date || entry.timestamp || new Date().toISOString(),
       device: entry.device || entry.deviceName || 'Unknown Device',
       location: entry.location || 'Unknown location',
       status: entry.status || (entry.success === false ? 'blocked' : 'success'),
       ip: entry.ip || entry.ipAddress || '—',
-    })), []);
+    }));
+  }, []);
 
   function detectBrowser(userAgent: string): string {
     if (userAgent.includes('Chrome')) return 'Chrome';
@@ -186,7 +192,7 @@ export default function SecuritySettingsPage() {
 
         setSecurityOverview({
           securityScore: data?.securityScore ?? 0,
-          recommendations: data?.recommendations ?? [],
+          recommendations: Array.isArray(data?.recommendations) ? data.recommendations : [],
           lastPasswordChange:
             data?.passwordLastChanged ||
             data?.lastPasswordChange ||
@@ -195,7 +201,7 @@ export default function SecuritySettingsPage() {
         });
 
         setTwoFactorEnabled(Boolean(data?.twoFactorEnabled));
-        setBackupCodes(data?.backupCodes ?? []);
+        setBackupCodes(Array.isArray(data?.backupCodes) ? data.backupCodes : []);
         setTrustedDevices(normalizeDevices(data?.trustedDevices));
         setActiveSessions(normalizeSessions(data?.activeSessions));
         setLoginHistory(normalizeLoginHistory(data?.loginHistory));
