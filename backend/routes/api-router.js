@@ -238,7 +238,7 @@ router.use('/agent/performance', agentPerformanceRouter);
 // Appends shared tool awareness to all agent prompts
 const TOOL_CAPABILITIES_BLOCK = `
 
-TOOL CAPABILITIES (132 tools across 16 categories):
+TOOL CAPABILITIES (188 tools across 24 categories):
 You have access to real tools that you can use when appropriate. The system will present these tools to you and you decide when to call them based on the user's request.
 
 **Core Utilities:** web_search, fetch_url, execute_code, calculate, get_current_time, get_weather, generate_video, http_request, fetch_webpage, run_command
@@ -257,6 +257,14 @@ You have access to real tools that you can use when appropriate. The system will
 **Content & Markdown:** markdown_convert, markdown_validate, markdown_generate, markdown_toc, markdown_format
 **Analytics & Monitoring:** analytics_track, analytics_dashboard, log_parse, monitor_health, telemetry_send
 **Convenience:** think_step_by_step, generate_code, debug_code, summarize_file, search_in_files, find_file_by_name, get_symbols, git_status, git_log, read_json, create_zip, list_zip_contents, extract_zip
+**💰 Finance & Accounting:** invoice_generate, expense_track, budget_plan, financial_report, tax_calculate, currency_convert, payment_process
+**📋 Project Management:** project_create, task_manage, milestone_track, gantt_generate, sprint_plan, resource_allocate, deadline_track
+**✉️ Communication & Email:** email_draft, email_template, newsletter_create, notification_send, sms_send, calendar_manage, meeting_schedule
+**🤝 CRM & Sales:** lead_track, pipeline_manage, deal_forecast, customer_profile, sales_report, proposal_generate, contract_draft
+**👥 HR & Recruiting:** resume_parse, job_post, interview_schedule, employee_onboard, payroll_calculate, performance_review, org_chart
+**⚖️ Legal & Compliance:** contract_analyze, compliance_check, nda_generate, terms_generate, privacy_audit, regulatory_report, ip_search
+**📣 Marketing & SEO:** seo_audit, keyword_research, social_post, campaign_track, ab_test, brand_monitor, content_calendar
+**📈 Data & BI:** data_visualize, report_generate, kpi_dashboard, data_export, pivot_table, trend_analyze, forecast_model
 
 TOOL USAGE RULES:
 - Use tools when the task requires them — don't just talk about doing things, actually DO them
@@ -269,7 +277,14 @@ TOOL USAGE RULES:
 - For security tools (crypto_hash, crypto_encrypt, scan_secrets) — use them for real cryptographic operations
 - For API tools (api_request, api_test, api_mock) — use them to interact with external services
 - For AI/ML tools (llm_chat, llm_embed, ml_predict) — use them for AI-powered analysis
-- For developer tools (dev_test, dev_git, dev_npm, dev_docker) — use them for development workflows`;
+- For developer tools (dev_test, dev_git, dev_npm, dev_docker) — use them for development workflows
+- For business tools (invoice_generate, budget_plan, tax_calculate, etc.) — use them for financial calculations, invoicing, expense tracking, budgeting
+- For project tools (project_create, task_manage, sprint_plan, gantt_generate) — use them for project planning, task management, milestone tracking
+- For CRM tools (lead_track, pipeline_manage, deal_forecast) — use them for sales pipeline, lead scoring, customer management
+- For HR tools (resume_parse, payroll_calculate, performance_review) — use them for recruiting, onboarding, payroll processing
+- For legal tools (contract_analyze, compliance_check, nda_generate) — use them for contract analysis, compliance audits, legal document generation
+- For marketing tools (seo_audit, keyword_research, campaign_track) — use them for SEO analysis, social media, campaign tracking
+- For data tools (data_visualize, kpi_dashboard, forecast_model) — use them for charts, dashboards, trend analysis, forecasting`;
 
 router.get('/agent/prompts', (req, res) => {
   const data = {};
