@@ -8273,6 +8273,122 @@ export function formatToolResults(results) {
         return `## File Summary: ${r.result.file}\n**Lines:** ${r.result.totalLines} | **Functions:** ${r.result.functions.length} | **Imports:** ${r.result.imports.length}\n**Functions:** ${r.result.functions.join(', ') || 'none'}\n**Preview:**\n\`\`\`\n${r.result.preview}\n\`\`\``;
       }
 
+      // ─── V2.0 Document Parsing ───
+      if (r.tool === 'parse_json' && r.result.success) {
+        return `## JSON Parsed\n**Type:** ${r.result.type} | **Keys:** ${r.result.stats?.keys || 0} | **Depth:** ${r.result.stats?.depth || 1}\n\`\`\`json\n${JSON.stringify(r.result.parsed, null, 2).slice(0, 2000)}\n\`\`\``;
+      }
+      if (r.tool === 'parse_markdown' && r.result.success) {
+        return `## Markdown Parsed\n**Headings:** ${r.result.headings?.length || 0} | **Links:** ${r.result.links?.length || 0} | **Code blocks:** ${r.result.codeBlocks?.length || 0}\n${r.result.headings?.map(h => `- ${h}`).join('\n') || ''}`;
+      }
+      if (r.tool === 'parse_html' && r.result.success) {
+        const content = typeof r.result.content === 'string' ? r.result.content.slice(0, 2000) : JSON.stringify(r.result.content).slice(0, 2000);
+        return `## HTML Parsed\n**Selector:** ${r.result.selector || 'body'}\n\`\`\`\n${content}\n\`\`\``;
+      }
+
+      // ─── V2.0 Image ───
+      if (r.tool === 'image_ocr' && r.result.success) {
+        return `## OCR Result\n**Language:** ${r.result.language || 'auto'}\n\`\`\`\n${(r.result.text || r.result.content || '').slice(0, 3000)}\n\`\`\``;
+      }
+
+      // ─── V2.0 Developer Tools ───
+      if (['dev_test', 'dev_git', 'dev_npm', 'dev_docker'].includes(r.tool) && r.result.success) {
+        const output = r.result.output || r.result.stdout || JSON.stringify(r.result.data || r.result, null, 2);
+        return `## ${r.tool} (${r.result.action || r.result.command || ''})\n\`\`\`\n${String(output).slice(0, 3000)}\n\`\`\``;
+      }
+
+      // ─── V2.0 Web & Frontend ───
+      if (r.tool === 'web_screenshot' && r.result.success) {
+        return r.result.url ? `## Screenshot\n![Screenshot](${r.result.url})` : '## Screenshot captured';
+      }
+      if (r.tool === 'web_lighthouse' && r.result.success) {
+        const scores = r.result.scores || r.result.data || {};
+        return `## Lighthouse Report\n**Performance:** ${scores.performance || 'N/A'} | **Accessibility:** ${scores.accessibility || 'N/A'} | **SEO:** ${scores.seo || 'N/A'} | **Best Practices:** ${scores.bestPractices || 'N/A'}`;
+      }
+      if (r.tool === 'web_scrape' && r.result.success) {
+        const content = typeof r.result.content === 'string' ? r.result.content : JSON.stringify(r.result.data || r.result.content);
+        return `## Web Scrape\n**URL:** ${r.result.url || ''}\n\`\`\`\n${String(content).slice(0, 3000)}\n\`\`\``;
+      }
+
+      // ─── V2.0 Database ───
+      if (['db_query', 'db_schema', 'db_backup', 'db_migrate', 'db_analyze', 'db_connect'].includes(r.tool) && r.result.success) {
+        const data = r.result.rows || r.result.tables || r.result.data || r.result;
+        const formatted = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+        return `## Database: ${r.tool}\n**Rows:** ${r.result.rowCount || r.result.count || ''}\n\`\`\`json\n${formatted.slice(0, 3000)}\n\`\`\``;
+      }
+
+      // ─── V2.0 API & Integrations ───
+      if (r.tool === 'api_request' && r.result.success) {
+        const body = typeof r.result.data === 'string' ? r.result.data : JSON.stringify(r.result.data, null, 2);
+        return `## API Request\n**Status:** ${r.result.status || 200}\n\`\`\`json\n${body.slice(0, 3000)}\n\`\`\``;
+      }
+      if (['api_mock', 'api_document', 'api_test', 'api_transform', 'webhook_listen', 'sdk_generate'].includes(r.tool) && r.result.success) {
+        const output = r.result.output || r.result.data || r.result;
+        return `## ${r.tool}\n\`\`\`json\n${JSON.stringify(output, null, 2).slice(0, 3000)}\n\`\`\``;
+      }
+
+      // ─── V2.0 AI & ML ───
+      if (r.tool === 'llm_chat' && r.result.success) {
+        return `## LLM Response\n**Model:** ${r.result.model || 'auto'}\n\n${r.result.response || r.result.content || JSON.stringify(r.result.data)}`;
+      }
+      if (r.tool === 'llm_embed' && r.result.success) {
+        return `## Embedding Generated\n**Model:** ${r.result.model || 'auto'} | **Dimensions:** ${r.result.dimensions || r.result.data?.length || 'N/A'}`;
+      }
+      if (['llm_finetune', 'ml_train', 'ml_predict'].includes(r.tool) && r.result.success) {
+        return `## ${r.tool}\n\`\`\`json\n${JSON.stringify(r.result.data || r.result, null, 2).slice(0, 3000)}\n\`\`\``;
+      }
+
+      // ─── V2.0 Security ───
+      if (r.tool === 'crypto_hash' && r.result.success) {
+        return `## Hash Result\n**Algorithm:** ${r.result.algorithm}\n**Hash:** \`${r.result.hash}\``;
+      }
+      if (r.tool === 'crypto_encrypt' && r.result.success) {
+        return `## Encryption Result\n**Algorithm:** ${r.result.algorithm || 'aes-256-gcm'}\n**Encrypted:** \`${String(r.result.encrypted || r.result.ciphertext || '').slice(0, 100)}...\``;
+      }
+      if (r.tool === 'crypto_sign' && r.result.success) {
+        return `## Signature Generated\n**Algorithm:** ${r.result.algorithm || 'hmac-sha256'}\n**Signature:** \`${String(r.result.signature || '').slice(0, 100)}...\``;
+      }
+      if (r.tool === 'scan_secrets' && r.result.success) {
+        const count = r.result.findings?.length || r.result.count || 0;
+        return `## Secret Scan\n**Findings:** ${count}\n${r.result.findings?.map(f => `- ${f.type}: ${f.file || f.location}`).join('\n') || 'No secrets found'}`;
+      }
+      if (r.tool === 'scan_malware' && r.result.success) {
+        return `## Malware Scan\n**Status:** ${r.result.clean ? 'Clean' : 'Threats detected'}\n${r.result.threats?.map(t => `- ${t}`).join('\n') || 'No threats found'}`;
+      }
+      if (r.tool === 'auth_generate' && r.result.success) {
+        return `## Auth Token Generated\n**Type:** ${r.result.type || 'jwt'}\n**Token:** \`${String(r.result.token || '').slice(0, 50)}...\``;
+      }
+
+      // ─── V2.0 File System ───
+      if (r.tool === 'file_watch' && r.result.success) {
+        return `## File Watch\n**Action:** ${r.result.action || 'watch'}\n**Path:** ${r.result.path || r.result.filePath || ''}\n${r.result.message || 'Watching for changes'}`;
+      }
+      if (r.tool === 'sync_files' && r.result.success) {
+        return `## Files Synced\n**Source:** ${r.result.source || ''} → **Dest:** ${r.result.destination || ''}\n**Files:** ${r.result.count || r.result.synced || 0}`;
+      }
+
+      // ─── V2.0 Content & Markdown ───
+      if (['markdown_convert', 'markdown_validate', 'markdown_generate', 'markdown_toc', 'markdown_format'].includes(r.tool) && r.result.success) {
+        const output = r.result.output || r.result.html || r.result.content || r.result.toc || JSON.stringify(r.result.data);
+        return `## ${r.tool}\n\`\`\`\n${String(output).slice(0, 3000)}\n\`\`\``;
+      }
+
+      // ─── V2.0 Analytics & Monitoring ───
+      if (r.tool === 'analytics_track' && r.result.success) {
+        return `## Event Tracked\n**Event:** ${r.result.eventName || ''}\n**ID:** ${r.result.id || ''}`;
+      }
+      if (r.tool === 'analytics_dashboard' && r.result.success) {
+        return `## Analytics Dashboard\n\`\`\`json\n${JSON.stringify(r.result.data || r.result, null, 2).slice(0, 3000)}\n\`\`\``;
+      }
+      if (r.tool === 'log_parse' && r.result.success) {
+        return `## Log Analysis\n**Total lines:** ${r.result.totalLines || 0} | **Errors:** ${r.result.errors || 0} | **Warnings:** ${r.result.warnings || 0}\n${r.result.summary || ''}`;
+      }
+      if (r.tool === 'monitor_health' && r.result.success) {
+        return `## Health Check\n**Status:** ${r.result.status || 'unknown'} | **Latency:** ${r.result.latencyMs || 0}ms\n${r.result.details || ''}`;
+      }
+      if (r.tool === 'telemetry_send' && r.result.success) {
+        return `## Telemetry Sent\n**Event:** ${r.result.eventName || ''} | **ID:** ${r.result.id || ''}`;
+      }
+
       return `## Tool Result (${r.tool}):\n${JSON.stringify(r.result, null, 2)}`;
     })
     .join('\n\n---\n\n');
@@ -8291,17 +8407,24 @@ export function getToolDescriptions() {
       .filter(Boolean);
   }
 
-  // Category emoji map
+  // Category emoji map (synced with TOOL_CATEGORIES keys)
   const emoji = {
-    'General/Utility': '🔧',
-    'File & Folder': '📁',
-    'Document/Text': '📄',
+    'Core Utilities': '🔧',
+    'Document Parsing': '📄',
     'Image Processing': '🖼️',
     'Video Processing': '🎥',
     'Archive/ZIP': '📦',
-    'Dev Tools': '💻',
-    'Web/Frontend': '🌐',
+    'Developer Tools': '💻',
+    'Web & Frontend': '🌐',
+    'Database': '🗄️',
+    'API & Integrations': '🔗',
+    'AI & ML': '🧠',
+    'Security': '🔒',
     'Agent Intelligence': '🤖',
+    'File System': '📁',
+    'Content & Markdown': '📝',
+    'Analytics & Monitoring': '📊',
+    'Convenience/Alias': '⚡',
   };
 
   let desc = `## Available Tools (${TOOL_DEFINITIONS.length} capabilities)\n\n`;

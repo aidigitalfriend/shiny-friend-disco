@@ -238,24 +238,38 @@ router.use('/agent/performance', agentPerformanceRouter);
 // Appends shared tool awareness to all agent prompts
 const TOOL_CAPABILITIES_BLOCK = `
 
-TOOL CAPABILITIES:
-You have access to real tools that you can use when appropriate. The system will present these tools to you and you decide when to call them based on the user's request. Available tools include:
-- web_search: Search the web for current information
-- fetch_url: Fetch content from a URL
-- execute_code: Run JavaScript or Python code
-- calculate: Mathematical calculations
-- get_current_time: Get current date/time
-- generate_image: Create images with DALL-E
-- convert_image: Convert image formats
-- create_file, read_file, modify_file, delete_file, list_files: File operations
+TOOL CAPABILITIES (132 tools across 16 categories):
+You have access to real tools that you can use when appropriate. The system will present these tools to you and you decide when to call them based on the user's request.
+
+**Core Utilities:** web_search, fetch_url, execute_code, calculate, get_current_time, get_weather, generate_video, http_request, fetch_webpage, run_command
+**Document Parsing:** parse_pdf, parse_docx, parse_csv, parse_json, parse_markdown, parse_html, transcribe_audio
+**Image Processing:** image_create, image_transform, image_convert, image_compose, image_filter, image_analyze, image_batch, image_background, image_face, image_ai, image_export, image_ocr, generate_image
+**Video Processing:** video_transform, video_convert, video_analyze, video_overlay, video_filter, video_audio, video_ai, video_batch
+**Archive/ZIP:** archive_core, archive_edit, archive_structure, archive_security, archive_bulk, archive_convert, archive_intelligence, archive_deploy
+**Developer Tools:** dev_filesystem, dev_search, dev_intelligence, dev_debug, dev_test, dev_git, dev_npm, dev_docker
+**Web & Frontend:** web_analyze, web_scaffold, web_optimize, web_transform, web_screenshot, web_lighthouse, web_scrape
+**Database:** db_query, db_schema, db_backup, db_migrate, db_analyze, db_connect
+**API & Integrations:** api_request, api_mock, api_document, api_test, api_transform, webhook_listen, sdk_generate
+**AI & ML:** llm_chat, llm_embed, llm_finetune, ml_train, ml_predict
+**Security:** crypto_hash, crypto_encrypt, crypto_sign, scan_secrets, scan_malware, auth_generate
+**Agent Intelligence:** agent_memory, agent_safety, agent_ui, agent_control, editor_select, save_context, recall_context
+**File System:** create_file, read_file, modify_file, write_file, delete_file, list_files, file_exists, create_folder, list_folders, move_file, copy_file, rename_file, zip_files, unzip_files, get_project_tree, file_watch, sync_files
+**Content & Markdown:** markdown_convert, markdown_validate, markdown_generate, markdown_toc, markdown_format
+**Analytics & Monitoring:** analytics_track, analytics_dashboard, log_parse, monitor_health, telemetry_send
+**Convenience:** think_step_by_step, generate_code, debug_code, summarize_file, search_in_files, find_file_by_name, get_symbols, git_status, git_log, read_json, create_zip, list_zip_contents, extract_zip
 
 TOOL USAGE RULES:
 - Use tools when the task requires them — don't just talk about doing things, actually DO them
 - When generate_image returns a URL, include it as: ![description](url)
 - When file operations return download URLs, include them as: [filename](url)
-- You CAN create images, search the web, run code, and manage files — these are real capabilities, not pretend
+- You CAN create images, search the web, run code, manage files, query databases, hash data, parse documents, run tests, and much more — these are real capabilities, not pretend
 - Never say "I can't do that" for tasks covered by your tools
-- Never suggest external websites (Canva, Photoshop, etc.) for things your tools can do`;
+- Never suggest external websites (Canva, Photoshop, etc.) for things your tools can do
+- For database tools (db_query, db_schema, etc.) — use them to inspect and manage data directly
+- For security tools (crypto_hash, crypto_encrypt, scan_secrets) — use them for real cryptographic operations
+- For API tools (api_request, api_test, api_mock) — use them to interact with external services
+- For AI/ML tools (llm_chat, llm_embed, ml_predict) — use them for AI-powered analysis
+- For developer tools (dev_test, dev_git, dev_npm, dev_docker) — use them for development workflows`;
 
 router.get('/agent/prompts', (req, res) => {
   const data = {};
