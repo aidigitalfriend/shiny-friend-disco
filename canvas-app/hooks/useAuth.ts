@@ -21,6 +21,7 @@ interface UseAuthReturn {
   user: AuthUser | null;
   plan: PlanInfo | null;
   isLoading: boolean;
+  isReady: boolean;
   isAuthenticated: boolean;
   hasPlan: boolean;
   showThankYou: boolean;
@@ -40,6 +41,7 @@ export function useAuth(): UseAuthReturn {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isPlanChecked, setIsPlanChecked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showThankYou, setShowThankYou] = useState(false);
 
@@ -61,7 +63,7 @@ export function useAuth(): UseAuthReturn {
   }, []);
 
   const checkPlan = useCallback(async () => {
-    if (!user) { setPlan(null); return; }
+    if (!user) { setPlan(null); setIsPlanChecked(true); return; }
     try {
       const res = await fetch(`/api/agent/subscriptions/user/${user.id}?status=active`, { credentials: 'include' });
       const data = await res.json();
@@ -96,6 +98,8 @@ export function useAuth(): UseAuthReturn {
       }
     } catch {
       setPlan(null);
+    } finally {
+      setIsPlanChecked(true);
     }
   }, [user]);
 
@@ -193,6 +197,7 @@ export function useAuth(): UseAuthReturn {
     user,
     plan,
     isLoading,
+    isReady: !isLoading && (!user || isPlanChecked),
     isAuthenticated: !!user,
     hasPlan: !!plan,
     showThankYou,

@@ -55,6 +55,10 @@ import {
   Bot,
   Film,
   X,
+  LogIn,
+  CreditCard,
+  Loader2,
+  UserPlus,
 } from 'lucide-react';
 import BuildPanel from './components/editor/BuildPanel';
 import AssetBrowser from './components/sidebar/AssetBrowser';
@@ -168,6 +172,7 @@ const App: React.FC = () => {
     user: authUser,
     plan: activePlan,
     isLoading: isCheckingPlan,
+    isReady: isAuthReady,
     showThankYou,
     dismissThankYou,
     clearUser: clearAuthUser,
@@ -864,6 +869,90 @@ const App: React.FC = () => {
   return (
     <div className="flex flex-col h-screen bg-[#0a0a0a] text-gray-300 overflow-hidden">
       <Overlay active={showOverlay} onActivate={() => setShowOverlay(false)} />
+
+      {/* ===== AUTH & PLAN GATE ===== */}
+      {/* Shows after overlay dismisses, blocks app until authenticated + plan active */}
+      {!showOverlay && !isAuthReady && (
+        <div className="fixed inset-0 z-[140] bg-[#080808] flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+            <p className="text-gray-500 text-sm font-mono tracking-wider">Verifying session...</p>
+          </div>
+        </div>
+      )}
+
+      {!showOverlay && isAuthReady && !authUser && (
+        <div className="fixed inset-0 z-[140] bg-[#080808] flex items-center justify-center p-4">
+          <div className="max-w-md w-full">
+            <div className="bg-[#111] border border-white/[0.08] rounded-2xl p-8 shadow-2xl">
+              <div className="flex flex-col items-center text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center mb-6 border border-emerald-500/20">
+                  <Sparkles className="w-8 h-8 text-emerald-400" />
+                </div>
+                <h2 className="text-2xl font-bold text-white mb-2">Sign in to start building</h2>
+                <p className="text-gray-400 text-sm mb-8 leading-relaxed">
+                  Log in or create a free account to use GenCraft Pro Canvas Studio.
+                </p>
+                <div className="flex flex-col gap-3 w-full">
+                  <a
+                    href="/auth/login?redirect=/canvas-app"
+                    className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-semibold text-sm hover:from-emerald-400 hover:to-cyan-400 transition-all shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    Log In
+                  </a>
+                  <a
+                    href="/auth/signup?redirect=/canvas-app"
+                    className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border border-white/[0.12] text-gray-300 font-semibold text-sm hover:bg-white/[0.05] hover:border-white/[0.2] transition-all"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    Create Free Account
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div className="text-center mt-6">
+              <a href="/" className="text-gray-600 text-xs hover:text-gray-400 transition-colors font-mono tracking-wider">
+                &larr; Back to Home
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!showOverlay && isAuthReady && authUser && !activePlan && (
+        <div className="fixed inset-0 z-[140] bg-[#080808] flex items-center justify-center p-4">
+          <div className="max-w-md w-full">
+            <div className="bg-[#111] border border-white/[0.08] rounded-2xl p-8 shadow-2xl">
+              <div className="flex flex-col items-center text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-violet-500/20 to-indigo-500/20 rounded-2xl flex items-center justify-center mb-6 border border-violet-500/20">
+                  <CreditCard className="w-8 h-8 text-violet-400" />
+                </div>
+                <h2 className="text-2xl font-bold text-white mb-2">Get a plan to continue</h2>
+                <p className="text-gray-400 text-sm mb-2 leading-relaxed">
+                  Welcome back, <span className="text-white">{authUser.name || authUser.email}</span>!
+                </p>
+                <p className="text-gray-500 text-xs mb-8 leading-relaxed">
+                  An active subscription is required to use Canvas Studio. Choose a plan that works for you.
+                </p>
+                <a
+                  href="/overview/pricing"
+                  className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 text-white font-semibold text-sm hover:from-violet-400 hover:to-indigo-400 transition-all shadow-lg shadow-violet-500/20 hover:shadow-violet-500/30"
+                >
+                  <CreditCard className="w-4 h-4" />
+                  View Plans &amp; Pricing
+                </a>
+              </div>
+            </div>
+            <div className="text-center mt-6">
+              <a href="/" className="text-gray-600 text-xs hover:text-gray-400 transition-colors font-mono tracking-wider">
+                &larr; Back to Home
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* ===== END AUTH & PLAN GATE ===== */}
 
       {/* Thank You Toast — shows after successful Stripe checkout */}
       {showThankYou && (
