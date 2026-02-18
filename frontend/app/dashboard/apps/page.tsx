@@ -339,6 +339,7 @@ export default function AppsDashboardPage() {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [upgrading, setUpgrading] = useState(false);
+  const [actionError, setActionError] = useState('');
 
   // ── Fetch dashboard data ─────────────────────────────────
   const fetchDashboard = useCallback(async () => {
@@ -413,7 +414,7 @@ export default function AppsDashboardPage() {
         });
       }
     } catch {
-      alert('Failed to delete project');
+      setActionError('Failed to delete project');
     }
   };
 
@@ -452,11 +453,11 @@ export default function AppsDashboardPage() {
         if (directData.success) {
           fetchDashboard();
         } else {
-          alert(directData.error || 'Failed to upgrade');
+          setActionError(directData.error || 'Failed to upgrade');
         }
       }
     } catch {
-      alert('Failed to start checkout');
+      setActionError('Failed to start checkout');
     } finally {
       setUpgrading(false);
     }
@@ -475,7 +476,7 @@ export default function AppsDashboardPage() {
       });
       if (res.ok) fetchDashboard();
     } catch {
-      alert('Failed to cancel plan');
+      setActionError('Failed to cancel plan');
     }
   };
 
@@ -497,6 +498,13 @@ export default function AppsDashboardPage() {
   return (
     <ProtectedRoute>
       <div className="min-h-screen bg-slate-50">
+        {/* Action Error Banner */}
+        {actionError && (
+          <div className="bg-red-50 border-b border-red-200 px-6 py-3 flex items-center justify-between">
+            <p className="text-red-700 text-sm">{actionError}</p>
+            <button onClick={() => setActionError('')} className="text-red-500 hover:text-red-700 text-sm font-medium">Dismiss</button>
+          </div>
+        )}
         {/* Hero */}
         <section className="bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-700 text-white">
           <div className="max-w-6xl mx-auto px-6 py-12">

@@ -128,9 +128,9 @@ class ProfileService {
   ): Promise<ProfileData['preferences']> {
     try {
       const response = await fetch(
-        `${this.baseUrl}/user/profile/${userId}/preferences`,
+        `${this.baseUrl}/user/preferences/${userId}`,
         {
-          method: 'PATCH',
+          method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
           },
@@ -162,7 +162,7 @@ class ProfileService {
       formData.append('avatar', file);
 
       const response = await fetch(
-        `${this.baseUrl}/user/profile/${userId}/avatar`,
+        `${this.baseUrl}/user/avatar`,
         {
           method: 'POST',
           credentials: 'include',

@@ -138,11 +138,12 @@ export default function PreferencesPage() {
     normalizePreferences(defaultPreferences)
   );
 
-  const fetchPreferences = useCallback(async () => {
+  const fetchPreferences = useCallback(async (signal?: AbortSignal) => {
     try {
       setLoading(true);
       const response = await fetch(`/api/user/preferences/${state.user.id}`, {
         credentials: 'include',
+        signal,
       });
 
       if (response.ok) {
@@ -152,6 +153,7 @@ export default function PreferencesPage() {
         setMessage({ type: 'error', text: 'Failed to load preferences' });
       }
     } catch (error) {
+      if ((error as Error).name === 'AbortError') return;
       console.error('Error fetching preferences:', error);
       setMessage({ type: 'error', text: 'Error loading preferences' });
     } finally {
@@ -162,7 +164,9 @@ export default function PreferencesPage() {
   // Fetch preferences on mount
   useEffect(() => {
     if (state.user?.id) {
-      fetchPreferences();
+      const controller = new AbortController();
+      fetchPreferences(controller.signal);
+      return () => controller.abort();
     }
   }, [state.user, fetchPreferences]);
 

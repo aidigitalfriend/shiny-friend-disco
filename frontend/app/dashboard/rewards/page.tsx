@@ -64,7 +64,7 @@ export default function RewardsCenterPage() {
   const pointsToNextLevel = rewardsData?.pointsToNextLevel || 100;
   const badgesEarned = rewardsData?.badges?.length || 0;
   const totalBadges = 8; // Total available badges
-  const leaderboardRank = Math.max(1, Math.floor(Math.random() * 20) + 1); // Mock leaderboard ranking
+  const leaderboardRank = rewardsData?.leaderboardRank || rewardsData?.rank || 0;
 
   // Calculate level progress percentage
   const pointsThisLevel = rewardsData?.pointsThisLevel || 0;
@@ -159,7 +159,7 @@ export default function RewardsCenterPage() {
               <div className="flex items-center justify-between mb-4">
                 <ChartBarIcon className="w-8 h-8 text-green-500" />
                 <span className="text-2xl font-bold text-neural-900">
-                  #{leaderboardRank}
+                  {leaderboardRank > 0 ? `#${leaderboardRank}` : '—'}
                 </span>
               </div>
               <h3 className="text-lg font-semibold text-neural-900 mb-2">

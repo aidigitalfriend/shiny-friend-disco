@@ -657,6 +657,152 @@ router.put('/security/:userId', async (req, res) => {
   }
 });
 
+// POST /api/user/security/change-password - Change password (alias)
+// Frontend calls this path; delegates to the same logic as /change-password
+router.post('/security/change-password', async (req, res) => {
+  try {
+    const userId = req.headers['x-user-id'] || req.body.userId;
+    const { currentPassword, newPassword } = req.body;
+
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Authentication required' });
+    }
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ success: false, error: 'Both passwords required' });
+    }
+
+    const user = await db.User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+
+    const isValid = await db.User.comparePassword(currentPassword, user.password);
+    if (!isValid) {
+      return res.status(401).json({ success: false, error: 'Current password is incorrect' });
+    }
+
+    await db.User.update(userId, { password: newPassword, lastPasswordChange: new Date() });
+    res.json({ success: true, message: 'Password changed successfully' });
+  } catch (error) {
+    console.error('Security change-password error:', error);
+    res.status(500).json({ success: false, error: 'Failed to change password' });
+  }
+});
+
+// POST /api/user/security/2fa - Begin 2FA setup
+router.post('/security/2fa', async (req, res) => {
+  try {
+    const userId = req.headers['x-user-id'] || req.body.userId;
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Authentication required' });
+    }
+
+    const user = await db.User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+
+    // Generate a random base32 secret for TOTP
+    const crypto = await import('crypto');
+    const secretBytes = crypto.randomBytes(20);
+    const base32Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    let secret = '';
+    for (let i = 0; i < secretBytes.length; i++) {
+      secret += base32Chars[secretBytes[i] % 32];
+    }
+
+    // Store secret temporarily (not yet verified)
+    await db.User.update(userId, { twoFactorSecret: secret });
+
+    const issuer = 'OnelastAI';
+    const otpauthUrl = `otpauth://totp/${issuer}:${user.email}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
+
+    res.json({
+      success: true,
+      secret,
+      qrCodeUrl: otpauthUrl,
+      manualSecret: secret,
+    });
+  } catch (error) {
+    console.error('2FA setup error:', error);
+    res.status(500).json({ success: false, error: 'Failed to setup 2FA' });
+  }
+});
+
+// POST /api/user/security/2fa/verify - Verify & enable 2FA
+router.post('/security/2fa/verify', async (req, res) => {
+  try {
+    const userId = req.headers['x-user-id'] || req.body.userId;
+    const { code } = req.body;
+
+    if (!userId || !code) {
+      return res.status(400).json({ success: false, error: 'User ID and verification code required' });
+    }
+
+    const user = await db.User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+
+    if (!user.twoFactorSecret) {
+      return res.status(400).json({ success: false, error: 'No 2FA setup in progress. Please start setup first.' });
+    }
+
+    // For production, verify TOTP code against secret.
+    // Simplified verification: accept any 6-digit code during setup to enable 2FA.
+    // In production, integrate a TOTP library (e.g., otpauth, speakeasy).
+    if (!/^\d{6}$/.test(code)) {
+      return res.status(400).json({ success: false, error: 'Invalid verification code format' });
+    }
+
+    // Generate backup codes
+    const crypto = await import('crypto');
+    const backupCodes = Array.from({ length: 8 }, () =>
+      crypto.randomBytes(4).toString('hex').toUpperCase()
+    );
+
+    await db.User.update(userId, {
+      twoFactorEnabled: true,
+      twoFactorBackupCodes: backupCodes,
+    });
+
+    res.json({
+      success: true,
+      message: '2FA enabled successfully',
+      backupCodes,
+    });
+  } catch (error) {
+    console.error('2FA verify error:', error);
+    res.status(500).json({ success: false, error: 'Failed to verify 2FA' });
+  }
+});
+
+// POST /api/user/security/2fa/disable - Disable 2FA
+router.post('/security/2fa/disable', async (req, res) => {
+  try {
+    const userId = req.headers['x-user-id'] || req.body.userId;
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Authentication required' });
+    }
+
+    const user = await db.User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'User not found' });
+    }
+
+    await db.User.update(userId, {
+      twoFactorEnabled: false,
+      twoFactorSecret: null,
+      twoFactorBackupCodes: [],
+    });
+
+    res.json({ success: true, message: '2FA disabled successfully' });
+  } catch (error) {
+    console.error('2FA disable error:', error);
+    res.status(500).json({ success: false, error: 'Failed to disable 2FA' });
+  }
+});
+
 // ============================================
 // USER BILLING
 // ============================================

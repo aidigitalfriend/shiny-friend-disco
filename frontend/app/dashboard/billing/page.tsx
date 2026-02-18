@@ -87,11 +87,11 @@ export default function BillingPage() {
         await fetchSubscriptions();
       } else {
         const errorData = await response.json();
-        alert(errorData.message || 'Failed to cancel subscription');
+        setError(errorData.message || 'Failed to cancel subscription');
       }
     } catch (err) {
       console.error('Error cancelling subscription:', err);
-      alert('Error cancelling subscription. Please try again.');
+      setError('Error cancelling subscription. Please try again.');
     } finally {
       setCancellingId(null);
       setSelectedSub(null);

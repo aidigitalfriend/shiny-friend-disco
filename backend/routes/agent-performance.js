@@ -48,10 +48,10 @@ function calculateTrend(current, previous) {
   };
 }
 
-router.get('/performance/:agentId', async (req, res) => {
+router.get('/:agentId', async (req, res) => {
   try {
-    const sessionId = req.cookies.get('session_id')?.value ||
-                      req.cookies.get('sessionId')?.value;
+    const sessionId = req.cookies?.session_id ||
+                      req.cookies?.sessionId;
     if (!sessionId) {
       return res.status(401).json({ message: 'No session ID' });
     }
@@ -301,6 +301,97 @@ router.get('/performance/:agentId', async (req, res) => {
     res.status(500).json(
       { message: 'Internal server error', error: String(error) }
     );
+  }
+});
+
+// GET /api/agent/performance/overview — aggregate metrics across all agents
+router.get('/overview', async (req, res) => {
+  try {
+    const sessionId = req.cookies?.session_id || req.cookies?.sessionId;
+    if (!sessionId) {
+      return res.status(401).json({ success: false, message: 'No session ID' });
+    }
+
+    const sessionUser = await prisma.user.findFirst({
+      where: { sessionId, sessionExpiry: { gt: new Date() } },
+    });
+    if (!sessionUser) {
+      return res.status(401).json({ success: false, message: 'Invalid or expired session' });
+    }
+
+    const userId = sessionUser.id;
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+    // Aggregate conversations across all agents for this user
+    const conversations = await prisma.conversation.findMany({
+      where: { userId, createdAt: { gte: thirtyDaysAgo } },
+      select: {
+        agentId: true,
+        createdAt: true,
+        responseTime: true,
+        satisfaction: true,
+        messages: { select: { role: true } },
+      },
+    });
+
+    // Group by agent
+    const agentStats = {};
+    for (const conv of conversations) {
+      const aid = conv.agentId || 'default';
+      if (!agentStats[aid]) {
+        agentStats[aid] = { total: 0, responseTimes: [], satisfactions: [], messages: 0 };
+      }
+      agentStats[aid].total += 1;
+      if (conv.responseTime) agentStats[aid].responseTimes.push(conv.responseTime);
+      if (conv.satisfaction) agentStats[aid].satisfactions.push(conv.satisfaction);
+      agentStats[aid].messages += (conv.messages?.length || 0);
+    }
+
+    const agents = Object.entries(agentStats).map(([agentId, stats]) => {
+      const meta = resolveAgent(agentId);
+      const avgResponse = stats.responseTimes.length
+        ? (stats.responseTimes.reduce((a, b) => a + b, 0) / stats.responseTimes.length).toFixed(1)
+        : '—';
+      const avgSatisfaction = stats.satisfactions.length
+        ? (stats.satisfactions.reduce((a, b) => a + b, 0) / stats.satisfactions.length).toFixed(1)
+        : '—';
+      return {
+        agentId,
+        name: meta.name,
+        type: meta.type,
+        avatar: meta.avatar,
+        conversations: stats.total,
+        avgResponseTime: avgResponse !== '—' ? `${avgResponse}s` : '—',
+        satisfaction: avgSatisfaction !== '—' ? `${avgSatisfaction}/5` : '—',
+        messages: stats.messages,
+      };
+    });
+
+    // Global aggregates
+    const allResponseTimes = conversations
+      .filter(c => c.responseTime)
+      .map(c => c.responseTime);
+    const allSatisfactions = conversations
+      .filter(c => c.satisfaction)
+      .map(c => c.satisfaction);
+
+    const overview = {
+      totalConversations: conversations.length,
+      totalAgents: Object.keys(agentStats).length,
+      avgResponseTime: allResponseTimes.length
+        ? `${(allResponseTimes.reduce((a, b) => a + b, 0) / allResponseTimes.length).toFixed(1)}s`
+        : '—',
+      avgSatisfaction: allSatisfactions.length
+        ? `${(allSatisfactions.reduce((a, b) => a + b, 0) / allSatisfactions.length).toFixed(1)}/5`
+        : '—',
+      agents,
+      dataRefreshed: new Date().toISOString(),
+    };
+
+    res.json({ success: true, data: overview });
+  } catch (error) {
+    console.error('Agent performance overview error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
   }
 });
 
