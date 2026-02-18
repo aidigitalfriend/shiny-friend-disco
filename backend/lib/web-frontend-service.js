@@ -1540,17 +1540,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function checkAuth() {
     try {
-      const token = localStorage.getItem('token');
-      if (!token) { setLoading(false); return; }
-      
       const res = await fetch('/api/auth/me', {
-        headers: { Authorization: \`Bearer \${token}\` },
+        credentials: 'include',
       });
       if (res.ok) {
         const data = await res.json();
         setUser(data.user);
-      } else {
-        localStorage.removeItem('token');
       }
     } catch (err) {
       console.error('Auth check failed:', err);
@@ -1563,11 +1558,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ email, password }),
     });
     if (!res.ok) throw new Error('Login failed');
     const data = await res.json();
-    localStorage.setItem('token', data.token);
     setUser(data.user);
   }
 
@@ -1575,16 +1570,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await fetch('/api/auth/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ email, password, name }),
     });
     if (!res.ok) throw new Error('Signup failed');
     const data = await res.json();
-    localStorage.setItem('token', data.token);
     setUser(data.user);
   }
 
-  function logout() {
-    localStorage.removeItem('token');
+  async function logout() {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
     setUser(null);
   }
 
@@ -1722,9 +1717,7 @@ export function LoginForm() {
         code +=
           'async function request<T>(method: string, path: string, body?: any, options?: RequestOptions): Promise<T> {\n';
         code +=
-          "  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;\n";
-        code +=
-          "  const res = await fetch(`${BASE_URL}${path}`, {\n    method,\n    headers: {\n      'Content-Type': 'application/json',\n      ...(token ? { Authorization: `Bearer ${token}` } : {}),\n      ...options?.headers,\n    },\n    ...(body ? { body: JSON.stringify(body) } : {}),\n    signal: options?.signal,\n  });\n";
+          "  const res = await fetch(`${BASE_URL}${path}`, {\n    method,\n    headers: {\n      'Content-Type': 'application/json',\n      ...options?.headers,\n    },\n    credentials: 'include',\n    ...(body ? { body: JSON.stringify(body) } : {}),\n    signal: options?.signal,\n  });\n";
         code +=
           '  if (!res.ok) {\n    const error = await res.json().catch(() => ({ message: res.statusText }));\n    throw new Error(error.message || `Request failed: ${res.status}`);\n  }\n  return res.json();\n}\n\n';
 
@@ -2243,8 +2236,9 @@ export function ThemeProvider({ children, defaultTheme = 'system' }: { children:
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
-    const stored = localStorage.getItem('theme') as Theme | null;
-    if (stored) setTheme(stored);
+    // Load theme from cookie or server preference
+    const match = document.cookie.match(/(?:^|;\\s*)site_theme=([^;]+)/);
+    if (match) setTheme(match[1] as Theme);
   }, []);
 
   useEffect(() => {
@@ -2260,7 +2254,8 @@ export function ThemeProvider({ children, defaultTheme = 'system' }: { children:
     root.classList.remove('light', 'dark');
     root.classList.add(resolved);
     setResolvedTheme(resolved);
-    localStorage.setItem('theme', theme);
+    // Persist theme to cookie (accessible server-side)
+    document.cookie = \`site_theme=\${theme};path=/;max-age=31536000;SameSite=Lax\`;
   }, [theme]);
 
   // Listen for system theme changes

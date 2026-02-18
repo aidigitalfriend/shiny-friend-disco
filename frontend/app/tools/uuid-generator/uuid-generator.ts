@@ -1216,12 +1216,16 @@ export class UUIDGeneratorLogic {
   }
 
   /**
-   * Storage methods
+   * Storage methods — DB-backed via /api/user/preferences/tool-state
    */
   private async loadHistory(): Promise<UUIDHistory[]> {
     try {
-      const stored = localStorage.getItem('uuid_generator_history');
-      return stored ? JSON.parse(stored) : [];
+      const res = await fetch('/api/user/preferences/tool-state/uuid_generator', { credentials: 'include' });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data?.history || [];
+      }
+      return [];
     } catch (error) {
       console.error('Error loading history:', error);
       return [];
@@ -1230,8 +1234,12 @@ export class UUIDGeneratorLogic {
 
   private async loadFavorites(): Promise<string[]> {
     try {
-      const stored = localStorage.getItem('uuid_generator_favorites');
-      return stored ? JSON.parse(stored) : [];
+      const res = await fetch('/api/user/preferences/tool-state/uuid_generator', { credentials: 'include' });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data?.favorites || [];
+      }
+      return [];
     } catch (error) {
       console.error('Error loading favorites:', error);
       return [];
@@ -1240,8 +1248,12 @@ export class UUIDGeneratorLogic {
 
   private async loadSettings(): Promise<Partial<UUIDSettings> | null> {
     try {
-      const stored = localStorage.getItem('uuid_generator_settings');
-      return stored ? JSON.parse(stored) : null;
+      const res = await fetch('/api/user/preferences/tool-state/uuid_generator', { credentials: 'include' });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data?.settings || null;
+      }
+      return null;
     } catch (error) {
       console.error('Error loading settings:', error);
       return null;
@@ -1264,10 +1276,12 @@ export class UUIDGeneratorLogic {
 
   private saveHistory(): void {
     try {
-      localStorage.setItem(
-        'uuid_generator_history',
-        JSON.stringify(this.state.history)
-      );
+      fetch('/api/user/preferences/tool-state/uuid_generator', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ history: this.state.history }),
+      }).catch(err => console.error('Error saving history:', err));
     } catch (error) {
       console.error('Error saving history:', error);
     }
@@ -1275,10 +1289,12 @@ export class UUIDGeneratorLogic {
 
   private saveFavorites(): void {
     try {
-      localStorage.setItem(
-        'uuid_generator_favorites',
-        JSON.stringify(this.state.favorites)
-      );
+      fetch('/api/user/preferences/tool-state/uuid_generator', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ favorites: this.state.favorites }),
+      }).catch(err => console.error('Error saving favorites:', err));
     } catch (error) {
       console.error('Error saving favorites:', error);
     }
@@ -1286,10 +1302,12 @@ export class UUIDGeneratorLogic {
 
   private saveSettings(): void {
     try {
-      localStorage.setItem(
-        'uuid_generator_settings',
-        JSON.stringify(this.state.settings)
-      );
+      fetch('/api/user/preferences/tool-state/uuid_generator', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ settings: this.state.settings }),
+      }).catch(err => console.error('Error saving settings:', err));
     } catch (error) {
       console.error('Error saving settings:', error);
     }

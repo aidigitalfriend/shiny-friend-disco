@@ -7,18 +7,37 @@ export default function ThemeToggle() {
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    // Check if user has a theme preference stored
-    const storedTheme = localStorage.getItem('theme');
+    // Load theme from DB, fallback to system preference
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     
-    const shouldBeDark = storedTheme === 'dark' || (!storedTheme && prefersDark);
-    setIsDark(shouldBeDark);
-    
-    if (shouldBeDark) {
+    // Apply system preference immediately to avoid flash
+    if (prefersDark) {
       document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+      setIsDark(true);
     }
+
+    // Then load from DB (overrides system preference if available)
+    (async () => {
+      try {
+        const res = await fetch('/api/user/preferences', { credentials: 'include' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data?.siteTheme) {
+            const dbTheme = json.data.siteTheme;
+            const shouldBeDark = dbTheme === 'dark';
+            setIsDark(shouldBeDark);
+            if (shouldBeDark) {
+              document.documentElement.classList.add('dark');
+            } else {
+              document.documentElement.classList.remove('dark');
+            }
+            return;
+          }
+        }
+      } catch {
+        // Fallback to system preference (already applied)
+      }
+    })();
   }, []);
 
   const toggleTheme = () => {
@@ -31,7 +50,6 @@ export default function ThemeToggle() {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('theme', themeStr);
     // Persist to DB
     fetch('/api/user/preferences/site-theme', {
       method: 'PUT',

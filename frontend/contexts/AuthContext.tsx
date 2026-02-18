@@ -275,14 +275,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('❌ Logout error:', error);
     } finally {
-      // Clear local user data
+      // Clear in-memory user data
       secureAuthStorage.clearUser();
       
-      // Clear any other localStorage items
+      // Clear sessionStorage (2FA temp tokens etc.)
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('auth_user');
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
         sessionStorage.clear();
       }
       

@@ -898,8 +898,12 @@ export class DomainReputationLogic {
 
   private async loadScanHistory(): Promise<ScanRecord[]> {
     try {
-      const stored = localStorage.getItem('domain_reputation_history');
-      return stored ? JSON.parse(stored) : [];
+      const res = await fetch('/api/user/preferences/tool-state/domain_reputation', { credentials: 'include' });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data?.history || [];
+      }
+      return [];
     } catch (error) {
       console.error('Error loading scan history:', error);
       return [];
@@ -908,8 +912,12 @@ export class DomainReputationLogic {
 
   private async loadWatchlist(): Promise<string[]> {
     try {
-      const stored = localStorage.getItem('domain_reputation_watchlist');
-      return stored ? JSON.parse(stored) : [];
+      const res = await fetch('/api/user/preferences/tool-state/domain_reputation', { credentials: 'include' });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data?.watchlist || [];
+      }
+      return [];
     } catch (error) {
       console.error('Error loading watchlist:', error);
       return [];
@@ -918,8 +926,12 @@ export class DomainReputationLogic {
 
   private async loadAlerts(): Promise<SecurityAlert[]> {
     try {
-      const stored = localStorage.getItem('domain_reputation_alerts');
-      return stored ? JSON.parse(stored) : [];
+      const res = await fetch('/api/user/preferences/tool-state/domain_reputation', { credentials: 'include' });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data?.alerts || [];
+      }
+      return [];
     } catch (error) {
       console.error('Error loading alerts:', error);
       return [];
@@ -928,8 +940,12 @@ export class DomainReputationLogic {
 
   private async loadSettings(): Promise<Partial<ReputationSettings> | null> {
     try {
-      const stored = localStorage.getItem('domain_reputation_settings');
-      return stored ? JSON.parse(stored) : null;
+      const res = await fetch('/api/user/preferences/tool-state/domain_reputation', { credentials: 'include' });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data?.settings || null;
+      }
+      return null;
     } catch (error) {
       console.error('Error loading settings:', error);
       return null;
@@ -938,10 +954,12 @@ export class DomainReputationLogic {
 
   private saveScanHistory(): void {
     try {
-      localStorage.setItem(
-        'domain_reputation_history',
-        JSON.stringify(this.state.scanHistory)
-      );
+      fetch('/api/user/preferences/tool-state/domain_reputation', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ history: this.state.scanHistory }),
+      }).catch(err => console.error('Error saving scan history:', err));
     } catch (error) {
       console.error('Error saving scan history:', error);
     }
@@ -949,10 +967,12 @@ export class DomainReputationLogic {
 
   private saveWatchlist(): void {
     try {
-      localStorage.setItem(
-        'domain_reputation_watchlist',
-        JSON.stringify(this.state.watchlist)
-      );
+      fetch('/api/user/preferences/tool-state/domain_reputation', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ watchlist: this.state.watchlist }),
+      }).catch(err => console.error('Error saving watchlist:', err));
     } catch (error) {
       console.error('Error saving watchlist:', error);
     }
@@ -960,10 +980,12 @@ export class DomainReputationLogic {
 
   private saveAlerts(): void {
     try {
-      localStorage.setItem(
-        'domain_reputation_alerts',
-        JSON.stringify(this.state.alerts)
-      );
+      fetch('/api/user/preferences/tool-state/domain_reputation', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ alerts: this.state.alerts }),
+      }).catch(err => console.error('Error saving alerts:', err));
     } catch (error) {
       console.error('Error saving alerts:', error);
     }
@@ -971,10 +993,12 @@ export class DomainReputationLogic {
 
   private saveSettings(): void {
     try {
-      localStorage.setItem(
-        'domain_reputation_settings',
-        JSON.stringify(this.state.settings)
-      );
+      fetch('/api/user/preferences/tool-state/domain_reputation', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ settings: this.state.settings }),
+      }).catch(err => console.error('Error saving settings:', err));
     } catch (error) {
       console.error('Error saving settings:', error);
     }

@@ -133,7 +133,7 @@ Many services allow users to opt out of arbitration within a specified period (t
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Terms of Service</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
-            Last updated: November 6, 2025 • Effective Date: November 6, 2025
+            Last updated: February 18, 2026 • Effective Date: February 18, 2026
           </p>
         </div>
       </section>
@@ -153,13 +153,29 @@ Many services allow users to opt out of arbitration within a specified period (t
                 className="text-blue-600 hover:text-blue-700 underline"
               >
                 onelastai.co
+              </a>{' '}
+              or{' '}
+              <a
+                href="https://maula.dev"
+                className="text-blue-600 hover:text-blue-700 underline"
+              >
+                maula.dev
               </a>
-              , you agree to be bound by these Terms of Service ("Terms"), our{' '}
+              , including all sub-applications (Canvas App, Canvas Studio, GenCraft Pro,
+              and Maula Editor), you agree to be bound by these Terms of Service
+              ("Terms"), our{' '}
               <a
                 href="/legal/privacy-policy"
                 className="text-blue-600 hover:text-blue-700 underline"
               >
                 Privacy Policy
+              </a>
+              ,{' '}
+              <a
+                href="/legal/cookie-policy"
+                className="text-blue-600 hover:text-blue-700 underline"
+              >
+                Cookie Policy
               </a>
               , and all applicable laws and regulations.
             </p>
@@ -190,44 +206,94 @@ Many services allow users to opt out of arbitration within a specified period (t
               2. Service Description
             </h2>
             <p className="text-neural-700 mb-4">
-              One Last AI provides a global multi-agent AI platform featuring:
+              One Last AI operates a multi-application AI development platform
+              across <strong>onelastai.co</strong> and <strong>maula.dev</strong>,
+              offering <strong>268 AI-powered tools</strong> across <strong>39 categories</strong>.
+              Our platform includes the following applications:
             </p>
-            <div className="grid md:grid-cols-2 gap-4">
-              <div className="bg-neural-50 rounded-xl p-4 border border-neural-200">
-                <h3 className="font-semibold text-blue-700 mb-2">
-                  🤖 AI Agents
-                </h3>
-                <p className="text-neural-600 text-sm">
-                  Specialized AI personalities for various industries and use
-                  cases
+
+            <div className="space-y-4 mb-6">
+              <div className="bg-neural-50 rounded-xl p-5 border border-neural-200">
+                <h3 className="font-semibold text-blue-700 mb-2">🧠 Neural Chat &amp; Canvas App</h3>
+                <p className="text-neural-600 text-sm mb-1">
+                  Real-time AI chat with an in-conversation code overlay ("Canvas")
+                  for generating, editing, previewing, and deploying full-stack web
+                  applications — React, Next.js, HTML/CSS/JS, and more.
                 </p>
+                <p className="text-neural-500 text-xs">Accessible at: onelastai.co → Neural Chat → Canvas</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-4 border border-neural-200">
-                <h3 className="font-semibold text-blue-700 mb-2">
-                  🛠️ Developer Tools
-                </h3>
-                <p className="text-neural-600 text-sm">
-                  Network utilities, WHOIS lookups, domain research, and more
+              <div className="bg-neural-50 rounded-xl p-5 border border-neural-200">
+                <h3 className="font-semibold text-blue-700 mb-2">🎨 Canvas Studio</h3>
+                <p className="text-neural-600 text-sm mb-1">
+                  Standalone browser-based IDE with a VS Code–like interface for
+                  AI-assisted code generation, multi-file project management, live
+                  preview, and one-click deployment to Vercel, Netlify, GitHub, or AWS.
                 </p>
+                <p className="text-neural-500 text-xs">Stack: React 19 · TypeScript · Vite 6 · Zustand · Monaco Editor</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-4 border border-neural-200">
-                <h3 className="font-semibold text-blue-700 mb-2">
-                  🗣️ Voice Interaction
-                </h3>
-                <p className="text-neural-600 text-sm">
-                  Emotional text-to-speech with 15+ voices and mood
-                  customization
+              <div className="bg-neural-50 rounded-xl p-5 border border-neural-200">
+                <h3 className="font-semibold text-blue-700 mb-2">🎬 GenCraft Pro</h3>
+                <p className="text-neural-600 text-sm mb-1">
+                  AI creative studio for video generation (fal.ai / Minimax),
+                  image creation (DALL·E 3, Stable Diffusion), audio synthesis
+                  (OpenAI TTS), and multi-model text completion.
                 </p>
+                <p className="text-neural-500 text-xs">Accessible at: onelastai.co → /gen-craft-pro/</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-4 border border-neural-200">
-                <h3 className="font-semibold text-blue-700 mb-2">
-                  💬 Community Platform
-                </h3>
-                <p className="text-neural-600 text-sm">
-                  Connect with other users, share ideas, and collaborate
+              <div className="bg-neural-50 rounded-xl p-5 border border-neural-200">
+                <h3 className="font-semibold text-blue-700 mb-2">✍️ Maula Editor (maula.dev)</h3>
+                <p className="text-neural-600 text-sm mb-1">
+                  Lightweight AI code editor focused on fast prototyping. Shares
+                  the same backend (268 tools, 39 categories) with the primary
+                  platform and uses the same credit system.
                 </p>
+                <p className="text-neural-500 text-xs">Stack: React 19 · TypeScript · Vite 6 · Zustand · Monaco Editor</p>
               </div>
             </div>
+
+            <h3 className="text-xl font-semibold mb-3 text-neural-900">2.1 AI Provider Network</h3>
+            <p className="text-neural-700 mb-3">
+              Our services process your prompts and code through the following
+              third-party AI providers, each with their own data handling policies:
+            </p>
+            <div className="overflow-x-auto mb-4">
+              <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                <thead>
+                  <tr className="bg-neural-100 text-neural-900">
+                    <th className="text-left p-3 border border-neural-200 font-semibold">Provider</th>
+                    <th className="text-left p-3 border border-neural-200 font-semibold">Models Used</th>
+                  </tr>
+                </thead>
+                <tbody className="text-neural-700">
+                  <tr><td className="p-3 border border-neural-200">Anthropic</td><td className="p-3 border border-neural-200">Claude Sonnet 4, Opus 4, Haiku</td></tr>
+                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">OpenAI</td><td className="p-3 border border-neural-200">GPT-4o, GPT-4o Mini, TTS, DALL·E 3</td></tr>
+                  <tr><td className="p-3 border border-neural-200">Google</td><td className="p-3 border border-neural-200">Gemini 2.5 Pro, Gemini 2.5 Flash</td></tr>
+                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Mistral AI</td><td className="p-3 border border-neural-200">Mistral Large, Codestral</td></tr>
+                  <tr><td className="p-3 border border-neural-200">xAI</td><td className="p-3 border border-neural-200">Grok 3, Grok 3 Mini</td></tr>
+                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Groq</td><td className="p-3 border border-neural-200">LLaMA 3.3 70B (speed-optimized)</td></tr>
+                  <tr><td className="p-3 border border-neural-200">fal.ai / Minimax</td><td className="p-3 border border-neural-200">Video generation models</td></tr>
+                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Azure AI Vision</td><td className="p-3 border border-neural-200">Image-to-code analysis</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 className="text-xl font-semibold mb-3 text-neural-900">2.2 Credit-Based Billing</h3>
+            <p className="text-neural-700 mb-3">
+              AI tool usage is metered via a credit system. Each AI request
+              consumes credits based on the model, token count, and tool complexity.
+              Credit balances, transaction history, and billing records are stored
+              in your account. Payments are processed through Stripe (PCI DSS Level 1
+              compliant) — your card details never touch our servers.
+            </p>
+
+            <h3 className="text-xl font-semibold mb-3 text-neural-900">2.3 Sandbox Code Execution</h3>
+            <p className="text-neural-700 mb-3">
+              Code generated through Canvas Studio and Canvas App may be executed
+              in isolated AWS ECS Fargate sandbox containers. Each session receives
+              a dedicated container with no network access to internal systems.
+              You are solely responsible for any code you choose to execute or deploy.
+            </p>
+
             <p className="text-neural-500 mt-4 text-sm">
               We reserve the right to modify, suspend, or discontinue any aspect
               of our services at any time without notice.
@@ -339,7 +405,25 @@ Many services allow users to opt out of arbitration within a specified period (t
                   <li>
                     Ensuring your account information is accurate and current
                   </li>
+                  <li>
+                    Safeguarding any third-party credentials you store on the
+                    platform (deploy tokens, API keys, user secrets). While we
+                    encrypt these with AES-256-GCM and store them in a separate
+                    database table, you remain responsible for the security
+                    of your own provider accounts.
+                  </li>
                 </ul>
+
+                <div className="bg-blue-50 rounded-xl p-4 border border-blue-200 mt-4">
+                  <h4 className="font-semibold text-blue-800 mb-2">🔒 Security Measures</h4>
+                  <p className="text-neural-700 text-sm">
+                    Accounts are protected by a three-tier lockout policy:
+                    5 failed attempts → 15 min lock, 10 → 24 hr lock, 20 → permanent
+                    lock pending manual review. Passwords are hashed with bcrypt/scrypt
+                    and never stored in plaintext. Sessions use JWT (HMAC-SHA256)
+                    with HTTP-only Secure cookies.
+                  </p>
+                </div>
               </div>
 
               <div>
@@ -432,6 +516,25 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
                 <p className="text-neural-700">
+                  ❌ Deploy malicious, illegal, or resource-abusive code through
+                  Canvas Studio, Canvas App, or sandbox execution environments
+                </p>
+              </div>
+              <div className="bg-red-50 rounded-xl p-4 border border-red-200">
+                <p className="text-neural-700">
+                  ❌ Use stored deploy tokens (Vercel, Netlify, GitHub, AWS) to
+                  deploy content that violates these Terms or the host platform's
+                  terms of service
+                </p>
+              </div>
+              <div className="bg-red-50 rounded-xl p-4 border border-red-200">
+                <p className="text-neural-700">
+                  ❌ Attempt to escape sandbox container isolation or access
+                  internal platform infrastructure
+                </p>
+              </div>
+              <div className="bg-red-50 rounded-xl p-4 border border-red-200">
+                <p className="text-neural-700">
                   ❌ Overload our systems or interfere with other users' access
                 </p>
               </div>
@@ -482,7 +585,9 @@ Many services allow users to opt out of arbitration within a specified period (t
                   </li>
                   <li>Right to store, process, and transmit your content</li>
                   <li>
-                    Right to use anonymized/aggregated data for AI training
+                    Right to use anonymized and aggregated data for service
+                    improvement (analytics, performance optimization). <strong>We
+                    do not use your data to train AI models.</strong>
                   </li>
                 </ul>
               </div>
@@ -497,7 +602,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 <ul className="list-disc pl-6 text-neural-700 space-y-2">
                   <li>
                     You receive a non-exclusive license to use AI-generated
-                    outputs
+                    outputs for personal and commercial purposes
                   </li>
                   <li>
                     We do not claim ownership of AI-generated content you create
@@ -509,6 +614,15 @@ Many services allow users to opt out of arbitration within a specified period (t
                   <li>
                     We do not guarantee outputs are free from third-party IP
                     claims
+                  </li>
+                  <li>
+                    Code deployed via Canvas Studio or Canvas App to third-party
+                    platforms (Vercel, Netlify, GitHub, AWS) is governed by those
+                    platforms' terms; you are responsible for compliance
+                  </li>
+                  <li>
+                    AI-generated code executed in sandbox containers is your
+                    responsibility — we do not audit or warrant generated code
                   </li>
                 </ul>
               </div>
@@ -537,6 +651,66 @@ Many services allow users to opt out of arbitration within a specified period (t
                   </a>
                 </p>
               </div>
+            </div>
+          </section>
+
+          {/* AI-Specific Data Terms */}
+          <section className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 border border-green-200">
+            <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+              6.5 AI Data Processing Terms
+            </h2>
+
+            <div className="bg-white rounded-xl p-6 mb-6 border border-green-200 shadow-sm">
+              <h3 className="text-xl font-bold text-neural-900 mb-3">
+                🛡️ What We Send to AI Providers
+              </h3>
+              <p className="text-neural-700 mb-4">
+                When you use AI features, we send the following to the relevant
+                third-party provider:
+              </p>
+              <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <li>
+                  <strong>Sent:</strong> Your text prompts, code files in the
+                  current project, and conversation history
+                </li>
+                <li>
+                  <strong>Never sent:</strong> Your email address, password,
+                  stored credentials/deploy tokens, payment information, or
+                  personal identifiers
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-white rounded-xl p-6 mb-6 border border-green-200 shadow-sm">
+              <h3 className="text-xl font-bold text-neural-900 mb-3">
+                🔒 AI Training Disclosure
+              </h3>
+              <p className="text-neural-700 mb-3">
+                <strong>We do not use your data to train AI models.</strong>{' '}
+                Your prompts and generated outputs are processed solely to
+                provide the requested service. Third-party AI providers may
+                retain API request data per their own policies (typically
+                30 days or less) — see their privacy policies for details.
+              </p>
+              <p className="text-neural-700">
+                Anthropic, our primary provider, does not use API data for
+                model training. We encourage you to review each provider's
+                data processing terms.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-xl p-6 border border-green-200 shadow-sm">
+              <h3 className="text-xl font-bold text-neural-900 mb-3">
+                ⚡ Agent Memory System
+              </h3>
+              <p className="text-neural-700">
+                AI agents may store contextual memories (key preferences,
+                project context, coding patterns) to improve future
+                interactions. These memories are stored server-side in
+                PostgreSQL, linked to your account, and deletable at any time.
+                Memory data is never shared with other users or used for
+                training.
+              </p>
             </div>
           </section>
 
@@ -677,8 +851,8 @@ Many services allow users to opt out of arbitration within a specified period (t
                   8.3 Governing Law
                 </h3>
                 <p className="text-neural-700">
-                  These Terms are governed by the laws of [Your Jurisdiction],
-                  without regard to conflict of law principles.
+                  These Terms are governed by the laws of the State of California,
+                  United States, without regard to conflict of law principles.
                 </p>
               </div>
             </div>
@@ -716,12 +890,30 @@ Many services allow users to opt out of arbitration within a specified period (t
                 </strong>
               </p>
               <p>
-                Email:{' '}
+                Legal:{' '}
                 <a
                   href="mailto:legal@onelastai.co"
                   className="text-white hover:text-blue-200 underline"
                 >
                   legal@onelastai.co
+                </a>
+              </p>
+              <p>
+                Privacy:{' '}
+                <a
+                  href="mailto:privacy@onelastai.co"
+                  className="text-white hover:text-blue-200 underline"
+                >
+                  privacy@onelastai.co
+                </a>
+              </p>
+              <p>
+                Data Protection Officer:{' '}
+                <a
+                  href="mailto:dpo@onelastai.co"
+                  className="text-white hover:text-blue-200 underline"
+                >
+                  dpo@onelastai.co
                 </a>
               </p>
               <p>
@@ -743,12 +935,19 @@ Many services allow users to opt out of arbitration within a specified period (t
                 </a>
               </p>
               <p>
-                Website:{' '}
+                Websites:{' '}
                 <a
                   href="https://onelastai.co"
                   className="text-white hover:text-blue-200 underline"
                 >
-                  https://onelastai.co
+                  onelastai.co
+                </a>
+                {' '}•{' '}
+                <a
+                  href="https://maula.dev"
+                  className="text-white hover:text-blue-200 underline"
+                >
+                  maula.dev
                 </a>
               </p>
             </div>

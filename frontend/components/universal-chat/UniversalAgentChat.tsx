@@ -661,28 +661,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   // Which panel is open above input: 'quick-actions' | 'stats' | 'memory' | null (collapsed)
   const [activePanel, setActivePanel] = useState<'quick-actions' | 'stats' | 'memory' | 'export' | 'shortcuts' | 'emoji' | null>(null);
 
-  // Memory settings — loaded from DB with localStorage as cache/fallback
-  const [memorySettings, setMemorySettings] = useState<MemorySettings>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('agent-memory-settings');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          return {
-            enabled: parsed.enabled ?? true,
-            userName: parsed.userName ?? '',
-            language: parsed.language ?? '',
-            gender: parsed.gender ?? '',
-            dateOfBirth: parsed.dateOfBirth ?? '',
-            memories: Array.isArray(parsed.memories) ? parsed.memories : [],
-          };
-        }
-      } catch {}
-    }
-    return { enabled: true, userName: '', language: '', gender: '', dateOfBirth: '', memories: [] };
+  // Memory settings — loaded from DB only (no localStorage)
+  const [memorySettings, setMemorySettings] = useState<MemorySettings>({
+    enabled: true, userName: '', language: '', gender: '', dateOfBirth: '', memories: [],
   });
 
-  // Load memory from database on mount (overrides localStorage if available)
+  // Load memory from database on mount
   const memoryLoadedRef = useRef(false);
   useEffect(() => {
     if (memoryLoadedRef.current) return;
@@ -702,11 +686,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               memories: Array.isArray(json.data.memories) ? json.data.memories : [],
             };
             setMemorySettings(dbSettings);
-            try { localStorage.setItem('agent-memory-settings', JSON.stringify(dbSettings)); } catch {}
           }
         }
       } catch {
-        // Fallback to localStorage (already loaded in initializer)
+        // Keep defaults
       }
     })();
   }, []);
@@ -714,8 +697,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   // Debounced save to database
   const memorySaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveMemoryToDb = useCallback((settings: MemorySettings) => {
-    // Always save to localStorage immediately
-    try { localStorage.setItem('agent-memory-settings', JSON.stringify(settings)); } catch {}
     // Debounce DB save (500ms)
     if (memorySaveTimerRef.current) clearTimeout(memorySaveTimerRef.current);
     memorySaveTimerRef.current = setTimeout(async () => {
@@ -727,7 +708,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           body: JSON.stringify(settings),
         });
       } catch {
-        // Silent fail — localStorage has the data
+        // Silent fail
       }
     }, 500);
   }, []);
@@ -1051,25 +1032,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     model: agent.aiProvider?.model || 'claude-sonnet-4-20250514',
   });
 
-  // Load persisted settings per agent (from DB with localStorage fallback)
+  // Load persisted settings per agent (from DB only — no localStorage)
   const settingsLoadedRef = useRef(false);
   useEffect(() => {
     if (typeof window === 'undefined') return;
     setHasSpeechRecognition(!!getSpeechRecognition());
 
-    // Load from localStorage first (instant)
-    const saved = localStorage.getItem(`agent-settings-${agent.id}`);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        const { provider: _p, model: _m, ...safeSettings } = parsed;
-        setSettings((prev) => ({ ...prev, ...safeSettings }));
-      } catch (err) {
-        console.error('Failed to parse saved settings', err);
-      }
-    }
-
-    // Then load from DB (overrides localStorage if available)
+    // Load from DB
     if (!settingsLoadedRef.current) {
       settingsLoadedRef.current = true;
       (async () => {
@@ -1081,8 +1050,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               const dbSettings = json.data.agentSettings[agent.id];
               const { provider: _p, model: _m, ...safeSettings } = dbSettings;
               setSettings((prev) => ({ ...prev, ...safeSettings }));
-              // Sync to localStorage
-              try { localStorage.setItem(`agent-settings-${agent.id}`, JSON.stringify({ ...settings, ...safeSettings })); } catch {}
             }
             // Also load message feedback from DB
             if (json.success && json.data?.messageFeedback) {
@@ -1090,7 +1057,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             }
           }
         } catch {
-          // Fallback to localStorage (already loaded above)
+          // Keep defaults
         }
       })();
     }
@@ -1107,14 +1074,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Persist settings (localStorage + debounced DB save)
+  // Persist settings (debounced DB save only — no localStorage)
   const settingsSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    localStorage.setItem(
-      `agent-settings-${agent.id}`,
-      JSON.stringify(settings)
-    );
     // Debounced DB save
     if (settingsSaveTimerRef.current) clearTimeout(settingsSaveTimerRef.current);
     settingsSaveTimerRef.current = setTimeout(async () => {
@@ -1126,7 +1089,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           body: JSON.stringify(settings),
         });
       } catch {
-        // Silent fail — localStorage has the data
+        // Silent fail
       }
     }, 800);
   }, [settings, agent.id]);

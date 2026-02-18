@@ -745,8 +745,12 @@ export class WHOISLookupLogic {
 
   private async loadQueryHistory(): Promise<WHOISQuery[]> {
     try {
-      const stored = localStorage.getItem('whois_query_history');
-      return stored ? JSON.parse(stored) : [];
+      const res = await fetch('/api/user/preferences/tool-state/whois_lookup', { credentials: 'include' });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data?.history || [];
+      }
+      return [];
     } catch (error) {
       console.error('Error loading query history:', error);
       return [];
@@ -755,8 +759,12 @@ export class WHOISLookupLogic {
 
   private async loadFavorites(): Promise<string[]> {
     try {
-      const stored = localStorage.getItem('whois_favorites');
-      return stored ? JSON.parse(stored) : [];
+      const res = await fetch('/api/user/preferences/tool-state/whois_lookup', { credentials: 'include' });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data?.favorites || [];
+      }
+      return [];
     } catch (error) {
       console.error('Error loading favorites:', error);
       return [];
@@ -765,8 +773,12 @@ export class WHOISLookupLogic {
 
   private async loadSettings(): Promise<Partial<WHOISSettings> | null> {
     try {
-      const stored = localStorage.getItem('whois_settings');
-      return stored ? JSON.parse(stored) : null;
+      const res = await fetch('/api/user/preferences/tool-state/whois_lookup', { credentials: 'include' });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data?.settings || null;
+      }
+      return null;
     } catch (error) {
       console.error('Error loading settings:', error);
       return null;
@@ -775,10 +787,12 @@ export class WHOISLookupLogic {
 
   private saveQueryHistory(): void {
     try {
-      localStorage.setItem(
-        'whois_query_history',
-        JSON.stringify(this.state.queryHistory)
-      );
+      fetch('/api/user/preferences/tool-state/whois_lookup', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ history: this.state.queryHistory }),
+      }).catch(err => console.error('Error saving query history:', err));
     } catch (error) {
       console.error('Error saving query history:', error);
     }
@@ -786,10 +800,12 @@ export class WHOISLookupLogic {
 
   private saveFavorites(): void {
     try {
-      localStorage.setItem(
-        'whois_favorites',
-        JSON.stringify(this.state.favorites)
-      );
+      fetch('/api/user/preferences/tool-state/whois_lookup', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ favorites: this.state.favorites }),
+      }).catch(err => console.error('Error saving favorites:', err));
     } catch (error) {
       console.error('Error saving favorites:', error);
     }
@@ -797,10 +813,12 @@ export class WHOISLookupLogic {
 
   private saveSettings(): void {
     try {
-      localStorage.setItem(
-        'whois_settings',
-        JSON.stringify(this.state.settings)
-      );
+      fetch('/api/user/preferences/tool-state/whois_lookup', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ settings: this.state.settings }),
+      }).catch(err => console.error('Error saving settings:', err));
     } catch (error) {
       console.error('Error saving settings:', error);
     }

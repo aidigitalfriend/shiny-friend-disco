@@ -270,6 +270,66 @@ router.put('/ui-flags', async (req, res) => {
   }
 });
 
+// ── GET /api/user/preferences/tool-state/:toolName ──────────────
+// Load all saved state for a specific tool (history, favorites, settings, etc.)
+router.get('/tool-state/:toolName', async (req, res) => {
+  try {
+    const { toolName } = req.params;
+    if (!toolName || typeof toolName !== 'string') {
+      return res.status(400).json({ success: false, message: 'toolName is required' });
+    }
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const uiFlags = prefs ? safeJsonParse(prefs.uiFlags, {}) : {};
+    const toolState = uiFlags.toolState || {};
+    const data = toolState[toolName] || {};
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[user-preferences] tool-state GET error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to load tool state' });
+  }
+});
+
+// ── PUT /api/user/preferences/tool-state/:toolName ──────────────
+// Save / merge state for a specific tool. Body: { key: value, ... }
+router.put('/tool-state/:toolName', async (req, res) => {
+  try {
+    const { toolName } = req.params;
+    const updates = req.body; // { history: [...], settings: {...}, etc. }
+
+    if (!toolName || typeof toolName !== 'string') {
+      return res.status(400).json({ success: false, message: 'toolName is required' });
+    }
+    if (!updates || typeof updates !== 'object') {
+      return res.status(400).json({ success: false, message: 'Body must be a JSON object' });
+    }
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const uiFlags = prefs ? safeJsonParse(prefs.uiFlags, {}) : {};
+    if (!uiFlags.toolState) uiFlags.toolState = {};
+    if (!uiFlags.toolState[toolName]) uiFlags.toolState[toolName] = {};
+    Object.assign(uiFlags.toolState[toolName], updates);
+
+    await prisma.userPreferences.upsert({
+      where: { userId: req.userId },
+      update: { uiFlags: JSON.stringify(uiFlags) },
+      create: { userId: req.userId, uiFlags: JSON.stringify(uiFlags) },
+    });
+
+    res.json({ success: true, message: 'Tool state saved' });
+  } catch (error) {
+    console.error('[user-preferences] tool-state PUT error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to save tool state' });
+  }
+});
+
 // ── PUT /api/user/preferences/message-feedback ──────────────────
 // Save thumbs up/down feedback per message: { messageId: 'up' | 'down' | null }
 router.put('/message-feedback', async (req, res) => {

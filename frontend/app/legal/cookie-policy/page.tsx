@@ -112,7 +112,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Cookie Policy</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
-            Last updated: November 6, 2025 • Effective Date: November 6, 2025
+            Last updated: February 18, 2026 • Effective Date: February 18, 2026
           </p>
         </div>
       </section>
@@ -131,14 +131,22 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 <p className="text-neural-700 leading-relaxed mb-4">
                   This Cookie Policy explains how One Last AI ("we," "our," or
                   "us") uses cookies and similar tracking technologies on our
-                  website at{' '}
+                  websites at{' '}
                   <a
                     href="https://onelastai.co"
                     className="text-blue-600 hover:text-blue-700 underline"
                   >
                     onelastai.co
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href="https://maula.dev"
+                    className="text-blue-600 hover:text-blue-700 underline"
+                  >
+                    maula.dev
                   </a>
-                  .
+                  , including all sub-applications (Canvas App, Canvas Studio,
+                  GenCraft Pro, and Maula Editor).
                 </p>
                 <p className="text-neural-700 leading-relaxed">
                   By using our website, you consent to our use of cookies in
@@ -265,8 +273,9 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                       Third-Party Cookies
                     </p>
                     <p className="text-neural-600 text-sm">
-                      Set by external services (e.g., Google Analytics). Subject
-                      to third-party privacy policies.
+                      Set by external services (e.g., Stripe for payment
+                      processing). We do <strong>not</strong> use third-party
+                      tracking cookies such as Google Analytics or Facebook Pixel.
                     </p>
                   </div>
                 </div>
@@ -307,35 +316,36 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                           Cookie Name
                         </th>
                         <th className="text-left p-3 text-neural-900">Purpose</th>
+                        <th className="text-left p-3 text-neural-900">Attributes</th>
                         <th className="text-left p-3 text-neural-900">Duration</th>
                       </tr>
                     </thead>
                     <tbody className="text-neural-700">
                       <tr className="border-b border-green-100">
-                        <td className="p-3 font-mono text-xs">session_token</td>
-                        <td className="p-3">Maintains your login session</td>
+                        <td className="p-3 font-mono text-xs">neural_link_session</td>
+                        <td className="p-3">Primary JWT authentication token</td>
+                        <td className="p-3 text-xs">HTTP-only, Secure, SameSite=Lax</td>
+                        <td className="p-3">7 days</td>
+                      </tr>
+                      <tr className="border-b border-green-100">
+                        <td className="p-3 font-mono text-xs">neural_token</td>
+                        <td className="p-3">Backup authentication token</td>
+                        <td className="p-3 text-xs">HTTP-only, Secure</td>
                         <td className="p-3">Session</td>
                       </tr>
                       <tr className="border-b border-green-100">
-                        <td className="p-3 font-mono text-xs">csrf_token</td>
-                        <td className="p-3">
-                          Prevents cross-site request forgery
-                        </td>
+                        <td className="p-3 font-mono text-xs">session_id / sessionId</td>
+                        <td className="p-3">Session linking for analytics &amp; tracking</td>
+                        <td className="p-3 text-xs">HTTP-only</td>
                         <td className="p-3">Session</td>
                       </tr>
-                      <tr className="border-b border-green-100">
+                      <tr>
                         <td className="p-3 font-mono text-xs">
                           cookie_consent
                         </td>
                         <td className="p-3">Stores your cookie preferences</td>
+                        <td className="p-3 text-xs">Standard</td>
                         <td className="p-3">1 year</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 font-mono text-xs">load_balancer</td>
-                        <td className="p-3">
-                          Routes requests to correct server
-                        </td>
-                        <td className="p-3">Session</td>
                       </tr>
                     </tbody>
                   </table>
@@ -360,89 +370,94 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 <div className="space-y-4">
                   <div className="bg-white rounded-lg p-4 border border-blue-100">
                     <h4 className="font-semibold text-neural-900 mb-2">
-                      Google Analytics
+                      Self-Hosted Analytics
                     </h4>
                     <p className="text-neural-600 text-sm mb-3">
-                      We use Google Analytics to track website usage, visitor
-                      demographics, and traffic sources.
+                      We use our own self-hosted analytics system to track page
+                      views, visitor sessions, and performance metrics.
+                      <strong> We do not use Google Analytics, Facebook Pixel,
+                      or any third-party tracking tools.</strong>
                     </p>
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs">
                         <thead className="bg-blue-100">
                           <tr className="border-b border-blue-200">
-                            <th className="text-left p-2 text-neural-900">Cookie</th>
+                            <th className="text-left p-2 text-neural-900">Data Collected</th>
                             <th className="text-left p-2 text-neural-900">
                               Purpose
                             </th>
                             <th className="text-left p-2 text-neural-900">
-                              Duration
+                              Retention
                             </th>
                           </tr>
                         </thead>
                         <tbody className="text-neural-700">
                           <tr className="border-b border-blue-100">
-                            <td className="p-2 font-mono">_ga</td>
+                            <td className="p-2">Page views &amp; URL paths</td>
                             <td className="p-2">
-                              Distinguishes unique visitors
+                              Understand which features are used
                             </td>
-                            <td className="p-2">2 years</td>
+                            <td className="p-2">1 year</td>
                           </tr>
                           <tr className="border-b border-blue-100">
-                            <td className="p-2 font-mono">_gid</td>
+                            <td className="p-2">Visitor sessions (via session_id cookie)</td>
                             <td className="p-2">
-                              Distinguishes users for 24 hours
+                              Group page views into sessions
                             </td>
-                            <td className="p-2">24 hours</td>
+                            <td className="p-2">1 year</td>
+                          </tr>
+                          <tr className="border-b border-blue-100">
+                            <td className="p-2">UTM parameters</td>
+                            <td className="p-2">
+                              Track marketing campaign effectiveness
+                            </td>
+                            <td className="p-2">1 year</td>
                           </tr>
                           <tr>
-                            <td className="p-2 font-mono">_gat</td>
-                            <td className="p-2">Throttles request rate</td>
-                            <td className="p-2">1 minute</td>
+                            <td className="p-2">Device type &amp; browser</td>
+                            <td className="p-2">Optimize for popular platforms</td>
+                            <td className="p-2">1 year</td>
                           </tr>
                         </tbody>
                       </table>
                     </div>
                     <p className="text-neural-500 text-xs mt-3">
-                      Data is anonymized. See{' '}
-                      <a
-                        href="https://policies.google.com/privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-600 hover:text-blue-700 underline"
-                      >
-                        Google's Privacy Policy
-                      </a>
+                      All analytics data is stored server-side in our PostgreSQL
+                      database. No data is sent to third-party analytics services.
                     </p>
                   </div>
 
                   <div className="bg-white rounded-lg p-4 border border-blue-100">
                     <h4 className="font-semibold text-neural-900 mb-2">
-                      Performance Monitoring
+                      AI Usage Metrics
                     </h4>
                     <p className="text-neural-600 text-sm mb-3">
-                      Track page load times, API response times, and errors to
-                      improve service quality.
+                      We track AI tool usage for credit billing and service
+                      optimization. These are server-side metrics, not cookies.
                     </p>
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs">
                         <thead className="bg-blue-100">
                           <tr className="border-b border-blue-200">
-                            <th className="text-left p-2 text-neural-900">Cookie</th>
+                            <th className="text-left p-2 text-neural-900">Metric</th>
                             <th className="text-left p-2 text-neural-900">
                               Purpose
                             </th>
                             <th className="text-left p-2 text-neural-900">
-                              Duration
+                              Retention
                             </th>
                           </tr>
                         </thead>
                         <tbody className="text-neural-700">
+                          <tr className="border-b border-blue-100">
+                            <td className="p-2">Token counts &amp; model used</td>
+                            <td className="p-2">Credit billing calculation</td>
+                            <td className="p-2">2 years</td>
+                          </tr>
                           <tr>
-                            <td className="p-2 font-mono">perf_metrics</td>
-                            <td className="p-2">
-                              Stores performance timing data
-                            </td>
-                            <td className="p-2">7 days</td>
+                            <td className="p-2">Response latency</td>
+                            <td className="p-2">Performance optimization</td>
+                            <td className="p-2">2 years</td>
                           </tr>
                         </tbody>
                       </table>
@@ -525,50 +540,30 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
             </h2>
             <p className="text-neural-700 mb-4">
               We integrate the following third-party services that may set
-              cookies:
+              cookies or process data on our behalf:
             </p>
+
+            <div className="bg-green-50 rounded-xl p-4 border border-green-200 mb-6">
+              <p className="text-green-900 font-semibold mb-1">✅ No Third-Party Tracking Cookies</p>
+              <p className="text-green-800 text-sm">
+                We do <strong>not</strong> use Google Analytics, Facebook Pixel,
+                or any third-party tracking/advertising cookies. All analytics
+                are self-hosted.
+              </p>
+            </div>
 
             <div className="space-y-4">
               <div className="bg-neural-50 rounded-xl p-6 border border-neural-200">
                 <h3 className="text-lg font-semibold text-neural-900 mb-3">
-                  Google Analytics
+                  Stripe (Payment Processing)
                 </h3>
                 <p className="text-neural-600 text-sm mb-2">
-                  Website analytics and visitor insights
+                  PCI DSS Level 1 compliant payment processor. Stripe may set
+                  its own cookies for fraud detection during checkout. Your card
+                  details never touch our servers.
                 </p>
                 <p className="text-neural-500 text-xs">
                   Privacy Policy:{' '}
-                  <a
-                    href="https://policies.google.com/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-700 underline"
-                  >
-                    policies.google.com/privacy
-                  </a>
-                </p>
-                <p className="text-neural-500 text-xs mt-1">
-                  Opt-out:{' '}
-                  <a
-                    href="https://tools.google.com/dlpage/gaoptout"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-700 underline"
-                  >
-                    Browser Add-on
-                  </a>
-                </p>
-              </div>
-
-              <div className="bg-neural-50 rounded-xl p-6 border border-neural-200">
-                <h3 className="text-lg font-semibold text-neural-900 mb-3">
-                  Payment Processors (Stripe, PayPal)
-                </h3>
-                <p className="text-neural-600 text-sm mb-2">
-                  Secure payment processing and fraud prevention
-                </p>
-                <p className="text-neural-500 text-xs">
-                  Stripe Privacy:{' '}
                   <a
                     href="https://stripe.com/privacy"
                     target="_blank"
@@ -578,51 +573,144 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                     stripe.com/privacy
                   </a>
                 </p>
-                <p className="text-neural-500 text-xs mt-1">
-                  PayPal Privacy:{' '}
-                  <a
-                    href="https://www.paypal.com/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-700 underline"
-                  >
-                    paypal.com/privacy
-                  </a>
+              </div>
+
+              <div className="bg-neural-50 rounded-xl p-6 border border-neural-200">
+                <h3 className="text-lg font-semibold text-neural-900 mb-3">
+                  AI Model Providers
+                </h3>
+                <p className="text-neural-600 text-sm mb-2">
+                  Our AI providers (Anthropic, OpenAI, Google, Mistral, xAI,
+                  Groq, fal.ai, Azure AI Vision) process API requests
+                  server-to-server; they do <strong>not</strong> set cookies in
+                  your browser. Your prompts and code context are sent via
+                  encrypted API calls.
                 </p>
               </div>
 
               <div className="bg-neural-50 rounded-xl p-6 border border-neural-200">
                 <h3 className="text-lg font-semibold text-neural-900 mb-3">
-                  Cloudflare
+                  AWS S3 (File Storage)
                 </h3>
                 <p className="text-neural-600 text-sm mb-2">
-                  CDN, DDoS protection, and performance optimization
-                </p>
-                <p className="text-neural-500 text-xs">
-                  Privacy Policy:{' '}
-                  <a
-                    href="https://www.cloudflare.com/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-700 underline"
-                  >
-                    cloudflare.com/privacy
-                  </a>
+                  Generated files (project archives, images, videos) are stored
+                  on AWS S3 with AES-256 server-side encryption (SSE-S3).
+                  Files are accessed via signed URLs with short expiration times;
+                  no cookies are set.
                 </p>
               </div>
+
+              <div className="bg-neural-50 rounded-xl p-6 border border-neural-200">
+                <h3 className="text-lg font-semibold text-neural-900 mb-3">
+                  Deployment Platforms (User-Initiated)
+                </h3>
+                <p className="text-neural-600 text-sm mb-2">
+                  When you deploy projects to Vercel, Netlify, GitHub, or AWS
+                  using your own credentials, those platforms set their own
+                  cookies governed by their policies. This is user-initiated and
+                  optional.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* localStorage & Client-Side Storage */}
+          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+            <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              5. Local Storage &amp; Client-Side Data
+            </h2>
+            <p className="text-neural-700 mb-4">
+              In addition to cookies, our sub-applications use browser{' '}
+              <strong>localStorage</strong> to store non-sensitive preferences
+              and session data. This data never leaves your browser and is not
+              transmitted to our servers.
+            </p>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                <thead>
+                  <tr className="bg-neural-100 text-neural-900">
+                    <th className="text-left p-3 border border-neural-200 font-semibold">Key</th>
+                    <th className="text-left p-3 border border-neural-200 font-semibold">Application</th>
+                    <th className="text-left p-3 border border-neural-200 font-semibold">Data Stored</th>
+                    <th className="text-left p-3 border border-neural-200 font-semibold">Purpose</th>
+                  </tr>
+                </thead>
+                <tbody className="text-neural-700">
+                  <tr>
+                    <td className="p-3 border border-neural-200 font-mono text-xs">onelastai_user_id</td>
+                    <td className="p-3 border border-neural-200">All apps</td>
+                    <td className="p-3 border border-neural-200">UUID string</td>
+                    <td className="p-3 border border-neural-200">Link anonymous analytics</td>
+                  </tr>
+                  <tr className="bg-neural-50">
+                    <td className="p-3 border border-neural-200 font-mono text-xs">canvas_studio_usage</td>
+                    <td className="p-3 border border-neural-200">Canvas Studio</td>
+                    <td className="p-3 border border-neural-200">Usage counter</td>
+                    <td className="p-3 border border-neural-200">Track free-tier usage limit</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 border border-neural-200 font-mono text-xs">canvas_studio_model</td>
+                    <td className="p-3 border border-neural-200">Canvas Studio</td>
+                    <td className="p-3 border border-neural-200">Model name string</td>
+                    <td className="p-3 border border-neural-200">Remember preferred AI model</td>
+                  </tr>
+                  <tr className="bg-neural-50">
+                    <td className="p-3 border border-neural-200 font-mono text-xs">canvas_studio_provider</td>
+                    <td className="p-3 border border-neural-200">Canvas Studio</td>
+                    <td className="p-3 border border-neural-200">Provider name string</td>
+                    <td className="p-3 border border-neural-200">Remember preferred AI provider</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 border border-neural-200 font-mono text-xs">canvas_dark_mode</td>
+                    <td className="p-3 border border-neural-200">Canvas Studio</td>
+                    <td className="p-3 border border-neural-200">Boolean</td>
+                    <td className="p-3 border border-neural-200">Theme preference</td>
+                  </tr>
+                  <tr className="bg-neural-50">
+                    <td className="p-3 border border-neural-200 font-mono text-xs">gencraft_v4_history</td>
+                    <td className="p-3 border border-neural-200">GenCraft Pro</td>
+                    <td className="p-3 border border-neural-200">JSON array of past prompts</td>
+                    <td className="p-3 border border-neural-200">Prompt history for quick reuse</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 border border-neural-200 font-mono text-xs">userEmail</td>
+                    <td className="p-3 border border-neural-200">All apps</td>
+                    <td className="p-3 border border-neural-200">Email string</td>
+                    <td className="p-3 border border-neural-200">Pre-fill login forms</td>
+                  </tr>
+                  <tr className="bg-neural-50">
+                    <td className="p-3 border border-neural-200 font-mono text-xs">auth_token</td>
+                    <td className="p-3 border border-neural-200">All apps</td>
+                    <td className="p-3 border border-neural-200">JWT string</td>
+                    <td className="p-3 border border-neural-200">Client-side auth state</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 mt-4">
+              <p className="text-neural-700 text-sm">
+                <strong className="text-neural-900">How to clear:</strong> You
+                can clear localStorage at any time via your browser's Developer
+                Tools (Application → Local Storage → Clear) or by clearing all
+                site data in your browser settings. Clearing localStorage will
+                reset your preferences but will not affect your server-side
+                account data.
+              </p>
             </div>
           </section>
 
           {/* Managing Cookies */}
           <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              5. Managing Your Cookie Preferences
+              6. Managing Your Cookie Preferences
             </h2>
 
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-semibold mb-3 text-neural-900">
-                  5.1 Cookie Settings on Our Site
+                  6.1 Cookie Settings on Our Site
                 </h3>
                 <p className="text-neural-700 mb-3">
                   You can manage your cookie preferences at any time:
@@ -640,7 +728,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
 
               <div>
                 <h3 className="text-xl font-semibold mb-3 text-neural-900">
-                  5.2 Browser Settings
+                  6.2 Browser Settings
                 </h3>
                 <p className="text-neural-700 mb-3">
                   Most browsers allow you to control cookies through settings:
@@ -681,27 +769,18 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
 
               <div>
                 <h3 className="text-xl font-semibold mb-3 text-neural-900">
-                  5.3 Opt-Out Tools
+                  6.3 Opt-Out Tools
                 </h3>
                 <ul className="list-disc pl-6 text-neural-700 space-y-2">
                   <li>
-                    <strong className="text-neural-900">Google Analytics:</strong>{' '}
-                    <a
-                      href="https://tools.google.com/dlpage/gaoptout"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:text-blue-700 underline"
-                    >
-                      Browser Add-on
-                    </a>
-                  </li>
-                  <li>
                     <strong className="text-neural-900">Do Not Track (DNT):</strong>{' '}
-                    Enable in browser settings (we honor DNT signals)
+                    Our platform does <strong>not</strong> currently respond to
+                    DNT browser signals, as there is no industry-wide standard
+                    for compliance.
                   </li>
                   <li>
                     <strong className="text-neural-900">
-                      Global Privacy Control:
+                      Global Privacy Control (GPC):
                     </strong>{' '}
                     <a
                       href="https://globalprivacycontrol.org"
@@ -711,6 +790,11 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                     >
                       Learn more
                     </a>
+                  </li>
+                  <li>
+                    <strong className="text-neural-900">Browser Settings:</strong>{' '}
+                    Use your browser's built-in cookie management to block or
+                    delete cookies (see Section 6.2 above)
                   </li>
                 </ul>
               </div>
@@ -729,7 +813,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           {/* Updates */}
           <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              6. Updates to This Policy
+              7. Updates to This Policy
             </h2>
             <p className="text-neural-700">
               We may update this Cookie Policy from time to time to reflect
@@ -742,19 +826,28 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           {/* Contact */}
           <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
             <h2 className="text-3xl font-bold mb-6 text-white">
-              7. Contact Us About Cookies
+              8. Contact Us About Cookies
             </h2>
             <div className="space-y-3 text-blue-100">
               <p>
                 <strong className="text-white">Cookie Questions:</strong>
               </p>
               <p>
-                Email:{' '}
+                Privacy:{' '}
                 <a
                   href="mailto:privacy@onelastai.co"
                   className="text-white hover:text-blue-200 underline"
                 >
                   privacy@onelastai.co
+                </a>
+              </p>
+              <p>
+                Data Protection Officer:{' '}
+                <a
+                  href="mailto:dpo@onelastai.co"
+                  className="text-white hover:text-blue-200 underline"
+                >
+                  dpo@onelastai.co
                 </a>
               </p>
               <p>
@@ -767,12 +860,19 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 </a>
               </p>
               <p>
-                Website:{' '}
+                Websites:{' '}
                 <a
                   href="https://onelastai.co"
                   className="text-white hover:text-blue-200 underline"
                 >
-                  https://onelastai.co
+                  onelastai.co
+                </a>
+                {' '}•{' '}
+                <a
+                  href="https://maula.dev"
+                  className="text-white hover:text-blue-200 underline"
+                >
+                  maula.dev
                 </a>
               </p>
             </div>

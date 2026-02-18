@@ -1,4 +1,4 @@
-// Chat history local storage utilities
+// Chat history utilities — backed by PostgreSQL via API (ZERO localStorage)
 import { v4 as uuidv4 } from 'uuid';
 
 export interface FileAttachment {
@@ -33,83 +33,120 @@ export interface AgentChatHistory {
   activeSessionId: string | null;
 }
 
-const CHAT_STORAGE_KEY = 'agentChatHistory_v2'
-const MAX_MESSAGES_PER_AGENT = 100 // Limit to prevent storage bloat
-const MAX_STORAGE_AGE_DAYS = 30 // Auto-clean old conversations
+const MAX_MESSAGES_PER_AGENT = 100;
+const MAX_STORAGE_AGE_DAYS = 30;
+
+// ── In-memory cache (hydrated from DB on first access) ───────────
+let _cache: Record<string, AgentChatHistory> | null = null;
+let _cachePromise: Promise<Record<string, AgentChatHistory>> | null = null;
+let _savePending: ReturnType<typeof setTimeout> | null = null;
 
 /**
- * Get all chat histories from localStorage
+ * Fetch chat history from database (UserPreferences.chatHistory)
+ */
+async function fetchFromDb(): Promise<Record<string, AgentChatHistory>> {
+  try {
+    const res = await fetch('/api/user/preferences', { credentials: 'include' });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.data?.chatHistory) {
+        const raw = json.data.chatHistory;
+        for (const agentId of Object.keys(raw)) {
+          const h = raw[agentId] as AgentChatHistory;
+          if (h.sessions) {
+            for (const s of Object.values(h.sessions)) {
+              s.lastUpdated = new Date(s.lastUpdated);
+              s.messages = (s.messages || []).map((m: any) => ({
+                ...m,
+                timestamp: new Date(m.timestamp),
+              }));
+            }
+          }
+        }
+        return raw;
+      }
+    }
+  } catch (err) {
+    console.error('[chatStorage] DB fetch failed:', err);
+  }
+  return {};
+}
+
+/**
+ * Save chat history to database (debounced 500ms)
+ */
+function persistToDb(histories: Record<string, AgentChatHistory>): void {
+  if (_savePending) clearTimeout(_savePending);
+  _savePending = setTimeout(async () => {
+    try {
+      await fetch('/api/user/preferences', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatHistory: histories }),
+      });
+    } catch (err) {
+      console.error('[chatStorage] DB save failed:', err);
+    }
+  }, 500);
+}
+
+/**
+ * Get all chat histories (from memory cache, or fetch from DB)
+ */
+async function getAllChatHistoriesAsync(): Promise<Record<string, AgentChatHistory>> {
+  if (_cache) return _cache;
+  if (!_cachePromise) {
+    _cachePromise = fetchFromDb().then((data) => {
+      _cache = data;
+      _cachePromise = null;
+      return data;
+    });
+  }
+  return _cachePromise;
+}
+
+/**
+ * Get histories synchronously (returns cache; empty if not yet loaded)
  */
 function getAllChatHistories(): Record<string, AgentChatHistory> {
-  if (typeof window === 'undefined') return {};
-  try {
-    const stored = localStorage.getItem(CHAT_STORAGE_KEY)
-    if (!stored) return {}
-    
-    const parsed = JSON.parse(stored)
-    
-    // Convert string dates back to Date objects
-    Object.keys(parsed).forEach(agentId => {
-      const agentHistory = parsed[agentId] as AgentChatHistory;
-      if (agentHistory.sessions) {
-        Object.values(agentHistory.sessions).forEach(session => {
-          session.lastUpdated = new Date(session.lastUpdated);
-          session.messages = session.messages.map((msg: any) => ({
-            ...msg,
-            timestamp: new Date(msg.timestamp)
-          }));
-        });
-      }
-    });
-    
-    return parsed
-  } catch (error) {
-    console.error('Error loading chat histories:', error)
-    return {}
-  }
+  return _cache ?? {};
 }
 
 /**
- * Save all chat histories to localStorage
+ * Save all chat histories — cleans old data, persists to DB
  */
 function saveAllChatHistories(histories: Record<string, AgentChatHistory>): void {
-  if (typeof window === 'undefined') return;
-  try {
-    // Clean up old conversations before saving
-    const cutoffDate = new Date()
-    cutoffDate.setDate(cutoffDate.getDate() - MAX_STORAGE_AGE_DAYS)
-    
-    const cleanedHistories: Record<string, AgentChatHistory> = {}
-    
-    Object.keys(histories).forEach(agentId => {
-      const agentHistory = histories[agentId];
-      const activeSessions: Record<string, ChatSession> = {};
+  const cutoffDate = new Date();
+  cutoffDate.setDate(cutoffDate.getDate() - MAX_STORAGE_AGE_DAYS);
 
-      if (agentHistory.sessions) {
-        Object.values(agentHistory.sessions).forEach(session => {
-          if (new Date(session.lastUpdated) > cutoffDate) {
-            const messages = session.messages.slice(-MAX_MESSAGES_PER_AGENT);
-            activeSessions[session.id] = { ...session, messages };
-          }
-        });
-      }
+  const cleaned: Record<string, AgentChatHistory> = {};
 
-      if (Object.keys(activeSessions).length > 0) {
-        cleanedHistories[agentId] = {
-          ...agentHistory,
-          sessions: activeSessions,
-        };
-      } else if (!agentHistory.sessions || Object.keys(agentHistory.sessions).length === 0) {
-        // Keep agent history if it has no sessions yet
-        cleanedHistories[agentId] = agentHistory;
+  for (const agentId of Object.keys(histories)) {
+    const agentHistory = histories[agentId];
+    const activeSessions: Record<string, ChatSession> = {};
+
+    if (agentHistory.sessions) {
+      for (const session of Object.values(agentHistory.sessions)) {
+        if (new Date(session.lastUpdated) > cutoffDate) {
+          const messages = session.messages.slice(-MAX_MESSAGES_PER_AGENT);
+          activeSessions[session.id] = { ...session, messages };
+        }
       }
-    });
-    
-    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(cleanedHistories))
-  } catch (error) {
-    console.error('Error saving chat histories:', error)
+    }
+
+    if (Object.keys(activeSessions).length > 0) {
+      cleaned[agentId] = { ...agentHistory, sessions: activeSessions };
+    } else if (!agentHistory.sessions || Object.keys(agentHistory.sessions).length === 0) {
+      cleaned[agentId] = agentHistory;
+    }
   }
+
+  _cache = cleaned;
+  persistToDb(cleaned);
 }
+
+// ── Public API (keeps same signatures — sync where possible) ─────
 
 /**
  * Load chat history for a specific agent and session
@@ -117,9 +154,7 @@ function saveAllChatHistories(histories: Record<string, AgentChatHistory>): void
 export function loadChatHistory(agentId: string, sessionId: string): ChatMessage[] {
   const histories = getAllChatHistories();
   const agentHistory = histories[agentId];
-  
-  if (!agentHistory || !agentHistory.sessions || !agentHistory.sessions[sessionId]) return [];
-  
+  if (!agentHistory?.sessions?.[sessionId]) return [];
   return agentHistory.sessions[sessionId].messages;
 }
 
@@ -128,19 +163,13 @@ export function loadChatHistory(agentId: string, sessionId: string): ChatMessage
  */
 export function saveChatHistory(agentId: string, sessionId: string, messages: ChatMessage[]): void {
   const histories = getAllChatHistories();
-  
-  if (!histories[agentId]) {
-    histories[agentId] = {
-      agentId,
-      sessions: {},
-      activeSessionId: sessionId,
-    };
-  }
 
+  if (!histories[agentId]) {
+    histories[agentId] = { agentId, sessions: {}, activeSessionId: sessionId };
+  }
   if (!histories[agentId].sessions) {
     histories[agentId].sessions = {};
   }
-
   if (!histories[agentId].sessions[sessionId]) {
     histories[agentId].sessions[sessionId] = {
       id: sessionId,
@@ -149,11 +178,11 @@ export function saveChatHistory(agentId: string, sessionId: string, messages: Ch
       lastUpdated: new Date(),
     };
   }
-  
-  histories[agentId].sessions[sessionId].messages = messages.slice(); // Create a copy
+
+  histories[agentId].sessions[sessionId].messages = messages.slice();
   histories[agentId].sessions[sessionId].lastUpdated = new Date();
   histories[agentId].activeSessionId = sessionId;
-  
+
   saveAllChatHistories(histories);
 }
 
@@ -162,8 +191,7 @@ export function saveChatHistory(agentId: string, sessionId: string, messages: Ch
  */
 export function addMessageToHistory(agentId: string, sessionId: string, message: ChatMessage): void {
   const currentMessages = loadChatHistory(agentId, sessionId);
-  const updatedMessages = [...currentMessages, message];
-  saveChatHistory(agentId, sessionId, updatedMessages);
+  saveChatHistory(agentId, sessionId, [...currentMessages, message]);
 }
 
 /**
@@ -171,7 +199,7 @@ export function addMessageToHistory(agentId: string, sessionId: string, message:
  */
 export function updateMessageInHistory(agentId: string, sessionId: string, messageId: string, updates: Partial<ChatMessage>): void {
   const currentMessages = loadChatHistory(agentId, sessionId);
-  const updatedMessages = currentMessages.map(msg => 
+  const updatedMessages = currentMessages.map(msg =>
     msg.id === messageId ? { ...msg, ...updates } : msg
   );
   saveChatHistory(agentId, sessionId, updatedMessages);
@@ -182,7 +210,7 @@ export function updateMessageInHistory(agentId: string, sessionId: string, messa
  */
 export function clearChatHistory(agentId: string, sessionId: string): void {
   const histories = getAllChatHistories();
-  if (histories[agentId] && histories[agentId].sessions && histories[agentId].sessions[sessionId]) {
+  if (histories[agentId]?.sessions?.[sessionId]) {
     histories[agentId].sessions[sessionId].messages = [];
     histories[agentId].sessions[sessionId].lastUpdated = new Date();
     saveAllChatHistories(histories);
@@ -193,9 +221,9 @@ export function clearChatHistory(agentId: string, sessionId: string): void {
  * Clear all chat histories for a specific agent
  */
 export function clearAgentChatHistory(agentId: string): void {
-  const histories = getAllChatHistories()
-  delete histories[agentId]
-  saveAllChatHistories(histories)
+  const histories = getAllChatHistories();
+  delete histories[agentId];
+  saveAllChatHistories(histories);
 }
 
 /**
@@ -204,7 +232,9 @@ export function clearAgentChatHistory(agentId: string): void {
 export function getAgentSessions(agentId: string): ChatSession[] {
   const histories = getAllChatHistories();
   const agentHistory = histories[agentId];
-  return agentHistory && agentHistory.sessions ? Object.values(agentHistory.sessions).sort((a, b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime()) : [];
+  return agentHistory?.sessions
+    ? Object.values(agentHistory.sessions).sort((a, b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime())
+    : [];
 }
 
 /**
@@ -213,11 +243,12 @@ export function getAgentSessions(agentId: string): ChatSession[] {
 export function getActiveSessionId(agentId: string): string | null {
   const histories = getAllChatHistories();
   const agentHistory = histories[agentId];
-  if (agentHistory && agentHistory.activeSessionId && agentHistory.sessions && agentHistory.sessions[agentHistory.activeSessionId]) {
+  if (agentHistory?.activeSessionId && agentHistory.sessions?.[agentHistory.activeSessionId]) {
     return agentHistory.activeSessionId;
-  } else if (agentHistory && agentHistory.sessions && Object.keys(agentHistory.sessions).length > 0) {
-    const sortedSessions = Object.values(agentHistory.sessions).sort((a, b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime());
-    return sortedSessions[0].id;
+  }
+  if (agentHistory?.sessions && Object.keys(agentHistory.sessions).length > 0) {
+    const sorted = Object.values(agentHistory.sessions).sort((a, b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime());
+    return sorted[0].id;
   }
   return null;
 }
@@ -228,13 +259,8 @@ export function getActiveSessionId(agentId: string): string | null {
 export function createNewSession(agentId: string, initialMessage?: ChatMessage): ChatSession {
   const histories = getAllChatHistories();
   if (!histories[agentId]) {
-    histories[agentId] = {
-      agentId,
-      sessions: {},
-      activeSessionId: null,
-    };
+    histories[agentId] = { agentId, sessions: {}, activeSessionId: null };
   }
-
   if (!histories[agentId].sessions) {
     histories[agentId].sessions = {};
   }
@@ -258,11 +284,11 @@ export function createNewSession(agentId: string, initialMessage?: ChatMessage):
  */
 export function deleteSession(agentId: string, sessionId: string): void {
   const histories = getAllChatHistories();
-  if (histories[agentId] && histories[agentId].sessions && histories[agentId].sessions[sessionId]) {
+  if (histories[agentId]?.sessions?.[sessionId]) {
     delete histories[agentId].sessions[sessionId];
     if (histories[agentId].activeSessionId === sessionId) {
-      const remainingSessions = Object.values(histories[agentId].sessions).sort((a, b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime());
-      histories[agentId].activeSessionId = remainingSessions.length > 0 ? remainingSessions[0].id : null;
+      const remaining = Object.values(histories[agentId].sessions).sort((a, b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime());
+      histories[agentId].activeSessionId = remaining.length > 0 ? remaining[0].id : null;
     }
     saveAllChatHistories(histories);
   }
@@ -273,7 +299,7 @@ export function deleteSession(agentId: string, sessionId: string): void {
  */
 export function renameSession(agentId: string, sessionId: string, newName: string): void {
   const histories = getAllChatHistories();
-  if (histories[agentId] && histories[agentId].sessions && histories[agentId].sessions[sessionId]) {
+  if (histories[agentId]?.sessions?.[sessionId]) {
     histories[agentId].sessions[sessionId].name = newName;
     histories[agentId].sessions[sessionId].lastUpdated = new Date();
     saveAllChatHistories(histories);
@@ -284,12 +310,8 @@ export function renameSession(agentId: string, sessionId: string, newName: strin
  * Clear all chat histories
  */
 export function clearAllChatHistories(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.removeItem(CHAT_STORAGE_KEY)
-  } catch (error) {
-    console.error('Error clearing chat histories:', error)
-  }
+  _cache = {};
+  persistToDb({});
 }
 
 /**
@@ -298,56 +320,36 @@ export function clearAllChatHistories(): void {
 export function getChatStorageInfo(): {
   totalAgents: number
   totalMessages: number
-  totalSessions: number;
-  storageSize: number // in bytes
+  totalSessions: number
+  storageSize: number
 } {
-  const histories = getAllChatHistories()
-  const totalAgents = Object.keys(histories).length
+  const histories = getAllChatHistories();
+  const totalAgents = Object.keys(histories).length;
   let totalMessages = 0;
   let totalSessions = 0;
-  Object.values(histories).forEach(agentHistory => {
+
+  for (const agentHistory of Object.values(histories)) {
     if (agentHistory.sessions) {
       totalSessions += Object.keys(agentHistory.sessions).length;
-      Object.values(agentHistory.sessions).forEach(session => {
+      for (const session of Object.values(agentHistory.sessions)) {
         totalMessages += session.messages.length;
-      });
-    }
-  });
-  
-  let storageSize = 0
-  if (typeof window !== 'undefined') {
-    try {
-      const stored = localStorage.getItem(CHAT_STORAGE_KEY)
-      storageSize = stored ? new Blob([stored]).size : 0
-    } catch (error) {
-      console.error('Error calculating storage size:', error)
+      }
     }
   }
-  
-  return {
-    totalAgents,
-    totalMessages,
-    totalSessions,
-    storageSize
-  }
+
+  const blob = new Blob([JSON.stringify(histories)]);
+  return { totalAgents, totalMessages, totalSessions, storageSize: blob.size };
 }
 
 /**
  * Export chat history for backup or sharing
  */
 export function exportChatHistory(agentId?: string): string {
-  const historiesToExport: Record<string, AgentChatHistory> = {};
-  const allHistories = getAllChatHistories();
-
-  if (agentId) {
-    if (allHistories[agentId]) {
-      historiesToExport[agentId] = allHistories[agentId];
-    }
-  } else {
-    Object.assign(historiesToExport, allHistories);
+  const all = getAllChatHistories();
+  if (agentId && all[agentId]) {
+    return JSON.stringify({ [agentId]: all[agentId] }, null, 2);
   }
-  
-  return JSON.stringify(historiesToExport, null, 2)
+  return JSON.stringify(all, null, 2);
 }
 
 /**
@@ -355,45 +357,45 @@ export function exportChatHistory(agentId?: string): string {
  */
 export function importChatHistory(jsonData: string): boolean {
   try {
-    const importedData = JSON.parse(jsonData);
-    const currentHistories = getAllChatHistories();
+    const imported = JSON.parse(jsonData);
+    const current = getAllChatHistories();
 
-    for (const agentId in importedData) {
-      const agentHistoryToImport = importedData[agentId];
-      if (agentHistoryToImport && agentHistoryToImport.sessions) {
-        if (!currentHistories[agentId]) {
-          currentHistories[agentId] = {
-            agentId,
-            sessions: {},
-            activeSessionId: null,
-          };
+    for (const agentId in imported) {
+      const agentData = imported[agentId];
+      if (agentData?.sessions) {
+        if (!current[agentId]) {
+          current[agentId] = { agentId, sessions: {}, activeSessionId: null };
         }
-        // Merge sessions
-        for (const sessionId in agentHistoryToImport.sessions) {
-          const sessionToImport = agentHistoryToImport.sessions[sessionId];
-          // Basic validation
-          if (sessionToImport && sessionToImport.id && sessionToImport.messages) {
-            currentHistories[agentId].sessions[sessionId] = {
-              ...sessionToImport,
-              lastUpdated: new Date(sessionToImport.lastUpdated),
-              messages: sessionToImport.messages.map((msg: any) => ({
-                ...msg,
-                timestamp: new Date(msg.timestamp)
-              }))
+        for (const sessionId in agentData.sessions) {
+          const s = agentData.sessions[sessionId];
+          if (s?.id && s?.messages) {
+            current[agentId].sessions[sessionId] = {
+              ...s,
+              lastUpdated: new Date(s.lastUpdated),
+              messages: s.messages.map((m: any) => ({
+                ...m,
+                timestamp: new Date(m.timestamp),
+              })),
             };
           }
         }
-        // Update active session id
-        if (agentHistoryToImport.activeSessionId) {
-          currentHistories[agentId].activeSessionId = agentHistoryToImport.activeSessionId;
+        if (agentData.activeSessionId) {
+          current[agentId].activeSessionId = agentData.activeSessionId;
         }
       }
     }
-    
-    saveAllChatHistories(currentHistories);
+
+    saveAllChatHistories(current);
     return true;
   } catch (error) {
     console.error('Error importing chat history:', error);
     return false;
   }
+}
+
+/**
+ * Initialize cache from DB — call on app load
+ */
+export async function initChatStorage(): Promise<void> {
+  await getAllChatHistoriesAsync();
 }

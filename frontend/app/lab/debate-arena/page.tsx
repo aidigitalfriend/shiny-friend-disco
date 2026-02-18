@@ -1,19 +1,20 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { MessageSquare, Users, Trophy, Plus, Play, ThumbsUp, Loader2, Zap, RefreshCw } from 'lucide-react'
+import { useAuth } from '@/contexts/AuthContext'
 
-// Helper to get visitor ID from localStorage
-const getVisitorId = () => {
-  if (typeof window === 'undefined') return 'anonymous'
-  let visitorId = localStorage.getItem('debateVisitorId')
-  if (!visitorId) {
-    visitorId = `visitor_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-    localStorage.setItem('debateVisitorId', visitorId)
+// Derive a stable visitor ID from auth user or session cookie (no localStorage)
+const getVisitorId = (authUserId?: string): string => {
+  if (authUserId) return `user_${authUserId}`
+  // Fallback: read session cookie value as identifier
+  if (typeof document !== 'undefined') {
+    const match = document.cookie.match(/(?:^|;\s*)session_id=([^;]+)/)
+    if (match) return `session_${match[1]}`
   }
-  return visitorId
+  return 'anonymous'
 }
 
 interface Debate {
@@ -45,6 +46,7 @@ interface Debate {
 }
 
 export default function DebateArenaPage() {
+  const { state } = useAuth()
   const [debates, setDebates] = useState<Debate[]>([])
   const [activeDebate, setActiveDebate] = useState<Debate | null>(null)
   const [isDebating, setIsDebating] = useState(false)
@@ -53,6 +55,12 @@ export default function DebateArenaPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [votedDebates, setVotedDebates] = useState<Set<string>>(new Set())
+
+  // Stable visitor ID derived from auth state
+  const visitorIdRef = useRef(getVisitorId(state.user?.id))
+  useEffect(() => {
+    visitorIdRef.current = getVisitorId(state.user?.id)
+  }, [state.user?.id])
 
   // Load debates from database
   const loadDebates = useCallback(async () => {
@@ -68,7 +76,7 @@ export default function DebateArenaPage() {
           })
         }
         // Check which debates we've voted on
-        const visitorId = getVisitorId()
+        const visitorId = visitorIdRef.current
         const voted = new Set<string>()
         for (const debate of data.debates || []) {
           if (debate.votedUsers?.includes(visitorId)) {
@@ -95,7 +103,7 @@ export default function DebateArenaPage() {
   const handleVote = async (debateId: string, vote: 'agent1' | 'agent2') => {
     if (votedDebates.has(debateId)) return
 
-    const visitorId = getVisitorId()
+    const visitorId = visitorIdRef.current
 
     try {
       const res = await fetch('/api/lab/debate-arena', {

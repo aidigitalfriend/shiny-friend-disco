@@ -1,44 +1,28 @@
 /**
  * Secure Auth Storage Utility for HttpOnly Session Cookies
  *
- * IMPORTANT: With HttpOnly cookies, localStorage is used ONLY for UI display data
+ * IMPORTANT: With HttpOnly cookies, NO localStorage is used.
  * - Session ID: Stored in HttpOnly cookie (not accessible to JavaScript)
  * - User Identity: Always verified via server session validation
- * - localStorage: Contains user profile data for UI rendering only
- *
- * This prevents localStorage user ID from overriding server session user ID
+ * - User data: Held in memory only (React state) for UI rendering
  */
 
-const USER_KEY = 'auth_user';
+// In-memory user data (NOT persisted — refreshed from server on each page load)
+let _memoryUser: any = null;
 
 export const secureAuthStorage = {
   /**
-   * Store user data in localStorage (safe - no sensitive tokens)
+   * Store user data in memory (safe — no persistent storage)
    */
   setUser: (user: any) => {
-    if (typeof window === 'undefined') return;
-
-    try {
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
-      console.log('✅ User data saved to localStorage');
-    } catch (error) {
-      console.error('❌ Error saving user data:', error);
-    }
+    _memoryUser = user;
   },
 
   /**
-   * Get user data from localStorage
+   * Get user data from memory
    */
   getUser: () => {
-    if (typeof window === 'undefined') return null;
-
-    try {
-      const userData = localStorage.getItem(USER_KEY);
-      return userData ? JSON.parse(userData) : null;
-    } catch (error) {
-      console.error('❌ Error getting user data:', error);
-      return null;
-    }
+    return _memoryUser;
   },
 
   /**
@@ -70,17 +54,10 @@ export const secureAuthStorage = {
   },
 
   /**
-   * Clear user data from localStorage (token cleared via logout endpoint)
+   * Clear user data from memory (token cleared via logout endpoint)
    */
   clearUser: () => {
-    if (typeof window === 'undefined') return;
-
-    try {
-      localStorage.removeItem(USER_KEY);
-      console.log('✅ User data cleared from localStorage');
-    } catch (error) {
-      console.error('❌ Error clearing user data:', error);
-    }
+    _memoryUser = null;
   },
 
   /**

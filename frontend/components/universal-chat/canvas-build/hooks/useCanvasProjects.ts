@@ -1,13 +1,12 @@
 /**
  * useCanvasProjects Hook
- * Manages canvas project persistence with backend API + localStorage fallback
+ * Manages canvas project persistence with backend API (ZERO localStorage)
  * 
- * NOTE: localStorage (not sessionStorage) is intentional here — projects must
- * persist across browser sessions as a fallback when the backend API is unavailable.
- * All keys are user-scoped to prevent cross-user data leakage.
+ * All data stored in PostgreSQL via backend API.
+ * In-memory React state used for instant UI updates.
  * 
  * Scoping Strategy:
- * - Authenticated users: userId-based scoping
+ * - Authenticated users: userId-based scoping (server-side)
  * - Guest users: Unique sessionId per browser session
  * - Optional agentId for further isolation between agents
  */
@@ -50,16 +49,7 @@ interface UseCanvasProjectsResult {
   sessionId: string;  // Expose sessionId for debugging
 }
 
-// User/session-scoped storage key generators
-// Now uses sessionId for guests instead of shared 'guest' key
-const getStorageKey = (userId: string | null, agentId?: string) => {
-  const baseId = userId || getCanvasSessionId();
-  if (agentId && agentId !== 'default') {
-    return `canvasHistory_${agentId}_${baseId}`;
-  }
-  return `canvasHistory_${baseId}`;
-};
-
+// User/session-scoped key for canvas chat messages (used by loadChatHistory/saveChatHistory)
 const getChatStorageKey = (userId: string | null, agentId?: string) => {
   const baseId = userId || getCanvasSessionId();
   if (agentId && agentId !== 'default') {
@@ -82,10 +72,6 @@ export function useCanvasProjects(
   // Get sessionId for guests - this is stable per browser session
   const sessionId = typeof window !== 'undefined' ? getCanvasSessionId() : '';
   
-  // Storage keys now properly scoped to user OR session
-  const STORAGE_KEY = getStorageKey(currentUserId, agentId);
-  const CHAT_STORAGE_KEY = getChatStorageKey(currentUserId, agentId);
-  
   const [projects, setProjects] = useState<CanvasProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -102,7 +88,6 @@ export function useCanvasProjects(
       setError(null);
 
       try {
-        // Try to load from backend API first
         const response = await fetch('/api/canvas-projects', {
           credentials: 'include',
         });
@@ -110,7 +95,6 @@ export function useCanvasProjects(
         if (response.ok) {
           const data = await response.json();
           if (data.success && data.projects) {
-            // Convert backend format to local format
             const backendProjects: CanvasProject[] = data.projects.map((p: Record<string, unknown>) => ({
               id: p.id || p.projectId,
               name: p.name || 'Untitled',
@@ -121,62 +105,40 @@ export function useCanvasProjects(
               metadata: p.metadata || {},
             }));
 
-            // Merge with localStorage (backend takes priority for same IDs)
-            const localProjects = loadFromLocalStorage();
-            const mergedProjects = mergeProjects(backendProjects, localProjects);
-            
-            setProjects(mergedProjects);
-            saveToLocalStorage(mergedProjects);
+            setProjects(backendProjects.sort((a, b) => b.timestamp - a.timestamp));
             setIsLoading(false);
             return;
           }
         }
       } catch (err) {
-        console.warn('[Canvas] Failed to load from API, falling back to localStorage:', err);
+        console.warn('[Canvas] Failed to load from API:', err);
+        setError('Failed to load projects');
       }
 
-      // Fallback to localStorage (user-scoped)
-      const localProjects = loadFromLocalStorage();
-      setProjects(localProjects);
+      setProjects([]);
       setIsLoading(false);
     };
 
     loadProjects();
-  }, [currentUserId, STORAGE_KEY]);
+  }, [currentUserId]);
 
-  // Mark legacy migration via DB + localStorage (one-time)
+  // Mark legacy migration via DB (one-time, no localStorage)
   useEffect(() => {
     if (typeof window === 'undefined' || !currentUserId) return;
     
     const migrationKey = `canvas_migrated_${currentUserId}`;
 
     const checkMigration = async () => {
-      // Check DB first
       try {
         const res = await fetch('/api/user/preferences', { credentials: 'include' });
         if (res.ok) {
           const data = await res.json();
           const flags = data?.data?.uiFlags || {};
-          if (flags[migrationKey]) {
-            localStorage.setItem(migrationKey, 'true');
-            return;
-          }
+          if (flags[migrationKey]) return; // Already migrated
         }
       } catch { /* fall through */ }
 
-      // Check localStorage
-      if (localStorage.getItem(migrationKey)) {
-        // Sync to DB
-        fetch('/api/user/preferences/ui-flags', {
-          method: 'PUT', credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ [migrationKey]: true }),
-        }).catch(() => {});
-        return;
-      }
-
-      // Mark as migrated in both
-      localStorage.setItem(migrationKey, 'true');
+      // Mark as migrated in DB
       fetch('/api/user/preferences/ui-flags', {
         method: 'PUT', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -186,37 +148,6 @@ export function useCanvasProjects(
 
     checkMigration();
   }, [currentUserId]);
-
-  // Save projects to localStorage whenever they change
-  useEffect(() => {
-    if (!isLoading && projects.length >= 0) {
-      saveToLocalStorage(projects);
-    }
-  }, [projects, isLoading, STORAGE_KEY]);
-
-  // Load from localStorage (user-scoped)
-  const loadFromLocalStorage = useCallback((): CanvasProject[] => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        return JSON.parse(stored);
-      }
-    } catch (err) {
-      console.error('[Canvas] Failed to load from localStorage:', err);
-    }
-    return [];
-  }, [STORAGE_KEY]);
-
-  // Save to localStorage (user-scoped)
-  const saveToLocalStorage = useCallback((data: CanvasProject[]) => {
-    if (typeof window === 'undefined') return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch (err) {
-      console.error('[Canvas] Failed to save to localStorage:', err);
-    }
-  }, [STORAGE_KEY]);
 
   // Merge projects (backend takes priority for same IDs)
   const mergeProjects = (backend: CanvasProject[], local: CanvasProject[]): CanvasProject[] => {
@@ -393,11 +324,10 @@ export function useCanvasProjects(
   };
 }
 
-// Export chat history helpers (DB + localStorage)
+// Export chat history helpers (DB only — no localStorage)
 export async function loadChatHistory(userId?: string | null, agentId?: string): Promise<ChatMessage[]> {
   const effectiveAgentId = agentId && agentId !== 'default' ? agentId : 'default';
 
-  // Try DB first
   try {
     const res = await fetch(`/api/user/preferences/canvas-messages/${effectiveAgentId}`, {
       credentials: 'include',
@@ -405,34 +335,16 @@ export async function loadChatHistory(userId?: string | null, agentId?: string):
     if (res.ok) {
       const data = await res.json();
       if (data.success && Array.isArray(data.messages) && data.messages.length > 0) {
-        // Update localStorage cache
-        const key = getChatStorageKey(userId ?? null, agentId);
-        try { localStorage.setItem(key, JSON.stringify(data.messages)); } catch {}
         return data.messages;
       }
     }
   } catch { /* fall through */ }
 
-  // Fallback to localStorage
-  if (typeof window === 'undefined') return [];
-  const key = getChatStorageKey(userId ?? null, agentId);
-  try {
-    const stored = localStorage.getItem(key);
-    if (stored) return JSON.parse(stored);
-  } catch {}
   return [];
 }
 
 export function saveChatHistory(messages: ChatMessage[], userId?: string | null, agentId?: string): void {
-  if (typeof window === 'undefined') return;
-  const key = getChatStorageKey(userId ?? null, agentId);
-
-  // Immediate: localStorage
-  try {
-    localStorage.setItem(key, JSON.stringify(messages));
-  } catch {}
-
-  // Fire-and-forget: DB
+  // Fire-and-forget: DB save
   const effectiveAgentId = agentId && agentId !== 'default' ? agentId : 'default';
   fetch(`/api/user/preferences/canvas-messages/${effectiveAgentId}`, {
     method: 'PUT',

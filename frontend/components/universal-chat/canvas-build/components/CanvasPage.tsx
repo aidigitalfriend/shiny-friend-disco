@@ -975,7 +975,7 @@ export default function CanvasMode({
     },
   });
 
-  // User/session-scoped localStorage key generators
+  // User/session-scoped key generators for DB-backed persistence
   // Uses sessionId for guests to ensure isolation between browser sessions
   const getMessagesStorageKey = useCallback(() => {
     const baseId = userId || sessionId;
@@ -1099,7 +1099,7 @@ export default function CanvasMode({
   const dbSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isInitialLoadRef = useRef(true);
 
-  // Restore chat messages once when opened — DB first, localStorage fallback (user-scoped)
+  // Restore chat messages once when opened — DB only (no localStorage)
   useEffect(() => {
     if (!isOpen || hasLoadedMessages.current) return;
     hasLoadedMessages.current = true;
@@ -1108,7 +1108,7 @@ export default function CanvasMode({
     const loadMessages = async () => {
       const effectiveAgentId = agentId && agentId !== 'default' ? agentId : 'default';
 
-      // 1. Try loading from DB first (authenticated users)
+      // Load from DB (authenticated users)
       try {
         const res = await fetch(`/api/user/preferences/canvas-messages/${effectiveAgentId}`, {
           credentials: 'include',
@@ -1122,34 +1122,12 @@ export default function CanvasMode({
             }));
             isInitialLoadRef.current = false;
             setMessages(parsed);
-            // Update localStorage cache
-            const storageKey = getMessagesStorageKey();
-            localStorage.setItem(storageKey, JSON.stringify(data.messages));
             return;
           }
         }
-      } catch { /* DB unavailable, fall through to localStorage */ }
+      } catch { /* DB unavailable */ }
 
-      // 2. Fallback to localStorage
-      try {
-        const storageKey = getMessagesStorageKey();
-        const stored = localStorage.getItem(storageKey);
-        if (stored) {
-          const parsed: ChatMessage[] = JSON.parse(stored).map((m: any) => ({
-            ...m,
-            timestamp: m.timestamp ? new Date(m.timestamp) : new Date(),
-          }));
-          if (parsed.length > 0) {
-            isInitialLoadRef.current = false;
-            setMessages(parsed);
-            return;
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load messages', err);
-      }
-
-      // 3. Seed with welcome message
+      // Seed with welcome message
       isInitialLoadRef.current = false;
       setMessages([
         {
@@ -1202,13 +1180,13 @@ export default function CanvasMode({
     };
   }, [isOpen]);
 
-  // Sidebar discovery animation - runs once on first canvas open (DB + localStorage)
+  // Sidebar discovery animation - runs once on first canvas open (DB only)
   useEffect(() => {
     if (!isOpen) return;
 
     const sidebarKey = getSidebarAnimatedKey();
 
-    // Check DB first, then localStorage
+    // Check DB first
     const checkAndAnimate = async () => {
       // Check DB
       try {
@@ -1218,24 +1196,10 @@ export default function CanvasMode({
           const flags = data?.data?.uiFlags || {};
           if (flags[sidebarKey]) {
             setHasSeenSidebarAnimation(true);
-            localStorage.setItem(sidebarKey, 'true');
             return;
           }
         }
       } catch { /* fall through */ }
-
-      // Check localStorage
-      const hasSeen = localStorage.getItem(sidebarKey);
-      if (hasSeen) {
-        setHasSeenSidebarAnimation(true);
-        // Sync to DB
-        fetch('/api/user/preferences/ui-flags', {
-          method: 'PUT', credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ [sidebarKey]: true }),
-        }).catch(() => {});
-        return;
-      }
 
       // Run animation
       const totalItems = 13;
@@ -1249,7 +1213,6 @@ export default function CanvasMode({
         } else {
           setSidebarHighlightIndex(null);
           setHasSeenSidebarAnimation(true);
-          localStorage.setItem(sidebarKey, 'true');
           // Save to DB
           fetch('/api/user/preferences/ui-flags', {
             method: 'PUT', credentials: 'include',
@@ -1360,10 +1323,10 @@ export default function CanvasMode({
     return firstLine.length > 80 ? `${firstLine.slice(0, 77)}...` : firstLine;
   }, []);
 
-  // Note: History is now loaded via useCanvasProjects hook (backend + localStorage sync)
+  // Note: History is now loaded via useCanvasProjects hook (backend sync)
   // The historyEntries is derived from canvasProjects in the hook
 
-  // Persist chat messages to localStorage (immediate) + DB (debounced 1s)
+  // Persist chat messages to DB (debounced 1s — no localStorage)
   useEffect(() => {
     if (typeof window === 'undefined' || isInitialLoadRef.current) return;
     const serializedMessages = messages.map((m) => ({
@@ -1374,14 +1337,6 @@ export default function CanvasMode({
           : m.timestamp,
     }));
 
-    // Immediate: localStorage
-    try {
-      const storageKey = getMessagesStorageKey();
-      localStorage.setItem(storageKey, JSON.stringify(serializedMessages));
-    } catch (err) {
-      console.error('Failed to save messages to localStorage', err);
-    }
-
     // Debounced: DB save (1 second)
     if (dbSaveTimerRef.current) clearTimeout(dbSaveTimerRef.current);
     dbSaveTimerRef.current = setTimeout(() => {
@@ -1391,7 +1346,7 @@ export default function CanvasMode({
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: serializedMessages }),
-      }).catch(() => { /* silent — localStorage is primary fallback */ });
+      }).catch(() => { /* silent */ });
     }, 1000);
   }, [messages, getMessagesStorageKey, agentId]);
 
@@ -2004,7 +1959,7 @@ export default function CanvasMode({
         },
       ]);
 
-      // Save to history via hook (syncs to backend + localStorage)
+      // Save to history via hook (syncs to backend)
       saveProject({
         name: template.name,
         prompt: `Loaded template: ${template.name}`,

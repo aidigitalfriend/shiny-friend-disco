@@ -131,12 +131,8 @@ function PaymentContent() {
         return;
       }
 
-      const userId =
-        state.user.id || localStorage.getItem('userId') || 'user_' + Date.now();
-      const userEmail =
-        state.user.email ||
-        localStorage.getItem('userEmail') ||
-        'user@example.com';
+      const userId = state.user.id;
+      const userEmail = state.user.email || 'user@example.com';
 
       // Create Stripe checkout session
       const response = await fetch('/api/stripe/checkout', {

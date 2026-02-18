@@ -57,7 +57,7 @@ export class GamificationSyncService {
    */
   private static startAutoSync(): void {
     this.syncTimer = setInterval(() => {
-      // Get all user IDs from localStorage
+      // Get all user IDs from in-memory pending events
       const userIds = this.getAllTrackedUserIds()
       userIds.forEach(userId => {
         this.syncUser(userId)

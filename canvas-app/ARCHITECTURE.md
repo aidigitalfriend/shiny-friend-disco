@@ -3,13 +3,13 @@
 > Standalone AI-Powered App Builder IDE
 > Stack: React 19 + Vite 6 + Tailwind 4 + Monaco Editor + Sandpack
 > Port: 3001 | Route: `/canvas-app/`
-> Last updated: February 14, 2026
+> Last updated: June 2025
 
 ---
 
 ## What It Is
 
-Canvas Studio (formerly "GenCraft Pro") is a **standalone browser-based IDE** (separate from the in-chat canvas-build). Users describe an app in natural language and the AI generates full working code with live preview. Supports 40+ programming languages, multi-file projects, deployment to 5 platforms, and an integrated AI video editor.
+Canvas Studio is a **standalone browser-based IDE** (separate from the in-chat canvas-build). Users describe an app in natural language and the AI generates full working code with live preview. Supports 40+ programming languages, multi-file projects, deployment to 5 platforms, and an integrated AI video editor.
 
 ### Two Modes
 
@@ -87,141 +87,177 @@ App.tsx SSE handler:
 ## Directory Layout
 
 ```
-canvas-app/
-├── App.tsx                          # Main app component (~1,697 lines)
-├── index.tsx                        # React entry point (createRoot)
-├── types.ts                         # TypeScript types (690 lines)
+canvas-app/                                       # 21,484 total lines
+├── App.tsx                          # Main app component (1,609 lines)
+├── index.tsx                        # React entry point (19)
+├── index.html                       # HTML entry (85)
+├── types.ts                         # TypeScript types (757)
 │                                    #   ProgrammingLanguage (40+ values)
 │                                    #   GeneratedApp, ProjectFile, ChatMessage, etc.
-├── vite.config.ts                   # Vite config (base: /canvas-app/)
-├── styles.css                       # Global styles
-├── metadata.json                    # App metadata
+├── vite.config.ts                   # Vite config — base: /canvas-app/ (32)
+├── styles.css                       # Global styles (276)
+├── tsconfig.json                    # TypeScript config
+├── metadata.json                    # App metadata (8)
+├── package.json                     # name: canvas-studio, v2.1.0
 ├── ARCHITECTURE.md                  # This file
-├── ROADMAP.md                       # Full platform roadmap (phases 1-7)
+├── ROADMAP.md                       # Full platform roadmap, phases 1-7 (1,257)
 │
-├── components/
-│   ├── ChatBox.tsx                  # AI conversation panel
-│   ├── CodeEditor.tsx               # Monaco editor wrapper
-│   ├── CodeView.tsx                 # Code viewer (read-only)
-│   ├── DeployPanel.tsx              # Deploy to 5 platforms
-│   ├── FileTree.tsx                 # Project file browser
-│   ├── ImageToCode.tsx              # Image → code conversion
-│   ├── Overlay.tsx                  # Loading overlay
-│   ├── PlanStatusBar.tsx            # Subscription status
-│   ├── PricingPaywall.tsx           # Pricing gate
-│   ├── Preview.tsx                  # HTML preview
-│   ├── SandpackPreview.tsx          # Live Sandpack preview (~366 lines)
-│   ├── TemplatesPanel.tsx           # Starter templates (10 languages)
-│   ├── VoiceInput.tsx               # Voice → text input
-│   ├── AnalyticsDrawer.tsx          # Usage analytics
-│   ├── ai/                          # AI-specific components
-│   ├── billing/                     # Billing components
-│   ├── deploy/                      # Deploy UI (monitoring)
-│   ├── editor/                      # Editor panels
-│   ├── preview/                     # Preview-related
-│   ├── shared/                      # Shared UI components
-│   ├── sidebar/                     # Sidebar panels (assets, DB, agent)
-│   └── video/                       # AI Video Editor
-│       └── VideoEditorPanel.tsx      # Main video editor UI (~758 lines)
+├── components/                      # 52 files, 13,800 lines total
+│   ├── AnalyticsDrawer.tsx          # Usage analytics drawer (464)
+│   ├── ChatBox.tsx                  # AI conversation panel (106)
+│   ├── CodeEditor.tsx               # Monaco editor wrapper (271)
+│   ├── CodeView.tsx                 # Code viewer, read-only (179)
+│   ├── DeployPanel.tsx              # Deploy to 5 platforms (357)
+│   ├── FileTree.tsx                 # Project file browser (303)
+│   ├── ImageToCode.tsx              # Image → code conversion (201)
+│   ├── Overlay.tsx                  # Loading overlay (103)
+│   ├── PlanStatusBar.tsx            # Subscription status bar (65)
+│   ├── Preview.tsx                  # HTML preview (66)
+│   ├── PricingPaywall.tsx           # Pricing gate (295)
+│   ├── SandpackPreview.tsx          # Live Sandpack preview (365)
+│   ├── TemplatesPanel.tsx           # Starter templates, 10 languages (846)
+│   ├── VoiceInput.tsx               # Voice → text input (253)
+│   │
+│   ├── ai/                          # AI-specific components (4 files)
+│   │   ├── AIAutofix.tsx            # Auto-fix errors (232)
+│   │   ├── AIExplain.tsx            # Explain code (272)
+│   │   ├── AIRefactor.tsx           # Refactor code (249)
+│   │   └── AITestWriter.tsx         # Generate tests (315)
+│   │
+│   ├── billing/                     # Billing components (2 files)
+│   │   ├── InvoiceHistory.tsx       # Invoice list (216)
+│   │   └── UsageDashboard.tsx       # Usage metrics (170)
+│   │
+│   ├── deploy/                      # Deploy monitoring UI (5 files)
+│   │   ├── DeployStatus.tsx         # Deploy status (309)
+│   │   ├── DomainManager.tsx        # Domain management (288)
+│   │   ├── HostingDashboard.tsx     # Hosting overview (191)
+│   │   ├── MonitoringDashboard.tsx  # Monitoring panel (360)
+│   │   └── RollbackPanel.tsx        # Rollback deploys (252)
+│   │
+│   ├── editor/                      # Editor panels (9 files)
+│   │   ├── BuildPanel.tsx           # Build output (340)
+│   │   ├── EditorSettings.tsx       # Editor settings (174)
+│   │   ├── EditorStatusBar.tsx      # Status bar (111)
+│   │   ├── EditorTabs.tsx           # File tabs (129)
+│   │   ├── MonacoEditor.tsx         # Monaco wrapper (228)
+│   │   ├── ProblemPanel.tsx         # Problems/errors (122)
+│   │   ├── SearchReplace.tsx        # Search & replace (192)
+│   │   ├── Terminal.tsx             # Terminal UI (171)
+│   │   └── TerminalManager.tsx      # Terminal manager (108)
+│   │
+│   ├── preview/                     # Preview components (4 files)
+│   │   ├── ConsolePanel.tsx         # Console output (261)
+│   │   ├── DeviceFrames.tsx         # Device frames (104)
+│   │   ├── NetworkPanel.tsx         # Network inspector (349)
+│   │   └── PreviewToolbar.tsx       # Preview toolbar (207)
+│   │
+│   ├── shared/                      # Shared UI (7 files)
+│   │   ├── Dropdown.tsx             # Dropdown component (164)
+│   │   ├── ErrorBoundary.tsx        # Error boundary + reporting (177)
+│   │   ├── LoadingSpinner.tsx       # Loading states (150)
+│   │   ├── Modal.tsx                # Modal dialog (151)
+│   │   ├── PanelSkeleton.tsx        # Skeleton loaders (104)
+│   │   ├── Toast.tsx                # Toast notifications (151)
+│   │   └── Tooltip.tsx              # Tooltip component (94)
+│   │
+│   ├── sidebar/                     # Sidebar panels (7 files)
+│   │   ├── AgentPanel.tsx           # AI agent panel (309)
+│   │   ├── AssetBrowser.tsx         # Asset browser (373)
+│   │   ├── DatabasePanel.tsx        # Database panel (443)
+│   │   ├── DependenciesPanel.tsx    # Package dependencies (274)
+│   │   ├── EnvironmentVars.tsx      # Env vars manager (291)
+│   │   ├── GitPanel.tsx             # Git panel (365)
+│   │   └── HistoryPanel.tsx         # Edit history (335)
+│   │
+│   └── video/                       # AI Video Editor (1 file)
+│       └── VideoEditorPanel.tsx     # Full video editor UI (1,195)
 │
-├── hooks/
-│   ├── useAuth.ts                   # Authentication hook
-│   ├── useBuild.ts                  # Build pipeline hook
-│   ├── useEditor.ts                 # Editor state hook
-│   ├── useProject.ts                # Project management hook
-│   ├── useSandbox.ts                # Sandbox execution hook
-│   ├── useTerminal.ts               # Terminal hook
-│   └── useVideoEditor.ts            # Video editor hook (~285 lines)
+├── hooks/                           # 7 files, 1,163 lines total
+│   ├── useAuth.ts                   # Authentication hook (210)
+│   ├── useBuild.ts                  # Build pipeline hook (119)
+│   ├── useEditor.ts                 # Editor state hook (149)
+│   ├── useProject.ts               # Project management hook (122)
+│   ├── useSandbox.ts               # Sandbox execution hook (98)
+│   ├── useTerminal.ts              # Terminal hook (117)
+│   └── useVideoEditor.ts           # Video editor hook (348)
 │
-├── services/
-│   ├── agentService.ts              # Agent operations API client
-│   ├── assetService.ts              # Media/asset management
-│   ├── buildService.ts              # Build pipeline + logs
-│   ├── canvasAppsService.ts         # App CRUD via /api/canvas-projects (~202 lines)
-│   ├── canvasS3FilesService.ts      # S3 file storage (~256 lines)
-│   ├── databaseService.ts           # DB schema, queries, migrations
-│   ├── deploymentService.ts         # 5-platform deployment (~603 lines)
-│   ├── editorBridge.ts              # Code ↔ file tree sync, Zustand store (~903 lines)
-│   ├── gitService.ts                # In-memory virtual git
-│   ├── monitoringService.ts         # Error tracking, perf
-│   ├── projectBundler.ts            # Project bundler
-│   ├── sandboxService.ts            # Sandbox API client (~84 lines)
-│   ├── speechService.ts             # Speech recognition
-│   ├── terminalService.ts           # Terminal service
-│   └── videoEditorService.ts        # Video editor API client + presets (~839 lines)
+├── services/                        # 4 files, 1,112 lines total
+│   ├── canvasAppsService.ts         # App CRUD via /api/canvas-projects (211)
+│   ├── deploymentService.ts         # 5-platform deployment (371)
+│   ├── editorBridge.ts              # Code ↔ file tree sync + Zustand store (447)
+│   └── videoEditorService.ts        # Video presets + types (83)
 │
-├── stores/                          # Zustand state stores
-│   ├── buildStore.ts
-│   ├── deployStore.ts
-│   ├── editorStore.ts
-│   ├── projectStore.ts
-│   ├── terminalStore.ts
-│   └── videoEditorStore.ts          # Video editor Zustand store (~170 lines)
+├── stores/                          # 6 Zustand state stores, 1,109 lines total
+│   ├── buildStore.ts                # Build state (177)
+│   ├── deployStore.ts               # Deploy state (171)
+│   ├── editorStore.ts               # Editor state (265)
+│   ├── projectStore.ts              # Project state (179)
+│   ├── terminalStore.ts             # Terminal state (139)
+│   └── videoEditorStore.ts          # Video editor state (178)
 │
-└── public/                          # Static assets
+└── public/
+    └── favicon.svg
 ```
 
 ---
 
 ## Backend Architecture
 
-Canvas has **4 route files** and **3 shared service libraries**, all mounted via `api-router.js`:
+Canvas has **4 route files** and **3 shared service libraries**, all mounted via `api-router.js` (608 lines, 48 router mounts across 44 unique path prefixes):
 
 ```
 backend/
 ├── lib/
-│   ├── ai-canvas-provider.js        # Shared AI client init + generation (483 lines)
+│   ├── ai-canvas-provider.js        # Shared AI client init + generation (482 lines)
 │   │   ├── get*Client()             # Lazy-init for 7 providers
 │   │   ├── generateWithProvider()   # Single-shot text generation (all 7 providers)
 │   │   ├── getDefaultProvider()     # Priority: Mistral > Groq > Cerebras > xAI > OpenAI > Anthropic > Gemini
 │   │   ├── getMultiFileSystemPrompt()  # Framework-aware generation prompt
 │   │   └── parseFileActions()       # JSON + legacy action block parser
 │   │
-│   ├── canvas-tool-definitions.js   # 35 canvas tools with input_schema (1,003 lines)
+│   ├── canvas-tool-definitions.js   # 35 canvas tools with input_schema (997 lines)
 │   │   ├── CANVAS_SYSTEM_PROMPT     # Nova agent personality + multi-language prompt
 │   │   ├── CANVAS_TOOLS[]           # Full tool definitions array
 │   │   ├── getCanvasToolsForOpenAI()      # Convert to OpenAI function calling format
 │   │   └── getCanvasToolsForAnthropic()   # Convert to Anthropic tool_use format
 │   │
-│   └── canvas-tool-executor.js      # Tool execution engine (1,412 lines)
+│   └── canvas-tool-executor.js      # Tool execution engine (1,430 lines)
 │       ├── executeCanvasTool()      # Main dispatcher (switch/case for 35 tools)
 │       ├── File ops                 # In-memory file array mutation
 │       ├── Terminal sandbox         # child_process.exec in /tmp/canvas-sandbox-*
 │       └── Build validation         # Static analysis + framework checks
 │
 ├── routes/
-│   ├── canvas-routes.js             # /api/canvas/* — SSE streaming + legacy endpoints (1,279 lines)
+│   ├── canvas-routes.js             # /api/canvas/* — SSE streaming + legacy (1,149 lines)
 │   │   ├── POST /agent-stream       # ★ Primary: LLM tool calling loop (MAX_TOOL_ROUNDS=10)
-│   │   ├── POST /generate           # ⚠️ LEGACY: Single-shot generation (uses local generateWithProvider)
-│   │   ├── POST /stream             # ⚠️ LEGACY: Streaming generation (uses local generateWithProvider)
+│   │   ├── POST /generate           # ⚠️ LEGACY: Single-shot generation
+│   │   ├── POST /stream             # ⚠️ LEGACY: Streaming generation
 │   │   └── GET /status              # Health check
 │   │
-│   ├── canvas-deploy-routes.js      # /api/canvas/* — Deployment + credentials (1,016 lines)
-│   │   ├── CRUD /credentials        # AES-256-CBC encrypted token storage
+│   ├── canvas-deploy-routes.js      # /api/canvas/* — Deployment + credentials (984 lines)
+│   │   ├── CRUD /credentials        # AES-256-CBC encrypted token storage (Prisma)
 │   │   ├── POST /deploy             # Route to 5 platform deployers
 │   │   ├── POST /build-validate     # Server-side file validation
 │   │   └── deployTo*()              # Vercel, Railway, Netlify, Cloudflare, OneLast AI
 │   │
-│   ├── canvas-project-routes.js     # /api/canvas-projects/* — File-based CRUD (573 lines)
+│   ├── canvas-project-routes.js     # /api/canvas-projects/* — File-based CRUD (284 lines)
 │   │   ├── Uses CanvasFileManager   # Saves projects as JSON files on disk
 │   │   ├── CRUD /:projectId         # Root-level project routes
-│   │   ├── CRUD /projects/*         # Nested project routes
-│   │   └── POST /projects/:id/export  # Export project
+│   │   └── POST /:id/export         # Export project
 │   │
-│   └── canvas-builder-routes.js     # /api/canvas-builder/* — Prisma-based CRUD (1,176 lines)
+│   └── canvas-builder-routes.js     # /api/canvas-builder/* — Prisma-based CRUD (1,168 lines)
 │       ├── Uses Prisma ORM          # Saves projects to PostgreSQL
 │       ├── CRUD /projects/*         # Full project management
 │       ├── POST /generate           # ★ AI generation (uses ai-canvas-provider.js)
-│       ├── POST /projects/:id/build   # ⚠️ SIMULATED (setTimeout, not real)
-│       ├── POST /projects/:id/deploy  # ⚠️ SIMULATED (setTimeout, not real)
-│       ├── POST /projects/from-template # Create from template
+│       ├── POST /projects/from-template  # Create from template
 │       ├── POST /projects/:id/fork  # Fork public project
 │       ├── GET /gallery             # Public project gallery
 │       └── GET /projects/:id/export # JSON/ZIP export
 │
-├── services/canvas/
-│   └── canvas-file-manager.js       # File-system project storage (280 lines)
-│       └── Saves to canvas-projects/{userId}/{projectId}.json
+└── services/
+    └── canvas-file-manager.js       # File-system project storage (279 lines)
+        └── Saves to canvas-projects/{userId}/{projectId}.json
 ```
 
 ### Route Mounting (api-router.js)
@@ -246,9 +282,9 @@ The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deployi
 
 ---
 
-### Canvas Tool Reference (35 tools)
+## Canvas Tool Reference (35 tools)
 
-#### Category 1: File System (7 tools)
+### Category 1: File System (7 tools)
 
 | Tool | Purpose | Key Params |
 |------|---------|-----------|
@@ -260,7 +296,7 @@ The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deployi
 | `canvas_file_copy` | Copy file to new path | source, destination |
 | `canvas_list_directory` | List files/folders | path, recursive |
 
-#### Category 2: Project & Build (7 tools)
+### Category 2: Project & Build (7 tools)
 
 | Tool | Purpose | Key Params |
 |------|---------|-----------|
@@ -272,94 +308,87 @@ The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deployi
 | `canvas_search_files` | Search across project files | query, file_pattern |
 | `canvas_deploy` | Deploy to platform | platform |
 
-#### Category 3: Archive/ZIP (8 tools)
+### Category 3: Archive/ZIP (8 tools)
 
-| Tool | Purpose | Key Params |
+| Tool | Purpose | Key Actions |
 |------|---------|-----------|
-| `archive_core` | Create/extract/repack/split/merge | action, options |
-| `archive_edit` | Smart ZIP editing (no full extract) | action, options |
-| `archive_structure` | Structure analysis & transform | action, options |
-| `archive_security` | Zip bomb/symlink/password/encrypt | action, options |
-| `archive_bulk` | Bulk extract/rezip/rename/dedup | action, options |
-| `archive_convert` | ZIP↔TAR↔7Z↔RAR format conversion | action, options |
-| `archive_intelligence` | AI content intelligence | action, options |
-| `archive_deploy` | Dev/deployment packaging | action, options |
+| `canvas_archive_core` | Create/extract/repack/split/merge | create, extract, repack, rename, compress, split, merge |
+| `canvas_archive_edit` | Smart ZIP editing (no full extract) | add_files, remove_files, replace_file, edit_text, patch_config, fix_paths |
+| `canvas_archive_structure` | Structure analysis & transform | inspect, detect_missing, validate_layout, normalize, flatten, nest, naming |
+| `canvas_archive_security` | Zip bomb/symlink/password/encrypt | zip_bomb_check, size_limit, symlink_check, password_detect, encrypt, scan |
+| `canvas_archive_bulk` | Bulk extract/rezip/rename/dedup | bulk_extract, bulk_rezip, auto_rename, deduplicate, chunk |
+| `canvas_archive_convert` | Format conversion | zip_to_tar, tar_to_zip, zip_to_targz, targz_to_zip, zip_to_7z, rar_extract, fix_line_endings |
+| `canvas_archive_intelligence` | AI content intelligence | summarize, find_files, search_text, auto_readme, detect_project, flag_secrets |
+| `canvas_archive_deploy` | Dev/deployment packaging | package_build, prepare_deploy, inject_env, strip_dev, size_optimize, version_tag |
 
-#### Category 4: Dev Tools (4 tools)
-
-| Tool | Purpose | Backend Service |
-|------|---------|----------------|
-| `dev_filesystem` | Filesystem operations (find, diff, sync) | web-dev-tools-service.js |
-| `dev_search` | Code search (AST, regex, semantic) | web-dev-tools-service.js |
-| `dev_intelligence` | Code analysis (complexity, deps, audit) | web-dev-tools-service.js |
-| `dev_debug` | Debugging (breakpoints, profiling, logs) | web-dev-tools-service.js |
-
-#### Category 5: Web/Frontend (4 tools)
+### Category 4: Dev Tools (4 tools)
 
 | Tool | Purpose | Backend Service |
 |------|---------|----------------|
-| `web_analyze` | Performance/accessibility/SEO analysis | web-frontend-service.js |
-| `web_scaffold` | Generate components/pages/layouts | web-frontend-service.js |
-| `web_optimize` | Bundle/image/CSS optimization | web-frontend-service.js |
-| `web_transform` | Code transform (TS→JS, CSS-in-JS, etc.) | web-frontend-service.js |
+| `canvas_dev_filesystem` | Filesystem operations (find, diff, sync) | web-dev-tools-service.js |
+| `canvas_dev_search` | Code search (AST, regex, semantic) | web-dev-tools-service.js |
+| `canvas_dev_intelligence` | Code analysis (complexity, deps, audit) | web-dev-tools-service.js |
+| `canvas_dev_debug` | Debugging (breakpoints, profiling, logs) | web-dev-tools-service.js |
 
-#### Category 6: Agent Intelligence (5 tools)
+### Category 5: Web/Frontend (4 tools)
 
 | Tool | Purpose | Backend Service |
 |------|---------|----------------|
-| `agent_memory` | Store/recall learnings from conversation | agent-intelligence-service.js |
-| `agent_safety` | Content safety checks | agent-intelligence-service.js |
-| `agent_ui` | Show notifications/approvals to user | agent-intelligence-service.js |
-| `agent_control` | Switch mode (plan/code/review/debug) | agent-intelligence-service.js |
-| `editor_select` | Navigate to file/line in editor | Built-in |
+| `canvas_web_analyze` | Performance/accessibility/SEO analysis | web-frontend-service.js |
+| `canvas_web_scaffold` | Generate components/pages/layouts | web-frontend-service.js |
+| `canvas_web_optimize` | Bundle/image/CSS optimization | web-frontend-service.js |
+| `canvas_web_transform` | Code transform (TS→JS, CSS-in-JS, etc.) | web-frontend-service.js |
+
+### Category 6: Agent Intelligence (5 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_agent_memory` | Store/recall learnings from conversation | agent-intelligence-service.js |
+| `canvas_agent_safety` | Content safety checks | agent-intelligence-service.js |
+| `canvas_agent_ui` | Show notifications/approvals to user | agent-intelligence-service.js |
+| `canvas_agent_control` | Switch mode (plan/code/review/debug) | agent-intelligence-service.js |
+| `canvas_editor_select` | Navigate to file/line in editor | Built-in |
 
 ---
 
 ## Database Schema (PostgreSQL via Prisma)
 
-### Canvas Builder Tables (Prisma-managed)
+### Full Schema Stats
 
-| Model | Table Name | Purpose |
-|-------|-----------|---------|
-| `CanvasProject` | `canvas_projects` | Full project storage (files as JSON, settings, deployment info) |
-| `CanvasBuild` | `canvas_builds` | Build records with logs, artifacts, timing |
-| `CanvasDeployment` | `canvas_deployments` | Deployment records (subdomain, URL, status, traffic) |
-| `CanvasTemplate` | `canvas_templates` | Starter templates (by category/framework) |
+- **56 models** | **33 enums** | **1,799 lines** — `backend/prisma/schema.prisma`
 
-### Chat Canvas Tables (Prisma-managed)
+### Canvas-Specific Models
 
-| Model | Table Name | Purpose |
-|-------|-----------|---------|
-| `ChatCanvasFile` | `chat_canvas_files` | Files created in-chat canvas-build |
-| `ChatCanvasHistory` | `chat_canvas_history` | Action history for in-chat canvas |
-| `ChatCanvasProject` | `chat_canvas_projects` | Project metadata for in-chat canvas |
+| Model | Purpose |
+|-------|---------|
+| `CanvasProject` | Full project storage (files as JSON, settings, deployment info) |
+| `CanvasBuild` | Build records with logs, artifacts, timing |
+| `CanvasDeployment` | Deployment records (subdomain, URL, status, traffic) |
+| `CanvasTemplate` | Starter templates (by category/framework) |
+| `CanvasDeployCredential` | Encrypted deployment tokens (Vercel, Railway, Netlify, Cloudflare) |
+| `CanvasAsset` | Project assets (images, fonts, etc.) |
+| `CanvasMonitoringLog` | Monitoring logs |
+| `CanvasErrorGroup` | Error grouping |
+| `ChatCanvasFile` | Files created in in-chat canvas-build |
+| `ChatCanvasHistory` | Action history for in-chat canvas |
+| `ChatCanvasProject` | Project metadata for in-chat canvas |
 
-### Enums
+### Canvas Enums
 
 - `CanvasFramework`: vite_react, nextjs, html, express, fastapi
 - `CanvasProjectStatus`: draft, building, deployed, error
 - `CanvasBuildStatus`: pending, building, success, failed
 - `CanvasDeploymentStatus`: pending, deploying, live, failed, stopped
 
-### Raw SQL Table (NOT in Prisma schema)
-
-> **⚠️ Known Issue**: This table is created via `CREATE TABLE IF NOT EXISTS` in canvas-deploy-routes.js
-
-| Table | Purpose |
-|-------|---------|
-| `canvas_deploy_credentials` | AES-256-CBC encrypted deployment tokens (Vercel, Railway, Netlify, Cloudflare) |
-
-Columns: id, user_id, provider, name, token (encrypted), team_id, is_valid, last_validated_at, created_at, updated_at. Unique constraint on (user_id, provider).
-
 ---
 
 ## Multi-Language Support
 
-### ProgrammingLanguage Type (`types.ts`)
+### ProgrammingLanguage Type (types.ts — 757 lines)
 
 40+ language values covering frontend, backend, database, mobile, systems, DevOps, and data science.
 
-### Language Picker (`TemplatesPanel.tsx`)
+### Language Picker (TemplatesPanel.tsx — 846 lines)
 
 | Language   | Icon | Templates Available                |
 | ---------- | ---- | ---------------------------------- |
@@ -374,11 +403,7 @@ Columns: id, user_id, provider, name, token (encrypted), team_id, is_valid, last
 | C++        | ⚙️   | OOP Project, Game Engine           |
 | Bash       | 🖥️   | Deploy Script, Automation          |
 
-### Language Prompt Additions (`App.tsx getLanguagePromptAddition()`)
-
-When a language is selected, the system prompt is enhanced with language-specific instructions (file extensions, idioms, build tools, package managers).
-
-### Monaco Detection (`services/editorBridge.ts`)
+### Monaco Language Detection (editorBridge.ts — 447 lines)
 
 Detects language from file extension for syntax highlighting:
 
@@ -390,7 +415,7 @@ Detects language from file extension for syntax highlighting:
 - `.c/.h` → c, `.cpp/.cc/.cxx/.hpp/.hxx` → cpp
 - `.rb` → ruby, `.rs` → rust
 - `.sql` → sql, `.json` → json, `.md` → markdown
-- - many more
+- + many more
 
 ---
 
@@ -406,68 +431,44 @@ Detects language from file extension for syntax highlighting:
 
 ---
 
-## Implementation Progress
+## SSE Event Protocol
 
-### ✅ Phase 1 — Tool Calling Refactor (Complete)
+The `/api/canvas/agent-stream` endpoint streams events as `data: JSON\n\n`:
 
-| What                                               | Status  | Details                                                |
-| -------------------------------------------------- | ------- | ------------------------------------------------------ |
-| `handleGenerate()` → `/api/canvas/agent-stream`    | ✅ Done | Was: POST to `/api/canvas/generate` with regex parsing |
-| `handleChatMessage()` → `/api/canvas/agent-stream` | ✅ Done | Was: POST to `/api/canvas/stream`                      |
-| SSE handler applies `{ files }` via editorBridge   | ✅ Done | Was: regex parsing of `command:` blocks                |
-| `agentProcessor.ts` deleted                        | ✅ Done | Regex command parser — dead code                       |
-| `anthropicService.ts` deleted                      | ✅ Done | Direct Claude API client — dead code                   |
-| Dead types removed from `types.ts`                 | ✅ Done | `AgentCommand`, `AgentResponse` removed                |
-| Dead types removed from `editorBridge.ts`          | ✅ Done | `AgentCommand`, `AgentResponse` imports removed        |
+| Event        | Shape                                              | Description                 |
+| ------------ | -------------------------------------------------- | --------------------------- |
+| Text token   | `{ token: "..." }`                                 | Streamed LLM text response  |
+| Tool start   | `{ tool_start: { name, input } }`                  | Tool execution beginning    |
+| Tool result  | `{ tool_result: { name, result } }`                | Tool execution completed    |
+| Files update | `{ files: [...] }`                                 | Updated project files array |
+| Framework    | `{ framework: "..." }`                             | Framework changed by tool   |
+| Done         | `{ done: true, files, framework, totalToolCalls }` | Stream complete             |
+| Error        | `{ error: "..." }`                                 | Error occurred              |
 
-### ✅ Phase 2 — Multi-Language Support (Complete)
+---
 
-| What                                                 | Status  | Details                                                    |
-| ---------------------------------------------------- | ------- | ---------------------------------------------------------- |
-| `ProgrammingLanguage` type — added C/C++             | ✅ Done | Was missing `c` and `cpp`                                  |
-| `TemplatesPanel.tsx` — added 5 languages to picker   | ✅ Done | Added PHP, Go, Java, C, C++                                |
-| 13 new templates added                               | ✅ Done | Bash ×2, PHP ×2, Go ×3, Java ×2, C ×2, C++ ×2              |
-| `App.tsx getLanguagePromptAddition()` — C/C++        | ✅ Done | Added prompt additions for c, cpp                          |
-| `components/editor/MonacoEditor.tsx` — C/C++         | ✅ Done | Added `.c/.cpp/.h/.hpp` detection                          |
-| `services/editorBridge.ts detectLanguage()`          | ✅ Done | Added c, cpp, h, hpp extensions                            |
-| `services/editorBridge.ts getExtensionForLanguage()` | ✅ Done | Added c → `.c`, cpp → `.cpp`                               |
-| Backend `canvas-tool-definitions.js`                 | ✅ Done | `canvas_file_create` language enum expanded                |
-| Backend `CANVAS_SYSTEM_PROMPT`                       | ✅ Done | Rewritten to be multi-language aware                       |
-| Backend `canvas-tool-executor.js`                    | ✅ Done | `detectLanguage()` handles `.c/.cpp/.cc/.cxx/.h/.hpp/.hxx` |
+## Provider Support
 
-### ✅ Phase 3 — File/Folder Tools (Complete)
+| Provider  | Tool Calling          | Streaming               |
+| --------- | --------------------- | ----------------------- |
+| Anthropic | ✅ `tool_use` blocks  | ✅ content_block events |
+| OpenAI    | ✅ `function` calling | ✅ stream chunks        |
+| Groq      | ✅ via OpenAI compat  | ✅                      |
+| Cerebras  | ✅ via OpenAI compat  | ✅                      |
+| Mistral   | ✅ via OpenAI compat  | ✅                      |
+| xAI       | ✅ via OpenAI compat  | ✅                      |
+| Gemini    | ❌ text fallback      | ✅                      |
 
-| What                                          | Status  | Details                                                    |
-| --------------------------------------------- | ------- | ---------------------------------------------------------- |
-| `canvas_file_copy` tool definition added      | ✅ Done | source + destination params, in-memory file duplication    |
-| `canvas_list_directory` tool definition added | ✅ Done | path + recursive params, lists files & inferred folders    |
-| `fileCopy()` executor function added          | ✅ Done | Validates source exists, dest doesn't, uses detectLanguage |
-| `listDirectory()` executor function added     | ✅ Done | Direct children or recursive, folders-first sorting        |
-| `CANVAS_SYSTEM_PROMPT` updated                | ✅ Done | Mentions copy + directory listing capabilities             |
-| Tool count 13 → 15                            | ✅ Done | Now 35 total with dev/web/agent tools added later          |
+---
 
-### ✅ Phase 4 — AI Video Editor (Complete)
+## AI Video Editor
 
-| What                    | Status  | Details                                                                         |
-| ----------------------- | ------- | ------------------------------------------------------------------------------- |
-| `videoEditorService.ts` | ✅ Done | API client: 8 video tools, 14 preset pipelines, NL→plan via agent_orchestrator  |
-| `videoEditorStore.ts`   | ✅ Done | Zustand store: project, plan, execution state, tabs, preview                    |
-| `useVideoEditor.ts`     | ✅ Done | Hook: upload, loadVideo, planEdit, applyPreset, executePlan, cancelExecution    |
-| `VideoEditorPanel.tsx`  | ✅ Done | Full UI: Upload dropzone, AI prompt (33 suggestions), presets, timeline, export |
-| `App.tsx` wired         | ✅ Done | 'video' sidebar tab with Film icon, renders VideoEditorPanel                    |
-
-#### AI Agent Architecture
-
-```
-Backend defines tools → tool definitions with input_schema (8 tools, 42 actions)
-Model chooses        → LLM decides tool usage from conversation context
-Backend executes     → runs the actual function (FFmpeg, Azure Vision, etc.)
-```
+### Architecture
 
 ```
 User describes edit in natural language
     ↓
-planFromPrompt() — comprehensive system prompt covers all 12 capability areas
+planFromPrompt() — system prompt covers all 12 capability areas
     → POST /api/agents/tools/execute { tool: "agent_orchestrator" }
     → LLM receives: video metadata + 42 actions with full option docs
     → LLM returns JSON: { interpretation, steps[] }
@@ -484,262 +485,82 @@ executePlan() — sequential execution with output chaining
 Export tab — download / preview all output files
 ```
 
-#### 12 Capability Areas (All Handled by AI Agent)
+### 8 Backend Video Tools (42 actions)
 
-| #    | Capability                 | Backend Tools Used                                                     |
-| ---- | -------------------------- | ---------------------------------------------------------------------- |
-| 🧠   | Understanding & Planning   | `agent_orchestrator` — NL → tool plan with 42 actions                  |
-| ✂️ 1 | Auto Trimming & Cutting    | `video_analyze:silence` → `video_transform:trim,split`                 |
-| ✂️ 2 | AI Highlights & Shorts     | `video_ai:highlights,transcribe` → `video_transform:crop_platform`     |
-| ✂️ 3 | Platform Resize            | `video_transform:crop_platform,resize` + `video_ai:smart_crop`         |
-| ✂️ 4 | Subtitles & Captions       | `video_ai:transcribe,caption` → `video_overlay:subtitle_burn`          |
-| ✂️ 5 | AI Style & Look            | `video_filter:cinematic,color_correct,brightness,contrast,blur_bg`     |
-| ✂️ 6 | AI Overlays                | `video_overlay:hook,text,lower_third,watermark`                        |
-| ✂️ 7 | AI Audio                   | `video_audio:remove_noise,normalize,volume,fade,replace,extract`       |
-| ✂️ 8 | Face & Object Intelligence | `video_ai:smart_crop` + `video_filter:blur_bg`                         |
-| ✂️ 9 | Content Moderation         | `video_ai:moderate` + `video_ai:transcribe` + `video_analyze:validate` |
-| 🔁   | Batch Automation           | `video_batch:process,pipeline`                                         |
-| 📦   | AI Output & Export         | `video_convert:format,compress,thumbnail,gif` + `video_ai:describe`    |
+| Tool              | Actions                                                                        |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `video_transform` | trim, split, concat, speed, resize, crop_platform                              |
+| `video_convert`   | format, compress, gif, thumbnail, responsive                                   |
+| `video_analyze`   | metadata, scenes, silence, validate                                            |
+| `video_overlay`   | text, subtitle_burn, watermark, lower_third, hook                              |
+| `video_filter`    | color_correct, cinematic, brightness, contrast, blur_bg, speed_ramp, stabilize |
+| `video_audio`     | extract, replace, volume, normalize, fade, remove_noise, mute                  |
+| `video_ai`        | describe, transcribe, highlights, caption, moderate, smart_crop                |
+| `video_batch`     | process, pipeline                                                              |
 
-#### 8 Backend Video Tools (42 actions)
+### 14 Preset Pipelines
 
-| Tool              | Actions                                                                        | Capabilities                        |
-| ----------------- | ------------------------------------------------------------------------------ | ----------------------------------- |
-| `video_transform` | trim, split, concat, speed, resize, crop_platform                              | Cutting, splitting, platform sizing |
-| `video_convert`   | format, compress, gif, thumbnail, responsive                                   | Format conversion, export           |
-| `video_analyze`   | metadata, scenes, silence, validate                                            | Scene detection, silence detect, QA |
-| `video_overlay`   | text, subtitle_burn, watermark, lower_third, hook                              | Text, subtitles, watermarks, hooks  |
-| `video_filter`    | color_correct, cinematic, brightness, contrast, blur_bg, speed_ramp, stabilize | Color grading, cinematic looks      |
-| `video_audio`     | extract, replace, volume, normalize, fade, remove_noise, mute                  | Audio mixing, noise removal         |
-| `video_ai`        | describe, transcribe, highlights, caption, moderate, smart_crop                | AI highlights, captions, moderation |
-| `video_batch`     | process, pipeline                                                              | Batch automation, pipelines         |
+| Preset                       | Steps                                                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| Podcast → Shorts             | highlights → crop 9:16 → caption → subtitle burn → hook                            |
+| Course → Lessons             | scenes → split → lower_third → thumbnail                                           |
+| Interview → Highlights       | transcribe → highlights → silence → normalize → remove_noise                       |
+| Cinematic Look               | cinematic filter → stabilize → audio fade                                          |
+| YouTube Ready                | hook → caption → subtitle burn → crop YT → thumbnail                               |
+| TikTok Viral                 | crop 9:16 → speed_ramp → hook → caption → subtitle burn                            |
+| Content Safety Check         | moderate → transcribe → validate                                                   |
+| Clean Audio                  | remove_noise → normalize → fade                                                    |
+| Remove Silence & Dead Frames | silence detect → trim → normalize                                                  |
+| Vlog Look                    | color_correct → brightness → stabilize → remove_noise → norm                       |
+| Instagram Reels Ready        | crop 9:16 → caption → subtitle burn → hook                                         |
+| Face Focus & Background Blur | smart_crop(face) → blur_bg → color_correct                                         |
+| Auto Subtitles               | transcribe → caption(highlight+emoji) → subtitle_burn                              |
+| Full AI Polish               | silence → trim → color → stabilize → noise → norm → caption → subtitle → thumbnail |
 
-#### 14 Preset Pipelines
-
-| Preset                       | Steps                                                                              | Use Case                      |
-| ---------------------------- | ---------------------------------------------------------------------------------- | ----------------------------- |
-| Podcast → Shorts             | highlights → crop 9:16 → caption → subtitle burn → hook                            | Long podcast → vertical clips |
-| Course → Lessons             | scenes → split → lower_third → thumbnail                                           | Full recording → chapters     |
-| Interview → Highlights       | transcribe → highlights → silence → normalize → remove_noise                       | Interview → key moments       |
-| Cinematic Look               | cinematic filter → stabilize → audio fade                                          | Raw footage → film look       |
-| YouTube Ready                | hook → caption → subtitle burn → crop YT → thumbnail                               | Any video → YT optimized      |
-| TikTok Viral                 | crop 9:16 → speed_ramp → hook → caption → subtitle burn                            | Any video → TikTok format     |
-| Content Safety Check         | moderate → transcribe → validate                                                   | NSFW + profanity + compliance |
-| Clean Audio                  | remove_noise → normalize → fade                                                    | Fix bad audio                 |
-| Remove Silence & Dead Frames | silence detect → trim → normalize                                                  | Cut dead air automatically    |
-| Vlog Look                    | color_correct → brightness → stabilize → remove_noise → norm                       | Raw vlog → polished           |
-| Instagram Reels Ready        | crop 9:16 → caption → subtitle burn → hook                                         | Any video → Reels format      |
-| Face Focus & Background Blur | smart_crop(face) → blur_bg → color_correct                                         | Speaker isolation             |
-| Auto Subtitles               | transcribe → caption(highlight+emoji) → subtitle_burn                              | Speech → burned captions      |
-| Full AI Polish               | silence → trim → color → stabilize → noise → norm → caption → subtitle → thumbnail | Complete end-to-end cleanup   |
-
-#### Files
+### Video Editor Files
 
 ```
 canvas-app/
-├── services/videoEditorService.ts   # API client + types + 14 presets + AI system prompt
-├── stores/videoEditorStore.ts       # Zustand state management
-├── hooks/useVideoEditor.ts          # React hook bridge (upload, plan, execute)
+├── services/videoEditorService.ts   # API client + types + 14 presets (83)
+├── stores/videoEditorStore.ts       # Zustand state management (178)
+├── hooks/useVideoEditor.ts          # React hook: upload, plan, execute (348)
 └── components/video/
-    └── VideoEditorPanel.tsx          # Main UI: 5 tabs, 33 quick suggestions
+    └── VideoEditorPanel.tsx          # Full UI: 5 tabs, 33 quick suggestions (1,195)
 ```
-
----
-
-### ✅ Phase 7 — Production Audit & Hardening (Complete)
-
-Full 40-item production audit executed. Commit `05ade1d4` — 27 files, 786 insertions, 164 deletions.
-
-#### Security Fixes
-
-| What | Status | Details |
-|------|--------|--------|
-| API key exposure in `vite.config.ts` | ✅ Fixed | Removed `GEMINI_API_KEY` from Vite `define` block — was being bundled into client JS |
-| Localhost hardcode in `videoEditorService.ts` | ✅ Fixed | Changed `http://localhost:3005` fallback to `''` (relative URL) |
-| Source code in `localStorage` | ✅ Fixed | `editorBridge.ts` switched to `sessionStorage`, removed `files` from `partialize` |
-| Credential cache too long-lived | ✅ Fixed | `deploymentService.ts` TTL reduced 60s→30s, cache cleared on `visibilitychange` |
-| Hardcoded TTS voice | ✅ Fixed | `speechService.ts` `speak(text, voice?)` now accepts configurable voice |
-
-#### Fake Services → Real Backend Integration
-
-| What | Status | Details |
-|------|--------|--------|
-| `gitService.ts` | ✅ Rewritten | Backend-persisted commits via `canvasS3FilesService.syncFiles()` + `canvasAppsService.updateApp()` |
-| `terminalService.ts` | ✅ Rewritten | Sandbox-connected via `POST /api/sandbox/:id/exec`, local fallback with 10+ builtins |
-| `useBuild.ts` | ✅ Rewritten | Real `buildService.startBuild()` with polling loop (30 attempts × 2s), client-side fallback |
-| `useTerminal.ts` | ✅ Rewritten | Real `terminalService.execute()` with sandbox source indicator |
-
-#### Architecture Improvements
-
-| What | Status | Details |
-|------|--------|--------|
-| Error Boundary | ✅ Added | `components/shared/ErrorBoundary.tsx` — React class component with retry, reload, error reporting to `/api/analytics/error` |
-| Cmd+S Save | ✅ Added | `useEditor.ts` — keyboard shortcut calls `editorStore.saveToBackend()` |
-| Loading Skeletons | ✅ Added | `components/shared/PanelSkeleton.tsx` — `PanelSkeleton`, `CardSkeleton`, `ListSkeleton` |
-
-#### Branding Sweep (GenCraft → Canvas Studio)
-
-| File | What Changed |
-|------|--------------|
-| `App.tsx` | Welcome message, header logo, footer, localStorage key, agentId |
-| `MonacoEditor.tsx` | Theme `GENCRAFT_THEME` → `CANVAS_STUDIO_THEME`, `gencraft-dark` → `canvas-studio-dark` |
-| `Terminal.tsx` | Welcome banner |
-| `SandpackPreview.tsx` | Welcome text |
-| `editorStore.ts` | Default theme name |
-| `useAuth.ts` | Subscription agentId (2 locations) |
-| `PricingPaywall.tsx` | Header badge, footer, checkout agentId |
-| `styles.css` | Design system comment |
-| `package.json` | Name `canvas-studio`, version `2.1.0` |
-| `ARCHITECTURE.md`, `ROADMAP.md` | Titles, dates, descriptions |
-| `types.ts`, `index.html`, `metadata.json` | Headers, meta tags |
-
----
-
-### ✅ Phase 8 — Infrastructure Hardening (Complete)
-
-| What | Status | Details |
-| --- | --- | --- |
-| npm audit fix | ✅ Done | 35 → 0 vulnerabilities across all packages (root, backend, frontend, canvas-app) |
-| jspdf upgrade | ✅ Done | v3 → v4 in backend + frontend; backwards-compatible API |
-| Unused deps removed | ✅ Done | `next-auth` + `@auth/core` removed from backend (not imported anywhere) |
-| Prisma credential migration | ✅ Done | 18 raw SQL calls → Prisma Client in canvas-deploy-routes.js; `ensureCredentialTable()` removed |
-| Simulated build/deploy fixed | ✅ Done | `setTimeout` hacks → synchronous Prisma completion with error recovery |
-| Shared auth middleware | ✅ Done | `backend/lib/auth-middleware.js` — `requireAuth`, `optionalAuth`, `requireAdmin` with DB validation |
-| Route deduplication | ✅ Done | 5 duplicate `/projects/*` routes removed; frontend proxy updated; search + export moved to root |
-
-**Commit**: Phase 8 infrastructure hardening — 10 files changed
-
----
-
-### ⬜ What's Next
-
-- [ ] Add Ruby/Rust to language picker and templates
-- [ ] Add live preview for non-web languages (terminal output display)
-- [ ] Add project export (zip download) for non-web projects
-- [ ] Extract CanvasPage monolith into smaller components (see ROADMAP.md)
-- [ ] Add language-specific linting in Monaco editor
-- [ ] Add multi-file project scaffolding per language (Go modules, Java packages, etc.)
-- [ ] Unify dual project storage systems (file-based ↔ Prisma-based)
-- [ ] Refactor App.tsx to use Zustand stores (buildStore, deployStore, etc.) instead of ~40 local useState hooks
-- [ ] Implement real CI/CD build pipeline (container sandbox, npm install, bundling)
-- [ ] Implement real deployment infrastructure (integrate canvas-deploy providers into builder flow)
-
----
-
-### ✅ Phase 5 — ZIP / Archive Handling (Complete)
-
-| What                            | Status  | Details                                                              |
-| ------------------------------- | ------- | -------------------------------------------------------------------- |
-| `archive-processing-service.js` | ✅ Done | 8 tools, 47 actions — full ZIP/TAR/7Z/RAR processing engine          |
-| `agent-tools.js` definitions    | ✅ Done | 8 tool definitions with full input_schema and action enums           |
-| `agent-tools-service.js` wired  | ✅ Done | 8 dispatch cases: `archive_core` through `archive_deploy`            |
-| `tool-definitions.ts` frontend  | ✅ Done | 8 Anthropic-format tool defs for frontend LLM calls                  |
-| NPM deps verified               | ✅ Done | `adm-zip@^0.5.16`, `archiver@^7.0.1` already in backend/package.json |
-
-#### 8 Backend Archive Tools (47 actions)
-
-| Tool                   | Actions                                                                                      | Category                            |
-| ---------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `archive_core`         | create, extract, repack, rename, compress, split, merge                                      | Core archive operations             |
-| `archive_edit`         | add_files, remove_files, replace_file, edit_text, patch_config, fix_paths                    | Smart ZIP editing (no full extract) |
-| `archive_structure`    | inspect, detect_missing, validate_layout, normalize, flatten, nest, naming                   | Structure analysis & transform      |
-| `archive_security`     | zip_bomb_check, size_limit, symlink_check, password_detect, encrypt, scan                    | Security & safety                   |
-| `archive_bulk`         | bulk_extract, bulk_rezip, auto_rename, deduplicate, chunk                                    | Bulk automation                     |
-| `archive_convert`      | zip_to_tar, tar_to_zip, zip_to_targz, targz_to_zip, zip_to_7z, rar_extract, fix_line_endings | Format conversion                   |
-| `archive_intelligence` | summarize, find_files, search_text, auto_readme, detect_project, flag_secrets                | AI content intelligence             |
-| `archive_deploy`       | package_build, prepare_deploy, inject_env, strip_dev, size_optimize, version_tag             | Dev/deployment packaging            |
-
-#### 9 Capability Areas Covered
-
-| #   | Capability             | Tools / Actions Used                                                       |
-| --- | ---------------------- | -------------------------------------------------------------------------- |
-| 🗜️  | Core Archive Ops       | `archive_core` — create/extract/repack/split/merge/rename/compress         |
-| 🧠  | Smart ZIP Editing      | `archive_edit` — add/remove/replace/edit_text/patch_config/fix_paths       |
-| 📁  | Structure & Validation | `archive_structure` — inspect/detect_missing/validate/normalize/flatten    |
-| 🧪  | Security & Safety      | `archive_security` — zip bomb/size limit/symlink/password/encrypt/scan     |
-| 🧩  | Bulk / Automation      | `archive_bulk` — bulk extract/rezip/rename/deduplicate/chunk               |
-| 🔄  | Format Conversion      | `archive_convert` — ZIP↔TAR↔TAR.GZ, 7Z, RAR read, line endings             |
-| 📄  | Content Intelligence   | `archive_intelligence` — summarize/find/search/readme/project type/secrets |
-| 🧰  | Dev / Deployment       | `archive_deploy` — package build/deploy prep/env inject/strip/optimize/tag |
-| 🧠  | Agent-level Magic      | Multi-tool chaining: extract → patch → rebuild → return ZIP                |
-
-#### Key Features
-
-- **Secret Detection**: 12 patterns (AWS keys, GitHub tokens, OpenAI keys, JWTs, DB strings, etc.)
-- **Project Detection**: 12 project types (Node, Python, PHP, Ruby, Java, .NET, Rust, Go, React, Next.js, Docker, Terraform)
-- **Dev File Stripping**: 25+ dev file/folder patterns automatically removed for production
-- **Platform Deploy Prep**: Auto-generates config for Vercel, Docker, AWS Lambda
-- **Zip Bomb Protection**: Compression ratio check (>100x), entry count limit (50k), nested ZIP detection
-- **Format Agnostic**: Works with ZIP, TAR, TAR.GZ, 7Z (system), RAR (system unrar)
-
-#### Files
-
-```
-backend/lib/
-├── archive-processing-service.js   # 8 exported tool handlers, S3 integration, ~3,497 lines
-├── agent-tools.js                  # +8 archive tool definitions in AVAILABLE_TOOLS array
-├── agent-tools-service.js          # +8 dispatch cases + import
-frontend/app/api/agent/chat-stream/
-└── tool-definitions.ts             # +8 Anthropic-format archive tool definitions
-```
-
----
-
-### ✅ Phase 6 — Dev / Web / Agent Tools (Complete)
-
-Added 13 advanced tools (15 → 28, later combined with archive to reach 35 total):
-
-| What | Status | Details |
-|------|--------|---------|
-| 4 Dev Tools added | ✅ Done | dev_filesystem, dev_search, dev_intelligence, dev_debug |
-| 4 Web/Frontend Tools added | ✅ Done | web_analyze, web_scaffold, web_optimize, web_transform |
-| 5 Agent Intelligence Tools added | ✅ Done | agent_memory, agent_safety, agent_ui, agent_control, editor_select |
-| web-dev-tools-service.js | ✅ Done | 2,650 lines — filesystem, search, code analysis, debugging |
-| web-frontend-service.js | ✅ Done | 2,584 lines — scaffolding, optimization, transforms |
-| agent-intelligence-service.js | ✅ Done | 1,215 lines — memory, safety, UI, mode control |
-| canvas-tool-executor.js updated | ✅ Done | Dispatch cases for all 13 tools → proxy to services |
-| Tool count 15 → 35 (with archives) | ✅ Done | 7 file + 7 project + 8 archive + 4 dev + 4 web + 5 agent = 35 |
 
 ---
 
 ## Known Issues & Technical Debt
 
-### Critical
-
-1. **`canvas_deploy_credentials` raw SQL table**: Created via `CREATE TABLE IF NOT EXISTS` in canvas-deploy-routes.js. Not in Prisma schema — invisible to migrations, Prisma generate, and schema validation. **→ Needs migration to Prisma model.**
-
-2. **Dead legacy code in canvas-routes.js**: Lines 102-409 contain `getSystemPrompt()` and a local `generateWithProvider()` that duplicate `ai-canvas-provider.js`. Legacy `/generate` and `/stream` endpoints (lines 989-1240) use this dead code. The active `/agent-stream` endpoint does NOT use them. **→ Needs removal.**
-
 ### High
 
-3. **Two parallel project storage systems**: `canvas-project-routes.js` stores projects as JSON files on disk via `CanvasFileManager`. `canvas-builder-routes.js` stores projects in PostgreSQL via Prisma. They don't share data. The deploy route (`canvas-deploy-routes.js`) only writes to Prisma.
+1. **Two parallel project storage systems**: `canvas-project-routes.js` stores projects as JSON files on disk via `CanvasFileManager`. `canvas-builder-routes.js` stores projects in PostgreSQL via Prisma. They don't share data. The deploy route only writes to Prisma.
 
-4. **Simulated build/deploy in canvas-builder-routes.js**: Both `POST /projects/:id/build` and `POST /projects/:id/deploy` use `setTimeout` to simulate completion. Neither actually builds or deploys code. Marked with `// TODO` comments. **→ Needs real implementation.**
-
-5. **32 npm dependency vulnerabilities**: 3 critical, 16 high, 11 moderate, 2 low — flagged by GitHub Dependabot. **→ Needs `npm audit fix`.**
+2. **Dead legacy code in canvas-routes.js**: Lines 102-409 contain `getSystemPrompt()` and a local `generateWithProvider()` that duplicate `ai-canvas-provider.js`. Legacy `/generate` and `/stream` endpoints use this dead code. The active `/agent-stream` endpoint does NOT use them.
 
 ### Medium
 
-6. **Inconsistent auth middleware**: ~~4 different inline auth implementations~~ → **RESOLVED (Phase 8)**: Shared `auth-middleware.js` now used by all canvas routes + admin dashboard.
+3. **App.tsx monolith**: 1,609 lines with ~40 local `useState` hooks — should be refactored to use existing Zustand stores (buildStore, deployStore, etc.).
 
-7. **Duplicate route patterns in canvas-project-routes.js**: ~~Both `/:projectId` and `/projects/:projectId` handled the same operations~~ → **RESOLVED (Phase 8)**: Removed 5 duplicate `/projects/*` routes, frontend proxy updated to use root-level routes.
+4. **9 services removed**: `agentService.ts`, `assetService.ts`, `buildService.ts`, `gitService.ts`, `monitoringService.ts`, `projectBundler.ts`, `speechService.ts`, `terminalService.ts`, `sandboxService.ts` were removed — their functionality was consolidated into hooks and the 4 remaining services. Some backend API endpoints they called may still exist unused.
 
-8. **Sandbox command blocking gaps**: ~~Allowed nc, python -c, curl|sh~~ → **RESOLVED (Phase 7)**: 38 blocked patterns including netcat, python -c, ruby -e, perl -e, ssh, scp, rsync, crontab, iptables, /etc/, /proc/, /sys/.
+### Resolved
 
-### Resolved (Phase 8 — Infrastructure Hardening)
+- ✅ API key exposure in `vite.config.ts` → Fixed
+- ✅ Localhost hardcode in `videoEditorService.ts` → Fixed
+- ✅ Source code in `localStorage` → Fixed: `editorBridge.ts` uses `sessionStorage`, `files` excluded from partialize
+- ✅ Raw SQL in `canvas-deploy-routes.js` → Fixed: migrated to Prisma Client
+- ✅ npm audit vulnerabilities → Fixed: 0 vulnerabilities
+- ✅ Shared auth middleware → Fixed: `backend/lib/auth-middleware.js`
+- ✅ Duplicate route patterns → Fixed: removed 5 duplicate `/projects/*` routes
+- ✅ GenCraft branding → Fixed: renamed to Canvas Studio / Maula AI
 
-- ~~Raw SQL in canvas-deploy-routes.js (18 $queryRawUnsafe/$executeRawUnsafe calls)~~ → Fixed: All credential CRUD migrated to Prisma Client (findMany, upsert, deleteMany, findFirst, update). Removed `ensureCredentialTable()` — schema managed by Prisma.
-- ~~npm vulnerabilities (35 total: root 2, backend 41, frontend 28)~~ → Fixed: 0 vulnerabilities across all packages. Upgraded jspdf 3→4, removed unused next-auth + @auth/core from backend.
-- ~~Simulated build/deploy in canvas-builder-routes.js (setTimeout hacks)~~ → Fixed: synchronous completion with proper error handling and honest status logs. No more orphaned "building" records on server restart.
-- ~~7 inline auth middleware implementations~~ → Fixed: `backend/lib/auth-middleware.js` exports `requireAuth`, `optionalAuth`, `requireAdmin`. DB-validated session lookup, duplicate cookie handling, standardized `req.userId`/`req.user`/`req.isAuthenticated`.
-- ~~Duplicate canvas-project routes (5 redundant /projects/* endpoints)~~ → Fixed: frontend proxy updated to root routes, duplicates removed, unique endpoints (export, search) moved to root level.
+---
 
-### Resolved (Phase 7)
+## What's Next
 
-- ~~API key exposure in vite.config.ts~~ → Fixed: only `NODE_ENV` in define block
-- ~~Localhost hardcode in videoEditorService~~ → Fixed: relative URL fallback
-- ~~Source code persisted in localStorage~~ → Fixed: sessionStorage + files excluded from partialize
-- ~~Fake gitService / terminalService / useBuild / useTerminal~~ → Fixed: real backend integration
-- ~~No Error Boundary~~ → Fixed: production ErrorBoundary with error reporting
-- ~~No Cmd+S save shortcut~~ → Fixed: useEditor calls saveToBackend()
-- ~~GenCraft branding references~~ → Fixed: complete sweep to Canvas Studio / Maula AI
+- [ ] Add Ruby/Rust to language picker and templates
+- [ ] Add live preview for non-web languages (terminal output display)
+- [ ] Unify dual project storage systems (file-based ↔ Prisma-based)
+- [ ] Refactor App.tsx to use Zustand stores instead of ~40 local useState hooks
+- [ ] Extract CanvasPage monolith into smaller components (see ROADMAP.md)

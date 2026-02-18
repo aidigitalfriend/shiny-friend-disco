@@ -29,21 +29,12 @@ interface ThemeProviderProps {
 export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<ChatTheme>('default');
 
-  // Load theme from localStorage on mount, then from DB
+  // Load theme from DB on mount
   const themeLoadedRef = useRef(false);
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    // Instant load from localStorage
-    const savedTheme = localStorage.getItem(
-      `chat-theme-${agentId}`
-    ) as ChatTheme;
-    if (savedTheme) {
-      setThemeState(savedTheme);
-    } else {
-      setThemeState('default');
-    }
 
-    // Load from DB (overrides localStorage if available)
+    // Load from DB
     if (!themeLoadedRef.current) {
       themeLoadedRef.current = true;
       (async () => {
@@ -54,11 +45,10 @@ export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
             if (json.success && json.data?.agentThemes?.[agentId]) {
               const dbTheme = json.data.agentThemes[agentId] as ChatTheme;
               setThemeState(dbTheme);
-              try { localStorage.setItem(`chat-theme-${agentId}`, dbTheme); } catch {}
             }
           }
         } catch {
-          // Fallback to localStorage (already loaded above)
+          // Fallback to default theme
         }
       })();
     }
@@ -75,20 +65,17 @@ export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
     }
   }, [theme]);
 
-  // Update theme and persist to localStorage + DB
+  // Update theme and persist to DB
   const setTheme = useCallback(
     (newTheme: ChatTheme) => {
       setThemeState(newTheme);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(`chat-theme-${agentId}`, newTheme);
-        // Save to DB (fire and forget)
-        fetch(`/api/user/preferences/agent-theme/${encodeURIComponent(agentId)}`, {
-          method: 'PUT',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ theme: newTheme }),
-        }).catch(() => {});
-      }
+      // Save to DB (fire and forget)
+      fetch(`/api/user/preferences/agent-theme/${encodeURIComponent(agentId)}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ theme: newTheme }),
+      }).catch(() => {});
     },
     [agentId]
   );

@@ -18,12 +18,12 @@ export async function GET(request: NextRequest) {
     });
 
     if (!response.ok) {
-      // For auth errors, return empty projects gracefully (fallback to localStorage)
+      // For auth errors, return empty projects gracefully
       if (response.status === 401 || response.status === 403) {
         return NextResponse.json({
           success: true,
           projects: [],
-          message: 'Using local storage for projects'
+          message: 'Not authenticated'
         });
       }
       const error = await response.text();
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(data);
   } catch (error) {
     console.error('[Canvas Projects API] Error:', error);
-    // Return empty projects on error so localStorage fallback works
+    // Return empty projects on error
     return NextResponse.json({
       success: true,
       projects: [],
