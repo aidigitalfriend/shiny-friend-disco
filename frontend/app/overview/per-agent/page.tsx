@@ -14,9 +14,10 @@ export default function PerAgentPricingPage() {
         'Access to any single agent',
         'Unlimited conversations',
         'Real-time responses',
-        'Voice interaction (if supported)',
+        'Voice interaction',
+        'Agent memory',
+        'Analytics dashboard',
         'No auto-renewal',
-        'Cancel anytime',
       ],
       color: 'from-blue-500 to-blue-600',
       iconBg: 'bg-blue-100',
@@ -31,9 +32,10 @@ export default function PerAgentPricingPage() {
         'Access to any single agent',
         'Unlimited conversations',
         'Real-time responses',
-        'Voice interaction (if supported)',
+        'Voice interaction',
+        'Agent memory',
+        'Analytics dashboard',
         'No auto-renewal',
-        'Cancel anytime',
         'Save 29% vs daily',
       ],
       color: 'from-indigo-500 to-purple-600',
@@ -50,11 +52,11 @@ export default function PerAgentPricingPage() {
         'Access to any single agent',
         'Unlimited conversations',
         'Real-time responses',
-        'Voice interaction (if supported)',
+        'Voice interaction',
+        'Agent memory',
+        'Analytics dashboard',
         'No auto-renewal',
-        'Cancel anytime',
         'Save 37% vs daily',
-        'Best value for extended use',
       ],
       color: 'from-amber-500 to-orange-600',
       iconBg: 'bg-amber-100',
@@ -187,7 +189,7 @@ export default function PerAgentPricingPage() {
           >
             <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
               <h2 className="text-2xl font-bold text-gray-900">Feature Comparison</h2>
-              <p className="text-gray-600 mt-1">See what&apos;s included in each tier</p>
+              <p className="text-gray-600 mt-1">Every plan includes all features — you only choose your billing cycle</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -196,14 +198,14 @@ export default function PerAgentPricingPage() {
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">
                       Feature
                     </th>
-                    <th className="px-6 py-4 text-center text-sm font-semibold text-gray-700">
-                      Basic
+                    <th className="px-6 py-4 text-center text-sm font-semibold text-blue-600">
+                      Daily ($1)
                     </th>
                     <th className="px-6 py-4 text-center text-sm font-semibold text-indigo-600 bg-indigo-50">
-                      Professional
+                      Weekly ($5)
                     </th>
-                    <th className="px-6 py-4 text-center text-sm font-semibold text-gray-700">
-                      Enterprise
+                    <th className="px-6 py-4 text-center text-sm font-semibold text-amber-600">
+                      Monthly ($15)
                     </th>
                   </tr>
                 </thead>
@@ -211,57 +213,63 @@ export default function PerAgentPricingPage() {
                   {[
                     {
                       feature: 'Chat Interface',
-                      basic: true,
-                      pro: true,
-                      ent: true,
+                      daily: true,
+                      weekly: true,
+                      monthly: true,
                     },
                     {
                       feature: 'Voice Interaction',
-                      basic: false,
-                      pro: true,
-                      ent: true,
+                      daily: true,
+                      weekly: true,
+                      monthly: true,
                     },
                     {
-                      feature: 'Analytics',
-                      basic: 'Basic',
-                      pro: 'Advanced',
-                      ent: 'Real-time',
+                      feature: 'Real-time Responses',
+                      daily: true,
+                      weekly: true,
+                      monthly: true,
                     },
                     {
-                      feature: 'API Access',
-                      basic: false,
-                      pro: true,
-                      ent: true,
+                      feature: 'Agent Memory',
+                      daily: true,
+                      weekly: true,
+                      monthly: true,
                     },
                     {
-                      feature: 'Webhooks',
-                      basic: false,
-                      pro: false,
-                      ent: true,
+                      feature: 'Analytics Dashboard',
+                      daily: true,
+                      weekly: true,
+                      monthly: true,
                     },
                     {
-                      feature: 'Custom Training',
-                      basic: false,
-                      pro: true,
-                      ent: true,
+                      feature: 'Conversations',
+                      daily: 'Unlimited',
+                      weekly: 'Unlimited',
+                      monthly: 'Unlimited',
                     },
                     {
-                      feature: 'Priority Support',
-                      basic: false,
-                      pro: true,
-                      ent: true,
+                      feature: 'AI Models (9+ Providers)',
+                      daily: true,
+                      weekly: true,
+                      monthly: true,
                     },
                     {
-                      feature: 'SLA Guarantee',
-                      basic: false,
-                      pro: false,
-                      ent: true,
+                      feature: 'No Auto-Renewal',
+                      daily: true,
+                      weekly: true,
+                      monthly: true,
                     },
                     {
-                      feature: 'Monthly Interactions',
-                      basic: '1,000',
-                      pro: '10,000',
-                      ent: 'Unlimited',
+                      feature: 'Savings vs Daily',
+                      daily: '—',
+                      weekly: '29%',
+                      monthly: '37%',
+                    },
+                    {
+                      feature: 'Access Duration',
+                      daily: '24 hours',
+                      weekly: '7 days',
+                      monthly: '30 days',
                     },
                   ].map((row, i) => (
                     <tr
@@ -274,54 +282,36 @@ export default function PerAgentPricingPage() {
                         {row.feature}
                       </td>
                       <td className="px-6 py-4 text-center text-gray-600">
-                        {typeof row.basic === 'boolean' ? (
-                          <span className={row.basic ? 'text-green-500' : 'text-gray-300'}>
-                            {row.basic ? (
-                              <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                              </svg>
-                            ) : (
-                              <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-                              </svg>
-                            )}
+                        {typeof row.daily === 'boolean' ? (
+                          <span className="text-green-500">
+                            <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
                           </span>
                         ) : (
-                          <span className="font-medium">{row.basic}</span>
+                          <span className="font-medium">{row.daily}</span>
                         )}
                       </td>
                       <td className="px-6 py-4 text-center text-gray-600 bg-indigo-50/50">
-                        {typeof row.pro === 'boolean' ? (
-                          <span className={row.pro ? 'text-green-500' : 'text-gray-300'}>
-                            {row.pro ? (
-                              <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                              </svg>
-                            ) : (
-                              <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-                              </svg>
-                            )}
+                        {typeof row.weekly === 'boolean' ? (
+                          <span className="text-green-500">
+                            <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
                           </span>
                         ) : (
-                          <span className="font-medium text-indigo-600">{row.pro}</span>
+                          <span className="font-medium text-indigo-600">{row.weekly}</span>
                         )}
                       </td>
                       <td className="px-6 py-4 text-center text-gray-600">
-                        {typeof row.ent === 'boolean' ? (
-                          <span className={row.ent ? 'text-green-500' : 'text-gray-300'}>
-                            {row.ent ? (
-                              <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                              </svg>
-                            ) : (
-                              <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-                              </svg>
-                            )}
+                        {typeof row.monthly === 'boolean' ? (
+                          <span className="text-green-500">
+                            <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
                           </span>
                         ) : (
-                          <span className="font-medium">{row.ent}</span>
+                          <span className="font-medium">{row.monthly}</span>
                         )}
                       </td>
                     </tr>
