@@ -13,6 +13,7 @@ import {
   CreditCard,
   HelpCircle,
   ChevronDown,
+  Server,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -60,6 +61,27 @@ const overviewCards = [
     ],
   },
   {
+    title: 'Canvas App Hosting',
+    description:
+      'Deploy and host your AI-built apps on our cloud. Starter, Pro, and Business plans with bandwidth, storage, and custom domains.',
+    href: '/overview/apps',
+    icon: Server,
+    gradient: 'from-orange-500 to-red-600',
+    iconBg: 'bg-orange-100',
+    iconColor: 'text-orange-600',
+    stats: [
+      { label: 'Starting at', value: '$7/mo' },
+      { label: 'Up to', value: '50 Apps' },
+      { label: 'Savings', value: 'Up to 20%' },
+    ],
+    features: [
+      'Cloud app deployment',
+      'SSL & subdomain included',
+      'Custom domain support (Pro+)',
+      'Real-time analytics',
+    ],
+  },
+  {
     title: 'Spaces — maula.dev',
     description:
       'Professional AI code editor & IDE at maula.dev. 268 AI tools across 39 categories. Credit-based billing with sandbox execution.',
@@ -88,12 +110,20 @@ const faqs = [
     a: 'We accept all major credit and debit cards (Visa, MasterCard, American Express) via Stripe. All payments are PCI DSS Level 1 compliant — your card details never touch our servers.',
   },
   {
+    q: 'Is there a free plan?',
+    a: 'No. All plans are paid to ensure quality service for every user. Per-agent access starts at just $1/day, GenCraft Pro at $7/week, and App Hosting at $7/month — affordable, no-commitment entry points.',
+  },
+  {
     q: 'Is there auto-renewal on any plans?',
     a: 'No. All purchases are one-time. Your access expires at the end of your chosen period and you manually repurchase when you want to continue. No surprise charges.',
   },
   {
     q: 'Can I switch between plans or products?',
-    a: 'Yes! Since each purchase is one-time, you can freely switch between per-agent pricing, GenCraft Pro, or Spaces credits at any time. There are no lock-in contracts.',
+    a: 'Yes! Since each purchase is one-time, you can freely switch between per-agent pricing, GenCraft Pro, App Hosting, or Spaces credits at any time. There are no lock-in contracts.',
+  },
+  {
+    q: 'How does Canvas App Hosting work?',
+    a: 'After building your app with GenCraft Pro or the AI Canvas Builder, you deploy it to our cloud. Choose a hosting plan (Starter, Pro, or Business) for bandwidth, storage, and request limits. Your app gets an SSL-secured subdomain, and Pro+ plans support custom domains.',
   },
   {
     q: 'Do you offer enterprise or custom plans?',
@@ -165,11 +195,11 @@ export default function OverviewPage() {
               Choose Your Product
             </h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Three powerful products, each with its own pricing model. Pick what you need.
+              Four powerful products, each with its own pricing model. Pick what you need.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {overviewCards.map((card, i) => {
               const Icon = card.icon;
               return (
@@ -256,7 +286,7 @@ export default function OverviewPage() {
 
       {/* Quick Comparison */}
       <section className="py-16 px-4 bg-white">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
             <h2 className="text-3xl font-bold text-gray-900 mb-3">
               Quick Comparison
@@ -281,6 +311,10 @@ export default function OverviewPage() {
                     <Paintbrush className="w-5 h-5 mx-auto mb-1" />
                     GenCraft Pro
                   </th>
+                  <th className="px-6 py-4 text-center font-semibold text-orange-600">
+                    <Server className="w-5 h-5 mx-auto mb-1" />
+                    App Hosting
+                  </th>
                   <th className="px-6 py-4 text-center font-semibold text-emerald-600">
                     <Globe className="w-5 h-5 mx-auto mb-1" />
                     Spaces
@@ -293,60 +327,98 @@ export default function OverviewPage() {
                     feature: 'Billing Model',
                     agent: 'Per-agent',
                     gencraft: 'Subscription',
+                    hosting: 'Monthly/Yearly',
                     spaces: 'Credits',
                   },
                   {
                     feature: 'Starting Price',
                     agent: '$1/day',
                     gencraft: '$7/week',
+                    hosting: '$7/mo',
                     spaces: '$5 pack',
+                  },
+                  {
+                    feature: 'Free Plan',
+                    agent: '—',
+                    gencraft: '—',
+                    hosting: '—',
+                    spaces: '—',
                   },
                   {
                     feature: 'AI Chat',
                     agent: '✅',
                     gencraft: '✅',
+                    hosting: '—',
                     spaces: '✅',
                   },
                   {
                     feature: 'Code Generation',
                     agent: '—',
                     gencraft: '✅',
+                    hosting: '—',
                     spaces: '✅',
                   },
                   {
                     feature: 'Live Preview',
                     agent: '—',
                     gencraft: '✅',
+                    hosting: '—',
                     spaces: '✅',
                   },
                   {
                     feature: 'Cloud Deployment',
                     agent: '—',
                     gencraft: '—',
+                    hosting: '✅',
+                    spaces: '✅',
+                  },
+                  {
+                    feature: 'Custom Domain',
+                    agent: '—',
+                    gencraft: '—',
+                    hosting: 'Pro+',
+                    spaces: '—',
+                  },
+                  {
+                    feature: 'SSL Included',
+                    agent: '—',
+                    gencraft: '—',
+                    hosting: '✅',
                     spaces: '✅',
                   },
                   {
                     feature: 'AI Tools',
                     agent: 'Agent-specific',
                     gencraft: 'Code tools',
+                    hosting: '—',
                     spaces: '268 tools',
                   },
                   {
                     feature: 'Video Generation',
                     agent: '—',
                     gencraft: '✅',
+                    hosting: '—',
                     spaces: '✅',
                   },
                   {
                     feature: 'Sandbox Execution',
                     agent: '—',
                     gencraft: '—',
+                    hosting: '—',
                     spaces: '✅',
                   },
                   {
                     feature: 'Voice Interaction',
                     agent: '✅',
                     gencraft: '—',
+                    hosting: '—',
+                    spaces: '—',
+                  },
+                  {
+                    feature: 'Priority Support',
+                    agent: '—',
+                    gencraft: '—',
+                    hosting: 'Pro+',
                     spaces: '—',
                   },
                 ].map((row, i) => (
@@ -364,6 +436,9 @@ export default function OverviewPage() {
                     </td>
                     <td className="px-6 py-3.5 text-center text-gray-600">
                       {row.gencraft}
+                    </td>
+                    <td className="px-6 py-3.5 text-center text-gray-600">
+                      {row.hosting}
                     </td>
                     <td className="px-6 py-3.5 text-center text-gray-600">
                       {row.spaces}
