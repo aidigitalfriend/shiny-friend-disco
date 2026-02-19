@@ -6,6 +6,12 @@
 # Never commit: API keys, passwords, secrets, tokens, credentials
 # ==================================================
 
+# Deployment & infrastructure scripts (contain server IPs, credentials, Redis URLs)
+deploy.sh
+deploy-nginx.sh
+ecosystem.config.cjs
+ecosystem.config.*.js
+
 # Environment variables and secrets (CRITICAL!)
 .env
 .env.*
