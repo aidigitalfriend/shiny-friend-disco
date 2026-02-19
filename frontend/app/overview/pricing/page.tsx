@@ -57,10 +57,10 @@ const GENCRAFT_PLANS = [
   {
     id: 'monthly',
     name: 'Monthly',
-    price: 19,
+    price: 15,
     period: '/month',
     description: '30-day access to GenCraft Pro',
-    savings: 'Save 32% vs weekly',
+    savings: 'Save 46% vs weekly',
     features: [
       'Full AI-powered app generation',
       'Multiple AI models optimized for every task',
@@ -506,7 +506,7 @@ export default function PricingPage() {
                       Weekly ($7)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-brand-600 bg-brand-50/50">
-                      Monthly ($19)
+                      Monthly ($15)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-emerald-600">
                       Yearly ($120)

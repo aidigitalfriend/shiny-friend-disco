@@ -271,16 +271,16 @@ const AGENT_PRODUCTS: Record<
   // GenCraft Pro - AI App Builder
   'gencraft-pro': {
     weekly: {
-      productId: process.env['STRIPE_PRODUCT_GENCRAFT-PRO_WEEKLY']!,
-      priceId: process.env['STRIPE_PRICE_GENCRAFT-PRO_WEEKLY']!,
+      productId: process.env['STRIPE_PRODUCT_GENCRAFT_PRO'] || process.env['STRIPE_PRODUCT_GENCRAFT-PRO_WEEKLY']!,
+      priceId: process.env['STRIPE_PRICE_GENCRAFT_PRO_WEEKLY'] || process.env['STRIPE_PRICE_GENCRAFT-PRO_WEEKLY']!,
     },
     monthly: {
-      productId: process.env['STRIPE_PRODUCT_GENCRAFT-PRO_MONTHLY']!,
-      priceId: process.env['STRIPE_PRICE_GENCRAFT-PRO_MONTHLY']!,
+      productId: process.env['STRIPE_PRODUCT_GENCRAFT_PRO'] || process.env['STRIPE_PRODUCT_GENCRAFT-PRO_MONTHLY']!,
+      priceId: process.env['STRIPE_PRICE_GENCRAFT_PRO_MONTHLY'] || process.env['STRIPE_PRICE_GENCRAFT-PRO_MONTHLY']!,
     },
     yearly: {
-      productId: process.env['STRIPE_PRODUCT_GENCRAFT-PRO_YEARLY']!,
-      priceId: process.env['STRIPE_PRICE_GENCRAFT-PRO_YEARLY']!,
+      productId: process.env['STRIPE_PRODUCT_GENCRAFT_PRO'] || process.env['STRIPE_PRODUCT_GENCRAFT-PRO_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_GENCRAFT_PRO_YEARLY'] || process.env['STRIPE_PRICE_GENCRAFT-PRO_YEARLY']!,
     },
   },
 };
@@ -300,7 +300,7 @@ export function getAgentSubscriptionPlan(
     // Fallback to generic products if agent not configured
     return {
       name: `${agentId} ${plan.charAt(0).toUpperCase() + plan.slice(1)} Access`,
-      price: plan === 'daily' ? 1 : plan === 'weekly' ? 5 : plan === 'yearly' ? 120 : 19,
+      price: plan === 'daily' ? 1 : plan === 'weekly' ? 5 : plan === 'yearly' ? 120 : 15,
       interval: plan === 'daily' ? 'day' : plan === 'weekly' ? 'week' : plan === 'yearly' ? 'year' : 'month',
       productId:
         process.env['STRIPE_PRODUCT_JULIE-GIRLFRIEND_' + plan.toUpperCase()]!,

@@ -1,6 +1,6 @@
 /**
  * Canvas Studio Pricing Paywall
- * Shows 3 plans: Weekly ($7), Monthly ($19), Lifetime ($120)
+ * Shows 3 plans: Weekly ($7), Monthly ($15), Lifetime ($120)
  * No auto-renewal — one-time purchase only.
  */
 
@@ -42,7 +42,7 @@ const PLANS: PricingPlan[] = [
   {
     id: 'monthly',
     name: 'Monthly',
-    price: 19,
+    price: 15,
     period: '30 days',
     description: 'Best value for regular use',
     icon: <Crown className="w-6 h-6" />,
@@ -72,7 +72,7 @@ const PLANS: PricingPlan[] = [
       'All updates during the year',
       'Priority support',
       'Early access to new features',
-      'Save 47% vs monthly',
+      'Save 33% vs monthly',
     ],
     badge: 'Best Deal',
     color: '#F59E0B',

@@ -116,7 +116,7 @@ canvas-app/                              # Canvas Studio — Standalone Vite+Rea
 │   ├── FileTree.tsx                     # Multi-file project tree with add/rename/delete
 │   ├── ImageToCode.tsx                  # Upload image → AI generates matching code
 │   ├── PlanStatusBar.tsx                # Shows active plan + expiry
-│   ├── PricingPaywall.tsx               # Stripe pricing — $7/week, $19/month, $120/year
+│   ├── PricingPaywall.tsx               # Stripe pricing — $7/week, $15/month, $120/year
 │   ├── Preview.tsx                      # Basic HTML iframe preview
 │   ├── SandpackPreview.tsx              # Sandpack-powered live preview with console
 │   ├── TemplatesPanel.tsx               # Template library — HTML, React, Vue, etc.
@@ -168,7 +168,7 @@ frontend/app/api/canvas/                 # Next.js API Routes
 │
 ├── studio-checkout/
 │   └── route.ts                         # POST — Create Stripe checkout session
-│                                        #   Plans: weekly ($7), monthly ($19), yearly ($120)
+│                                        #   Plans: weekly ($7), monthly ($15), yearly ($120)
 │
 ├── studio-plan/
 │   └── route.ts                         # GET — Check user's plan status
@@ -625,7 +625,7 @@ User visits /canvas-studio
 | Plan          | Sandboxes     | RAM   | CPU     | Storage | Timeout      |
 | ------------- | ------------- | ----- | ------- | ------- | ------------ |
 | Weekly ($7)   | 2 concurrent  | 256MB | 0.5 CPU | 1GB     | 30 min idle  |
-| Monthly ($19) | 5 concurrent  | 512MB | 1 CPU   | 5GB     | 60 min idle  |
+| Monthly ($15) | 5 concurrent  | 512MB | 1 CPU   | 5GB     | 60 min idle  |
 | Yearly ($120) | 10 concurrent | 1GB   | 2 CPU   | 20GB    | 120 min idle |
 
 ### 2.4 Implementation Tasks
