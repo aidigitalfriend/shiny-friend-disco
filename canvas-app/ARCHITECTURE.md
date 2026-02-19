@@ -88,7 +88,7 @@ App.tsx SSE handler:
 
 ```
 canvas-app/                                       # 21,484 total lines
-├── App.tsx                          # Main app component (1,609 lines)
+├── App.tsx                          # Main app component (1,707 lines)
 ├── index.tsx                        # React entry point (19)
 ├── index.html                       # HTML entry (85)
 ├── types.ts                         # TypeScript types (757)
@@ -171,7 +171,7 @@ canvas-app/                                       # 21,484 total lines
 │   │   └── HistoryPanel.tsx         # Edit history (335)
 │   │
 │   └── video/                       # AI Video Editor (1 file)
-│       └── VideoEditorPanel.tsx     # Full video editor UI (1,195)
+│       └── VideoEditorPanel.tsx     # Full video editor UI (1,172)
 │
 ├── hooks/                           # 7 files, 1,163 lines total
 │   ├── useAuth.ts                   # Authentication hook (210)
@@ -213,6 +213,8 @@ backend/
 │   │   ├── get*Client()             # Lazy-init for 7 providers
 │   │   ├── generateWithProvider()   # Single-shot text generation (all 7 providers)
 │   │   ├── getDefaultProvider()     # Priority: Mistral > Groq > Cerebras > xAI > OpenAI > Anthropic > Gemini
+│   │   # Models: codestral-latest, llama-3.3-70b-versatile, llama-3.3-70b,
+│   │   #         grok-3-mini-fast, gpt-4o-mini, claude-sonnet-4, gemini-2.0-flash
 │   │   ├── getMultiFileSystemPrompt()  # Framework-aware generation prompt
 │   │   └── parseFileActions()       # JSON + legacy action block parser
 │   │
@@ -229,24 +231,24 @@ backend/
 │       └── Build validation         # Static analysis + framework checks
 │
 ├── routes/
-│   ├── canvas-routes.js             # /api/canvas/* — SSE streaming + legacy (1,149 lines)
+│   ├── canvas-routes.js             # /api/canvas/* — SSE streaming + legacy (1,153 lines)
 │   │   ├── POST /agent-stream       # ★ Primary: LLM tool calling loop (MAX_TOOL_ROUNDS=10)
 │   │   ├── POST /generate           # ⚠️ LEGACY: Single-shot generation
 │   │   ├── POST /stream             # ⚠️ LEGACY: Streaming generation
 │   │   └── GET /status              # Health check
 │   │
-│   ├── canvas-deploy-routes.js      # /api/canvas/* — Deployment + credentials (984 lines)
+│   ├── canvas-deploy-routes.js      # /api/canvas/* — Deployment + credentials (996 lines)
 │   │   ├── CRUD /credentials        # AES-256-CBC encrypted token storage (Prisma)
 │   │   ├── POST /deploy             # Route to 5 platform deployers
 │   │   ├── POST /build-validate     # Server-side file validation
 │   │   └── deployTo*()              # Vercel, Railway, Netlify, Cloudflare, OneLast AI
 │   │
-│   ├── canvas-project-routes.js     # /api/canvas-projects/* — File-based CRUD (284 lines)
+│   ├── canvas-project-routes.js     # /api/canvas-projects/* — File-based CRUD (303 lines)
 │   │   ├── Uses CanvasFileManager   # Saves projects as JSON files on disk
 │   │   ├── CRUD /:projectId         # Root-level project routes
 │   │   └── POST /:id/export         # Export project
 │   │
-│   └── canvas-builder-routes.js     # /api/canvas-builder/* — Prisma-based CRUD (1,168 lines)
+│   └── canvas-builder-routes.js     # /api/canvas-builder/* — Prisma-based CRUD (1,197 lines)
 │       ├── Uses Prisma ORM          # Saves projects to PostgreSQL
 │       ├── CRUD /projects/*         # Full project management
 │       ├── POST /generate           # ★ AI generation (uses ai-canvas-provider.js)
@@ -355,7 +357,7 @@ The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deployi
 
 ### Full Schema Stats
 
-- **56 models** | **33 enums** | **1,799 lines** — `backend/prisma/schema.prisma`
+- **56 models** | **33 enums** | **1,810 lines** — `backend/prisma/schema.prisma`
 
 ### Canvas-Specific Models
 
@@ -447,17 +449,17 @@ The `/api/canvas/agent-stream` endpoint streams events as `data: JSON\n\n`:
 
 ---
 
-## Provider Support
+## Provider Support (7 Canvas Providers)
 
-| Provider  | Tool Calling          | Streaming               |
-| --------- | --------------------- | ----------------------- |
-| Anthropic | ✅ `tool_use` blocks  | ✅ content_block events |
-| OpenAI    | ✅ `function` calling | ✅ stream chunks        |
-| Groq      | ✅ via OpenAI compat  | ✅                      |
-| Cerebras  | ✅ via OpenAI compat  | ✅                      |
-| Mistral   | ✅ via OpenAI compat  | ✅                      |
-| xAI       | ✅ via OpenAI compat  | ✅                      |
-| Gemini    | ❌ text fallback      | ✅                      |
+| Provider  | Default Model              | Tool Calling          | Streaming               |
+| --------- | ------------------------- | --------------------- | ----------------------- |
+| Mistral   | codestral-latest          | ✅ via OpenAI compat  | ✅                      |
+| Groq      | llama-3.3-70b-versatile   | ✅ via OpenAI compat  | ✅                      |
+| Cerebras  | llama-3.3-70b             | ✅ via OpenAI compat  | ✅                      |
+| xAI       | grok-3-mini-fast          | ✅ via OpenAI compat  | ✅                      |
+| OpenAI    | gpt-4o-mini               | ✅ `function` calling | ✅ stream chunks        |
+| Anthropic | claude-sonnet-4-20250514  | ✅ `tool_use` blocks  | ✅ content_block events |
+| Gemini    | gemini-2.0-flash          | ❌ text fallback      | ✅                      |
 
 ---
 
@@ -525,7 +527,8 @@ canvas-app/
 ├── stores/videoEditorStore.ts       # Zustand state management (178)
 ├── hooks/useVideoEditor.ts          # React hook: upload, plan, execute (348)
 └── components/video/
-    └── VideoEditorPanel.tsx          # Full UI: 5 tabs, 33 quick suggestions (1,195)
+    └── VideoEditorPanel.tsx          # Full UI: 5 tabs, 33 quick suggestions (1,172)
+                                         # Note: AI model selector removed — model auto-selected on backend
 ```
 
 ---
@@ -540,7 +543,7 @@ canvas-app/
 
 ### Medium
 
-3. **App.tsx monolith**: 1,609 lines with ~40 local `useState` hooks — should be refactored to use existing Zustand stores (buildStore, deployStore, etc.).
+3. **App.tsx monolith**: 1,707 lines with ~40 local `useState` hooks — should be refactored to use existing Zustand stores (buildStore, deployStore, etc.).
 
 4. **9 services removed**: `agentService.ts`, `assetService.ts`, `buildService.ts`, `gitService.ts`, `monitoringService.ts`, `projectBundler.ts`, `speechService.ts`, `terminalService.ts`, `sandboxService.ts` were removed — their functionality was consolidated into hooks and the 4 remaining services. Some backend API endpoints they called may still exist unused.
 
@@ -554,6 +557,7 @@ canvas-app/
 - ✅ Shared auth middleware → Fixed: `backend/lib/auth-middleware.js`
 - ✅ Duplicate route patterns → Fixed: removed 5 duplicate `/projects/*` routes
 - ✅ GenCraft branding → Fixed: renamed to Canvas Studio / Maula AI
+- ✅ AI model selector in VideoEditorPanel → Fixed: removed user-facing model picker, backend auto-selects
 
 ---
 

@@ -2,7 +2,7 @@
 
 > Monorepo: Next.js 16 frontend + Express v5 backend + Vite canvas-app
 > Database: PostgreSQL via Prisma ORM (56 models, 33 enums)
-> AI: 9 providers, 18 agents, 188+ agent tools, 35 canvas tools
+> AI: 11 providers, 18 agents, 188+ agent tools, 35 canvas tools
 > Storage: 100% database-backed — ZERO localStorage
 > Last updated: June 2025
 
@@ -134,10 +134,10 @@ All routes mounted under `/api` with `apiLimiter` (500 req/15min):
 | `/agent/search` | agent-search.js | 132 | Agent search |
 | `/agent/performance` | agent-performance.js | 306 | Performance metrics |
 | `/media` | media-routes.js | 286 | Media upload/processing |
-| `/canvas` | canvas-routes.js | 1,149 | Canvas AI generation + SSE |
-| `/canvas` | canvas-deploy-routes.js | 984 | Canvas deployment |
-| `/canvas-projects` | canvas-project-routes.js | 284 | File-based project storage |
-| `/canvas-builder` | canvas-builder-routes.js | 1,168 | Prisma-based project CRUD |
+| `/canvas` | canvas-routes.js | 1,153 | Canvas AI generation + SSE |
+| `/canvas` | canvas-deploy-routes.js | 996 | Canvas deployment |
+| `/canvas-projects` | canvas-project-routes.js | 303 | File-based project storage |
+| `/canvas-builder` | canvas-builder-routes.js | 1,197 | Prisma-based project CRUD |
 | `/uploads` | uploads.js | 186 | File uploads |
 | `/agent-system` | agent-system-routes.js | 537 | Agent system management |
 | `/ai-core` | ai-core-routes.js | 543 | AI provider routing |
@@ -230,7 +230,7 @@ All routes mounted under `/api` with `apiLimiter` (500 req/15min):
 
 ## Database Schema (PostgreSQL via Prisma)
 
-**56 models** | **33 enums** | **1,799 lines** — `backend/prisma/schema.prisma`
+**56 models** | **33 enums** | **1,810 lines** — `backend/prisma/schema.prisma`
 
 ### All Models
 
@@ -255,19 +255,21 @@ AuthMethod, UserRole, AgentStatus, SubscriptionPlan, SubscriptionStatus, Message
 
 ---
 
-## AI Providers (9 total)
+## AI Providers (11 total)
 
 | Provider | Models | Tool Calling | Used For |
 |----------|--------|-------------|----------|
-| **OpenAI** | GPT-4o, GPT-4o-mini, GPT-4-turbo | ✅ function calling | Primary chat + tools |
-| **Anthropic** | Claude 3.5 Sonnet, Claude 3 Haiku | ✅ tool_use blocks | Chat + canvas |
-| **Google Gemini** | Gemini Pro, Gemini Flash | ❌ text fallback | Chat |
-| **Groq** | Llama 3, Mixtral | ✅ OpenAI compat | Fast inference |
-| **Cerebras** | Llama 3 | ✅ OpenAI compat | Fast inference |
-| **Mistral** | Codestral, Mistral Large | ✅ OpenAI compat | Code generation |
-| **xAI** | Grok | ✅ OpenAI compat | Chat |
-| **Cohere** | Command R+ | – | RAG, embeddings |
+| **Anthropic** | Claude Sonnet 4, Claude 3.5 Sonnet, Claude 3.5 Haiku | ✅ tool_use blocks | Chat + canvas (primary) |
+| **OpenAI** | GPT-4o, GPT-4o Mini, GPT-4 Turbo, DALL·E 3, TTS | ✅ function calling | Chat + tools + image/voice |
+| **Google Gemini** | Gemini 2.5 Pro, Gemini 2.0 Flash | ❌ text fallback | Chat |
+| **Mistral** | Mistral Large, Mistral Small, Codestral | ✅ OpenAI compat | Code generation (canvas default) |
+| **xAI** | Grok 3 Mini Fast | ✅ OpenAI compat | Chat |
+| **Groq** | LLaMA 3.3 70B Versatile, LLaMA 3.1 8B Instant | ✅ OpenAI compat | Fast inference |
+| **Cerebras** | LLaMA 3.3 70B, LLaMA 3.1 8B | ✅ OpenAI compat | Fast inference |
 | **HuggingFace** | Various | – | Specialized models |
+| **Ollama** | Local models | – | Self-hosted inference |
+| **fal.ai / Minimax** | Video & image generation models | – | AI video/image generation |
+| **Azure AI Vision** | Computer Vision API | – | Image analysis, OCR |
 
 ---
 
@@ -868,8 +870,9 @@ EnhancedChatLayout.tsx (346 lines)
 | `CEREBRAS_API_KEY` | Cerebras |
 | `MISTRAL_API_KEY` | Mistral |
 | `XAI_API_KEY` | xAI (Grok) |
-| `COHERE_API_KEY` | Cohere |
 | `HUGGINGFACE_TOKEN` | HuggingFace |
+| `FAL_KEY` | fal.ai (video/image generation) |
+| `OLLAMA_API_URL` | Ollama (local inference) |
 
 ### Service Keys
 
@@ -880,6 +883,8 @@ EnhancedChatLayout.tsx (346 lines)
 | `AWS_ACCESS_KEY_ID` | AWS S3 |
 | `AWS_SECRET_ACCESS_KEY` | AWS S3 |
 | `AZURE_VISION_KEY` | Azure Computer Vision |
+| `AZURE_VISION_ENDPOINT` | Azure Vision endpoint |
+| `AZURE_VISION_REGION` | Azure Vision region (default: eastus) |
 
 ---
 
@@ -952,23 +957,23 @@ SSL: Let's Encrypt via NGINX
 | web-frontend-service.js | 2,579 | Web frontend tools |
 | video-processing-service.js | 2,496 | Video tool implementations |
 | agent-strict-prompts.js | 2,442 | Agent personality prompts |
-| prisma/schema.prisma | 1,799 | Database schema |
-| App.tsx (canvas-app) | 1,609 | Canvas Studio main |
+| prisma/schema.prisma | 1,810 | Database schema |
+| App.tsx (canvas-app) | 1,707 | Canvas Studio main |
 | canvas-tool-executor.js | 1,430 | Canvas tool execution |
 | admin-dashboard.js | 1,342 | Admin dashboard API |
 | user.js (routes) | 1,333 | User API routes |
 | agent-chat-stream.js | 1,298 | Chat streaming API |
 | chat.js (routes) | 1,298 | Chat API routes |
 | agent-registry.ts | 1,231 | Agent definitions |
-| VideoEditorPanel.tsx | 1,195 | Video editor UI |
+| VideoEditorPanel.tsx | 1,172 | Video editor UI |
 | server-simple.js | 1,161 | Main server entry |
-| canvas-routes.js | 1,149 | Canvas AI generation |
-| canvas-builder-routes.js | 1,168 | Canvas builder API |
+| canvas-routes.js | 1,153 | Canvas AI generation |
+| canvas-builder-routes.js | 1,197 | Canvas builder API |
 | agent-intelligence-service.js | 1,078 | Agent intelligence |
 | QuickActionsPanel.tsx | 1,026 | Quick actions |
 | canvas-tool-definitions.js | 997 | Canvas tool schemas |
+| canvas-deploy-routes.js | 996 | Canvas deployment |
 | app-hosting-routes.js | 995 | App hosting API |
-| canvas-deploy-routes.js | 984 | Canvas deployment |
 | email.js (services) | 974 | Email service |
 | multimodal-ai-service.js | 958 | Multimodal AI |
 | db.js | 943 | Legacy DB setup |

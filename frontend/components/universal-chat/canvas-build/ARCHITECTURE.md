@@ -33,7 +33,7 @@ frontend/components/universal-chat/canvas-build/   # 9,582 total lines
 ├── README.md                        # Component readme (29)
 │
 ├── components/                      # 9 component files
-│   ├── CanvasPage.tsx               # ★ Main canvas IDE (3,700 lines)
+│   ├── CanvasPage.tsx               # ★ Main canvas IDE (3,703 lines)
 │   ├── ApprovalModal.tsx            # User approval dialog (134)
 │   ├── DeployCredentialsPanel.tsx   # Deploy credential manager (360)
 │   ├── DeploymentPanel.tsx          # Deployment UI (610)
@@ -61,7 +61,7 @@ frontend/components/universal-chat/canvas-build/   # 9,582 total lines
 
 ## Component Details
 
-### CanvasPage.tsx (3,700 lines) — Main Component
+### CanvasPage.tsx (3,703 lines) — Main Component
 
 The monolith component that powers the entire in-chat IDE. Key sections:
 
@@ -331,7 +331,7 @@ Canvas Build receives the agent context from the chat — same agent personality
 Both Universal Chat and Canvas Build use the same backend infrastructure:
 - Same auth middleware (`auth-middleware.js`)
 - Same rate limiter (`apiLimiter` — 500 req/15min)
-- Same AI providers (9 providers via `ai-canvas-provider.js`)
+- Same AI providers (11 providers via `ai-canvas-provider.js`)
 - Same caching layer (`cache.js`)
 - Same Prisma schema (ChatCanvasFile, ChatCanvasHistory, ChatCanvasProject)
 
@@ -355,7 +355,7 @@ Both Universal Chat and Canvas Build use the same backend infrastructure:
 
 ### High
 
-1. **CanvasPage.tsx monolith** — 3,700 lines with ~50 useState hooks. Should be split into smaller components using the existing hooks.
+1. **CanvasPage.tsx monolith** — 3,703 lines with ~50 useState hooks. Should be split into smaller components using the existing hooks.
 
 2. **Two project storage systems** — Canvas Build uses file-based storage (`canvas-project-routes.js` → CanvasFileManager), while the Builder system uses Prisma. Projects don't share between systems.
 
