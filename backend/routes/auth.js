@@ -7,15 +7,20 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
 import { TOTP } from 'otplib';
 import { prisma } from '../lib/prisma.js';
 import { ADMIN_EMAILS } from '../lib/auth-middleware.js';
 import { checkLockout, recordFailedAttempt, recordSuccessfulAuth } from '../lib/auth-lockout.js';
 
+// JWT secret for neural_link_session cookie
+const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'one-last-ai-neural-link-jwt-secret-key';
+
 const router = express.Router();
 
 // Helper: set session cookies for cross-subdomain sharing
-function setSessionCookies(res, req, sessionId) {
+// userData: { userId, email } — used to generate JWT for neural_link_session
+function setSessionCookies(res, req, sessionId, userData = {}) {
   const isProduction = req.headers['x-forwarded-proto'] === 'https' ||
                       req.get('host')?.includes('onelastai.co');
   const cookieDomain = isProduction ? '.onelastai.co' : undefined;
@@ -23,6 +28,8 @@ function setSessionCookies(res, req, sessionId) {
   // Clear any existing session cookies first
   res.clearCookie('session_id', { path: '/', domain: cookieDomain });
   res.clearCookie('sessionId', { path: '/', domain: cookieDomain });
+  res.clearCookie('neural_link_session', { path: '/', domain: cookieDomain });
+  res.clearCookie('neural_token', { path: '/', domain: cookieDomain });
 
   const cookieOpts = {
     httpOnly: true,
@@ -35,6 +42,32 @@ function setSessionCookies(res, req, sessionId) {
 
   res.cookie('session_id', sessionId, cookieOpts);
   res.cookie('sessionId', sessionId, cookieOpts);
+
+  // neural_link_session — JWT auth token (7 day expiry, matches session)
+  if (userData.userId) {
+    const neuralToken = jwt.sign(
+      {
+        userId: userData.userId,
+        sessionId,
+        email: userData.email || '',
+        iat: Math.floor(Date.now() / 1000),
+      },
+      JWT_SECRET,
+      { expiresIn: '7d', algorithm: 'HS256' }
+    );
+    res.cookie('neural_link_session', neuralToken, cookieOpts);
+  }
+
+  // neural_token — backup auth token (session-level, no maxAge = browser session)
+  const backupToken = crypto.randomBytes(24).toString('hex');
+  res.cookie('neural_token', backupToken, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    path: '/',
+    domain: cookieDomain,
+    // No maxAge — session cookie, expires when browser closes
+  });
 }
 
 // Helper: clear session cookies
@@ -45,6 +78,8 @@ function clearSessionCookies(res, req) {
 
   res.clearCookie('session_id', { path: '/', domain: cookieDomain });
   res.clearCookie('sessionId', { path: '/', domain: cookieDomain });
+  res.clearCookie('neural_link_session', { path: '/', domain: cookieDomain });
+  res.clearCookie('neural_token', { path: '/', domain: cookieDomain });
 }
 
 // Helper: resolve session ID from cookies (handles duplicates)
@@ -153,7 +188,7 @@ router.post('/login', async (req, res) => {
       },
     });
 
-    setSessionCookies(res, req, sessionId);
+    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
 
     // Successful login — reset lockout
     await recordSuccessfulAuth(email);
@@ -263,7 +298,7 @@ router.post('/signup', async (req, res) => {
       },
     });
 
-    setSessionCookies(res, req, sessionId);
+    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
 
     // Successful signup — reset any lockout
     await recordSuccessfulAuth(email);
@@ -421,7 +456,7 @@ router.post('/verify-2fa', async (req, res) => {
       },
     });
 
-    setSessionCookies(res, req, sessionId);
+    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
 
     res.json({
       success: true,

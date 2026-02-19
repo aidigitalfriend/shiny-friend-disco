@@ -186,6 +186,44 @@ router.use('/auth', apiLimiter);
 router.use('/auth', authRouter);
 
 // ============================================
+// COOKIE CONSENT (public — no auth required)
+// ============================================
+
+// POST /api/cookie-consent — set cookie_consent cookie (1 year)
+router.post('/cookie-consent', apiLimiter, (req, res) => {
+  try {
+    const { consent } = req.body; // 'accepted' | 'rejected' | { necessary: true, analytics: true, functional: true }
+    const isProduction = req.headers['x-forwarded-proto'] === 'https' ||
+                        req.get('host')?.includes('onelastai.co');
+    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+
+    const consentValue = typeof consent === 'object'
+      ? JSON.stringify(consent)
+      : String(consent || 'accepted');
+
+    res.cookie('cookie_consent', consentValue, {
+      httpOnly: false, // readable by client JS for consent banner state
+      secure: isProduction,
+      sameSite: 'lax',
+      maxAge: 365 * 24 * 60 * 60 * 1000, // 1 year
+      path: '/',
+      domain: cookieDomain,
+    });
+
+    res.json({ success: true, message: 'Cookie consent recorded' });
+  } catch (error) {
+    console.error('[cookie-consent] error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to record cookie consent' });
+  }
+});
+
+// GET /api/cookie-consent — read current consent status
+router.get('/cookie-consent', apiLimiter, (req, res) => {
+  const consent = req.cookies?.cookie_consent || null;
+  res.json({ success: true, consent });
+});
+
+// ============================================
 // USER MANAGEMENT ROUTES
 // ============================================
 

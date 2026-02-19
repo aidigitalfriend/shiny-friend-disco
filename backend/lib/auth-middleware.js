@@ -15,6 +15,10 @@
  */
 
 import { prisma } from './prisma.js';
+import jwt from 'jsonwebtoken';
+
+// JWT secret must match the one in auth.js
+const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'one-last-ai-neural-link-jwt-secret-key';
 
 /**
  * Extract session identifier from request.
@@ -26,7 +30,20 @@ function extractSession(req) {
   if (req.session?.userId) return { userId: req.session.userId };
   if (req.user?.id) return { userId: req.user.id };
 
-  // 2. Cookie lookup — handle duplicate cookies by taking the last value
+  // 2. neural_link_session JWT — decode directly to userId (skip DB session lookup)
+  const neuralJwt = req.cookies?.neural_link_session;
+  if (neuralJwt) {
+    try {
+      const decoded = jwt.verify(neuralJwt, JWT_SECRET, { algorithms: ['HS256'] });
+      if (decoded?.userId) {
+        return { userId: decoded.userId, sessionId: decoded.sessionId };
+      }
+    } catch (jwtErr) {
+      // JWT expired or invalid — fall through to session cookie lookup
+    }
+  }
+
+  // 3. Cookie lookup — handle duplicate cookies by taking the last value
   const cookieHeader = req.headers?.cookie || '';
   let sessionId = null;
 
@@ -35,17 +52,18 @@ function extractSession(req) {
     if (eqIdx === -1) continue;
     const name = cookie.slice(0, eqIdx).trim();
     const value = cookie.slice(eqIdx + 1).trim();
-    if (name === 'sessionId' || name === 'session_id' || name === 'canvas_session') {
+    if (name === 'sessionId' || name === 'session_id' || name === 'canvas_session' || name === 'neural_token') {
       sessionId = value; // last wins (handles duplicates)
     }
   }
 
-  // 3. Fallback to express cookie-parser
+  // 4. Fallback to express cookie-parser
   if (!sessionId) {
     sessionId =
       req.cookies?.sessionId ||
       req.cookies?.session_id ||
-      req.cookies?.canvas_session;
+      req.cookies?.canvas_session ||
+      req.cookies?.neural_token;
   }
 
   return sessionId ? { sessionId } : null;

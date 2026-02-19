@@ -18,6 +18,24 @@ import { prisma } from '../lib/prisma.js';
 
 const router = express.Router();
 
+// ── Cookie helper — sets functional preference cookies ───────────
+function setPreferenceCookie(res, req, name, value, maxAgeDays = 365) {
+  const isProduction = req.headers['x-forwarded-proto'] === 'https' ||
+                      req.get('host')?.includes('onelastai.co');
+  const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+
+  const cookieValue = typeof value === 'object' ? JSON.stringify(value) : String(value || '');
+
+  res.cookie(name, cookieValue, {
+    httpOnly: false, // readable by client JS for immediate UI use
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: maxAgeDays * 24 * 60 * 60 * 1000,
+    path: '/',
+    domain: cookieDomain,
+  });
+}
+
 // ── Auth middleware ──────────────────────────────────────────────
 async function authenticateUser(req, res, next) {
   try {
@@ -70,6 +88,14 @@ router.get('/', async (req, res) => {
       });
     }
 
+    const uiFlags = safeJsonParse(prefs.uiFlags, {});
+
+    // Sync functional cookies from stored preferences
+    setPreferenceCookie(res, req, 'theme_preference', prefs.siteTheme || 'light', 365);
+    if (uiFlags.language) setPreferenceCookie(res, req, 'language', uiFlags.language, 365);
+    if (uiFlags.favoriteAgents) setPreferenceCookie(res, req, 'agent_preferences', uiFlags.favoriteAgents, 180);
+    if (uiFlags.voiceSettings) setPreferenceCookie(res, req, 'voice_settings', uiFlags.voiceSettings, 180);
+
     res.json({
       success: true,
       data: {
@@ -78,7 +104,7 @@ router.get('/', async (req, res) => {
         siteTheme: prefs.siteTheme || 'light',
         chatHistory: safeJsonParse(prefs.chatHistory, {}),
         canvasMessages: safeJsonParse(prefs.canvasMessages, {}),
-        uiFlags: safeJsonParse(prefs.uiFlags, {}),
+        uiFlags,
         messageFeedback: safeJsonParse(prefs.messageFeedback, {}),
       },
     });
@@ -185,10 +211,108 @@ router.put('/site-theme', async (req, res) => {
       create: { userId: req.userId, siteTheme: theme || 'light' },
     });
 
+    // Set theme_preference cookie (1 year) for client-side access
+    setPreferenceCookie(res, req, 'theme_preference', theme || 'light', 365);
+
     res.json({ success: true, message: 'Site theme saved' });
   } catch (error) {
     console.error('[user-preferences] site-theme error:', error.message);
     res.status(500).json({ success: false, message: 'Failed to save site theme' });
+  }
+});
+
+// ── PUT /api/user/preferences/language ──────────────────────────
+// Save preferred language and set language cookie (1 year)
+router.put('/language', async (req, res) => {
+  try {
+    const { language } = req.body; // e.g. "en", "th", "ar", "zh"
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const uiFlags = prefs ? safeJsonParse(prefs.uiFlags, {}) : {};
+    uiFlags.language = language || 'en';
+
+    await prisma.userPreferences.upsert({
+      where: { userId: req.userId },
+      update: { uiFlags: JSON.stringify(uiFlags) },
+      create: { userId: req.userId, uiFlags: JSON.stringify(uiFlags) },
+    });
+
+    // Set language cookie (1 year)
+    setPreferenceCookie(res, req, 'language', language || 'en', 365);
+
+    res.json({ success: true, message: 'Language preference saved' });
+  } catch (error) {
+    console.error('[user-preferences] language error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to save language preference' });
+  }
+});
+
+// ── PUT /api/user/preferences/agent-preferences ─────────────────
+// Save favorite agents list and set agent_preferences cookie (6 months)
+router.put('/agent-preferences', async (req, res) => {
+  try {
+    const { favorites } = req.body; // array of agent IDs, e.g. ["comedy-king", "tech-wizard"]
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const uiFlags = prefs ? safeJsonParse(prefs.uiFlags, {}) : {};
+    uiFlags.favoriteAgents = Array.isArray(favorites) ? favorites : [];
+
+    await prisma.userPreferences.upsert({
+      where: { userId: req.userId },
+      update: { uiFlags: JSON.stringify(uiFlags) },
+      create: { userId: req.userId, uiFlags: JSON.stringify(uiFlags) },
+    });
+
+    // Set agent_preferences cookie (6 months)
+    setPreferenceCookie(res, req, 'agent_preferences', uiFlags.favoriteAgents, 180);
+
+    res.json({ success: true, message: 'Agent preferences saved' });
+  } catch (error) {
+    console.error('[user-preferences] agent-preferences error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to save agent preferences' });
+  }
+});
+
+// ── PUT /api/user/preferences/voice-settings ────────────────────
+// Save voice interaction preferences and set voice_settings cookie (6 months)
+router.put('/voice-settings', async (req, res) => {
+  try {
+    const { voiceEnabled, voiceSpeed, voicePitch, voiceId, autoPlay } = req.body;
+
+    const voiceSettings = {
+      voiceEnabled: Boolean(voiceEnabled),
+      voiceSpeed: Number(voiceSpeed) || 1.0,
+      voicePitch: Number(voicePitch) || 1.0,
+      voiceId: voiceId || 'default',
+      autoPlay: Boolean(autoPlay),
+    };
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const uiFlags = prefs ? safeJsonParse(prefs.uiFlags, {}) : {};
+    uiFlags.voiceSettings = voiceSettings;
+
+    await prisma.userPreferences.upsert({
+      where: { userId: req.userId },
+      update: { uiFlags: JSON.stringify(uiFlags) },
+      create: { userId: req.userId, uiFlags: JSON.stringify(uiFlags) },
+    });
+
+    // Set voice_settings cookie (6 months)
+    setPreferenceCookie(res, req, 'voice_settings', voiceSettings, 180);
+
+    res.json({ success: true, message: 'Voice settings saved' });
+  } catch (error) {
+    console.error('[user-preferences] voice-settings error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to save voice settings' });
   }
 });
 
