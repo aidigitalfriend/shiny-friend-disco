@@ -20,6 +20,8 @@ export default function SuggestionsPage() {
   const [submitted, setSubmitted] = useState(false)
   const [suggestionId, setSuggestionId] = useState<string>('')
   const [uploadProgress, setUploadProgress] = useState<number>(0)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string>('')
 
   const categories = [
     { value: 'feature', label: '💡 New Feature' },
@@ -72,21 +74,42 @@ export default function SuggestionsPage() {
     }))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    // Generate suggestion ID
-    const newSuggestionId = `SUG-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`
-    
-    // Log submission (in production, send to backend)
-    console.log('Suggestion submitted:', {
-      ...formData,
-      suggestionId: newSuggestionId,
-      createdAt: new Date().toISOString()
-    })
-    
-    setSuggestionId(newSuggestionId)
-    setSubmitted(true)
+    setIsSubmitting(true)
+    setSubmitError('')
+
+    try {
+      const res = await fetch('/api/suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userName: `${formData.firstName} ${formData.lastName}`.trim(),
+          userEmail: formData.email,
+          title: formData.title,
+          description: formData.company
+            ? `${formData.description}\n\nCompany: ${formData.company}`
+            : formData.description,
+          category: formData.category,
+          userPriority: formData.priority,
+          isAnonymous: false,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || data.message || 'Failed to submit suggestion')
+      }
+
+      setSuggestionId(data.suggestion?.suggestionId || '')
+      setSubmitted(true)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Something went wrong. Please try again.'
+      setSubmitError(message)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleSubmitAnother = () => {
@@ -104,6 +127,7 @@ export default function SuggestionsPage() {
     setSubmitted(false)
     setSuggestionId('')
     setUploadProgress(0)
+    setSubmitError('')
   }
 
   return (
@@ -463,12 +487,31 @@ export default function SuggestionsPage() {
                 </div>
 
                 {/* Submit Button */}
+                {submitError && (
+                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+                    {submitError}
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all transform hover:scale-[1.02] flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25"
+                  disabled={isSubmitting}
+                  className="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl font-semibold transition-all transform hover:scale-[1.02] flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25"
                 >
-                  <Send className="w-5 h-5" />
-                  Submit Your Suggestion
+                  {isSubmitting ? (
+                    <>
+                      <svg className="animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-5 h-5" />
+                      Submit Your Suggestion
+                    </>
+                  )}
                 </button>
               </form>
 
