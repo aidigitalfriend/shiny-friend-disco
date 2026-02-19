@@ -30,13 +30,6 @@ interface APIStatusData {
       responseTime: number
       requestsPerMinute: number
     }>
-    aiServices: Array<{
-      name: string
-      provider: string
-      status: 'operational' | 'degraded' | 'down'
-      responseTime: number
-      quota: string
-    }>
   }
 }
 
@@ -92,12 +85,11 @@ export default function APIStatusPage() {
     )
   }
 
-  const totalAPIs = data.endpoints.length + data.categories.agents.length + data.categories.tools.length + data.categories.aiServices.length
+  const totalAPIs = data.endpoints.length + data.categories.agents.length + data.categories.tools.length
   const operationalAPIs = [
     ...data.endpoints.filter(e => e.status === 'operational'),
     ...data.categories.agents.filter(a => a.status === 'operational'),
     ...data.categories.tools.filter(t => t.status === 'operational'),
-    ...data.categories.aiServices.filter(s => s.status === 'operational'),
   ].length
 
   return (
@@ -179,34 +171,6 @@ export default function APIStatusPage() {
                   <div>
                     <p className="text-neural-600">Last Checked</p>
                     <p className="font-bold text-purple-700">{new Date(endpoint.lastChecked).toLocaleTimeString()}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* AI Services APIs */}
-        <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md mb-12">
-          <h3 className="text-2xl font-bold mb-6">AI Service APIs</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {data.categories.aiServices.map((service, i) => (
-              <div key={i} className="bg-white rounded-lg p-4 border border-neural-200">
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <h4 className="font-semibold">{service.name}</h4>
-                    <p className="text-sm text-neural-600">{service.provider}</p>
-                  </div>
-                  <StatusBadge status={service.status} />
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-neural-600">Response Time</span>
-                    <span className="font-bold text-brand-700">{service.responseTime}ms</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-neural-600">Quota</span>
-                    <span className="font-bold text-green-700">{service.quota}</span>
                   </div>
                 </div>
               </div>

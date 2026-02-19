@@ -11,7 +11,6 @@ import {
   Server,
   Zap,
   Database,
-  Users,
 } from 'lucide-react';
 
 interface StatusData {
@@ -56,13 +55,7 @@ interface StatusData {
     responseTime: number;
     connected: boolean;
   };
-  aiServices: Array<{
-    name: string;
-    status: string;
-    responseTime: number;
-    uptime: number;
-    model?: string;
-  }>;
+
   agents: Array<{
     name: string;
     status: string;
@@ -92,9 +85,7 @@ interface StatusData {
   analytics?: {
     sessionsToday: number;
     pageViewsToday: number;
-    activeUsers: number;
   };
-  totalActiveUsers?: number; // Active users in last 15 minutes
 }
 
 const StatusBadge = ({ status }: { status: string }) => {
@@ -607,7 +598,7 @@ export default function StatusPage() {
         </div>
 
         {/* Main Status Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6 mb-8 md:mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
           {/* Platform Status */}
           <div className="bg-white rounded-xl md:rounded-2xl p-5 md:p-6 border border-neural-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between mb-4">
@@ -666,19 +657,6 @@ export default function StatusPage() {
             </div>
           )}
 
-          {/* Active Users */}
-          <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <Users className="w-8 h-8 text-purple-600" />
-              <TrendingUp className="w-5 h-5 text-green-600" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Active Users</h3>
-            <div className="text-3xl font-bold text-purple-600 mb-2">
-              {data.totalActiveUsers ??
-                data.agents.reduce((sum, a) => sum + (a.activeUsers ?? 0), 0)}
-            </div>
-            <p className="text-sm text-neural-600">Across All Agents</p>
-          </div>
         </div>
 
         {/* Charts Section */}
@@ -764,43 +742,7 @@ export default function StatusPage() {
 
         {/* Agents and Errors Breakdown */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-8 md:mb-12">
-          <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md transition-shadow">
-            <h3 className="text-xl font-bold mb-4">
-              Top Agents by Active Users
-            </h3>
-            {(() => {
-              const items = data.agents
-                .map((a) => ({
-                  name: a.name ?? 'Unknown',
-                  users: a.activeUsers ?? 0,
-                }))
-                .sort((a, b) => b.users - a.users)
-                .slice(0, 5);
-              const max = Math.max(...items.map((i) => i.users), 1);
-              return (
-                <div className="space-y-3">
-                  {items.map((it, idx) => (
-                    <div key={idx}>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="capitalize text-neural-800">
-                          {it.name}
-                        </span>
-                        <span className="font-semibold text-brand-700">
-                          {it.users}
-                        </span>
-                      </div>
-                      <div className="h-2 bg-neural-200 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-gradient-to-r from-brand-600 to-accent-500"
-                          style={{ width: `${(it.users / max) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              );
-            })()}
-          </div>
+
           <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
             <div>
               <h3 className="text-xl font-bold mb-2">
@@ -836,7 +778,7 @@ export default function StatusPage() {
         {data.analytics && (
           <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md transition-shadow mb-12">
             <h3 className="text-xl font-bold mb-6">📊 Real-time Analytics</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-5 border border-blue-200">
                 <div className="flex items-center gap-3 mb-3">
                   <Activity className="w-6 h-6 text-blue-600" />
@@ -853,46 +795,12 @@ export default function StatusPage() {
                 <div className="text-4xl font-bold text-green-700">{data.analytics.pageViewsToday}</div>
                 <p className="text-sm text-green-600 mt-1">Pages viewed today</p>
               </div>
-              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-5 border border-purple-200">
-                <div className="flex items-center gap-3 mb-3">
-                  <Users className="w-6 h-6 text-purple-600" />
-                  <h4 className="font-semibold text-purple-900">Active Right Now</h4>
-                </div>
-                <div className="text-4xl font-bold text-purple-700">{data.analytics.activeUsers}</div>
-                <p className="text-sm text-purple-600 mt-1">Users active in last 15 min</p>
-              </div>
+
             </div>
           </div>
         )}
 
-        {/* AI Services Status */}
-        <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md transition-shadow mb-12">
-          <h3 className="text-xl font-bold mb-6">AI Services</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {data.aiServices.map((service, i) => (
-              <div key={i} className="bg-neural-700/50 rounded-lg p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-semibold">{service.name}</h4>
-                  <StatusBadge status={service.status} />
-                </div>
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <p className="text-neural-600">Response Time</p>
-                    <p className="font-bold text-brand-600">
-                      {service.responseTime}ms
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-neural-600">Uptime</p>
-                    <p className="font-bold text-green-600">
-                      {service.uptime.toFixed(2)}%
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+
 
         {/* Agents Status */}
         <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md transition-shadow mb-12">

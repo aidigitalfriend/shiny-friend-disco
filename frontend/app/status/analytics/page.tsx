@@ -1,17 +1,15 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { BarChart3, TrendingUp, Users, Zap, Activity, Clock, ArrowUp, ArrowDown } from 'lucide-react'
+import { BarChart3, TrendingUp, Zap, Activity, Clock, ArrowUp, ArrowDown } from 'lucide-react'
 import Link from 'next/link'
 
 interface AnalyticsData {
   overview: {
     totalRequests: number
-    activeUsers: number
     avgResponseTime: number
     successRate: number
     requestsGrowth: number
-    usersGrowth: number
   }
   agents: Array<{
     name: string
@@ -125,7 +123,7 @@ export default function AnalyticsPage() {
       <div className="container-custom max-w-7xl mx-auto px-4 py-8 md:py-12">
 
         {/* Overview Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
           <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md">
             <div className="flex items-center justify-between mb-4">
               <Zap className="w-8 h-8 text-brand-600" />
@@ -136,18 +134,6 @@ export default function AnalyticsPage() {
             </div>
             <div className="text-3xl font-bold text-brand-700 mb-2">{data.overview.totalRequests.toLocaleString()}</div>
             <p className="text-sm text-neural-600">Total Requests</p>
-          </div>
-
-          <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md">
-            <div className="flex items-center justify-between mb-4">
-              <Users className="w-8 h-8 text-brand-600" />
-              <div className={`flex items-center gap-1 text-sm ${data.overview.usersGrowth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                {data.overview.usersGrowth >= 0 ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
-                {Math.abs(data.overview.usersGrowth).toFixed(1)}%
-              </div>
-            </div>
-            <div className="text-3xl font-bold text-brand-700 mb-2">{data.overview.activeUsers.toLocaleString()}</div>
-            <p className="text-sm text-neural-600">Active Users</p>
           </div>
 
           <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md">
