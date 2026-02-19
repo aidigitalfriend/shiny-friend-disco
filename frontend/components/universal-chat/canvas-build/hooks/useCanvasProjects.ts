@@ -88,7 +88,7 @@ export function useCanvasProjects(
       setError(null);
 
       try {
-        const response = await fetch('/api/canvas-projects', {
+        const response = await fetch('/api/canvas-projects?source=canvas-build', {
           credentials: 'include',
         });
 
@@ -191,6 +191,7 @@ export function useCanvasProjects(
           code: fullProject.code,
           chatHistory: fullProject.chatHistory,
           metadata: fullProject.metadata,
+          source: 'canvas-build',
         }),
       });
 
@@ -282,6 +283,7 @@ export function useCanvasProjects(
           code: updates.code,
           chatHistory: updates.chatHistory,
           metadata: updates.metadata,
+          source: 'canvas-build',
         }),
       });
 

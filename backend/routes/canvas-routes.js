@@ -23,6 +23,8 @@ import {
   executeCanvasTool,
   cleanupSandbox,
 } from '../lib/canvas-tool-executor.js';
+import { requireAuth } from '../lib/auth-middleware.js';
+import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
 
 const router = express.Router();
 
@@ -118,6 +120,8 @@ function getGeminiClient() {
  */
 router.post(
   '/agent-stream',
+  requireAuth,
+  requireAnyCanvasPlan,
   [
     body('prompt')
       .isLength({ min: 1, max: 10000 })
@@ -1071,8 +1075,8 @@ async function generateWithGemini(prompt, modelId, currentCode, history) {
   }
 }
 
-// Main generation endpoint
-router.post('/generate', async (req, res) => {
+// Main generation endpoint — requires subscription
+router.post('/generate', requireAuth, requireAnyCanvasPlan, async (req, res) => {
   try {
     const { prompt, modelId, currentCode, history, provider } = req.body;
 

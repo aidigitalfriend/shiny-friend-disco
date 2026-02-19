@@ -1,6 +1,9 @@
 /**
  * Canvas Apps Service — App CRUD via /api/canvas-projects
  *
+ * IMPORTANT: This service is for the STANDALONE canvas-app product.
+ * All requests include source=canvas-app to isolate data from canvas-build.
+ *
  * Provides getApps(), saveApp(), updateApp() with backend persistence.
  * Uses DB-backed canvas-state for offline cache (replaces raw localStorage).
  * Falls back to localStorage read for guests / when API unavailable.
@@ -8,6 +11,7 @@
 import { GeneratedApp } from '../types';
 
 const API_BASE = '/api/canvas-projects';
+const SOURCE = 'canvas-app'; // Product isolation tag
 const LS_KEY = 'canvas_apps_cache';
 const STATE_API = '/api/user/preferences/canvas-state';
 
@@ -59,7 +63,7 @@ const canvasAppsService = {
    */
   async getApps(): Promise<GeneratedApp[]> {
     try {
-      const res = await fetch(`${API_BASE}/projects`, {
+      const res = await fetch(`${API_BASE}?source=${SOURCE}`, {
         credentials: 'include',
       });
 
@@ -88,7 +92,7 @@ const canvasAppsService = {
    */
   async saveApp(app: GeneratedApp): Promise<GeneratedApp | null> {
     try {
-      const res = await fetch(`${API_BASE}/projects`, {
+      const res = await fetch(API_BASE, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -101,6 +105,7 @@ const canvasAppsService = {
           modelId: app.modelId,
           files: app.files,
           history: app.history,
+          source: SOURCE,
         }),
       });
 
@@ -132,7 +137,7 @@ const canvasAppsService = {
     updates: Partial<GeneratedApp>
   ): Promise<GeneratedApp | null> {
     try {
-      const res = await fetch(`${API_BASE}/projects/${id}`, {
+      const res = await fetch(`${API_BASE}/${id}`, {
         method: 'PUT',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -146,6 +151,7 @@ const canvasAppsService = {
           files: updates.files,
           history: updates.history,
           isFavorite: updates.isFavorite,
+          source: SOURCE,
         }),
       });
 
@@ -173,7 +179,7 @@ const canvasAppsService = {
    */
   async deleteApp(id: string): Promise<boolean> {
     try {
-      const res = await fetch(`${API_BASE}/projects/${id}`, {
+      const res = await fetch(`${API_BASE}/${id}`, {
         method: 'DELETE',
         credentials: 'include',
       });

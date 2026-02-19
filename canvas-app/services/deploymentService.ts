@@ -179,6 +179,7 @@ async function deployProject(
       body: JSON.stringify({
         provider: config.platform || 'onelastai',
         projectName: config.projectName,
+        source: 'canvas-app',
         files: files.map((f) => ({
           path: f.path,
           content: f.content,
@@ -327,6 +328,7 @@ async function requestBuildFix(
         })),
         provider: 'Anthropic',
         modelId: 'claude-sonnet-4-20250514',
+        source: 'canvas-app',
         history: [],
       }),
     });

@@ -1,12 +1,22 @@
 /**
  * CANVAS PROJECT API ROUTES
- * Endpoints for managing canvas projects in the file system
+ * Endpoints for managing canvas projects in the file system.
+ *
+ * Source Isolation:
+ *   ?source=canvas-app   → only shows projects from standalone canvas-app
+ *   ?source=canvas-build  → only shows projects from universal-chat canvas-build
+ *   (no source)           → shows ALL projects (backwards compat, admin use)
+ *
+ * Pricing Gate:
+ *   Write operations check subscription via requireAnyCanvasPlan.
+ *   Read operations use optionalAuth (guests can view own projects).
  */
 
 import express from 'express';
 import { body, param, validationResult } from 'express-validator';
 import CanvasFileManager from '../services/canvas-file-manager.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
+import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
 
 const router = express.Router();
 const canvasManager = new CanvasFileManager();
@@ -28,12 +38,14 @@ const validateRequest = (req, res, next) => {
 
 /**
  * GET /api/canvas-projects
- * List canvas projects for the user (root path - for canvas-app)
+ * List canvas projects for the user, filtered by source product.
+ * Query params: ?source=canvas-app | ?source=canvas-build
  */
 router.get('/', optionalAuth, async (req, res) => {
   try {
     const userId = req.userId;
-    const result = await canvasManager.listProjects(userId);
+    const source = req.query.source || null; // 'canvas-app' | 'canvas-build' | null
+    const result = await canvasManager.listProjects(userId, source);
 
     if (result.success) {
       res.json({
@@ -57,18 +69,20 @@ router.get('/', optionalAuth, async (req, res) => {
 
 /**
  * POST /api/canvas-projects
- * Save a canvas project (root path - for canvas-app)
+ * Save a canvas project. Requires active subscription.
+ * Body: { name, description, code, source, ... }
  */
-router.post('/', optionalAuth, [
+router.post('/', requireAuth, requireAnyCanvasPlan, [
   body('name').optional().isString().isLength({ min: 1, max: 200 }),
   body('description').optional().isString().isLength({ max: 1000 }),
   body('code').optional().isString(),
   body('thumbnail').optional().isString(),
   body('tags').optional().isArray(),
   body('metadata').optional().isObject(),
+  body('source').optional().isIn(['canvas-app', 'canvas-build']),
 ], validateRequest, async (req, res) => {
   try {
-    const { name, description, code, thumbnail, tags, metadata, ...otherData } = req.body;
+    const { name, description, code, thumbnail, tags, metadata, source, ...otherData } = req.body;
     const userId = req.userId;
 
     const projectData = {
@@ -82,7 +96,7 @@ router.post('/', optionalAuth, [
       createdAt: new Date().toISOString(),
     };
 
-    const result = await canvasManager.saveProject(projectData, userId);
+    const result = await canvasManager.saveProject(projectData, userId, source || null);
 
     if (result.success) {
       res.json({
@@ -107,18 +121,18 @@ router.post('/', optionalAuth, [
 
 /**
  * GET /api/canvas-projects/search
- * Search canvas projects
+ * Search canvas projects, filtered by source.
  * NOTE: Must be registered BEFORE /:projectId to avoid Express matching 'search' as a projectId
  */
 router.get('/search', optionalAuth, async (req, res) => {
   try {
-    const { query } = req.query;
+    const { query, source } = req.query;
     if (!query || typeof query !== 'string') {
       return res.status(400).json({ success: false, error: 'Query parameter required' });
     }
     const userId = req.userId;
 
-    const result = await canvasManager.searchProjects(query, userId);
+    const result = await canvasManager.searchProjects(query, userId, source || null);
 
     if (result.success) {
       res.json({
@@ -174,9 +188,9 @@ router.get('/:projectId', optionalAuth, [
 
 /**
  * PUT /api/canvas-projects/:projectId
- * Update a canvas project (root path - for canvas-app)
+ * Update a canvas project. Requires active subscription.
  */
-router.put('/:projectId', optionalAuth, [
+router.put('/:projectId', requireAuth, requireAnyCanvasPlan, [
   param('projectId').isString().isLength({ min: 1 }),
   body('name').optional().isString().isLength({ min: 1, max: 200 }),
   body('description').optional().isString().isLength({ max: 1000 }),
@@ -214,9 +228,9 @@ router.put('/:projectId', optionalAuth, [
 
 /**
  * DELETE /api/canvas-projects/:projectId
- * Delete a canvas project (root path - for canvas-app)
+ * Delete a canvas project. Requires active subscription.
  */
-router.delete('/:projectId', optionalAuth, [
+router.delete('/:projectId', requireAuth, requireAnyCanvasPlan, [
   param('projectId').isString().isLength({ min: 1 }),
 ], validateRequest, async (req, res) => {
   try {

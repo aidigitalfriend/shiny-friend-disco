@@ -354,6 +354,7 @@ const App: React.FC = () => {
           prompt: enhancedInstruction,
           provider: selectedModel.provider,
           modelId: selectedModel.id,
+          source: 'canvas-app',
           files: isInitial
             ? []
             : editorBridge.getAllFilePaths().map((p) => {
@@ -382,6 +383,18 @@ const App: React.FC = () => {
         return;
       }
       if (response.status === 403) {
+        // Check if this is a plan requirement
+        try {
+          const errData = await response.clone().json();
+          if (errData.code === 'PLAN_REQUIRED') {
+            setGenState({
+              isGenerating: false,
+              error: 'Canvas Studio subscription required. Please purchase a plan to use AI generation.',
+              progressMessage: '',
+            });
+            return;
+          }
+        } catch { /* not JSON */ }
         setGenState({
           isGenerating: false,
           error: 'Access denied. Please try again.',
@@ -537,6 +550,7 @@ const App: React.FC = () => {
           prompt: text,
           provider: selectedModel.provider,
           modelId: selectedModel.id,
+          source: 'canvas-app',
           files,
           history:
             currentApp?.history?.slice(-10)?.map((m) => ({

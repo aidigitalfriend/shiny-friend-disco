@@ -18,6 +18,8 @@ import {
   DescribeTasksCommand,
   ListTasksCommand,
 } from '@aws-sdk/client-ecs';
+import { requireAuth } from '../lib/auth-middleware.js';
+import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
 
 const router = express.Router();
 
@@ -217,7 +219,7 @@ async function waitForTask(taskArn, maxWaitMs = 120000) {
  * Body: { userId?, projectId? }
  * Returns: { sessionId, status }
  */
-router.post('/start', async (req, res) => {
+router.post('/start', requireAuth, requireAnyCanvasPlan, async (req, res) => {
   try {
     const { userId, projectId } = req.body;
     const sessionId = generateSessionId();
@@ -283,7 +285,7 @@ router.post('/start', async (req, res) => {
  * GET /api/sandbox/status/:sessionId
  * Get sandbox status and connection URL
  */
-router.get('/status/:sessionId', async (req, res) => {
+router.get('/status/:sessionId', requireAuth, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const sandbox = sandboxRegistry.get(sessionId);
@@ -355,7 +357,7 @@ router.get('/status/:sessionId', async (req, res) => {
  * POST /api/sandbox/stop/:sessionId
  * Stop a sandbox container
  */
-router.post('/stop/:sessionId', async (req, res) => {
+router.post('/stop/:sessionId', requireAuth, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const sandbox = sandboxRegistry.get(sessionId);
@@ -394,7 +396,7 @@ router.post('/stop/:sessionId', async (req, res) => {
  * GET /api/sandbox/list
  * List all active sandboxes (admin)
  */
-router.get('/list', async (req, res) => {
+router.get('/list', requireAuth, async (req, res) => {
   try {
     const sandboxes = [];
 
@@ -501,7 +503,7 @@ router.all('/proxy/:sessionId/{*path}', async (req, res) => {
  *
  * Body: { command: "npm install express" }
  */
-router.post('/exec/:sessionId', async (req, res) => {
+router.post('/exec/:sessionId', requireAuth, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const { command } = req.body;
@@ -540,7 +542,7 @@ router.post('/exec/:sessionId', async (req, res) => {
  * GET /api/sandbox/preview/:sessionId
  * Get preview URL for sandbox's running dev server
  */
-router.get('/preview/:sessionId', async (req, res) => {
+router.get('/preview/:sessionId', requireAuth, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const sandbox = sandboxRegistry.get(sessionId);

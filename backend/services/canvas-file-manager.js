@@ -1,11 +1,19 @@
 /**
  * CANVAS FILE MANAGER
- * Handles saving, loading, and managing canvas projects in the file system
+ * Handles saving, loading, and managing canvas projects in the file system.
+ *
+ * Source Isolation:
+ *   canvas-app and canvas-build are SEPARATE products with separate pricing.
+ *   Projects are tagged with a `source` field ('canvas-app' | 'canvas-build')
+ *   and can be filtered so each product only sees its own projects.
  */
 
 import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
+
+/** Valid project sources */
+const VALID_SOURCES = ['canvas-app', 'canvas-build'];
 
 class CanvasFileManager {
   constructor() {
@@ -36,8 +44,11 @@ class CanvasFileManager {
 
   /**
    * Save canvas project to file system
+   * @param {object} projectData - Project data to save
+   * @param {string} userId - User ID
+   * @param {string} [source] - Product source: 'canvas-app' | 'canvas-build'
    */
-  async saveProject(projectData, userId = 'default') {
+  async saveProject(projectData, userId = 'default', source = null) {
     try {
       const projectId = projectData.id || this.generateProjectId();
       const projectDir = path.join(this.canvasDir, userId);
@@ -46,11 +57,15 @@ class CanvasFileManager {
       // Ensure user directory exists
       await fs.mkdir(projectDir, { recursive: true });
 
+      // Tag with source for product isolation
+      const projectSource = source || projectData.source || null;
+
       // Prepare project data with metadata
       const projectToSave = {
         ...projectData,
         id: projectId,
         userId,
+        source: projectSource,
         savedAt: new Date().toISOString(),
         version: '1.0',
       };
@@ -100,9 +115,11 @@ class CanvasFileManager {
   }
 
   /**
-   * List canvas projects for a user
+   * List canvas projects for a user, optionally filtered by source.
+   * @param {string} userId - User ID
+   * @param {string} [source] - Filter by 'canvas-app' | 'canvas-build'. null = all.
    */
-  async listProjects(userId = 'default') {
+  async listProjects(userId = 'default', source = null) {
     try {
       const projectDir = path.join(this.canvasDir, userId);
 
@@ -117,6 +134,11 @@ class CanvasFileManager {
               const content = await fs.readFile(filePath, 'utf-8');
               const project = JSON.parse(content);
 
+              // Source filter: skip projects from other products
+              if (source && project.source && project.source !== source) {
+                continue;
+              }
+
               projects.push({
                 id: project.id,
                 name: project.name || 'Untitled Project',
@@ -125,6 +147,7 @@ class CanvasFileManager {
                 savedAt: project.savedAt,
                 thumbnail: project.thumbnail,
                 tags: project.tags || [],
+                source: project.source || null,
               });
             } catch (error) {
               console.warn(`[CanvasFileManager] Failed to parse project file ${file}:`, error);
@@ -246,10 +269,13 @@ class CanvasFileManager {
 
   /**
    * Search canvas projects
+   * @param {string} query - Search term
+   * @param {string} userId - User ID
+   * @param {string} [source] - Filter by source
    */
-  async searchProjects(query, userId = 'default') {
+  async searchProjects(query, userId = 'default', source = null) {
     try {
-      const listResult = await this.listProjects(userId);
+      const listResult = await this.listProjects(userId, source);
       if (!listResult.success) {
         return listResult;
       }

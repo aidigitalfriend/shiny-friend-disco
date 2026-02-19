@@ -256,6 +256,7 @@ export function useCanvasAgent(
           const response = await fetch('/api/canvas/build-validate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({
               files: files.map((f) => ({
                 path: f.path,
@@ -263,6 +264,7 @@ export function useCanvasAgent(
                 language: f.language,
               })),
               framework,
+              source: 'canvas-build',
             }),
           });
           if (response.ok) {
@@ -333,6 +335,7 @@ export function useCanvasAgent(
             provider: config.provider,
             projectName: config.projectName,
             credential: credentials[config.provider],
+            source: 'canvas-build',
             files: files.map((f) => ({
               path: f.path,
               content: f.content,

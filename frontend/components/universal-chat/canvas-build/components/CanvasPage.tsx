@@ -1555,11 +1555,14 @@ export default function CanvasMode({
       const response = await fetch('/api/canvas/agent-stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         signal: controller.signal,
         body: JSON.stringify({
           prompt: userPrompt,
           provider: selectedProvider,
           modelId: selectedModel,
+          source: 'canvas-build',
+          agentId: agentId || undefined,
           // Send current project files so backend can execute tools on them
           files: generatedFiles.map((f) => ({
             path: f.path,
