@@ -291,12 +291,106 @@ Many services allow users to opt out of arbitration within a specified period (t
 
             <h3 className="text-xl font-semibold mb-3 text-neural-900">2.2 Credit-Based Billing</h3>
             <p className="text-neural-700 mb-3">
-              AI tool usage is metered via a credit system. Each AI request
-              consumes credits based on the model, token count, and tool complexity.
-              Credit balances, transaction history, and billing records are stored
-              in your account. Payments are processed through Stripe (PCI DSS Level 1
-              compliant) — your card details never touch our servers.
+              AI tool usage across our applications is metered via a <strong>credit system</strong>.
+              Each AI request consumes credits based on the model, token count, and tool complexity.
+              Credit balances, transaction history, and billing records are stored in your account.
+              Payments are processed through Stripe (PCI DSS Level 1 compliant) — your card details never touch our servers.
             </p>
+
+            <div className="bg-blue-50 rounded-xl p-6 border border-blue-200 mb-4">
+              <h4 className="text-lg font-semibold text-neural-900 mb-3">Credit Packs (One-Time Purchase, No Subscription)</h4>
+              <p className="text-neural-700 text-sm mb-3">
+                Credits are the universal currency for AI features. <strong>1 credit = $0.10 USD value.</strong>{' '}
+                Purchase credit packs and use them as you go — no subscriptions, no auto-renewal, only pay for what you use.
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <thead>
+                    <tr className="bg-blue-100 text-neural-900">
+                      <th className="text-left p-3 border border-neural-200 font-semibold">Pack</th>
+                      <th className="text-left p-3 border border-neural-200 font-semibold">Credits</th>
+                      <th className="text-left p-3 border border-neural-200 font-semibold">Bonus</th>
+                      <th className="text-left p-3 border border-neural-200 font-semibold">Total</th>
+                      <th className="text-left p-3 border border-neural-200 font-semibold">Price (USD)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-neural-700">
+                    <tr><td className="p-3 border border-neural-200">Starter Pack</td><td className="p-3 border border-neural-200">10</td><td className="p-3 border border-neural-200">—</td><td className="p-3 border border-neural-200">10</td><td className="p-3 border border-neural-200 font-semibold">$5</td></tr>
+                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Pro Pack</td><td className="p-3 border border-neural-200">50</td><td className="p-3 border border-neural-200">+5</td><td className="p-3 border border-neural-200">55</td><td className="p-3 border border-neural-200 font-semibold">$20</td></tr>
+                    <tr><td className="p-3 border border-neural-200">Power Pack</td><td className="p-3 border border-neural-200">100</td><td className="p-3 border border-neural-200">+15</td><td className="p-3 border border-neural-200">115</td><td className="p-3 border border-neural-200 font-semibold">$35</td></tr>
+                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Enterprise Pack</td><td className="p-3 border border-neural-200">500</td><td className="p-3 border border-neural-200">+100</td><td className="p-3 border border-neural-200">600</td><td className="p-3 border border-neural-200 font-semibold">$150</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="bg-green-50 rounded-xl p-6 border border-green-200 mb-4">
+              <h4 className="text-lg font-semibold text-neural-900 mb-3">Credit Costs Per AI Action</h4>
+              <p className="text-neural-700 text-sm mb-3">
+                Actual credit consumption varies based on prompt length, model complexity, and output size. Approximate costs:
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <thead>
+                    <tr className="bg-green-100 text-neural-900">
+                      <th className="text-left p-3 border border-neural-200 font-semibold">AI Action</th>
+                      <th className="text-left p-3 border border-neural-200 font-semibold">Approx. Cost</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-neural-700">
+                    <tr><td className="p-3 border border-neural-200">Chat Message (standard)</td><td className="p-3 border border-neural-200">~0.01–0.15 credits</td></tr>
+                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Chat Message (advanced / long context)</td><td className="p-3 border border-neural-200">~0.15–0.75 credits</td></tr>
+                    <tr><td className="p-3 border border-neural-200">Code Generation (per request)</td><td className="p-3 border border-neural-200">~0.03–0.50 credits</td></tr>
+                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">AI Image Generation (HD)</td><td className="p-3 border border-neural-200">~0.80 credits</td></tr>
+                    <tr><td className="p-3 border border-neural-200">AI Video Generation</td><td className="p-3 border border-neural-200">5–8 credits</td></tr>
+                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Text-to-Speech</td><td className="p-3 border border-neural-200">~0.15 per 1K characters</td></tr>
+                    <tr><td className="p-3 border border-neural-200">Image-to-Code Analysis</td><td className="p-3 border border-neural-200">~0.10–0.30 credits</td></tr>
+                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Web Search &amp; Deep Research</td><td className="p-3 border border-neural-200">~0.05–0.20 credits</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="bg-neural-50 rounded-xl p-6 border border-neural-200 mb-4">
+              <h4 className="text-lg font-semibold text-neural-900 mb-3">Credit Policies</h4>
+              <ul className="list-disc pl-6 text-neural-700 space-y-2 text-sm">
+                <li><strong>Credits never expire.</strong> Purchase once and use at your own pace.</li>
+                <li><strong>Each app has its own credit balance.</strong> Credits purchased for Neural Chat can only be used in Neural Chat, credits for Canvas Studio only in Canvas Studio, etc.</li>
+                <li><strong>Credits are non-refundable</strong> once purchased. See our No Refund Policy (Section 3.3).</li>
+                <li><strong>No subscriptions.</strong> All credit purchases are one-time — no auto-renewal, no recurring charges.</li>
+                <li><strong>Minimum purchase:</strong> $5 (Starter Pack with 10 credits).</li>
+                <li><strong>Maximum purchase:</strong> Up to $500 worth of credits per transaction.</li>
+              </ul>
+            </div>
+
+            <div className="bg-purple-50 rounded-xl p-6 border border-purple-200 mb-6">
+              <h4 className="text-lg font-semibold text-neural-900 mb-3">Apps Using Credit-Based Billing</h4>
+              <p className="text-neural-700 text-sm mb-3">
+                The following applications use the credit system for AI feature access:
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <thead>
+                    <tr className="bg-purple-100 text-neural-900">
+                      <th className="text-left p-3 border border-neural-200 font-semibold">Application</th>
+                      <th className="text-left p-3 border border-neural-200 font-semibold">Description</th>
+                      <th className="text-left p-3 border border-neural-200 font-semibold">Key AI Features</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-neural-700">
+                    <tr><td className="p-3 border border-neural-200 font-medium">Neural Chat</td><td className="p-3 border border-neural-200">AI conversational assistant with 18 personalities</td><td className="p-3 border border-neural-200">Chat, voice calls, TTS, image gen, web search, deep research</td></tr>
+                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Canvas Studio</td><td className="p-3 border border-neural-200">AI app builder &amp; code generator at apps.onelastai.co</td><td className="p-3 border border-neural-200">Code generation, live preview, Sandpack runtime, image-to-code, video gen, deployment</td></tr>
+                    <tr><td className="p-3 border border-neural-200 font-medium">GenCraft Pro</td><td className="p-3 border border-neural-200">AI full-stack app builder with dual editors</td><td className="p-3 border border-neural-200">Full app generation, Monaco/CodeMirror editors, 40+ languages, deploy to 5 platforms</td></tr>
+                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Maula Editor</td><td className="p-3 border border-neural-200">Full cloud IDE at maula.dev with in-browser runtime</td><td className="p-3 border border-neural-200">268 AI tools, AI copilot, terminal, in-browser Node.js, Git, collaboration</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-neural-500 text-xs mt-3">
+                Note: GenCraft Pro also offers subscription-based access plans ($7/week, $19/month, $120/year).
+                AI Agent access uses per-agent pricing ($1/day, $5/week, $15/month per agent).
+                The credit system is separate from these subscription/per-agent pricing models.
+              </p>
+            </div>
 
             <h3 className="text-xl font-semibold mb-3 text-neural-900">2.3 Sandbox Code Execution</h3>
             <p className="text-neural-700 mb-3">
@@ -884,10 +978,32 @@ Many services allow users to opt out of arbitration within a specified period (t
                 <h3 className="text-xl font-semibold mb-3 text-neural-900">
                   8.3 Governing Law
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-neural-700 mb-3">
                   These Terms are governed by the laws of the State of California,
                   United States, without regard to conflict of law principles.
                 </p>
+                <div className="bg-blue-50 rounded-xl p-4 border border-blue-200 mt-3">
+                  <h4 className="text-sm font-semibold text-neural-900 mb-2">Regional Jurisdiction Notes</h4>
+                  <ul className="list-disc pl-6 text-neural-700 space-y-2 text-sm">
+                    <li>
+                      <strong>Thailand:</strong> Nothing in these Terms limits your rights under the
+                      Personal Data Protection Act B.E. 2562 (2019). Data protection-related claims may
+                      be brought before the competent Thai courts or the Personal Data Protection Committee (PDPC)
+                      as permitted by applicable law.
+                    </li>
+                    <li>
+                      <strong>Singapore:</strong> Nothing in these Terms limits your rights under Singapore&apos;s
+                      Personal Data Protection Act 2012. You may lodge data protection complaints with the
+                      Personal Data Protection Commission (PDPC) of Singapore regardless of the governing law clause.
+                    </li>
+                    <li>
+                      <strong>United Arab Emirates:</strong> Nothing in these Terms limits your rights under the
+                      UAE Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data. Data protection
+                      matters may be referred to the UAE Data Office. Consumer claims may be subject to UAE courts
+                      where mandatory local consumer protection laws apply.
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
           </section>
@@ -984,6 +1100,21 @@ Many services allow users to opt out of arbitration within a specified period (t
                   maula.dev
                 </a>
               </p>
+
+              <div className="mt-6 pt-6 border-t border-white/20 space-y-3">
+                <p className="text-sm text-blue-100">
+                  <strong className="text-white">Thailand PDPA:</strong>{' '}
+                  <a href="mailto:pdpa-th@onelastai.co" className="text-white underline">pdpa-th@onelastai.co</a>
+                </p>
+                <p className="text-sm text-blue-100">
+                  <strong className="text-white">Singapore PDPA:</strong>{' '}
+                  <a href="mailto:pdpa-sg@onelastai.co" className="text-white underline">pdpa-sg@onelastai.co</a>
+                </p>
+                <p className="text-sm text-blue-100">
+                  <strong className="text-white">UAE PDPL:</strong>{' '}
+                  <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>
+                </p>
+              </div>
             </div>
           </section>
         </div>

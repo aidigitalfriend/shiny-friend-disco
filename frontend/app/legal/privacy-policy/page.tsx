@@ -219,6 +219,145 @@ Key Rights:
 • Right to complain to the Privacy Commissioner of Canada`,
       source: 'S.C. 2000, c. 5 (Personal Information Protection and Electronic Documents Act)',
     },
+    pdpa_thailand: {
+      title: 'PDPA Thailand (Personal Data Protection Act B.E. 2562)',
+      content: `Thailand's Personal Data Protection Act B.E. 2562 (2019), effective June 1, 2022, is the kingdom's comprehensive data protection law modeled on the GDPR.
+
+Key Principles:
+• Lawfulness and fairness of collection
+• Purpose limitation — collect only for stated purposes
+• Data minimisation — only what is necessary
+• Accuracy — keep data up to date
+• Storage limitation — retain only as long as necessary
+• Security — appropriate technical and organizational measures
+• Accountability — data controller must demonstrate compliance
+
+Lawful Bases for Processing (Section 24):
+• Consent of the data subject
+• Research or statistical purposes (with safeguards)
+• Performance of a contract
+• Vital interests of the data subject
+• Compliance with a legal obligation
+• Legitimate interests (proportionality test required)
+• Public interest or exercise of official authority
+
+Data Subject Rights (Sections 30–42):
+• Right to access (Sec. 30)
+• Right to data portability (Sec. 31)
+• Right to object to processing (Sec. 32)
+• Right to erasure / destruction (Sec. 33)
+• Right to restrict processing (Sec. 34)
+• Right to rectification (Sec. 36)
+• Right to withdraw consent (Sec. 19)
+• Right to lodge a complaint with the PDPC (Sec. 73)
+
+Cross-Border Transfers (Section 28):
+• Adequate protection standard in destination country
+• Binding Corporate Rules or intra-group agreements
+• Consent of the data subject
+• Contract performance necessity
+
+Enforcement:
+• Personal Data Protection Committee (PDPC) — supervisory authority
+• Administrative fines up to 5,000,000 THB (~$140,000 USD)
+• Criminal penalties: imprisonment up to 1 year and/or fines up to 1,000,000 THB
+• Civil liability and punitive damages up to twice actual damages`,
+      source: 'Personal Data Protection Act B.E. 2562 (2019), Thailand Government Gazette, Vol. 136, Part 69 Kor',
+    },
+    pdpa_singapore: {
+      title: 'PDPA Singapore (Personal Data Protection Act 2012)',
+      content: `Singapore's Personal Data Protection Act 2012 (No. 26 of 2012), along with its 2020 amendments, governs the collection, use, disclosure, and care of personal data in Singapore.
+
+Data Protection Obligations:
+• Consent Obligation — obtain consent before collecting, using, or disclosing personal data
+• Purpose Limitation Obligation — collect, use, or disclose only for purposes a reasonable person would consider appropriate
+• Notification Obligation — inform individuals of purposes for data collection
+• Access and Correction Obligation — provide access to and correct personal data upon request
+• Accuracy Obligation — make reasonable effort to ensure data is accurate and complete
+• Protection Obligation — protect personal data with reasonable security arrangements
+• Retention Limitation Obligation — cease retention when no longer necessary
+• Transfer Limitation Obligation — ensure comparable protection for overseas transfers
+• Data Breach Notification Obligation (2020 amendment) — notify PDPC and affected individuals of significant breaches
+• Accountability Obligation — demonstrate compliance through policies and practices
+
+Exceptions to Consent (Fourth Schedule):
+• Vital interests — necessary to respond to emergency threatening life, health, or safety
+• Publicly available data
+• National interest
+• Investigations and legal proceedings
+• Business asset transactions
+• Business improvement purposes (2020 amendment)
+
+Data Subject Rights:
+• Right to access personal data held by an organization
+• Right to correction of personal data
+• Right to withdraw consent (reasonable notice required)
+• Right to data portability (2020 amendment)
+
+Do Not Call (DNC) Registry:
+• Singapore maintains a national DNC Registry
+• Organizations must check the DNC Registry before sending marketing messages
+• Covers voice calls, SMS/MMS, and fax messages
+
+Enforcement:
+• Personal Data Protection Commission (PDPC) — supervisory authority
+• Financial penalties up to SGD 1,000,000 or 10% of annual turnover (whichever is higher, per 2020 amendments)
+• Directions to stop collection, destroy data, or comply
+• Criminal penalties for egregious mishandling`,
+      source: 'Personal Data Protection Act 2012 (No. 26 of 2012), as amended by the Personal Data Protection (Amendment) Act 2020 (No. 40 of 2020)',
+    },
+    uae_pdpl: {
+      title: 'UAE PDPL (Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data)',
+      content: `The United Arab Emirates Federal Decree-Law No. 45 of 2021, effective January 2, 2022 (with enforcement from January 2023), is the UAE's first comprehensive federal data protection law.
+
+Key Principles:
+• Lawfulness, fairness, and transparency
+• Purpose limitation — process only for specific, clear, and legitimate purposes
+• Data minimisation — adequate, relevant, and limited to what is necessary
+• Accuracy — keep data accurate and up to date
+• Storage limitation — retain only as long as necessary for the purpose
+• Integrity and confidentiality — appropriate technical and organizational measures
+
+Lawful Bases for Processing (Article 4):
+• Consent of the data subject
+• Necessary for the performance of a contract
+• Compliance with legal obligations under UAE law
+• Protection of public interest
+• Legitimate interests of the data controller (must not override data subject rights)
+• Medical or health purposes
+• Processing by non-profit organizations of their members' data
+
+Data Subject Rights (Articles 13–18):
+• Right to be informed about data processing (Art. 13)
+• Right to access personal data (Art. 14)
+• Right to request transfer/portability of data (Art. 15)
+• Right to object to automated decision-making and profiling (Art. 16)
+• Right to correct or erase personal data (Art. 17)
+• Right to restrict or stop processing (Art. 18)
+• Right to withdraw consent at any time
+
+Cross-Border Transfers (Article 22):
+• Transfers permitted to countries with adequate protection levels (as determined by the UAE Data Office)
+• Standard Contractual Clauses approved by the UAE Data Office
+• Consent of the data subject for specific transfer
+• Necessary for contract performance or legal obligations
+• Data localisation requirements may apply per sector-specific regulations
+
+Special Categories:
+• Health data, biometric data, genetic data
+• Requires explicit consent or legal basis
+• Enhanced security measures required
+
+UAE Data Office:
+• Established as the supervisory authority under the Executive Regulations
+• Responsible for issuing guidance, approving cross-border transfer mechanisms, and enforcement
+
+Enforcement & Penalties:
+• Administrative fines and penalties (amounts defined in Executive Regulations)
+• Suspension of data processing activities
+• Compensation claims by data subjects`,
+      source: 'Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data, United Arab Emirates',
+    },
   };
 
   return (
@@ -235,6 +374,9 @@ Key Rights:
             <ComplianceBadge icon={Scale} label="CCPA / CPRA" color="bg-blue-100 text-blue-800" />
             <ComplianceBadge icon={Globe} label="CalOPPA" color="bg-amber-100 text-amber-800" />
             <ComplianceBadge icon={AlertTriangle} label="COPPA" color="bg-red-100 text-red-800" />
+            <ComplianceBadge icon={Shield} label="PDPA Thailand" color="bg-purple-100 text-purple-800" />
+            <ComplianceBadge icon={Shield} label="PDPA Singapore" color="bg-teal-100 text-teal-800" />
+            <ComplianceBadge icon={Globe} label="UAE PDPL" color="bg-orange-100 text-orange-800" />
           </div>
         </div>
       </section>
@@ -322,6 +464,33 @@ Key Rights:
               </li>
               <li>Privacy Act 1988 — Australia</li>
               <li>LGPD (Lei Geral de Proteção de Dados) — Brazil</li>
+              <li>
+                <button
+                  onClick={() => setSelectedArticle(articles.pdpa_thailand)}
+                  className="text-blue-600 hover:text-blue-700 underline font-medium"
+                >
+                  PDPA (Personal Data Protection Act B.E. 2562)
+                </button>{' '}
+                — Thailand
+              </li>
+              <li>
+                <button
+                  onClick={() => setSelectedArticle(articles.pdpa_singapore)}
+                  className="text-blue-600 hover:text-blue-700 underline font-medium"
+                >
+                  PDPA (Personal Data Protection Act 2012)
+                </button>{' '}
+                — Singapore
+              </li>
+              <li>
+                <button
+                  onClick={() => setSelectedArticle(articles.uae_pdpl)}
+                  className="text-blue-600 hover:text-blue-700 underline font-medium"
+                >
+                  PDPL (Federal Decree-Law No. 45 of 2021)
+                </button>{' '}
+                — United Arab Emirates
+              </li>
             </ul>
             <p className="text-neural-500 mt-4 text-sm">
               By using our services, you agree to the collection and use of
@@ -1408,10 +1577,337 @@ Key Rights:
             </div>
           </section>
 
-          {/* ───────────────── 10. Data Security ───────────────── */}
+          {/* ───────────────── 10. PDPA Thailand Compliance ───────────────── */}
+          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+            <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
+              10. PDPA Thailand Compliance (Personal Data Protection Act B.E. 2562)
+            </h2>
+            <p className="text-neural-700 mb-6">
+              If you are located in Thailand, the following provisions apply under the{' '}
+              <button
+                onClick={() => setSelectedArticle(articles.pdpa_thailand)}
+                className="text-blue-600 hover:text-blue-700 underline font-medium"
+              >
+                Personal Data Protection Act B.E. 2562 (2019)
+              </button>
+              , effective June 1, 2022.
+            </p>
+
+            <div className="space-y-6">
+              {/* 10.1 Data Controller */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  10.1 Data Controller Information
+                </h3>
+                <p className="text-neural-700">
+                  One Last AI acts as the <strong>Data Controller</strong> for personal data
+                  collected from users in Thailand. We determine the purposes and means of
+                  processing your personal data in accordance with the PDPA.
+                </p>
+              </div>
+
+              {/* 10.2 Lawful Bases */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  10.2 Lawful Bases for Processing (Section 24)
+                </h3>
+                <p className="text-neural-700 mb-3">
+                  We process your personal data under the following lawful bases:
+                </p>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-purple-50 text-neural-900">
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Lawful Basis</th>
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Processing Activity</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-neural-700">
+                      <tr><td className="p-3 border border-neural-200 font-medium">Consent (Sec. 19)</td><td className="p-3 border border-neural-200">Marketing communications, optional analytics</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Contract Performance (Sec. 24(3))</td><td className="p-3 border border-neural-200">Account creation, service delivery, payment processing, AI interactions</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Legal Obligation (Sec. 24(6))</td><td className="p-3 border border-neural-200">Tax records, fraud prevention, regulatory compliance</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Legitimate Interest (Sec. 24(5))</td><td className="p-3 border border-neural-200">Security, service improvement, abuse prevention</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 10.3 Your Rights Under PDPA Thailand */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  10.3 Your Rights Under PDPA Thailand (Sections 30–42)
+                </h3>
+                <p className="text-neural-700 mb-3">
+                  As a data subject in Thailand, you have the following rights:
+                </p>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-purple-50 text-neural-900">
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Right</th>
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Description</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-neural-700">
+                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Access (Sec. 30)</td><td className="p-3 border border-neural-200">Request access to your personal data and a copy thereof</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Data Portability (Sec. 31)</td><td className="p-3 border border-neural-200">Receive your data in a structured, machine-readable format</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Object (Sec. 32)</td><td className="p-3 border border-neural-200">Object to processing based on legitimate interests or public interest</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Erasure (Sec. 33)</td><td className="p-3 border border-neural-200">Request deletion or destruction of your personal data</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Restrict Processing (Sec. 34)</td><td className="p-3 border border-neural-200">Request restriction of processing in certain circumstances</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Rectification (Sec. 36)</td><td className="p-3 border border-neural-200">Request correction of inaccurate or incomplete data</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Withdraw Consent (Sec. 19)</td><td className="p-3 border border-neural-200">Withdraw consent at any time (does not affect prior lawful processing)</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Complain (Sec. 73)</td><td className="p-3 border border-neural-200">Lodge a complaint with the Personal Data Protection Committee (PDPC)</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 10.4 Cross-Border Transfers */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  10.4 Cross-Border Data Transfers (Section 28)
+                </h3>
+                <p className="text-neural-700 mb-3">
+                  When your data is transferred outside Thailand to our servers, we ensure:
+                </p>
+                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                  <li>The destination country has adequate data protection standards as determined by the PDPC</li>
+                  <li>Appropriate safeguards are in place (contractual clauses, binding corporate rules)</li>
+                  <li>Where required, your explicit consent is obtained for specific transfers</li>
+                  <li>All AI provider API calls are server-to-server with no persistent data retention by AI providers</li>
+                </ul>
+              </div>
+
+              {/* 10.5 Supervisory Authority */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  10.5 Supervisory Authority
+                </h3>
+                <p className="text-neural-700">
+                  The <strong>Personal Data Protection Committee (PDPC)</strong> under
+                  the Ministry of Digital Economy and Society is Thailand&apos;s supervisory authority.
+                  You may lodge a complaint with the PDPC if you believe your data protection rights
+                  have been violated. Contact:{' '}
+                  <a href="https://www.pdpc.or.th" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 underline">www.pdpc.or.th</a>.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* ───────────────── 11. PDPA Singapore Compliance ───────────────── */}
+          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+            <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
+              11. PDPA Singapore Compliance (Personal Data Protection Act 2012)
+            </h2>
+            <p className="text-neural-700 mb-6">
+              If you are located in Singapore, the following provisions apply under the{' '}
+              <button
+                onClick={() => setSelectedArticle(articles.pdpa_singapore)}
+                className="text-blue-600 hover:text-blue-700 underline font-medium"
+              >
+                Personal Data Protection Act 2012
+              </button>
+              , as amended by the PDPA (Amendment) Act 2020.
+            </p>
+
+            <div className="space-y-6">
+              {/* 11.1 Data Protection Obligations */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  11.1 Our Data Protection Obligations
+                </h3>
+                <p className="text-neural-700 mb-3">
+                  As an organization processing personal data of Singapore residents, we comply
+                  with the following obligations under the PDPA:
+                </p>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-teal-50 text-neural-900">
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Obligation</th>
+                        <th className="text-left p-3 border border-neural-200 font-semibold">How We Comply</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-neural-700">
+                      <tr><td className="p-3 border border-neural-200 font-medium">Consent</td><td className="p-3 border border-neural-200">We obtain consent before collecting, using, or disclosing personal data</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Purpose Limitation</td><td className="p-3 border border-neural-200">Data is used only for purposes stated in this policy</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Notification</td><td className="p-3 border border-neural-200">Users are informed of purposes before or at the time of collection</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Access &amp; Correction</td><td className="p-3 border border-neural-200">Users can request access to and correction of their personal data</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Accuracy</td><td className="p-3 border border-neural-200">We make reasonable efforts to ensure data accuracy</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Protection</td><td className="p-3 border border-neural-200">Reasonable security arrangements to protect personal data (TLS 1.2/1.3, AES-256)</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Retention Limitation</td><td className="p-3 border border-neural-200">Data is not retained longer than necessary for the purposes</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Transfer Limitation</td><td className="p-3 border border-neural-200">Overseas transfers only to jurisdictions with comparable protection</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Data Breach Notification</td><td className="p-3 border border-neural-200">We notify PDPC and affected individuals of significant data breaches</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Accountability</td><td className="p-3 border border-neural-200">We designate a Data Protection Officer and maintain compliance documentation</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 11.2 Your Rights Under PDPA Singapore */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  11.2 Your Rights Under PDPA Singapore
+                </h3>
+                <p className="text-neural-700 mb-3">
+                  As a data subject in Singapore, you have the right to:
+                </p>
+                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                  <li><strong>Access</strong> — Request access to personal data we hold about you</li>
+                  <li><strong>Correction</strong> — Request correction of errors or omissions in your personal data</li>
+                  <li><strong>Withdraw Consent</strong> — Withdraw consent for collection, use, or disclosure (with reasonable notice)</li>
+                  <li><strong>Data Portability</strong> — Request your data in a machine-readable format (per 2020 amendment)</li>
+                  <li><strong>Complaint</strong> — Lodge a complaint with the Personal Data Protection Commission (PDPC)</li>
+                </ul>
+              </div>
+
+              {/* 11.3 Do Not Call Registry */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  11.3 Do Not Call (DNC) Registry
+                </h3>
+                <p className="text-neural-700">
+                  We respect Singapore&apos;s national Do Not Call (DNC) Registry. We do <strong>not</strong> send
+                  unsolicited marketing messages via voice calls, SMS, MMS, or fax. All marketing
+                  communications are sent only with your explicit prior consent via email.
+                </p>
+              </div>
+
+              {/* 11.4 Supervisory Authority */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  11.4 Supervisory Authority
+                </h3>
+                <p className="text-neural-700">
+                  The <strong>Personal Data Protection Commission (PDPC)</strong> is
+                  Singapore&apos;s data protection authority. You may lodge a complaint with the
+                  PDPC at{' '}
+                  <a href="https://www.pdpc.gov.sg" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 underline">www.pdpc.gov.sg</a>.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* ───────────────── 12. UAE PDPL Compliance ───────────────── */}
+          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+            <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+              12. UAE PDPL Compliance (Federal Decree-Law No. 45 of 2021)
+            </h2>
+            <p className="text-neural-700 mb-6">
+              If you are located in the United Arab Emirates, the following provisions apply under the{' '}
+              <button
+                onClick={() => setSelectedArticle(articles.uae_pdpl)}
+                className="text-blue-600 hover:text-blue-700 underline font-medium"
+              >
+                Federal Decree-Law No. 45 of 2021
+              </button>{' '}
+              on the Protection of Personal Data, effective January 2, 2022.
+            </p>
+
+            <div className="space-y-6">
+              {/* 12.1 Data Controller */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  12.1 Data Controller Information
+                </h3>
+                <p className="text-neural-700">
+                  One Last AI acts as the <strong>Data Controller</strong> for personal data
+                  collected from users in the UAE. We process your personal data in accordance
+                  with the UAE PDPL and its Executive Regulations.
+                </p>
+              </div>
+
+              {/* 12.2 Lawful Bases */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  12.2 Lawful Bases for Processing (Article 4)
+                </h3>
+                <p className="text-neural-700 mb-3">
+                  We process your personal data under the following lawful bases:
+                </p>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-orange-50 text-neural-900">
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Lawful Basis</th>
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Processing Activity</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-neural-700">
+                      <tr><td className="p-3 border border-neural-200 font-medium">Consent (Art. 4(1))</td><td className="p-3 border border-neural-200">Marketing communications, optional features</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Contract Performance (Art. 4(2))</td><td className="p-3 border border-neural-200">Account creation, service delivery, payment processing</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Legal Obligation (Art. 4(3))</td><td className="p-3 border border-neural-200">Compliance with UAE laws, tax requirements, fraud prevention</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Legitimate Interest (Art. 4(5))</td><td className="p-3 border border-neural-200">Platform security, service improvement, abuse prevention</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 12.3 Your Rights Under UAE PDPL */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  12.3 Your Rights Under UAE PDPL (Articles 13–18)
+                </h3>
+                <p className="text-neural-700 mb-3">
+                  As a data subject in the UAE, you have the following rights:
+                </p>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-orange-50 text-neural-900">
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Right</th>
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Description</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-neural-700">
+                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Information (Art. 13)</td><td className="p-3 border border-neural-200">Be informed about how your data is processed</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Access (Art. 14)</td><td className="p-3 border border-neural-200">Request access to your personal data</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Portability (Art. 15)</td><td className="p-3 border border-neural-200">Request transfer of your data in a structured format</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Object to Automated Decisions (Art. 16)</td><td className="p-3 border border-neural-200">Object to decisions based solely on automated processing including profiling</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Correction/Erasure (Art. 17)</td><td className="p-3 border border-neural-200">Request correction of inaccurate data or erasure of personal data</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Restrict/Stop Processing (Art. 18)</td><td className="p-3 border border-neural-200">Request restriction or cessation of data processing</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Withdraw Consent</td><td className="p-3 border border-neural-200">Withdraw consent at any time without affecting prior lawful processing</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 12.4 Cross-Border Transfers */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  12.4 Cross-Border Data Transfers (Article 22)
+                </h3>
+                <p className="text-neural-700 mb-3">
+                  When your data is transferred outside the UAE, we ensure compliance with Article 22:
+                </p>
+                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                  <li>Transfers only to countries with adequate data protection levels as determined by the UAE Data Office</li>
+                  <li>Standard Contractual Clauses approved by the UAE Data Office are in place</li>
+                  <li>Where required, your explicit consent is obtained for specific international transfers</li>
+                  <li>Sector-specific data localisation requirements are respected</li>
+                  <li>All AI provider API calls are encrypted server-to-server with no persistent retention</li>
+                </ul>
+              </div>
+
+              {/* 12.5 UAE Data Office */}
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                  12.5 UAE Data Office (Supervisory Authority)
+                </h3>
+                <p className="text-neural-700">
+                  The <strong>UAE Data Office</strong>, established under the Executive Regulations
+                  of the Federal Decree-Law No. 45 of 2021, is the competent supervisory authority.
+                  You may lodge a complaint with the UAE Data Office if you believe your data
+                  protection rights have been violated.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* ───────────────── 13. AI-Specific Data Processing ───────────────── */}
           <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              10. AI-Specific Data Processing &amp; Training Disclosure
+              13. AI-Specific Data Processing &amp; Training Disclosure
             </h2>
 
             <div className="bg-green-50 rounded-xl p-6 border border-green-200 mb-6">
@@ -1501,10 +1997,10 @@ Key Rights:
             </div>
           </section>
 
-          {/* ───────────────── 11. Data Security ───────────────── */}
+          {/* ───────────────── 14. Data Security ───────────────── */}
           <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              11. Data Security
+              14. Data Security
             </h2>
             <p className="text-neural-700 mb-4">
               We implement industry-standard technical and organizational security
@@ -1562,10 +2058,10 @@ Key Rights:
             </p>
           </section>
 
-          {/* ───────────────── 11. International Data Transfers ───────────────── */}
+          {/* ───────────────── 15. International Data Transfers ───────────────── */}
           <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              11. International Data Transfers
+              15. International Data Transfers
             </h2>
             <p className="text-neural-700 mb-4">
               As a global platform, we may transfer your data to countries outside
@@ -1585,10 +2081,10 @@ Key Rights:
             </ul>
           </section>
 
-          {/* ───────────────── 12. Children's Privacy ───────────────── */}
+          {/* ───────────────── 16. Children's Privacy ───────────────── */}
           <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              12. Children&apos;s Privacy
+              16. Children&apos;s Privacy
             </h2>
             <div className="bg-red-50 rounded-xl p-6 border border-red-200">
               <p className="text-neural-700 mb-3">
@@ -1616,10 +2112,10 @@ Key Rights:
             </div>
           </section>
 
-          {/* ───────────────── 13. Cookies and Tracking ───────────────── */}
+          {/* ───────────────── 17. Cookies and Tracking ───────────────── */}
           <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              13. Cookies and Tracking Technologies
+              17. Cookies and Tracking Technologies
             </h2>
             <p className="text-neural-700 mb-4">
               We use cookies and similar technologies as follows:
@@ -1679,10 +2175,10 @@ Key Rights:
             </p>
           </section>
 
-          {/* ───────────────── 14. Changes to This Policy ───────────────── */}
+          {/* ───────────────── 18. Changes to This Policy ───────────────── */}
           <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              14. Changes to This Policy
+              18. Changes to This Policy
             </h2>
             <p className="text-neural-700 mb-3">
               We may update this Privacy Policy periodically to reflect changes in
@@ -1702,9 +2198,9 @@ Key Rights:
             </p>
           </section>
 
-          {/* ───────────────── 15. Contact Us ───────────────── */}
+          {/* ───────────────── 19. Contact Us ───────────────── */}
           <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-white">15. Contact Us</h2>
+            <h2 className="text-3xl font-bold mb-6 text-white">19. Contact Us</h2>
             <div className="space-y-4 text-blue-100">
               <div>
                 <p className="text-white font-semibold mb-1">Data Controller / Business:</p>
@@ -1763,6 +2259,24 @@ Key Rights:
                   To exercise CCPA/CPRA rights, email{' '}
                   <a href="mailto:privacy@onelastai.co" className="text-white underline">privacy@onelastai.co</a>{' '}
                   with subject &quot;CCPA Request&quot; or use in-app Privacy Controls.
+                </p>
+                <p className="text-sm text-blue-100">
+                  <strong className="text-white">Thailand PDPA Representative:</strong>{' '}
+                  For users in Thailand, please contact our PDPA representative at{' '}
+                  <a href="mailto:pdpa-th@onelastai.co" className="text-white underline">pdpa-th@onelastai.co</a>{' '}
+                  with subject &quot;PDPA Thailand Request&quot;.
+                </p>
+                <p className="text-sm text-blue-100">
+                  <strong className="text-white">Singapore PDPA Representative:</strong>{' '}
+                  For users in Singapore, please contact our Data Protection Officer at{' '}
+                  <a href="mailto:pdpa-sg@onelastai.co" className="text-white underline">pdpa-sg@onelastai.co</a>{' '}
+                  with subject &quot;PDPA Singapore Request&quot;.
+                </p>
+                <p className="text-sm text-blue-100">
+                  <strong className="text-white">UAE PDPL Representative:</strong>{' '}
+                  For users in the United Arab Emirates, please contact our UAE data protection representative at{' '}
+                  <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>{' '}
+                  with subject &quot;UAE PDPL Request&quot;.
                 </p>
               </div>
             </div>

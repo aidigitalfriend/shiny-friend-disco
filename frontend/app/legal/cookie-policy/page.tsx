@@ -171,14 +171,16 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 >
                   ePrivacy Directive (EU Cookie Law)
                 </button>
-                , GDPR, and{' '}
+                , GDPR,{' '}
                 <button
                   onClick={() => setSelectedArticle(articles.ccpaOptOut)}
                   className="text-blue-600 hover:text-blue-700 underline font-medium"
                 >
                   CCPA requirements
                 </button>
-                .
+                , Thailand&apos;s Personal Data Protection Act (PDPA B.E. 2562),
+                Singapore&apos;s Personal Data Protection Act 2012, and the
+                UAE Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data (PDPL).
               </p>
             </div>
           </section>
@@ -711,16 +713,80 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
             </div>
           </section>
 
+          {/* Regional Cookie Compliance */}
+          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+            <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
+              6. Regional Cookie Compliance
+            </h2>
+            <p className="text-neural-700 mb-6">
+              In addition to EU/EEA and California cookie regulations, the following regional data protection
+              laws impose specific requirements on how cookies and similar technologies are used:
+            </p>
+
+            <div className="space-y-6">
+              <div className="bg-purple-50 rounded-xl p-6 border border-purple-200">
+                <h3 className="text-lg font-semibold text-neural-900 mb-3">
+                  🇹🇭 Thailand — PDPA (B.E. 2562 / 2019)
+                </h3>
+                <p className="text-neural-600 text-sm mb-2">
+                  Under Thailand&apos;s PDPA, cookies that collect personal data require a lawful basis.
+                  We rely on <strong>consent</strong> for non-essential cookies (analytics, functional) and
+                  <strong> legitimate interest / contract performance</strong> for strictly necessary cookies
+                  (authentication, security). Thai users may withdraw consent for non-essential cookies at
+                  any time via our cookie preference settings without affecting the lawfulness of prior processing.
+                </p>
+                <p className="text-neural-500 text-xs">
+                  Supervisory Authority: Personal Data Protection Committee (PDPC) —{' '}
+                  <a href="https://www.pdpc.or.th" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 underline">www.pdpc.or.th</a>
+                </p>
+              </div>
+
+              <div className="bg-teal-50 rounded-xl p-6 border border-teal-200">
+                <h3 className="text-lg font-semibold text-neural-900 mb-3">
+                  🇸🇬 Singapore — PDPA (2012, amended 2020)
+                </h3>
+                <p className="text-neural-600 text-sm mb-2">
+                  Singapore&apos;s PDPA requires organizations to obtain consent before collecting personal
+                  data, including data collected via cookies. We provide clear notification of our cookie
+                  purposes and obtain consent for non-essential cookies. Singapore users may withdraw
+                  consent by adjusting cookie preferences. We comply with the PDPC&apos;s Advisory Guidelines
+                  on the PDPA for websites.
+                </p>
+                <p className="text-neural-500 text-xs">
+                  Supervisory Authority: Personal Data Protection Commission (PDPC) —{' '}
+                  <a href="https://www.pdpc.gov.sg" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 underline">www.pdpc.gov.sg</a>
+                </p>
+              </div>
+
+              <div className="bg-orange-50 rounded-xl p-6 border border-orange-200">
+                <h3 className="text-lg font-semibold text-neural-900 mb-3">
+                  🇦🇪 United Arab Emirates — PDPL (Federal Decree-Law No. 45 of 2021)
+                </h3>
+                <p className="text-neural-600 text-sm mb-2">
+                  The UAE PDPL requires that personal data processing (including via cookies) has a lawful
+                  basis. We rely on <strong>consent</strong> for non-essential cookies and{' '}
+                  <strong>contract performance / legitimate interest</strong> for strictly necessary cookies.
+                  UAE users may withdraw consent for non-essential cookies at any time. We ensure that any
+                  cookie-related data transfers outside the UAE comply with Article 22 cross-border transfer
+                  requirements.
+                </p>
+                <p className="text-neural-500 text-xs">
+                  Supervisory Authority: UAE Data Office — established under the Executive Regulations
+                </p>
+              </div>
+            </div>
+          </section>
+
           {/* Managing Cookies */}
           <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              6. Managing Your Cookie Preferences
+              7. Managing Your Cookie Preferences
             </h2>
 
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-semibold mb-3 text-neural-900">
-                  6.1 Cookie Settings on Our Site
+                  7.1 Cookie Settings on Our Site
                 </h3>
                 <p className="text-neural-700 mb-3">
                   You can manage your cookie preferences at any time:
@@ -738,7 +804,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
 
               <div>
                 <h3 className="text-xl font-semibold mb-3 text-neural-900">
-                  6.2 Browser Settings
+                  7.2 Browser Settings
                 </h3>
                 <p className="text-neural-700 mb-3">
                   Most browsers allow you to control cookies through settings:
@@ -779,7 +845,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
 
               <div>
                 <h3 className="text-xl font-semibold mb-3 text-neural-900">
-                  6.3 Opt-Out Tools
+                  7.3 Opt-Out Tools
                 </h3>
                 <ul className="list-disc pl-6 text-neural-700 space-y-2">
                   <li>
@@ -804,7 +870,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                   <li>
                     <strong className="text-neural-900">Browser Settings:</strong>{' '}
                     Use your browser's built-in cookie management to block or
-                    delete cookies (see Section 6.2 above)
+                    delete cookies (see Section 7.2 above)
                   </li>
                 </ul>
               </div>
@@ -823,7 +889,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           {/* Updates */}
           <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              7. Updates to This Policy
+              8. Updates to This Policy
             </h2>
             <p className="text-neural-700">
               We may update this Cookie Policy from time to time to reflect
@@ -836,7 +902,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           {/* Contact */}
           <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
             <h2 className="text-3xl font-bold mb-6 text-white">
-              8. Contact Us About Cookies
+              9. Contact Us About Cookies
             </h2>
             <div className="space-y-3 text-blue-100">
               <p>
