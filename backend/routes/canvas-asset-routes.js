@@ -16,6 +16,7 @@
 import express from 'express';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth } from '../lib/auth-middleware.js';
+import { getSource, sourceFilter, matchesSource } from '../lib/source-utils.js';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
@@ -73,17 +74,18 @@ function classifyMime(mime) {
 router.get('/:projectId', requireAuth, async (req, res) => {
   try {
     const { projectId } = req.params;
+    const source = getSource(req);
 
-    // Verify project ownership
+    // Verify project ownership + source isolation
     const project = await prisma.canvasProject.findFirst({
       where: {
         id: projectId,
         OR: [{ userId: req.userId }, { isPublic: true }],
       },
-      select: { id: true },
+      select: { id: true, source: true },
     });
 
-    if (!project) {
+    if (!project || !matchesSource(project, source)) {
       return res.status(404).json({
         success: false,
         message: 'Project not found or access denied',
@@ -184,13 +186,13 @@ router.post('/upload', requireAuth, async (req, res) => {
       });
     }
 
-    // Verify project ownership
+    // Verify project ownership + source isolation
     const project = await prisma.canvasProject.findFirst({
       where: { id: projectId, userId: req.userId },
-      select: { id: true },
+      select: { id: true, source: true },
     });
 
-    if (!project) {
+    if (!project || !matchesSource(project, getSource(req))) {
       return res.status(404).json({
         success: false,
         message: 'Project not found or access denied',

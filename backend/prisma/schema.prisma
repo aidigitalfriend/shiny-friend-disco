@@ -1382,6 +1382,9 @@ model CanvasProject {
   lastBuildStatus CanvasBuildStatus?
   lastBuildAt     DateTime?
   
+  // Product source — which app created this project
+  source          String?              @db.VarChar(20) // 'canvas-app' | 'canvas-build'
+
   // Metadata
   thumbnail       String?
   tags            String[]             @default([])
@@ -1402,6 +1405,7 @@ model CanvasProject {
   forks           CanvasProject[]      @relation("ProjectForks")
   
   @@index([userId])
+  @@index([userId, source])
   @@index([subdomain])
   @@index([status])
   @@index([isPublic])
@@ -1524,6 +1528,7 @@ model CanvasDeployCredential {
   name            String    @default("Default") @db.VarChar(100)
   token           String    @db.Text         // AES-256-CBC encrypted
   teamId          String?   @db.VarChar(200)
+  source          String    @default("") @db.VarChar(20)  // 'canvas-app' | 'canvas-build' | '' (legacy/shared)
   isValid         Boolean   @default(true)
   lastValidatedAt DateTime  @default(now())
   createdAt       DateTime  @default(now())
@@ -1532,8 +1537,9 @@ model CanvasDeployCredential {
   // Relations
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, provider])
+  @@unique([userId, provider, source])
   @@index([userId])
+  @@index([userId, source])
   @@map("canvas_deploy_credentials")
 }
 
@@ -1683,6 +1689,7 @@ model AppUsageRecord {
   hostingPlanId     String?
   deploymentId      String?
   projectId         String?
+  appSource         String?        // 'canvas-app' | 'canvas-build' — which product generated usage
   
   // Usage data
   eventType         String         // request, bandwidth, deploy, build, storage

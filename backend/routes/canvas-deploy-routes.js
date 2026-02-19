@@ -18,6 +18,7 @@ import { prisma } from '../lib/prisma.js';
 import { rateLimiters } from '../lib/cache.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
 import { requireAnyCanvasPlan, requireAgentPlan } from '../lib/plan-middleware.js';
+import { getSource, sourceFilter, matchesSource } from '../lib/source-utils.js';
 
 const router = express.Router();
 
@@ -77,10 +78,11 @@ router.get('/credentials', optionalAuth, async (req, res) => {
     if (!req.isAuthenticated || !req.userId || req.userId.startsWith('guest_') || req.userId.startsWith('anon_')) {
       return res.json({ success: true, credentials: [] });
     }
+    const source = getSource(req);
     // Store credentials in a JSON column on a meta table, or use a simple KV approach
     // For now, use the User model's metadata or a canvas-specific store
     const stored = await prisma.canvasDeployCredential.findMany({
-      where: { userId: req.userId },
+      where: { userId: req.userId, ...sourceFilter(source) },
       orderBy: { createdAt: 'desc' },
     }).catch(() => []);
 
@@ -112,20 +114,23 @@ router.post('/credentials', requireAuth, [
   body('token').isString().isLength({ min: 10 }),
   body('name').optional().isString(),
   body('teamId').optional().isString(),
+  body('source').optional().isIn(['canvas-app', 'canvas-build']),
 ], validateRequest, async (req, res) => {
   try {
     const { provider, token, name, teamId } = req.body;
+    const source = getSource(req);
     const encryptedToken = encrypt(token);
 
     // Validate the token first
     const isValid = await validateProviderToken(provider, token, teamId);
 
-    // Upsert credential for this provider
+    // Upsert credential for this provider + source
     const credential = await prisma.canvasDeployCredential.upsert({
       where: {
-        userId_provider: {
+        userId_provider_source: {
           userId: req.userId,
           provider,
+          source: source || '',
         },
       },
       update: {
@@ -138,6 +143,7 @@ router.post('/credentials', requireAuth, [
       create: {
         userId: req.userId,
         provider,
+        source: source || '',
         name: name || `${provider} Account`,
         token: encryptedToken,
         teamId: teamId || null,
@@ -226,21 +232,23 @@ router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
   body('projectName').isString().isLength({ min: 1, max: 100 }),
   body('files').isArray({ min: 1 }),
   body('framework').optional().isString(),
+  body('source').optional().isIn(['canvas-app', 'canvas-build']),
 ], validateRequest, async (req, res) => {
   try {
     const { provider, projectName, files, framework, subdomain, envVars, credentialId } = req.body;
+    const source = getSource(req);
 
-    console.log(`[CanvasDeploy] Deploying "${projectName}" to ${provider} (${files.length} files)`);
+    console.log(`[CanvasDeploy] Deploying "${projectName}" to ${provider} (${files.length} files) [source=${source}]`);
 
-    // Get the credential token
+    // Get the credential token — scoped by source
     let token = null;
     let teamId = null;
 
     if (provider !== 'onelastai') {
       if (!credentialId) {
-        // Try to find by provider
+        // Try to find by provider + source
         const cred = await prisma.canvasDeployCredential.findFirst({
-          where: { userId: req.userId, provider, isValid: true },
+          where: { userId: req.userId, provider, isValid: true, ...sourceFilter(source) },
         }).catch(() => null);
 
         if (!cred) {
@@ -253,7 +261,7 @@ router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
         teamId = cred.teamId;
       } else {
         const cred = await prisma.canvasDeployCredential.findFirst({
-          where: { id: credentialId, userId: req.userId },
+          where: { id: credentialId, userId: req.userId, ...sourceFilter(source) },
         }).catch(() => null);
 
         if (!cred) {
@@ -284,17 +292,17 @@ router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
         result = await deployToCloudflare(token, projectName, files);
         break;
       case 'onelastai':
-        result = await deployToOnelastai(req.userId, projectName, files, subdomain);
+        result = await deployToOnelastai(req.userId, projectName, files, subdomain, source);
         break;
       default:
         return res.status(400).json({ success: false, error: 'Unknown provider' });
     }
 
-    // Store deployment record in DB
+    // Store deployment record in DB — scoped by source
     try {
-      // Find or create a canvas project for tracking
+      // Find or create a canvas project for tracking (source-scoped)
       let project = await prisma.canvasProject.findFirst({
-        where: { userId: req.userId, name: projectName },
+        where: { userId: req.userId, name: projectName, ...sourceFilter(source) },
       });
 
       if (!project) {
@@ -307,6 +315,7 @@ router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
             status: result.success ? 'deployed' : 'error',
             subdomain: result.subdomain || subdomain || null,
             deploymentUrl: result.url || null,
+            source,
           },
         });
       } else {
@@ -852,16 +861,18 @@ async function deployToCloudflare(token, projectName, files) {
 /**
  * Deploy to OneLast AI internal hosting
  */
-async function deployToOnelastai(userId, projectName, files, subdomain) {
+async function deployToOnelastai(userId, projectName, files, subdomain, source) {
   try {
     const slug = (subdomain || projectName).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+    const sourcePrefix = source || 'shared';
 
     // Use the existing apps deployment system
     const fs = await import('fs');
     const path = await import('path');
     
     const appsDir = process.env.APPS_DEPLOY_DIR || '/var/www/apps';
-    const projectDir = path.join(appsDir, slug);
+    // Source-namespaced deploy path: /var/www/apps/{source}/{slug}/
+    const projectDir = path.join(appsDir, sourcePrefix, slug);
 
     // Create directory
     await fs.promises.mkdir(projectDir, { recursive: true });

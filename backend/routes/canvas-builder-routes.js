@@ -16,6 +16,7 @@ import {
   getMultiFileSystemPrompt,
   parseFileActions,
 } from '../lib/ai-canvas-provider.js';
+import { getSource, sourceFilter, matchesSource } from '../lib/source-utils.js';
 
 // ============================================
 // FRAMEWORK NORMALIZATION
@@ -90,14 +91,16 @@ const validateRequest = (req, res, next) => {
  */
 router.get('/projects', requireAuth, async (req, res) => {
   try {
+    const source = getSource(req);
     const projects = await prisma.canvasProject.findMany({
-      where: { userId: req.userId },
+      where: { userId: req.userId, ...sourceFilter(source) },
       orderBy: { updatedAt: 'desc' },
       select: {
         id: true,
         name: true,
         description: true,
         framework: true,
+        source: true,
         status: true,
         subdomain: true,
         deploymentUrl: true,
@@ -125,10 +128,12 @@ router.post('/projects', requireAuth, [
   body('name').isString().isLength({ min: 1, max: 200 }),
   body('description').optional().isString().isLength({ max: 1000 }),
   body('framework').optional().isString(),
+  body('source').optional().isIn(['canvas-app', 'canvas-build']),
 ], validateRequest, async (req, res) => {
   try {
     const { name, description, files = [], pages = [], languages = ['en'] } = req.body;
     const framework = normalizeToPrisma(req.body.framework || 'vite-react');
+    const source = getSource(req);
     
     const project = await prisma.canvasProject.create({
       data: {
@@ -140,6 +145,7 @@ router.post('/projects', requireAuth, [
         pages,
         languages,
         defaultLanguage: languages[0] || 'en',
+        source,
       },
     });
     
@@ -158,6 +164,7 @@ router.get('/projects/:projectId', optionalAuth, [
   param('projectId').isString(),
 ], validateRequest, async (req, res) => {
   try {
+    const source = getSource(req);
     const project = await prisma.canvasProject.findUnique({
       where: { id: req.params.projectId },
       include: {
@@ -181,6 +188,11 @@ router.get('/projects/:projectId', optionalAuth, [
     });
     
     if (!project) {
+      return res.status(404).json({ success: false, error: 'Project not found' });
+    }
+    
+    // Source isolation: reject if project belongs to a different product
+    if (!matchesSource(project, source)) {
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
     
@@ -212,13 +224,14 @@ router.put('/projects/:projectId', requireAuth, [
   param('projectId').isString(),
 ], validateRequest, async (req, res) => {
   try {
-    // Verify ownership
+    const source = getSource(req);
+    // Verify ownership + source isolation
     const existing = await prisma.canvasProject.findUnique({
       where: { id: req.params.projectId },
-      select: { userId: true },
+      select: { userId: true, source: true },
     });
     
-    if (!existing) {
+    if (!existing || !matchesSource(existing, source)) {
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
     
@@ -274,13 +287,14 @@ router.delete('/projects/:projectId', requireAuth, [
   param('projectId').isString(),
 ], validateRequest, async (req, res) => {
   try {
-    // Verify ownership
+    const source = getSource(req);
+    // Verify ownership + source isolation
     const project = await prisma.canvasProject.findUnique({
       where: { id: req.params.projectId },
-      select: { userId: true },
+      select: { userId: true, source: true },
     });
     
-    if (!project) {
+    if (!project || !matchesSource(project, source)) {
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
     
@@ -357,12 +371,13 @@ router.post('/build/:projectId', requireAuth, rateLimiters.agent, [
   param('projectId').isString(),
 ], validateRequest, async (req, res) => {
   try {
-    // Verify ownership
+    const source = getSource(req);
+    // Verify ownership + source
     const project = await prisma.canvasProject.findUnique({
       where: { id: req.params.projectId },
     });
     
-    if (!project) {
+    if (!project || !matchesSource(project, source)) {
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
     
@@ -553,13 +568,14 @@ router.post('/deploy/:projectId', requireAuth, rateLimiters.agent, [
 ], validateRequest, async (req, res) => {
   try {
     const { subdomain } = req.body;
+    const source = getSource(req);
     
-    // Verify ownership
+    // Verify ownership + source
     const project = await prisma.canvasProject.findUnique({
       where: { id: req.params.projectId },
     });
     
-    if (!project) {
+    if (!project || !matchesSource(project, source)) {
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
     
@@ -696,11 +712,12 @@ router.delete('/deploy/:projectId', requireAuth, [
   param('projectId').isString(),
 ], validateRequest, async (req, res) => {
   try {
+    const source = getSource(req);
     const project = await prisma.canvasProject.findUnique({
       where: { id: req.params.projectId },
     });
     
-    if (!project) {
+    if (!project || !matchesSource(project, source)) {
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
     
@@ -804,11 +821,12 @@ router.get('/projects/:projectId/export', optionalAuth, [
   param('projectId').isString(),
 ], validateRequest, async (req, res) => {
   try {
+    const source = getSource(req);
     const project = await prisma.canvasProject.findUnique({
       where: { id: req.params.projectId },
     });
 
-    if (!project) {
+    if (!project || !matchesSource(project, source)) {
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
 
@@ -858,9 +876,11 @@ router.get('/projects/:projectId/export', optionalAuth, [
 router.post('/projects/from-template', requireAuth, [
   body('templateId').isString(),
   body('name').isString().isLength({ min: 1, max: 200 }),
+  body('source').optional().isIn(['canvas-app', 'canvas-build']),
 ], validateRequest, async (req, res) => {
   try {
     const { templateId, name } = req.body;
+    const source = getSource(req);
     
     const template = await prisma.canvasTemplate.findUnique({
       where: { id: templateId },
@@ -876,7 +896,7 @@ router.post('/projects/from-template', requireAuth, [
       data: { usageCount: { increment: 1 } },
     });
     
-    // Create project from template
+    // Create project from template with source tag
     const project = await prisma.canvasProject.create({
       data: {
         userId: req.userId,
@@ -886,6 +906,7 @@ router.post('/projects/from-template', requireAuth, [
         files: template.files,
         pages: template.pages,
         tags: template.tags,
+        source,
       },
     });
     
@@ -952,6 +973,7 @@ router.post('/projects/:projectId/fork', requireAuth, [
   param('projectId').isString(),
 ], validateRequest, async (req, res) => {
   try {
+    const source = getSource(req);
     const original = await prisma.canvasProject.findUnique({
       where: { id: req.params.projectId },
     });
@@ -970,7 +992,7 @@ router.post('/projects/:projectId/fork', requireAuth, [
       data: { forkCount: { increment: 1 } },
     });
     
-    // Create forked project
+    // Create forked project — inherit source from request (not from original)
     const forked = await prisma.canvasProject.create({
       data: {
         userId: req.userId,
@@ -985,6 +1007,7 @@ router.post('/projects/:projectId/fork', requireAuth, [
         translations: original.translations,
         tags: original.tags,
         forkedFromId: original.id,
+        source,
       },
     });
     
@@ -1008,9 +1031,11 @@ router.post('/generate', requireAuth, [
   body('mode').optional().isIn(['create', 'modify', 'add-page', 'add-feature', 'translate', 'add-api']),
   body('model').optional().isString(),
   body('projectId').optional().isString(),
+  body('source').optional().isIn(['canvas-app', 'canvas-build']),
 ], validateRequest, async (req, res) => {
   try {
     const { prompt, mode = 'create', model: requestedModel, projectId, context = {} } = req.body;
+    const source = getSource(req);
     
     // Load existing project if provided
     let existingProject = null;
@@ -1025,6 +1050,10 @@ router.post('/generate', requireAuth, [
       if (existingProject) {
         if (existingProject.userId !== req.userId) {
           return res.status(403).json({ success: false, error: 'Access denied' });
+        }
+        // Source isolation check
+        if (!matchesSource(existingProject, source)) {
+          return res.status(404).json({ success: false, error: 'Project not found' });
         }
         existingFiles = existingProject.files || [];
         framework = existingProject.framework;

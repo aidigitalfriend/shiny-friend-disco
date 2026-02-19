@@ -17,6 +17,7 @@ import { body, param, validationResult } from 'express-validator';
 import CanvasFileManager from '../services/canvas-file-manager.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
 import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
+import { getSource } from '../lib/source-utils.js';
 
 const router = express.Router();
 const canvasManager = new CanvasFileManager();
@@ -164,7 +165,8 @@ router.get('/:projectId', optionalAuth, [
   try {
     const { projectId } = req.params;
     const userId = req.userId;
-    const result = await canvasManager.loadProject(projectId, userId);
+    const source = getSource(req);
+    const result = await canvasManager.loadProject(projectId, userId, source);
 
     if (result.success) {
       res.json({
@@ -202,9 +204,10 @@ router.put('/:projectId', requireAuth, requireAnyCanvasPlan, [
   try {
     const { projectId } = req.params;
     const userId = req.userId;
+    const source = getSource(req);
     const updates = req.body;
 
-    const result = await canvasManager.updateProject(projectId, updates, userId);
+    const result = await canvasManager.updateProject(projectId, updates, userId, source);
 
     if (result.success) {
       res.json({
@@ -236,7 +239,8 @@ router.delete('/:projectId', requireAuth, requireAnyCanvasPlan, [
   try {
     const { projectId } = req.params;
     const userId = req.userId;
-    const result = await canvasManager.deleteProject(projectId, userId);
+    const source = getSource(req);
+    const result = await canvasManager.deleteProject(projectId, userId, source);
 
     if (result.success) {
       res.json({
@@ -270,8 +274,9 @@ router.post('/:projectId/export', requireAuth, [
     const { projectId } = req.params;
     const { format = 'html' } = req.body;
     const userId = req.userId;
+    const source = getSource(req);
 
-    const result = await canvasManager.exportProject(projectId, userId, format);
+    const result = await canvasManager.exportProject(projectId, userId, format, source);
 
     if (result.success) {
       res.json({

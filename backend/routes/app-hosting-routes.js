@@ -16,6 +16,8 @@
 import express from 'express';
 import Stripe from 'stripe';
 import { prisma } from '../lib/prisma.js';
+import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
+import { getSource, sourceFilter } from '../lib/source-utils.js';
 
 const router = express.Router();
 
@@ -156,9 +158,9 @@ router.get('/pricing', (req, res) => {
 // ============================================
 // 2. GET USER'S HOSTING PLAN
 // ============================================
-router.get('/plan/:userId', async (req, res) => {
+router.get('/plan/:userId', requireAuth, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.userId; // Use auth token, not URL param
 
     let plan = await prisma.appHostingPlan.findFirst({
       where: { userId, status: 'active' },
@@ -236,12 +238,13 @@ router.get('/plan/:userId', async (req, res) => {
 // ============================================
 // 3. FULL DASHBOARD DATA
 // ============================================
-router.get('/dashboard/:userId', async (req, res) => {
+router.get('/dashboard/:userId', requireAuth, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.userId; // Use auth token, not URL param
+    const source = getSource(req);
     const { start, end } = getCurrentPeriod();
 
-    // Fetch everything in parallel
+    // Fetch everything in parallel — projects scoped by source
     const [plan, projects, deployments, usageRecords, subscriptions] =
       await Promise.all([
         // Hosting plan (or create free)
@@ -249,9 +252,9 @@ router.get('/dashboard/:userId', async (req, res) => {
           where: { userId, status: 'active' },
           orderBy: { createdAt: 'desc' },
         }),
-        // User's canvas projects
+        // User's canvas projects — filtered by source
         prisma.canvasProject.findMany({
-          where: { userId },
+          where: { userId, ...sourceFilter(source) },
           orderBy: { updatedAt: 'desc' },
           include: {
             deployments: {
@@ -264,16 +267,19 @@ router.get('/dashboard/:userId', async (req, res) => {
             },
           },
         }),
-        // All deployments
+        // Deployments for source-scoped projects
         prisma.canvasDeployment.findMany({
-          where: { project: { userId } },
+          where: {
+            project: { userId, ...sourceFilter(source) },
+          },
           orderBy: { createdAt: 'desc' },
         }),
-        // Usage records for current period
+        // Usage records for current period (source-scoped if available)
         prisma.appUsageRecord.findMany({
           where: {
             userId,
             createdAt: { gte: start, lte: end },
+            ...(source ? { appSource: source } : {}),
           },
           orderBy: { createdAt: 'desc' },
         }),
@@ -491,9 +497,10 @@ router.get('/dashboard/:userId', async (req, res) => {
 // ============================================
 // 4. GET USAGE BREAKDOWN
 // ============================================
-router.get('/usage/:userId', async (req, res) => {
+router.get('/usage/:userId', requireAuth, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.userId; // Use auth token
+    const source = getSource(req);
     const { period = 'current' } = req.query;
 
     let periodStart, periodEnd;
@@ -561,9 +568,9 @@ router.get('/usage/:userId', async (req, res) => {
 // ============================================
 // 5. GET BILLING HISTORY
 // ============================================
-router.get('/billing/:userId', async (req, res) => {
+router.get('/billing/:userId', requireAuth, async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = req.userId;
 
     // Get all GenCraft/hosting subscriptions
     const subscriptions = await prisma.agentSubscription.findMany({
@@ -627,9 +634,10 @@ router.get('/billing/:userId', async (req, res) => {
 // ============================================
 // 6. CREATE HOSTING PLAN (direct / dev)
 // ============================================
-router.post('/plan', async (req, res) => {
+router.post('/plan', requireAuth, async (req, res) => {
   try {
-    const { userId, tier = 'free', billingCycle = 'monthly' } = req.body;
+    const userId = req.userId;
+    const { tier = 'free', billingCycle = 'monthly' } = req.body;
 
     if (!userId) {
       return res
@@ -714,7 +722,7 @@ router.post('/plan', async (req, res) => {
 // ============================================
 // 7. UPDATE PLAN (upgrade/downgrade)
 // ============================================
-router.put('/plan/:planId', async (req, res) => {
+router.put('/plan/:planId', requireAuth, async (req, res) => {
   try {
     const { planId } = req.params;
     const { tier, billingCycle } = req.body;
@@ -770,7 +778,10 @@ router.put('/plan/:planId', async (req, res) => {
 // ============================================
 // 8. CANCEL PLAN
 // ============================================
-router.delete('/plan/:planId', async (req, res) => {
+// ============================================
+// 8. CANCEL PLAN
+// ============================================
+router.delete('/plan/:planId', requireAuth, async (req, res) => {
   try {
     const { planId } = req.params;
 
@@ -824,10 +835,10 @@ router.delete('/plan/:planId', async (req, res) => {
 // ============================================
 // 9. STRIPE CHECKOUT FOR HOSTING
 // ============================================
-router.post('/checkout', async (req, res) => {
+router.post('/checkout', requireAuth, async (req, res) => {
   try {
+    const userId = req.userId;
     const {
-      userId,
       tier,
       billingCycle = 'monthly',
       email,

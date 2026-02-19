@@ -92,14 +92,25 @@ class CanvasFileManager {
 
   /**
    * Load canvas project from file system
+   * @param {string} projectId
+   * @param {string} userId
+   * @param {string} [source] - If provided, reject if project belongs to a different product
    */
-  async loadProject(projectId, userId = 'default') {
+  async loadProject(projectId, userId = 'default', source = null) {
     try {
       const projectDir = path.join(this.canvasDir, userId);
       const projectFile = path.join(projectDir, `${projectId}.json`);
 
       const content = await fs.readFile(projectFile, 'utf-8');
       const project = JSON.parse(content);
+
+      // Source isolation: reject if project belongs to a different product
+      if (source && project.source && project.source !== source) {
+        return {
+          success: false,
+          error: 'Project not found',
+        };
+      }
 
       return {
         success: true,
@@ -176,12 +187,62 @@ class CanvasFileManager {
   }
 
   /**
-   * Delete canvas project
+   * Update canvas project — load, merge updates, save back.
+   * @param {string} projectId
+   * @param {object} updates - Fields to merge
+   * @param {string} userId
+   * @param {string} [source] - If provided, reject if project belongs to a different product
    */
-  async deleteProject(projectId, userId = 'default') {
+  async updateProject(projectId, updates, userId = 'default', source = null) {
+    try {
+      const loadResult = await this.loadProject(projectId, userId, source);
+      if (!loadResult.success) {
+        return loadResult;
+      }
+
+      const existing = loadResult.project;
+      const merged = {
+        ...existing,
+        ...updates,
+        id: projectId,           // preserve original id
+        userId,                  // preserve owner
+        source: existing.source, // preserve original source tag
+        savedAt: new Date().toISOString(),
+      };
+
+      const projectDir = path.join(this.canvasDir, userId);
+      const projectFile = path.join(projectDir, `${projectId}.json`);
+      await fs.writeFile(projectFile, JSON.stringify(merged, null, 2), 'utf-8');
+
+      console.log(`[CanvasFileManager] Updated project ${projectId} for user ${userId}`);
+      return { success: true };
+    } catch (error) {
+      console.error(`[CanvasFileManager] Failed to update project ${projectId}:`, error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
+   * Delete canvas project
+   * @param {string} projectId
+   * @param {string} userId
+   * @param {string} [source] - If provided, reject if project belongs to a different product
+   */
+  async deleteProject(projectId, userId = 'default', source = null) {
     try {
       const projectDir = path.join(this.canvasDir, userId);
       const projectFile = path.join(projectDir, `${projectId}.json`);
+
+      // Source isolation: load first and check
+      if (source) {
+        try {
+          const content = await fs.readFile(projectFile, 'utf-8');
+          const project = JSON.parse(content);
+          if (project.source && project.source !== source) {
+            return { success: false, error: 'Project not found' };
+          }
+        } catch { /* file doesn't exist — fall through to unlink which will error */ }
+      }
 
       await fs.unlink(projectFile);
 
@@ -201,10 +262,14 @@ class CanvasFileManager {
 
   /**
    * Export canvas project as HTML file
+   * @param {string} projectId
+   * @param {string} userId
+   * @param {string} format
+   * @param {string} [source] - If provided, reject if project belongs to a different product
    */
-  async exportProject(projectId, userId = 'default', format = 'html') {
+  async exportProject(projectId, userId = 'default', format = 'html', source = null) {
     try {
-      const loadResult = await this.loadProject(projectId, userId);
+      const loadResult = await this.loadProject(projectId, userId, source);
       if (!loadResult.success) {
         return loadResult;
       }
