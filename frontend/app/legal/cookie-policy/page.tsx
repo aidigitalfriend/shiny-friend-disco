@@ -580,11 +580,21 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                   AI Model Providers
                 </h3>
                 <p className="text-neural-600 text-sm mb-2">
-                  Our AI providers (Anthropic, OpenAI, Google, Mistral, xAI,
-                  Groq, fal.ai, Azure AI Vision) process API requests
-                  server-to-server; they do <strong>not</strong> set cookies in
-                  your browser. Your prompts and code context are sent via
-                  encrypted API calls.
+                  All AI API calls are made through <strong>One Last AI&apos;s own platform API keys</strong> on your behalf —
+                  you never need accounts with any AI provider. Our AI providers process API requests
+                  server-to-server; they do <strong>not</strong> set cookies in your browser.
+                  Your prompts and code context are sent via encrypted API calls.
+                </p>
+                <p className="text-neural-600 text-sm mb-2">
+                  <strong>Providers:</strong> Anthropic (Claude), OpenAI (GPT-4o, TTS, DALL·E), Google (Gemini),
+                  Mistral AI (Codestral), xAI (Grok), Groq (LLaMA), Cerebras (LLaMA), HuggingFace (open-source models),
+                  Ollama (local/self-hosted), fal.ai / Minimax (video generation), Azure AI Vision (image analysis).
+                </p>
+                <p className="text-neural-600 text-sm mb-2">
+                  <strong>Data protection:</strong> We do <strong>not</strong> sell, share, or license your data to any AI provider
+                  or third party. We do <strong>not</strong> use your data to train, fine-tune, or improve any AI model.
+                  No AI provider has access to your email, name, password, credentials, or payment information.
+                  Anthropic (our primary provider) and all API-tier providers do <strong>not</strong> use API request data for model training.
                 </p>
               </div>
 

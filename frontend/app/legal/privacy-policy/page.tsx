@@ -605,7 +605,22 @@ Key Rights:
                   <li><strong>Payment processing:</strong> Stripe (PCI DSS Level 1 compliant)</li>
                   <li><strong>Cloud hosting &amp; infrastructure:</strong> AWS (Amazon Web Services)</li>
                   <li><strong>Analytics:</strong> Internal analytics (self-hosted); no data sent to Google Analytics or third-party analytics</li>
-                  <li><strong>AI model providers:</strong> Anthropic (Claude Sonnet 4, Opus 4, Haiku), OpenAI (GPT-4o, GPT-4o Mini, TTS), Google (Gemini 2.5 Pro/Flash), Mistral (Large, Codestral), xAI (Grok 3, Grok 3 Mini), Groq (LLaMA 3.3 70B), Cerebras, HuggingFace, Ollama (local/self-hosted) — your prompts and code context may be sent to generate responses. We do NOT include your email, name, password, credentials, or payment info in AI prompts.</li>
+                  <li><strong>AI model providers (accessed via One Last AI&apos;s own API keys — users never need provider accounts):</strong>
+                    <ul className="list-disc pl-6 mt-1 space-y-1 text-sm">
+                      <li><strong>Anthropic</strong> — Claude Sonnet 4, Claude Opus 4, Claude Haiku (primary provider; does NOT use API data for model training)</li>
+                      <li><strong>OpenAI</strong> — GPT-4o, GPT-4o Mini, TTS (text-to-speech), DALL·E 3 (image generation); API data not used for training when accessed via API keys</li>
+                      <li><strong>Google</strong> — Gemini 2.5 Pro, Gemini 2.5 Flash; API data processed under Google Cloud data processing terms</li>
+                      <li><strong>Mistral AI</strong> — Mistral Large, Codestral (code-specialized); European-headquartered, GDPR-compliant</li>
+                      <li><strong>xAI</strong> — Grok 3, Grok 3 Mini; prompts processed under xAI&apos;s API data policy</li>
+                      <li><strong>Groq</strong> — LLaMA 3.3 70B (speed-optimized inference); processes prompts in-memory with no persistent storage</li>
+                      <li><strong>Cerebras</strong> — LLaMA 3.3 70B (ultra-fast wafer-scale inference); processes prompts with no persistent storage of request data</li>
+                      <li><strong>HuggingFace</strong> — Open-source model hosting and inference; processing governed by HuggingFace Inference API terms</li>
+                      <li><strong>Ollama</strong> — Local/self-hosted open-source model execution; data stays on our servers and is never sent to external APIs</li>
+                      <li><strong>fal.ai / Minimax</strong> — AI video generation from text prompts</li>
+                      <li><strong>Azure AI Vision</strong> — Image-to-code analysis from uploaded screenshots</li>
+                    </ul>
+                    <p className="mt-2 text-sm"><strong>Important:</strong> All AI API calls are made through One Last AI&apos;s own platform API keys on your behalf. You do not need accounts with any AI provider. Your prompts and code context may be sent to generate responses. We do <strong>NOT</strong> include your email, name, password, credentials, or payment info in AI prompts. We do <strong>NOT</strong> sell, share, or license your data to any third party. We do <strong>NOT</strong> use your data to train, fine-tune, or improve any AI models.</p>
+                  </li>
                   <li><strong>Media processing:</strong> fal.ai / Minimax (AI video generation from text prompts), Azure AI Vision (image-to-code analysis from uploaded screenshots)</li>
                   <li><strong>Deployment targets (user-initiated only):</strong> Vercel, Netlify, GitHub, AWS — project files are sent only when you click &quot;Deploy&quot; using your own stored deploy tokens</li>
                   <li><strong>Email delivery:</strong> Transactional email services</li>
@@ -1402,14 +1417,41 @@ Key Rights:
             <div className="bg-green-50 rounded-xl p-6 border border-green-200 mb-6">
               <p className="text-green-900 font-semibold flex items-center gap-2 mb-2">
                 <Shield size={18} />
-                We Do Not Use Your Data to Train AI Models
+                We Do Not Use Your Data to Train AI Models — Ever
               </p>
+              <p className="text-green-800 text-sm mb-3">
+                Your prompts, code, conversations, and generated outputs are used <strong>solely</strong> to provide
+                the requested service in real time. Once a response is delivered, we do not retain, analyze, aggregate,
+                or reprocess your inputs for any purpose other than displaying your conversation history to you.
+              </p>
+              <p className="text-green-800 text-sm mb-3">
+                <strong>We will never:</strong>
+              </p>
+              <ul className="list-disc pl-6 text-green-800 text-sm space-y-1 mb-3">
+                <li>Use your data to train, fine-tune, or improve any AI model (ours or third-party)</li>
+                <li>Sell, license, rent, or share your personal data with any third party for commercial purposes</li>
+                <li>Use your data for advertising, profiling, or cross-context behavioral targeting</li>
+                <li>Aggregate your data with other users&apos; data for model improvement or research</li>
+                <li>Allow any AI provider to use your data for their own training purposes</li>
+              </ul>
+              <p className="text-green-800 text-sm mb-3">
+                <strong>How we protect your data with AI providers:</strong>
+              </p>
+              <ul className="list-disc pl-6 text-green-800 text-sm space-y-1 mb-3">
+                <li><strong>Anthropic (primary provider):</strong> Does not use API data for model training. Zero data retention on their API tier.</li>
+                <li><strong>OpenAI:</strong> API data is not used for training when accessed via API keys (our configuration). 30-day retention for abuse monitoring only.</li>
+                <li><strong>Google (Gemini):</strong> Processed under Google Cloud&apos;s enterprise data processing terms. Not used for model improvement.</li>
+                <li><strong>Mistral AI:</strong> European-headquartered, GDPR-compliant. API data not used for training.</li>
+                <li><strong>xAI:</strong> API data processed under xAI&apos;s enterprise API terms. Not used for training.</li>
+                <li><strong>Groq &amp; Cerebras:</strong> Inference-only providers. Process prompts in-memory with no persistent storage of request data.</li>
+                <li><strong>HuggingFace:</strong> Inference API only. Processing governed by HuggingFace enterprise terms.</li>
+                <li><strong>Ollama:</strong> Runs locally on our servers. Data never leaves our infrastructure.</li>
+                <li><strong>fal.ai / Minimax:</strong> Video generation processing only. Input prompts are not retained after generation.</li>
+                <li><strong>Azure AI Vision:</strong> Image analysis only. Processed under Microsoft&apos;s enterprise data processing agreement.</li>
+              </ul>
               <p className="text-green-800 text-sm">
-                Your prompts, code, and generated outputs are used solely to provide
-                the requested service. Third-party AI providers may have their own
-                retention policies (typically 30 days or less) — see their privacy
-                policies linked in Section 4.1. Anthropic, our primary provider, does
-                not use API data for model training.
+                <strong>All AI calls are made through One Last AI&apos;s own platform API keys.</strong> You never need an account with any AI provider.
+                Your interactions are processed server-to-server and routed through our infrastructure — no direct connection between your browser and any AI provider exists.
               </p>
             </div>
 

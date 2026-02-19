@@ -234,9 +234,9 @@ Many services allow users to opt out of arbitration within a specified period (t
               <div className="bg-neural-50 rounded-xl p-5 border border-neural-200">
                 <h3 className="font-semibold text-blue-700 mb-2">🎬 GenCraft Pro</h3>
                 <p className="text-neural-600 text-sm mb-1">
-                  AI creative studio for video generation (fal.ai / Minimax),
-                  image creation (DALL·E 3, Stable Diffusion), audio synthesis
-                  (OpenAI TTS), and multi-model text completion.
+                  AI creative studio for video generation, image creation,
+                  audio synthesis (text-to-speech), and multi-model text completion.
+                  All AI processing is handled through One Last AI&apos;s own platform API keys.
                 </p>
                 <p className="text-neural-500 text-xs">Accessible at: onelastai.co → /gen-craft-pro/</p>
               </div>
@@ -254,7 +254,8 @@ Many services allow users to opt out of arbitration within a specified period (t
             <h3 className="text-xl font-semibold mb-3 text-neural-900">2.1 AI Provider Network</h3>
             <p className="text-neural-700 mb-3">
               Our services process your prompts and code through the following
-              third-party AI providers, each with their own data handling policies:
+              third-party AI providers. <strong>All API calls are made through One Last AI&apos;s own platform API keys</strong> on your behalf —
+              you do not need accounts with any AI provider. Each provider has their own data handling policies:
             </p>
             <div className="overflow-x-auto mb-4">
               <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
@@ -262,19 +263,30 @@ Many services allow users to opt out of arbitration within a specified period (t
                   <tr className="bg-neural-100 text-neural-900">
                     <th className="text-left p-3 border border-neural-200 font-semibold">Provider</th>
                     <th className="text-left p-3 border border-neural-200 font-semibold">Models Used</th>
+                    <th className="text-left p-3 border border-neural-200 font-semibold">Data Training Policy</th>
                   </tr>
                 </thead>
                 <tbody className="text-neural-700">
-                  <tr><td className="p-3 border border-neural-200">Anthropic</td><td className="p-3 border border-neural-200">Claude Sonnet 4, Opus 4, Haiku</td></tr>
-                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">OpenAI</td><td className="p-3 border border-neural-200">GPT-4o, GPT-4o Mini, TTS, DALL·E 3</td></tr>
-                  <tr><td className="p-3 border border-neural-200">Google</td><td className="p-3 border border-neural-200">Gemini 2.5 Pro, Gemini 2.5 Flash</td></tr>
-                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Mistral AI</td><td className="p-3 border border-neural-200">Mistral Large, Codestral</td></tr>
-                  <tr><td className="p-3 border border-neural-200">xAI</td><td className="p-3 border border-neural-200">Grok 3, Grok 3 Mini</td></tr>
-                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Groq</td><td className="p-3 border border-neural-200">LLaMA 3.3 70B (speed-optimized)</td></tr>
-                  <tr><td className="p-3 border border-neural-200">fal.ai / Minimax</td><td className="p-3 border border-neural-200">Video generation models</td></tr>
-                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Azure AI Vision</td><td className="p-3 border border-neural-200">Image-to-code analysis</td></tr>
+                  <tr><td className="p-3 border border-neural-200">Anthropic</td><td className="p-3 border border-neural-200">Claude Sonnet 4, Opus 4, Haiku</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Does NOT use API data for training</td></tr>
+                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">OpenAI</td><td className="p-3 border border-neural-200">GPT-4o, GPT-4o Mini, TTS, DALL·E 3</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ API data not used for training (API key tier)</td></tr>
+                  <tr><td className="p-3 border border-neural-200">Google</td><td className="p-3 border border-neural-200">Gemini 2.5 Pro, Gemini 2.5 Flash</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Enterprise Cloud data processing terms</td></tr>
+                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Mistral AI</td><td className="p-3 border border-neural-200">Mistral Large, Codestral</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ GDPR-compliant; no API training</td></tr>
+                  <tr><td className="p-3 border border-neural-200">xAI</td><td className="p-3 border border-neural-200">Grok 3, Grok 3 Mini</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Enterprise API terms; no training</td></tr>
+                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Groq</td><td className="p-3 border border-neural-200">LLaMA 3.3 70B (speed-optimized)</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Inference only; no persistent storage</td></tr>
+                  <tr><td className="p-3 border border-neural-200">Cerebras</td><td className="p-3 border border-neural-200">LLaMA 3.3 70B (wafer-scale inference)</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Inference only; no persistent storage</td></tr>
+                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">HuggingFace</td><td className="p-3 border border-neural-200">Open-source model inference</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Inference API; enterprise terms</td></tr>
+                  <tr><td className="p-3 border border-neural-200">Ollama</td><td className="p-3 border border-neural-200">Local/self-hosted open-source models</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Runs on our servers; data never leaves our infra</td></tr>
+                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">fal.ai / Minimax</td><td className="p-3 border border-neural-200">Video generation models</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Processing only; no retention after generation</td></tr>
+                  <tr><td className="p-3 border border-neural-200">Azure AI Vision</td><td className="p-3 border border-neural-200">Image-to-code analysis</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Microsoft enterprise DPA; no training</td></tr>
                 </tbody>
               </table>
+            </div>
+            <div className="bg-green-50 rounded-xl p-4 border border-green-200 mb-6">
+              <p className="text-green-800 text-sm">
+                <strong>⚠️ Important:</strong> We do <strong>not</strong> sell, share, or license your data to any AI provider or third party.
+                We do <strong>not</strong> use your data to train, fine-tune, or improve any AI model (ours or third-party).
+                No AI provider has access to your email, name, password, credentials, or payment information.
+              </p>
             </div>
 
             <h3 className="text-xl font-semibold mb-3 text-neural-900">2.2 Credit-Based Billing</h3>
@@ -575,21 +587,28 @@ Many services allow users to opt out of arbitration within a specified period (t
                   6.2 Your Content
                 </h3>
                 <p className="text-neural-700 mb-2">
-                  You retain ownership of content you submit. By using our
-                  services, you grant us:
+                  You retain full ownership of all content you submit. By using our
+                  services, you grant us only the minimum rights necessary to operate:
                 </p>
                 <ul className="list-disc pl-6 text-neural-700 space-y-2">
                   <li>
-                    A worldwide, non-exclusive license to use your content to
-                    provide services
+                    A worldwide, non-exclusive license to use your content <strong>solely</strong> to
+                    provide the requested services to you
                   </li>
-                  <li>Right to store, process, and transmit your content</li>
+                  <li>Right to store, process, and transmit your content for service delivery</li>
                   <li>
-                    Right to use anonymized and aggregated data for service
-                    improvement (analytics, performance optimization). <strong>We
-                    do not use your data to train AI models.</strong>
+                    Right to use <strong>anonymized and aggregated</strong> data for service
+                    improvement (analytics, performance optimization only)
                   </li>
                 </ul>
+                <div className="bg-green-50 rounded-lg p-4 border border-green-200 mt-3">
+                  <p className="text-green-800 text-sm">
+                    <strong>Absolute guarantees:</strong> We do <strong>not</strong> use your data to train, fine-tune, or improve any AI model.
+                    We do <strong>not</strong> sell, license, rent, or share your personal data with any third party for any commercial purpose.
+                    We do <strong>not</strong> use your data for advertising, profiling, or behavioral targeting.
+                    Your content is yours — we are merely a processor acting on your instructions.
+                  </p>
+                </div>
               </div>
 
               <div>
@@ -683,19 +702,34 @@ Many services allow users to opt out of arbitration within a specified period (t
 
             <div className="bg-white rounded-xl p-6 mb-6 border border-green-200 shadow-sm">
               <h3 className="text-xl font-bold text-neural-900 mb-3">
-                🔒 AI Training Disclosure
+                🔒 AI Training &amp; Data Usage Disclosure
               </h3>
               <p className="text-neural-700 mb-3">
-                <strong>We do not use your data to train AI models.</strong>{' '}
-                Your prompts and generated outputs are processed solely to
-                provide the requested service. Third-party AI providers may
-                retain API request data per their own policies (typically
-                30 days or less) — see their privacy policies for details.
+                <strong>We do not use your data to train AI models — ever.</strong>{' '}
+                Your prompts, code, conversations, and generated outputs are processed <strong>solely</strong> to
+                provide the requested service in real time. We do not retain, analyze, aggregate,
+                or reprocess your inputs for any purpose other than displaying your conversation history to you.
+              </p>
+              <div className="bg-red-50 rounded-lg p-4 border border-red-200 mb-3">
+                <p className="text-red-900 font-semibold mb-2">We Will Never:</p>
+                <ul className="list-disc pl-6 text-red-800 text-sm space-y-1">
+                  <li>Use your data to train, fine-tune, or improve any AI model (ours or third-party)</li>
+                  <li>Sell, license, rent, or share your personal data with any third party for commercial purposes</li>
+                  <li>Use your data for advertising, profiling, or cross-context behavioral targeting</li>
+                  <li>Aggregate your data with other users&apos; data for model improvement or research</li>
+                  <li>Allow any AI provider to use your data for their own training purposes</li>
+                </ul>
+              </div>
+              <p className="text-neural-700 mb-3">
+                <strong>All AI calls are made through One Last AI&apos;s own platform API keys.</strong> You never need an account with any AI provider.
+                Third-party AI providers may retain API request data per their own policies (typically 30 days or less for abuse monitoring) —
+                see their privacy policies and the provider table in Section 2.1 for details.
               </p>
               <p className="text-neural-700">
-                Anthropic, our primary provider, does not use API data for
-                model training. We encourage you to review each provider's
-                data processing terms.
+                Anthropic, our primary provider, does <strong>not</strong> use API data for model training.
+                OpenAI does <strong>not</strong> use API key-tier data for training. Groq and Cerebras are inference-only providers
+                with no persistent storage. Ollama runs locally on our servers with zero external data transfer.
+                We encourage you to review each provider&apos;s data processing terms.
               </p>
             </div>
 
