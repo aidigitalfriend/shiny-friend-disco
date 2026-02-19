@@ -249,7 +249,7 @@ export default function FAQsPage() {
         },
         {
           q: 'What AI models power the agents?',
-          a: 'We use state-of-the-art models including GPT-4, Claude, and Gemini, selected and fine-tuned for each agent\'s specialty. We continuously update to the latest model versions.',
+          a: 'We use state-of-the-art AI models, automatically selected and fine-tuned for each agent\'s specialty. We continuously update to the latest model versions.',
         },
         {
           q: 'Can the platform handle high volume?',

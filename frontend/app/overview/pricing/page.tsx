@@ -38,7 +38,7 @@ const GENCRAFT_PLANS = [
     savings: null,
     features: [
       'Full AI-powered app generation',
-      '9+ AI providers (Anthropic, OpenAI, Google, Mistral, xAI, Groq & more)',
+      'Multiple AI models optimized for every task',
       'Live preview & Sandpack runtime',
       'Monaco & CodeMirror editors',
       '40+ programming languages',
@@ -63,7 +63,7 @@ const GENCRAFT_PLANS = [
     savings: 'Save 32% vs weekly',
     features: [
       'Full AI-powered app generation',
-      '9+ AI providers (Anthropic, OpenAI, Google, Mistral, xAI, Groq & more)',
+      'Multiple AI models optimized for every task',
       'Live preview & Sandpack runtime',
       'Monaco & CodeMirror editors',
       '40+ programming languages',
@@ -88,7 +88,7 @@ const GENCRAFT_PLANS = [
     savings: 'Save 47% vs weekly',
     features: [
       'Full AI-powered app generation',
-      '9+ AI providers (Anthropic, OpenAI, Google, Mistral, xAI, Groq & more)',
+      'Multiple AI models optimized for every task',
       'Live preview & Sandpack runtime',
       'Monaco & CodeMirror editors',
       '40+ programming languages',
@@ -163,9 +163,9 @@ const APP_CAPABILITIES = [
   },
   {
     icon: Sparkles,
-    title: '9+ AI Providers',
+    title: 'Advanced AI Models',
     description:
-      'Choose from Anthropic Claude, OpenAI GPT-4o, Google Gemini, Mistral Codestral, xAI Grok, Groq, Cerebras, HuggingFace, and Ollama.',
+      'Multiple state-of-the-art AI models automatically selected and optimized for each task — code generation, debugging, design, and more.',
   },
   {
     icon: Cloud,
@@ -248,7 +248,7 @@ export default function PricingPage() {
           </h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto mb-6">
             AI-powered full-stack app builder. Describe any app in natural
-            language and get working code with live preview. 9+ AI providers,
+            language and get working code with live preview. Advanced AI models,
             40+ languages, deploy to 5 platforms.
           </p>
 
@@ -365,7 +365,7 @@ export default function PricingPage() {
                 <div className="space-y-2.5 mb-8">
                   {[
                     'Full AI app generation',
-                    '9+ AI providers',
+                    'Advanced AI models',
                     'Live preview & editors',
                     '40+ languages',
                     'Deploy to 5 platforms',
@@ -633,11 +633,11 @@ export default function PricingPage() {
               },
               {
                 q: 'Are all features the same on every plan?',
-                a: 'Yes. Weekly, Monthly, and Yearly plans all include identical features — full AI app generation, all 9+ providers, 40+ languages, deployment, video generation, and unlimited generations. The only difference is billing cycle and savings.',
+                a: 'Yes. Weekly, Monthly, and Yearly plans all include identical features — full AI app generation, advanced AI models, 40+ languages, deployment, video generation, and unlimited generations. The only difference is billing cycle and savings.',
               },
               {
                 q: 'Which AI models can I use?',
-                a: 'All plans include access to 9+ providers: Anthropic (Claude Sonnet 4, Opus 4, Haiku), OpenAI (GPT-4o), Google (Gemini 2.5 Pro/Flash), Mistral (Codestral), xAI (Grok 3), Groq (LLaMA 3.3), Cerebras, HuggingFace, and Ollama (local).',
+                a: 'All plans include access to multiple state-of-the-art AI models, automatically selected and optimized for each task. Our platform continuously updates to the latest models to deliver the best results.',
               },
               {
                 q: 'Is there auto-renewal?',

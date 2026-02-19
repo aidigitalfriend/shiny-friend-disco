@@ -550,9 +550,9 @@ const getErrorInfo = (error: Error | string): ErrorInfo => {
       lowerMessage.includes('create'))
   ) {
     return {
-      message: `❌ **Image Generation Failed**\n\nThe current model doesn't support image generation or the request failed.\n\n💡 **What you can do:**\n• Open **Settings** (⚙️) and switch to a model that supports image generation\n• Try models like **GPT-4o**, **Claude 3**, or **Gemini Pro Vision**\n• Rephrase your request to be more specific about the image you want`,
+      message: `❌ **Image Generation Failed**\n\nImage generation is temporarily unavailable or the request could not be processed.\n\n💡 **What you can do:**\n• Try again in a moment\n• Rephrase your request to be more specific about the image you want\n• Start a new conversation and try again`,
       isCapabilityError: true,
-      suggestModelChange: true,
+      suggestModelChange: false,
       errorType: 'image',
     };
   }
@@ -565,9 +565,9 @@ const getErrorInfo = (error: Error | string): ErrorInfo => {
     lowerMessage.includes('unable to')
   ) {
     return {
-      message: `❌ **Request Not Supported**\n\nThis model cannot handle this type of request.\n\n💡 **Try these solutions:**\n• Open **Settings** (⚙️) and choose a different AI model\n• Different models have different strengths - try GPT-4o for complex tasks or Claude for analysis\n• Rephrase your request or break it into smaller steps`,
+      message: `❌ **Request Not Supported**\n\nThis type of request could not be processed right now.\n\n💡 **Try these solutions:**\n• Rephrase your request or break it into smaller steps\n• Try a different approach to your task\n• Start a new conversation and try again`,
       isCapabilityError: true,
-      suggestModelChange: true,
+      suggestModelChange: false,
       errorType: 'capability',
     };
   }
@@ -580,9 +580,9 @@ const getErrorInfo = (error: Error | string): ErrorInfo => {
     lowerMessage.includes('context length')
   ) {
     return {
-      message: `❌ **Model Limit Reached**\n\n${errorMessage}\n\n💡 **What you can do:**\n• Open **Settings** (⚙️) and try a different model\n• If using a free tier, consider upgrading or switching providers\n• Try shortening your message or starting a new conversation`,
+      message: `❌ **Limit Reached**\n\n${errorMessage}\n\n💡 **What you can do:**\n• Wait a moment and try again\n• Consider upgrading your plan for higher limits\n• Try shortening your message or starting a new conversation`,
       isCapabilityError: false,
-      suggestModelChange: true,
+      suggestModelChange: false,
       errorType: 'model',
     };
   }

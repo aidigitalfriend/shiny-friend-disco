@@ -392,7 +392,7 @@ export default function HomePage() {
               <ul className="space-y-4 mb-8">
                 {[
                   'Generate complete web apps from text prompts',
-                  'Multiple AI models including Gemini Pro',
+                  'Advanced AI-powered code generation',
                   'Live preview with code export',
                   'Iterative refinement with AI assistant',
                   'Pre-built templates for quick starts',
@@ -783,7 +783,7 @@ export default function HomePage() {
                   { name: 'Zapier', icon: '⚡' },
                   { name: 'Discord', icon: '👾' },
                   { name: 'Twilio', icon: '📞' },
-                  { name: 'OpenAI', icon: '🧠' },
+                  { name: 'AI Engine', icon: '🧠' },
                 ].map((partner, idx) => (
                   <div key={idx} className="text-center p-4 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-500/50 transition-colors">
                     <div className="text-2xl mb-1">{partner.icon}</div>

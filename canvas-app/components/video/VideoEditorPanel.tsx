@@ -405,30 +405,7 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
         </div>
       )}
 
-      {/* Model selector */}
-      <div className="space-y-2">
-        <label className="text-xs text-white/50 flex items-center gap-1">
-          <SlidersHorizontal size={12} />
-          Model
-        </label>
-        <div className="flex flex-wrap gap-1.5">
-          {availableModels.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => setSelectedModel(m.id)}
-              className={`px-3 py-1.5 rounded text-xs font-medium border transition-colors
-                ${selectedModel === m.id
-                  ? 'bg-violet-600 border-violet-500 text-white'
-                  : 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/30'}`}
-            >
-              {m.name}
-            </button>
-          ))}
-          {!availableModels.length && !config && (
-            <span className="text-xs text-white/30">Loading models...</span>
-          )}
-        </div>
-      </div>
+      {/* Model auto-selected on backend — no user-facing selector */}
 
       {/* Ratio selector */}
       <div className="space-y-2">

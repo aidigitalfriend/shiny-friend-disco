@@ -177,31 +177,31 @@ export default function BattleArenaPage() {
   const models: ModelOption[] = [
     {
       id: 'gpt-4',
-      name: 'GPT-4',
+      name: 'Alpha',
       color: 'from-green-500 to-emerald-500',
       icon: '🤖',
-      description: 'OpenAI\'s most capable model'
+      description: 'Creative powerhouse'
     },
     {
       id: 'claude-3',
-      name: 'Claude 3',
+      name: 'Nova',
       color: 'from-orange-500 to-amber-500',
       icon: '🧠',
-      description: 'Anthropic\'s constitutional AI'
+      description: 'Deep reasoning specialist'
     },
     {
       id: 'gemini',
-      name: 'Gemini Pro',
+      name: 'Quantum',
       color: 'from-blue-500 to-cyan-500',
       icon: '✨',
-      description: 'Google\'s multimodal AI'
+      description: 'Multimodal intelligence'
     },
     {
       id: 'mistral',
-      name: 'Mistral Large',
+      name: 'Pulse',
       color: 'from-purple-500 to-pink-500',
       icon: '⚡',
-      description: 'Europe\'s frontier model'
+      description: 'Speed-optimized AI'
     }
   ]
 

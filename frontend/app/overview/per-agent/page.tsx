@@ -248,7 +248,7 @@ export default function PerAgentPricingPage() {
                       monthly: 'Unlimited',
                     },
                     {
-                      feature: 'AI Models (9+ Providers)',
+                      feature: 'Advanced AI Models',
                       daily: true,
                       weekly: true,
                       monthly: true,

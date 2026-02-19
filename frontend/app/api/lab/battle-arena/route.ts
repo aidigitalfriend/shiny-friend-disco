@@ -180,7 +180,7 @@ async function getModelResponse(model: string, prompt: string, round: number) {
               messages: [
                 {
                   role: 'system',
-                  content: `You are Gemini Pro, Google's advanced AI model participating in an AI Battle Arena (Round ${round}/3). Give your best, most impressive response to win the user's vote. Be creative, accurate, and engaging.`,
+                  content: `You are participating in an AI Battle Arena (Round ${round}/3). Give your best, most impressive response to win the user's vote. Be creative, accurate, and engaging.`,
                 },
                 { role: 'user', content: prompt },
               ],

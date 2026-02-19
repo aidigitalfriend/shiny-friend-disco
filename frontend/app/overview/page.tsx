@@ -101,7 +101,7 @@ const faqs = [
   },
   {
     q: 'What AI models are available?',
-    a: 'We support 9+ AI providers including Anthropic (Claude Sonnet 4, Opus 4, Haiku), OpenAI (GPT-4o), Google (Gemini 2.5 Pro/Flash), Mistral, xAI (Grok 3), Groq, Cerebras, HuggingFace, and local models via Ollama.',
+    a: 'We support multiple state-of-the-art AI models, automatically selected and optimized for each task. Our platform continuously updates to the latest model versions to deliver the best results.',
   },
   {
     q: 'Is my data safe?',

@@ -1009,7 +1009,7 @@ function DashboardContent() {
                 <ul className="space-y-3 text-sm text-neural-600">
                   <li className="flex items-start gap-2">
                     <span className="text-cyan-500 mt-0.5">✓</span>
-                    <span><strong>7 AI Providers</strong> - Anthropic, OpenAI, Gemini, Mistral, xAI, Groq, Cerebras</span>
+                    <span><strong>Multiple AI Models</strong> - Automatically optimized for every task</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-cyan-500 mt-0.5">✓</span>
@@ -1017,7 +1017,7 @@ function DashboardContent() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-cyan-500 mt-0.5">✓</span>
-                    <span><strong>Live Voice</strong> - Real-time audio chat with Gemini Live</span>
+                    <span><strong>Live Voice</strong> - Real-time AI-powered audio chat</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-cyan-500 mt-0.5">✓</span>
