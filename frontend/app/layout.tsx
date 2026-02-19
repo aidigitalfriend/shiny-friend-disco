@@ -8,9 +8,12 @@ import { SubscriptionProvider } from '@/contexts/SubscriptionContext';
 import { LoadingProvider } from '@/lib/loading-context';
 import SplashScreenWrapper from '@/components/SplashScreenWrapper';
 import PerformanceInitializer from './components/PerformanceInitializer';
+import Script from 'next/script';
 import '@/styles/globals.css';
 // Syntax highlighting theme for code blocks
 import 'highlight.js/styles/github-dark.css';
+
+const GTM_ID = 'GTM-PLHRXKQZ';
 
 // Metadata for SEO and browser tabs
 export const metadata: Metadata = {
@@ -98,7 +101,31 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="scroll-smooth overflow-x-hidden">
+      <head>
+        {/* Google Tag Manager */}
+        <Script
+          id="gtm-script"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+              })(window,document,'script','dataLayer','${GTM_ID}');`,
+          }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col overflow-x-hidden">
+        {/* Google Tag Manager (noscript) */}
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: 'none', visibility: 'hidden' }}
+          />
+        </noscript>
+
         {/* Console Error Filter - Suppress RSC 503 errors in production only */}
         <script
           dangerouslySetInnerHTML={{
