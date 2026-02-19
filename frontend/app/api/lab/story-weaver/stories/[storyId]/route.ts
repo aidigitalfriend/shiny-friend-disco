@@ -4,14 +4,14 @@ import prisma from '@/lib/prisma';
 // GET: Load a specific story by storyId OR list user stories by userId
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ param: string }> }
+  { params }: { params: Promise<{ storyId: string }> }
 ) {
   try {
-    const { param } = await params;
+    const { storyId } = await params;
 
     // First try to find a specific story
     const storyRecord = await prisma.labExperiment.findUnique({
-      where: { experimentId: param },
+      where: { experimentId: storyId },
     });
 
     if (storyRecord && storyRecord.experimentType === 'story-weaver-story') {
@@ -21,13 +21,13 @@ export async function GET(
 
     // If not a storyId, treat as userId — list all user stories
     const records = await prisma.labExperiment.findMany({
-      where: { userId: param, experimentType: 'story-weaver-story' },
+      where: { userId: storyId, experimentType: 'story-weaver-story' },
       select: { output: true, createdAt: true },
       orderBy: { createdAt: 'desc' },
       take: 50,
     });
 
-    const stories = records.map((r) => (r.output as any)?.story).filter(Boolean);
+    const stories = records.map((r: any) => (r.output as any)?.story).filter(Boolean);
     return NextResponse.json({ stories });
   } catch (error: any) {
     console.error('Load story/stories error:', error);
@@ -38,10 +38,10 @@ export async function GET(
 // PUT: Update a story
 export async function PUT(
   req: NextRequest,
-  { params }: { params: Promise<{ param: string }> }
+  { params }: { params: Promise<{ storyId: string }> }
 ) {
   try {
-    const { param: storyId } = await params;
+    const { storyId } = await params;
     const updates = await req.json();
 
     const record = await prisma.labExperiment.findUnique({
