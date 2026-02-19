@@ -486,7 +486,7 @@ export default function BillingPage() {
                 </div>
               </Link>
               <Link
-                href="/overview/pricing"
+                href="/overview"
                 className="flex items-center gap-3 p-4 bg-green-50 rounded-xl hover:bg-green-100 transition-colors group"
               >
                 <span className="text-2xl">💰</span>
