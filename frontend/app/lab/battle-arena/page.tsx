@@ -1,555 +1,370 @@
 'use client'
 
 import { motion, AnimatePresence } from 'framer-motion'
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { Swords, Trophy, Zap, Clock, MessageSquare, ThumbsUp, ThumbsDown } from 'lucide-react'
+import { Swords, Trophy, Zap, Clock, MessageSquare, ThumbsUp, Users, BarChart3, Award, Shield, Star } from 'lucide-react'
+import type { BattleStats, BattleRecord, BattleLeaderboard, BattleAgent, Tournament } from './battle-arena'
+import { battleArenaUtils } from './battle-arena'
 
-// Simple markdown renderer for AI responses
-function MarkdownRenderer({ content }: { content: string }) {
-  // Process markdown to HTML-like rendering
-  const renderMarkdown = (text: string) => {
-    if (!text) return null;
-    
-    // Split by lines for processing
-    const lines = text.split('\n');
-    const elements: JSX.Element[] = [];
-    let listItems: string[] = [];
-    let inList = false;
-    
-    const flushList = () => {
-      if (listItems.length > 0) {
-        elements.push(
-          <ul key={`list-${elements.length}`} className="list-disc list-inside my-2 space-y-1">
-            {listItems.map((item, i) => (
-              <li key={i} className="text-gray-700">{processInline(item)}</li>
-            ))}
-          </ul>
-        );
-        listItems = [];
-      }
-      inList = false;
-    };
-    
-    // Process inline markdown (bold, italic, code)
-    const processInline = (line: string): React.ReactNode => {
-      // Process bold (**text** or __text__)
-      let processed = line;
-      const parts: React.ReactNode[] = [];
-      let lastIndex = 0;
-      
-      // Match bold
-      const boldRegex = /\*\*(.+?)\*\*|__(.+?)__/g;
-      let match;
-      let tempText = processed;
-      
-      // Simple approach: replace markdown syntax with styled spans
-      tempText = tempText
-        .replace(/\*\*(.+?)\*\*/g, '⟦BOLD⟧$1⟦/BOLD⟧')
-        .replace(/__(.+?)__/g, '⟦BOLD⟧$1⟦/BOLD⟧')
-        .replace(/\*(.+?)\*/g, '⟦ITALIC⟧$1⟦/ITALIC⟧')
-        .replace(/_(.+?)_/g, '⟦ITALIC⟧$1⟦/ITALIC⟧')
-        .replace(/`(.+?)`/g, '⟦CODE⟧$1⟦/CODE⟧');
-      
-      // Now parse the markers
-      const segments = tempText.split(/(⟦BOLD⟧|⟦\/BOLD⟧|⟦ITALIC⟧|⟦\/ITALIC⟧|⟦CODE⟧|⟦\/CODE⟧)/);
-      const result: React.ReactNode[] = [];
-      let currentStyle: 'bold' | 'italic' | 'code' | null = null;
-      
-      segments.forEach((segment, i) => {
-        if (segment === '⟦BOLD⟧') { currentStyle = 'bold'; return; }
-        if (segment === '⟦/BOLD⟧') { currentStyle = null; return; }
-        if (segment === '⟦ITALIC⟧') { currentStyle = 'italic'; return; }
-        if (segment === '⟦/ITALIC⟧') { currentStyle = null; return; }
-        if (segment === '⟦CODE⟧') { currentStyle = 'code'; return; }
-        if (segment === '⟦/CODE⟧') { currentStyle = null; return; }
-        
-        if (segment) {
-          if (currentStyle === 'bold') {
-            result.push(<strong key={i} className="font-bold text-gray-900">{segment}</strong>);
-          } else if (currentStyle === 'italic') {
-            result.push(<em key={i} className="italic">{segment}</em>);
-          } else if (currentStyle === 'code') {
-            result.push(<code key={i} className="bg-gray-100 px-1 rounded text-indigo-600 font-mono text-sm">{segment}</code>);
-          } else {
-            result.push(<span key={i}>{segment}</span>);
-          }
-        }
-      });
-      
-      return result.length > 0 ? result : line;
-    };
-    
-    lines.forEach((line, index) => {
-      const trimmedLine = line.trim();
-      
-      // Headers
-      if (trimmedLine.startsWith('### ')) {
-        flushList();
-        elements.push(
-          <h3 key={index} className="text-lg font-bold text-gray-900 mt-3 mb-2">
-            {processInline(trimmedLine.substring(4))}
-          </h3>
-        );
-      } else if (trimmedLine.startsWith('## ')) {
-        flushList();
-        elements.push(
-          <h2 key={index} className="text-xl font-bold text-gray-900 mt-3 mb-2">
-            {processInline(trimmedLine.substring(3))}
-          </h2>
-        );
-      } else if (trimmedLine.startsWith('# ')) {
-        flushList();
-        elements.push(
-          <h1 key={index} className="text-2xl font-bold text-gray-900 mt-3 mb-2">
-            {processInline(trimmedLine.substring(2))}
-          </h1>
-        );
-      }
-      // List items
-      else if (trimmedLine.startsWith('- ') || trimmedLine.startsWith('* ')) {
-        inList = true;
-        listItems.push(trimmedLine.substring(2));
-      }
-      // Numbered list
-      else if (/^\d+\.\s/.test(trimmedLine)) {
-        flushList();
-        elements.push(
-          <div key={index} className="text-gray-700 my-1">
-            {processInline(trimmedLine)}
-          </div>
-        );
-      }
-      // Empty line
-      else if (trimmedLine === '') {
-        flushList();
-        elements.push(<div key={index} className="h-2" />);
-      }
-      // Regular paragraph
-      else {
-        flushList();
-        elements.push(
-          <p key={index} className="text-gray-700 leading-relaxed my-1">
-            {processInline(trimmedLine)}
-          </p>
-        );
-      }
-    });
-    
-    flushList();
-    return elements;
-  };
-  
-  return <div className="prose prose-invert max-w-none">{renderMarkdown(content)}</div>;
+/* ── Skill bar ─────────────────────────────────────────── */
+function SkillBar({ label, value }: { label: string; value: number }) {
+  return (
+    <div>
+      <div className="flex justify-between text-xs mb-1">
+        <span className="text-gray-600">{label}</span>
+        <span className="text-gray-500">{value}</span>
+      </div>
+      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+        <motion.div initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ duration: 0.8 }}
+          className="h-full rounded-full" style={{ background: battleArenaUtils.getSkillLevelColor(value) }} />
+      </div>
+    </div>
+  )
 }
 
-interface ModelOption {
-  id: string
-  name: string
-  color: string
-  icon: string
-  description: string
-}
+/* ── Main page ────────────────────────────────────────── */
+interface BattleResponse { text: string; responseTime: number; tokens: number }
+interface RoundResult { round: number; model1Response: BattleResponse; model2Response: BattleResponse; winner: string | null }
 
-interface BattleResponse {
-  text: string
-  response?: string  // API returns 'response', we normalize to 'text'
-  responseTime: number
-  tokens: number
-}
-
-interface RoundResult {
-  round: number
-  model1Response: BattleResponse
-  model2Response: BattleResponse
-  winner: string | null
-}
+type Tab = 'battle' | 'agents' | 'leaderboard' | 'history' | 'tournaments'
 
 export default function BattleArenaPage() {
+  const [tab, setTab] = useState<Tab>('battle')
   const [prompt, setPrompt] = useState('')
-  const [model1, setModel1] = useState<string>('')
-  const [model2, setModel2] = useState<string>('')
+  const [model1, setModel1] = useState('')
+  const [model2, setModel2] = useState('')
   const [currentRound, setCurrentRound] = useState(1)
   const [isLoading, setIsLoading] = useState(false)
-  const [battleHistory, setBattleHistory] = useState<RoundResult[]>([])
+  const [roundResults, setRoundResults] = useState<RoundResult[]>([])
   const [showResults, setShowResults] = useState(false)
 
-  const models: ModelOption[] = [
-    {
-      id: 'gpt-4',
-      name: 'Alpha',
-      color: 'from-green-500 to-emerald-500',
-      icon: '🤖',
-      description: 'Creative powerhouse'
-    },
-    {
-      id: 'claude-3',
-      name: 'Nova',
-      color: 'from-orange-500 to-amber-500',
-      icon: '🧠',
-      description: 'Deep reasoning specialist'
-    },
-    {
-      id: 'gemini',
-      name: 'Quantum',
-      color: 'from-blue-500 to-cyan-500',
-      icon: '✨',
-      description: 'Multimodal intelligence'
-    },
-    {
-      id: 'mistral',
-      name: 'Pulse',
-      color: 'from-purple-500 to-pink-500',
-      icon: '⚡',
-      description: 'Speed-optimized AI'
-    }
+  // Service-file state
+  const [userStats, setUserStats] = useState<BattleStats | null>(null)
+  const [pastBattles, setPastBattles] = useState<BattleRecord[]>([])
+  const [leaderboard, setLeaderboard] = useState<BattleLeaderboard[]>([])
+  const [agents, setAgents] = useState<BattleAgent[]>([])
+  const [tournaments, setTournaments] = useState<Tournament[]>([])
+
+  // Fetch all service data on mount
+  useEffect(() => {
+    const userId = 'current-user'
+    Promise.all([
+      fetch(`/api/lab/battle-arena/stats/${userId}`).then(r => r.ok ? r.json() : { stats: null }),
+      fetch(`/api/lab/battle-arena/history/${userId}`).then(r => r.ok ? r.json() : { history: [] }),
+      fetch('/api/lab/battle-arena/leaderboard').then(r => r.ok ? r.json() : { leaderboard: [] }),
+      fetch('/api/lab/battle-arena/agents').then(r => r.ok ? r.json() : { agents: [] }),
+      fetch('/api/lab/battle-arena/tournaments').then(r => r.ok ? r.json() : { tournaments: [] }),
+    ]).then(([statsData, historyData, lbData, agentsData, tournData]) => {
+      setUserStats(statsData.stats)
+      setPastBattles(historyData.history || [])
+      setLeaderboard(lbData.leaderboard || [])
+      setAgents(agentsData.agents || [])
+      setTournaments(tournData.tournaments || [])
+    }).catch(console.error)
+  }, [])
+
+  /* ── model helpers ── */
+  const models = [
+    { id: 'gpt-4', name: 'Alpha', color: 'from-green-500 to-emerald-500', icon: '🤖', description: 'Creative powerhouse' },
+    { id: 'claude-3', name: 'Nova', color: 'from-orange-500 to-amber-500', icon: '🧠', description: 'Deep reasoning specialist' },
+    { id: 'gemini', name: 'Quantum', color: 'from-blue-500 to-cyan-500', icon: '✨', description: 'Multimodal intelligence' },
+    { id: 'mistral', name: 'Pulse', color: 'from-purple-500 to-pink-500', icon: '⚡', description: 'Speed-optimized AI' },
   ]
+  const getModelColor = (id: string) => models.find(m => m.id === id)?.color || 'from-gray-500 to-gray-600'
+  const getModelName = (id: string) => models.find(m => m.id === id)?.name || id
+  const getModelIcon = (id: string) => models.find(m => m.id === id)?.icon || '🤖'
 
+  /* ── battle flow ── */
   const handleStartBattle = async () => {
-    if (!prompt || !model1 || !model2) return
-    if (model1 === model2) {
-      alert('Please select different models for the battle!')
-      return
-    }
-
-    setIsLoading(true)
-    setShowResults(false)
-
+    if (!prompt || !model1 || !model2 || model1 === model2) return
+    setIsLoading(true); setShowResults(false)
     try {
-      const response = await fetch('/api/lab/battle-arena', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt,
-          model1,
-          model2,
-          round: currentRound
-        })
-      })
-
-      if (!response.ok) throw new Error('Battle request failed')
-
-      const data = await response.json()
-
-      // Normalize API response: API returns 'response' but we use 'text' in the UI
-      const roundResult: RoundResult = {
-        round: currentRound,
-        model1Response: {
-          text: data.model1.response || data.model1.text || '',
-          responseTime: data.model1.responseTime,
-          tokens: data.model1.tokens
-        },
-        model2Response: {
-          text: data.model2.response || data.model2.text || '',
-          responseTime: data.model2.responseTime,
-          tokens: data.model2.tokens
-        },
-        winner: null
-      }
-
-      setBattleHistory([...battleHistory, roundResult])
-      setShowResults(true)
-    } catch (error) {
-      console.error('Battle error:', error)
-      alert('Battle failed! Please try again.')
-    } finally {
-      setIsLoading(false)
-    }
+      const res = await fetch('/api/lab/battle-arena', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, model1, model2, round: currentRound }) })
+      if (!res.ok) throw new Error('Battle request failed')
+      const data = await res.json()
+      const result: RoundResult = { round: currentRound, model1Response: { text: data.model1?.response || data.model1?.text || '', responseTime: data.model1?.responseTime || 0, tokens: data.model1?.tokens || 0 }, model2Response: { text: data.model2?.response || data.model2?.text || '', responseTime: data.model2?.responseTime || 0, tokens: data.model2?.tokens || 0 }, winner: null }
+      setRoundResults(prev => [...prev, result]); setShowResults(true)
+    } catch { alert('Battle failed! Please try again.') }
+    finally { setIsLoading(false) }
   }
 
-  const handleVote = (roundIndex: number, winner: string) => {
-    const updated = [...battleHistory]
-    updated[roundIndex].winner = winner
-    setBattleHistory(updated)
-
-    // If this was round 3, show final results
+  const handleVote = (idx: number, winner: string) => {
+    const updated = [...roundResults]; updated[idx].winner = winner; setRoundResults(updated)
     if (currentRound === 3) {
-      // Calculate final winner
-      const model1Wins = updated.filter(r => r.winner === model1).length
-      const model2Wins = updated.filter(r => r.winner === model2).length
-      
-      setTimeout(() => {
-        alert(`🏆 Battle Complete!\n\n${model1}: ${model1Wins} wins\n${model2}: ${model2Wins} wins\n\nWinner: ${model1Wins > model2Wins ? model1 : model2Wins > model1Wins ? model2 : 'Draw!'}`)
-      }, 500)
-    } else {
-      // Move to next round
-      setCurrentRound(currentRound + 1)
-      setShowResults(false)
-      setPrompt('')
-    }
+      const w1 = updated.filter(r => r.winner === model1).length
+      const w2 = updated.filter(r => r.winner === model2).length
+      setTimeout(() => alert(`🏆 Battle Complete!\n\n${getModelName(model1)}: ${w1} wins\n${getModelName(model2)}: ${w2} wins\n\nWinner: ${w1 > w2 ? getModelName(model1) : w2 > w1 ? getModelName(model2) : 'Draw!'}`), 500)
+    } else { setCurrentRound(c => c + 1); setShowResults(false); setPrompt('') }
   }
 
-  const getModelColor = (modelId: string) => {
-    return models.find(m => m.id === modelId)?.color || 'from-gray-500 to-gray-600'
-  }
-
-  const getModelName = (modelId: string) => {
-    return models.find(m => m.id === modelId)?.name || modelId
-  }
-
-  const getModelIcon = (modelId: string) => {
-    return models.find(m => m.id === modelId)?.icon || '🤖'
-  }
+  const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
+    { id: 'battle', label: 'Battle', icon: <Swords className="w-4 h-4" /> },
+    { id: 'agents', label: 'Agents', icon: <Shield className="w-4 h-4" /> },
+    { id: 'leaderboard', label: 'Leaderboard', icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'history', label: 'History', icon: <Clock className="w-4 h-4" /> },
+    { id: 'tournaments', label: 'Tournaments', icon: <Award className="w-4 h-4" /> },
+  ]
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
+      {/* Hero */}
       <div className="relative bg-gradient-to-r from-brand-600 to-accent-600 overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
-        </div>
-        <div className="container mx-auto px-4 py-16 relative">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-6">
-              <span>←</span> Back to AI Lab
-            </Link>
-
+        <div className="container mx-auto px-4 py-12 relative">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4"><span>←</span> Back to AI Lab</Link>
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 shadow-lg shadow-red-500/25">
-                <Swords className="w-12 h-12 text-white" />
-              </div>
+              <div className="p-3 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 shadow-lg"><Swords className="w-10 h-10 text-white" /></div>
               <div>
-                <h1 className="text-5xl font-bold text-white">
-                  AI Battle Arena
-                </h1>
-                <p className="text-xl text-blue-100 mt-2">
-                  Pit the world's best AI models against each other in 3 epic rounds!
-                </p>
+                <h1 className="text-4xl font-bold text-white">AI Battle Arena</h1>
+                <p className="text-blue-100 mt-1">Pit the world&apos;s best AI models against each other</p>
               </div>
             </div>
 
-            {/* Round Indicator */}
-            <div className="flex items-center gap-6 mt-6">
-              <div className="flex items-center gap-3">
-                {[1, 2, 3].map((round) => (
-                  <div
-                    key={round}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-2 ${
-                      round < currentRound
-                        ? 'bg-green-500 border-green-400 text-white'
-                        : round === currentRound
-                        ? 'bg-gradient-to-r from-orange-500 to-red-500 border-yellow-400 animate-pulse text-white'
-                        : 'bg-white/20 border-white/30 text-white'
-                    }`}
-                  >
-                    {round < currentRound ? '✓' : round}
+            {/* Stats ribbon */}
+            {userStats && (
+              <div className="flex flex-wrap gap-6 mt-4">
+                {[
+                  { label: 'Battles', value: userStats.battlesTotal },
+                  { label: 'Win Rate', value: battleArenaUtils.formatWinRate(userStats.winRate) },
+                  { label: 'Streak', value: `${userStats.currentStreak} 🔥` },
+                  { label: 'Ranking', value: userStats.ranking || '—' },
+                ].map((s, i) => (
+                  <div key={i} className="text-center">
+                    <div className="text-xl font-bold text-white">{s.value}</div>
+                    <div className="text-xs text-blue-200">{s.label}</div>
                   </div>
                 ))}
               </div>
-              <div className="text-lg text-white">
-                <span className="text-blue-200">Round</span>{' '}
-                <span className="font-bold text-2xl">{currentRound}</span>
-                <span className="text-blue-200">/3</span>
-              </div>
-            </div>
+            )}
           </motion.div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-12">
+      {/* Tab bar */}
+      <div className="border-b border-gray-200 bg-white sticky top-0 z-10">
+        <div className="container mx-auto px-4 flex gap-1 overflow-x-auto">
+          {tabs.map(t => (
+            <button key={t.id} onClick={() => setTab(t.id)}
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${tab === t.id ? 'border-red-500 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              {t.icon}{t.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-        {/* Model Selection */}
-        {!showResults && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8"
-          >
-            {/* Player 1 */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
-              <h3 className="text-2xl font-bold mb-4 flex items-center gap-2 text-gray-900">
-                <Trophy className="w-6 h-6 text-yellow-500" />
-                Player 1 - Choose Your Champion
-              </h3>
-              <div className="grid grid-cols-2 gap-3">
-                {models.map((model) => (
-                  <button
-                    key={model.id}
-                    onClick={() => setModel1(model.id)}
-                    disabled={model2 === model.id}
-                    className={`p-4 rounded-xl border-2 transition-all ${
-                      model1 === model.id
-                        ? 'border-green-500 bg-green-50 scale-105'
-                        : model2 === model.id
-                        ? 'border-red-300 bg-red-50 opacity-50 cursor-not-allowed'
-                        : 'border-gray-200 hover:border-gray-300 bg-white'
-                    }`}
-                  >
-                    <div className={`text-4xl mb-2`}>{model.icon}</div>
-                    <div className="font-bold text-gray-900">{model.name}</div>
-                    <div className="text-xs text-gray-500 mt-1">{model.description}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Player 2 */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
-              <h3 className="text-2xl font-bold mb-4 flex items-center gap-2 text-gray-900">
-                <Trophy className="w-6 h-6 text-blue-500" />
-                Player 2 - Choose Your Champion
-              </h3>
-              <div className="grid grid-cols-2 gap-3">
-                {models.map((model) => (
-                  <button
-                    key={model.id}
-                    onClick={() => setModel2(model.id)}
-                    disabled={model1 === model.id}
-                    className={`p-4 rounded-xl border-2 transition-all ${
-                      model2 === model.id
-                        ? 'border-blue-500 bg-blue-50 scale-105'
-                        : model1 === model.id
-                        ? 'border-red-300 bg-red-50 opacity-50 cursor-not-allowed'
-                        : 'border-gray-200 hover:border-gray-300 bg-white'
-                    }`}
-                  >
-                    <div className="text-4xl mb-2">{model.icon}</div>
-                    <div className="font-bold text-gray-900">{model.name}</div>
-                    <div className="text-xs text-gray-500 mt-1">{model.description}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Prompt Input */}
-        {!showResults && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg mb-8"
-          >
-            <label className="flex items-center gap-2 text-lg font-semibold mb-4 text-gray-900">
-              <MessageSquare className="w-5 h-5 text-purple-500" />
-              Battle Prompt (Round {currentRound})
-            </label>
-            <textarea
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Enter your challenge... (e.g., 'Explain quantum computing', 'Write a haiku about AI', 'Solve this riddle...')"
-              className="w-full h-32 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-500 transition-colors resize-none"
-            />
-
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={handleStartBattle}
-              disabled={!prompt || !model1 || !model2 || isLoading}
-              className="w-full mt-4 py-4 bg-gradient-to-r from-red-600 via-orange-600 to-yellow-600 rounded-xl font-semibold text-lg text-white hover:shadow-lg shadow-lg shadow-orange-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
-            >
-              {isLoading ? (
-                <>
-                  <Zap className="w-5 h-5 animate-spin" />
-                  Battle in Progress...
-                </>
-              ) : (
-                <>
-                  <Swords className="w-5 h-5" />
-                  Start Battle Round {currentRound}!
-                </>
-              )}
-            </motion.button>
-          </motion.div>
-        )}
-
-        {/* Battle Results */}
-        <AnimatePresence>
-          {showResults && battleHistory[currentRound - 1] && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              className="grid grid-cols-1 lg:grid-cols-2 gap-8"
-            >
-              {/* Model 1 Response */}
-              <div className={`bg-gradient-to-br ${getModelColor(model1)} p-[2px] rounded-2xl shadow-lg`}>
-                <div className="bg-white rounded-2xl p-6 h-full">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <span className="text-4xl">{getModelIcon(model1)}</span>
-                      <div>
-                        <h3 className="text-2xl font-bold text-gray-900">{getModelName(model1)}</h3>
-                        <div className="flex items-center gap-2 text-sm text-gray-500">
-                          <Clock className="w-4 h-4" />
-                          {battleHistory[currentRound - 1].model1Response.responseTime}ms
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-gray-50 rounded-xl p-4 mb-4 min-h-[200px] max-h-[400px] overflow-y-auto border border-gray-200">
-                    <MarkdownRenderer content={battleHistory[currentRound - 1].model1Response.text} />
-                  </div>
-                  <button
-                    onClick={() => handleVote(currentRound - 1, model1)}
-                    disabled={battleHistory[currentRound - 1].winner !== null}
-                    className="w-full py-3 bg-green-600 hover:bg-green-700 rounded-xl font-semibold text-white flex items-center justify-center gap-2 transition-all disabled:opacity-50 shadow-lg shadow-green-500/25"
-                  >
-                    <ThumbsUp className="w-5 h-5" />
-                    Vote for {getModelName(model1)}
-                  </button>
-                </div>
-              </div>
-
-              {/* Model 2 Response */}
-              <div className={`bg-gradient-to-br ${getModelColor(model2)} p-[2px] rounded-2xl shadow-lg`}>
-                <div className="bg-white rounded-2xl p-6 h-full">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <span className="text-4xl">{getModelIcon(model2)}</span>
-                      <div>
-                        <h3 className="text-2xl font-bold text-gray-900">{getModelName(model2)}</h3>
-                        <div className="flex items-center gap-2 text-sm text-gray-500">
-                          <Clock className="w-4 h-4" />
-                          {battleHistory[currentRound - 1].model2Response.responseTime}ms
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-gray-50 rounded-xl p-4 mb-4 min-h-[200px] max-h-[400px] overflow-y-auto border border-gray-200">
-                    <MarkdownRenderer content={battleHistory[currentRound - 1].model2Response.text} />
-                  </div>
-                  <button
-                    onClick={() => handleVote(currentRound - 1, model2)}
-                    disabled={battleHistory[currentRound - 1].winner !== null}
-                    className="w-full py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-semibold text-white flex items-center justify-center gap-2 transition-all disabled:opacity-50 shadow-lg shadow-blue-500/25"
-                  >
-                    <ThumbsUp className="w-5 h-5" />
-                    Vote for {getModelName(model2)}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Battle History */}
-        {battleHistory.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-12 bg-white rounded-2xl p-6 border border-gray-200 shadow-lg"
-          >
-            <h3 className="text-2xl font-bold mb-4 text-gray-900">Battle History</h3>
-            <div className="space-y-4">
-              {battleHistory.map((round, index) => (
-                <div key={index} className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-gray-900">Round {round.round}</span>
-                    {round.winner && (
-                      <span className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-semibold border border-yellow-200">
-                        Winner: {getModelName(round.winner)}
-                      </span>
-                    )}
-                  </div>
+      <div className="container mx-auto px-4 py-8">
+        {/* ═══ BATTLE TAB ═══ */}
+        {tab === 'battle' && (
+          <>
+            {/* Round indicator */}
+            <div className="flex items-center gap-3 mb-6">
+              {[1,2,3].map(r => (
+                <div key={r} className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 text-sm ${r < currentRound ? 'bg-green-500 border-green-400 text-white' : r === currentRound ? 'bg-gradient-to-r from-orange-500 to-red-500 border-yellow-400 text-white animate-pulse' : 'bg-gray-100 border-gray-200 text-gray-400'}`}>
+                  {r < currentRound ? '✓' : r}
                 </div>
               ))}
+              <span className="text-gray-500 text-sm">Round <span className="font-bold text-gray-900">{currentRound}</span>/3</span>
             </div>
-          </motion.div>
+
+            {/* Model selection + prompt */}
+            {!showResults && (
+              <>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                  {['Player 1', 'Player 2'].map((label, pi) => {
+                    const selected = pi === 0 ? model1 : model2
+                    const other = pi === 0 ? model2 : model1
+                    const setter = pi === 0 ? setModel1 : setModel2
+                    const accent = pi === 0 ? 'green' : 'blue'
+                    return (
+                      <div key={label} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                        <h3 className="text-lg font-bold mb-3 flex items-center gap-2 text-gray-900"><Trophy className={`w-5 h-5 text-${accent}-500`} />{label}</h3>
+                        <div className="grid grid-cols-2 gap-2">
+                          {models.map(m => (
+                            <button key={m.id} onClick={() => setter(m.id)} disabled={other === m.id}
+                              className={`p-3 rounded-xl border-2 transition-all text-left ${selected === m.id ? `border-${accent}-500 bg-${accent}-50 scale-[1.02]` : other === m.id ? 'border-gray-200 bg-gray-50 opacity-40 cursor-not-allowed' : 'border-gray-200 hover:border-gray-300'}`}>
+                              <div className="text-2xl mb-1">{m.icon}</div>
+                              <div className="font-semibold text-sm text-gray-900">{m.name}</div>
+                              <div className="text-xs text-gray-500">{m.description}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+
+                <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm mb-6">
+                  <label className="flex items-center gap-2 font-semibold mb-3 text-gray-900"><MessageSquare className="w-4 h-4 text-purple-500" />Battle Prompt (Round {currentRound})</label>
+                  <textarea value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Enter your challenge..." className="w-full h-28 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-500 resize-none" />
+                  <button onClick={handleStartBattle} disabled={!prompt || !model1 || !model2 || isLoading}
+                    className="w-full mt-3 py-3 bg-gradient-to-r from-red-600 via-orange-600 to-yellow-600 rounded-xl font-semibold text-white shadow-lg shadow-orange-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
+                    {isLoading ? <><Zap className="w-4 h-4 animate-spin" />Battle in Progress...</> : <><Swords className="w-4 h-4" />Start Battle Round {currentRound}!</>}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {/* Battle results */}
+            <AnimatePresence>
+              {showResults && roundResults[currentRound - 1] && (
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {[{ key: model1, resp: roundResults[currentRound - 1].model1Response }, { key: model2, resp: roundResults[currentRound - 1].model2Response }].map(({ key, resp }) => (
+                    <div key={key} className={`bg-gradient-to-br ${getModelColor(key)} p-[2px] rounded-2xl shadow-lg`}>
+                      <div className="bg-white rounded-2xl p-5 h-full">
+                        <div className="flex items-center gap-3 mb-3">
+                          <span className="text-3xl">{getModelIcon(key)}</span>
+                          <div>
+                            <div className="text-xl font-bold text-gray-900">{getModelName(key)}</div>
+                            <div className="flex items-center gap-2 text-xs text-gray-500"><Clock className="w-3 h-3" />{resp.responseTime}ms &middot; {resp.tokens} tokens</div>
+                          </div>
+                        </div>
+                        <div className="bg-gray-50 rounded-xl p-4 mb-4 min-h-[180px] max-h-[360px] overflow-y-auto border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap">{resp.text}</div>
+                        <button onClick={() => handleVote(currentRound - 1, key)} disabled={roundResults[currentRound - 1].winner !== null}
+                          className={`w-full py-2.5 rounded-xl font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50 ${key === model1 ? 'bg-green-600 hover:bg-green-700' : 'bg-blue-600 hover:bg-blue-700'}`}>
+                          <ThumbsUp className="w-4 h-4" />Vote for {getModelName(key)}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* round history */}
+            {roundResults.length > 0 && (
+              <div className="mt-8 bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                <h3 className="text-lg font-bold mb-3 text-gray-900">Round Results</h3>
+                <div className="space-y-2">
+                  {roundResults.map((r, i) => (
+                    <div key={i} className="flex items-center justify-between bg-gray-50 rounded-lg p-3 border border-gray-200">
+                      <span className="font-medium text-gray-900">Round {r.round}</span>
+                      {r.winner ? <span className="px-3 py-1 bg-yellow-50 text-yellow-700 rounded-full text-sm font-medium border border-yellow-200">Winner: {getModelName(r.winner)}</span> : <span className="text-gray-400 text-sm">Pending</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* ═══ AGENTS TAB ═══ */}
+        {tab === 'agents' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {agents.map((agent) => (
+              <motion.div key={agent.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-4xl">{agent.avatar}</span>
+                  <div>
+                    <div className="font-bold text-gray-900">{agent.name}</div>
+                    <div className="text-xs text-gray-500 capitalize">{agent.type} &middot; Lvl {agent.level}</div>
+                  </div>
+                </div>
+                <div className="text-sm text-gray-600 mb-4">{agent.specialty}</div>
+                <div className="space-y-2">
+                  {Object.entries(agent.skills).map(([skill, val]) => (
+                    <SkillBar key={skill} label={skill.charAt(0).toUpperCase() + skill.slice(1)} value={val as number} />
+                  ))}
+                </div>
+                <button onClick={() => { setModel1(agent.id); setTab('battle') }}
+                  className="w-full mt-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">
+                  Select for Battle
+                </button>
+              </motion.div>
+            ))}
+            {agents.length === 0 && <p className="text-gray-400 col-span-full text-center py-12">Loading agents...</p>}
+          </div>
+        )}
+
+        {/* ═══ LEADERBOARD TAB ═══ */}
+        {tab === 'leaderboard' && (
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-gray-100"><h3 className="font-bold text-gray-900 flex items-center gap-2"><BarChart3 className="w-5 h-5 text-yellow-500" />Global Leaderboard</h3></div>
+            {leaderboard.length === 0 ? (
+              <p className="text-gray-400 text-center py-12">No battles yet — be the first!</p>
+            ) : (
+              <div className="divide-y divide-gray-100">
+                {leaderboard.map((entry) => (
+                  <div key={entry.rank} className={`flex items-center gap-4 px-5 py-3 ${entry.rank <= 3 ? 'bg-yellow-50/40' : ''}`}>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${entry.rank === 1 ? 'bg-yellow-400 text-white' : entry.rank === 2 ? 'bg-gray-300 text-white' : entry.rank === 3 ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-600'}`}>{entry.rank}</div>
+                    <div className="flex-1">
+                      <div className="font-medium text-gray-900">{entry.username}</div>
+                      <div className="text-xs text-gray-500">Rating: {entry.rating} &middot; {entry.wins}W / {entry.losses}L &middot; {entry.winRate.toFixed(0)}%</div>
+                    </div>
+                    {entry.rank <= 3 && <span className="text-xl">{['🥇','🥈','🥉'][entry.rank-1]}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ═══ HISTORY TAB ═══ */}
+        {tab === 'history' && (
+          <div className="space-y-3">
+            {pastBattles.length === 0 ? (
+              <div className="text-center py-16 text-gray-400">
+                <Swords className="w-12 h-12 mx-auto mb-3 opacity-40" />
+                <p>No battle history yet. Start your first battle!</p>
+                <button onClick={() => setTab('battle')} className="mt-4 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Go to Battle</button>
+              </div>
+            ) : pastBattles.map((battle, i) => (
+              <div key={i} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm flex items-center gap-4">
+                <div className={`w-2 h-10 rounded-full`} style={{ backgroundColor: battleArenaUtils.getResultColor(battle.result) }} />
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-gray-900">vs {battle.opponent}</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full" style={{ backgroundColor: battleArenaUtils.getBattleTypeColor(battle.type) + '20', color: battleArenaUtils.getBattleTypeColor(battle.type) }}>{battle.type}</span>
+                  </div>
+                  <div className="text-xs text-gray-500 mt-0.5">
+                    {battle.score} – {battle.opponentScore} &middot; {battle.rounds} round{battle.rounds !== 1 ? 's' : ''} &middot; {battleArenaUtils.formatBattleDuration(battle.duration)}
+                  </div>
+                </div>
+                <span className="text-sm font-medium capitalize" style={{ color: battleArenaUtils.getResultColor(battle.result) }}>{battle.result}</span>
+                <span className="text-xs text-gray-400">{new Date(battle.completedAt).toLocaleDateString()}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ═══ TOURNAMENTS TAB ═══ */}
+        {tab === 'tournaments' && (
+          <div className="space-y-4">
+            {tournaments.length === 0 ? (
+              <p className="text-gray-400 text-center py-12">No tournaments available right now</p>
+            ) : tournaments.map((t) => (
+              <div key={t.id} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white"><Award className="w-6 h-6" /></div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-bold text-gray-900">{t.name}</h3>
+                      <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${t.status === 'registration' ? 'bg-green-100 text-green-700' : t.status === 'active' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'}`}>{t.status}</span>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3">{t.description}</p>
+                    <div className="flex flex-wrap gap-4 text-xs text-gray-500">
+                      <span className="flex items-center gap-1"><Users className="w-3 h-3" />{t.participants}/{t.maxParticipants}</span>
+                      <span className="flex items-center gap-1"><Star className="w-3 h-3" />{t.prize}</span>
+                      <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{t.rounds} rounds</span>
+                      <span>Starts: {new Date(t.startTime).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                  {t.status === 'registration' && !t.isRegistered && (
+                    <button onClick={async () => {
+                      try {
+                        await fetch(`/api/lab/battle-arena/tournaments/${t.id}/join`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: 'current-user', agentId: model1 || 'gpt-4' }) })
+                        setTournaments(prev => prev.map(x => x.id === t.id ? { ...x, isRegistered: true, participants: x.participants + 1 } : x))
+                      } catch {}
+                    }}
+                      className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg shadow-sm hover:shadow-md transition-shadow whitespace-nowrap">
+                      Join
+                    </button>
+                  )}
+                  {t.isRegistered && <span className="text-green-600 text-sm font-medium">✓ Joined</span>}
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </div>
     </div>

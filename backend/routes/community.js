@@ -555,7 +555,48 @@ router.get('/top-members', async (req, res) => {
 });
 
 // ============================================
-// GET /api/community/stream - Get community activity stream
+// POST /api/community/presence/ping - Update user presence
+// ============================================
+
+router.post('/presence/ping', authenticateUser, async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    // Upsert a session row to mark the user as recently active
+    const sessionId = req.cookies.session_id || req.cookies.sessionId;
+    if (sessionId) {
+      await prisma.session.updateMany({
+        where: { sessionId },
+        data: {
+          lastActivity: new Date(),
+          isActive: true,
+        },
+      });
+    }
+
+    // Count users active in last 5 minutes
+    const onlineNow = await prisma.session.count({
+      where: {
+        isActive: true,
+        lastActivity: { gt: new Date(Date.now() - 5 * 60 * 1000) },
+      },
+    });
+
+    res.json({
+      success: true,
+      data: { onlineNow },
+    });
+  } catch (error) {
+    console.error('Presence ping error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to update presence',
+    });
+  }
+});
+
+// ============================================
+// GET /api/community/stream - Get community metrics (JSON, polled by frontend)
 // ============================================
 
 router.get('/stream', async (req, res) => {

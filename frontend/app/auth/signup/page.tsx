@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { UserPlus } from 'lucide-react';
+import OAuthButtons from '@/components/auth/OAuthButtons';
 
 function SignupPageContent() {
   const router = useRouter();
@@ -206,6 +207,8 @@ function SignupPageContent() {
                 By signing up, you agree to our Terms of Service and Privacy Policy
               </p>
             </form>
+
+            <OAuthButtons redirect={searchParams.get('redirect') || undefined} />
 
             <div className="mt-4 text-center">
               <p className="text-sm text-neural-600">

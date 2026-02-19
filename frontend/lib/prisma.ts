@@ -1,24 +1,13 @@
 /**
  * PRISMA CLIENT FOR FRONTEND API ROUTES
- * Singleton pattern to avoid multiple connections
+ * Re-exports from @onelastai/database (single source of truth)
+ *
+ * All 56 models available — frontend routes use whichever they need.
+ * Schema lives in: packages/database/prisma/schema.prisma
  */
 
-import { PrismaClient } from '@prisma/client';
-
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
-
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: process.env.NODE_ENV === 'development' 
-      ? ['error', 'warn']
-      : ['error'],
-  });
-
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
-}
-
-export default prisma;
+// @ts-expect-error — JS package, types come from generated @prisma/client
+export { prisma, connectDatabase, disconnectDatabase } from '@onelastai/database';
+// @ts-expect-error — JS package
+import prismaDefault from '@onelastai/database';
+export default prismaDefault;

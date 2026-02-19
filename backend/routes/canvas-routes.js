@@ -22,9 +22,18 @@ import {
 import {
   executeCanvasTool,
   cleanupSandbox,
+  isBlockedCommand,
+  execCommand,
+  writeFilesToSandbox,
+  readFilesFromSandbox,
+  truncateOutput,
 } from '../lib/canvas-tool-executor.js';
 import { requireAuth } from '../lib/auth-middleware.js';
 import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
+import { randomUUID } from 'crypto';
+import os from 'os';
+import path from 'path';
+import { promises as fs } from 'fs';
 
 const router = express.Router();
 
@@ -1146,6 +1155,105 @@ router.post('/generate', requireAuth, requireAnyCanvasPlan, async (req, res) => 
       success: false,
       message: 'Failed to generate canvas code',
       error: error.message,
+    });
+  }
+});
+
+// =============================================================================
+// POST /api/canvas/exec — Run a terminal command in a sandboxed environment
+// =============================================================================
+
+/**
+ * POST /api/canvas/exec
+ * Execute a shell command inside a temporary sandbox directory.
+ * The frontend's canvas-build terminal panel calls this endpoint.
+ *
+ * Body:
+ *   command  (string, required) — the shell command to run
+ *   files    (array,  optional) — project files to write before executing
+ *              Each entry: { path: string, content: string }
+ *   cwd      (string, optional) — working dir inside sandbox (default: '/')
+ *   timeout  (number, optional) — ms before killing the process (default: 30000, max: 60000)
+ *
+ * Response:
+ *   { success, stdout, stderr, exitCode, files? }
+ *   `files` is only returned when the command modifies the file system.
+ */
+router.post('/exec', requireAuth, requireAnyCanvasPlan, async (req, res) => {
+  try {
+    const { command, files = [], cwd = '/', timeout: rawTimeout = 30000 } = req.body;
+
+    // --- Validation ---
+    if (!command || typeof command !== 'string') {
+      return res.status(400).json({ success: false, error: 'command is required' });
+    }
+
+    const timeout = Math.min(Number(rawTimeout) || 30000, 60000);
+
+    // --- Security: block dangerous commands ---
+    const blocked = isBlockedCommand(command);
+    if (blocked) {
+      return res.status(403).json({
+        success: false,
+        error: `Command blocked for security: ${blocked}`,
+        exitCode: 1,
+      });
+    }
+
+    // --- Create sandbox ---
+    const sandboxDir = path.join(
+      os.tmpdir(),
+      `canvas-exec-${randomUUID().slice(0, 8)}`
+    );
+
+    try {
+      // Write project files into the sandbox
+      if (Array.isArray(files) && files.length > 0) {
+        await writeFilesToSandbox(files, sandboxDir);
+      } else {
+        await fs.mkdir(sandboxDir, { recursive: true });
+      }
+
+      // Resolve working directory
+      const workDir = path.resolve(
+        sandboxDir,
+        cwd === '/' ? '.' : cwd.replace(/^\//, '')
+      );
+      await fs.mkdir(workDir, { recursive: true });
+
+      // --- Execute ---
+      const result = await execCommand(command, workDir, timeout);
+
+      // If the command may have modified files, read them back
+      const FILE_MODIFY_PATTERNS = [
+        /npm\s+init/, /npm\s+install/, /npx\s+create/,
+        /yarn\s+add/, /yarn\s+init/, /pnpm\s+add/,
+        /mkdir/, /touch/, /mv\s/, /cp\s/, /echo\s.*>/, /sed\s+-i/, /tee\s/,
+      ];
+      const modified = FILE_MODIFY_PATTERNS.some((p) => p.test(command));
+
+      const response = {
+        success: true,
+        stdout: truncateOutput(result.stdout),
+        stderr: truncateOutput(result.stderr),
+        exitCode: result.exitCode,
+      };
+
+      if (modified) {
+        response.files = await readFilesFromSandbox(sandboxDir);
+      }
+
+      res.json(response);
+    } finally {
+      // Cleanup sandbox — fire and forget
+      fs.rm(sandboxDir, { recursive: true, force: true }).catch(() => {});
+    }
+  } catch (error) {
+    console.error('[Canvas] /exec error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to execute command',
+      exitCode: 1,
     });
   }
 });

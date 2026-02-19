@@ -1,0 +1,17 @@
+# One Last AI - robots.txt
+# https://onelastai.co
+
+User-agent: *
+Allow: /
+
+# Disallow private/admin areas
+Disallow: /admin/
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /auth/
+Disallow: /payment/
+Disallow: /subscribe/
+Disallow: /subscription-success/
+
+# Sitemap
+Sitemap: https://onelastai.co/sitemap.xml

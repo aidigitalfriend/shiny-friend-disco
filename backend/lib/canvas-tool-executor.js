@@ -1428,3 +1428,15 @@ export async function cleanupSandbox(sandboxDir) {
     // Silent cleanup failure is fine
   }
 }
+
+// =============================================================================
+// EXPORTED SANDBOX HELPERS — used by /api/canvas/exec route
+// =============================================================================
+
+export {
+  isBlockedCommand,
+  execCommand,
+  writeFilesToSandbox,
+  readFilesFromSandbox,
+  truncateOutput,
+};

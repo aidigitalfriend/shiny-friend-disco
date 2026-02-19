@@ -6,16 +6,18 @@
   "scripts": {
     "dev": "node server-simple.js",
     "dev:watch": "nodemon --ext js --watch . server-simple.js",
-    "build": "npx prisma generate",
+    "build": "prisma generate --schema=../packages/database/prisma/schema.prisma",
     "start": "node server-simple.js",
     "lint": "eslint . --ext .js --fix",
-    "db:generate": "npx prisma generate",
-    "db:push": "npx prisma db push",
-    "db:migrate": "npx prisma migrate dev",
-    "db:migrate:prod": "npx prisma migrate deploy",
-    "db:studio": "npx prisma studio"
+    "db:generate": "prisma generate --schema=../packages/database/prisma/schema.prisma",
+    "db:push": "prisma db push --schema=../packages/database/prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema=../packages/database/prisma/schema.prisma",
+    "db:migrate:prod": "prisma migrate deploy --schema=../packages/database/prisma/schema.prisma",
+    "db:studio": "prisma studio --schema=../packages/database/prisma/schema.prisma",
+    "postinstall": "prisma generate --schema=../packages/database/prisma/schema.prisma"
   },
   "dependencies": {
+    "@onelastai/database": "file:../packages/database",
     "@anthropic-ai/sdk": "^0.71.2",
     "@aws-sdk/client-ecs": "^3.987.0",
     "@aws-sdk/client-s3": "^3.958.0",

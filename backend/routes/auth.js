@@ -768,4 +768,676 @@ router.post('/admin/logout', async (req, res) => {
   }
 });
 
+// =====================================================
+// GOOGLE OAUTH — INITIATE
+// =====================================================
+
+router.get('/google', (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    return res.status(500).json({ success: false, message: 'Google OAuth is not configured' });
+  }
+
+  const redirectUri = `${process.env.NEXTAUTH_URL || 'https://onelastai.co'}/api/auth/google/callback`;
+  const state = crypto.randomBytes(16).toString('hex');
+
+  // Store state in a short-lived cookie for CSRF protection
+  const isProduction = req.headers['x-forwarded-proto'] === 'https' || req.get('host')?.includes('onelastai.co');
+  res.cookie('oauth_state', state, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: 10 * 60 * 1000, // 10 minutes
+    path: '/',
+    domain: isProduction ? '.onelastai.co' : undefined,
+  });
+
+  // Preserve ?redirect= param through OAuth flow
+  const redirect = req.query.redirect || '/dashboard/overview';
+  res.cookie('oauth_redirect', redirect, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: 10 * 60 * 1000,
+    path: '/',
+    domain: isProduction ? '.onelastai.co' : undefined,
+  });
+
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'openid email profile',
+    state,
+    access_type: 'offline',
+    prompt: 'consent',
+  });
+
+  res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+});
+
+// =====================================================
+// GOOGLE OAUTH — CALLBACK
+// =====================================================
+
+router.get('/google/callback', async (req, res) => {
+  const BASE_URL = process.env.NEXTAUTH_URL || 'https://onelastai.co';
+
+  try {
+    const { code, state } = req.query;
+
+    // Verify CSRF state
+    const storedState = req.cookies?.oauth_state;
+    if (!state || !storedState || state !== storedState) {
+      console.error('Google OAuth: State mismatch', { received: state, stored: storedState });
+      return res.redirect(`${BASE_URL}/auth/login?error=invalid_state`);
+    }
+
+    if (!code) {
+      return res.redirect(`${BASE_URL}/auth/login?error=no_code`);
+    }
+
+    const redirectUri = `${BASE_URL}/api/auth/google/callback`;
+
+    // Exchange authorization code for tokens
+    const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: process.env.GOOGLE_CLIENT_ID,
+        client_secret: process.env.GOOGLE_CLIENT_SECRET,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+      }),
+    });
+
+    const tokenData = await tokenResponse.json();
+
+    if (tokenData.error) {
+      console.error('Google OAuth token error:', tokenData);
+      return res.redirect(`${BASE_URL}/auth/login?error=token_exchange_failed`);
+    }
+
+    // Fetch Google user profile
+    const profileResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+
+    const profile = await profileResponse.json();
+
+    if (!profile.email) {
+      return res.redirect(`${BASE_URL}/auth/login?error=no_email`);
+    }
+
+    // Find or create user
+    let user = await prisma.user.findUnique({
+      where: { email: profile.email.toLowerCase() },
+    });
+
+    if (user) {
+      // Existing user — update profile info from Google if missing
+      const updates = {};
+      if (!user.name && profile.name) updates.name = profile.name;
+      if (!user.image && profile.picture) updates.image = profile.picture;
+      if (!user.avatar && profile.picture) updates.avatar = profile.picture;
+      if (!user.emailVerified) updates.emailVerified = new Date();
+      // Only update authMethod if they originally signed up with Google
+      // or if they have no password (pure OAuth user)
+      if (!user.password) updates.authMethod = 'google';
+
+      if (Object.keys(updates).length > 0) {
+        user = await prisma.user.update({
+          where: { id: user.id },
+          data: updates,
+        });
+      }
+    } else {
+      // New user — create account
+      user = await prisma.user.create({
+        data: {
+          email: profile.email.toLowerCase(),
+          name: profile.name || profile.email.split('@')[0],
+          image: profile.picture || null,
+          avatar: profile.picture || null,
+          authMethod: 'google',
+          emailVerified: new Date(),
+          // No password — OAuth-only user
+        },
+      });
+    }
+
+    // Generate session
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { sessionId, sessionExpiry, lastLoginAt: new Date() },
+    });
+
+    // Set session cookies
+    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
+
+    // Clear OAuth-specific cookies
+    const isProduction = req.headers['x-forwarded-proto'] === 'https' || req.get('host')?.includes('onelastai.co');
+    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+    res.clearCookie('oauth_state', { path: '/', domain: cookieDomain });
+
+    // Redirect to the intended destination
+    const redirectTo = req.cookies?.oauth_redirect || '/dashboard/overview';
+    res.clearCookie('oauth_redirect', { path: '/', domain: cookieDomain });
+
+    console.log(`✅ Google OAuth: ${user.email} logged in (${user.id})`);
+    res.redirect(redirectTo.startsWith('/') ? `${BASE_URL}${redirectTo}` : redirectTo);
+  } catch (error) {
+    console.error('Google OAuth callback error:', error);
+    res.redirect(`${BASE_URL}/auth/login?error=oauth_failed`);
+  }
+});
+
+// =====================================================
+// GITHUB OAUTH — INITIATE
+// =====================================================
+
+router.get('/github', (req, res) => {
+  const clientId = process.env.GITHUB_CLIENT_ID;
+  if (!clientId) {
+    return res.status(500).json({ success: false, message: 'GitHub OAuth is not configured' });
+  }
+
+  const redirectUri = `${process.env.NEXTAUTH_URL || 'https://onelastai.co'}/api/auth/github/callback`;
+  const state = crypto.randomBytes(16).toString('hex');
+
+  const isProduction = req.headers['x-forwarded-proto'] === 'https' || req.get('host')?.includes('onelastai.co');
+  res.cookie('oauth_state', state, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: 10 * 60 * 1000,
+    path: '/',
+    domain: isProduction ? '.onelastai.co' : undefined,
+  });
+
+  const redirect = req.query.redirect || '/dashboard/overview';
+  res.cookie('oauth_redirect', redirect, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: 10 * 60 * 1000,
+    path: '/',
+    domain: isProduction ? '.onelastai.co' : undefined,
+  });
+
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    scope: 'user:email read:user',
+    state,
+  });
+
+  res.redirect(`https://github.com/login/oauth/authorize?${params.toString()}`);
+});
+
+// =====================================================
+// GITHUB OAUTH — CALLBACK
+// =====================================================
+
+router.get('/github/callback', async (req, res) => {
+  const BASE_URL = process.env.NEXTAUTH_URL || 'https://onelastai.co';
+
+  try {
+    const { code, state } = req.query;
+
+    // Verify CSRF state
+    const storedState = req.cookies?.oauth_state;
+    if (!state || !storedState || state !== storedState) {
+      console.error('GitHub OAuth: State mismatch', { received: state, stored: storedState });
+      return res.redirect(`${BASE_URL}/auth/login?error=invalid_state`);
+    }
+
+    if (!code) {
+      return res.redirect(`${BASE_URL}/auth/login?error=no_code`);
+    }
+
+    // Exchange authorization code for access token
+    const tokenResponse = await fetch('https://github.com/login/oauth/access_token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        client_id: process.env.GITHUB_CLIENT_ID,
+        client_secret: process.env.GITHUB_CLIENT_SECRET,
+        code,
+        redirect_uri: `${BASE_URL}/api/auth/github/callback`,
+      }),
+    });
+
+    const tokenData = await tokenResponse.json();
+
+    if (tokenData.error) {
+      console.error('GitHub OAuth token error:', tokenData);
+      return res.redirect(`${BASE_URL}/auth/login?error=token_exchange_failed`);
+    }
+
+    const accessToken = tokenData.access_token;
+
+    // Fetch GitHub user profile
+    const profileResponse = await fetch('https://api.github.com/user', {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/vnd.github.v3+json',
+        'User-Agent': 'OneLastAI',
+      },
+    });
+
+    const profile = await profileResponse.json();
+
+    // GitHub may not return email in profile if it's private — fetch emails separately
+    let email = profile.email;
+    if (!email) {
+      const emailsResponse = await fetch('https://api.github.com/user/emails', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: 'application/vnd.github.v3+json',
+          'User-Agent': 'OneLastAI',
+        },
+      });
+      const emails = await emailsResponse.json();
+      // Prefer primary verified email
+      const primaryEmail = emails.find((e) => e.primary && e.verified);
+      const verifiedEmail = emails.find((e) => e.verified);
+      email = primaryEmail?.email || verifiedEmail?.email || emails[0]?.email;
+    }
+
+    if (!email) {
+      return res.redirect(`${BASE_URL}/auth/login?error=no_email`);
+    }
+
+    // Find or create user
+    let user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+
+    if (user) {
+      // Existing user — update profile from GitHub if missing
+      const updates = {};
+      if (!user.name && profile.name) updates.name = profile.name;
+      if (!user.image && profile.avatar_url) updates.image = profile.avatar_url;
+      if (!user.avatar && profile.avatar_url) updates.avatar = profile.avatar_url;
+      if (!user.emailVerified) updates.emailVerified = new Date();
+      if (!user.password) updates.authMethod = 'github';
+
+      if (Object.keys(updates).length > 0) {
+        user = await prisma.user.update({
+          where: { id: user.id },
+          data: updates,
+        });
+      }
+    } else {
+      // New user — create account
+      user = await prisma.user.create({
+        data: {
+          email: email.toLowerCase(),
+          name: profile.name || profile.login || email.split('@')[0],
+          image: profile.avatar_url || null,
+          avatar: profile.avatar_url || null,
+          authMethod: 'github',
+          emailVerified: new Date(),
+        },
+      });
+    }
+
+    // Generate session
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { sessionId, sessionExpiry, lastLoginAt: new Date() },
+    });
+
+    // Set session cookies
+    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
+
+    // Clear OAuth-specific cookies
+    const isProduction = req.headers['x-forwarded-proto'] === 'https' || req.get('host')?.includes('onelastai.co');
+    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+    res.clearCookie('oauth_state', { path: '/', domain: cookieDomain });
+
+    const redirectTo = req.cookies?.oauth_redirect || '/dashboard/overview';
+    res.clearCookie('oauth_redirect', { path: '/', domain: cookieDomain });
+
+    console.log(`✅ GitHub OAuth: ${user.email} logged in (${user.id})`);
+    res.redirect(redirectTo.startsWith('/') ? `${BASE_URL}${redirectTo}` : redirectTo);
+  } catch (error) {
+    console.error('GitHub OAuth callback error:', error);
+    res.redirect(`${BASE_URL}/auth/login?error=oauth_failed`);
+  }
+});
+
+// =====================================================
+// YAHOO OAUTH — INITIATE
+// =====================================================
+
+router.get('/yahoo', (req, res) => {
+  const clientId = process.env.YAHOO_CLIENT_ID;
+  if (!clientId) {
+    return res.status(500).json({ success: false, message: 'Yahoo OAuth is not configured' });
+  }
+
+  const redirectUri = `${process.env.NEXTAUTH_URL || 'https://onelastai.co'}/api/auth/yahoo/callback`;
+  const state = crypto.randomBytes(16).toString('hex');
+
+  const isProduction = req.headers['x-forwarded-proto'] === 'https' || req.get('host')?.includes('onelastai.co');
+  res.cookie('oauth_state', state, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: 10 * 60 * 1000,
+    path: '/',
+    domain: isProduction ? '.onelastai.co' : undefined,
+  });
+
+  const redirect = req.query.redirect || '/dashboard/overview';
+  res.cookie('oauth_redirect', redirect, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: 10 * 60 * 1000,
+    path: '/',
+    domain: isProduction ? '.onelastai.co' : undefined,
+  });
+
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'openid email profile',
+    state,
+  });
+
+  res.redirect(`https://api.login.yahoo.com/oauth2/request_auth?${params.toString()}`);
+});
+
+// =====================================================
+// YAHOO OAUTH — CALLBACK
+// =====================================================
+
+router.get('/yahoo/callback', async (req, res) => {
+  const BASE_URL = process.env.NEXTAUTH_URL || 'https://onelastai.co';
+
+  try {
+    const { code, state } = req.query;
+
+    // Verify CSRF state
+    const storedState = req.cookies?.oauth_state;
+    if (!state || !storedState || state !== storedState) {
+      console.error('Yahoo OAuth: State mismatch', { received: state, stored: storedState });
+      return res.redirect(`${BASE_URL}/auth/login?error=invalid_state`);
+    }
+
+    if (!code) {
+      return res.redirect(`${BASE_URL}/auth/login?error=no_code`);
+    }
+
+    const redirectUri = `${BASE_URL}/api/auth/yahoo/callback`;
+
+    // Yahoo requires Basic auth header for token exchange
+    const credentials = Buffer.from(
+      `${process.env.YAHOO_CLIENT_ID}:${process.env.YAHOO_CLIENT_SECRET}`
+    ).toString('base64');
+
+    // Exchange authorization code for tokens
+    const tokenResponse = await fetch('https://api.login.yahoo.com/oauth2/get_token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Authorization: `Basic ${credentials}`,
+      },
+      body: new URLSearchParams({
+        code,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+      }),
+    });
+
+    const tokenData = await tokenResponse.json();
+
+    if (tokenData.error) {
+      console.error('Yahoo OAuth token error:', tokenData);
+      return res.redirect(`${BASE_URL}/auth/login?error=token_exchange_failed`);
+    }
+
+    // Fetch Yahoo user profile via OpenID Connect userinfo endpoint
+    const profileResponse = await fetch('https://api.login.yahoo.com/openid/v1/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+
+    const profile = await profileResponse.json();
+
+    const email = profile.email;
+    if (!email) {
+      return res.redirect(`${BASE_URL}/auth/login?error=no_email`);
+    }
+
+    // Find or create user
+    let user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+
+    if (user) {
+      const updates = {};
+      if (!user.name && profile.name) updates.name = profile.name;
+      if (!user.image && profile.picture) updates.image = profile.picture;
+      if (!user.avatar && profile.picture) updates.avatar = profile.picture;
+      if (!user.emailVerified) updates.emailVerified = new Date();
+      if (!user.password) updates.authMethod = 'yahoo';
+
+      if (Object.keys(updates).length > 0) {
+        user = await prisma.user.update({
+          where: { id: user.id },
+          data: updates,
+        });
+      }
+    } else {
+      user = await prisma.user.create({
+        data: {
+          email: email.toLowerCase(),
+          name: profile.name || profile.given_name || email.split('@')[0],
+          image: profile.picture || null,
+          avatar: profile.picture || null,
+          authMethod: 'yahoo',
+          emailVerified: new Date(),
+        },
+      });
+    }
+
+    // Generate session
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { sessionId, sessionExpiry, lastLoginAt: new Date() },
+    });
+
+    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
+
+    // Clear OAuth-specific cookies
+    const isProduction = req.headers['x-forwarded-proto'] === 'https' || req.get('host')?.includes('onelastai.co');
+    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+    res.clearCookie('oauth_state', { path: '/', domain: cookieDomain });
+
+    const redirectTo = req.cookies?.oauth_redirect || '/dashboard/overview';
+    res.clearCookie('oauth_redirect', { path: '/', domain: cookieDomain });
+
+    console.log(`✅ Yahoo OAuth: ${user.email} logged in (${user.id})`);
+    res.redirect(redirectTo.startsWith('/') ? `${BASE_URL}${redirectTo}` : redirectTo);
+  } catch (error) {
+    console.error('Yahoo OAuth callback error:', error);
+    res.redirect(`${BASE_URL}/auth/login?error=oauth_failed`);
+  }
+});
+
+// =====================================================
+// MICROSOFT OAUTH — INITIATE
+// =====================================================
+
+router.get('/microsoft', (req, res) => {
+  const clientId = process.env.MICROSOFT_CLIENT_ID;
+  if (!clientId) {
+    return res.status(500).json({ success: false, message: 'Microsoft OAuth is not configured' });
+  }
+
+  const redirectUri = `${process.env.NEXTAUTH_URL || 'https://onelastai.co'}/api/auth/microsoft/callback`;
+  const state = crypto.randomBytes(16).toString('hex');
+
+  const isProduction = req.headers['x-forwarded-proto'] === 'https' || req.get('host')?.includes('onelastai.co');
+  res.cookie('oauth_state', state, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: 10 * 60 * 1000,
+    path: '/',
+    domain: isProduction ? '.onelastai.co' : undefined,
+  });
+
+  const redirect = req.query.redirect || '/dashboard/overview';
+  res.cookie('oauth_redirect', redirect, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: 10 * 60 * 1000,
+    path: '/',
+    domain: isProduction ? '.onelastai.co' : undefined,
+  });
+
+  // Microsoft uses "common" tenant for personal + work accounts
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'openid email profile User.Read',
+    state,
+    response_mode: 'query',
+  });
+
+  res.redirect(`https://login.microsoftonline.com/common/oauth2/v2.0/authorize?${params.toString()}`);
+});
+
+// =====================================================
+// MICROSOFT OAUTH — CALLBACK
+// =====================================================
+
+router.get('/microsoft/callback', async (req, res) => {
+  const BASE_URL = process.env.NEXTAUTH_URL || 'https://onelastai.co';
+
+  try {
+    const { code, state } = req.query;
+
+    // Verify CSRF state
+    const storedState = req.cookies?.oauth_state;
+    if (!state || !storedState || state !== storedState) {
+      console.error('Microsoft OAuth: State mismatch', { received: state, stored: storedState });
+      return res.redirect(`${BASE_URL}/auth/login?error=invalid_state`);
+    }
+
+    if (!code) {
+      return res.redirect(`${BASE_URL}/auth/login?error=no_code`);
+    }
+
+    const redirectUri = `${BASE_URL}/api/auth/microsoft/callback`;
+
+    // Exchange authorization code for tokens
+    const tokenResponse = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: process.env.MICROSOFT_CLIENT_ID,
+        client_secret: process.env.MICROSOFT_CLIENT_SECRET,
+        code,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+        scope: 'openid email profile User.Read',
+      }),
+    });
+
+    const tokenData = await tokenResponse.json();
+
+    if (tokenData.error) {
+      console.error('Microsoft OAuth token error:', tokenData);
+      return res.redirect(`${BASE_URL}/auth/login?error=token_exchange_failed`);
+    }
+
+    // Fetch Microsoft user profile via Graph API
+    const profileResponse = await fetch('https://graph.microsoft.com/v1.0/me', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+
+    const profile = await profileResponse.json();
+
+    // Microsoft Graph returns email in 'mail' or 'userPrincipalName'
+    const email = profile.mail || profile.userPrincipalName;
+    if (!email) {
+      return res.redirect(`${BASE_URL}/auth/login?error=no_email`);
+    }
+
+    // Find or create user
+    let user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+
+    if (user) {
+      const updates = {};
+      if (!user.name && profile.displayName) updates.name = profile.displayName;
+      if (!user.emailVerified) updates.emailVerified = new Date();
+      if (!user.password) updates.authMethod = 'microsoft';
+
+      if (Object.keys(updates).length > 0) {
+        user = await prisma.user.update({
+          where: { id: user.id },
+          data: updates,
+        });
+      }
+    } else {
+      user = await prisma.user.create({
+        data: {
+          email: email.toLowerCase(),
+          name: profile.displayName || profile.givenName || email.split('@')[0],
+          authMethod: 'microsoft',
+          emailVerified: new Date(),
+        },
+      });
+    }
+
+    // Generate session
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { sessionId, sessionExpiry, lastLoginAt: new Date() },
+    });
+
+    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
+
+    // Clear OAuth-specific cookies
+    const isProduction = req.headers['x-forwarded-proto'] === 'https' || req.get('host')?.includes('onelastai.co');
+    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+    res.clearCookie('oauth_state', { path: '/', domain: cookieDomain });
+
+    const redirectTo = req.cookies?.oauth_redirect || '/dashboard/overview';
+    res.clearCookie('oauth_redirect', { path: '/', domain: cookieDomain });
+
+    console.log(`✅ Microsoft OAuth: ${user.email} logged in (${user.id})`);
+    res.redirect(redirectTo.startsWith('/') ? `${BASE_URL}${redirectTo}` : redirectTo);
+  } catch (error) {
+    console.error('Microsoft OAuth callback error:', error);
+    res.redirect(`${BASE_URL}/auth/login?error=oauth_failed`);
+  }
+});
+
 export default router;

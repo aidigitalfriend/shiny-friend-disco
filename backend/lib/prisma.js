@@ -1,51 +1,16 @@
 /**
  * DATABASE UTILITIES - PRISMA/POSTGRESQL
  * Connection management, query optimization, and utilities
+ * 
+ * Prisma client imported from @onelastai/database (single source of truth).
+ * Schema lives in: packages/database/prisma/schema.prisma
  */
 
-import { PrismaClient } from '@prisma/client';
+// Import shared Prisma client from the single-source-of-truth package
+import { prisma, connectDatabase, disconnectDatabase } from '@onelastai/database';
 
-// ============================================
-// PRISMA CLIENT SINGLETON
-// ============================================
-
-// Create global Prisma client instance (avoids multiple connections in development)
-const globalForPrisma = globalThis;
-
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({
-  log: process.env.NODE_ENV === 'development' 
-    ? ['query', 'error', 'warn']
-    : ['error'],
-  errorFormat: 'pretty',
-});
-
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
-}
-
-// ============================================
-// CONNECTION MANAGEMENT
-// ============================================
-
-export const connectDatabase = async () => {
-  try {
-    await prisma.$connect();
-    console.log('✅ PostgreSQL connected via Prisma');
-    return true;
-  } catch (error) {
-    console.error('❌ PostgreSQL connection error:', error);
-    throw error;
-  }
-};
-
-export const disconnectDatabase = async () => {
-  try {
-    await prisma.$disconnect();
-    console.log('✅ PostgreSQL disconnected');
-  } catch (error) {
-    console.error('❌ Error disconnecting from PostgreSQL:', error);
-  }
-};
+// Re-export the shared client and connection helpers
+export { prisma, connectDatabase, disconnectDatabase };
 
 // ============================================
 // HEALTH CHECK

@@ -4,13 +4,18 @@
   "type": "module",
   "description": "AI-powered web application with frontend and backend services",
   "private": true,
+  "workspaces": [
+    "packages/*",
+    "frontend",
+    "backend"
+  ],
   "scripts": {
     "dev": "concurrently \"npm run dev:frontend:3100\" \"npm run dev:backend:watch\"",
     "dev:frontend": "cd frontend && npm run dev",
     "dev:frontend:3100": "cd frontend && npm run dev:3100",
     "dev:backend": "cd backend && npm run dev",
     "dev:backend:watch": "cd backend && npm run dev:watch",
-    "build": "npm run build:frontend && npm run build:backend",
+    "build": "npm run db:generate && npm run build:frontend && npm run build:backend",
     "build:frontend": "cd frontend && npm run build",
     "build:backend": "cd backend && npm run build",
     "start": "concurrently \"npm run start:frontend\" \"npm run start:backend\"",
@@ -20,7 +25,12 @@
     "clean": "rimraf frontend/.next frontend/node_modules backend/.next backend/node_modules",
     "clean:all": "npm run clean && rimraf node_modules package-lock.json",
     "lint": "cd frontend && npm run lint && cd ../backend && npm run lint",
-    "reset": "npm run clean:all && npm run install:all"
+    "reset": "npm run clean:all && npm run install:all",
+    "db:generate": "cd packages/database && npx prisma generate",
+    "db:push": "cd packages/database && npx prisma db push",
+    "db:migrate": "cd packages/database && npx prisma migrate dev",
+    "db:migrate:prod": "cd packages/database && npx prisma migrate deploy",
+    "db:studio": "cd packages/database && npx prisma studio"
   },
   "devDependencies": {
     "@types/uuid": "^10.0.0",

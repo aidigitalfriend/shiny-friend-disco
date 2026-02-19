@@ -172,21 +172,27 @@ export default function CommunityPage() {
     loadUserProfile();
   }, []);
 
-  // SSE for metrics
+  // Poll community metrics every 30 seconds
   useEffect(() => {
-    const es = new EventSource('/api/community/stream');
-    es.onmessage = (ev) => {
+    const fetchMetrics = async () => {
       try {
-        const msg = JSON.parse(ev.data);
-        if (msg?.type === 'metrics') {
-          setMetrics(msg.data);
+        const res = await fetch('/api/community/stream');
+        const json = await res.json();
+        if (json.success && json.data?.stats) {
+          setMetrics({
+            totalMembers: json.data.stats.totalMembers ?? 0,
+            onlineNow: json.data.stats.onlineNow ?? 0,
+            totalPosts: json.data.stats.totalPosts ?? 0,
+            postsThisWeek: json.data.stats.postsThisWeek ?? 0,
+            activeReplies: 0,
+            newMembersWeek: 0,
+          });
         }
       } catch (_) {}
     };
-    es.onerror = () => {
-      es.close();
-    };
-    return () => es.close();
+    fetchMetrics();
+    const interval = setInterval(fetchMetrics, 30_000);
+    return () => clearInterval(interval);
   }, []);
 
   const handleSendMessage = async (e: React.FormEvent) => {
@@ -236,8 +242,8 @@ export default function CommunityPage() {
     }
     const isLiked = likedMessages.has(messageId);
     try {
-      const endpoint = isLiked ? 'unlike' : 'like';
-      const res = await fetch(`/api/community/posts/${messageId}/${endpoint}`, {
+      // Backend /like endpoint is a toggle — always call /like
+      const res = await fetch(`/api/community/posts/${messageId}/like`, {
         method: 'POST',
         credentials: 'include', // Use HttpOnly cookies
         headers: {

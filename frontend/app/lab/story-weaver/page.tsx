@@ -1,11 +1,16 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { useState, useEffect, useMemo } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import Link from 'next/link'
-import { BookOpen, Pen, Sparkles, Save, Share2, RefreshCw, Download, Check, Copy } from 'lucide-react'
+import { BookOpen, Pen, Sparkles, Save, Share2, RefreshCw, Download, Check, Copy, Plus, Users, Clock, Layers, User, FileText, Wand2 } from 'lucide-react'
+import type { Story, Character, StoryTemplate, Genre, Collaboration } from './story-weaver'
+import { storyWeaverUtils } from './story-weaver'
+
+type Tab = 'write' | 'stories' | 'characters' | 'templates' | 'genres' | 'collaborate'
 
 export default function StoryWeaverPage() {
+  const [tab, setTab] = useState<Tab>('write')
   const [story, setStory] = useState('')
   const [genre, setGenre] = useState('fantasy')
   const [isGenerating, setIsGenerating] = useState(false)
@@ -13,350 +18,452 @@ export default function StoryWeaverPage() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied'>('idle')
 
-  // Calculate story metrics in real-time
+  // Service-file extended state
+  const [userStories, setUserStories] = useState<Story[]>([])
+  const [characters, setCharacters] = useState<Character[]>([])
+  const [templates, setTemplates] = useState<StoryTemplate[]>([])
+  const [genres, setGenres] = useState<Genre[]>([])
+  const [collaborations, setCollaborations] = useState<Collaboration[]>([])
+  const [generationType, setGenerationType] = useState<'chapter' | 'character' | 'setting' | 'plot' | 'dialogue'>('chapter')
+
+  // Character creation
+  const [newCharName, setNewCharName] = useState('')
+  const [newCharRole, setNewCharRole] = useState<'protagonist' | 'antagonist' | 'supporting' | 'minor'>('supporting')
+
+  const userId = 'current-user'
+
   const storyMetrics = useMemo(() => {
     const words = story.split(/\s+/).filter(w => w.length > 0).length
-    
-    // Estimate chapters: roughly 1 chapter per 500 words, minimum 0
     const chapters = Math.max(0, Math.floor(words / 500) + (words > 100 ? 1 : 0))
-    
-    // Count unique capitalized names (potential characters)
     const namePattern = /\b[A-Z][a-z]{2,}\b/g
     const potentialNames = story.match(namePattern) || []
-    // Filter out common words that start with capital (beginning of sentences)
-    const commonWords = ['The', 'This', 'That', 'There', 'They', 'Then', 'When', 'What', 'Where', 'Which', 'While', 'After', 'Before', 'Maybe', 'Perhaps', 'Something', 'Someone', 'Suddenly', 'Finally', 'However']
-    const characters = new Set(potentialNames.filter(name => !commonWords.includes(name))).size
-    
-    // Calculate read time: average 200 words per minute
-    const readTimeMinutes = Math.max(0, Math.ceil(words / 200))
-    const readTime = readTimeMinutes < 1 ? '<1m' : `${readTimeMinutes}m`
-    
-    return { words, chapters, characters, readTime }
+    const commonWords = ['The','This','That','There','They','Then','When','What','Where','Which','While','After','Before','Maybe','Perhaps','Something','Someone','Suddenly','Finally','However']
+    const charCount = new Set(potentialNames.filter(n => !commonWords.includes(n))).size
+    return { words, chapters, characters: charCount, readTime: storyWeaverUtils.estimateReadingTime(words) }
   }, [story])
 
-  // Fetch real-time stats
+  // Fetch stats
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const response = await fetch('/api/lab/story-generation?stats=true')
-        if (response.ok) {
-          const data = await response.json()
-          setStats({
-            activeUsers: data.activeUsers || 0,
-            totalCreated: data.totalCreated || 0
-          })
-        }
-      } catch (error) {
-        console.error('Failed to fetch stats:', error)
-      }
+        const res = await fetch('/api/lab/story-generation?stats=true')
+        if (res.ok) { const d = await res.json(); setStats({ activeUsers: d.activeUsers || 0, totalCreated: d.totalCreated || 0 }) }
+      } catch {}
     }
-
     fetchStats()
-    const interval = setInterval(fetchStats, 30000)
-    return () => clearInterval(interval)
+    const iv = setInterval(fetchStats, 30000)
+    return () => clearInterval(iv)
   }, [])
 
-  const genres = [
+  // Fetch all service data
+  useEffect(() => {
+    Promise.all([
+      fetch(`/api/lab/story-weaver/stories/${userId}`).then(r => r.ok ? r.json() : { stories: [] }),
+      fetch(`/api/lab/story-weaver/characters/${userId}`).then(r => r.ok ? r.json() : { characters: [] }),
+      fetch('/api/lab/story-weaver/templates').then(r => r.ok ? r.json() : { templates: [] }),
+      fetch('/api/lab/story-weaver/genres').then(r => r.ok ? r.json() : { genres: [] }),
+      fetch(`/api/lab/story-weaver/collaborations/${userId}`).then(r => r.ok ? r.json() : { collaborations: [] }),
+    ]).then(([sData, cData, tData, gData, colData]) => {
+      setUserStories(sData.stories || [])
+      setCharacters(cData.characters || [])
+      setTemplates(tData.templates || [])
+      setGenres(gData.genres || [])
+      setCollaborations(colData.collaborations || [])
+    }).catch(console.error)
+  }, [])
+
+  /* ── AI Continue story ── */
+  const handleContinue = async () => {
+    if (!story.trim()) return
+    setIsGenerating(true)
+    try {
+      const res = await fetch('/api/lab/story-generation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ story, genre, action: 'continue' }) })
+      if (!res.ok) throw new Error('Failed')
+      const data = await res.json()
+      setStory(story + '\n\n' + data.generated)
+    } catch { alert('Story generation failed.') }
+    finally { setIsGenerating(false) }
+  }
+
+  /* ── AI Generate content ── */
+  const handleGenerate = async () => {
+    setIsGenerating(true)
+    try {
+      const res = await fetch('/api/lab/story-weaver/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: generationType, prompt: story.slice(-500) || 'Write a creative opening', context: { genre, tone: 'engaging', style: 'descriptive', length: 'medium' } }) })
+      if (!res.ok) throw new Error('Failed')
+      const data = await res.json()
+      if (data.result?.content) setStory(prev => prev + '\n\n' + data.result.content)
+    } catch { alert('Generation failed.') }
+    finally { setIsGenerating(false) }
+  }
+
+  /* ── Save to server ── */
+  const handleSaveServer = async () => {
+    if (!story.trim()) return
+    setSaveStatus('saving')
+    try {
+      await fetch('/api/lab/story-weaver/stories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: `Untitled ${genre} story`, description: story.slice(0, 200), genre, content: story, userId }) })
+      setSaveStatus('saved')
+      setTimeout(() => setSaveStatus('idle'), 2000)
+    } catch { setSaveStatus('idle'); alert('Save failed') }
+  }
+
+  /* ── Export to file ── */
+  const handleDownload = () => {
+    if (!story.trim()) return
+    const blob = new Blob([story], { type: 'text/plain' })
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `story-${genre}-${new Date().toISOString().split('T')[0]}.txt`; a.click()
+  }
+
+  /* ── Share ── */
+  const handleShare = async () => {
+    if (!story.trim()) return
+    try {
+      if (navigator.share) { await navigator.share({ title: `My ${genre} Story`, text: story.slice(0, 200), url: window.location.href }) }
+      else { await navigator.clipboard.writeText(story); setShareStatus('copied'); setTimeout(() => setShareStatus('idle'), 2000) }
+    } catch { try { await navigator.clipboard.writeText(story); setShareStatus('copied'); setTimeout(() => setShareStatus('idle'), 2000) } catch {} }
+  }
+
+  /* ── Create character ── */
+  const handleCreateCharacter = async () => {
+    if (!newCharName.trim()) return
+    try {
+      const res = await fetch('/api/lab/story-weaver/characters', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: newCharName, role: newCharRole, personality: [], description: '', genre, userId }) })
+      if (res.ok) { const d = await res.json(); setCharacters(prev => [...prev, d.character]); setNewCharName('') }
+    } catch {}
+  }
+
+  const genreOptions = [
     { id: 'fantasy', name: 'Fantasy', icon: '🧙‍♂️' },
     { id: 'sci-fi', name: 'Sci-Fi', icon: '🚀' },
     { id: 'mystery', name: 'Mystery', icon: '🔍' },
     { id: 'romance', name: 'Romance', icon: '💕' },
     { id: 'horror', name: 'Horror', icon: '👻' },
-    { id: 'adventure', name: 'Adventure', icon: '⚔️' }
+    { id: 'adventure', name: 'Adventure', icon: '⚔️' },
   ]
 
-  const prompts = [
+  const starters = [
     'A mysterious stranger arrives in town',
     'You discover a hidden door in your house',
     'The last human on Earth receives a phone call',
     'A detective finds an impossible clue',
     'Two enemies must work together to survive',
-    'Someone wakes up with a superpower'
+    'Someone wakes up with a superpower',
   ]
 
-  const handleContinue = async () => {
-    if (!story.trim()) {
-      alert('Please write something to continue')
-      return
-    }
-    
-    setIsGenerating(true)
-    
-    try {
-      const response = await fetch('/api/lab/story-generation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          story,
-          genre,
-          action: 'continue'
-        })
-      })
-
-      if (!response.ok) {
-        throw new Error('Story generation failed')
-      }
-
-      const data = await response.json()
-      setStory(story + '\n\n' + data.generated)
-    } catch (error) {
-      console.error('Story generation error:', error)
-      alert('Story generation failed. Please try again.')
-    } finally {
-      setIsGenerating(false)
-    }
-  }
-
-  // Save/Download story as text file
-  const handleSave = () => {
-    if (!story.trim()) {
-      alert('Please write something to save')
-      return
-    }
-    
-    setSaveStatus('saving')
-    
-    try {
-      const blob = new Blob([story], { type: 'text/plain' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `story-${genre}-${new Date().toISOString().split('T')[0]}.txt`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
-      
-      setSaveStatus('saved')
-      setTimeout(() => setSaveStatus('idle'), 2000)
-    } catch (error) {
-      console.error('Save error:', error)
-      alert('Failed to save story')
-      setSaveStatus('idle')
-    }
-  }
-
-  // Share story - copy to clipboard
-  const handleShare = async () => {
-    if (!story.trim()) {
-      alert('Please write something to share')
-      return
-    }
-    
-    try {
-      // Try native share API first (mobile)
-      if (navigator.share) {
-        await navigator.share({
-          title: `My ${genre.charAt(0).toUpperCase() + genre.slice(1)} Story`,
-          text: story.slice(0, 200) + (story.length > 200 ? '...' : ''),
-          url: window.location.href
-        })
-      } else {
-        // Fallback: copy to clipboard
-        await navigator.clipboard.writeText(story)
-        setShareStatus('copied')
-        setTimeout(() => setShareStatus('idle'), 2000)
-      }
-    } catch (error) {
-      // If share was cancelled or failed, try clipboard
-      try {
-        await navigator.clipboard.writeText(story)
-        setShareStatus('copied')
-        setTimeout(() => setShareStatus('idle'), 2000)
-      } catch (clipError) {
-        console.error('Share/Copy error:', clipError)
-        alert('Failed to share story')
-      }
-    }
-  }
+  const tabList: { id: Tab; label: string; icon: React.ReactNode }[] = [
+    { id: 'write', label: 'Write', icon: <Pen className="w-4 h-4" /> },
+    { id: 'stories', label: 'My Stories', icon: <BookOpen className="w-4 h-4" /> },
+    { id: 'characters', label: 'Characters', icon: <User className="w-4 h-4" /> },
+    { id: 'templates', label: 'Templates', icon: <Layers className="w-4 h-4" /> },
+    { id: 'genres', label: 'Genres', icon: <FileText className="w-4 h-4" /> },
+    { id: 'collaborate', label: 'Collaborate', icon: <Users className="w-4 h-4" /> },
+  ]
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
+      {/* Hero */}
       <div className="relative bg-gradient-to-r from-brand-600 to-accent-600 overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
-        </div>
-        <div className="container mx-auto px-4 py-16 relative">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-6">
-              <span>←</span> Back to AI Lab
-            </Link>
-            
+        <div className="container mx-auto px-4 py-12 relative">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4"><span>←</span> Back to AI Lab</Link>
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 shadow-lg shadow-green-500/25">
-                <BookOpen className="w-12 h-12 text-white" />
-              </div>
+              <div className="p-3 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 shadow-lg"><BookOpen className="w-10 h-10 text-white" /></div>
               <div>
-                <h1 className="text-5xl font-bold text-white">
-                  AI Story Weaver
-                </h1>
-                <p className="text-xl text-blue-100 mt-2">
-                  Collaborate with AI to write compelling stories
-                </p>
+                <h1 className="text-4xl font-bold text-white">AI Story Weaver</h1>
+                <p className="text-blue-100 mt-1">Collaborate with AI to write compelling stories</p>
               </div>
             </div>
-
-            <div className="flex items-center gap-6 mt-6">
-              <div className="flex items-center gap-2 text-sm">
-                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                <span className="text-blue-100">{stats.activeUsers.toLocaleString()} users active</span>
-              </div>
-              <div className="text-sm text-blue-200">•</div>
-              <div className="text-sm text-blue-100">{stats.totalCreated.toLocaleString()} stories created</div>
+            <div className="flex items-center gap-4 text-sm text-blue-100">
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />{stats.activeUsers} active</span>
+              <span>&middot;</span>
+              <span>{stats.totalCreated.toLocaleString()} stories created</span>
             </div>
           </motion.div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Sidebar */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-1 space-y-6"
-          >
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
-              <h3 className="text-lg font-semibold mb-4 text-gray-900">Genre</h3>
-              <div className="space-y-2">
-                {genres.map((g) => (
-                  <button
-                    key={g.id}
-                    onClick={() => setGenre(g.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                      genre === g.id
-                        ? 'bg-gradient-to-r from-green-600 to-emerald-600 border border-green-500 text-white'
-                        : 'bg-gray-50 border border-gray-200 hover:border-gray-300 text-gray-700'
-                    }`}
-                  >
-                    <span className="text-2xl">{g.icon}</span>
-                    <span>{g.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+      {/* Tab bar */}
+      <div className="border-b border-gray-200 bg-white sticky top-0 z-10">
+        <div className="container mx-auto px-4 flex gap-1 overflow-x-auto">
+          {tabList.map(t => (
+            <button key={t.id} onClick={() => setTab(t.id)}
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${tab === t.id ? 'border-emerald-500 text-emerald-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+              {t.icon}{t.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
-              <h3 className="text-lg font-semibold mb-4 text-gray-900">Story Starters</h3>
-              <div className="space-y-2">
-                {prompts.map((prompt, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setStory(prompt + '...\n\n')}
-                    className="w-full text-left px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 hover:border-emerald-300 transition-all text-sm text-gray-700"
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Editor */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="lg:col-span-3 space-y-6"
-          >
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
-              <div className="flex items-center justify-between mb-4">
-                <label className="text-2xl font-bold flex items-center gap-2 text-gray-900">
-                  <Pen className="w-6 h-6 text-emerald-500" />
-                  Your Story
-                </label>
-                <div className="text-sm text-gray-500">
-                  {story.split(' ').filter(w => w).length} words
+      <div className="container mx-auto px-4 py-8">
+        {/* ═══ WRITE TAB ═══ */}
+        {tab === 'write' && (
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            {/* Sidebar */}
+            <div className="lg:col-span-1 space-y-4">
+              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                <h3 className="font-semibold mb-3 text-gray-900">Genre</h3>
+                <div className="space-y-1.5">
+                  {genreOptions.map(g => (
+                    <button key={g.id} onClick={() => setGenre(g.id)}
+                      className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all text-sm ${genre === g.id ? 'bg-emerald-600 text-white' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'}`}>
+                      <span>{g.icon}</span>{g.name}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <textarea
-                value={story}
-                onChange={(e) => setStory(e.target.value)}
-                placeholder="Start typing your story or choose a story starter... The AI will help you continue!"
-                className="w-full h-96 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500 transition-colors resize-none font-serif text-lg leading-relaxed"
-              />
+              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                <h3 className="font-semibold mb-3 text-gray-900">Story Starters</h3>
+                <div className="space-y-1.5">
+                  {starters.map((s, i) => (
+                    <button key={i} onClick={() => setStory(s + '...\n\n')}
+                      className="w-full text-left px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg text-xs text-gray-700 transition-colors">
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-              <div className="flex gap-4 mt-6">
-                <button
-                  onClick={handleContinue}
-                  disabled={!story.trim() || isGenerating}
-                  className="flex-1 py-4 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl font-semibold text-lg text-white hover:shadow-lg shadow-lg shadow-green-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
-                >
-                  {isGenerating ? (
-                    <>
-                      <RefreshCw className="w-5 h-5 animate-spin" />
-                      AI Writing...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-5 h-5" />
-                      Continue Story with AI
-                    </>
-                  )}
-                </button>
-
-                <button 
-                  onClick={handleSave}
-                  disabled={!story.trim() || saveStatus === 'saving'}
-                  className="px-6 py-4 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 hover:border-gray-300 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-gray-700"
-                >
-                  {saveStatus === 'saved' ? (
-                    <>
-                      <Check className="w-5 h-5 text-green-500" />
-                      <span className="text-green-600">Saved!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-5 h-5" />
-                      Save
-                    </>
-                  )}
-                </button>
-
-                <button 
-                  onClick={handleShare}
-                  disabled={!story.trim()}
-                  className="px-6 py-4 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 hover:border-gray-300 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-gray-700"
-                >
-                  {shareStatus === 'copied' ? (
-                    <>
-                      <Check className="w-5 h-5 text-green-500" />
-                      <span className="text-green-600">Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Share2 className="w-5 h-5" />
-                      Share
-                    </>
-                  )}
+              {/* AI Generation type */}
+              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                <h3 className="font-semibold mb-3 text-gray-900 flex items-center gap-2"><Wand2 className="w-4 h-4 text-purple-500" />AI Generate</h3>
+                <div className="space-y-1.5 mb-3">
+                  {(['chapter', 'character', 'setting', 'plot', 'dialogue'] as const).map(t => (
+                    <button key={t} onClick={() => setGenerationType(t)}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs capitalize transition-colors ${generationType === t ? 'bg-purple-100 text-purple-700 font-medium' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+                <button onClick={handleGenerate} disabled={isGenerating}
+                  className="w-full py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1.5">
+                  {isGenerating ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                  Generate {generationType}
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
-              <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-lg text-center">
-                <div className="text-2xl font-bold text-emerald-500">{storyMetrics.chapters}</div>
-                <div className="text-sm text-gray-500">Chapters</div>
+            {/* Editor */}
+            <div className="lg:col-span-3 space-y-4">
+              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                <div className="flex items-center justify-between mb-3">
+                  <label className="font-bold flex items-center gap-2 text-gray-900"><Pen className="w-5 h-5 text-emerald-500" />Your Story</label>
+                  <span className="text-sm text-gray-500">{storyWeaverUtils.formatWordCount(storyMetrics.words)} words</span>
+                </div>
+                <textarea value={story} onChange={e => setStory(e.target.value)} placeholder="Start typing your story or choose a story starter..." className="w-full h-80 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500 resize-none font-serif text-lg leading-relaxed" />
+                <div className="flex gap-3 mt-4">
+                  <button onClick={handleContinue} disabled={!story.trim() || isGenerating}
+                    className="flex-1 py-3 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl font-semibold text-white shadow-lg shadow-green-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
+                    {isGenerating ? <><RefreshCw className="w-4 h-4 animate-spin" />AI Writing...</> : <><Sparkles className="w-4 h-4" />Continue with AI</>}
+                  </button>
+                  <button onClick={handleSaveServer} disabled={!story.trim() || saveStatus === 'saving'}
+                    className="px-5 py-3 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 flex items-center gap-2 disabled:opacity-50 text-gray-700">
+                    {saveStatus === 'saved' ? <><Check className="w-4 h-4 text-green-500" /><span className="text-green-600">Saved!</span></> : <><Save className="w-4 h-4" />Save</>}
+                  </button>
+                  <button onClick={handleDownload} disabled={!story.trim()} className="px-5 py-3 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 flex items-center gap-2 disabled:opacity-50 text-gray-700"><Download className="w-4 h-4" /></button>
+                  <button onClick={handleShare} disabled={!story.trim()} className="px-5 py-3 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 flex items-center gap-2 disabled:opacity-50 text-gray-700">
+                    {shareStatus === 'copied' ? <Check className="w-4 h-4 text-green-500" /> : <Share2 className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
-              <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-lg text-center">
-                <div className="text-2xl font-bold text-cyan-500">{storyMetrics.characters}</div>
-                <div className="text-sm text-gray-500">Characters</div>
-              </div>
-              <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-lg text-center">
-                <div className="text-2xl font-bold text-purple-500">{storyMetrics.readTime}</div>
-                <div className="text-sm text-gray-500">Read Time</div>
+
+              {/* Metrics */}
+              <div className="grid grid-cols-4 gap-3">
+                {[
+                  { label: 'Words', value: storyWeaverUtils.formatWordCount(storyMetrics.words), color: 'text-emerald-500' },
+                  { label: 'Chapters', value: storyMetrics.chapters, color: 'text-blue-500' },
+                  { label: 'Characters', value: storyMetrics.characters, color: 'text-cyan-500' },
+                  { label: 'Read Time', value: storyMetrics.readTime, color: 'text-purple-500' },
+                ].map((m, i) => (
+                  <div key={i} className="bg-white rounded-xl p-3 border border-gray-200 shadow-sm text-center">
+                    <div className={`text-xl font-bold ${m.color}`}>{m.value}</div>
+                    <div className="text-xs text-gray-500">{m.label}</div>
+                  </div>
+                ))}
               </div>
             </div>
-          </motion.div>
-        </div>
+          </div>
+        )}
 
+        {/* ═══ MY STORIES TAB ═══ */}
+        {tab === 'stories' && (
+          <div className="space-y-3">
+            {userStories.length === 0 ? (
+              <div className="text-center py-16 text-gray-400">
+                <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-40" />
+                <p>No stories saved yet</p>
+                <button onClick={() => setTab('write')} className="mt-4 px-4 py-2 text-sm font-medium text-emerald-600 bg-emerald-50 rounded-lg hover:bg-emerald-100">Start Writing</button>
+              </div>
+            ) : userStories.map((s) => (
+              <div key={s.id} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                <div className="flex items-start justify-between mb-2">
+                  <div>
+                    <h3 className="font-bold text-gray-900">{s.title}</h3>
+                    <p className="text-sm text-gray-500 line-clamp-1">{s.description}</p>
+                  </div>
+                  <span className="text-xs px-2 py-0.5 rounded-full capitalize" style={{ backgroundColor: storyWeaverUtils.getStatusColor(s.status) + '15', color: storyWeaverUtils.getStatusColor(s.status) }}>{s.status}</span>
+                </div>
+                <div className="flex items-center gap-4 text-xs text-gray-400">
+                  <span>{s.genre}</span>
+                  <span>&middot;</span>
+                  <span>{storyWeaverUtils.formatWordCount(s.wordCount)} words</span>
+                  <span>&middot;</span>
+                  <span>{s.chapters?.length || 0} chapters</span>
+                  <span>&middot;</span>
+                  <span>{new Date(s.updatedAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ═══ CHARACTERS TAB ═══ */}
+        {tab === 'characters' && (
+          <div className="space-y-6">
+            {/* Create character */}
+            <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+              <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2"><Plus className="w-4 h-4 text-emerald-500" />Create Character</h3>
+              <div className="flex gap-3">
+                <input value={newCharName} onChange={e => setNewCharName(e.target.value)} placeholder="Character name..." className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500" />
+                <select value={newCharRole} onChange={e => setNewCharRole(e.target.value as typeof newCharRole)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700">
+                  <option value="protagonist">Protagonist</option>
+                  <option value="antagonist">Antagonist</option>
+                  <option value="supporting">Supporting</option>
+                  <option value="minor">Minor</option>
+                </select>
+                <button onClick={handleCreateCharacter} disabled={!newCharName.trim()} className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium disabled:opacity-50 hover:bg-emerald-700">Create</button>
+              </div>
+              {/* Name suggestions */}
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {storyWeaverUtils.generateCharacterNames(genre).map((name, i) => (
+                  <button key={i} onClick={() => setNewCharName(name)} className="px-2 py-0.5 text-xs bg-gray-50 text-gray-600 rounded border border-gray-200 hover:bg-emerald-50 hover:text-emerald-600">{name}</button>
+                ))}
+              </div>
+            </div>
+
+            {/* Character list */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {characters.map(c => (
+                <div key={c.id} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-white font-bold text-lg">{c.name[0]}</div>
+                    <div>
+                      <div className="font-bold text-gray-900">{c.name}</div>
+                      <div className="text-xs text-gray-500 capitalize">{c.role}</div>
+                    </div>
+                  </div>
+                  {c.description && <p className="text-sm text-gray-600 line-clamp-2 mb-2">{c.description}</p>}
+                  {c.personality && c.personality.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {c.personality.slice(0, 4).map((p, i) => (
+                        <span key={i} className="text-[10px] px-1.5 py-0.5 bg-emerald-50 text-emerald-600 rounded">{p}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {characters.length === 0 && <p className="text-gray-400 col-span-full text-center py-8">No characters created yet</p>}
+            </div>
+          </div>
+        )}
+
+        {/* ═══ TEMPLATES TAB ═══ */}
+        {tab === 'templates' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {templates.map(t => (
+              <div key={t.id} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                <div className="flex items-start justify-between mb-2">
+                  <h3 className="font-bold text-gray-900">{t.name}</h3>
+                  <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${t.difficulty === 'beginner' ? 'bg-green-100 text-green-700' : t.difficulty === 'intermediate' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>{t.difficulty}</span>
+                </div>
+                <p className="text-sm text-gray-600 mb-3">{t.description}</p>
+                <div className="flex items-center gap-3 text-xs text-gray-500 mb-3">
+                  <span>{t.genre}</span>
+                  <span>&middot;</span>
+                  <span>{t.estimatedChapters} chapters</span>
+                  <span>&middot;</span>
+                  <span>Pop: {t.popularity}%</span>
+                </div>
+                {t.prompts && t.prompts.length > 0 && (
+                  <div className="space-y-1 mb-3">
+                    {t.prompts.slice(0, 2).map((p, i) => (
+                      <div key={i} className="text-xs text-gray-500 bg-gray-50 rounded px-2 py-1 border border-gray-100">&quot;{p}&quot;</div>
+                    ))}
+                  </div>
+                )}
+                <button onClick={() => { if (t.prompts?.[0]) { setStory(t.prompts[0] + '\n\n'); setGenre(t.genre); setTab('write') } }}
+                  className="w-full py-2 text-sm font-medium text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors">
+                  Use Template
+                </button>
+              </div>
+            ))}
+            {templates.length === 0 && <p className="text-gray-400 col-span-full text-center py-12">Loading templates...</p>}
+          </div>
+        )}
+
+        {/* ═══ GENRES TAB ═══ */}
+        {tab === 'genres' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {genres.map(g => (
+              <div key={g.id} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                <h3 className="font-bold text-gray-900 mb-1">{g.name}</h3>
+                <p className="text-sm text-gray-600 mb-3">{g.description}</p>
+                {g.subgenres && g.subgenres.length > 0 && (
+                  <div className="mb-3">
+                    <div className="text-xs font-medium text-gray-500 mb-1">Sub-genres</div>
+                    <div className="flex flex-wrap gap-1">{g.subgenres.map((s, i) => <span key={i} className="text-xs px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full">{s}</span>)}</div>
+                  </div>
+                )}
+                {g.characteristics && g.characteristics.length > 0 && (
+                  <div className="mb-3">
+                    <div className="text-xs font-medium text-gray-500 mb-1">Characteristics</div>
+                    <ul className="text-xs text-gray-600 space-y-0.5">{g.characteristics.slice(0, 3).map((c, i) => <li key={i}>• {c}</li>)}</ul>
+                  </div>
+                )}
+                {g.writingTips && g.writingTips.length > 0 && (
+                  <div>
+                    <div className="text-xs font-medium text-gray-500 mb-1">Writing Tips</div>
+                    <ul className="text-xs text-gray-600 space-y-0.5">{g.writingTips.slice(0, 2).map((t, i) => <li key={i}>💡 {t}</li>)}</ul>
+                  </div>
+                )}
+                <button onClick={() => { setGenre(g.id); setTab('write') }}
+                  className="w-full mt-3 py-2 text-sm font-medium text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors">
+                  Write in {g.name}
+                </button>
+              </div>
+            ))}
+            {genres.length === 0 && <p className="text-gray-400 col-span-full text-center py-12">Loading genres...</p>}
+          </div>
+        )}
+
+        {/* ═══ COLLABORATE TAB ═══ */}
+        {tab === 'collaborate' && (
+          <div className="space-y-3">
+            {collaborations.length === 0 ? (
+              <div className="text-center py-16 text-gray-400">
+                <Users className="w-12 h-12 mx-auto mb-3 opacity-40" />
+                <p>No active collaborations</p>
+                <p className="text-sm mt-1">Invite others to co-write stories with you</p>
+              </div>
+            ) : collaborations.map(c => (
+              <div key={c.id} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <div>
+                    <h3 className="font-bold text-gray-900">{c.storyTitle}</h3>
+                    <div className="text-xs text-gray-500 capitalize">Role: {c.role} &middot; {c.contributions} contributions</div>
+                  </div>
+                  <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full capitalize">{c.role}</span>
+                </div>
+                <div className="flex items-center gap-3 text-xs text-gray-400">
+                  <span>Joined: {new Date(c.joinedAt).toLocaleDateString()}</span>
+                  <span>&middot;</span>
+                  <span>Last active: {new Date(c.lastActive).toLocaleDateString()}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )

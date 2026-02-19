@@ -77,15 +77,12 @@ export default function ImagePlaygroundPage() {
     setIsGenerating(true)
     
     try {
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3005'
-      const response = await fetch(`${backendUrl}/api/media/generate-image`, {
+      const response = await fetch('/api/lab/image-generation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt,
-          style: selectedStyle === 'realistic' ? 'natural' : 'vivid',
-          size: '1024x1024',
-          quality: 'standard',
+          style: selectedStyle,
         })
       })
 
@@ -94,8 +91,7 @@ export default function ImagePlaygroundPage() {
       }
 
       const data = await response.json()
-      // media-service returns { images: [{ url, revisedPrompt }] }
-      const imageUrl = data.images?.[0]?.url
+      const imageUrl = data.image
       if (imageUrl) {
         setGeneratedImage(imageUrl)
       } else {

@@ -593,4 +593,64 @@ router.delete('/canvas-state/:key', async (req, res) => {
   }
 });
 
+// ── GET /api/user/preferences/tool-state/:toolId ─────────────────
+// Load state for a specific tool (history, favorites, settings, etc.)
+router.get('/tool-state/:toolId', async (req, res) => {
+  try {
+    const { toolId } = req.params;
+    if (!toolId || typeof toolId !== 'string') {
+      return res.status(400).json({ success: false, message: 'toolId is required' });
+    }
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const toolState = prefs ? safeJsonParse(prefs.toolState, {}) : {};
+    const data = toolState[toolId] || {};
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[user-preferences] tool-state GET error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to load tool state' });
+  }
+});
+
+// ── PUT /api/user/preferences/tool-state/:toolId ─────────────────
+// Save state for a specific tool (merges with existing state)
+router.put('/tool-state/:toolId', async (req, res) => {
+  try {
+    const { toolId } = req.params;
+    if (!toolId || typeof toolId !== 'string') {
+      return res.status(400).json({ success: false, message: 'toolId is required' });
+    }
+
+    const body = req.body || {};
+
+    const prefs = await prisma.userPreferences.findUnique({
+      where: { userId: req.userId },
+    });
+
+    const toolState = prefs ? safeJsonParse(prefs.toolState, {}) : {};
+    const current = toolState[toolId] || {};
+
+    // Merge new data into existing tool state
+    toolState[toolId] = { ...current, ...body };
+
+    await prisma.userPreferences.upsert({
+      where: { userId: req.userId },
+      update: { toolState: JSON.stringify(toolState) },
+      create: {
+        userId: req.userId,
+        toolState: JSON.stringify(toolState),
+      },
+    });
+
+    res.json({ success: true, message: 'Tool state saved' });
+  } catch (error) {
+    console.error('[user-preferences] tool-state PUT error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to save tool state' });
+  }
+});
+
 export default router;

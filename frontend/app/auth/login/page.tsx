@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import OAuthButtons from '@/components/auth/OAuthButtons';
 
 function LoginPageContent() {
   const [formData, setFormData] = useState({
@@ -23,6 +24,17 @@ function LoginPageContent() {
 
   // Get success message from URL parameters (e.g., after successful signup)
   const successMessage = searchParams.get('message');
+
+  // Get OAuth error from URL parameters
+  const oauthError = searchParams.get('error');
+  const oauthErrorMessages: Record<string, string> = {
+    invalid_state: 'Authentication session expired. Please try again.',
+    no_code: 'Authorization was denied. Please try again.',
+    token_exchange_failed: 'Could not complete sign-in. Please try again.',
+    no_email: 'No email address found on your account. Please use email/password sign-in.',
+    oauth_failed: 'Sign-in failed. Please try again or use email/password.',
+  };
+  const oauthErrorMessage = oauthError ? oauthErrorMessages[oauthError] || 'Sign-in failed. Please try again.' : null;
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -104,9 +116,9 @@ function LoginPageContent() {
           )}
 
           {/* Error Message */}
-          {state.error && (
+          {(state.error || oauthErrorMessage) && (
             <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-3 shadow-sm">
-              <p className="text-red-800 text-center text-sm font-medium">{state.error}</p>
+              <p className="text-red-800 text-center text-sm font-medium">{state.error || oauthErrorMessage}</p>
             </div>
           )}
 
@@ -199,6 +211,8 @@ function LoginPageContent() {
                 )}
               </button>
             </form>
+
+            <OAuthButtons redirect={searchParams.get('redirect') || undefined} />
 
             <div className="mt-4 text-center">
               <p className="text-sm text-neural-600">
