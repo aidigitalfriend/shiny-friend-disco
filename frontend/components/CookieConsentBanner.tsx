@@ -26,55 +26,80 @@ const ACCEPT_ALL: CookiePreferences = {
 };
 
 /* ───────────────────────────────────────────────────────────────
-   API helpers
+   Persistence helpers — client-side first, API backup
+   Cookie + localStorage ensures consent persists across refreshes.
    ─────────────────────────────────────────────────────────────── */
+const CONSENT_COOKIE = 'cookie_consent';
+const CONSENT_LS_KEY = 'cookie_consent_prefs';
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://api.onelastai.co';
 
-async function saveConsent(prefs: CookiePreferences): Promise<void> {
+function setClientCookie(name: string, value: string, days: number) {
+  const expires = new Date(Date.now() + days * 864e5).toUTCString();
+  // Use .onelastai.co domain in production so all subdomains can read it
+  const isProduction = typeof window !== 'undefined' &&
+    window.location.hostname.includes('onelastai.co');
+  const domainPart = isProduction ? '; domain=.onelastai.co' : '';
+  const securePart = isProduction ? '; Secure' : '';
+  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/${domainPart}; SameSite=Lax${securePart}`;
+}
+
+function getClientCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie
+    .split('; ')
+    .find((c) => c.startsWith(name + '='));
+  return match ? decodeURIComponent(match.split('=')[1]) : null;
+}
+
+function parseConsentValue(val: string | null): CookiePreferences | null {
+  if (!val) return null;
   try {
-    await fetch(`${API_BASE}/api/cookie-consent`, {
+    const obj = JSON.parse(val);
+    if (typeof obj === 'object' && obj !== null && 'necessary' in obj) return obj;
+  } catch {
+    // Legacy string format
+  }
+  if (val === 'accepted') return ACCEPT_ALL;
+  return null;
+}
+
+async function saveConsent(prefs: CookiePreferences): Promise<void> {
+  const value = JSON.stringify(prefs);
+
+  // 1. Client-side cookie (365 days) — immediate, no network needed
+  setClientCookie(CONSENT_COOKIE, value, 365);
+
+  // 2. localStorage — survives cookie clearing
+  try { localStorage.setItem(CONSENT_LS_KEY, value); } catch { /* private browsing */ }
+
+  // 3. API backup (fire-and-forget) — sets httpOnly cookie server-side
+  try {
+    fetch(`${API_BASE}/api/cookie-consent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       body: JSON.stringify({ consent: prefs }),
-    });
-  } catch {
-    // Silently fail — cookie_consent cookie is the source of truth
-  }
+    }).catch(() => {});
+  } catch { /* silently fail */ }
 }
 
-async function loadConsent(): Promise<CookiePreferences | null> {
+function loadConsent(): CookiePreferences | null {
+  // 1. Check client cookie first (fastest, no async)
+  const cookieVal = getClientCookie(CONSENT_COOKIE);
+  const fromCookie = parseConsentValue(cookieVal);
+  if (fromCookie) return fromCookie;
+
+  // 2. Check localStorage fallback
   try {
-    const res = await fetch(`${API_BASE}/api/cookie-consent`, {
-      credentials: 'include',
-    });
-    const data = await res.json();
-    if (data?.consent) {
-      const parsed = typeof data.consent === 'string'
-        ? JSON.parse(data.consent)
-        : data.consent;
-      if (typeof parsed === 'object' && 'necessary' in parsed) return parsed;
-      // Legacy "accepted" string
-      if (parsed === 'accepted') return ACCEPT_ALL;
+    const lsVal = localStorage.getItem(CONSENT_LS_KEY);
+    const fromLS = parseConsentValue(lsVal);
+    if (fromLS) {
+      // Re-set the cookie since it was missing
+      setClientCookie(CONSENT_COOKIE, JSON.stringify(fromLS), 365);
+      return fromLS;
     }
-  } catch {
-    // Fall back to checking the raw cookie client-side
-    if (typeof document !== 'undefined') {
-      const match = document.cookie
-        .split('; ')
-        .find((c) => c.startsWith('cookie_consent='));
-      if (match) {
-        const val = decodeURIComponent(match.split('=')[1]);
-        try {
-          const obj = JSON.parse(val);
-          if (typeof obj === 'object' && 'necessary' in obj) return obj;
-          if (val === 'accepted') return ACCEPT_ALL;
-        } catch {
-          if (val === 'accepted') return ACCEPT_ALL;
-        }
-      }
-    }
-  }
+  } catch { /* private browsing */ }
+
   return null;
 }
 
@@ -143,23 +168,18 @@ export default function CookieConsentBanner() {
   const [prefs, setPrefs] = useState<CookiePreferences>(DEFAULT_PREFERENCES);
   const [saving, setSaving] = useState(false);
 
-  // Check existing consent on mount
+  // Check existing consent on mount (synchronous — reads cookie/localStorage)
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const existing = await loadConsent();
-      if (cancelled) return;
-      if (existing) {
-        // Already consented — don't show the banner
-        setPrefs(existing);
-        setVisible(false);
-      } else {
-        // No consent yet — show panel after 2 seconds
-        const timer = setTimeout(() => !cancelled && setVisible(true), 2000);
-        return () => clearTimeout(timer);
-      }
-    })();
-    return () => { cancelled = true; };
+    const existing = loadConsent();
+    if (existing) {
+      // Already consented — don't show the panel
+      setPrefs(existing);
+      setVisible(false);
+    } else {
+      // No consent yet — show panel after 2 seconds
+      const timer = setTimeout(() => setVisible(true), 2000);
+      return () => clearTimeout(timer);
+    }
   }, []);
 
   // Listen for "open-cookie-preferences" events (from cookie policy page)
