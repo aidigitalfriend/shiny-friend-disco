@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import ConditionalFooter from '@/components/ConditionalFooter';
+import CookieConsentBanner from '@/components/CookieConsentBanner';
 import RSCErrorBoundary from '@/components/RSCErrorBoundary';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { SubscriptionProvider } from '@/contexts/SubscriptionContext';
@@ -148,6 +149,9 @@ export default function RootLayout({
 
                 {/* Conditional Footer - Hidden on agent pages */}
                 <ConditionalFooter />
+
+                {/* Cookie Consent Banner - Global */}
+                <CookieConsentBanner />
               </RSCErrorBoundary>
             </SubscriptionProvider>
           </AuthProvider>

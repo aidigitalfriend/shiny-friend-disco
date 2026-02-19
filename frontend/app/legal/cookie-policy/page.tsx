@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { X, Cookie, Settings, Shield, Eye } from 'lucide-react';
+import { openCookiePreferences } from '@/components/CookieConsentBanner';
 
 interface ArticleReference {
   title: string;
@@ -792,7 +793,10 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                   You can manage your cookie preferences at any time:
                 </p>
                 <div className="bg-blue-50 rounded-xl p-6 border border-blue-200">
-                  <button className="w-full md:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">
+                  <button
+                    onClick={() => openCookiePreferences()}
+                    className="w-full md:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+                  >
                     Open Cookie Preferences
                   </button>
                   <p className="text-neural-600 text-sm mt-3">
