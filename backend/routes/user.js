@@ -14,6 +14,7 @@ const router = express.Router();
 
 /**
  * Resolve userId from request: tries header, body, then session cookie.
+ * Handles duplicate cookies (browser may accumulate old + new).
  * Returns userId string or null.
  */
 async function resolveUserId(req) {
@@ -21,11 +22,29 @@ async function resolveUserId(req) {
   const explicit = req.headers['x-user-id'] || req.body?.userId;
   if (explicit) return explicit;
 
-  // 2. Session cookie (HttpOnly) — also check expiry
-  const sessionId = req.cookies?.session_id || req.cookies?.sessionId;
-  if (sessionId) {
+  // 2. Session cookie (HttpOnly) — handle duplicates by trying last value first
+  let sessionId = req.cookies?.session_id || req.cookies?.sessionId;
+
+  // When browser sends duplicate cookies, cookie-parser picks the first.
+  // Parse raw Cookie header and try the LAST match (most recent login).
+  const rawCookie = req.headers.cookie || '';
+  const sidMatches = rawCookie.match(/session_id=([^;]+)/g);
+  const sessionIdMatches = rawCookie.match(/(?:^|;\s*)sessionId=([^;]+)/g);
+
+  const candidates = [];
+  if (sidMatches) {
+    for (const m of sidMatches) candidates.push(m.split('=')[1].trim());
+  }
+  if (sessionIdMatches) {
+    for (const m of sessionIdMatches) candidates.push(m.split('=').slice(1).join('=').trim());
+  }
+
+  // Try candidates from last to first (newest → oldest)
+  const tryOrder = [...new Set([...candidates.reverse(), sessionId].filter(Boolean))];
+
+  for (const sid of tryOrder) {
     const user = await db.prisma.user.findFirst({
-      where: { sessionId, sessionExpiry: { gt: new Date() } },
+      where: { sessionId: sid, sessionExpiry: { gt: new Date() } },
       select: { id: true },
     });
     if (user) return user.id;
@@ -639,14 +658,44 @@ router.get('/security/:userId', async (req, res) => {
 
     const sec = user.security; // UserSecurity relation (may be null)
 
+    // Build current session info from the request itself
+    const userAgent = req.headers['user-agent'] || 'Unknown';
+    const ipAddress = req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
+                      req.headers['x-real-ip'] ||
+                      req.connection?.remoteAddress || 'Unknown';
+
+    const currentSession = {
+      id: 'current',
+      createdAt: user.lastLoginAt || user.createdAt,
+      lastActivity: new Date().toISOString(),
+      ipAddress,
+      userAgent,
+      isCurrent: true,
+    };
+
+    // Build login history: combine stored history with lastLoginAt
+    const storedHistory = Array.isArray(sec?.loginHistory) ? sec.loginHistory : [];
+    // If no stored history but user has logged in, synthesize from lastLoginAt
+    const loginHistory = storedHistory.length > 0 ? storedHistory : (user.lastLoginAt ? [{
+      id: 'last-login',
+      date: user.lastLoginAt,
+      device: userAgent,
+      location: ipAddress,
+      status: 'success',
+      ip: ipAddress,
+    }] : []);
+
+    // Build trusted devices: combine stored devices with current device
+    const storedDevices = Array.isArray(sec?.trustedDevices) ? sec.trustedDevices : [];
+
     // Return security settings (never include actual password)
     const security = {
       twoFactorEnabled: user.twoFactorEnabled || sec?.twoFactorEnabled || false,
       lastPasswordChange: sec?.lastPasswordChange || user.createdAt,
-      activeSessions: 1, // Always 1 unless session tracking is extended
-      loginHistory: sec?.loginHistory || [],
+      activeSessions: [currentSession],
+      loginHistory,
       securityQuestions: false,
-      trustedDevices: sec?.trustedDevices || [],
+      trustedDevices: storedDevices,
       backupCodes: user.backupCodes || sec?.backupCodes || [],
       securityScore: calculateSecurityScore(user, sec),
     };

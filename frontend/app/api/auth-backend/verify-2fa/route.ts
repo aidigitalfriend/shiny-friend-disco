@@ -46,20 +46,30 @@ export async function POST(request: NextRequest) {
                               request.url.startsWith('https://');
           
           // Set both cookie names for compatibility
+          // Set cookies WITH domain to match backend and prevent duplicate cookies
+          const cookieDomain = isProduction ? '.onelastai.co' : undefined;
           nextResponse.cookies.set('sessionId', sessionId, {
             httpOnly: true,
             secure: isProduction,
             sameSite: 'lax',
-            maxAge: 7 * 24 * 60 * 60, // 7 days in seconds
+            maxAge: 7 * 24 * 60 * 60,
             path: '/',
+            ...(cookieDomain && { domain: cookieDomain }),
           });
           nextResponse.cookies.set('session_id', sessionId, {
             httpOnly: true,
             secure: isProduction,
             sameSite: 'lax',
-            maxAge: 7 * 24 * 60 * 60, // 7 days in seconds
+            maxAge: 7 * 24 * 60 * 60,
             path: '/',
+            ...(cookieDomain && { domain: cookieDomain }),
           });
+
+          // Clear stale hostname-scoped cookies (set without domain) to prevent duplicates
+          if (isProduction) {
+            nextResponse.headers.append('Set-Cookie', 'session_id=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
+            nextResponse.headers.append('Set-Cookie', 'sessionId=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
+          }
         } else {
           console.log('[auth-backend/verify-2fa] Could not parse sessionId from Set-Cookie');
         }

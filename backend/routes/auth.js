@@ -35,11 +35,18 @@ function setSessionCookies(res, req, sessionId, userData = {}) {
                       req.get('host')?.includes('onelastai.co');
   const cookieDomain = isProduction ? '.onelastai.co' : undefined;
 
-  // Clear any existing session cookies first
+  // Clear any existing session cookies first (both domain-scoped and hostname-scoped)
   res.clearCookie('session_id', { path: '/', domain: cookieDomain });
   res.clearCookie('sessionId', { path: '/', domain: cookieDomain });
   res.clearCookie('neural_link_session', { path: '/', domain: cookieDomain });
   res.clearCookie('neural_token', { path: '/', domain: cookieDomain });
+  // Also clear hostname-scoped cookies (set without domain by frontend proxy)
+  if (cookieDomain) {
+    res.clearCookie('session_id', { path: '/' });
+    res.clearCookie('sessionId', { path: '/' });
+    res.clearCookie('neural_link_session', { path: '/' });
+    res.clearCookie('neural_token', { path: '/' });
+  }
 
   const cookieOpts = {
     httpOnly: true,
@@ -90,6 +97,13 @@ function clearSessionCookies(res, req) {
   res.clearCookie('sessionId', { path: '/', domain: cookieDomain });
   res.clearCookie('neural_link_session', { path: '/', domain: cookieDomain });
   res.clearCookie('neural_token', { path: '/', domain: cookieDomain });
+  // Also clear hostname-scoped cookies (set without domain by frontend proxy)
+  if (cookieDomain) {
+    res.clearCookie('session_id', { path: '/' });
+    res.clearCookie('sessionId', { path: '/' });
+    res.clearCookie('neural_link_session', { path: '/' });
+    res.clearCookie('neural_token', { path: '/' });
+  }
 }
 
 // Helper: resolve session ID from cookies (handles duplicates)

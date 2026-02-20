@@ -253,7 +253,7 @@ export default function SecuritySettingsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ currentPassword, newPassword }),
+        body: JSON.stringify({ userId: state.user?.id, currentPassword, newPassword }),
       });
 
       const data = await res.json();
@@ -285,6 +285,7 @@ export default function SecuritySettingsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
+        body: JSON.stringify({ userId: state.user?.id }),
       });
 
       const data = await res.json();
@@ -338,7 +339,7 @@ export default function SecuritySettingsPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ password }),
+          body: JSON.stringify({ userId: state.user?.id, password }),
         });
 
         const data = await res.json();
@@ -380,7 +381,7 @@ export default function SecuritySettingsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ code: verificationCode }),
+        body: JSON.stringify({ userId: state.user?.id, code: verificationCode }),
       });
 
       const data = await res.json();
