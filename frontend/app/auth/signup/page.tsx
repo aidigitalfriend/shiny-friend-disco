@@ -53,9 +53,9 @@ function SignupPageContent() {
         return;
       }
 
+      // Redirect to email verification page with the email
       const redirectTo = searchParams.get('redirect') || '/dashboard/overview';
-      const loginUrl = `/auth/login?message=Account created successfully! Please sign in.${redirectTo !== '/dashboard/overview' ? `&redirect=${encodeURIComponent(redirectTo)}` : ''}`;
-      router.push(loginUrl);
+      router.push(`/auth/verify-email?email=${encodeURIComponent(email)}&redirect=${encodeURIComponent(redirectTo)}`);
     } catch (err) {
       setError('Failed to create account. Please try again.');
       console.error('Password signup error:', err);

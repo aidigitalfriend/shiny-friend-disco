@@ -11,6 +11,7 @@ function ConfirmResetForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
+  const email = searchParams.get('email');
   
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -21,10 +22,10 @@ function ConfirmResetForm() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!token) {
+    if (!token || !email) {
       setError('Invalid reset link. Please request a new password reset.');
     }
-  }, [token]);
+  }, [token, email]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +49,7 @@ function ConfirmResetForm() {
       const response = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, newPassword }),
+        body: JSON.stringify({ token, email, password: newPassword }),
       });
 
       const data = await response.json();
@@ -168,9 +169,9 @@ function ConfirmResetForm() {
 
               <button
                 type="submit"
-                disabled={loading || !token}
+                disabled={loading || !token || !email}
                 className={`w-full py-2.5 px-4 rounded-xl font-semibold transition-all duration-200 text-sm ${
-                  loading || !token
+                  loading || !token || !email
                     ? 'bg-neural-200 text-neural-400 cursor-not-allowed'
                     : 'bg-gradient-to-r from-brand-600 to-accent-500 text-white hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md'
                 }`}

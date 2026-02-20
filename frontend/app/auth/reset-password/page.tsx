@@ -20,7 +20,7 @@ export default function ResetPasswordPage() {
     setMessage('');
 
     try {
-      const response = await fetch('/api/auth/reset-password', {
+      const response = await fetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
@@ -29,7 +29,7 @@ export default function ResetPasswordPage() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage('Password reset link sent to your email!');
+        setMessage('If an account exists with this email, you will receive a password reset link.');
         setTimeout(() => router.push('/auth/login'), 3000);
       } else {
         setError(data.message || 'Failed to send reset email');

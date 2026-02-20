@@ -1553,7 +1553,7 @@ router.post('/forgot-password', async (req, res) => {
       });
 
       const BASE_URL = process.env.NEXTAUTH_URL || 'https://onelastai.co';
-      const resetUrl = `${BASE_URL}/auth/reset-password?token=${resetToken}&email=${encodeURIComponent(user.email)}`;
+      const resetUrl = `${BASE_URL}/auth/reset-password/confirm?token=${resetToken}&email=${encodeURIComponent(user.email)}`;
 
       sendPasswordResetEmail(user.email, user.name, resetUrl).catch(err =>
         console.error('[EMAIL] Password reset email failed:', err.message)
