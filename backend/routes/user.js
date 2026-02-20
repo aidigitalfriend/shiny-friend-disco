@@ -688,6 +688,39 @@ router.get('/security/:userId', async (req, res) => {
     // Build trusted devices: combine stored devices with current device
     const storedDevices = Array.isArray(sec?.trustedDevices) ? sec.trustedDevices : [];
 
+    // Parse user-agent into device info
+    const uaLower = (userAgent || '').toLowerCase();
+    const isMobile = /mobile|android|iphone|ipad/i.test(userAgent);
+    const deviceType = isMobile ? (/tablet|ipad/i.test(userAgent) ? 'tablet' : 'mobile') : 'desktop';
+    let deviceBrowser = 'Unknown';
+    if (uaLower.includes('chrome') && !uaLower.includes('edg')) deviceBrowser = 'Chrome';
+    else if (uaLower.includes('safari') && !uaLower.includes('chrome')) deviceBrowser = 'Safari';
+    else if (uaLower.includes('firefox')) deviceBrowser = 'Firefox';
+    else if (uaLower.includes('edg')) deviceBrowser = 'Edge';
+    let deviceOS = 'Unknown';
+    if (uaLower.includes('mac')) deviceOS = 'macOS';
+    else if (uaLower.includes('windows')) deviceOS = 'Windows';
+    else if (uaLower.includes('linux')) deviceOS = 'Linux';
+    else if (uaLower.includes('android')) deviceOS = 'Android';
+    else if (uaLower.includes('iphone') || uaLower.includes('ipad')) deviceOS = 'iOS';
+
+    const currentDevice = {
+      id: 'current-device',
+      name: `${deviceOS} — ${deviceBrowser}`,
+      type: deviceType,
+      browser: deviceBrowser,
+      os: deviceOS,
+      location: ipAddress,
+      lastSeen: new Date().toISOString(),
+      current: true,
+    };
+
+    // Merge: keep stored devices, replace or add current device
+    const hasCurrentMarked = storedDevices.some(d => d.current || d.id === 'current-device');
+    const trustedDevices = hasCurrentMarked
+      ? storedDevices.map(d => (d.current || d.id === 'current-device') ? { ...currentDevice, id: d.id } : d)
+      : [currentDevice, ...storedDevices];
+
     // Return security settings (never include actual password)
     const security = {
       twoFactorEnabled: user.twoFactorEnabled || sec?.twoFactorEnabled || false,
@@ -695,7 +728,7 @@ router.get('/security/:userId', async (req, res) => {
       activeSessions: [currentSession],
       loginHistory,
       securityQuestions: false,
-      trustedDevices: storedDevices,
+      trustedDevices,
       backupCodes: user.backupCodes || sec?.backupCodes || [],
       securityScore: calculateSecurityScore(user, sec),
     };

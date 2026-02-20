@@ -944,17 +944,17 @@ use one of these codes to sign in.
                           
                           {/* Backup Codes - Show immediately during setup */}
                           {backupCodes.length > 0 && (
-                            <div className="p-4 bg-amber-50 border-2 border-amber-200 rounded-lg">
+                            <div className="p-4 bg-amber-50 dark:bg-amber-900/30 border-2 border-amber-200 dark:border-amber-700 rounded-lg">
                               <div className="flex items-start mb-3">
-                                <ExclamationTriangleIcon className="w-5 h-5 text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
+                                <ExclamationTriangleIcon className="w-5 h-5 text-amber-600 dark:text-amber-400 mr-2 mt-0.5 flex-shrink-0" />
                                 <div>
-                                  <p className="font-medium text-amber-900">Save Your Backup Codes</p>
-                                  <p className="text-sm text-amber-700">Store these codes in a safe place. Each code can only be used once.</p>
+                                  <p className="font-medium text-amber-900 dark:text-amber-200">Save Your Backup Codes</p>
+                                  <p className="text-sm text-amber-700 dark:text-amber-300">Store these codes in a safe place. Each code can only be used once.</p>
                                 </div>
                               </div>
                               <div className="grid grid-cols-2 gap-2 mb-3">
                                 {backupCodes.map((code, index) => (
-                                  <div key={index} className="px-3 py-2 bg-white border border-amber-200 rounded font-mono text-sm text-center">
+                                  <div key={index} className="px-3 py-2 bg-white dark:bg-neural-800 border border-amber-200 dark:border-amber-700 rounded font-mono text-sm text-center text-neural-900 dark:text-neural-100">
                                     {code}
                                   </div>
                                 ))}
@@ -1041,14 +1041,14 @@ use one of these codes to sign in.
                           )}
 
                           {showBackupCodes && backupCodes.length > 0 && (
-                            <div className="p-6 bg-yellow-50 rounded-lg">
+                            <div className="p-6 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
                               <div className="flex items-start mb-4">
-                                <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600 mr-2 flex-shrink-0 mt-0.5" />
+                                <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5" />
                                 <div>
-                                  <p className="font-medium text-yellow-900">
+                                  <p className="font-medium text-yellow-900 dark:text-yellow-200">
                                     Save these backup codes
                                   </p>
-                                  <p className="text-sm text-yellow-700">
+                                  <p className="text-sm text-yellow-700 dark:text-yellow-300">
                                     Store them in a safe place. Each code can
                                     only be used once.
                                   </p>
@@ -1056,16 +1056,16 @@ use one of these codes to sign in.
                               </div>
 
                               {/* Backup codes grid with clear visibility */}
-                              <div className="grid grid-cols-2 gap-3 bg-white p-4 rounded-lg border border-neural-200 mb-4">
+                              <div className="grid grid-cols-2 gap-3 bg-white dark:bg-neural-800 p-4 rounded-lg border border-neural-200 dark:border-neural-600 mb-4">
                                 {backupCodes.map((code, index) => (
                                   <div
                                     key={index}
-                                    className="flex items-center justify-between p-3 bg-neural-50 rounded-lg border border-neural-100"
+                                    className="flex items-center justify-between p-3 bg-neural-50 dark:bg-neural-700 rounded-lg border border-neural-100 dark:border-neural-600"
                                   >
-                                    <span className="text-xs text-neural-500 mr-2">
+                                    <span className="text-xs text-neural-500 dark:text-neural-400 mr-2">
                                       {index + 1}.
                                     </span>
-                                    <code className="text-sm font-mono font-bold text-neural-900 tracking-wider select-all">
+                                    <code className="text-sm font-mono font-bold text-neural-900 dark:text-neural-100 tracking-wider select-all">
                                       {code}
                                     </code>
                                   </div>
@@ -1083,7 +1083,7 @@ use one of these codes to sign in.
                                 </button>
                                 <button
                                   onClick={handleCopyBackupCodes}
-                                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-neural-100 text-neural-700 rounded-lg hover:bg-neural-200 transition-colors font-medium"
+                                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-neural-100 dark:bg-neural-700 text-neural-700 dark:text-neural-200 rounded-lg hover:bg-neural-200 dark:hover:bg-neural-600 transition-colors font-medium"
                                 >
                                   <DocumentDuplicateIcon className="w-5 h-5" />
                                   Copy All
@@ -1098,11 +1098,11 @@ use one of these codes to sign in.
                 </div>
 
                 {/* Trusted Devices */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+                <div className="bg-white dark:bg-neural-800 rounded-2xl p-8 shadow-sm border border-neural-100 dark:border-neural-700">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center">
                       <ShieldCheckIcon className="w-6 h-6 text-brand-500 mr-3" />
-                      <h3 className="text-xl font-semibold text-neural-900">
+                      <h3 className="text-xl font-semibold text-neural-900 dark:text-neural-100">
                         Trusted Devices
                       </h3>
                     </div>
@@ -1133,30 +1133,30 @@ use one of these codes to sign in.
                           key={device.id}
                           className={`p-4 border rounded-lg ${
                             device.current
-                              ? 'border-brand-200 bg-brand-50'
-                              : 'border-neural-100'
+                              ? 'border-brand-200 dark:border-brand-700 bg-brand-50 dark:bg-brand-900/30'
+                              : 'border-neural-100 dark:border-neural-700'
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center">
-                              <div className="p-2 bg-neural-100 rounded-lg mr-4">
+                              <div className="p-2 bg-neural-100 dark:bg-neural-700 rounded-lg mr-4">
                                 {getDeviceIcon(device.type)}
                               </div>
                               <div>
                                 <div className="flex items-center">
-                                  <h4 className="font-medium text-neural-900">
+                                  <h4 className="font-medium text-neural-900 dark:text-neural-100">
                                     {device.name}
                                   </h4>
                                   {device.current && (
-                                    <span className="ml-2 px-2 py-1 text-xs bg-brand-100 text-brand-700 rounded-full">
+                                    <span className="ml-2 px-2 py-1 text-xs bg-brand-100 dark:bg-brand-800 text-brand-700 dark:text-brand-300 rounded-full">
                                       Current
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-sm text-neural-600">
+                                <p className="text-sm text-neural-600 dark:text-neural-400">
                                   {device.browser} • {device.location}
                                 </p>
-                                <p className="text-xs text-neural-500">
+                                <p className="text-xs text-neural-500 dark:text-neural-500">
                                   Last seen {formatDateTime(device.lastSeen)}
                                 </p>
                               </div>
