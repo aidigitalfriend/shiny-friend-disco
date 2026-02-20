@@ -204,21 +204,34 @@ function VerifyEmailContent() {
             </div>
 
             {/* Terms & Privacy checkbox */}
-            <div className="flex items-start gap-2 mb-4">
-              <input
-                id="terms"
-                type="checkbox"
-                checked={agreedToTerms}
-                onChange={(e) => setAgreedToTerms(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-neural-300 dark:border-neural-500 text-brand-600 focus:ring-brand-500 cursor-pointer accent-brand-600"
-              />
-              <label htmlFor="terms" className="text-xs text-neural-600 dark:text-neural-400 cursor-pointer leading-relaxed">
+            <div className="flex items-start gap-3 mb-4">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={agreedToTerms}
+                onClick={() => setAgreedToTerms(!agreedToTerms)}
+                className={`mt-0.5 flex-shrink-0 h-5 w-5 rounded border-2 flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                  agreedToTerms
+                    ? 'bg-brand-600 border-brand-600 text-white'
+                    : 'bg-transparent border-neural-400 dark:border-neural-300 hover:border-brand-500'
+                }`}
+              >
+                {agreedToTerms && (
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+              </button>
+              <label
+                onClick={() => setAgreedToTerms(!agreedToTerms)}
+                className="text-sm text-neural-300 dark:text-neural-300 cursor-pointer leading-relaxed select-none"
+              >
                 I agree to the{' '}
-                <Link href="/legal/privacy-policy" target="_blank" className="text-brand-600 hover:text-brand-700 font-semibold underline">
+                <Link href="/legal/privacy-policy" target="_blank" className="text-brand-400 hover:text-brand-300 font-semibold underline" onClick={(e) => e.stopPropagation()}>
                   Privacy Policy
                 </Link>{' '}
                 and{' '}
-                <Link href="/legal/terms-of-service" target="_blank" className="text-brand-600 hover:text-brand-700 font-semibold underline">
+                <Link href="/legal/terms-of-service" target="_blank" className="text-brand-400 hover:text-brand-300 font-semibold underline" onClick={(e) => e.stopPropagation()}>
                   Terms of Service
                 </Link>
               </label>
