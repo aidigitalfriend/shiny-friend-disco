@@ -143,17 +143,17 @@ function Verify2FAContent() {
 
   if (!tempToken || !userId) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-accent-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-accent-50 dark:from-dark-base dark:via-dark-base dark:to-dark-base flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-gray-600">Redirecting to login...</p>
+          <p className="text-gray-600 dark:text-neural-400">Redirecting to login...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-accent-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-accent-50 dark:from-dark-base dark:via-dark-base dark:to-dark-base flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         {/* Header with Logo */}
         <div className="text-center">
@@ -170,7 +170,7 @@ function Verify2FAContent() {
           
           {/* Shield Icon */}
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-brand-100 rounded-full flex items-center justify-center">
+            <div className="w-16 h-16 bg-brand-100 dark:bg-brand-900/40 rounded-full flex items-center justify-center">
               <ShieldCheckIcon className="w-8 h-8 text-brand-600" />
             </div>
           </div>
@@ -178,20 +178,20 @@ function Verify2FAContent() {
           <h1 className="text-3xl font-bold bg-gradient-to-r from-brand-600 to-accent-500 bg-clip-text text-transparent mb-2">
             Two-Factor Authentication
           </h1>
-          <p className="text-neural-600 text-lg">
+          <p className="text-neural-600 dark:text-neural-400 text-lg">
             Enter the 6-digit code from your authenticator app
           </p>
         </div>
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-            <p className="text-red-800 text-center font-medium">{error}</p>
+          <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
+            <p className="text-red-800 dark:text-red-300 text-center font-medium">{error}</p>
           </div>
         )}
 
         {/* Verification Form */}
-        <div className="bg-white rounded-xl shadow-lg border border-neural-200 p-8">
+        <div className="bg-white dark:bg-dark-elevated rounded-xl shadow-lg border border-neural-200 dark:border-neural-700 p-8">
           <form id="verify-form" onSubmit={handleSubmit} className="space-y-6">
             {/* 6-Digit Code Input */}
             <div className="flex justify-center gap-3" role="group" aria-label="6-digit verification code">
@@ -207,8 +207,8 @@ function Verify2FAContent() {
                   onKeyDown={(e) => handleKeyDown(index, e)}
                   onPaste={index === 0 ? handlePaste : undefined}
                   aria-label={`Digit ${index + 1} of 6`}
-                  className="w-12 h-14 text-center text-2xl font-bold border-2 border-neural-300 rounded-lg 
-                           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500
+                  className="w-12 h-14 text-center text-2xl font-bold border-2 border-neural-300 dark:border-neural-500 rounded-lg 
+                           dark:bg-dark-base dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500
                            transition-all duration-200"
                   disabled={isSubmitting}
                 />
@@ -221,7 +221,7 @@ function Verify2FAContent() {
               disabled={isSubmitting || code.join('').length !== 6}
               className={`w-full py-3 px-4 rounded-lg font-medium transition-all duration-200 ${
                 isSubmitting || code.join('').length !== 6
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  ? 'bg-gray-300 dark:bg-neural-700 text-gray-500 dark:text-neural-500 cursor-not-allowed'
                   : 'bg-gradient-to-r from-brand-600 to-accent-500 text-white hover:from-brand-700 hover:to-accent-600 transform hover:scale-105'
               }`}
             >
@@ -237,7 +237,7 @@ function Verify2FAContent() {
           </form>
 
           {/* Help Text */}
-          <div className="mt-6 text-center text-sm text-neural-500">
+          <div className="mt-6 text-center text-sm text-neural-500 dark:text-neural-400">
             <p>Open your authenticator app (Google Authenticator, Authy, etc.)</p>
             <p>and enter the 6-digit code shown for One Last AI</p>
           </div>
@@ -255,7 +255,7 @@ function Verify2FAContent() {
         </div>
 
         {/* Recovery Options */}
-        <div className="text-center text-sm text-neural-500">
+        <div className="text-center text-sm text-neural-500 dark:text-neural-400">
           <p>
             Lost access to your authenticator?{' '}
             <Link href="/auth/recovery" className="text-brand-600 hover:text-brand-700">
@@ -272,10 +272,10 @@ export default function Verify2FAPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-accent-50 flex items-center justify-center">
+        <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-accent-50 dark:from-dark-base dark:via-dark-base dark:to-dark-base flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <div className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-gray-600">Loading...</p>
+            <p className="text-gray-600 dark:text-neural-400">Loading...</p>
           </div>
         </div>
       }
