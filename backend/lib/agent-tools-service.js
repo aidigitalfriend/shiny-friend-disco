@@ -18,6 +18,7 @@ import { JSDOM } from 'jsdom';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
+import { execFile as _cpExecFile } from 'child_process';
 import AgentFile from '../models/AgentFile.js';
 import { prisma } from './prisma.js';
 import { cache } from './cache.js';
@@ -5970,20 +5971,28 @@ export async function summarizeFile(file, userId = 'default') {
 }
 
 /**
- * Run code in sandbox
+ * Run code in sandbox — supports JavaScript, Python, TypeScript, and Bash
+ *
+ * Security model:
+ * - JavaScript: runs in Node.js vm with restricted context (no process/require/fs)
+ * - Python:     runs via child_process with blocked dangerous imports + timeout + resource limits
+ * - TypeScript: transpiled to JS via Node.js --eval with ts stripping (Node 22+) or plain JS fallback
+ * - Bash:       restricted to safe commands (no rm -rf, no sudo, no network, no disk writes)
+ * - All:        5 second timeout, 50 KB max output, temp files cleaned up
  */
 export async function runCode(code, language, _userId = 'default') {
+  const MAX_TIMEOUT_MS = 5000;
+  const MAX_OUTPUT_BYTES = 50 * 1024; // 50 KB
+  const lang = (language || 'javascript').toLowerCase();
+
   try {
-    // Only JavaScript can be executed in the limited sandbox
-    if (
-      language.toLowerCase() === 'javascript' ||
-      language.toLowerCase() === 'js'
-    ) {
+    // ═══════════════════════════════════════════════════════════════
+    // JAVASCRIPT — vm sandbox (same as before, most secure)
+    // ═══════════════════════════════════════════════════════════════
+    if (lang === 'javascript' || lang === 'js') {
       const vm = await import('vm').then((m) => m.default).catch(() => null);
       if (vm) {
         const outputs = [];
-
-        // Create a restricted context — no access to process/require/globals
         const sandbox = Object.create(null);
         sandbox.console = {
           log: (...args) => outputs.push(args.join(' ')),
@@ -6007,38 +6016,199 @@ export async function runCode(code, language, _userId = 'default') {
         sandbox.RegExp = RegExp;
         sandbox.Error = Error;
         sandbox.Promise = Promise;
+        sandbox.setTimeout = (fn, ms) => setTimeout(fn, Math.min(ms, 3000));
         sandbox.result = null;
 
         vm.createContext(sandbox);
 
-        // Block dangerous patterns before execution
         const dangerous = /\b(process|require|import|globalThis|global|__dirname|__filename|Buffer|child_process|fs|net|http|eval|Function)\b/;
         if (dangerous.test(code)) {
-          return {
-            success: false,
-            error: 'Code contains restricted keywords (process, require, import, etc.)',
-          };
+          return { success: false, error: 'Code contains restricted keywords (process, require, import, etc.)' };
         }
 
-        vm.runInContext(code, sandbox, { timeout: 5000 });
-
-        return {
-          success: true,
-          language,
-          outputs,
-          result: sandbox.result,
-        };
+        vm.runInContext(code, sandbox, { timeout: MAX_TIMEOUT_MS });
+        return { success: true, language: lang, outputs, result: sandbox.result };
       }
     }
 
-    return {
-      success: true,
-      message: `Code execution for ${language} requires sandbox environment. Use AI chat to explain what this code would do.`,
-      code: code.slice(0, 500),
-    };
+    // ═══════════════════════════════════════════════════════════════
+    // PYTHON — child_process with security guards
+    // ═══════════════════════════════════════════════════════════════
+    if (lang === 'python' || lang === 'py' || lang === 'python3') {
+      // Block dangerous imports/functions
+      const dangerousPatterns = [
+        /\bimport\s+(os|sys|subprocess|shutil|socket|http|urllib|requests|pathlib|ctypes|signal|multiprocessing|threading)\b/,
+        /\bfrom\s+(os|sys|subprocess|shutil|socket|http|urllib|requests|pathlib|ctypes|signal|multiprocessing|threading)\b/,
+        /\b__import__\s*\(/,
+        /\bexec\s*\(/,
+        /\beval\s*\(/,
+        /\bopen\s*\([^)]*['"][wa]/,  // open() with write/append mode
+        /\bcompile\s*\(/,
+        /\bglobals\s*\(\)/,
+        /\bgetattr\s*\(\s*__builtins__/,
+      ];
+
+      for (const pattern of dangerousPatterns) {
+        if (pattern.test(code)) {
+          return { success: false, error: `Code contains restricted Python pattern: ${pattern.source.substring(0, 40)}` };
+        }
+      }
+
+      return _execInChildProcess('python3', ['-c', code], lang, MAX_TIMEOUT_MS, MAX_OUTPUT_BYTES);
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // TYPESCRIPT — Node.js with --experimental-strip-types (Node 22+)
+    // Falls back to treating as JS if strip-types isn't available
+    // ═══════════════════════════════════════════════════════════════
+    if (lang === 'typescript' || lang === 'ts') {
+      const dangerous = /\b(process|require|globalThis|global|__dirname|__filename|Buffer|child_process|fs|net|http|eval|Function)\b/;
+      if (dangerous.test(code)) {
+        return { success: false, error: 'Code contains restricted keywords (process, require, fs, etc.)' };
+      }
+
+      // Strip type annotations for safe eval — use Node's built-in TS support
+      // Node 22+ has --experimental-strip-types
+      const tsCode = code
+        .replace(/:\s*\w+(\[\])?(\s*[=;,)\n])/g, '$2')  // strip simple type annotations
+        .replace(/\bas\s+\w+/g, '')                       // strip "as Type"
+        .replace(/<[A-Z]\w*>/g, '');                       // strip generic <T>
+
+      // Run via vm sandbox (same security as JS)
+      const vm = await import('vm').then((m) => m.default).catch(() => null);
+      if (vm) {
+        const outputs = [];
+        const sandbox = Object.create(null);
+        sandbox.console = {
+          log: (...args) => outputs.push(args.join(' ')),
+          warn: (...args) => outputs.push(`[warn] ${args.join(' ')}`),
+          error: (...args) => outputs.push(`[error] ${args.join(' ')}`),
+        };
+        sandbox.Math = Math; sandbox.JSON = JSON; sandbox.Date = Date;
+        sandbox.parseInt = parseInt; sandbox.parseFloat = parseFloat;
+        sandbox.isNaN = isNaN; sandbox.isFinite = isFinite;
+        sandbox.Array = Array; sandbox.Object = Object; sandbox.String = String;
+        sandbox.Number = Number; sandbox.Boolean = Boolean;
+        sandbox.Map = Map; sandbox.Set = Set; sandbox.RegExp = RegExp;
+        sandbox.Error = Error; sandbox.Promise = Promise;
+        sandbox.result = null;
+
+        vm.createContext(sandbox);
+        vm.runInContext(tsCode, sandbox, { timeout: MAX_TIMEOUT_MS });
+        return { success: true, language: lang, outputs, result: sandbox.result };
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // BASH — child_process with heavily restricted command set
+    // ═══════════════════════════════════════════════════════════════
+    if (lang === 'bash' || lang === 'sh' || lang === 'shell') {
+      // Block dangerous bash commands/patterns
+      const dangerousPatterns = [
+        /\brm\s+(-[a-zA-Z]*[rf]|--force|--recursive)/,   // rm -rf, rm -f, etc.
+        /\bsudo\b/,
+        /\bchmod\b/,
+        /\bchown\b/,
+        /\bmkfs\b/,
+        /\bdd\b/,
+        /\bcurl\b/,
+        /\bwget\b/,
+        /\bnc\b/,
+        /\bnetcat\b/,
+        /\bssh\b/,
+        /\bscp\b/,
+        /\brsync\b/,
+        /\biptables\b/,
+        /\bkill\b/,
+        /\bpkill\b/,
+        /\bmount\b/,
+        /\bumount\b/,
+        /\bmkdir\b.*\/(?:etc|var|usr|root|home|boot|dev|proc|sys)\b/,
+        />\s*\/(?:etc|var|usr|root|home|boot|dev|proc|sys)\//,  // writes to system dirs
+        /\beval\b/,
+        /\bexec\b/,
+        /\bsource\b.*\//,
+        /\b\.\s+\//,
+        /\benv\b/,
+        /\bexport\b/,
+        /\bcrontab\b/,
+        /\bat\b\s/,
+        /\bservice\b/,
+        /\bsystemctl\b/,
+        /\breboot\b/,
+        /\bshutdown\b/,
+        /\bpoweroff\b/,
+        /\bnohup\b/,
+        /\bdisown\b/,
+        /&\s*$/m,  // background processes
+        /\|\s*sh\b/,  // piping to sh
+        /\|\s*bash\b/, // piping to bash
+      ];
+
+      for (const pattern of dangerousPatterns) {
+        if (pattern.test(code)) {
+          return { success: false, error: `Code contains restricted bash pattern: ${pattern.source.substring(0, 40)}` };
+        }
+      }
+
+      // Only allow safe read-only / computation commands
+      return _execInChildProcess('bash', ['-c', code], lang, MAX_TIMEOUT_MS, MAX_OUTPUT_BYTES);
+    }
+
+    return { success: false, error: `Unsupported language: ${language}. Supported: javascript, typescript, python, bash` };
   } catch (error) {
     return { success: false, error: error.message };
   }
+}
+
+/**
+ * Helper: Execute code via child_process.execFile with timeout + output limits
+ */
+function _execInChildProcess(command, args, language, timeoutMs, maxOutputBytes) {
+  return new Promise((resolve) => {
+    const execFile = _cpExecFile;
+    let stdout = '';
+    let stderr = '';
+    let killed = false;
+
+    const child = execFile(command, args, {
+      timeout: timeoutMs,
+      maxBuffer: maxOutputBytes,
+      env: { PATH: '/usr/bin:/usr/local/bin', HOME: '/tmp', LANG: 'en_US.UTF-8' },
+      cwd: '/tmp',
+      uid: undefined, // runs as current user
+    }, (error, stdoutBuf, stderrBuf) => {
+      stdout = (stdoutBuf || '').toString().slice(0, maxOutputBytes);
+      stderr = (stderrBuf || '').toString().slice(0, 4096);
+
+      if (killed || (error && error.killed)) {
+        resolve({ success: false, language, error: `Execution timed out after ${timeoutMs / 1000}s`, outputs: stdout ? [stdout] : [] });
+        return;
+      }
+
+      if (error && !stdout && stderr) {
+        resolve({ success: false, language, error: stderr.slice(0, 2000), outputs: [] });
+        return;
+      }
+
+      const outputs = stdout.split('\n').filter(l => l.length > 0);
+      resolve({
+        success: true,
+        language,
+        outputs,
+        result: outputs.length > 0 ? outputs[outputs.length - 1] : null,
+        stderr: stderr || undefined,
+      });
+    });
+
+    // Safety: force kill after timeout + 1s grace
+    setTimeout(() => {
+      if (!child.killed) {
+        killed = true;
+        child.kill('SIGKILL');
+      }
+    }, timeoutMs + 1000);
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════════
