@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, LogOut } from 'lucide-react';
 
 function VerifyEmailContent() {
   const router = useRouter();
@@ -13,6 +13,7 @@ function VerifyEmailContent() {
   const redirect = searchParams.get('redirect') || '/dashboard/overview';
 
   const [code, setCode] = useState(['', '', '', '', '', '']);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [message, setMessage] = useState('');
@@ -37,10 +38,10 @@ function VerifyEmailContent() {
       inputRefs.current[index + 1]?.focus();
     }
 
-    // Auto-submit when all 6 digits entered
+    // Auto-submit when all 6 digits entered (only if terms agreed)
     if (value && index === 5) {
       const fullCode = newCode.join('');
-      if (fullCode.length === 6) {
+      if (fullCode.length === 6 && agreedToTerms) {
         handleVerify(fullCode);
       }
     }
@@ -67,6 +68,10 @@ function VerifyEmailContent() {
     const finalCode = verificationCode || code.join('');
     if (finalCode.length !== 6) {
       setError('Please enter the full 6-digit code');
+      return;
+    }
+    if (!agreedToTerms) {
+      setError('You must agree to the Privacy Policy and Terms of Service');
       return;
     }
 
@@ -198,11 +203,32 @@ function VerifyEmailContent() {
               ))}
             </div>
 
+            {/* Terms & Privacy checkbox */}
+            <div className="flex items-start gap-2 mb-4">
+              <input
+                id="terms"
+                type="checkbox"
+                checked={agreedToTerms}
+                onChange={(e) => setAgreedToTerms(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-neural-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+              />
+              <label htmlFor="terms" className="text-xs text-neural-600 cursor-pointer leading-relaxed">
+                I agree to the{' '}
+                <Link href="/legal/privacy-policy" target="_blank" className="text-brand-600 hover:text-brand-700 font-semibold underline">
+                  Privacy Policy
+                </Link>{' '}
+                and{' '}
+                <Link href="/legal/terms-of-service" target="_blank" className="text-brand-600 hover:text-brand-700 font-semibold underline">
+                  Terms of Service
+                </Link>
+              </label>
+            </div>
+
             <button
               onClick={() => handleVerify()}
-              disabled={loading || code.join('').length !== 6}
+              disabled={loading || code.join('').length !== 6 || !agreedToTerms}
               className={`w-full py-2.5 px-4 rounded-xl font-semibold transition-all duration-200 text-sm ${
-                loading || code.join('').length !== 6
+                loading || code.join('').length !== 6 || !agreedToTerms
                   ? 'bg-neural-200 text-neural-400 cursor-not-allowed'
                   : 'bg-gradient-to-r from-brand-600 to-accent-500 text-white hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md'
               }`}
@@ -229,18 +255,20 @@ function VerifyEmailContent() {
                   {resending ? 'Sending...' : 'Resend Code'}
                 </button>
               </p>
+              <p className="text-xs text-neural-500 mt-1">Check your spam/junk folder if you don&apos;t see it.</p>
             </div>
 
-            {/* Skip verification */}
-            <div className="mt-3 text-center">
-              <p className="text-xs text-neural-500">
-                You can also verify later from your account settings.
+            {/* Divider + Sign out */}
+            <div className="mt-4 pt-4 border-t border-neural-100 text-center">
+              <p className="text-xs text-neural-500 mb-2">
+                Can&apos;t verify or don&apos;t agree to the terms?
               </p>
               <Link
-                href={`/auth/login?redirect=${encodeURIComponent(redirect)}`}
-                className="text-sm text-neural-500 hover:text-neural-700 font-medium mt-1 inline-block"
+                href="/"
+                className="inline-flex items-center gap-1.5 text-sm text-red-500 hover:text-red-600 font-medium transition-colors"
               >
-                Skip for now → Sign in
+                <LogOut className="w-3.5 h-3.5" />
+                Sign out &amp; go back to homepage
               </Link>
             </div>
           </div>

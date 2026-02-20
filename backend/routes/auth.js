@@ -208,6 +208,14 @@ router.post('/login', async (req, res) => {
       console.error('[EMAIL] Login alert failed:', err.message)
     );
 
+    // Send welcome email on first ever login (createdAt ~ lastLoginAt means first login)
+    const timeSinceCreation = Date.now() - new Date(user.createdAt).getTime();
+    if (timeSinceCreation < 24 * 60 * 60 * 1000 && (!user.lastLoginAt || new Date(user.lastLoginAt).getTime() === new Date(user.createdAt).getTime())) {
+      sendWelcomeEmail(user.email, user.name).catch(err =>
+        console.error('[EMAIL] Welcome email failed:', err.message)
+      );
+    }
+
     res.json({
       success: true,
       message: 'Login successful',
@@ -324,10 +332,7 @@ router.post('/signup', async (req, res) => {
     // Successful signup — reset any lockout
     await recordSuccessfulAuth(email);
 
-    // Send welcome email + verification code (non-blocking)
-    sendWelcomeEmail(user.email, user.name || name).catch(err =>
-      console.error('[EMAIL] Welcome email failed:', err.message)
-    );
+    // Send verification code only (welcome email sent on first login)
     sendVerificationEmail(user.email, user.name || name, verificationCode).catch(err =>
       console.error('[EMAIL] Verification email failed:', err.message)
     );
