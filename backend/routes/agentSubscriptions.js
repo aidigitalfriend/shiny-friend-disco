@@ -6,6 +6,7 @@
 import express from 'express';
 import Stripe from 'stripe';
 import { prisma } from '../lib/prisma.js';
+import { sendPlanPurchaseEmail } from '../services/email.js';
 
 const router = express.Router();
 
@@ -176,6 +177,19 @@ router.post('/subscribe', async (req, res) => {
         status: 'active',
       },
     });
+
+    // Send plan purchase confirmation email (non-blocking)
+    const userRecord = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, name: true } });
+    if (userRecord?.email) {
+      sendPlanPurchaseEmail(userRecord.email, userRecord.name, {
+        planName: plan.charAt(0).toUpperCase() + plan.slice(1),
+        agentName: agentId === 'gencraft-pro' ? 'GenCraft Pro' : agentId,
+        price: prices[plan],
+        currency: 'USD',
+        expiryDate,
+        transactionId: subscription.id,
+      }).catch(err => console.error('[EMAIL] Plan purchase email failed:', err.message));
+    }
 
     res.status(201).json({
       success: true,

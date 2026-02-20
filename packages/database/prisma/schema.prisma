@@ -63,6 +63,8 @@ model User {
   lockUntil            DateTime?
   tempToken            String?
   tempTokenExpiry      DateTime?
+  emailVerificationCode   String?
+  emailVerificationExpiry DateTime?
   adminAccessToken     String?
   adminAccessExpiry    DateTime?
 

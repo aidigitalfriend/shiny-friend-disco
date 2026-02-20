@@ -12,6 +12,15 @@ import { TOTP } from 'otplib';
 import { prisma } from '../lib/prisma.js';
 import { ADMIN_EMAILS } from '../lib/auth-middleware.js';
 import { checkLockout, recordFailedAttempt, recordSuccessfulAuth } from '../lib/auth-lockout.js';
+import {
+  sendWelcomeEmail,
+  sendVerificationEmail,
+  sendLoginAlertEmail,
+  sendPasswordResetEmail,
+  sendPasswordChangedEmail,
+  parseLoginDetails,
+  notifyAdminNewUser,
+} from '../services/email.js';
 
 // JWT secret for neural_link_session cookie
 const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'one-last-ai-neural-link-jwt-secret-key';
@@ -193,6 +202,12 @@ router.post('/login', async (req, res) => {
     // Successful login — reset lockout
     await recordSuccessfulAuth(email);
 
+    // Send login alert email (non-blocking)
+    const loginDetails = parseLoginDetails(req);
+    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(err =>
+      console.error('[EMAIL] Login alert failed:', err.message)
+    );
+
     res.json({
       success: true,
       message: 'Login successful',
@@ -284,17 +299,23 @@ router.post('/signup', async (req, res) => {
       }
     });
 
+    // Generate 6-digit verification code
+    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const verificationExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 min
+
     // Generate session for auto-login after signup
     const sessionId = crypto.randomBytes(32).toString('hex');
     const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
-    // Update user with session
+    // Update user with session + verification code
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: {
         sessionId,
         sessionExpiry,
         lastLoginAt: new Date(),
+        emailVerificationCode: verificationCode,
+        emailVerificationExpiry: verificationExpiry,
       },
     });
 
@@ -302,6 +323,17 @@ router.post('/signup', async (req, res) => {
 
     // Successful signup — reset any lockout
     await recordSuccessfulAuth(email);
+
+    // Send welcome email + verification code (non-blocking)
+    sendWelcomeEmail(user.email, user.name || name).catch(err =>
+      console.error('[EMAIL] Welcome email failed:', err.message)
+    );
+    sendVerificationEmail(user.email, user.name || name, verificationCode).catch(err =>
+      console.error('[EMAIL] Verification email failed:', err.message)
+    );
+    notifyAdminNewUser({ name: user.name || name, email: user.email }).catch(err =>
+      console.error('[EMAIL] Admin new user notification failed:', err.message)
+    );
 
     res.status(201).json({
       success: true,
@@ -457,6 +489,12 @@ router.post('/verify-2fa', async (req, res) => {
     });
 
     setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
+
+    // Send login alert after 2FA verification (non-blocking)
+    const loginDetails = parseLoginDetails(req);
+    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(err =>
+      console.error('[EMAIL] Login alert (2FA) failed:', err.message)
+    );
 
     res.json({
       success: true,
@@ -875,6 +913,7 @@ router.get('/google/callback', async (req, res) => {
       where: { email: profile.email.toLowerCase() },
     });
 
+    let isNewUser = false;
     if (user) {
       // Existing user — update profile info from Google if missing
       const updates = {};
@@ -894,6 +933,7 @@ router.get('/google/callback', async (req, res) => {
       }
     } else {
       // New user — create account
+      isNewUser = true;
       user = await prisma.user.create({
         data: {
           email: profile.email.toLowerCase(),
@@ -929,6 +969,15 @@ router.get('/google/callback', async (req, res) => {
     res.clearCookie('oauth_redirect', { path: '/', domain: cookieDomain });
 
     console.log(`✅ Google OAuth: ${user.email} logged in (${user.id})`);
+
+    // Send login alert (and welcome if new user) — non-blocking
+    const loginDetails = parseLoginDetails(req);
+    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(() => {});
+    if (isNewUser) {
+      sendWelcomeEmail(user.email, user.name).catch(() => {});
+      notifyAdminNewUser({ name: user.name, email: user.email }).catch(() => {});
+    }
+    
     res.redirect(redirectTo.startsWith('/') ? `${BASE_URL}${redirectTo}` : redirectTo);
   } catch (error) {
     console.error('Google OAuth callback error:', error);
@@ -1061,6 +1110,7 @@ router.get('/github/callback', async (req, res) => {
       where: { email: email.toLowerCase() },
     });
 
+    let isNewUser = false;
     if (user) {
       // Existing user — update profile from GitHub if missing
       const updates = {};
@@ -1078,6 +1128,7 @@ router.get('/github/callback', async (req, res) => {
       }
     } else {
       // New user — create account
+      isNewUser = true;
       user = await prisma.user.create({
         data: {
           email: email.toLowerCase(),
@@ -1111,6 +1162,15 @@ router.get('/github/callback', async (req, res) => {
     res.clearCookie('oauth_redirect', { path: '/', domain: cookieDomain });
 
     console.log(`✅ GitHub OAuth: ${user.email} logged in (${user.id})`);
+
+    // Send login alert (and welcome if new user) — non-blocking
+    const loginDetails = parseLoginDetails(req);
+    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(() => {});
+    if (isNewUser) {
+      sendWelcomeEmail(user.email, user.name).catch(() => {});
+      notifyAdminNewUser({ name: user.name, email: user.email }).catch(() => {});
+    }
+
     res.redirect(redirectTo.startsWith('/') ? `${BASE_URL}${redirectTo}` : redirectTo);
   } catch (error) {
     console.error('GitHub OAuth callback error:', error);
@@ -1228,6 +1288,7 @@ router.get('/yahoo/callback', async (req, res) => {
       where: { email: email.toLowerCase() },
     });
 
+    let isNewUser = false;
     if (user) {
       const updates = {};
       if (!user.name && profile.name) updates.name = profile.name;
@@ -1243,6 +1304,7 @@ router.get('/yahoo/callback', async (req, res) => {
         });
       }
     } else {
+      isNewUser = true;
       user = await prisma.user.create({
         data: {
           email: email.toLowerCase(),
@@ -1275,6 +1337,15 @@ router.get('/yahoo/callback', async (req, res) => {
     res.clearCookie('oauth_redirect', { path: '/', domain: cookieDomain });
 
     console.log(`✅ Yahoo OAuth: ${user.email} logged in (${user.id})`);
+
+    // Send login alert (and welcome if new user) — non-blocking
+    const loginDetails = parseLoginDetails(req);
+    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(() => {});
+    if (isNewUser) {
+      sendWelcomeEmail(user.email, user.name).catch(() => {});
+      notifyAdminNewUser({ name: user.name, email: user.email }).catch(() => {});
+    }
+
     res.redirect(redirectTo.startsWith('/') ? `${BASE_URL}${redirectTo}` : redirectTo);
   } catch (error) {
     console.error('Yahoo OAuth callback error:', error);
@@ -1390,6 +1461,7 @@ router.get('/microsoft/callback', async (req, res) => {
       where: { email: email.toLowerCase() },
     });
 
+    let isNewUser = false;
     if (user) {
       const updates = {};
       if (!user.name && profile.displayName) updates.name = profile.displayName;
@@ -1403,6 +1475,7 @@ router.get('/microsoft/callback', async (req, res) => {
         });
       }
     } else {
+      isNewUser = true;
       user = await prisma.user.create({
         data: {
           email: email.toLowerCase(),
@@ -1433,10 +1506,219 @@ router.get('/microsoft/callback', async (req, res) => {
     res.clearCookie('oauth_redirect', { path: '/', domain: cookieDomain });
 
     console.log(`✅ Microsoft OAuth: ${user.email} logged in (${user.id})`);
+
+    // Send login alert (and welcome if new user) — non-blocking
+    const loginDetails = parseLoginDetails(req);
+    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(() => {});
+    if (isNewUser) {
+      sendWelcomeEmail(user.email, user.name).catch(() => {});
+      notifyAdminNewUser({ name: user.name, email: user.email }).catch(() => {});
+    }
+
     res.redirect(redirectTo.startsWith('/') ? `${BASE_URL}${redirectTo}` : redirectTo);
   } catch (error) {
     console.error('Microsoft OAuth callback error:', error);
     res.redirect(`${BASE_URL}/auth/login?error=oauth_failed`);
+  }
+});
+
+// =====================================================
+// FORGOT PASSWORD — send reset link
+// =====================================================
+
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Email is required' });
+    }
+
+    // Always return success to prevent email enumeration
+    const user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+
+    if (user) {
+      // Generate reset token
+      const resetToken = crypto.randomBytes(32).toString('hex');
+      const resetExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          resetPasswordToken: resetToken,
+          resetPasswordExpires: resetExpiry,
+        },
+      });
+
+      const BASE_URL = process.env.NEXTAUTH_URL || 'https://onelastai.co';
+      const resetUrl = `${BASE_URL}/auth/reset-password?token=${resetToken}&email=${encodeURIComponent(user.email)}`;
+
+      sendPasswordResetEmail(user.email, user.name, resetUrl).catch(err =>
+        console.error('[EMAIL] Password reset email failed:', err.message)
+      );
+    }
+
+    res.json({
+      success: true,
+      message: 'If an account with that email exists, a password reset link has been sent.',
+    });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
+// =====================================================
+// RESET PASSWORD — validate token and set new password
+// =====================================================
+
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { token, email, password } = req.body;
+
+    if (!token || !email || !password) {
+      return res.status(400).json({ success: false, message: 'Token, email, and new password are required' });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 8 characters' });
+    }
+
+    const user = await prisma.user.findFirst({
+      where: {
+        email: email.toLowerCase(),
+        resetPasswordToken: token,
+        resetPasswordExpires: { gt: new Date() },
+      },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired reset token. Please request a new password reset.',
+      });
+    }
+
+    // Hash new password and clear reset token
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
+               req.headers['x-real-ip'] ||
+               req.socket?.remoteAddress || 'Unknown';
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        password: hashedPassword,
+        resetPasswordToken: null,
+        resetPasswordExpires: null,
+        // Invalidate current session for security
+        sessionId: null,
+        sessionExpiry: null,
+      },
+    });
+
+    // Send password changed confirmation (non-blocking)
+    sendPasswordChangedEmail(user.email, user.name, { ip }).catch(err =>
+      console.error('[EMAIL] Password changed alert failed:', err.message)
+    );
+
+    res.json({
+      success: true,
+      message: 'Password has been reset successfully. Please log in with your new password.',
+    });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
+// =====================================================
+// VERIFY EMAIL — validate 6-digit code
+// =====================================================
+
+router.post('/verify-email', async (req, res) => {
+  try {
+    const { email, code } = req.body;
+
+    if (!email || !code) {
+      return res.status(400).json({ success: false, message: 'Email and verification code are required' });
+    }
+
+    const user = await prisma.user.findFirst({
+      where: {
+        email: email.toLowerCase(),
+        emailVerificationCode: code.toString(),
+        emailVerificationExpiry: { gt: new Date() },
+      },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired verification code.',
+      });
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerified: new Date(),
+        emailVerificationCode: null,
+        emailVerificationExpiry: null,
+      },
+    });
+
+    res.json({
+      success: true,
+      message: 'Email verified successfully!',
+    });
+  } catch (error) {
+    console.error('Email verification error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
+// =====================================================
+// RESEND VERIFICATION CODE
+// =====================================================
+
+router.post('/resend-verification', async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Email is required' });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+    });
+
+    if (!user || user.emailVerified) {
+      return res.json({ success: true, message: 'If the account exists and is unverified, a new code has been sent.' });
+    }
+
+    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const verificationExpiry = new Date(Date.now() + 15 * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerificationCode: verificationCode,
+        emailVerificationExpiry: verificationExpiry,
+      },
+    });
+
+    sendVerificationEmail(user.email, user.name, verificationCode).catch(err =>
+      console.error('[EMAIL] Resend verification failed:', err.message)
+    );
+
+    res.json({ success: true, message: 'Verification code sent.' });
+  } catch (error) {
+    console.error('Resend verification error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
   }
 });
 

@@ -12,6 +12,9 @@ import {
   notifyAdminContactForm,
   notifyAdminSupportTicket,
   notifyAdminConsultation,
+  sendTicketAutoReply,
+  sendContactAutoReply,
+  sendConsultationAutoReply,
 } from '../services/email.js';
 
 const router = express.Router();
@@ -76,6 +79,13 @@ router.post('/tickets', async (req, res) => {
       category,
       priority: priority || 'medium',
     }).catch((err) => console.error('Failed to send admin notification:', err));
+
+    // Send auto-reply to user
+    sendTicketAutoReply(
+      userEmail, userName, subject,
+      ticket.ticketNumber || ticket.ticketId,
+      category, priority || 'medium'
+    ).catch((err) => console.error('Failed to send ticket auto-reply:', err));
 
     res.json({
       success: true,
@@ -274,6 +284,12 @@ router.post('/consultations', async (req, res) => {
       projectDescription: project?.description || '',
     }).catch((err) => console.error('Failed to send admin notification:', err));
 
+    // Send auto-reply to user
+    sendConsultationAutoReply(
+      userEmail, userName, consultationType,
+      consultation.consultationNumber || consultation.consultationId
+    ).catch((err) => console.error('Failed to send consultation auto-reply:', err));
+
     res.json({
       success: true,
       consultation: {
@@ -403,6 +419,10 @@ router.post('/contact', async (req, res) => {
       message,
       ticketId: contactMessage.ticketId,
     }).catch((err) => console.error('Failed to send admin notification:', err));
+
+    // Send auto-reply to the user
+    sendContactAutoReply(email, name, subject, contactMessage.ticketId)
+      .catch((err) => console.error('Failed to send contact auto-reply:', err));
 
     res.json({
       success: true,

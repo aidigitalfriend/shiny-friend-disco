@@ -42,6 +42,10 @@ model User {
   isActive             Boolean   @default(true)
   role                 UserRole  @default(user)
   
+  // Email verification
+  emailVerificationCode   String?
+  emailVerificationExpiry DateTime?
+
   // Security
   resetPasswordToken   String?
   resetPasswordExpires DateTime?
