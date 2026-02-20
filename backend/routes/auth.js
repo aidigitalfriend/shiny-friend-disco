@@ -15,6 +15,7 @@ import { checkLockout, recordFailedAttempt, recordSuccessfulAuth } from '../lib/
 import {
   sendWelcomeEmail,
   sendVerificationEmail,
+  sendLoginOtpEmail,
   sendLoginAlertEmail,
   sendPasswordResetEmail,
   sendPasswordChangedEmail,
@@ -184,51 +185,35 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // Generate session (no 2FA)
-    const sessionId = crypto.randomBytes(32).toString('hex');
-    const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    // No 2FA — require email OTP verification
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const tempToken = crypto.randomBytes(32).toString('hex');
+    const tempTokenExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
-    const updatedUser = await prisma.user.update({
+    await prisma.user.update({
       where: { id: user.id },
       data: {
-        sessionId,
-        sessionExpiry,
-        lastLoginAt: new Date(),
+        tempToken,
+        tempTokenExpiry,
+        emailVerificationCode: otpCode,
+        emailVerificationExpiry: new Date(Date.now() + 10 * 60 * 1000),
       },
     });
 
-    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
-
-    // Successful login — reset lockout
-    await recordSuccessfulAuth(email);
-
-    // Send login alert email (non-blocking)
-    const loginDetails = parseLoginDetails(req);
-    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(err =>
-      console.error('[EMAIL] Login alert failed:', err.message)
+    // Send login OTP email (non-blocking)
+    sendLoginOtpEmail(user.email, user.name, otpCode).catch(err =>
+      console.error('[EMAIL] Login OTP failed:', err.message)
     );
 
-    // Send welcome email on first ever login (createdAt ~ lastLoginAt means first login)
-    const timeSinceCreation = Date.now() - new Date(user.createdAt).getTime();
-    if (timeSinceCreation < 24 * 60 * 60 * 1000 && (!user.lastLoginAt || new Date(user.lastLoginAt).getTime() === new Date(user.createdAt).getTime())) {
-      sendWelcomeEmail(user.email, user.name).catch(err =>
-        console.error('[EMAIL] Welcome email failed:', err.message)
-      );
-    }
+    // Successful password — reset lockout
+    await recordSuccessfulAuth(email);
 
-    res.json({
+    return res.json({
       success: true,
-      message: 'Login successful',
-      user: {
-        id: updatedUser.id,
-        email: updatedUser.email,
-        name: updatedUser.name,
-        avatar: updatedUser.avatar,
-        role: updatedUser.role,
-        authMethod: updatedUser.authMethod,
-        createdAt: updatedUser.createdAt,
-        lastLoginAt: updatedUser.lastLoginAt,
-      },
+      requiresEmailOTP: true,
+      tempToken,
+      userId: user.id,
+      message: 'Email verification code sent. Check your inbox.',
     });
   } catch (error) {
     console.error('Login error:', error);
@@ -516,6 +501,171 @@ router.post('/verify-2fa', async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to verify 2FA code',
+    });
+  }
+});
+
+// =====================================================
+// VERIFY EMAIL OTP DURING LOGIN (for users without 2FA)
+// =====================================================
+
+router.post('/verify-login-otp', async (req, res) => {
+  try {
+    const { tempToken, userId, code } = req.body;
+
+    if (!tempToken || !userId || !code) {
+      return res.status(400).json({
+        success: false,
+        message: 'Token, user ID, and verification code are required',
+      });
+    }
+
+    if (code.length !== 6 || !/^\d+$/.test(code)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid verification code format',
+      });
+    }
+
+    // Find user with valid temp token
+    const user = await prisma.user.findFirst({
+      where: {
+        id: userId,
+        tempToken,
+        tempTokenExpiry: { gt: new Date() },
+      },
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired verification session. Please login again.',
+      });
+    }
+
+    // Verify the email OTP code
+    if (
+      user.emailVerificationCode !== code ||
+      !user.emailVerificationExpiry ||
+      new Date(user.emailVerificationExpiry) < new Date()
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired verification code. Please try again or request a new code.',
+      });
+    }
+
+    // Email OTP verified — create session
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        sessionId,
+        sessionExpiry,
+        lastLoginAt: new Date(),
+        tempToken: null,
+        tempTokenExpiry: null,
+        emailVerificationCode: null,
+        emailVerificationExpiry: null,
+      },
+    });
+
+    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
+
+    // Send login alert email (non-blocking)
+    const loginDetails = parseLoginDetails(req);
+    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(err =>
+      console.error('[EMAIL] Login alert (OTP) failed:', err.message)
+    );
+
+    // Send welcome email on first ever login
+    const timeSinceCreation = Date.now() - new Date(user.createdAt).getTime();
+    if (timeSinceCreation < 24 * 60 * 60 * 1000 && (!user.lastLoginAt || new Date(user.lastLoginAt).getTime() === new Date(user.createdAt).getTime())) {
+      sendWelcomeEmail(user.email, user.name).catch(err =>
+        console.error('[EMAIL] Welcome email failed:', err.message)
+      );
+    }
+
+    res.json({
+      success: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        avatar: user.avatar,
+        role: user.role,
+        authMethod: user.authMethod,
+        createdAt: user.createdAt,
+        lastLoginAt: new Date(),
+      },
+    });
+  } catch (error) {
+    console.error('Login OTP verification error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to verify login code',
+    });
+  }
+});
+
+// =====================================================
+// RESEND LOGIN OTP
+// =====================================================
+
+router.post('/resend-login-otp', async (req, res) => {
+  try {
+    const { tempToken, userId } = req.body;
+
+    if (!tempToken || !userId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Token and user ID are required',
+      });
+    }
+
+    // Find user with valid temp token
+    const user = await prisma.user.findFirst({
+      where: {
+        id: userId,
+        tempToken,
+        tempTokenExpiry: { gt: new Date() },
+      },
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired session. Please login again.',
+      });
+    }
+
+    // Generate new OTP
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerificationCode: otpCode,
+        emailVerificationExpiry: new Date(Date.now() + 10 * 60 * 1000),
+      },
+    });
+
+    // Send new login OTP email
+    sendLoginOtpEmail(user.email, user.name, otpCode).catch(err =>
+      console.error('[EMAIL] Resend login OTP failed:', err.message)
+    );
+
+    res.json({
+      success: true,
+      message: 'A new verification code has been sent to your email.',
+    });
+  } catch (error) {
+    console.error('Resend login OTP error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to resend verification code',
     });
   }
 });

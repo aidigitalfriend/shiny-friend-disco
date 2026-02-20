@@ -185,6 +185,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      // Check if email OTP is required (users without 2FA)
+      if (data.requiresEmailOTP && data.tempToken && data.userId) {
+        sessionStorage.setItem('tempToken', data.tempToken);
+        if (typeof window !== 'undefined') {
+          window.location.href = `/auth/verify-login-otp?token=${data.tempToken}&userId=${data.userId}`;
+        }
+        return;
+      }
+
       return { success: true, user: data.user };
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Login failed';

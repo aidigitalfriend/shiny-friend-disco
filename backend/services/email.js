@@ -229,7 +229,50 @@ export async function sendVerificationEmail(email, name, code) {
 }
 
 // =====================================================
-// 3. LOGIN ALERT (with IP, device, time)
+// 3. LOGIN OTP EMAIL (email-based login verification)
+// =====================================================
+
+export async function sendLoginOtpEmail(email, name, code) {
+  const userName = name || email.split('@')[0];
+  const html = emailWrapper(
+    'Login Verification - One Last AI',
+    'Verify Your Login',
+    'Enter this code to complete your sign-in',
+    `
+      <p style="font-size:22px;color:${BRAND.primaryDark};font-weight:600;margin:0 0 20px;">Hello ${userName}!</p>
+      <p style="font-size:16px;line-height:1.6;color:${BRAND.textSecondary};margin-bottom:20px;">
+        A sign-in attempt was made to your One Last AI account. Use the code below to verify it's you.
+      </p>
+
+      <div style="text-align:center;margin:30px 0;">
+        <div style="display:inline-block;background:${BRAND.surfaceLight};border:2px dashed ${BRAND.primary};border-radius:12px;padding:24px 48px;">
+          <div style="font-size:13px;color:${BRAND.textSecondary};margin-bottom:8px;text-transform:uppercase;letter-spacing:2px;">Login Code</div>
+          <div style="font-size:42px;font-weight:800;color:${BRAND.primaryDark};letter-spacing:12px;font-family:monospace;">${code}</div>
+        </div>
+      </div>
+
+      <div style="background:#fffbeb;border-left:4px solid #f59e0b;padding:16px 20px;border-radius:8px;margin:25px 0;">
+        <p style="margin:0;color:#92400e;font-size:14px;">
+          This code expires in <strong>10 minutes</strong>. If you didn't try to sign in, you can safely ignore this email.
+        </p>
+      </div>
+
+      <div style="background:#eff6ff;border-left:4px solid ${BRAND.primary};padding:16px 20px;border-radius:8px;margin:25px 0;">
+        <p style="margin:0;color:#1e40af;font-size:14px;">
+          <strong>Tip:</strong> Enable Two-Factor Authentication in your security settings to use an authenticator app instead of email codes.
+        </p>
+      </div>
+
+      <p style="font-size:14px;color:${BRAND.textMuted};margin-top:20px;">
+        Enter this code on the verification page to complete your login.
+      </p>
+    `
+  );
+  return sendEmail(email, `Your Login Code: ${code}`, html);
+}
+
+// =====================================================
+// 4. LOGIN ALERT (with IP, device, time)
 // =====================================================
 
 export async function sendLoginAlertEmail(email, name, loginDetails) {
