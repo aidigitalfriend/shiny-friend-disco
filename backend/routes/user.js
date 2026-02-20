@@ -12,6 +12,27 @@ import { cache, cacheKeys } from '../lib/cache.js';
 
 const router = express.Router();
 
+/**
+ * Resolve userId from request: tries header, body, then session cookie.
+ * Returns userId string or null.
+ */
+async function resolveUserId(req) {
+  // 1. Explicit header / body
+  const explicit = req.headers['x-user-id'] || req.body?.userId;
+  if (explicit) return explicit;
+
+  // 2. Session cookie (HttpOnly) — also check expiry
+  const sessionId = req.cookies?.session_id || req.cookies?.sessionId;
+  if (sessionId) {
+    const user = await db.prisma.user.findFirst({
+      where: { sessionId, sessionExpiry: { gt: new Date() } },
+      select: { id: true },
+    });
+    if (user) return user.id;
+  }
+  return null;
+}
+
 // Configure multer for file uploads
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -451,7 +472,7 @@ router.put('/settings', async (req, res) => {
 // POST /api/user/change-password - Change password
 router.post('/change-password', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'];
+    const userId = await resolveUserId(req);
     const { currentPassword, newPassword } = req.body;
 
     if (!userId) {
@@ -475,6 +496,13 @@ router.post('/change-password', async (req, res) => {
 
     // Update password
     await db.User.update(userId, { password: newPassword });
+
+    // Track password change in UserSecurity
+    await db.prisma.userSecurity.upsert({
+      where: { userId },
+      update: { lastPasswordChange: new Date() },
+      create: { userId, lastPasswordChange: new Date() },
+    });
 
     res.json({
       success: true,
@@ -601,19 +629,26 @@ router.get('/security/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
 
-    const user = await db.User.findById(userId);
+    const user = await db.prisma.user.findUnique({
+      where: { id: userId },
+      include: { security: true },
+    });
     if (!user) {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
 
+    const sec = user.security; // UserSecurity relation (may be null)
+
     // Return security settings (never include actual password)
     const security = {
-      twoFactorEnabled: user.twoFactorEnabled || false,
-      lastPasswordChange: user.lastPasswordChange || user.createdAt,
-      activeSessions: user.activeSessions || 1,
-      loginHistory: user.loginHistory || [],
-      securityQuestions: user.securityQuestions ? true : false,
-      trustedDevices: user.trustedDevices || [],
+      twoFactorEnabled: user.twoFactorEnabled || sec?.twoFactorEnabled || false,
+      lastPasswordChange: sec?.lastPasswordChange || user.createdAt,
+      activeSessions: 1, // Always 1 unless session tracking is extended
+      loginHistory: sec?.loginHistory || [],
+      securityQuestions: false,
+      trustedDevices: sec?.trustedDevices || [],
+      backupCodes: user.backupCodes || sec?.backupCodes || [],
+      securityScore: calculateSecurityScore(user, sec),
     };
 
     res.json({
@@ -626,6 +661,23 @@ router.get('/security/:userId', async (req, res) => {
   }
 });
 
+// Helper: Calculate a simple security score (0-100)
+function calculateSecurityScore(user, sec) {
+  let score = 20; // base for having an account
+  if (user.twoFactorEnabled || sec?.twoFactorEnabled) score += 30;
+  if (sec?.lastPasswordChange) {
+    const daysSinceChange = (Date.now() - new Date(sec.lastPasswordChange).getTime()) / (1000 * 60 * 60 * 24);
+    if (daysSinceChange < 90) score += 20;
+    else if (daysSinceChange < 180) score += 10;
+  } else {
+    score += 5; // at least they have a password
+  }
+  if (user.backupCodes?.length > 0 || sec?.backupCodes?.length > 0) score += 10;
+  if (Array.isArray(sec?.trustedDevices) && sec.trustedDevices.length > 0) score += 10;
+  if (user.emailVerificationCode === null) score += 10; // verified email
+  return Math.min(score, 100);
+}
+
 router.put('/security/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
@@ -636,16 +688,30 @@ router.put('/security/:userId', async (req, res) => {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
 
-    // Update security settings
-    const updates = {};
+    // Update User-level security settings
+    const userUpdates = {};
     if (securitySettings.twoFactorEnabled !== undefined) {
-      updates.twoFactorEnabled = securitySettings.twoFactorEnabled;
+      userUpdates.twoFactorEnabled = securitySettings.twoFactorEnabled;
     }
-    if (securitySettings.securityQuestions) {
-      updates.securityQuestions = securitySettings.securityQuestions;
+    if (Object.keys(userUpdates).length > 0) {
+      await db.User.update(userId, userUpdates);
     }
 
-    await db.User.update(userId, updates);
+    // Update UserSecurity-level settings (trustedDevices, activeSessions, loginHistory)
+    const secUpdates = {};
+    if (securitySettings.trustedDevices !== undefined) {
+      secUpdates.trustedDevices = securitySettings.trustedDevices;
+    }
+    if (securitySettings.loginHistory !== undefined) {
+      secUpdates.loginHistory = securitySettings.loginHistory;
+    }
+    if (Object.keys(secUpdates).length > 0) {
+      await db.prisma.userSecurity.upsert({
+        where: { userId },
+        update: secUpdates,
+        create: { userId, ...secUpdates },
+      });
+    }
 
     res.json({
       success: true,
@@ -661,7 +727,7 @@ router.put('/security/:userId', async (req, res) => {
 // Frontend calls this path; delegates to the same logic as /change-password
 router.post('/security/change-password', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'] || req.body.userId;
+    const userId = await resolveUserId(req);
     const { currentPassword, newPassword } = req.body;
 
     if (!userId) {
@@ -681,7 +747,15 @@ router.post('/security/change-password', async (req, res) => {
       return res.status(401).json({ success: false, error: 'Current password is incorrect' });
     }
 
-    await db.User.update(userId, { password: newPassword, lastPasswordChange: new Date() });
+    await db.User.update(userId, { password: newPassword });
+
+    // Track password change in UserSecurity
+    await db.prisma.userSecurity.upsert({
+      where: { userId },
+      update: { lastPasswordChange: new Date() },
+      create: { userId, lastPasswordChange: new Date() },
+    });
+
     res.json({ success: true, message: 'Password changed successfully' });
   } catch (error) {
     console.error('Security change-password error:', error);
@@ -692,7 +766,7 @@ router.post('/security/change-password', async (req, res) => {
 // POST /api/user/security/2fa - Begin 2FA setup
 router.post('/security/2fa', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'] || req.body.userId;
+    const userId = await resolveUserId(req);
     if (!userId) {
       return res.status(401).json({ success: false, error: 'Authentication required' });
     }
@@ -732,7 +806,7 @@ router.post('/security/2fa', async (req, res) => {
 // POST /api/user/security/2fa/verify - Verify & enable 2FA
 router.post('/security/2fa/verify', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'] || req.body.userId;
+    const userId = await resolveUserId(req);
     const { code } = req.body;
 
     if (!userId || !code) {
@@ -763,7 +837,7 @@ router.post('/security/2fa/verify', async (req, res) => {
 
     await db.User.update(userId, {
       twoFactorEnabled: true,
-      twoFactorBackupCodes: backupCodes,
+      backupCodes: backupCodes,
     });
 
     res.json({
@@ -780,7 +854,7 @@ router.post('/security/2fa/verify', async (req, res) => {
 // POST /api/user/security/2fa/disable - Disable 2FA
 router.post('/security/2fa/disable', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'] || req.body.userId;
+    const userId = await resolveUserId(req);
     if (!userId) {
       return res.status(401).json({ success: false, error: 'Authentication required' });
     }
@@ -793,7 +867,7 @@ router.post('/security/2fa/disable', async (req, res) => {
     await db.User.update(userId, {
       twoFactorEnabled: false,
       twoFactorSecret: null,
-      twoFactorBackupCodes: [],
+      backupCodes: [],
     });
 
     res.json({ success: true, message: '2FA disabled successfully' });

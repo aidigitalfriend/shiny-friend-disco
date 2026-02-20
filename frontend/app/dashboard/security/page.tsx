@@ -18,6 +18,7 @@ import {
   DocumentDuplicateIcon,
 } from '@heroicons/react/24/outline';
 import Image from 'next/image';
+import QRCode from 'qrcode';
 
 type Recommendation = {
   id: string | number;
@@ -288,9 +289,19 @@ export default function SecuritySettingsPage() {
 
       const data = await res.json();
 
-      if (data.success || data.qrCode) {
-        setQrCodeUrl(data.qrCode);
-        setManualSecret(data.secret || data.manualEntryKey || '');
+      if (data.success) {
+        // Backend returns otpauth:// URL — generate QR code image client-side
+        const otpauthUrl = data.qrCodeUrl || data.qrCode || '';
+        if (otpauthUrl) {
+          try {
+            const qrDataUrl = await QRCode.toDataURL(otpauthUrl, { width: 256, margin: 2 });
+            setQrCodeUrl(qrDataUrl);
+          } catch {
+            // Fallback: use Google Charts API
+            setQrCodeUrl(`https://chart.googleapis.com/chart?cht=qr&chs=256x256&chl=${encodeURIComponent(otpauthUrl)}`);
+          }
+        }
+        setManualSecret(data.secret || data.manualEntryKey || data.manualSecret || '');
         setBackupCodes(data.backupCodes || []);
         setShowQRCode(true);
         setVerifying2FA(true);
@@ -887,7 +898,8 @@ use one of these codes to sign in.
                           <div className="p-6 bg-white border-2 border-brand-200 rounded-lg">
                             <div className="text-center">
                               <div className="bg-white p-4 rounded-lg inline-block mb-4 border border-neural-200">
-                                <Image
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
                                   src={qrCodeUrl}
                                   alt="2FA QR Code"
                                   width={256}
