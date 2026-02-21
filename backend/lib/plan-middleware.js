@@ -136,105 +136,30 @@ export const requireAnyCanvasPlan = async (req, res, next) => {
     });
   }
 
-  const source = req.body?.source || req.query?.source || req.headers?.['x-canvas-source'];
-
   try {
-    // If source is explicitly canvas-app, check canvas-studio plan first,
-    // then fall through to accept any active subscription
-    if (source === 'canvas-app') {
-      const sub = await prisma.agentSubscription.findFirst({
-        where: {
-          userId: req.userId,
-          agentId: 'canvas-studio',
-          status: 'active',
-          expiryDate: { gt: new Date() },
-        },
-      });
-      if (sub) {
-        req.activePlan = { type: 'canvas-app', subscription: sub };
-        return next();
-      }
-      // No canvas-studio sub — accept any active subscription
-      const anySub = await prisma.agentSubscription.findFirst({
-        where: {
-          userId: req.userId,
-          status: 'active',
-          expiryDate: { gt: new Date() },
-        },
-      });
-      if (anySub) {
-        req.activePlan = { type: 'canvas-app', subscription: anySub };
-        return next();
-      }
-      return res.status(403).json({
-        success: false,
-        error: 'Active subscription required. Purchase any plan to access Canvas Studio.',
-        code: 'PLAN_REQUIRED',
-        product: 'canvas-app',
-      });
-    }
-
-    // If source is canvas-build, check agent subscription
-    if (source === 'canvas-build') {
-      const agentId = req.body?.agentId || req.query?.agentId || req.headers?.['x-agent-id'];
-      if (agentId) {
-        const sub = await prisma.agentSubscription.findFirst({
-          where: {
-            userId: req.userId,
-            agentId,
-            status: 'active',
-            expiryDate: { gt: new Date() },
-          },
-        });
-        if (sub) {
-          req.activePlan = { type: 'canvas-build', subscription: sub };
-          return next();
-        }
-        return res.status(403).json({
-          success: false,
-          error: `Agent subscription required for "${agentId}".`,
-          code: 'PLAN_REQUIRED',
-          product: 'canvas-build',
-          agentId,
-        });
-      }
-    }
-
-    // No source specified — try canvas-studio first, then any active agent sub
-    const canvasSub = await prisma.agentSubscription.findFirst({
+    // Simple check: user must have ANY active subscription (weekly/monthly/yearly)
+    const sub = await prisma.agentSubscription.findFirst({
       where: {
         userId: req.userId,
-        agentId: 'canvas-studio',
         status: 'active',
         expiryDate: { gt: new Date() },
       },
     });
-    if (canvasSub) {
-      req.activePlan = { type: 'canvas-app', subscription: canvasSub };
-      return next();
-    }
 
-    // Check for any active agent subscription
-    const agentId = req.body?.agentId || req.query?.agentId || req.headers?.['x-agent-id'];
-    if (agentId) {
-      const agentSub = await prisma.agentSubscription.findFirst({
-        where: {
-          userId: req.userId,
-          agentId,
-          status: 'active',
-          expiryDate: { gt: new Date() },
-        },
-      });
-      if (agentSub) {
-        req.activePlan = { type: 'canvas-build', subscription: agentSub };
-        return next();
-      }
+    if (sub) {
+      const source = req.body?.source || req.query?.source || req.headers?.['x-canvas-source'];
+      req.activePlan = {
+        type: source === 'canvas-build' ? 'canvas-build' : 'canvas-app',
+        subscription: sub,
+      };
+      return next();
     }
 
     return res.status(403).json({
       success: false,
-      error: 'Active subscription required to access this feature.',
+      error: 'Active subscription required. Purchase a weekly, monthly, or yearly plan to access this feature.',
       code: 'PLAN_REQUIRED',
+      plans: ['weekly', 'monthly', 'yearly'],
     });
   } catch (err) {
     console.error('[PlanMiddleware] requireAnyCanvasPlan error:', err.message);
