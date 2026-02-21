@@ -86,6 +86,41 @@ function emailWrapper(title, headerTitle, headerSubtitle, bodyContent) {
         </td></tr>
         <!-- Footer -->
         <tr><td style="background:${BRAND.surfaceLight};padding:28px 30px;text-align:center;border-top:1px solid ${BRAND.border};">
+          <!-- Social Icons -->
+          <table cellpadding="0" cellspacing="0" style="margin:0 auto 16px;">
+            <tr>
+              <td style="padding:0 6px;">
+                <a href="https://x.com/onelastai" target="_blank" rel="noopener noreferrer" title="X (Twitter)" style="display:inline-block;width:32px;height:32px;background:#1e293b;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/twitterx--v1.png" alt="X" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://instagram.com/onelastai" target="_blank" rel="noopener noreferrer" title="Instagram" style="display:inline-block;width:32px;height:32px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/instagram-new--v1.png" alt="Instagram" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://tiktok.com/@onelastai" target="_blank" rel="noopener noreferrer" title="TikTok" style="display:inline-block;width:32px;height:32px;background:#010101;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/tiktok--v1.png" alt="TikTok" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://facebook.com/onelastai" target="_blank" rel="noopener noreferrer" title="Facebook" style="display:inline-block;width:32px;height:32px;background:#1877F2;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/facebook-new.png" alt="Facebook" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://github.com/aidigitalfriend" target="_blank" rel="noopener noreferrer" title="GitHub" style="display:inline-block;width:32px;height:32px;background:#24292e;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/github.png" alt="GitHub" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://discord.gg/EXH6w9CH" target="_blank" rel="noopener noreferrer" title="Discord" style="display:inline-block;width:32px;height:32px;background:#5865F2;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/discord-logo.png" alt="Discord" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+            </tr>
+          </table>
           <p style="font-size:13px;color:${BRAND.textSecondary};margin:0 0 10px;">
             Need help? Contact us at <a href="mailto:${SUPPORT_EMAIL}" style="color:${BRAND.primary};text-decoration:none;font-weight:600;">${SUPPORT_EMAIL}</a>
           </p>
