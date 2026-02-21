@@ -38,7 +38,7 @@ interface SubscriptionGuardProps {
 export function SubscriptionGuard({
   children,
   message = 'This feature requires an active subscription to access.',
-  pricingUrl = '/pricing',
+  pricingUrl = '/overview',
 }: SubscriptionGuardProps) {
   const router = useRouter();
   const { state: authState } = useAuth();
@@ -95,7 +95,7 @@ export function SubscriptionGuard({
           <p className="text-neural-500 text-sm mt-6">
             New to One Last AI?{' '}
             <Link
-              href="/overview/pricing"
+              href="/overview"
               className="text-brand-400 hover:text-brand-300"
             >
               View our plans
