@@ -17,9 +17,13 @@ interface ThemeContextType {
   setTheme: (theme: ChatTheme) => void;
   toggleTheme: () => ChatTheme;
   isNeural: boolean;
+  /** Ref callback — attach to the chat wrapper div to scope dark-theme */
+  themeContainerRef: React.RefCallback<HTMLDivElement>;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+
+const CHAT_THEME_STORAGE_PREFIX = 'onelastai-chat-theme-';
 
 interface ThemeProviderProps {
   children: ReactNode;
@@ -28,15 +32,27 @@ interface ThemeProviderProps {
 
 export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<ChatTheme>('default');
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
-  // Load theme from DB on mount
+  // Load theme from localStorage first, then DB
   const themeLoadedRef = useRef(false);
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Load from DB
     if (!themeLoadedRef.current) {
       themeLoadedRef.current = true;
+
+      // 1. Try localStorage first (instant)
+      try {
+        const stored = localStorage.getItem(CHAT_THEME_STORAGE_PREFIX + agentId);
+        if (stored === 'default' || stored === 'neural') {
+          setThemeState(stored);
+        }
+      } catch {
+        // Ignore
+      }
+
+      // 2. Then try DB (async, overrides localStorage if different)
       (async () => {
         try {
           const res = await fetch('/api/user/preferences', { credentials: 'include' });
@@ -45,30 +61,52 @@ export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
             if (json.success && json.data?.agentThemes?.[agentId]) {
               const dbTheme = json.data.agentThemes[agentId] as ChatTheme;
               setThemeState(dbTheme);
+              try {
+                localStorage.setItem(CHAT_THEME_STORAGE_PREFIX + agentId, dbTheme);
+              } catch { /* ignore */ }
             }
           }
         } catch {
-          // Fallback to default theme
+          // Fallback to whatever was loaded from localStorage
         }
       })();
     }
   }, [agentId]);
 
-  // Sync dark-theme class on <html> whenever theme changes
+  // Apply dark-theme class to scoped container only (NOT <html>)
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const root = document.documentElement;
+    const el = containerRef.current;
+    if (!el) return;
     if (theme === 'neural') {
-      root.classList.add('dark-theme');
+      el.classList.add('dark-theme');
     } else {
-      root.classList.remove('dark-theme');
+      el.classList.remove('dark-theme');
     }
   }, [theme]);
 
-  // Update theme and persist to DB
+  // Ref callback to capture the container element
+  const themeContainerRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      containerRef.current = node;
+      if (node) {
+        if (theme === 'neural') {
+          node.classList.add('dark-theme');
+        } else {
+          node.classList.remove('dark-theme');
+        }
+      }
+    },
+    [theme]
+  );
+
+  // Update theme and persist to localStorage + DB
   const setTheme = useCallback(
     (newTheme: ChatTheme) => {
       setThemeState(newTheme);
+      // Save to localStorage (instant)
+      try {
+        localStorage.setItem(CHAT_THEME_STORAGE_PREFIX + agentId, newTheme);
+      } catch { /* ignore */ }
       // Save to DB (fire and forget)
       fetch(`/api/user/preferences/agent-theme/${encodeURIComponent(agentId)}`, {
         method: 'PUT',
@@ -92,6 +130,7 @@ export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
     setTheme,
     toggleTheme,
     isNeural: theme === 'neural',
+    themeContainerRef,
   };
 
   return (
@@ -109,6 +148,7 @@ export function useChatTheme() {
       setTheme: () => {},
       toggleTheme: () => 'default' as ChatTheme,
       isNeural: false,
+      themeContainerRef: () => {},
     };
   }
   return context;

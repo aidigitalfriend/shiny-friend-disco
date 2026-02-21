@@ -70,7 +70,7 @@ function EnhancedChatLayoutContent({
   externalUrl,
 }: EnhancedChatLayoutProps) {
   // Use theme from context
-  const { theme, toggleTheme } = useChatTheme();
+  const { theme, toggleTheme, themeContainerRef } = useChatTheme();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -111,6 +111,7 @@ function EnhancedChatLayoutContent({
 
   return (
     <div
+      ref={themeContainerRef}
       className={`h-screen flex flex-col ${containerBg} relative overflow-hidden`}
     >
       {/* Main Content Area - No top header needed, logo is in sidebar */}

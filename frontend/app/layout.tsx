@@ -5,6 +5,7 @@ import CookieConsentBanner from '@/components/CookieConsentBanner';
 import RSCErrorBoundary from '@/components/RSCErrorBoundary';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { SubscriptionProvider } from '@/contexts/SubscriptionContext';
+import { GlobalThemeProvider } from '@/contexts/GlobalThemeContext';
 import { LoadingProvider } from '@/lib/loading-context';
 import SplashScreenWrapper from '@/components/SplashScreenWrapper';
 import PerformanceInitializer from './components/PerformanceInitializer';
@@ -164,22 +165,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <LoadingProvider>
           <AuthProvider>
             <SubscriptionProvider>
-              <RSCErrorBoundary>
-                {/* Global Splash Screen - Temporarily disabled */}
-                {/* <SplashScreenWrapper /> */}
+              <GlobalThemeProvider>
+                <RSCErrorBoundary>
+                  {/* Global Splash Screen - Temporarily disabled */}
+                  {/* <SplashScreenWrapper /> */}
 
-                {/* Global Navigation - Fix #2: Consistent Navigation */}
-                <Header />
+                  {/* Global Navigation - Fix #2: Consistent Navigation */}
+                  <Header />
 
-                {/* Main Content Area - Fix #1: Proper Layout System */}
-                <main className="flex-1">{children}</main>
+                  {/* Main Content Area - Fix #1: Proper Layout System */}
+                  <main className="flex-1">{children}</main>
 
-                {/* Conditional Footer - Hidden on agent pages */}
-                <ConditionalFooter />
+                  {/* Conditional Footer - Hidden on agent pages */}
+                  <ConditionalFooter />
 
-                {/* Cookie Consent Banner - Global */}
-                <CookieConsentBanner />
-              </RSCErrorBoundary>
+                  {/* Cookie Consent Banner - Global */}
+                  <CookieConsentBanner />
+                </RSCErrorBoundary>
+              </GlobalThemeProvider>
             </SubscriptionProvider>
           </AuthProvider>
         </LoadingProvider>
