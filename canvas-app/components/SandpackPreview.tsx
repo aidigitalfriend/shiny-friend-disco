@@ -236,80 +236,80 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   const deviceStyle = DEVICE_SIZES[viewMode as keyof typeof DEVICE_SIZES] || DEVICE_SIZES.desktop;
 
   return (
-    <div className={`flex flex-col h-full bg-canvas-darker ${isFullscreen ? 'fixed inset-0 z-50' : ''}`}>
-      {/* Toolbar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-canvas-card border-b border-canvas-border">
-        {/* View Mode Buttons */}
-        <div className="flex items-center gap-1 p-1 bg-canvas-darker rounded-lg">
-          {[
-            { mode: 'desktop' as ViewMode, icon: Monitor, label: 'Desktop' },
-            { mode: 'tablet' as ViewMode, icon: Tablet, label: 'Tablet' },
-            { mode: 'mobile' as ViewMode, icon: Smartphone, label: 'Mobile' },
-            { mode: 'code' as ViewMode, icon: Code, label: 'Code' },
-            { mode: 'split' as ViewMode, icon: Columns, label: 'Split' },
-          ].map(({ mode, icon: Icon, label }) => (
+    <SandpackProvider
+      template={template}
+      files={files}
+      theme={atomDark}
+      options={{
+        externalResources: [
+          'https://cdn.tailwindcss.com',
+          'https://unpkg.com/lucide@latest',
+        ],
+      }}
+    >
+      <div className={`flex flex-col h-full bg-canvas-darker ${isFullscreen ? 'fixed inset-0 z-50' : ''}`}>
+        {/* Toolbar */}
+        <div className="flex items-center justify-between px-4 py-2 bg-canvas-card border-b border-canvas-border">
+          {/* View Mode Buttons */}
+          <div className="flex items-center gap-1 p-1 bg-canvas-darker rounded-lg">
+            {[
+              { mode: 'desktop' as ViewMode, icon: Monitor, label: 'Desktop' },
+              { mode: 'tablet' as ViewMode, icon: Tablet, label: 'Tablet' },
+              { mode: 'mobile' as ViewMode, icon: Smartphone, label: 'Mobile' },
+              { mode: 'code' as ViewMode, icon: Code, label: 'Code' },
+              { mode: 'split' as ViewMode, icon: Columns, label: 'Split' },
+            ].map(({ mode, icon: Icon, label }) => (
+              <button
+                key={mode}
+                onClick={() => onViewModeChange?.(mode)}
+                className={`p-2 rounded-md transition-all ${
+                  viewMode === mode
+                    ? 'bg-canvas-accent text-white'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                }`}
+                title={label}
+              >
+                <Icon className="w-4 h-4" />
+              </button>
+            ))}
+          </div>
+
+          {/* Actions */}
+          <div className="flex items-center gap-2 text-gray-400">
+            <RefreshButton />
             <button
-              key={mode}
-              onClick={() => onViewModeChange?.(mode)}
-              className={`p-2 rounded-md transition-all ${
-                viewMode === mode
-                  ? 'bg-canvas-accent text-white'
-                  : 'text-gray-400 hover:text-white hover:bg-white/5'
-              }`}
-              title={label}
+              onClick={handleCopy}
+              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+              title="Copy code"
             >
-              <Icon className="w-4 h-4" />
+              {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
             </button>
-          ))}
+            <button
+              onClick={handleDownload}
+              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+              title="Download"
+            >
+              <Download className="w-4 h-4" />
+            </button>
+            <button
+              onClick={handleExport}
+              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+              title="Open in CodeSandbox"
+            >
+              <ExternalLink className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setIsFullscreen(!isFullscreen)}
+              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+              title="Fullscreen"
+            >
+              <Maximize2 className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2 text-gray-400">
-          <RefreshButton />
-          <button
-            onClick={handleCopy}
-            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-            title="Copy code"
-          >
-            {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
-          </button>
-          <button
-            onClick={handleDownload}
-            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-            title="Download"
-          >
-            <Download className="w-4 h-4" />
-          </button>
-          <button
-            onClick={handleExport}
-            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-            title="Open in CodeSandbox"
-          >
-            <ExternalLink className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-            title="Fullscreen"
-          >
-            <Maximize2 className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Preview Area */}
-      <div className="flex-1 overflow-hidden">
-        <SandpackProvider
-          template={template}
-          files={files}
-          theme={atomDark}
-          options={{
-            externalResources: [
-              'https://cdn.tailwindcss.com',
-              'https://unpkg.com/lucide@latest',
-            ],
-          }}
-        >
+        {/* Preview Area */}
+        <div className="flex-1 overflow-hidden">
           {viewMode === 'code' ? (
             <SandpackCodeEditor
               style={{ height: '100%' }}
@@ -356,9 +356,9 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
               </div>
             </div>
           )}
-        </SandpackProvider>
+        </div>
       </div>
-    </div>
+    </SandpackProvider>
   );
 };
 

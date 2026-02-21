@@ -303,9 +303,14 @@ const App: React.FC = () => {
         if (isNew) {
           const savedApp = await canvasAppsService.saveApp(app);
           if (savedApp) {
+            // Update currentApp with server-assigned ID so subsequent
+            // updates use the real CUID instead of the temporary timestamp ID.
+            setCurrentApp((prev) =>
+              prev && prev.id === app.id ? { ...prev, id: savedApp.id } : prev
+            );
             setHistory((prev) => [
               savedApp,
-              ...prev.filter((a) => a.id !== savedApp.id),
+              ...prev.filter((a) => a.id !== savedApp.id && a.id !== app.id),
             ]);
           }
         } else {

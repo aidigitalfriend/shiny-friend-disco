@@ -1254,7 +1254,8 @@ router.post('/my-apps', requireAuth, [
 
 /**
  * PUT /api/canvas-builder/my-apps/:id
- * Update an existing app
+ * Update an existing app. If the ID is not found (e.g. stale timestamp ID),
+ * creates a new record instead and returns the new server-assigned ID.
  */
 router.put('/my-apps/:id', requireAuth, [
   param('id').isString(),
@@ -1264,11 +1265,29 @@ router.put('/my-apps/:id', requireAuth, [
       where: { id: req.params.id },
       select: { userId: true },
     });
-    if (!existing || existing.userId !== req.userId) {
+
+    const { name, code, prompt, language, provider, modelId, files, history } = req.body;
+
+    // If app not found, create a new one (handles stale/timestamp IDs)
+    if (!existing) {
+      console.warn(`[CanvasBuilder] PUT /my-apps/${req.params.id} not found — creating new app`);
+      const project = await prisma.canvasProject.create({
+        data: {
+          userId: req.userId,
+          name: name || 'Untitled',
+          description: prompt || '',
+          files: files || (code ? [{ path: '/index.html', name: 'index.html', content: code }] : []),
+          pages: Array.isArray(history) ? history : [],
+          translations: { language: language || 'html', provider, modelId },
+        },
+      });
+      return res.json({ success: true, project: toSimpleApp(project), created: true });
+    }
+
+    if (existing.userId !== req.userId) {
       return res.status(404).json({ success: false, error: 'App not found' });
     }
 
-    const { name, code, prompt, language, provider, modelId, files, history } = req.body;
     const data = {};
 
     if (name !== undefined) data.name = name;

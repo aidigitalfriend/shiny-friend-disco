@@ -127,6 +127,7 @@ const canvasAppsService = {
   /**
    * Update an existing app by ID.
    * Returns the updated app.
+   * Falls back to creating a new app if the ID is not found (e.g. stale timestamp ID).
    */
   async updateApp(
     id: string,
@@ -149,6 +150,13 @@ const canvasAppsService = {
           isFavorite: updates.isFavorite,
         }),
       });
+
+      if (res.status === 404) {
+        // ID not found in DB (likely a stale timestamp ID) — create a new record instead
+        console.warn(`[canvasAppsService] updateApp 404 for id=${id}, falling back to saveApp`);
+        const saved = await canvasAppsService.saveApp(updates as GeneratedApp);
+        return saved;
+      }
 
       if (!res.ok) {
         console.error('[canvasAppsService] updateApp failed:', res.status);
