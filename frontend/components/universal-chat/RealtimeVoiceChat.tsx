@@ -141,14 +141,11 @@ export default function RealtimeVoiceChat({
     };
   }, [isOpen, connectionState]);
 
-  // Connect to OpenAI Realtime API when modal opens
+  // Only clean up when modal closes — do NOT auto-connect
   useEffect(() => {
-    if (isOpen) {
-      connectToRealtime();
-    } else {
+    if (!isOpen) {
       disconnect();
     }
-
     return () => {
       disconnect();
     };
@@ -534,17 +531,28 @@ export default function RealtimeVoiceChat({
 
   if (!isOpen) return null;
 
+  const isCallActive = connectionState === 'connected' || connectionState === 'connecting';
+
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
       <div className="relative w-full max-w-md mx-4">
-        {/* Phone-like interface */}
         <div className="bg-gradient-to-b from-gray-900 to-black rounded-3xl p-8 shadow-2xl border border-gray-800">
-          
-          {/* Agent avatar and status */}
-          <div className="text-center mb-8">
+
+          {/* Close button (top right) — always visible */}
+          <button
+            onClick={handleClose}
+            className="absolute top-4 right-4 p-2 text-gray-400 hover:text-white transition-colors z-20"
+          >
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          {/* Agent avatar and info */}
+          <div className="text-center mb-6">
             <div className="relative inline-block">
               {/* Animated rings when speaking */}
-              {speakingState !== 'idle' && (
+              {connectionState === 'connected' && speakingState !== 'idle' && (
                 <>
                   <div className={`absolute inset-0 rounded-full animate-ping ${
                     speakingState === 'user_speaking' ? 'bg-green-500/30' : 'bg-blue-500/30'
@@ -554,134 +562,166 @@ export default function RealtimeVoiceChat({
                   }`} />
                 </>
               )}
-              
+
+              {/* Ringing animation before connect */}
+              {connectionState === 'connecting' && (
+                <>
+                  <div className="absolute inset-[-6px] rounded-full border-2 border-yellow-400/40 animate-ping" style={{ animationDuration: '1.2s' }} />
+                  <div className="absolute inset-[-14px] rounded-full border border-yellow-400/20 animate-ping" style={{ animationDuration: '1.8s' }} />
+                </>
+              )}
+
               {/* Avatar */}
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-4xl relative z-10 shadow-lg">
+              <div className={`w-28 h-28 rounded-full flex items-center justify-center text-5xl relative z-10 shadow-lg transition-all duration-300 ${
+                connectionState === 'connected'
+                  ? 'bg-gradient-to-br from-green-500 to-emerald-600 ring-4 ring-green-400/30'
+                  : connectionState === 'connecting'
+                    ? 'bg-gradient-to-br from-yellow-500 to-orange-500 ring-4 ring-yellow-400/30'
+                    : 'bg-gradient-to-br from-indigo-500 to-purple-600'
+              }`}>
                 {agentIcon || '🤖'}
               </div>
-              
+
               {/* Audio level indicator */}
               {connectionState === 'connected' && (
-                <div 
-                  className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 bg-green-500 rounded-full transition-all duration-100"
+                <div
+                  className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1.5 bg-green-400 rounded-full transition-all duration-100"
                   style={{ width: `${Math.max(20, audioLevel * 100)}%` }}
                 />
               )}
             </div>
-            
-            <h2 className="text-xl font-semibold text-white mt-4">{agentName}</h2>
-            
-            {/* Connection status */}
+
+            <h2 className="text-xl font-semibold text-white mt-5">{agentName}</h2>
+
+            {/* Status line */}
             <div className="flex items-center justify-center gap-2 mt-2">
-              <div className={`w-2 h-2 rounded-full ${
-                connectionState === 'connected' ? 'bg-green-500 animate-pulse' :
-                connectionState === 'connecting' ? 'bg-yellow-500 animate-pulse' :
-                connectionState === 'error' ? 'bg-red-500' : 'bg-gray-500'
-              }`} />
-              <span className="text-sm text-gray-400">
-                {connectionState === 'connected' ? 'Connected - Just talk!' :
-                 connectionState === 'connecting' ? 'Connecting...' :
-                 connectionState === 'error' ? 'Connection failed' : 'Disconnected'}
-              </span>
+              {connectionState === 'disconnected' && (
+                <span className="text-sm text-gray-400">Voice Call</span>
+              )}
+              {connectionState === 'connecting' && (
+                <>
+                  <div className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" />
+                  <span className="text-sm text-yellow-400">Calling...</span>
+                </>
+              )}
+              {connectionState === 'connected' && (
+                <>
+                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-sm text-green-400">Connected</span>
+                  <span className="text-sm text-gray-500 ml-1">·</span>
+                  <span className="text-sm font-mono text-white">{formatDuration(callDuration)}</span>
+                </>
+              )}
+              {connectionState === 'error' && (
+                <>
+                  <div className="w-2 h-2 rounded-full bg-red-500" />
+                  <span className="text-sm text-red-400">Connection failed</span>
+                </>
+              )}
             </div>
-
-            {/* Call duration */}
-            {connectionState === 'connected' && (
-              <p className="text-2xl font-mono text-white mt-4">
-                {formatDuration(callDuration)}
-              </p>
-            )}
           </div>
 
-          {/* Transcription display */}
-          <div className="space-y-3 mb-8 min-h-[100px]">
-            {transcript && (
-              <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-3">
-                <p className="text-xs text-green-400 mb-1">You said:</p>
-                <p className="text-white text-sm">{transcript}</p>
-              </div>
-            )}
-            
-            {aiResponse && (
-              <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
-                <p className="text-xs text-blue-400 mb-1">{agentName}:</p>
-                <p className="text-white text-sm">{aiResponse}</p>
-              </div>
-            )}
-
-            {speakingState === 'user_speaking' && !transcript && (
-              <div className="flex items-center justify-center gap-2 text-green-400">
-                <div className="flex gap-1">
-                  <div className="w-2 h-4 bg-green-400 rounded animate-pulse" />
-                  <div className="w-2 h-6 bg-green-400 rounded animate-pulse" style={{ animationDelay: '0.1s' }} />
-                  <div className="w-2 h-3 bg-green-400 rounded animate-pulse" style={{ animationDelay: '0.2s' }} />
-                  <div className="w-2 h-5 bg-green-400 rounded animate-pulse" style={{ animationDelay: '0.3s' }} />
+          {/* ─── PRE-CALL STATE: Start Call button ─── */}
+          {!isCallActive && (
+            <div className="flex flex-col items-center gap-5 mt-4 mb-2">
+              {errorMessage && (
+                <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 w-full text-center">
+                  <p className="text-red-400 text-sm">{errorMessage}</p>
+                  <button onClick={() => setErrorMessage('')} className="text-red-300 text-xs mt-1 hover:underline">Dismiss</button>
                 </div>
-                <span className="text-sm">Listening...</span>
-              </div>
-            )}
+              )}
 
-            {speakingState === 'ai_speaking' && !aiResponse && (
-              <div className="flex items-center justify-center gap-2 text-blue-400">
-                <div className="flex gap-1">
-                  <div className="w-2 h-3 bg-blue-400 rounded animate-pulse" />
-                  <div className="w-2 h-5 bg-blue-400 rounded animate-pulse" style={{ animationDelay: '0.1s' }} />
-                  <div className="w-2 h-4 bg-blue-400 rounded animate-pulse" style={{ animationDelay: '0.2s' }} />
-                  <div className="w-2 h-6 bg-blue-400 rounded animate-pulse" style={{ animationDelay: '0.3s' }} />
-                </div>
-                <span className="text-sm">Speaking...</span>
-              </div>
-            )}
-          </div>
-
-          {/* Error message */}
-          {errorMessage && (
-            <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mb-4 text-center">
-              <p className="text-red-400 text-sm">{errorMessage}</p>
-            </div>
-          )}
-
-          {/* Action buttons */}
-          <div className="flex justify-center gap-4">
-            {connectionState === 'disconnected' || connectionState === 'error' ? (
               <button
                 onClick={connectToRealtime}
-                className="w-16 h-16 rounded-full bg-green-500 hover:bg-green-600 flex items-center justify-center transition-all shadow-lg shadow-green-500/30"
+                className="w-20 h-20 rounded-full bg-green-500 hover:bg-green-400 active:scale-95 flex items-center justify-center transition-all shadow-lg shadow-green-500/40 hover:shadow-green-400/50"
               >
-                <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                 </svg>
               </button>
-            ) : connectionState === 'connecting' ? (
-              <div className="w-16 h-16 rounded-full bg-yellow-500/20 flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-yellow-500 border-t-transparent rounded-full animate-spin" />
-              </div>
-            ) : (
-              <button
-                onClick={handleClose}
-                className="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-all shadow-lg shadow-red-500/30"
-              >
-                <PhoneXMarkIcon className="w-8 h-8 text-white" />
-              </button>
-            )}
-          </div>
-
-          {/* Instructions */}
-          {connectionState === 'connected' && (
-            <p className="text-center text-gray-500 text-xs mt-6">
-              Just speak naturally. I'm listening and will respond automatically.
-            </p>
+              <p className="text-gray-400 text-sm">Tap to start voice call</p>
+            </div>
           )}
 
-          {/* Close button (top right) */}
-          <button
-            onClick={handleClose}
-            className="absolute top-4 right-4 p-2 text-gray-400 hover:text-white transition-colors"
-          >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          {/* ─── ACTIVE CALL STATE: Transcripts + End Call ─── */}
+          {isCallActive && (
+            <>
+              {/* Transcription display */}
+              <div className="space-y-3 mb-6 min-h-[80px]">
+                {transcript && (
+                  <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-3">
+                    <p className="text-[10px] uppercase tracking-wider text-green-400/70 mb-1">You</p>
+                    <p className="text-white text-sm leading-relaxed">{transcript}</p>
+                  </div>
+                )}
+
+                {aiResponse && (
+                  <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3">
+                    <p className="text-[10px] uppercase tracking-wider text-blue-400/70 mb-1">{agentName}</p>
+                    <p className="text-white text-sm leading-relaxed">{aiResponse}</p>
+                  </div>
+                )}
+
+                {speakingState === 'user_speaking' && !transcript && (
+                  <div className="flex items-center justify-center gap-2 text-green-400 py-4">
+                    <div className="flex gap-1 items-end">
+                      <div className="w-1.5 h-3 bg-green-400 rounded-full animate-pulse" />
+                      <div className="w-1.5 h-5 bg-green-400 rounded-full animate-pulse" style={{ animationDelay: '0.1s' }} />
+                      <div className="w-1.5 h-2 bg-green-400 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+                      <div className="w-1.5 h-4 bg-green-400 rounded-full animate-pulse" style={{ animationDelay: '0.15s' }} />
+                      <div className="w-1.5 h-3 bg-green-400 rounded-full animate-pulse" style={{ animationDelay: '0.25s' }} />
+                    </div>
+                    <span className="text-sm ml-1">Listening...</span>
+                  </div>
+                )}
+
+                {speakingState === 'ai_speaking' && !aiResponse && (
+                  <div className="flex items-center justify-center gap-2 text-blue-400 py-4">
+                    <div className="flex gap-1 items-end">
+                      <div className="w-1.5 h-2 bg-blue-400 rounded-full animate-pulse" />
+                      <div className="w-1.5 h-4 bg-blue-400 rounded-full animate-pulse" style={{ animationDelay: '0.1s' }} />
+                      <div className="w-1.5 h-3 bg-blue-400 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+                      <div className="w-1.5 h-5 bg-blue-400 rounded-full animate-pulse" style={{ animationDelay: '0.15s' }} />
+                      <div className="w-1.5 h-2 bg-blue-400 rounded-full animate-pulse" style={{ animationDelay: '0.25s' }} />
+                    </div>
+                    <span className="text-sm ml-1">{agentName} is speaking...</span>
+                  </div>
+                )}
+
+                {connectionState === 'connecting' && (
+                  <div className="flex items-center justify-center gap-3 text-yellow-400 py-6">
+                    <div className="w-6 h-6 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
+                    <span className="text-sm">Connecting to {agentName}...</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Error during call */}
+              {errorMessage && (
+                <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 mb-4 text-center">
+                  <p className="text-red-400 text-sm">{errorMessage}</p>
+                </div>
+              )}
+
+              {/* End Call button */}
+              <div className="flex flex-col items-center gap-3">
+                <button
+                  onClick={handleClose}
+                  className="w-20 h-20 rounded-full bg-red-500 hover:bg-red-400 active:scale-95 flex items-center justify-center transition-all shadow-lg shadow-red-500/40 hover:shadow-red-400/50"
+                >
+                  <PhoneXMarkIcon className="w-10 h-10 text-white" />
+                </button>
+                <p className="text-gray-500 text-xs">End Call</p>
+              </div>
+
+              {/* Hint */}
+              {connectionState === 'connected' && speakingState === 'idle' && !transcript && !aiResponse && (
+                <p className="text-center text-gray-600 text-xs mt-4">
+                  Just speak naturally — {agentName} is listening
+                </p>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>
