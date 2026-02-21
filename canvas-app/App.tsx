@@ -83,7 +83,7 @@ type SidebarTab =
 const DEFAULT_MODEL: ModelOption = {
   id: 'claude-sonnet-4-20250514',
   name: 'Claude Sonnet',
-  provider: 'Anthropic',
+  provider: 'anthropic',
   description: 'Best quality code generation.',
 };
 

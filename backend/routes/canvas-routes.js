@@ -133,6 +133,11 @@ router.post(
   '/agent-stream',
   requireAuth,
   requireAnyCanvasPlan,
+  // Normalize provider to lowercase before validation
+  (req, _res, next) => {
+    if (req.body?.provider) req.body.provider = req.body.provider.toLowerCase();
+    next();
+  },
   [
     body('prompt')
       .isLength({ min: 1, max: 10000 })
