@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
     if (agentId === 'gencraft-pro') {
       // GenCraft Pro redirects to pricing success page
       successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
-      cancelUrl = `${baseUrl}/pricing?cancelled=true`;
+      cancelUrl = `${baseUrl}/overview/pricing?cancelled=true`;
     } else {
       // Standard agent subscription redirects
       successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;

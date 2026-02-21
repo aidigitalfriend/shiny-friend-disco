@@ -194,7 +194,7 @@ export default function PricingPage() {
 
   const handleSubscribe = async (plan: string) => {
     if (!state.isAuthenticated || !state.user) {
-      window.location.href = '/login?redirect=/overview/pricing';
+      window.location.href = '/auth/login?redirect=/overview/pricing';
       return;
     }
 
