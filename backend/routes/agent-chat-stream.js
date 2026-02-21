@@ -2,6 +2,55 @@ import express from 'express';
 import { verifyRequestAsync } from '../lib/auth-middleware.js';
 import { TOOL_DEFINITIONS, executeToolCall, getToolsForOpenAI } from '../lib/agent-tools-service.js';
 
+// ═══════════════════════════════════════════════════════════════════
+// CORE TOOLS — Curated subset sent to AI models (~28 tools ≈ 5-7K tokens)
+// The full TOOL_DEFINITIONS (292 tools ≈ 60K tokens) overwhelms model context
+// and causes models to ignore tool capabilities entirely.
+// All 292 tools still EXECUTE — only the advertised set is reduced.
+// ═══════════════════════════════════════════════════════════════════
+const CORE_TOOL_NAMES = new Set([
+  // Essential utilities
+  'web_search',
+  'fetch_url',
+  'execute_code',
+  'calculate',
+  'get_current_time',
+  'get_weather',
+  // Image generation & processing
+  'generate_image',
+  'image_create',
+  'image_transform',
+  'image_analyze',
+  'image_background',
+  // Video
+  'generate_video',
+  // File operations
+  'create_file',
+  'read_file',
+  'write_file',
+  'modify_file',
+  'list_files',
+  'delete_file',
+  // Document parsing
+  'parse_pdf',
+  'parse_docx',
+  'parse_csv',
+  // Audio
+  'transcribe_audio',
+  // Developer tools
+  'generate_code',
+  'debug_code',
+  'search_in_files',
+  // Analysis & web
+  'http_request',
+  'summarize_file',
+  'think_step_by_step',
+  'data_visualize',
+]);
+
+const CORE_TOOLS = TOOL_DEFINITIONS.filter(t => CORE_TOOL_NAMES.has(t.name));
+console.log(`[chat-stream] Core tools loaded: ${CORE_TOOLS.length} of ${TOOL_DEFINITIONS.length} total (saves ~55K tokens per request)`);
+
 const router = express.Router();
 
 // ═══════════════════════════════════════════════════════════════════
@@ -902,7 +951,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
         // With tool calling loop: model calls tools → backend executes → results fed back
         // ═══════════════════════════════════════════════════════════════════
         const MAX_TOOL_ROUNDS = 3; // Reduced from 5 to prevent long waits on persistent failures
-        // ALL providers get tools — Anthropic, OpenAI, Mistral, xAI, Groq, Cerebras
+        // CORE TOOLS (~28) sent to models instead of full 292 — saves ~55K tokens per request
         // If a provider doesn't support tools, it errors and cascade continues to next
         const userId = resolvedUserId;
         // Track per-tool call counts to prevent over-generation
@@ -965,8 +1014,10 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
           // AI stops naturally at end_turn; maxTokens is just the ceiling
           const providerMaxTokens = providerConfig.maxTokens;
 
-          // ALL providers get tools — cascade handles errors
-          const toolsForProvider = TOOL_DEFINITIONS;
+          // CORE TOOLS — curated ~28 tools instead of all 292 (saves ~55K tokens)
+          // All 292 tools can still EXECUTE via executeToolCall if model calls them
+          // but we only ADVERTISE the core set to keep context manageable
+          const toolsForProvider = mode === 'code' ? [] : CORE_TOOLS;
 
           const keysToTry = apiKey ? [apiKey] : [];
           if (backupKey && !keysToTry.includes(backupKey))
