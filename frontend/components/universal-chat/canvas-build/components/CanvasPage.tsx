@@ -1062,6 +1062,19 @@ export default function CanvasMode({
   const [isMobilePortrait, setIsMobilePortrait] = useState(false);
   const [quickResponseMode, setQuickResponseMode] = useState(false);
 
+  // Multi-Agent Orchestration state
+  const [multiAgentMode, setMultiAgentMode] = useState(true);
+  const [workerStatuses, setWorkerStatuses] = useState<
+    Array<{
+      worker: string;
+      label: string;
+      emoji: string;
+      status: 'working' | 'done' | 'error' | 'tool';
+      task?: string;
+      tool?: string;
+    }>
+  >([]);
+
   // Sidebar discovery animation state
   const [sidebarHighlightIndex, setSidebarHighlightIndex] = useState<
     number | null
@@ -1548,36 +1561,66 @@ export default function CanvasMode({
 
     try {
       // ═══════════════════════════════════════════════════════════════
-      // NEW: Real tool calling via /api/canvas/agent-stream
+      // Multi-Agent Orchestration OR Single-Agent tool calling
       // Backend defines tools → LLM decides → Backend executes
       // Frontend just renders tokens + applies file updates
       // ═══════════════════════════════════════════════════════════════
-      const response = await fetch('/api/canvas/agent-stream', {
+
+      // Choose endpoint based on multi-agent mode
+      const endpoint = multiAgentMode
+        ? '/api/canvas/orchestrate-stream'
+        : '/api/canvas/agent-stream';
+
+      const requestBody = multiAgentMode
+        ? {
+            prompt: userPrompt,
+            source: 'canvas-build',
+            files: generatedFiles.map((f) => ({
+              path: f.path,
+              name: f.name,
+              content: f.content,
+              language: f.language,
+            })),
+            framework: 'html',
+            editorContext: editorBridge.getEditorContext(),
+            agentMode: editorBridge.agentMode,
+            history: messages
+              .filter((m) => !m.isStreaming)
+              .slice(-10)
+              .map((m) => ({ role: m.role, content: m.content })),
+          }
+        : {
+            prompt: userPrompt,
+            provider: selectedProvider,
+            modelId: selectedModel,
+            source: 'canvas-build',
+            agentId: agentId || undefined,
+            files: generatedFiles.map((f) => ({
+              path: f.path,
+              name: f.name,
+              content: f.content,
+              language: f.language,
+            })),
+            framework: 'html',
+            editorContext: editorBridge.getEditorContext(),
+            agentMode: editorBridge.agentMode,
+            history: messages
+              .filter((m) => !m.isStreaming)
+              .slice(-10)
+              .map((m) => ({ role: m.role, content: m.content })),
+          };
+
+      // Reset worker statuses for multi-agent mode
+      if (multiAgentMode) {
+        setWorkerStatuses([]);
+      }
+
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         signal: controller.signal,
-        body: JSON.stringify({
-          prompt: userPrompt,
-          provider: selectedProvider,
-          modelId: selectedModel,
-          source: 'canvas-build',
-          agentId: agentId || undefined,
-          // Send current project files so backend can execute tools on them
-          files: generatedFiles.map((f) => ({
-            path: f.path,
-            name: f.name,
-            content: f.content,
-            language: f.language,
-          })),
-          framework: 'html', // TODO: track project framework in state
-          editorContext: editorBridge.getEditorContext(),
-          agentMode: editorBridge.agentMode,
-          history: messages
-            .filter((m) => !m.isStreaming)
-            .slice(-10) // Last 10 messages
-            .map((m) => ({ role: m.role, content: m.content })),
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
@@ -1608,8 +1651,20 @@ export default function CanvasMode({
             try {
               const event = JSON.parse(data);
 
-              // ── Text token: stream to chat message ──
-              if (event.token) {
+              // ── Manager text (multi-agent mode) ──
+              if (event.manager_token) {
+                streamedText += event.manager_token;
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === streamingMsgId
+                      ? { ...m, content: streamedText }
+                      : m
+                  )
+                );
+              }
+
+              // ── Text token: stream to chat message (single-agent or worker text) ──
+              if (event.token && !event.worker) {
                 streamedText += event.token;
                 setMessages((prev) =>
                   prev.map((m) =>
@@ -1618,6 +1673,50 @@ export default function CanvasMode({
                       : m
                   )
                 );
+              }
+
+              // ── Worker status events (multi-agent mode) ──
+              if (event.worker_status) {
+                const ws = event.worker_status;
+                if (ws.type === 'worker_start') {
+                  setWorkerStatuses((prev) => [
+                    ...prev.filter((w) => w.worker !== ws.worker),
+                    {
+                      worker: ws.worker,
+                      label: ws.label || ws.worker,
+                      emoji: ws.emoji || '🔧',
+                      status: 'working' as const,
+                      task: ws.task,
+                    },
+                  ]);
+                }
+                if (ws.type === 'worker_tool') {
+                  setWorkerStatuses((prev) =>
+                    prev.map((w) =>
+                      w.worker === ws.worker
+                        ? { ...w, status: 'tool' as const, tool: ws.tool }
+                        : w
+                    )
+                  );
+                }
+                if (ws.type === 'worker_done') {
+                  setWorkerStatuses((prev) =>
+                    prev.map((w) =>
+                      w.worker === ws.worker
+                        ? { ...w, status: 'done' as const }
+                        : w
+                    )
+                  );
+                }
+                if (ws.type === 'worker_error') {
+                  setWorkerStatuses((prev) =>
+                    prev.map((w) =>
+                      w.worker === ws.worker
+                        ? { ...w, status: 'error' as const }
+                        : w
+                    )
+                  );
+                }
               }
 
               // ── Tool execution started ──
@@ -2666,6 +2765,64 @@ export default function CanvasMode({
         {/* Chat Input */}
         {showChatPanel && (
           <div className={`p-3 ${brandColors.border} border-t`}>
+            {/* Multi-Agent Toggle */}
+            <div className="flex items-center justify-between mb-2">
+              <button
+                onClick={() => setMultiAgentMode((prev) => !prev)}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
+                  multiAgentMode
+                    ? 'bg-gradient-to-r from-violet-600/30 to-cyan-600/30 text-cyan-300 border border-cyan-500/40'
+                    : `${brandColors.bgInput} ${brandColors.textSecondary} border ${brandColors.border} hover:border-gray-500`
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${multiAgentMode ? 'bg-cyan-400 animate-pulse' : 'bg-gray-600'}`} />
+                {multiAgentMode ? '⚡ Multi-Agent' : 'Single Agent'}
+              </button>
+              {multiAgentMode && workerStatuses.length > 0 && (
+                <div className="flex items-center gap-1">
+                  {workerStatuses.map((ws) => (
+                    <span
+                      key={ws.worker}
+                      title={`${ws.label}: ${ws.status}`}
+                      className={`text-xs ${ws.status === 'done' ? 'opacity-100' : ws.status === 'error' ? 'opacity-50' : 'animate-pulse'}`}
+                    >
+                      {ws.emoji}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Worker Status Cards (when workers are active) */}
+            {isGenerating && multiAgentMode && workerStatuses.length > 0 && (
+              <div className="mb-2 space-y-1">
+                {workerStatuses.map((ws) => (
+                  <div
+                    key={ws.worker}
+                    className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[10px] border transition-all ${
+                      ws.status === 'done'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                        : ws.status === 'error'
+                        ? 'bg-red-500/10 border-red-500/30 text-red-400'
+                        : 'bg-violet-500/10 border-violet-500/30 text-violet-300 animate-pulse'
+                    }`}
+                  >
+                    <span>{ws.emoji}</span>
+                    <span className="font-semibold">{ws.label}</span>
+                    <span className={`flex-1 text-right truncate ${brandColors.textSecondary}`}>
+                      {ws.status === 'done'
+                        ? '✅ Done'
+                        : ws.status === 'error'
+                        ? '❌ Failed'
+                        : ws.status === 'tool'
+                        ? `🔧 ${(ws.tool || '').replace(/^canvas_/, '').replace(/_/g, ' ')}`
+                        : '⏳ Building...'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div
               className={`flex items-end gap-2 rounded-xl ${brandColors.bgInput} p-2 border ${brandColors.border} focus-within:border-cyan-500/50 transition-colors`}
             >

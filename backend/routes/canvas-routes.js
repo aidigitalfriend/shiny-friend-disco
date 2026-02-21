@@ -31,6 +31,7 @@ import {
 import { requireAuth } from '../lib/auth-middleware.js';
 import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
 import { getSource } from '../lib/source-utils.js';
+import { orchestrateMultiAgent, getAvailableWorkers } from '../lib/canvas-orchestrator.js';
 import prisma from '../lib/prisma.js';
 import { randomUUID } from 'crypto';
 import os from 'os';
@@ -595,6 +596,182 @@ router.post(
     }
   }
 );
+
+// ═══════════════════════════════════════════════════════════════════
+// MULTI-AGENT ORCHESTRATION ENDPOINT
+// ═══════════════════════════════════════════════════════════════════
+
+/**
+ * POST /api/canvas/orchestrate-stream
+ * ═══════════════════════════════════════════════════════════════════
+ * Multi-Agent Orchestration: Manager (Claude) + parallel workers.
+ *
+ * Same SSE protocol as /agent-stream PLUS:
+ *   { manager_token }   — Manager's conversational text
+ *   { worker_status }   — Worker lifecycle events
+ *
+ * Used by canvas-app and canvas-build when multi-agent mode is ON.
+ * ═══════════════════════════════════════════════════════════════════
+ */
+router.post(
+  '/orchestrate-stream',
+  requireAuth,
+  requireAnyCanvasPlan,
+  [
+    body('prompt')
+      .isLength({ min: 1, max: 10000 })
+      .withMessage('Prompt must be 1-10000 characters'),
+  ],
+  async (req, res) => {
+    let sandboxDir = null;
+
+    try {
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({
+          success: false,
+          error: 'Validation failed',
+          details: errors.array(),
+        });
+      }
+
+      const {
+        prompt,
+        files: projectFiles = [],
+        framework = 'html',
+        editorContext,
+        history = [],
+        agentMode,
+      } = req.body;
+
+      const userId = req.userId;
+      const projectId = req.body.projectId || null;
+      const source = getSource(req) || req.body.source || null;
+
+      console.log(
+        `[Orchestrator] Multi-agent stream: "${prompt.substring(0, 80)}..."`
+      );
+      console.log(
+        `[Orchestrator] Project: ${projectFiles.length} files, framework: ${framework}`
+      );
+
+      // ── SSE setup ──
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      res.setHeader('X-Accel-Buffering', 'no');
+      res.flushHeaders();
+
+      const send = (data) => {
+        try {
+          res.write(`data: ${JSON.stringify(data)}\n\n`);
+        } catch { /* stream closed */ }
+      };
+
+      // ── Run orchestrator ──
+      const result = await orchestrateMultiAgent({
+        prompt,
+        projectFiles,
+        framework,
+        history,
+        editorContext,
+        agentMode,
+        userId,
+        projectId,
+        send,
+      });
+
+      // ── Done ──
+      send({
+        done: true,
+        files: result.files,
+        framework: result.framework,
+        totalToolCalls: result.totalToolCalls,
+        orchestrated: true,
+      });
+      res.end();
+
+      // ── Persist results (same as agent-stream) ──
+      try {
+        if (userId && source && result.files.length > 0) {
+          const isBuild = source === 'canvas-build';
+          const chatEntry = [
+            { role: 'user', content: prompt, timestamp: new Date().toISOString() },
+            {
+              role: 'assistant',
+              content: `[Multi-agent: ${result.totalToolCalls} tool calls across workers]`,
+              timestamp: new Date().toISOString(),
+            },
+          ];
+
+          if (projectId) {
+            if (isBuild) {
+              const existing = await prisma.canvasBuildProject.findUnique({ where: { id: projectId } });
+              if (existing && existing.userId === userId) {
+                await prisma.canvasBuildProject.update({
+                  where: { id: projectId },
+                  data: {
+                    files: result.files || [],
+                    chatHistory: [
+                      ...(Array.isArray(existing.chatHistory) ? existing.chatHistory : []),
+                      ...chatEntry,
+                    ].slice(-100),
+                  },
+                });
+              }
+            } else {
+              const existing = await prisma.canvasProject.findUnique({ where: { id: projectId } });
+              if (existing && existing.userId === userId) {
+                await prisma.canvasProject.update({
+                  where: { id: projectId },
+                  data: {
+                    files: result.files || [],
+                    framework: result.framework || 'html',
+                    pages: [
+                      ...(Array.isArray(existing.pages) ? existing.pages : []),
+                      ...chatEntry,
+                    ].slice(-100),
+                  },
+                });
+              }
+            }
+          }
+        }
+      } catch (persistErr) {
+        console.warn('[Orchestrator] Auto-save failed:', persistErr.message);
+      }
+    } catch (error) {
+      console.error('[Orchestrator] Error:', error);
+      try {
+        res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
+        res.end();
+      } catch { /* already closed */ }
+    }
+  }
+);
+
+/**
+ * GET /api/canvas/workers
+ * Returns available multi-agent workers and their status
+ */
+router.get('/workers', requireAuth, (req, res) => {
+  const workers = getAvailableWorkers();
+  const managerAvailable = !!process.env.ANTHROPIC_API_KEY;
+
+  res.json({
+    success: true,
+    orchestration: {
+      available: managerAvailable,
+      manager: {
+        provider: 'anthropic',
+        model: 'claude-sonnet-4-20250514',
+        role: 'Project Manager — plans, delegates, reports',
+        available: managerAvailable,
+      },
+      workers,
+    },
+  });
+});
 
 // ═══════════════════════════════════════════════════════════════════
 // STREAMING HELPERS — Provider-specific tool calling streams

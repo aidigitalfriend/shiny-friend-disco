@@ -3,14 +3,34 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage } from '../types';
 import { speak } from '../services/speechService';
 
+interface WorkerStatus {
+  worker: string;
+  label: string;
+  emoji: string;
+  status: 'working' | 'done' | 'error' | 'tool';
+  task?: string;
+  tool?: string;
+}
+
 interface ChatBoxProps {
   messages: ChatMessage[];
   onSendMessage: (text: string) => void;
   isGenerating: boolean;
   streamingText?: string;
+  multiAgentMode?: boolean;
+  onToggleMultiAgent?: () => void;
+  workerStatuses?: WorkerStatus[];
 }
 
-const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage, isGenerating, streamingText }) => {
+const ChatBox: React.FC<ChatBoxProps> = ({
+  messages,
+  onSendMessage,
+  isGenerating,
+  streamingText,
+  multiAgentMode = false,
+  onToggleMultiAgent,
+  workerStatuses = [],
+}) => {
   const [input, setInput] = useState('');
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -19,7 +39,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage, isGenerating
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, streamingText]);
+  }, [messages, streamingText, workerStatuses]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,16 +55,50 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage, isGenerating
     setSpeakingIdx(null);
   };
 
+  const activeWorkers = workerStatuses.filter((w) => w.status === 'working' || w.status === 'tool');
+
   return (
     <div className="flex flex-col h-full bg-[#0a0a0a] w-full overflow-hidden">
+      {/* Multi-Agent Toggle Bar */}
+      <div className="flex items-center justify-between px-4 py-2 border-b border-cyan-900/20 bg-[#0a0a0a]">
+        <button
+          onClick={onToggleMultiAgent}
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${
+            multiAgentMode
+              ? 'bg-gradient-to-r from-violet-600/30 to-cyan-600/30 text-cyan-300 border border-cyan-500/40 shadow-sm shadow-cyan-500/10'
+              : 'bg-[#111] text-gray-500 border border-gray-800 hover:border-gray-600'
+          }`}
+        >
+          <span className={`w-2 h-2 rounded-full transition-colors ${multiAgentMode ? 'bg-cyan-400 animate-pulse' : 'bg-gray-600'}`} />
+          {multiAgentMode ? '⚡ Multi-Agent ON' : 'Single Agent'}
+        </button>
+        {multiAgentMode && (
+          <span className="text-[9px] text-gray-500 italic">7 AI workers</span>
+        )}
+      </div>
+
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center p-4">
-            <div className="w-12 h-12 bg-cyan-500/20 rounded-2xl flex items-center justify-center text-cyan-400 mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${
+              multiAgentMode
+                ? 'bg-gradient-to-br from-violet-500/20 to-cyan-500/20 text-cyan-400'
+                : 'bg-cyan-500/20 text-cyan-400'
+            }`}>
+              {multiAgentMode ? (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              )}
             </div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">How can I help?</p>
-            <p className="text-xs text-gray-500 leading-relaxed">Ask me to add animations, change colors, or add complex functionality to your app.</p>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
+              {multiAgentMode ? 'Multi-Agent Team Ready' : 'How can I help?'}
+            </p>
+            <p className="text-xs text-gray-500 leading-relaxed">
+              {multiAgentMode
+                ? 'Your team of 7 AI developers is standing by. Describe what to build — the Manager will plan and delegate.'
+                : 'Ask me to add animations, change colors, or add complex functionality to your app.'}
+            </p>
           </div>
         )}
 
@@ -71,6 +125,39 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage, isGenerating
             <span className="text-[10px] text-gray-500 mt-1 px-1">{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
         ))}
+
+        {/* Worker Status Cards (multi-agent mode) */}
+        {isGenerating && multiAgentMode && workerStatuses.length > 0 && (
+          <div className="space-y-2">
+            <div className="text-[9px] font-bold text-violet-400 uppercase tracking-widest px-1">Active Workers</div>
+            {workerStatuses.map((ws) => (
+              <div
+                key={ws.worker}
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-[10px] transition-all ${
+                  ws.status === 'done'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                    : ws.status === 'error'
+                    ? 'bg-red-500/10 border-red-500/30 text-red-400'
+                    : 'bg-violet-500/10 border-violet-500/30 text-violet-300 animate-pulse'
+                }`}
+              >
+                <span className="text-sm">{ws.emoji}</span>
+                <span className="font-semibold">{ws.label}</span>
+                <span className="flex-1 text-right text-gray-500 truncate">
+                  {ws.status === 'done'
+                    ? '✅ Complete'
+                    : ws.status === 'error'
+                    ? '❌ Failed'
+                    : ws.status === 'tool'
+                    ? `🔧 ${(ws.tool || '').replace(/^canvas_/, '').replace(/_/g, ' ')}`
+                    : '⏳ Building...'}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Streaming text */}
         {isGenerating && streamingText && (
           <div className="flex flex-col items-start">
             <div className="max-w-[90%] px-4 py-3 rounded-2xl text-xs leading-relaxed bg-[#111] text-gray-300 rounded-tl-none border border-cyan-900/30 whitespace-pre-wrap">
@@ -86,7 +173,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage, isGenerating
               <span className="w-1 h-1 bg-cyan-400 rounded-full animate-bounce"></span>
               <span className="w-1 h-1 bg-cyan-400 rounded-full animate-bounce delay-150"></span>
             </span>
-            Processing...
+            {multiAgentMode ? 'Manager is thinking...' : 'Processing...'}
           </div>
         )}
       </div>
@@ -98,7 +185,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage, isGenerating
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={isGenerating}
-            placeholder="Describe changes..."
+            placeholder={multiAgentMode ? 'Tell the team what to build...' : 'Describe changes...'}
             className="w-full pl-4 pr-12 py-3 text-xs bg-[#111] border border-cyan-900/30 rounded-2xl focus:ring-2 focus:ring-cyan-500 outline-none transition-all placeholder:text-gray-600 text-gray-300"
           />
           <button type="submit" disabled={!input.trim() || isGenerating} className="absolute right-2 top-2 p-2 bg-gradient-to-r from-cyan-500 to-emerald-500 text-white rounded-xl disabled:opacity-50 transition-colors shadow-sm active:scale-95">
