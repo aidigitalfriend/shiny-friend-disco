@@ -25,7 +25,7 @@ export const SOCIAL_LINKS = {
     label: 'Instagram',
   },
   facebook: {
-    url: 'https://facebook.com/onelastai',
+    url: 'https://www.facebook.com/profile.php?id=61555473113271',
     handle: '@onelastai',
     label: 'Facebook',
   },

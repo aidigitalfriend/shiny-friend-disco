@@ -105,7 +105,7 @@ function emailWrapper(title, headerTitle, headerSubtitle, bodyContent) {
                 </a>
               </td>
               <td style="padding:0 6px;">
-                <a href="https://facebook.com/onelastai" target="_blank" rel="noopener noreferrer" title="Facebook" style="display:inline-block;width:32px;height:32px;background:#1877F2;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                <a href="https://www.facebook.com/profile.php?id=61555473113271" target="_blank" rel="noopener noreferrer" title="Facebook" style="display:inline-block;width:32px;height:32px;background:#1877F2;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
                   <img src="https://img.icons8.com/ios-filled/20/ffffff/facebook-new.png" alt="Facebook" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
                 </a>
               </td>
@@ -114,11 +114,7 @@ function emailWrapper(title, headerTitle, headerSubtitle, bodyContent) {
                   <img src="https://img.icons8.com/ios-filled/20/ffffff/github.png" alt="GitHub" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
                 </a>
               </td>
-              <td style="padding:0 6px;">
-                <a href="https://discord.gg/EXH6w9CH" target="_blank" rel="noopener noreferrer" title="Discord" style="display:inline-block;width:32px;height:32px;background:#5865F2;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
-                  <img src="https://img.icons8.com/ios-filled/20/ffffff/discord-logo.png" alt="Discord" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
-                </a>
-              </td>
+
             </tr>
           </table>
           <p style="font-size:13px;color:${BRAND.textSecondary};margin:0 0 10px;">

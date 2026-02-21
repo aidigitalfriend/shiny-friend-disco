@@ -172,7 +172,7 @@ interface SupportTicket {
 const SOCIAL_LINKS = [
   {
     icon: Facebook,
-    href: 'https://facebook.com/onelastai',
+    href: 'https://www.facebook.com/profile.php?id=61555473113271',
     label: 'Facebook',
     color: 'bg-blue-600 hover:bg-blue-700 text-white',
   },
