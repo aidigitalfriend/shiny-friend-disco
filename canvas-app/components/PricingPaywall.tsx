@@ -234,7 +234,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
                 {plan.originalPrice && (
                   <div className="mt-1.5">
                     <span className="inline-block bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full">
-                      🎁 50% OFF Welcome Gift
+                      🎁 50% OFF
                     </span>
                   </div>
                 )}

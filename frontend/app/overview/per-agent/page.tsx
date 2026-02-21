@@ -151,7 +151,7 @@ export default function PerAgentPricingPage() {
                   {tier.originalPrice && (
                     <div className="mb-3">
                       <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full animate-pulse">
-                        🎁 50% OFF Welcome Gift
+                        🎁 50% OFF
                       </span>
                     </div>
                   )}

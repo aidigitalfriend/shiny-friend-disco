@@ -366,7 +366,7 @@ export default function PricingPage() {
                 </div>
                 {plan.originalPrice && (
                   <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full mb-2">
-                    🎁 50% OFF Welcome Gift
+                    🎁 50% OFF
                   </span>
                 )}
                 {plan.savings && (

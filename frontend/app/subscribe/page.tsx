@@ -397,7 +397,7 @@ function SubscriptionContent() {
                 {plan.originalPrice && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                     <span className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm animate-pulse">
-                      🎁 50% OFF Welcome Gift
+                      🎁 50% OFF
                     </span>
                   </div>
                 )}
