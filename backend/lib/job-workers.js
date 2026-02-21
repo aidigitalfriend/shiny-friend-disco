@@ -368,7 +368,7 @@ async function sessionCleanupProcessor(job) {
   // Delete empty sessions older than cutoff
   const deleted = await prisma.chatSession.deleteMany({
     where: {
-      lastMessageAt: { lt: cutoff },
+      updatedAt: { lt: cutoff },
       messages: { none: {} },
     },
   });
