@@ -1004,8 +1004,24 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     Record<string, 'up' | 'down' | null>
   >({});
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
-  const [pinnedMessages, setPinnedMessages] = useState<Set<string>>(new Set());
-  const [savedMessages, setSavedMessages] = useState<Set<string>>(new Set());
+  // Per-session pinned/saved messages stored as Record<sessionId, messageId[]> in localStorage
+  const [allPinnedMessages, setAllPinnedMessages] = useState<Record<string, string[]>>(() => {
+    if (typeof window === 'undefined') return {};
+    try {
+      const stored = localStorage.getItem(`pinned-msgs-${agent.id}`);
+      return stored ? JSON.parse(stored) : {};
+    } catch { return {}; }
+  });
+  const [allSavedMessages, setAllSavedMessages] = useState<Record<string, string[]>>(() => {
+    if (typeof window === 'undefined') return {};
+    try {
+      const stored = localStorage.getItem(`saved-msgs-${agent.id}`);
+      return stored ? JSON.parse(stored) : {};
+    } catch { return {}; }
+  });
+  // Derived sets for the active session
+  const pinnedMessages = new Set(allPinnedMessages[activeSessionId] || []);
+  const savedMessages = new Set(allSavedMessages[activeSessionId] || []);
   const [showPinnedPanel, setShowPinnedPanel] = useState(false);
   const [showSavedPanel, setShowSavedPanel] = useState(false);
   const [highlightedMessageId, setHighlightedMessageId] = useState<string | null>(null);
@@ -1468,6 +1484,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     (id: string) => {
       setActiveSessionId(id);
       fetchSessionMessages(id);
+      // Close pinned/saved panels when switching sessions
+      setShowPinnedPanel(false);
+      setShowSavedPanel(false);
     },
     [fetchSessionMessages]
   );
@@ -1556,28 +1575,37 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   }, []);
 
   const handleTogglePinMessage = useCallback((messageId: string) => {
-    setPinnedMessages((prev) => {
-      const next = new Set(prev);
-      if (next.has(messageId)) {
-        next.delete(messageId);
-      } else {
-        next.add(messageId);
-      }
-      return next;
+    setAllPinnedMessages((prev) => {
+      const sessionPins = prev[activeSessionId] || [];
+      const exists = sessionPins.includes(messageId);
+      const updated = {
+        ...prev,
+        [activeSessionId]: exists
+          ? sessionPins.filter((id) => id !== messageId)
+          : [...sessionPins, messageId],
+      };
+      // Clean up empty arrays
+      if (updated[activeSessionId].length === 0) delete updated[activeSessionId];
+      try { localStorage.setItem(`pinned-msgs-${agent.id}`, JSON.stringify(updated)); } catch {}
+      return updated;
     });
-  }, []);
+  }, [activeSessionId, agent.id]);
 
   const handleToggleSaveMessage = useCallback((messageId: string) => {
-    setSavedMessages((prev) => {
-      const next = new Set(prev);
-      if (next.has(messageId)) {
-        next.delete(messageId);
-      } else {
-        next.add(messageId);
-      }
-      return next;
+    setAllSavedMessages((prev) => {
+      const sessionSaves = prev[activeSessionId] || [];
+      const exists = sessionSaves.includes(messageId);
+      const updated = {
+        ...prev,
+        [activeSessionId]: exists
+          ? sessionSaves.filter((id) => id !== messageId)
+          : [...sessionSaves, messageId],
+      };
+      if (updated[activeSessionId].length === 0) delete updated[activeSessionId];
+      try { localStorage.setItem(`saved-msgs-${agent.id}`, JSON.stringify(updated)); } catch {}
+      return updated;
     });
-  }, []);
+  }, [activeSessionId, agent.id]);
 
   // Scroll to a pinned/saved message and highlight it briefly
   const scrollToMessage = useCallback((messageId: string) => {
