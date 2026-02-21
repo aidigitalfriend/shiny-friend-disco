@@ -115,6 +115,9 @@ import canvasMonitoringRouter from './canvas-monitoring-routes.js';
 // Import Canvas Asset routes (upload, list, delete project assets)
 import canvasAssetRouter from './canvas-asset-routes.js';
 
+// Import Canvas Builds routes (standalone mount for canvas-app BuildPanel)
+import canvasBuildsRouter from './canvas-builds-routes.js';
+
 // Import Canvas Video Editor routes (AI video editing pipeline)
 import canvasVideoEditorRouter from './canvas-video-editor-routes.js';
 
@@ -450,6 +453,13 @@ router.use('/admin/analytics', adminAnalyticsRouter);
 
 router.use('/tools', apiLimiter);
 router.use('/tools', toolsRouter);
+
+// ============================================
+// CANVAS BUILDS ROUTES (canvas-app BuildPanel)
+// ============================================
+
+router.use('/builds', apiLimiter);
+router.use('/builds', canvasBuildsRouter);
 
 // ============================================
 // CANVAS DATABASE ROUTES (Schema inspection, query runner)
