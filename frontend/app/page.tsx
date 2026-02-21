@@ -639,7 +639,7 @@ export default function HomePage() {
                   { q: 'How do I get started?', a: 'Sign up, choose your AI agents, and start chatting within minutes.' },
                   { q: 'What AI agents are available?', a: '20+ specialized personalities including Einstein, Tech Wizard, and more.' },
                   { q: 'Is my data secure?', a: 'Bank-level encryption, SOC 2 compliance, and privacy-first architecture.' },
-                  { q: 'What pricing plans exist?', a: 'Simple per-agent pricing: $1/day, $5/week, or $15/month.' },
+                  { q: 'What pricing plans exist?', a: 'Simple per-agent pricing with 🎁 50% OFF Welcome Gift: $1/day trial, $5/week (was $10), $15/month (was $30), or $150/year (was $300).' },
                 ].map((item, idx) => (
                   <div key={idx} className="border-l-4 border-violet-500 pl-6 hover:border-violet-300 transition-colors">
                     <h3 className="text-lg font-bold mb-2 text-white">{item.q}</h3>
@@ -989,15 +989,21 @@ export default function HomePage() {
               <div className="space-y-4 mb-8">
                 {[
                   { name: 'Daily', price: '$1/day', desc: 'Perfect for trying out' },
-                  { name: 'Weekly', price: '$5/week', desc: 'Save 29% - Popular choice', highlight: true },
-                  { name: 'Monthly', price: '$15/month', desc: 'Save 37% - Best value' },
+                  { name: 'Weekly', price: '$5/week', originalPrice: '$10/week', desc: '🎁 50% OFF Welcome Gift', highlight: true },
+                  { name: 'Monthly', price: '$15/month', originalPrice: '$30/month', desc: '🎁 50% OFF Welcome Gift' },
+                  { name: 'Yearly', price: '$150/year', originalPrice: '$300/year', desc: '🎁 50% OFF Welcome Gift' },
                 ].map((plan, idx) => (
                   <div key={idx} className={`flex items-center justify-between p-4 rounded-xl border transition-colors ${plan.highlight ? 'bg-blue-500/20 border-blue-500/50' : 'bg-white/5 border-white/10 hover:border-blue-500/50'}`}>
                     <div>
                       <h4 className="font-bold text-white">{plan.name}</h4>
                       <p className="text-sm text-neural-400">{plan.desc}</p>
                     </div>
-                    <div className="text-xl font-bold text-blue-400">{plan.price}</div>
+                    <div className="text-right">
+                      {'originalPrice' in plan && plan.originalPrice && (
+                        <div className="text-sm text-neural-500 line-through">{plan.originalPrice}</div>
+                      )}
+                      <div className="text-xl font-bold text-blue-400">{plan.price}</div>
+                    </div>
                   </div>
                 ))}
               </div>

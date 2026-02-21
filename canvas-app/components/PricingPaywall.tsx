@@ -1,6 +1,7 @@
 /**
  * Canvas Studio Pricing Paywall
- * Shows 3 plans: Weekly ($7), Monthly ($15), Lifetime ($120)
+ * Shows 3 plans: Weekly ($7), Monthly ($19), Yearly ($120)
+ * Display prices doubled with 50% OFF Welcome Gift badge.
  * No auto-renewal — one-time purchase only.
  */
 
@@ -11,6 +12,7 @@ interface PricingPlan {
   id: 'weekly' | 'monthly' | 'yearly';
   name: string;
   price: number;
+  originalPrice: number;
   period: string;
   description: string;
   icon: React.ReactNode;
@@ -26,6 +28,7 @@ const PLANS: PricingPlan[] = [
     id: 'weekly',
     name: 'Weekly',
     price: 7,
+    originalPrice: 14,
     period: '7 days',
     description: 'Try it out for a week',
     icon: <Zap className="w-6 h-6" />,
@@ -36,13 +39,15 @@ const PLANS: PricingPlan[] = [
       'One-click deploy to onelastai.co',
       'Export & download code',
     ],
+    badge: '50% OFF',
     color: '#3B82F6',
     gradient: 'from-blue-500 to-cyan-500',
   },
   {
     id: 'monthly',
     name: 'Monthly',
-    price: 15,
+    price: 19,
+    originalPrice: 38,
     period: '30 days',
     description: 'Best value for regular use',
     icon: <Crown className="w-6 h-6" />,
@@ -54,7 +59,7 @@ const PLANS: PricingPlan[] = [
       'Image-to-code conversion',
       'Voice input support',
     ],
-    badge: 'Most Popular',
+    badge: '50% OFF · Most Popular',
     popular: true,
     color: '#8B5CF6',
     gradient: 'from-violet-500 to-purple-600',
@@ -63,6 +68,7 @@ const PLANS: PricingPlan[] = [
     id: 'yearly',
     name: 'Yearly',
     price: 120,
+    originalPrice: 240,
     period: '1 year',
     description: 'Best value — full year access',
     icon: <Infinity className="w-6 h-6" />,
@@ -72,9 +78,9 @@ const PLANS: PricingPlan[] = [
       'All updates during the year',
       'Priority support',
       'Early access to new features',
-      'Save 33% vs monthly',
+      'Save 53% vs weekly',
     ],
-    badge: 'Best Deal',
+    badge: '50% OFF · Best Deal',
     color: '#F59E0B',
     gradient: 'from-amber-500 to-orange-500',
   },
@@ -216,10 +222,22 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
 
               {/* Price */}
               <div className="mb-5">
+                {plan.originalPrice && (
+                  <div className="mb-1">
+                    <span className="text-lg text-white/30 line-through">${plan.originalPrice}</span>
+                  </div>
+                )}
                 <div className="flex items-baseline gap-1">
                   <span className="text-4xl font-bold text-white">${plan.price}</span>
                   <span className="text-white/40 text-sm">/ {plan.period}</span>
                 </div>
+                {plan.originalPrice && (
+                  <div className="mt-1.5">
+                    <span className="inline-block bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full">
+                      🎁 50% OFF Welcome Gift
+                    </span>
+                  </div>
+                )}
                 {plan.id !== 'yearly' && (
                   <p className="text-white/30 text-xs mt-1">One-time payment • No auto-renew</p>
                 )}

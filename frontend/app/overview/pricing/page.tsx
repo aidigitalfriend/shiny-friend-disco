@@ -33,6 +33,7 @@ const GENCRAFT_PLANS = [
     id: 'weekly',
     name: 'Weekly',
     price: 7,
+    originalPrice: 14,
     period: '/week',
     description: '7-day access to GenCraft Pro',
     savings: null,
@@ -51,16 +52,17 @@ const GENCRAFT_PLANS = [
       'No auto-renewal',
     ],
     highlight: false,
-    badge: null,
+    badge: '50% OFF',
     color: 'from-blue-500 to-cyan-500',
   },
   {
     id: 'monthly',
     name: 'Monthly',
-    price: 15,
+    price: 19,
+    originalPrice: 38,
     period: '/month',
     description: '30-day access to GenCraft Pro',
-    savings: 'Save 46% vs weekly',
+    savings: 'Save 32% vs weekly',
     features: [
       'Full AI-powered app generation',
       'Multiple AI models optimized for every task',
@@ -76,16 +78,17 @@ const GENCRAFT_PLANS = [
       'No auto-renewal',
     ],
     highlight: true,
-    badge: 'Most Popular',
+    badge: '50% OFF · Most Popular',
     color: 'from-brand-500 to-accent-500',
   },
   {
     id: 'yearly',
     name: 'Yearly',
     price: 120,
+    originalPrice: 240,
     period: '/year',
     description: '365-day access — just $10/month',
-    savings: 'Save 47% vs weekly',
+    savings: 'Save 53% vs weekly',
     features: [
       'Full AI-powered app generation',
       'Multiple AI models optimized for every task',
@@ -101,7 +104,7 @@ const GENCRAFT_PLANS = [
       'No auto-renewal',
     ],
     highlight: false,
-    badge: 'Best Value',
+    badge: '50% OFF · Best Value',
     color: 'from-emerald-500 to-green-500',
   },
 ];
@@ -277,13 +280,13 @@ export default function PricingPage() {
               </div>
               <div className="text-center p-4 bg-accent-50 rounded-lg">
                 <div className="text-2xl font-bold text-accent-600">
-                  $10/mo
+                  <span className="text-sm line-through text-neural-400">$20/mo</span>{' '}$10/mo
                 </div>
                 <div className="text-xs text-neural-600">Starting From</div>
               </div>
               <div className="text-center p-4 bg-green-50 rounded-lg">
-                <div className="text-2xl font-bold text-green-600">47%</div>
-                <div className="text-xs text-neural-600">Max Savings</div>
+                <div className="text-2xl font-bold text-green-600">50%</div>
+                <div className="text-xs text-neural-600">Welcome Discount</div>
               </div>
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <div className="text-2xl font-bold text-blue-600">9+</div>
@@ -315,9 +318,11 @@ export default function PricingPage() {
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span
                     className={`px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide shadow-sm ${
-                      plan.highlight
-                        ? 'bg-gradient-to-r from-brand-500 to-accent-500 text-white'
-                        : 'bg-gradient-to-r from-emerald-500 to-green-500 text-white'
+                      plan.badge.includes('50% OFF')
+                        ? 'bg-gradient-to-r from-emerald-500 to-green-600 text-white animate-pulse'
+                        : plan.highlight
+                          ? 'bg-gradient-to-r from-brand-500 to-accent-500 text-white'
+                          : 'bg-gradient-to-r from-emerald-500 to-green-500 text-white'
                     }`}
                   >
                     {plan.badge}
@@ -348,12 +353,22 @@ export default function PricingPage() {
                   {plan.description}
                 </p>
 
+                {plan.originalPrice && (
+                  <div className="mb-1">
+                    <span className="text-lg text-neural-400 line-through">${plan.originalPrice}</span>
+                  </div>
+                )}
                 <div className="flex items-baseline gap-1 mb-2">
                   <span className="text-4xl lg:text-5xl font-extrabold text-neural-900">
                     ${plan.price}
                   </span>
                   <span className="text-neural-400 text-lg">{plan.period}</span>
                 </div>
+                {plan.originalPrice && (
+                  <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                    🎁 50% OFF Welcome Gift
+                  </span>
+                )}
                 {plan.savings && (
                   <p className="text-sm text-green-600 font-medium mb-6">
                     {plan.savings}
@@ -503,13 +518,13 @@ export default function PricingPage() {
                       Feature
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-blue-600">
-                      Weekly ($7)
+                      Weekly (<span className="line-through text-neural-400">$14</span> $7)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-brand-600 bg-brand-50/50">
-                      Monthly ($15)
+                      Monthly (<span className="line-through text-neural-400">$38</span> $19)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-emerald-600">
-                      Yearly ($120)
+                      Yearly (<span className="line-through text-neural-400">$240</span> $120)
                     </th>
                   </tr>
                 </thead>

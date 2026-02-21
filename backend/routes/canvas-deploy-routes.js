@@ -18,7 +18,7 @@ import { prisma } from '../lib/prisma.js';
 import { rateLimiters } from '../lib/cache.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
 import { requireAnyCanvasPlan, requireAgentPlan } from '../lib/plan-middleware.js';
-import { getSource, sourceFilter, matchesSource } from '../lib/source-utils.js';
+import { getSource } from '../lib/source-utils.js';
 
 const router = express.Router();
 
@@ -78,11 +78,9 @@ router.get('/credentials', optionalAuth, async (req, res) => {
     if (!req.isAuthenticated || !req.userId || req.userId.startsWith('guest_') || req.userId.startsWith('anon_')) {
       return res.json({ success: true, credentials: [] });
     }
-    const source = getSource(req);
-    // Store credentials in a JSON column on a meta table, or use a simple KV approach
-    // For now, use the User model's metadata or a canvas-specific store
+    // List all user credentials (shared across canvas-app and canvas-build)
     const stored = await prisma.canvasDeployCredential.findMany({
-      where: { userId: req.userId, ...sourceFilter(source) },
+      where: { userId: req.userId },
       orderBy: { createdAt: 'desc' },
     }).catch(() => []);
 
@@ -248,7 +246,7 @@ router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
       if (!credentialId) {
         // Try to find by provider + source
         const cred = await prisma.canvasDeployCredential.findFirst({
-          where: { userId: req.userId, provider, isValid: true, ...sourceFilter(source) },
+          where: { userId: req.userId, provider, isValid: true },
         }).catch(() => null);
 
         if (!cred) {
@@ -261,7 +259,7 @@ router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
         teamId = cred.teamId;
       } else {
         const cred = await prisma.canvasDeployCredential.findFirst({
-          where: { id: credentialId, userId: req.userId, ...sourceFilter(source) },
+          where: { id: credentialId, userId: req.userId },
         }).catch(() => null);
 
         if (!cred) {
@@ -302,7 +300,7 @@ router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
     try {
       // Find or create a canvas project for tracking (source-scoped)
       let project = await prisma.canvasProject.findFirst({
-        where: { userId: req.userId, name: projectName, ...sourceFilter(source) },
+        where: { userId: req.userId, name: projectName },
       });
 
       if (!project) {

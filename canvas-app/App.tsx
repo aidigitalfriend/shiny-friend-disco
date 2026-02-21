@@ -224,12 +224,12 @@ const App: React.FC = () => {
   }, [editorMode, currentApp]);
 
   // Sidebar discovery animation - runs once on first load
-  // Persisted to DB via /api/user/preferences/ui-flags (falls back to localStorage for guests)
+  // Persisted to DB via /api/user/preferences/ui-flags (ZERO localStorage)
   useEffect(() => {
     let cancelled = false;
 
     const checkAndAnimate = async () => {
-      // 1. Try DB first if authenticated
+      // Check DB for animation flag (guests skip animation)
       let hasSeen = false;
       if (authUser) {
         try {
@@ -238,11 +238,7 @@ const App: React.FC = () => {
             const data = await res.json();
             hasSeen = !!data?.data?.uiFlags?.canvas_sidebar_animated;
           }
-        } catch { /* fall through to localStorage */ }
-      }
-      // 2. Fallback: check localStorage (guests or if API failed)
-      if (!hasSeen) {
-        hasSeen = localStorage.getItem('canvas_sidebar_animated') === 'true';
+        } catch { /* API failed — show animation */ }
       }
 
       if (cancelled) return;
@@ -262,10 +258,9 @@ const App: React.FC = () => {
           currentIndex++;
           setTimeout(animateNext, 600);
         } else {
-          // Animation complete — persist to DB + localStorage
+          // Animation complete — persist to DB only (ZERO localStorage)
           setSidebarHighlightIndex(null);
           setHasSeenSidebarAnimation(true);
-          localStorage.setItem('canvas_sidebar_animated', 'true');
           if (authUser) {
             fetch('/api/user/preferences/ui-flags', {
               method: 'PUT',

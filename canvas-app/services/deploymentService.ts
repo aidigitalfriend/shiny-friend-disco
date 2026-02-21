@@ -38,36 +38,38 @@ export interface BuildFixResult {
 
 // ═══════════════════════════════════════════════════════════════════
 // History Storage (DB-backed via /api/user/preferences/canvas-state)
-// Falls back to localStorage for guests / offline
+// ZERO localStorage — in-memory session cache for guests
 // ═══════════════════════════════════════════════════════════════════
 
 const HISTORY_KEY = 'canvas_deploy_history';
 const MAX_HISTORY = 50;
 const STATE_API = '/api/user/preferences/canvas-state';
 
+// In-memory session cache (lost on page close for guests)
+let _deployCache: DeploymentHistoryEntry[] | null = null;
+
 async function readHistory(): Promise<DeploymentHistoryEntry[]> {
+  // Return in-memory cache if available
+  if (_deployCache !== null) return _deployCache;
+
   // 1. Try DB
   try {
     const res = await fetch(`${STATE_API}/${HISTORY_KEY}`, { credentials: 'include' });
     if (res.ok) {
       const json = await res.json();
       if (Array.isArray(json.data) && json.data.length > 0) {
-        return json.data;
+        _deployCache = json.data;
+        return _deployCache;
       }
     }
   } catch { /* fall through */ }
 
-  // 2. Fallback to localStorage (guests / offline)
-  try {
-    const raw = localStorage.getItem(HISTORY_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
+  return [];
 }
 
 async function writeHistory(entries: DeploymentHistoryEntry[]): Promise<void> {
   const trimmed = entries.slice(0, MAX_HISTORY);
+  _deployCache = trimmed;
 
   // Write DB
   try {
@@ -77,12 +79,7 @@ async function writeHistory(entries: DeploymentHistoryEntry[]): Promise<void> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(trimmed),
     });
-  } catch { /* offline — localStorage has the data */ }
-
-  // Write localStorage as cache
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
-  } catch { /* quota exceeded */ }
+  } catch { /* offline — in-memory cache still has the data */ }
 }
 
 async function addHistoryEntry(entry: DeploymentHistoryEntry): Promise<void> {

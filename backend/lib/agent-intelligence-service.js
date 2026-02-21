@@ -1059,6 +1059,529 @@ export function getEditorState(userId) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
+// TOOL 6: agent_workflow (Redis-backed workflow state)
+// Actions: create, add_step, run, pause, resume, cancel, status, list
+// ═══════════════════════════════════════════════════════════════════
+
+const WORKFLOW_TTL = 86400; // 24 hours
+function workflowKey(userId) { return `agent:workflows:${userId}`; }
+
+async function getWorkflows(userId) {
+  try {
+    return (await cache.get(workflowKey(userId))) || {};
+  } catch { return {}; }
+}
+
+async function setWorkflows(userId, workflows) {
+  try {
+    await cache.set(workflowKey(userId), workflows, WORKFLOW_TTL);
+  } catch (err) {
+    console.warn('[AgentWorkflow] Failed to persist:', err.message);
+  }
+}
+
+export async function agentWorkflow(params, userId = 'default') {
+  const action = params.action;
+
+  try {
+    switch (action) {
+      case 'create': {
+        const name = params.name || `workflow_${Date.now()}`;
+        const workflowId = `wf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const workflows = await getWorkflows(userId);
+
+        workflows[workflowId] = {
+          id: workflowId,
+          name,
+          status: 'created',
+          steps: [],
+          currentStep: -1,
+          checkpoints: {},
+          results: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+
+        await setWorkflows(userId, workflows);
+        await appendAuditLog(userId, { action: 'workflow_created', workflowId, name });
+
+        return {
+          success: true,
+          workflowId,
+          name,
+          status: 'created',
+          message: `Workflow "${name}" created (ID: ${workflowId}). Add steps with add_step, then run.`,
+        };
+      }
+
+      case 'add_step': {
+        const workflowId = params.workflowId;
+        if (!workflowId) return { success: false, error: 'Missing required: workflowId' };
+
+        const workflows = await getWorkflows(userId);
+        const wf = workflows[workflowId];
+        if (!wf) return { success: false, error: `Workflow not found: ${workflowId}` };
+
+        const step = params.step || {};
+        const stepDef = {
+          index: wf.steps.length,
+          name: step.name || `Step ${wf.steps.length + 1}`,
+          tool: step.tool || 'unknown',
+          params: step.params || {},
+          onError: step.onError || 'stop',
+          status: 'pending',
+        };
+
+        wf.steps.push(stepDef);
+        wf.updatedAt = new Date().toISOString();
+        await setWorkflows(userId, workflows);
+
+        return {
+          success: true,
+          workflowId,
+          stepIndex: stepDef.index,
+          stepName: stepDef.name,
+          totalSteps: wf.steps.length,
+          message: `Step "${stepDef.name}" added (${wf.steps.length} total). Tool: ${stepDef.tool}`,
+        };
+      }
+
+      case 'run': {
+        const workflowId = params.workflowId;
+        if (!workflowId) return { success: false, error: 'Missing required: workflowId' };
+
+        const workflows = await getWorkflows(userId);
+        const wf = workflows[workflowId];
+        if (!wf) return { success: false, error: `Workflow not found: ${workflowId}` };
+        if (wf.steps.length === 0) return { success: false, error: 'Workflow has no steps' };
+
+        wf.status = 'running';
+        wf.currentStep = 0;
+        wf.startedAt = new Date().toISOString();
+        wf.updatedAt = new Date().toISOString();
+        await setWorkflows(userId, workflows);
+
+        await appendAuditLog(userId, { action: 'workflow_started', workflowId, steps: wf.steps.length });
+
+        return {
+          success: true,
+          workflowId,
+          status: 'running',
+          totalSteps: wf.steps.length,
+          currentStep: 0,
+          nextTool: wf.steps[0].tool,
+          nextParams: wf.steps[0].params,
+          message: `Workflow "${wf.name}" started. Execute step 0: ${wf.steps[0].name} (tool: ${wf.steps[0].tool})`,
+          instruction: 'Call the tool specified in nextTool with nextParams, then update workflow status.',
+        };
+      }
+
+      case 'pause': {
+        const workflowId = params.workflowId;
+        if (!workflowId) return { success: false, error: 'Missing required: workflowId' };
+
+        const workflows = await getWorkflows(userId);
+        const wf = workflows[workflowId];
+        if (!wf) return { success: false, error: `Workflow not found: ${workflowId}` };
+
+        wf.status = 'paused';
+        if (params.checkpoint) {
+          wf.checkpoints[params.checkpoint] = {
+            step: wf.currentStep,
+            createdAt: new Date().toISOString(),
+          };
+        }
+        wf.updatedAt = new Date().toISOString();
+        await setWorkflows(userId, workflows);
+
+        return {
+          success: true,
+          workflowId,
+          status: 'paused',
+          currentStep: wf.currentStep,
+          checkpoint: params.checkpoint || null,
+          message: `Workflow paused at step ${wf.currentStep}${params.checkpoint ? ` (checkpoint: ${params.checkpoint})` : ''}`,
+        };
+      }
+
+      case 'resume': {
+        const workflowId = params.workflowId;
+        if (!workflowId) return { success: false, error: 'Missing required: workflowId' };
+
+        const workflows = await getWorkflows(userId);
+        const wf = workflows[workflowId];
+        if (!wf) return { success: false, error: `Workflow not found: ${workflowId}` };
+
+        if (params.checkpoint && wf.checkpoints[params.checkpoint]) {
+          wf.currentStep = wf.checkpoints[params.checkpoint].step;
+        }
+
+        wf.status = 'running';
+        wf.updatedAt = new Date().toISOString();
+        await setWorkflows(userId, workflows);
+
+        const step = wf.steps[wf.currentStep];
+        return {
+          success: true,
+          workflowId,
+          status: 'running',
+          currentStep: wf.currentStep,
+          nextTool: step?.tool,
+          nextParams: step?.params,
+          message: `Workflow resumed at step ${wf.currentStep}: ${step?.name || 'unknown'}`,
+        };
+      }
+
+      case 'cancel': {
+        const workflowId = params.workflowId;
+        if (!workflowId) return { success: false, error: 'Missing required: workflowId' };
+
+        const workflows = await getWorkflows(userId);
+        const wf = workflows[workflowId];
+        if (!wf) return { success: false, error: `Workflow not found: ${workflowId}` };
+
+        wf.status = 'cancelled';
+        wf.updatedAt = new Date().toISOString();
+        await setWorkflows(userId, workflows);
+
+        await appendAuditLog(userId, { action: 'workflow_cancelled', workflowId });
+        return { success: true, workflowId, status: 'cancelled', message: `Workflow "${wf.name}" cancelled` };
+      }
+
+      case 'status': {
+        const workflowId = params.workflowId;
+        if (!workflowId) return { success: false, error: 'Missing required: workflowId' };
+
+        const workflows = await getWorkflows(userId);
+        const wf = workflows[workflowId];
+        if (!wf) return { success: false, error: `Workflow not found: ${workflowId}` };
+
+        return {
+          success: true,
+          ...wf,
+          completedSteps: wf.steps.filter(s => s.status === 'completed').length,
+          failedSteps: wf.steps.filter(s => s.status === 'failed').length,
+          message: `Workflow "${wf.name}": ${wf.status} (step ${wf.currentStep + 1}/${wf.steps.length})`,
+        };
+      }
+
+      case 'list': {
+        const workflows = await getWorkflows(userId);
+        const list = Object.values(workflows).map(wf => ({
+          id: wf.id,
+          name: wf.name,
+          status: wf.status,
+          steps: wf.steps.length,
+          currentStep: wf.currentStep,
+          createdAt: wf.createdAt,
+        }));
+
+        return {
+          success: true,
+          workflows: list,
+          total: list.length,
+          message: `${list.length} workflow(s) found`,
+        };
+      }
+
+      default:
+        return { success: false, error: `Unknown agent_workflow action: "${action}". Valid: create, add_step, run, pause, resume, cancel, status, list` };
+    }
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TOOL 7: agent_delegate (mode-scoped task delegation)
+// Actions: delegate, batch, status
+// ═══════════════════════════════════════════════════════════════════
+
+const delegationResults = new Map();
+
+export async function agentDelegate(params, userId = 'default') {
+  const action = params.action;
+
+  try {
+    switch (action) {
+      case 'delegate': {
+        const mode = params.mode;
+        const tool = params.tool;
+        const toolParams = params.params || {};
+        const reason = params.reason || '';
+
+        if (!mode || !tool) return { success: false, error: 'Missing required: mode and tool' };
+
+        if (!AGENT_MODES[mode]) {
+          return { success: false, error: `Invalid mode: "${mode}". Valid: ${Object.keys(AGENT_MODES).join(', ')}` };
+        }
+
+        // Save current mode
+        const state = await getState(userId);
+        const originalMode = state.mode;
+
+        // Check if tool is allowed in target mode
+        const modeConfig = AGENT_MODES[mode];
+        if (modeConfig.allowedTools !== '*' && !modeConfig.allowedTools.includes(tool)) {
+          return {
+            success: false,
+            error: `Tool "${tool}" is not allowed in ${mode} mode. Allowed: ${modeConfig.allowedTools.join(', ')}`,
+          };
+        }
+
+        const delegationId = `del_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+        await appendAuditLog(userId, {
+          action: 'task_delegated',
+          delegationId,
+          fromMode: originalMode,
+          toMode: mode,
+          tool,
+          reason,
+        });
+
+        // Store delegation info for the caller to execute
+        if (!delegationResults.has(userId)) delegationResults.set(userId, new Map());
+        delegationResults.get(userId).set(delegationId, {
+          id: delegationId,
+          status: 'pending',
+          mode,
+          tool,
+          params: toolParams,
+          originalMode,
+          reason,
+          createdAt: new Date().toISOString(),
+        });
+
+        return {
+          success: true,
+          delegationId,
+          mode,
+          tool,
+          params: toolParams,
+          originalMode,
+          message: `Task delegated to ${mode} mode. Execute "${tool}" with the provided params, then restore to ${originalMode} mode.`,
+          instruction: `Switch to ${mode} mode, run ${tool}, then switch back to ${originalMode}.`,
+        };
+      }
+
+      case 'batch': {
+        const tasks = params.tasks || [];
+        if (tasks.length === 0) return { success: false, error: 'Missing required: tasks array' };
+
+        const results = [];
+        for (const task of tasks) {
+          const { mode, tool, params: taskParams } = task;
+          if (!mode || !tool) {
+            results.push({ success: false, error: 'Each task needs mode and tool' });
+            continue;
+          }
+
+          const modeConfig = AGENT_MODES[mode];
+          if (!modeConfig) {
+            results.push({ success: false, error: `Invalid mode: ${mode}` });
+            continue;
+          }
+
+          const allowed = modeConfig.allowedTools === '*' || modeConfig.allowedTools.includes(tool);
+          results.push({
+            mode,
+            tool,
+            params: taskParams || {},
+            allowed,
+            message: allowed
+              ? `${tool} is valid in ${mode} mode — ready to execute`
+              : `${tool} is NOT allowed in ${mode} mode`,
+          });
+        }
+
+        return {
+          success: true,
+          action: 'batch',
+          tasks: results,
+          totalTasks: results.length,
+          readyTasks: results.filter(r => r.allowed).length,
+          message: `${results.filter(r => r.allowed).length}/${results.length} tasks are valid and ready to execute`,
+        };
+      }
+
+      case 'status': {
+        const userDelegations = delegationResults.get(userId);
+        if (!userDelegations || userDelegations.size === 0) {
+          return { success: true, delegations: [], total: 0, message: 'No active delegations' };
+        }
+
+        const list = Array.from(userDelegations.values()).map(d => ({
+          id: d.id,
+          status: d.status,
+          mode: d.mode,
+          tool: d.tool,
+          createdAt: d.createdAt,
+        }));
+
+        return {
+          success: true,
+          delegations: list,
+          total: list.length,
+          message: `${list.length} delegation(s)`,
+        };
+      }
+
+      default:
+        return { success: false, error: `Unknown agent_delegate action: "${action}". Valid: delegate, batch, status` };
+    }
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TOOL 8: agent_metrics (Redis-backed + Prisma ToolUsage)
+// Actions: summary, tool_usage, session_stats, reset, export
+// ═══════════════════════════════════════════════════════════════════
+
+const METRICS_TTL = 604800; // 7 days
+function metricsKey(userId) { return `agent:metrics:${userId}`; }
+
+export async function agentMetrics(params, userId = 'default') {
+  const action = params.action;
+
+  try {
+    switch (action) {
+      case 'summary': {
+        // Aggregate from Prisma toolUsage table
+        let where = { userId };
+        const period = params.period || '24h';
+        const periodMs = { '1h': 3600000, '24h': 86400000, '7d': 604800000, '30d': 2592000000 };
+
+        if (period !== 'all' && periodMs[period]) {
+          where.occurredAt = { gte: new Date(Date.now() - periodMs[period]) };
+        }
+
+        const usages = await prisma.toolUsage.findMany({ where, orderBy: { occurredAt: 'desc' }, take: 1000 });
+
+        const totalCalls = usages.length;
+        const successCount = usages.filter(u => u.status === 'completed').length;
+        const failCount = usages.filter(u => u.status === 'error' || u.status === 'failed').length;
+        const avgLatency = totalCalls > 0
+          ? Math.round(usages.reduce((sum, u) => sum + (u.latencyMs || 0), 0) / totalCalls)
+          : 0;
+
+        const toolMap = {};
+        for (const u of usages) {
+          if (!toolMap[u.toolName]) toolMap[u.toolName] = 0;
+          toolMap[u.toolName]++;
+        }
+
+        const topTools = Object.entries(toolMap)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 10)
+          .map(([name, count]) => ({ name, count }));
+
+        return {
+          success: true,
+          action: 'summary',
+          period,
+          totalCalls,
+          successRate: totalCalls > 0 ? `${Math.round((successCount / totalCalls) * 100)}%` : 'N/A',
+          failureRate: totalCalls > 0 ? `${Math.round((failCount / totalCalls) * 100)}%` : 'N/A',
+          avgLatencyMs: avgLatency,
+          topTools,
+          uniqueTools: Object.keys(toolMap).length,
+          message: `${totalCalls} tool calls in ${period}. Success: ${successCount}, Failed: ${failCount}. Avg latency: ${avgLatency}ms.`,
+        };
+      }
+
+      case 'tool_usage': {
+        const toolName = params.toolName;
+        if (!toolName) return { success: false, error: 'Missing required: toolName' };
+
+        const usages = await prisma.toolUsage.findMany({
+          where: { userId, toolName },
+          orderBy: { occurredAt: 'desc' },
+          take: 100,
+        });
+
+        const successCount = usages.filter(u => u.status === 'completed').length;
+        const avgLatency = usages.length > 0
+          ? Math.round(usages.reduce((sum, u) => sum + (u.latencyMs || 0), 0) / usages.length)
+          : 0;
+
+        return {
+          success: true,
+          action: 'tool_usage',
+          toolName,
+          totalCalls: usages.length,
+          successRate: usages.length > 0 ? `${Math.round((successCount / usages.length) * 100)}%` : 'N/A',
+          avgLatencyMs: avgLatency,
+          lastUsed: usages[0]?.occurredAt || null,
+          recentCommands: usages.slice(0, 5).map(u => ({ command: u.command, status: u.status, latency: u.latencyMs, at: u.occurredAt })),
+          message: `"${toolName}": ${usages.length} calls, ${successCount} succeeded, avg ${avgLatency}ms`,
+        };
+      }
+
+      case 'session_stats': {
+        const state = await getState(userId);
+        const auditLogs = (await cache.get(auditKey(userId))) || [];
+
+        const modeChanges = auditLogs.filter(l => l.action === 'mode_changed').length;
+        const toolBlocks = auditLogs.filter(l => l.action === 'tool_blocked').length;
+        const approvals = auditLogs.filter(l => l.action === 'approval_requested').length;
+
+        return {
+          success: true,
+          action: 'session_stats',
+          currentMode: state.mode,
+          activeTasks: state.activeTasks.length,
+          contextKeys: Object.keys(state.context).length,
+          auditLogEntries: auditLogs.length,
+          modeChanges,
+          toolBlocks,
+          approvalRequests: approvals,
+          lastActivity: state.lastActivity,
+          message: `Session: ${state.mode} mode, ${auditLogs.length} audit entries, ${modeChanges} mode changes, ${toolBlocks} blocked tools`,
+        };
+      }
+
+      case 'reset': {
+        try {
+          await cache.del(metricsKey(userId));
+        } catch { /* non-fatal */ }
+
+        return { success: true, action: 'reset', message: 'Metrics cache cleared. Historical data in database is preserved.' };
+      }
+
+      case 'export': {
+        const format = params.format || 'json';
+        const usages = await prisma.toolUsage.findMany({
+          where: { userId },
+          orderBy: { occurredAt: 'desc' },
+          take: 500,
+        });
+
+        if (format === 'csv') {
+          const header = 'toolName,command,status,latencyMs,occurredAt';
+          const rows = usages.map(u => `${u.toolName},${u.command || ''},${u.status},${u.latencyMs || 0},${u.occurredAt?.toISOString() || ''}`);
+          return { success: true, action: 'export', format: 'csv', data: [header, ...rows].join('\n'), rows: usages.length };
+        }
+
+        if (format === 'text') {
+          const lines = usages.map(u => `[${u.occurredAt?.toISOString()?.slice(0, 19)}] ${u.toolName} (${u.command || '-'}) → ${u.status} (${u.latencyMs || 0}ms)`);
+          return { success: true, action: 'export', format: 'text', data: lines.join('\n'), rows: usages.length };
+        }
+
+        return { success: true, action: 'export', format: 'json', data: usages, rows: usages.length };
+      }
+
+      default:
+        return { success: false, error: `Unknown agent_metrics action: "${action}". Valid: summary, tool_usage, session_stats, reset, export` };
+    }
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
 // EXPORTS
 // ═══════════════════════════════════════════════════════════════════
 
@@ -1068,6 +1591,9 @@ export default {
   agentUI,
   agentControl,
   editorSelect,
+  agentWorkflow,
+  agentDelegate,
+  agentMetrics,
   updateEditorState,
   getEditorState,
   setSocketIO,

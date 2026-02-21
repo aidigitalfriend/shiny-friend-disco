@@ -1,15 +1,17 @@
 /**
- * DB Storage Adapter — Replaces localStorage for all Zustand persist stores
+ * DB Storage Adapter — Pure database-backed storage for all Zustand persist stores
  *
  * Implements Zustand's StateStorage interface with PostgreSQL backing
  * via /api/user/preferences/canvas-state endpoints.
  *
+ * ZERO localStorage — all data is database-backed.
+ *
  * Behaviour:
  *  - On first getItem(), fetches ALL canvas states in one request (bulk hydration)
- *  - Subsequent getItem() calls hit the in-memory cache
+ *  - Subsequent getItem() calls hit the in-memory session cache
  *  - setItem() debounces writes (1.5s) to avoid flooding the API
- *  - Falls back to localStorage for guest (unauthenticated) users
- *  - Auto-migrates existing localStorage data to DB on first authenticated load
+ *  - Guest (unauthenticated) users get in-memory session cache only
+ *  - No localStorage dependency — data persists only in DB
  */
 import type { StateStorage } from 'zustand/middleware';
 
@@ -17,7 +19,9 @@ const API_BASE = '/api/user/preferences/canvas-state';
 const DEBOUNCE_MS = 1500;
 
 // ═══════════════════════════════════════════════════════════════════
-// In-memory cache — fetched once per page load
+// In-memory session cache — fetched once per page load
+// For guests: in-memory only (lost on page close)
+// For authenticated users: synced with DB
 // ═══════════════════════════════════════════════════════════════════
 
 let _cache: Record<string, unknown> | null = null;
@@ -28,6 +32,7 @@ let _isAuthenticated: boolean | null = null; // null = unknown, true/false after
  * Fetch all canvas states from the API in one request.
  * Caches the result in memory for the session lifetime.
  * Returns {} for guests (401) — marks _isAuthenticated = false.
+ * ZERO localStorage fallback — guests get empty state.
  */
 function fetchAllStates(): Promise<Record<string, unknown>> {
   if (_cache !== null) return Promise.resolve(_cache);
@@ -53,7 +58,7 @@ function fetchAllStates(): Promise<Record<string, unknown>> {
       _cache = json.data || {};
       return _cache;
     } catch {
-      // Network error — can't determine auth state, fall through to localStorage
+      // Network error — can't determine auth state, return empty for guests
       _cache = {};
       return _cache;
     }
@@ -87,7 +92,7 @@ function debouncedApiWrite(key: string, value: string): void {
           body: value, // Already JSON-stringified by Zustand persist
         });
       } catch {
-        // Offline — localStorage has the data as fallback
+        // Offline — in-memory cache still has the data
       }
     }, DEBOUNCE_MS)
   );
@@ -101,8 +106,8 @@ export const dbStorage: StateStorage = {
   /**
    * Load state for a store key.
    * 1. Try API (bulk cached)
-   * 2. If API has nothing, check localStorage (auto-migrate to API)
-   * 3. If API unreachable, fall back to localStorage
+   * 2. If API unreachable, return from in-memory session cache
+   * ZERO localStorage — no client-side persistence.
    */
   getItem: async (name: string): Promise<string | null> => {
     try {
@@ -114,30 +119,22 @@ export const dbStorage: StateStorage = {
         return typeof val === 'string' ? val : JSON.stringify(val);
       }
 
-      // API had nothing — check localStorage for migration
-      const lsVal = safeLocalStorageGet(name);
-      if (lsVal && _isAuthenticated) {
-        // Migrate existing localStorage data to DB in background
-        debouncedApiWrite(name, lsVal);
-        // Update in-memory cache
-        try { allStates[name] = JSON.parse(lsVal); } catch { allStates[name] = lsVal; }
-      }
-      return lsVal;
+      return null;
     } catch {
-      // Total failure — use localStorage
-      return safeLocalStorageGet(name);
+      // Total failure — return from in-memory cache if available
+      return _cache && name in _cache
+        ? (typeof _cache[name] === 'string' ? _cache[name] as string : JSON.stringify(_cache[name]))
+        : null;
     }
   },
 
   /**
    * Save state for a store key.
-   * Writes to localStorage immediately (cache), debounces API write.
+   * Writes to in-memory session cache immediately, debounces API write.
+   * ZERO localStorage — no client-side persistence.
    */
   setItem: async (name: string, value: string): Promise<void> => {
-    // Always write to localStorage as instant cache
-    safeLocalStorageSet(name, value);
-
-    // Update in-memory cache
+    // Update in-memory session cache immediately
     if (_cache) {
       try { _cache[name] = JSON.parse(value); } catch { _cache[name] = value; }
     }
@@ -148,10 +145,9 @@ export const dbStorage: StateStorage = {
 
   /**
    * Remove state for a store key.
+   * ZERO localStorage — only clears in-memory cache and DB.
    */
   removeItem: async (name: string): Promise<void> => {
-    safeLocalStorageRemove(name);
-
     if (_cache) {
       delete _cache[name];
     }
@@ -164,38 +160,14 @@ export const dbStorage: StateStorage = {
         credentials: 'include',
       });
     } catch {
-      // Offline — localStorage already cleared
+      // Offline — data removed from in-memory cache
     }
   },
 };
 
 // ═══════════════════════════════════════════════════════════════════
-// Helpers
+// Helpers — ZERO localStorage
 // ═══════════════════════════════════════════════════════════════════
-
-function safeLocalStorageGet(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function safeLocalStorageSet(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Quota exceeded — ignore
-  }
-}
-
-function safeLocalStorageRemove(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // Ignore
-  }
-}
 
 /**
  * Reset the in-memory cache — call on login/logout to force re-fetch.

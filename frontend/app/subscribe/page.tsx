@@ -160,6 +160,7 @@ function SubscriptionContent() {
     {
       type: 'Daily',
       price: '$1',
+      originalPrice: null,
       period: 'per day',
       features: [
         'Full access to ' + agentName,
@@ -173,6 +174,7 @@ function SubscriptionContent() {
     {
       type: 'Weekly',
       price: '$5',
+      originalPrice: '$10',
       period: 'per week',
       features: [
         'Full access to ' + agentName,
@@ -187,6 +189,7 @@ function SubscriptionContent() {
     {
       type: 'Monthly',
       price: '$15',
+      originalPrice: '$30',
       period: 'per month',
       features: [
         'Full access to ' + agentName,
@@ -198,6 +201,22 @@ function SubscriptionContent() {
       ],
       recommended: false,
       billingCycle: 'monthly',
+    },
+    {
+      type: 'Yearly',
+      price: '$150',
+      originalPrice: '$300',
+      period: 'per year',
+      features: [
+        'Full access to ' + agentName,
+        'Unlimited conversations',
+        'Real-time responses',
+        'No auto-renewal',
+        'Save 17% vs monthly',
+        'Best long-term value',
+      ],
+      recommended: false,
+      billingCycle: 'yearly',
     },
   ];
 
@@ -365,7 +384,7 @@ function SubscriptionContent() {
 
         {/* ✅ Pricing Plans (only show if no active subscription) */}
         {!activeSubscription && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto mb-16">
             {subscriptionPlans.map((plan, index) => (
               <div
                 key={index}
@@ -375,7 +394,14 @@ function SubscriptionContent() {
                     : 'border-neural-100 hover:border-brand-300 hover:shadow-lg'
                 }`}
               >
-                {plan.recommended && (
+                {plan.originalPrice && (
+                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <span className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm animate-pulse">
+                      🎁 50% OFF Welcome Gift
+                    </span>
+                  </div>
+                )}
+                {plan.recommended && !plan.originalPrice && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                     <span className="bg-gradient-to-r from-brand-600 to-accent-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm">
                       Most Popular
@@ -387,12 +413,22 @@ function SubscriptionContent() {
                   <h3 className="text-2xl font-bold text-neural-800 mb-2">
                     {plan.type}
                   </h3>
+                  {plan.originalPrice && (
+                    <div className="mb-1">
+                      <span className="text-lg text-neural-400 line-through">{plan.originalPrice}</span>
+                    </div>
+                  )}
                   <div className="mb-4">
                     <span className="text-4xl font-bold text-brand-600">
                       {plan.price}
                     </span>
                     <span className="text-neural-500 ml-2">{plan.period}</span>
                   </div>
+                  {plan.originalPrice && (
+                    <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">
+                      50% OFF — Limited Time
+                    </span>
+                  )}
                 </div>
 
                 <ul className="space-y-3 mb-8">
@@ -452,8 +488,10 @@ function SubscriptionContent() {
                 💳 Unified Pricing
               </h3>
               <p className="text-sm text-neural-600">
-                All agents use the same simple pricing: $1/day, $5/week, or
-                $15/month. Each purchase is one-time with no recurring charges.
+                All agents use the same simple pricing: <span className="line-through text-neural-400">$10</span> $5/week,
+                <span className="line-through text-neural-400"> $30</span> $15/month,
+                or <span className="line-through text-neural-400">$300</span> $150/year.
+                🎁 50% OFF Welcome Gift! Each purchase is one-time with no recurring charges.
               </p>
             </div>
             <div className="p-4 bg-brand-50 rounded-xl border border-neural-100">

@@ -2,8 +2,8 @@
 
 > In-chat canvas IDE that opens as an overlay from the Universal Chat
 > Accessed via: ChatRightPanel.tsx → CanvasPage.tsx
-> Backend: /api/canvas/agent-stream (SSE, 35 tools, tool-calling loop)
-> Last updated: June 2025
+> Backend: /api/canvas/agent-stream (SSE, 201 tools, tool-calling loop)
+> Last updated: February 2026
 
 ---
 
@@ -21,7 +21,7 @@ Canvas Build is the **in-chat IDE overlay** — when a user clicks the canvas ic
 | State | Zustand stores | React hooks (useCanvasAgent, useEditorBridge) |
 | Deployment | `npx vite preview` via PM2 | Part of Next.js build |
 
-Both share the **same backend**: `/api/canvas/agent-stream` → 35 canvas tools → SSE streaming.
+Both share the **same backend**: `/api/canvas/agent-stream` → 201 canvas tools (35 native + 153 direct-import + 13 delegated image) → SSE streaming.
 
 ---
 
@@ -216,7 +216,7 @@ Core canvas data types:
 | Type | Purpose |
 |------|---------|
 | `ProjectFile` | `{ name, path, content, language, isDirectory }` |
-| `CanvasProject` | Full project: files, settings, framework, metadata |
+| `CanvasBuildProject` | Dedicated table: files, chatHistory, metadata (native columns) |
 | `DeployCredential` | Platform credential (encrypted) |
 | `Deployment` | Deployment record: URL, status, platform, logs |
 | `EditorState` | Monaco editor state: theme, fontSize, keybindings |
@@ -290,18 +290,42 @@ Load:
 
 ---
 
-## 35 Canvas Tools (same as Canvas Studio)
+## 201 Canvas Tools (same as Canvas Studio)
 
-Defined in `backend/lib/canvas-tool-definitions.js` (997 lines), executed by `backend/lib/canvas-tool-executor.js` (1,430 lines).
+Defined in `backend/lib/canvas-tool-definitions.js` (~3,770 lines), executed by `backend/lib/canvas-tool-executor.js` (~2,260 lines).
+
+35 **native canvas tools** execute directly in the canvas-tool-executor. 153 **direct-import tools** (10 file + 4 dev + 3 web + 6 database + 10 API + 8 AI/ML + 9 security + 5 agent + 8 markdown + 8 analytics + 8 workflow + 8 knowledge-graph + 9 growth-&-marketing + 8 collaboration-&-team + 9 AI-orchestration + 8 data-science-&-ML + 10 geospatial + 11 cloud + 11 advanced-security) call implementations from `agent-tools-service.js` and `agent-intelligence-service.js` with positional args. 13 **delegated image tools** are forwarded to `agent-tools-service.js` via `executeToolCall()`.
 
 | Category | Count | Tools |
 |----------|------:|-------|
-| **File System** | 7 | canvas_file_create, canvas_file_edit, canvas_file_delete, canvas_file_rename, canvas_file_read, canvas_file_copy, canvas_list_directory |
+| **File System** | 17 | canvas_file_create, canvas_file_edit, canvas_file_delete, canvas_file_rename, canvas_file_read, canvas_file_copy, canvas_list_directory, canvas_write_file, canvas_create_folder, canvas_list_folders, canvas_file_exists, canvas_get_project_tree, canvas_move_file, canvas_zip_files, canvas_unzip_files, canvas_file_watch, canvas_sync_files |
+| **Content & Markdown** | 8 | canvas_markdown_convert, canvas_markdown_validate, canvas_markdown_generate, canvas_markdown_toc, canvas_markdown_format, canvas_markdown_merge, canvas_markdown_extract, canvas_markdown_slides |
 | **Project & Build** | 7 | canvas_terminal_run, canvas_build_validate, canvas_project_set_framework, canvas_project_add_dependency, canvas_project_set_env, canvas_search_files, canvas_deploy |
 | **Archive/ZIP** | 8 | canvas_archive_core, canvas_archive_edit, canvas_archive_structure, canvas_archive_security, canvas_archive_bulk, canvas_archive_convert, canvas_archive_intelligence, canvas_archive_deploy |
-| **Dev Tools** | 4 | canvas_dev_filesystem, canvas_dev_search, canvas_dev_intelligence, canvas_dev_debug |
-| **Web/Frontend** | 4 | canvas_web_analyze, canvas_web_scaffold, canvas_web_optimize, canvas_web_transform |
-| **Agent Intelligence** | 5 | canvas_agent_memory, canvas_agent_safety, canvas_agent_ui, canvas_agent_control, canvas_editor_select |
+| **Dev Tools** | 8 | canvas_dev_filesystem, canvas_dev_search, canvas_dev_intelligence, canvas_dev_debug, canvas_dev_test, canvas_dev_git, canvas_dev_npm, canvas_dev_docker |
+| **Web/Frontend** | 7 | canvas_web_analyze, canvas_web_scaffold, canvas_web_optimize, canvas_web_transform, canvas_web_screenshot, canvas_web_lighthouse, canvas_web_scrape |
+| **Database** | 6 | canvas_db_query, canvas_db_schema, canvas_db_backup, canvas_db_migrate, canvas_db_analyze, canvas_db_connect |
+| **API & Integrations** | 10 | canvas_api_request, canvas_api_mock, canvas_api_document, canvas_api_test, canvas_api_transform, canvas_webhook_listen, canvas_sdk_generate, canvas_api_validate, canvas_api_proxy, canvas_api_diff |
+| **AI & ML** | 8 | canvas_llm_chat, canvas_llm_embed, canvas_llm_finetune, canvas_ml_train, canvas_ml_predict, canvas_llm_analyze, canvas_llm_moderate, canvas_ml_pipeline |
+| **Security** | 9 | canvas_crypto_hash, canvas_crypto_encrypt, canvas_crypto_sign, canvas_scan_secrets, canvas_scan_malware, canvas_auth_generate, canvas_scan_dependency, canvas_password_audit, canvas_ssl_inspect |
+| **Agent Intelligence** | 10 | canvas_agent_memory, canvas_agent_safety, canvas_agent_ui, canvas_agent_control, canvas_editor_select, canvas_save_context, canvas_recall_context, canvas_agent_workflow, canvas_agent_delegate, canvas_agent_metrics |
+| **Analytics & Monitoring** | 8 | canvas_analytics_track, canvas_analytics_dashboard, canvas_log_parse, canvas_monitor_health, canvas_telemetry_send, canvas_analytics_export, canvas_log_aggregate, canvas_metrics_collect |
+| **Workflow & Automation** | 8 | canvas_workflow_create, canvas_workflow_execute, canvas_workflow_schedule, canvas_workflow_visualize, canvas_workflow_optimize, canvas_workflow_template, canvas_workflow_history, canvas_workflow_validate |
+| **Knowledge Graph** | 8 | canvas_kg_create, canvas_kg_query, canvas_kg_visualize, canvas_kg_merge, canvas_kg_reason, canvas_kg_import, canvas_kg_export, canvas_kg_stats |
+| **Growth & Marketing** | 9 | canvas_growth_analyze, canvas_pricing_simulate, canvas_ab_test_run, canvas_ab_test_analyze, canvas_lead_enrich, canvas_campaign_generate, canvas_cohort_analyze, canvas_funnel_optimize, canvas_attribution_model |
+| **Collaboration & Team** | 8 | canvas_team_invite, canvas_role_assign, canvas_comment_thread, canvas_task_assign, canvas_approval_flow, canvas_activity_log, canvas_access_audit, canvas_notify_team |
+| **AI Orchestration** | 9 | canvas_llm_router, canvas_llm_cost_optimize, canvas_llm_guardrail, canvas_llm_evaluate, canvas_agent_spawn, canvas_agent_reflect, canvas_llm_fallback, canvas_llm_cache, canvas_agent_handoff |
+| **Data Science & ML** | 8 | canvas_data_profile, canvas_data_clean, canvas_data_visualize, canvas_feature_engineer, canvas_model_compare, canvas_data_transform, canvas_data_pipeline, canvas_model_explain |
+| **Geospatial** | 10 | canvas_geo_geocode, canvas_geo_route, canvas_geo_distance, canvas_geo_fence, canvas_geo_search, canvas_geo_timezone, canvas_geo_elevation, canvas_geo_ip, canvas_geo_cluster, canvas_geo_transform |
+| **Cloud & Infrastructure** | 11 | canvas_cloud_deploy, canvas_cloud_scale, canvas_cloud_logs, canvas_cloud_secrets, canvas_cloud_cost, canvas_cloud_storage, canvas_cloud_dns, canvas_cloud_monitor, canvas_cloud_network, canvas_cloud_container, canvas_cloud_iam |
+| **Advanced Security** | 11 | canvas_scan_vulnerabilities, canvas_policy_enforce, canvas_threat_model, canvas_incident_response, canvas_pentest_recon, canvas_waf_manage, canvas_siem_query, canvas_zero_trust, canvas_container_security, canvas_api_security, canvas_supply_chain |
+| **Image Processing** *(delegated)* | 13 | image_create, image_transform, image_convert, image_compose, image_filter, image_analyze, image_batch, image_background, image_face, image_ai, image_export, image_ocr, generate_image |
+
+### Delegated Tools Pattern
+
+The 13 image tools are defined in `CANVAS_TOOLS` alongside native canvas tools, but at execution time the `default:` case in `executeCanvasTool()` checks a `DELEGATED_AGENT_TOOLS` Set. If the tool name matches, it calls `executeToolCall()` from `agent-tools-service.js` instead of running canvas-specific logic. This lets the canvas agent generate, transform, and analyze images using the same implementations as the universal chat agent.
+
+The 4 new dev tools (`canvas_dev_test`, `canvas_dev_git`, `canvas_dev_npm`, `canvas_dev_docker`), 3 new web tools (`canvas_web_screenshot`, `canvas_web_lighthouse`, `canvas_web_scrape`), 6 database tools (`canvas_db_query`, `canvas_db_schema`, `canvas_db_backup`, `canvas_db_migrate`, `canvas_db_analyze`, `canvas_db_connect`), 10 API tools (`canvas_api_request`, `canvas_api_mock`, `canvas_api_document`, `canvas_api_test`, `canvas_api_transform`, `canvas_webhook_listen`, `canvas_sdk_generate`, `canvas_api_validate`, `canvas_api_proxy`, `canvas_api_diff`), 8 AI/ML tools (`canvas_llm_chat`, `canvas_llm_embed`, `canvas_llm_finetune`, `canvas_ml_train`, `canvas_ml_predict`, `canvas_llm_analyze`, `canvas_llm_moderate`, `canvas_ml_pipeline`), 9 security tools (`canvas_crypto_hash`, `canvas_crypto_encrypt`, `canvas_crypto_sign`, `canvas_scan_secrets`, `canvas_scan_malware`, `canvas_auth_generate`, `canvas_scan_dependency`, `canvas_password_audit`, `canvas_ssl_inspect`), 5 agent intelligence tools (`canvas_save_context`, `canvas_recall_context`, `canvas_agent_workflow`, `canvas_agent_delegate`, `canvas_agent_metrics`), 10 extended file tools (`canvas_write_file`, `canvas_create_folder`, `canvas_list_folders`, `canvas_file_exists`, `canvas_get_project_tree`, `canvas_move_file`, `canvas_zip_files`, `canvas_unzip_files`, `canvas_file_watch`, `canvas_sync_files`), 8 markdown tools (`canvas_markdown_convert`, `canvas_markdown_validate`, `canvas_markdown_generate`, `canvas_markdown_toc`, `canvas_markdown_format`, `canvas_markdown_merge`, `canvas_markdown_extract`, `canvas_markdown_slides`), 8 analytics/monitoring tools (`canvas_analytics_track`, `canvas_analytics_dashboard`, `canvas_log_parse`, `canvas_monitor_health`, `canvas_telemetry_send`, `canvas_analytics_export`, `canvas_log_aggregate`, `canvas_metrics_collect`), 8 workflow/automation tools (`canvas_workflow_create`, `canvas_workflow_execute`, `canvas_workflow_schedule`, `canvas_workflow_visualize`, `canvas_workflow_optimize`, `canvas_workflow_template`, `canvas_workflow_history`, `canvas_workflow_validate`), 8 knowledge-graph tools (`canvas_kg_create`, `canvas_kg_query`, `canvas_kg_visualize`, `canvas_kg_merge`, `canvas_kg_reason`, `canvas_kg_import`, `canvas_kg_export`, `canvas_kg_stats`), and 9 growth-&-marketing tools (`canvas_growth_analyze`, `canvas_pricing_simulate`, `canvas_ab_test_run`, `canvas_ab_test_analyze`, `canvas_lead_enrich`, `canvas_campaign_generate`, `canvas_cohort_analyze`, `canvas_funnel_optimize`, `canvas_attribution_model`), and 8 collaboration-&-team tools (`canvas_team_invite`, `canvas_role_assign`, `canvas_comment_thread`, `canvas_task_assign`, `canvas_approval_flow`, `canvas_activity_log`, `canvas_access_audit`, `canvas_notify_team`), 9 AI-orchestration tools (`canvas_llm_router`, `canvas_llm_cost_optimize`, `canvas_llm_guardrail`, `canvas_llm_evaluate`, `canvas_agent_spawn`, `canvas_agent_reflect`, `canvas_llm_fallback`, `canvas_llm_cache`, `canvas_agent_handoff`), 8 data-science-&-ML tools (`canvas_data_profile`, `canvas_data_clean`, `canvas_data_visualize`, `canvas_feature_engineer`, `canvas_model_compare`, `canvas_data_transform`, `canvas_data_pipeline`, `canvas_model_explain`), 10 geospatial tools (`canvas_geo_geocode`, `canvas_geo_route`, `canvas_geo_distance`, `canvas_geo_fence`, `canvas_geo_search`, `canvas_geo_timezone`, `canvas_geo_elevation`, `canvas_geo_ip`, `canvas_geo_cluster`, `canvas_geo_transform`), 11 cloud-&-infrastructure tools (`canvas_cloud_deploy`, `canvas_cloud_scale`, `canvas_cloud_logs`, `canvas_cloud_secrets`, `canvas_cloud_cost`, `canvas_cloud_storage`, `canvas_cloud_dns`, `canvas_cloud_monitor`, `canvas_cloud_network`, `canvas_cloud_container`, `canvas_cloud_iam`), and 11 advanced-security tools (`canvas_scan_vulnerabilities`, `canvas_policy_enforce`, `canvas_threat_model`, `canvas_incident_response`, `canvas_pentest_recon`, `canvas_waf_manage`, `canvas_siem_query`, `canvas_zero_trust`, `canvas_container_security`, `canvas_api_security`, `canvas_supply_chain`) use a direct-import pattern — they import the functions from `agent-tools-service.js` and `agent-intelligence-service.js` and call them with positional arguments in dedicated switch cases, wrapping results in the standard `{ result, files }` shape.
 
 ---
 
@@ -334,6 +358,7 @@ Both Universal Chat and Canvas Build use the same backend infrastructure:
 - Same AI providers (11 providers via `ai-canvas-provider.js`)
 - Same caching layer (`cache.js`)
 - Same Prisma schema (ChatCanvasFile, ChatCanvasHistory, ChatCanvasProject)
+- **Separate database tables**: canvas-build uses `canvas_build_projects` (CanvasBuildProject), canvas-app uses `canvas_projects` (CanvasProject)
 
 ---
 
@@ -343,11 +368,11 @@ Both Universal Chat and Canvas Build use the same backend infrastructure:
 
 | Data | Hook | API Endpoint | Storage |
 |------|------|-------------|---------|
-| Projects | useCanvasProjects | `/api/canvas-projects` | JSON files on disk |
+| Projects | useCanvasProjects | `/api/canvas-projects` | Prisma `CanvasBuildProject` (`canvas_build_projects` table) |
 | Editor state | useEditorBridge | In-memory (React state) | Session only |
 | Deploy credentials | useDeployment | `/api/canvas/credentials` | Prisma (AES-256-CBC encrypted) |
 | Chat history | useCanvasAgent | `/api/chat/sessions` | Prisma (ChatSession + ChatMessage) |
-| Canvas files | via CanvasPage | `/api/canvas-projects/:id` | JSON files on disk |
+| Canvas files | via CanvasPage | `/api/canvas-projects/:id` | Prisma `CanvasBuildProject` |
 
 ---
 

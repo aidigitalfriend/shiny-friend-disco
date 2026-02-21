@@ -9,6 +9,7 @@ export default function PerAgentPricingPage() {
       name: 'Daily Access',
       description: 'Perfect for short-term projects or trying out agents',
       price: '$1',
+      originalPrice: null,
       period: 'per day',
       features: [
         'Access to any single agent',
@@ -27,6 +28,7 @@ export default function PerAgentPricingPage() {
       name: 'Weekly Access',
       description: 'Great value for regular use and projects',
       price: '$5',
+      originalPrice: '$10',
       period: 'per week',
       features: [
         'Access to any single agent',
@@ -47,6 +49,7 @@ export default function PerAgentPricingPage() {
       name: 'Monthly Access',
       description: 'Best value for ongoing work and long-term projects',
       price: '$15',
+      originalPrice: '$30',
       period: 'per month',
       features: [
         'Access to any single agent',
@@ -56,11 +59,31 @@ export default function PerAgentPricingPage() {
         'Agent memory',
         'Analytics dashboard',
         'No auto-renewal',
-        'Save 37% vs daily',
+        'Save 39% vs daily',
       ],
       color: 'from-amber-500 to-orange-600',
       iconBg: 'bg-amber-100',
       iconColor: 'text-amber-600',
+    },
+    {
+      name: 'Yearly Access',
+      description: 'Best long-term value — full year of access',
+      price: '$150',
+      originalPrice: '$300',
+      period: 'per year',
+      features: [
+        'Access to any single agent',
+        'Unlimited conversations',
+        'Real-time responses',
+        'Voice interaction',
+        'Agent memory',
+        'Analytics dashboard',
+        'No auto-renewal',
+        'Save 17% vs monthly',
+      ],
+      color: 'from-emerald-500 to-green-600',
+      iconBg: 'bg-emerald-100',
+      iconColor: 'text-emerald-600',
     },
   ];
 
@@ -92,7 +115,7 @@ export default function PerAgentPricingPage() {
       {/* Pricing Cards */}
       <section className="py-16 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-3 gap-8 mb-16">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
             {pricingOptions.map((tier, i) => (
               <motion.div
                 key={i}
@@ -124,9 +147,23 @@ export default function PerAgentPricingPage() {
                 </div>
 
                 <div className="p-8">
+                  {/* 50% OFF Badge */}
+                  {tier.originalPrice && (
+                    <div className="mb-3">
+                      <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full animate-pulse">
+                        🎁 50% OFF Welcome Gift
+                      </span>
+                    </div>
+                  )}
+
                   {/* Price */}
                   <div className="mb-6">
                     <p className="text-gray-500 text-sm mb-1">Starting at</p>
+                    {tier.originalPrice && (
+                      <div className="mb-1">
+                        <span className="text-lg text-gray-400 line-through">{tier.originalPrice}</span>
+                      </div>
+                    )}
                     <div className="flex items-baseline gap-2">
                       <span className="text-5xl font-bold text-gray-900">{tier.price}</span>
                       <span className="text-gray-500">/{tier.period.split(' ')[1]}</span>
@@ -202,10 +239,13 @@ export default function PerAgentPricingPage() {
                       Daily ($1)
                     </th>
                     <th className="px-6 py-4 text-center text-sm font-semibold text-indigo-600 bg-indigo-50">
-                      Weekly ($5)
+                      Weekly (<span className="line-through text-gray-400">$10</span> $5)
                     </th>
                     <th className="px-6 py-4 text-center text-sm font-semibold text-amber-600">
-                      Monthly ($15)
+                      Monthly (<span className="line-through text-gray-400">$30</span> $15)
+                    </th>
+                    <th className="px-6 py-4 text-center text-sm font-semibold text-emerald-600">
+                      Yearly (<span className="line-through text-gray-400">$300</span> $150)
                     </th>
                   </tr>
                 </thead>
@@ -216,60 +256,70 @@ export default function PerAgentPricingPage() {
                       daily: true,
                       weekly: true,
                       monthly: true,
+                      yearly: true,
                     },
                     {
                       feature: 'Voice Interaction',
                       daily: true,
                       weekly: true,
                       monthly: true,
+                      yearly: true,
                     },
                     {
                       feature: 'Real-time Responses',
                       daily: true,
                       weekly: true,
                       monthly: true,
+                      yearly: true,
                     },
                     {
                       feature: 'Agent Memory',
                       daily: true,
                       weekly: true,
                       monthly: true,
+                      yearly: true,
                     },
                     {
                       feature: 'Analytics Dashboard',
                       daily: true,
                       weekly: true,
                       monthly: true,
+                      yearly: true,
                     },
                     {
                       feature: 'Conversations',
                       daily: 'Unlimited',
                       weekly: 'Unlimited',
                       monthly: 'Unlimited',
+                      yearly: 'Unlimited',
                     },
                     {
                       feature: 'Advanced AI Models',
                       daily: true,
                       weekly: true,
                       monthly: true,
+                      yearly: true,
                     },
                     {
                       feature: 'No Auto-Renewal',
                       daily: true,
                       weekly: true,
                       monthly: true,
+                      yearly: true,
                     },
                     {
                       feature: 'Savings vs Daily',
                       daily: '—',
                       weekly: '29%',
-                      monthly: '37%',
+                      monthly: '39%',
+                      yearly: '59%',
                     },
                     {
                       feature: 'Access Duration',
                       daily: '24 hours',
                       weekly: '7 days',
                       monthly: '30 days',
+                      yearly: '365 days',
                     },
                   ].map((row, i) => (
                     <tr
@@ -281,39 +331,24 @@ export default function PerAgentPricingPage() {
                       <td className="px-6 py-4 font-medium text-gray-900">
                         {row.feature}
                       </td>
-                      <td className="px-6 py-4 text-center text-gray-600">
-                        {typeof row.daily === 'boolean' ? (
-                          <span className="text-green-500">
-                            <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                          </span>
-                        ) : (
-                          <span className="font-medium">{row.daily}</span>
-                        )}
-                      </td>
-                      <td className="px-6 py-4 text-center text-gray-600 bg-indigo-50/50">
-                        {typeof row.weekly === 'boolean' ? (
-                          <span className="text-green-500">
-                            <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                          </span>
-                        ) : (
-                          <span className="font-medium text-indigo-600">{row.weekly}</span>
-                        )}
-                      </td>
-                      <td className="px-6 py-4 text-center text-gray-600">
-                        {typeof row.monthly === 'boolean' ? (
-                          <span className="text-green-500">
-                            <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                          </span>
-                        ) : (
-                          <span className="font-medium">{row.monthly}</span>
-                        )}
-                      </td>
+                      {(['daily', 'weekly', 'monthly', 'yearly'] as const).map((key) => (
+                        <td
+                          key={key}
+                          className={`px-6 py-4 text-center text-gray-600 ${
+                            key === 'weekly' ? 'bg-indigo-50/50' : ''
+                          }`}
+                        >
+                          {typeof row[key] === 'boolean' ? (
+                            <span className="text-green-500">
+                              <svg className="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                              </svg>
+                            </span>
+                          ) : (
+                            <span className={`font-medium ${key === 'weekly' ? 'text-indigo-600' : ''}`}>{row[key]}</span>
+                          )}
+                        </td>
+                      ))}
                     </tr>
                   ))}
                 </tbody>

@@ -1,16 +1,16 @@
 /**
- * CANVAS PROJECT API ROUTES — Prisma-backed
+ * CANVAS PROJECT API ROUTES — Prisma-backed (CANVAS-BUILD ONLY)
  * Endpoints for managing canvas-build projects (inside universal-chat).
  *
- * Source Isolation:
- *   Every query filters by source='canvas-build' so data never
- *   leaks between the standalone canvas-app and the universal-chat
- *   canvas-build overlay — even though both share the same DB table.
+ * Database Isolation:
+ *   Uses the dedicated `canvas_build_projects` table (CanvasBuildProject model).
+ *   Canvas-app has its own separate table (`canvas_projects` / CanvasProject).
+ *   No source-column filtering needed — table-level separation enforces isolation.
  *
- * Field Mapping (frontend ↔ Prisma CanvasProject):
+ * Field Mapping (frontend ↔ Prisma CanvasBuildProject):
  *   code        → files[0].content   (stored as JSON array of file objects)
- *   chatHistory → pages              (JSON array — canvas-build doesn't use pages)
- *   metadata    → translations       (JSON object — canvas-build doesn't use i18n)
+ *   chatHistory → chatHistory         (native JSON column)
+ *   metadata    → metadata            (native JSON column)
  *
  * Pricing Gate:
  *   Write operations check subscription via requireAnyCanvasPlan.
@@ -22,15 +22,12 @@ import { body, param, validationResult } from 'express-validator';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
 import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
-import { getSource, sourceFilter, matchesSource } from '../lib/source-utils.js';
 
 const router = express.Router();
 
 // ============================================
 // HELPERS
 // ============================================
-
-const CANVAS_BUILD_SOURCE = 'canvas-build';
 
 /** Input validation middleware */
 const validateRequest = (req, res, next) => {
@@ -46,7 +43,7 @@ const validateRequest = (req, res, next) => {
 };
 
 /**
- * Convert a Prisma CanvasProject row into the flat shape the
+ * Convert a Prisma CanvasBuildProject row into the flat shape the
  * useCanvasProjects hook expects.
  */
 function toFrontendProject(row) {
@@ -59,13 +56,12 @@ function toFrontendProject(row) {
     name: row.name,
     description: row.description || '',
     code: mainFile?.content || '',
-    chatHistory: Array.isArray(row.pages) ? row.pages : [],
-    metadata: row.translations && typeof row.translations === 'object' && !Array.isArray(row.translations)
-      ? row.translations
+    chatHistory: Array.isArray(row.chatHistory) ? row.chatHistory : [],
+    metadata: row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+      ? row.metadata
       : {},
     thumbnail: row.thumbnail || null,
     tags: row.tags || [],
-    source: row.source,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -87,14 +83,14 @@ function toPrismaData({ name, description, code, chatHistory, metadata, thumbnai
     data.files = [{ path: '/index.html', name: 'index.html', content: code }];
   }
 
-  // chatHistory → pages JSON
+  // chatHistory → native chatHistory JSON column
   if (chatHistory !== undefined) {
-    data.pages = Array.isArray(chatHistory) ? chatHistory : [];
+    data.chatHistory = Array.isArray(chatHistory) ? chatHistory : [];
   }
 
-  // metadata → translations JSON
+  // metadata → native metadata JSON column
   if (metadata !== undefined) {
-    data.translations = metadata && typeof metadata === 'object' ? metadata : {};
+    data.metadata = metadata && typeof metadata === 'object' ? metadata : {};
   }
 
   return data;
@@ -115,9 +111,8 @@ router.get('/', optionalAuth, async (req, res) => {
       return res.json({ success: true, projects: [] });
     }
 
-    const source = getSource(req) || CANVAS_BUILD_SOURCE;
-    const projects = await prisma.canvasProject.findMany({
-      where: { userId, ...sourceFilter(source) },
+    const projects = await prisma.canvasBuildProject.findMany({
+      where: { userId },
       orderBy: { updatedAt: 'desc' },
     });
 
@@ -143,7 +138,6 @@ router.post('/', requireAuth, requireAnyCanvasPlan, [
   body('tags').optional().isArray(),
   body('metadata').optional().isObject(),
   body('chatHistory').optional().isArray(),
-  body('source').optional().isIn(['canvas-app', 'canvas-build']),
 ], validateRequest, async (req, res) => {
   try {
     const {
@@ -157,7 +151,6 @@ router.post('/', requireAuth, requireAnyCanvasPlan, [
       chatHistory,
     } = req.body;
     const userId = req.userId;
-    const source = getSource(req) || CANVAS_BUILD_SOURCE;
 
     const prismaFields = toPrismaData({
       name: name || 'Untitled Project',
@@ -173,14 +166,14 @@ router.post('/', requireAuth, requireAnyCanvasPlan, [
 
     // If the frontend sends its own id, upsert so re-saves don't create duplicates
     if (clientId) {
-      project = await prisma.canvasProject.upsert({
+      project = await prisma.canvasBuildProject.upsert({
         where: { id: clientId },
-        update: { ...prismaFields, source },
-        create: { id: clientId, userId, source, ...prismaFields },
+        update: prismaFields,
+        create: { id: clientId, userId, ...prismaFields },
       });
     } else {
-      project = await prisma.canvasProject.create({
-        data: { userId, source, ...prismaFields },
+      project = await prisma.canvasBuildProject.create({
+        data: { userId, ...prismaFields },
       });
     }
 
@@ -212,11 +205,9 @@ router.get('/search', optionalAuth, async (req, res) => {
       return res.json({ success: true, projects: [] });
     }
 
-    const source = getSource(req) || CANVAS_BUILD_SOURCE;
-    const projects = await prisma.canvasProject.findMany({
+    const projects = await prisma.canvasBuildProject.findMany({
       where: {
         userId,
-        ...sourceFilter(source),
         OR: [
           { name: { contains: query, mode: 'insensitive' } },
           { description: { contains: query, mode: 'insensitive' } },
@@ -244,9 +235,8 @@ router.get('/:projectId', optionalAuth, [
 ], validateRequest, async (req, res) => {
   try {
     const { projectId } = req.params;
-    const source = getSource(req) || CANVAS_BUILD_SOURCE;
 
-    const project = await prisma.canvasProject.findUnique({
+    const project = await prisma.canvasBuildProject.findUnique({
       where: { id: projectId },
     });
 
@@ -254,13 +244,8 @@ router.get('/:projectId', optionalAuth, [
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
 
-    // Source isolation
-    if (!matchesSource(project, source)) {
-      return res.status(404).json({ success: false, error: 'Project not found' });
-    }
-
-    // Ownership check (allow own projects only, unless public)
-    if (project.userId !== req.userId && !project.isPublic) {
+    // Ownership check (allow own projects only)
+    if (project.userId !== req.userId) {
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
 
@@ -291,10 +276,9 @@ router.put('/:projectId', requireAuth, requireAnyCanvasPlan, [
   try {
     const { projectId } = req.params;
     const userId = req.userId;
-    const source = getSource(req) || CANVAS_BUILD_SOURCE;
 
-    // Find and verify ownership + source
-    const existing = await prisma.canvasProject.findUnique({
+    // Find and verify ownership
+    const existing = await prisma.canvasBuildProject.findUnique({
       where: { id: projectId },
     });
 
@@ -302,14 +286,10 @@ router.put('/:projectId', requireAuth, requireAnyCanvasPlan, [
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
 
-    if (!matchesSource(existing, source)) {
-      return res.status(404).json({ success: false, error: 'Project not found' });
-    }
-
     const { name, description, code, thumbnail, tags, metadata, chatHistory } = req.body;
     const prismaFields = toPrismaData({ name, description, code, chatHistory, metadata, thumbnail, tags });
 
-    await prisma.canvasProject.update({
+    await prisma.canvasBuildProject.update({
       where: { id: projectId },
       data: prismaFields,
     });
@@ -334,9 +314,8 @@ router.delete('/:projectId', requireAuth, requireAnyCanvasPlan, [
   try {
     const { projectId } = req.params;
     const userId = req.userId;
-    const source = getSource(req) || CANVAS_BUILD_SOURCE;
 
-    const existing = await prisma.canvasProject.findUnique({
+    const existing = await prisma.canvasBuildProject.findUnique({
       where: { id: projectId },
     });
 
@@ -344,11 +323,7 @@ router.delete('/:projectId', requireAuth, requireAnyCanvasPlan, [
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
 
-    if (!matchesSource(existing, source)) {
-      return res.status(404).json({ success: false, error: 'Project not found' });
-    }
-
-    await prisma.canvasProject.delete({ where: { id: projectId } });
+    await prisma.canvasBuildProject.delete({ where: { id: projectId } });
 
     res.json({
       success: true,
@@ -372,17 +347,12 @@ router.post('/:projectId/export', requireAuth, [
     const { projectId } = req.params;
     const { format = 'html' } = req.body;
     const userId = req.userId;
-    const source = getSource(req) || CANVAS_BUILD_SOURCE;
 
-    const project = await prisma.canvasProject.findUnique({
+    const project = await prisma.canvasBuildProject.findUnique({
       where: { id: projectId },
     });
 
     if (!project || project.userId !== userId) {
-      return res.status(404).json({ success: false, error: 'Project not found' });
-    }
-
-    if (!matchesSource(project, source)) {
       return res.status(404).json({ success: false, error: 'Project not found' });
     }
 

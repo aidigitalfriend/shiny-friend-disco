@@ -10,7 +10,7 @@ export interface AgentSubscription {
   _id: string;
   userId: string;
   agentId: string;
-  plan: 'daily' | 'weekly' | 'monthly';
+  plan: 'daily' | 'weekly' | 'monthly' | 'yearly';
   price: number;
   status: 'active' | 'expired' | 'cancelled';
   startDate: string;
@@ -22,9 +22,11 @@ export interface SubscriptionPlan {
   name: string;
   displayName: string;
   price: number;
+  originalPrice: number | null;
   period: string;
   description: string;
   priceFormatted: string;
+  originalPriceFormatted: string | null;
 }
 
 export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
@@ -33,27 +35,44 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     name: 'daily',
     displayName: 'Daily Plan',
     price: 1,
+    originalPrice: null,
     period: 'day',
     description: 'Perfect for short-term projects',
     priceFormatted: '$1.00',
+    originalPriceFormatted: null,
   },
   {
     id: 'weekly',
     name: 'weekly',
     displayName: 'Weekly Plan',
     price: 5,
+    originalPrice: 10,
     period: 'week',
-    description: 'Great for weekly projects',
+    description: 'Great for weekly projects — 50% OFF!',
     priceFormatted: '$5.00',
+    originalPriceFormatted: '$10.00',
   },
   {
     id: 'monthly',
     name: 'monthly',
     displayName: 'Monthly Plan',
     price: 15,
+    originalPrice: 30,
     period: 'month',
-    description: 'Best value for ongoing work',
+    description: 'Best value for ongoing work — 50% OFF!',
     priceFormatted: '$15.00',
+    originalPriceFormatted: '$30.00',
+  },
+  {
+    id: 'yearly',
+    name: 'yearly',
+    displayName: 'Yearly Plan',
+    price: 150,
+    originalPrice: 300,
+    period: 'year',
+    description: 'Best value — save 17% vs monthly — 50% OFF!',
+    priceFormatted: '$150.00',
+    originalPriceFormatted: '$300.00',
   },
 ];
 

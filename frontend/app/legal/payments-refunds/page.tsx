@@ -41,8 +41,8 @@ export default function PaymentsRefundsPage() {
                     One-Time Purchases - No Auto-Renewal
                   </p>
                   <p className="text-neural-700">
-                    Choose from $1/day, $5/week, or $15/month access to any AI
-                    agent. Each purchase is one-time only with NO automatic
+                    Choose from $1/day, <span className="line-through text-neural-400">$10</span> $5/week, <span className="line-through text-neural-400">$30</span> $15/month, or <span className="line-through text-neural-400">$300</span> $150/year access to any AI
+                    agent. 🎁 50% OFF Welcome Gift! Each purchase is one-time only with NO automatic
                     renewal. You only pay when you want access.
                   </p>
                 </div>
@@ -70,7 +70,7 @@ export default function PaymentsRefundsPage() {
                         One-Time Purchase
                       </p>
                       <p className="text-neural-600 text-sm">
-                        $1/day, $5/week, or $15/month - NO auto-renewal
+                        $1/day, <span className="line-through text-neural-400">$10</span> $5/week, <span className="line-through text-neural-400">$30</span> $15/month, or <span className="line-through text-neural-400">$300</span> $150/year - NO auto-renewal 🎁 50% OFF Welcome Gift
                       </p>
                     </div>
                   </div>
@@ -674,7 +674,7 @@ export default function PaymentsRefundsPage() {
                   <li>Go to /subscribe page</li>
                   <li>Choose the same or different agent</li>
                   <li>
-                    Select your preferred plan ($1/day, $5/week, or $15/month)
+                    Select your preferred plan ($1/day, <span className="line-through text-neural-400">$10</span> $5/week, <span className="line-through text-neural-400">$30</span> $15/month, or <span className="line-through text-neural-400">$300</span> $150/year) 🎁 50% OFF
                   </li>
                   <li>Complete payment - access starts immediately</li>
                   <li>

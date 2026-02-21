@@ -30,6 +30,8 @@ import {
 } from '../lib/canvas-tool-executor.js';
 import { requireAuth } from '../lib/auth-middleware.js';
 import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
+import { getSource } from '../lib/source-utils.js';
+import prisma from '../lib/prisma.js';
 import { randomUUID } from 'crypto';
 import os from 'os';
 import path from 'path';
@@ -175,6 +177,10 @@ router.post(
         history = [],
         agentMode,
       } = req.body;
+
+      const userId = req.userId;
+      const projectId = req.body.projectId || null;
+      const source = getSource(req) || req.body.source || null;
 
       console.log(
         `[CanvasAgent] Streaming with ${provider}/${modelId}: "${prompt.substring(0, 80)}..."`
@@ -354,8 +360,8 @@ router.post(
         const executionContext = {
           files: currentFiles,
           framework: currentFramework,
-          projectId: req.body.projectId || 'temp',
-          userId: req.body.userId || 'anonymous',
+          projectId: projectId || 'temp',
+          userId: userId || 'anonymous',
           sandboxDir,
         };
 
@@ -492,6 +498,81 @@ router.post(
         totalToolCalls,
       });
       res.end();
+
+      // ── Persist agent stream results to DB (table-level isolation) ──
+      // canvas-build → canvasBuildProject table (simple: files + chatHistory + metadata)
+      // canvas-app   → canvasProject table      (full: files + pages + framework + builds etc.)
+      try {
+        if (userId && source) {
+          const isBuild = source === 'canvas-build';
+          const chatEntry = [
+            { role: 'user', content: prompt, timestamp: new Date().toISOString() },
+            { role: 'assistant', content: `[${totalToolCalls} tool calls completed]`, timestamp: new Date().toISOString() },
+          ];
+
+          if (projectId) {
+            if (isBuild) {
+              // canvas-build: update in canvas_build_projects
+              const existing = await prisma.canvasBuildProject.findUnique({ where: { id: projectId } });
+              if (existing && existing.userId === userId) {
+                await prisma.canvasBuildProject.update({
+                  where: { id: projectId },
+                  data: {
+                    files: currentFiles || [],
+                    chatHistory: [...(Array.isArray(existing.chatHistory) ? existing.chatHistory : []), ...chatEntry].slice(-100),
+                  },
+                });
+                console.log(`[CanvasAgent] Auto-saved to canvas-build project ${projectId}`);
+              }
+            } else {
+              // canvas-app: update in canvas_projects
+              const existing = await prisma.canvasProject.findUnique({ where: { id: projectId } });
+              if (existing && existing.userId === userId) {
+                await prisma.canvasProject.update({
+                  where: { id: projectId },
+                  data: {
+                    files: currentFiles || [],
+                    framework: currentFramework || 'html',
+                    pages: [...(Array.isArray(existing.pages) ? existing.pages : []), ...chatEntry].slice(-100),
+                  },
+                });
+                console.log(`[CanvasAgent] Auto-saved to canvas-app project ${projectId}`);
+              }
+            }
+          } else if (currentFiles.length > 0) {
+            if (isBuild) {
+              // canvas-build: create in canvas_build_projects
+              const newProject = await prisma.canvasBuildProject.create({
+                data: {
+                  userId,
+                  name: prompt.substring(0, 100) || 'Untitled Project',
+                  description: prompt.substring(0, 500),
+                  files: currentFiles,
+                  chatHistory: chatEntry,
+                },
+              });
+              console.log(`[CanvasAgent] Auto-created canvas-build project ${newProject.id}`);
+              try { res.write(`data: ${JSON.stringify({ projectId: newProject.id })}\n\n`); } catch { /* stream closed */ }
+            } else {
+              // canvas-app: create in canvas_projects
+              const newProject = await prisma.canvasProject.create({
+                data: {
+                  userId,
+                  name: prompt.substring(0, 100) || 'Untitled Project',
+                  description: prompt.substring(0, 500),
+                  files: currentFiles,
+                  framework: currentFramework || 'html',
+                  pages: chatEntry,
+                },
+              });
+              console.log(`[CanvasAgent] Auto-created canvas-app project ${newProject.id}`);
+              try { res.write(`data: ${JSON.stringify({ projectId: newProject.id })}\n\n`); } catch { /* stream closed */ }
+            }
+          }
+        }
+      } catch (persistErr) {
+        console.warn('[CanvasAgent] Auto-save failed (non-blocking):', persistErr.message);
+      }
 
       // Cleanup sandbox after response is sent
       if (sandboxDir) {

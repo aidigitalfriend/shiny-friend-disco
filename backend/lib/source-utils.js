@@ -66,13 +66,19 @@ export function sourceFilter(source) {
 /**
  * Validate that a loaded record belongs to the expected source.
  * Returns true if:
- *   - source is null (no filtering requested)
- *   - record.source is null (legacy record, pre-separation)
+ *   - source is null (no filtering requested — admin/internal use)
  *   - record.source matches the requested source
+ * Returns false if:
+ *   - record.source is null (legacy record) and a source filter IS set
+ *   - record.source doesn't match the requested source
+ *
+ * Legacy NULL-source records are NOT shown to either product.
+ * Run: UPDATE canvas_projects SET source = 'canvas-app' WHERE source IS NULL;
+ * to assign legacy records to their proper product.
  */
 export function matchesSource(record, source) {
-  if (!source) return true;            // no filter requested
-  if (!record?.source) return true;    // legacy record
+  if (!source) return true;            // no filter requested (admin/internal)
+  if (!record?.source) return false;   // legacy NULL record — hidden from both products
   return record.source === source;
 }
 

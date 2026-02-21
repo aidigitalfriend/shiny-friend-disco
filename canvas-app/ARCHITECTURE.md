@@ -15,7 +15,7 @@ Canvas Studio is a **standalone browser-based IDE** (separate from the in-chat c
 
 | Mode | Frontend Entry | Backend Endpoint | Storage | AI Approach |
 |------|---------------|-----------------|---------|-------------|
-| **Quick Mode** (canvas-app) | `App.tsx` → `handleGenerate()` / `handleChatMessage()` | `POST /api/canvas/agent-stream` | File-based (CanvasFileManager) + S3 | LLM tool calling (35 tools, up to 10 rounds) |
+| **Quick Mode** (canvas-app) | `App.tsx` → `handleGenerate()` / `handleChatMessage()` | `POST /api/canvas/agent-stream` | File-based (CanvasFileManager) + S3 | LLM tool calling (201 tools, up to 10 rounds) |
 | **Builder Mode** | canvas-builder frontend (planned) | `POST /api/canvas-builder/generate` | Prisma (CanvasProject model) | Single-shot generation with JSON action blocks |
 
 ---
@@ -27,7 +27,7 @@ Backend defines tools  →  LLM decides which to use  →  Backend executes  →
 ```
 
 - Both `handleGenerate()` and `handleChatMessage()` POST to `/api/canvas/agent-stream`
-- Backend sends **35 tool definitions** to LLM via API `tools` parameter
+- Backend sends **201 tool definitions** to LLM via API `tools` parameter (35 native canvas + 153 direct-import + 13 delegated image)
 - LLM returns structured `tool_use` blocks (Anthropic) or `tool_calls` (OpenAI)
 - Backend executes tools: real file CRUD, real terminal (sandboxed), real npm build
 - Results streamed to frontend via SSE — frontend applies file updates via `editorBridge`
@@ -57,7 +57,7 @@ handleChatMessage() or handleGenerate()
     ↓
 canvas-routes.js /agent-stream endpoint:
     ├── Builds system prompt (CANVAS_SYSTEM_PROMPT + project context)
-    ├── Passes 35 CANVAS_TOOLS to LLM via tools parameter
+    ├── Passes 201 CANVAS_TOOLS to LLM via tools parameter
     ├── Streams text tokens → SSE { token: "..." }
     ↓
 LLM decides to call tools
@@ -65,7 +65,7 @@ LLM decides to call tools
     ├── canvas_file_edit   → executeCanvasTool()
     ├── canvas_terminal_run → sandbox execution
     ├── canvas_build_validate → real npm build
-    └── ... (35 tools total, up to 10 rounds)
+    └── ... (201 tools total, up to 10 rounds)
     ↓
 SSE events sent to frontend:
     ├── { token }         ← text chunk
@@ -106,7 +106,7 @@ canvas-app/                                       # 21,484 total lines
 │   ├── AnalyticsDrawer.tsx          # Usage analytics drawer (464)
 │   ├── ChatBox.tsx                  # AI conversation panel (106)
 │   ├── CodeEditor.tsx               # Monaco editor wrapper (271)
-│   ├── CodeView.tsx                 # Code viewer, read-only (179)
+│   ├── CodeView.tsx                 # Code viewer, read-only (190)
 │   ├── DeployPanel.tsx              # Deploy to 5 platforms (357)
 │   ├── FileTree.tsx                 # Project file browser (303)
 │   ├── ImageToCode.tsx              # Image → code conversion (201)
@@ -192,7 +192,7 @@ canvas-app/                                       # 21,484 total lines
 │   ├── buildStore.ts                # Build state (177)
 │   ├── deployStore.ts               # Deploy state (171)
 │   ├── editorStore.ts               # Editor state (265)
-│   ├── projectStore.ts              # Project state (179)
+│   ├── projectStore.ts              # Project state (190)
 │   ├── terminalStore.ts             # Terminal state (139)
 │   └── videoEditorStore.ts          # Video editor state (178)
 │
@@ -218,14 +218,14 @@ backend/
 │   │   ├── getMultiFileSystemPrompt()  # Framework-aware generation prompt
 │   │   └── parseFileActions()       # JSON + legacy action block parser
 │   │
-│   ├── canvas-tool-definitions.js   # 35 canvas tools with input_schema (997 lines)
+│   ├── canvas-tool-definitions.js   # 201 canvas tools with input_schema (~3,770 lines)
 │   │   ├── CANVAS_SYSTEM_PROMPT     # Nova agent personality + multi-language prompt
 │   │   ├── CANVAS_TOOLS[]           # Full tool definitions array
 │   │   ├── getCanvasToolsForOpenAI()      # Convert to OpenAI function calling format
 │   │   └── getCanvasToolsForAnthropic()   # Convert to Anthropic tool_use format
 │   │
-│   └── canvas-tool-executor.js      # Tool execution engine (1,430 lines)
-│       ├── executeCanvasTool()      # Main dispatcher (switch/case for 35 tools)
+└── canvas-tool-executor.js      # Tool execution engine (~2,260 lines)
+       ├── executeCanvasTool()      # Main dispatcher (switch/case for 188 native/import + delegation for 13 image tools)
 │       ├── File ops                 # In-memory file array mutation
 │       ├── Terminal sandbox         # child_process.exec in /tmp/canvas-sandbox-*
 │       └── Build validation         # Static analysis + framework checks
@@ -273,23 +273,24 @@ backend/
 
 ### Two Parallel Project Storage Systems
 
-> **⚠️ Known Issue**: There are two independent project storage backends that do NOT share data.
+> **Database Isolation**: Canvas-app and canvas-build use completely separate database tables.
 
 | System | Route Prefix | Storage | Used By |
-|--------|-------------|---------|---------|
-| **File-based** | `/api/canvas-projects` | JSON files on disk (`canvas-projects/` dir) | canvas-app frontend (`canvasAppsService.ts`) |
-| **Prisma-based** | `/api/canvas-builder` | PostgreSQL (`canvas_projects` table) | canvas-builder-routes (`/generate`, `/build`, `/deploy`) |
+|--------|-------------|---------|--------|
+| **Canvas-App (My Apps)** | `/api/canvas-builder/my-apps` | PostgreSQL (`canvas_projects` table / `CanvasProject` model) | canvas-app frontend (`canvasAppsService.ts`) |
+| **Canvas-App (Builder)** | `/api/canvas-builder` | PostgreSQL (`canvas_projects` table / `CanvasProject` model) | canvas-builder-routes (`/generate`, `/build`, `/deploy`) |
+| **Canvas-Build** | `/api/canvas-projects` | PostgreSQL (`canvas_build_projects` table / `CanvasBuildProject` model) | canvas-build (universal-chat overlay) |
 
-The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deploying, it creates/updates a `CanvasProject` record in Prisma. But projects created via `canvas-project-routes.js` (file-based) are invisible to the builder system.
+Canvas-build uses a dedicated `canvas_build_projects` table with native `chatHistory` and `metadata` JSON columns. Canvas-app uses the `canvas_projects` table with full project infrastructure (builds, deployments, templates, assets).
 
 ---
 
-## Canvas Tool Reference (35 tools)
+## Canvas Tool Reference (201 tools)
 
-### Category 1: File System (7 tools)
+### Category 1: File System (17 tools)
 
 | Tool | Purpose | Key Params |
-|------|---------|-----------|
+|------|---------|------------|
 | `canvas_file_create` | Create new project file | filename, content, language |
 | `canvas_file_edit` | Edit/overwrite existing file | filename, content |
 | `canvas_file_delete` | Delete file from project | filename |
@@ -297,8 +298,31 @@ The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deployi
 | `canvas_file_read` | Read file contents | filename |
 | `canvas_file_copy` | Copy file to new path | source, destination |
 | `canvas_list_directory` | List files/folders | path, recursive |
+| `canvas_write_file` | Write/overwrite file (upsert) | filename, content, folder |
+| `canvas_create_folder` | Create directory | path |
+| `canvas_list_folders` | List only folders | folder |
+| `canvas_file_exists` | Check if path exists | path |
+| `canvas_get_project_tree` | Full directory tree | folder, max_depth |
+| `canvas_move_file` | Move file to new path | source, destination |
+| `canvas_zip_files` | Compress files to ZIP | files, output |
+| `canvas_unzip_files` | Extract ZIP archive | file, destination |
+| `canvas_file_watch` | Watch files for changes | action, path, events |
+| `canvas_sync_files` | Bidirectional file sync | action, source, destination |
 
-### Category 2: Project & Build (7 tools)
+### Category 2: Content & Markdown (8 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_markdown_convert` | Convert Markdown to HTML/LaTeX/text | agent-tools-service.js |
+| `canvas_markdown_validate` | Check heading hierarchy, links, code blocks, frontmatter | agent-tools-service.js |
+| `canvas_markdown_generate` | Generate README/changelog/API docs/contributing from templates | agent-tools-service.js |
+| `canvas_markdown_toc` | Auto-generate table of contents from headings | agent-tools-service.js |
+| `canvas_markdown_format` | Normalize whitespace, fix spacing, lint and auto-fix | agent-tools-service.js |
+| `canvas_markdown_merge` | Merge multiple documents with separators and titles | agent-tools-service.js |
+| `canvas_markdown_extract` | Extract headings/links/images/code/frontmatter/tables/todos | agent-tools-service.js |
+| `canvas_markdown_slides` | Convert to Reveal.js presentation slides | agent-tools-service.js |
+
+### Category 3: Project & Build (7 tools)
 
 | Tool | Purpose | Key Params |
 |------|---------|-----------|
@@ -323,7 +347,7 @@ The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deployi
 | `canvas_archive_intelligence` | AI content intelligence | summarize, find_files, search_text, auto_readme, detect_project, flag_secrets |
 | `canvas_archive_deploy` | Dev/deployment packaging | package_build, prepare_deploy, inject_env, strip_dev, size_optimize, version_tag |
 
-### Category 4: Dev Tools (4 tools)
+### Category 4: Dev Tools (8 tools)
 
 | Tool | Purpose | Backend Service |
 |------|---------|----------------|
@@ -331,17 +355,77 @@ The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deployi
 | `canvas_dev_search` | Code search (AST, regex, semantic) | web-dev-tools-service.js |
 | `canvas_dev_intelligence` | Code analysis (complexity, deps, audit) | web-dev-tools-service.js |
 | `canvas_dev_debug` | Debugging (breakpoints, profiling, logs) | web-dev-tools-service.js |
+| `canvas_dev_test` | Run tests, mock, coverage, reports (Jest/Vitest/Pytest) | agent-tools-service.js |
+| `canvas_dev_git` | Clone, commit, push, pull, branch, merge, log, blame | agent-tools-service.js |
+| `canvas_dev_npm` | Install, update, audit, publish, version, run scripts | agent-tools-service.js |
+| `canvas_dev_docker` | Build, run, compose, push, logs, inspect, health check | agent-tools-service.js |
 
-### Category 5: Web/Frontend (4 tools)
+### Category 5: Web/Frontend (7 tools)
 
 | Tool | Purpose | Backend Service |
 |------|---------|----------------|
 | `canvas_web_analyze` | Performance/accessibility/SEO analysis | web-frontend-service.js |
 | `canvas_web_scaffold` | Generate components/pages/layouts | web-frontend-service.js |
 | `canvas_web_optimize` | Bundle/image/CSS optimization | web-frontend-service.js |
-| `canvas_web_transform` | Code transform (TS→JS, CSS-in-JS, etc.) | web-frontend-service.js |
+| `canvas_web_transform` | Code transform (TS\u2192JS, CSS-in-JS, etc.) | web-frontend-service.js |
+| `canvas_web_screenshot` | Capture webpage (full page/element/responsive/PDF) | agent-tools-service.js |
+| `canvas_web_lighthouse` | Lighthouse audit (performance/accessibility/SEO) | agent-tools-service.js |
+| `canvas_web_scrape` | Extract structured data (tables/links/JSON-LD) | agent-tools-service.js |
 
-### Category 6: Agent Intelligence (5 tools)
+### Category 6: Database (6 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_db_query` | Execute SQL (SELECT/INSERT/UPDATE/DELETE) | agent-tools-service.js |
+| `canvas_db_schema` | Inspect/create/alter tables/indexes/constraints | agent-tools-service.js |
+| `canvas_db_backup` | Export/import/snapshot/restore in JSON/SQL/CSV | agent-tools-service.js |
+| `canvas_db_migrate` | Run migrations, rollback, seed via Prisma | agent-tools-service.js |
+| `canvas_db_analyze` | EXPLAIN plans, table stats, index recommendations | agent-tools-service.js |
+| `canvas_db_connect` | Test connection, pool stats, version info | agent-tools-service.js |
+
+### Category 7: API & Integrations (10 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_api_request` | HTTP requests (GET/POST/PUT/DELETE/PATCH) with auth | agent-tools-service.js |
+| `canvas_api_mock` | Create mock API endpoints for testing | agent-tools-service.js |
+| `canvas_api_document` | Generate OpenAPI/Swagger docs from code | agent-tools-service.js |
+| `canvas_api_test` | Automated API testing with assertions | agent-tools-service.js |
+| `canvas_api_transform` | GraphQL/REST conversion, schema validation | agent-tools-service.js |
+| `canvas_webhook_listen` | Webhook registration, event logging, replay | agent-tools-service.js |
+| `canvas_sdk_generate` | Auto-generate SDK from API spec (TS/Python/Go/etc.) | agent-tools-service.js |
+| `canvas_api_validate` | Validate OpenAPI specs, JSON schemas, contracts | agent-tools-service.js |
+| `canvas_api_proxy` | Proxy with header rewrite, rate-limit sim, latency inject | agent-tools-service.js |
+| `canvas_api_diff` | Compare specs/responses for breaking changes | agent-tools-service.js |
+
+### Category 8: AI & ML (8 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_llm_chat` | Multi-turn LLM conversations (GPT-4/Claude/Mistral) | agent-tools-service.js |
+| `canvas_llm_embed` | Text embeddings for semantic search/clustering | agent-tools-service.js |
+| `canvas_llm_finetune` | Fine-tune models on custom data | agent-tools-service.js |
+| `canvas_ml_train` | Train/evaluate ML models (sklearn-style) | agent-tools-service.js |
+| `canvas_ml_predict` | Run inference with pre-trained models | agent-tools-service.js |
+| `canvas_llm_analyze` | Text analysis (summarize/entities/sentiment/keywords) | agent-tools-service.js |
+| `canvas_llm_moderate` | Content moderation (toxicity/PII/safety scoring) | agent-tools-service.js |
+| `canvas_ml_pipeline` | ML pipeline management (preprocessing/ensembles) | agent-tools-service.js |
+
+### Category 9: Security (9 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_crypto_hash` | SHA-256/512/MD5/bcrypt hashing with verify | agent-tools-service.js |
+| `canvas_crypto_encrypt` | AES-256-GCM/CBC encrypt/decrypt with key gen | agent-tools-service.js |
+| `canvas_crypto_sign` | HMAC/RSA/ECDSA signing, verification, keygen | agent-tools-service.js |
+| `canvas_scan_secrets` | Detect exposed API keys, tokens, passwords (14+ patterns) | agent-tools-service.js |
+| `canvas_scan_malware` | Code malware pattern detection with severity scoring | agent-tools-service.js |
+| `canvas_auth_generate` | Generate JWT, API keys, OAuth tokens, UUIDs | agent-tools-service.js |
+| `canvas_scan_dependency` | CVE vulnerability auditing for npm/pip/gem packages | agent-tools-service.js |
+| `canvas_password_audit` | Password strength, entropy, crack time, secure gen | agent-tools-service.js |
+| `canvas_ssl_inspect` | SSL/TLS cert inspection, expiry check, self-signed gen | agent-tools-service.js |
+
+### Category 10: Agent Intelligence (10 tools)
 
 | Tool | Purpose | Backend Service |
 |------|---------|----------------|
@@ -350,6 +434,171 @@ The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deployi
 | `canvas_agent_ui` | Show notifications/approvals to user | agent-intelligence-service.js |
 | `canvas_agent_control` | Switch mode (plan/code/review/debug) | agent-intelligence-service.js |
 | `canvas_editor_select` | Navigate to file/line in editor | Built-in |
+| `canvas_save_context` | Persist key-value context across sessions | agent-tools-service.js |
+| `canvas_recall_context` | Recall previously saved context | agent-tools-service.js |
+| `canvas_agent_workflow` | Multi-step workflow management (create/run/pause/resume) | agent-intelligence-service.js |
+| `canvas_agent_delegate` | Mode-scoped task delegation with permissions | agent-intelligence-service.js |
+| `canvas_agent_metrics` | Agent performance metrics & tool usage analytics | agent-intelligence-service.js |
+
+### Category 12: Analytics & Monitoring (8 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_analytics_track` | Track custom analytics events to PostgreSQL | agent-tools-service.js |
+| `canvas_analytics_dashboard` | View analytics summary, top events, user activity | agent-tools-service.js |
+| `canvas_log_parse` | Parse raw logs for errors, warnings, patterns | agent-tools-service.js |
+| `canvas_monitor_health` | Check system health or probe external URLs | agent-tools-service.js |
+| `canvas_telemetry_send` | Send telemetry to database or external endpoint | agent-tools-service.js |
+| `canvas_analytics_export` | Export analytics data as CSV or JSON | agent-tools-service.js |
+| `canvas_log_aggregate` | Aggregate logs by severity, hour, pattern, source | agent-tools-service.js |
+| `canvas_metrics_collect` | Collect system metrics or store custom counters | agent-tools-service.js |
+
+### Category 13: Workflow & Automation (8 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_workflow_create` | Create multi-step pipelines with conditional/parallel branches | agent-tools-service.js |
+| `canvas_workflow_execute` | Execute workflows with state tracking and dry-run | agent-tools-service.js |
+| `canvas_workflow_schedule` | Cron-based or event-triggered scheduling | agent-tools-service.js |
+| `canvas_workflow_visualize` | DAG visualization (Mermaid/ASCII/JSON) | agent-tools-service.js |
+| `canvas_workflow_optimize` | Optimization suggestions (speed/cost/reliability) | agent-tools-service.js |
+| `canvas_workflow_template` | Pre-built templates (CI/CD, ETL, security, monitoring) | agent-tools-service.js |
+| `canvas_workflow_history` | Execution history with replay capability | agent-tools-service.js |
+| `canvas_workflow_validate` | Dependency/config validation with strict mode | agent-tools-service.js |
+
+### Category 14: Knowledge Graph (8 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_kg_create` | Create entities and relationships in a knowledge graph | agent-tools-service.js |
+| `canvas_kg_query` | Query graph — traverse, path-find, search, pattern match | agent-tools-service.js |
+| `canvas_kg_visualize` | Render graph as Mermaid, ASCII, DOT, or JSON | agent-tools-service.js |
+| `canvas_kg_merge` | Deduplicate entities via fuzzy matching and merge | agent-tools-service.js |
+| `canvas_kg_reason` | Inference — transitive closure, contradiction detection, completion | agent-tools-service.js |
+| `canvas_kg_import` | Bulk import from JSON, CSV, or RDF/Turtle triples | agent-tools-service.js |
+| `canvas_kg_export` | Export as JSON-LD, RDF/Turtle, CSV, or raw JSON | agent-tools-service.js |
+| `canvas_kg_stats` | Graph statistics — density, components, degree analysis | agent-tools-service.js |
+
+### Category 15: Growth & Marketing (9 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_growth_analyze` | Funnel conversion, churn detection, retention curves, engagement scoring | agent-tools-service.js |
+| `canvas_pricing_simulate` | Model tiers, forecast revenue, compare plans, price elasticity | agent-tools-service.js |
+| `canvas_ab_test_run` | Create/start/pause/stop A/B experiments, traffic splitting | agent-tools-service.js |
+| `canvas_ab_test_analyze` | Frequentist z-test, Bayesian analysis, timeline, segment breakdown | agent-tools-service.js |
+| `canvas_lead_enrich` | Enrich leads with company/social/firmographic data, scoring, dedup | agent-tools-service.js |
+| `canvas_campaign_generate` | Generate email copy, ads, social posts, landing pages, drip sequences | agent-tools-service.js |
+| `canvas_cohort_analyze` | Retention tables, LTV calculation, behavior segmentation, source comparison | agent-tools-service.js |
+| `canvas_funnel_optimize` | Drop-off analysis, recommendations, improvement simulation, benchmarks | agent-tools-service.js |
+| `canvas_attribution_model` | First/last touch, linear, time-decay, U-shaped attribution, ROI/ROAS | agent-tools-service.js |
+
+### Category 16: Collaboration & Team (8 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_team_invite` | Send/accept/reject/revoke team invitations, role-on-invite | agent-tools-service.js |
+| `canvas_role_assign` | RBAC — assign/revoke roles, check permissions, create custom roles | agent-tools-service.js |
+| `canvas_comment_thread` | File/line-level discussions, reply, resolve, @mentions | agent-tools-service.js |
+| `canvas_task_assign` | Create/assign/update tasks, priorities, deadlines, workload tracking | agent-tools-service.js |
+| `canvas_approval_flow` | Multi-step approval chains, submit/approve/reject/escalate | agent-tools-service.js |
+| `canvas_activity_log` | Team activity feed, query history, generate reports, export | agent-tools-service.js |
+| `canvas_access_audit` | Access reviews, anomaly detection, compliance checks, policy enforcement | agent-tools-service.js |
+| `canvas_notify_team` | Send/broadcast/schedule team notifications, multi-channel delivery | agent-tools-service.js |
+
+### Category 17: AI Orchestration (9 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_llm_router` | Intelligent model selection by task type, priority routing, model comparison, benchmarks | agent-tools-service.js |
+| `canvas_llm_cost_optimize` | Token cost estimation, cheapest model finder, spend tracking, budgets, cost suggestions | agent-tools-service.js |
+| `canvas_llm_guardrail` | Prompt injection detection, input validation, policy enforcement, output sanitization | agent-tools-service.js |
+| `canvas_llm_evaluate` | Response grading, multi-model comparison, test suites, benchmarks, feedback | agent-tools-service.js |
+| `canvas_agent_spawn` | Goal-based sub-agents, status monitoring, result collection, termination | agent-tools-service.js |
+| `canvas_agent_reflect` | Self-reflection, critique, improvement suggestions, scoring, reflection history | agent-tools-service.js |
+| `canvas_llm_fallback` | Ordered fallback model chains, automatic failover, retry logic, chain statistics | agent-tools-service.js |
+| `canvas_llm_cache` | Prompt/response caching with TTL, hit/miss tracking, invalidation, savings estimation | agent-tools-service.js |
+| `canvas_agent_handoff` | Agent-to-agent context transfer, accept/reject workflow, history, rollback | agent-tools-service.js |
+
+### Category 18: Data Science & ML (8 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_data_profile` | Data quality profiling, schema analysis, statistics, null/outlier detection, correlations | agent-tools-service.js |
+| `canvas_data_clean` | Null handling, duplicate removal, outlier fixing, normalization, auto-clean | agent-tools-service.js |
+| `canvas_data_visualize` | Bar/line/pie/scatter/heatmap/treemap/funnel/gauge charts with auto insights | agent-tools-service.js |
+| `canvas_feature_engineer` | Derived features, binning, encoding, date features, polynomials, importance ranking | agent-tools-service.js |
+| `canvas_model_compare` | Train multiple ML models, cross-validate, compare metrics, rank, generate reports | agent-tools-service.js |
+| `canvas_data_transform` | Pivot/unpivot, group-by, join/merge, sort, filter, sample, reshape | agent-tools-service.js |
+| `canvas_data_pipeline` | Multi-step ETL pipelines, execution, validation, scheduling, data lineage | agent-tools-service.js |
+| `canvas_model_explain` | SHAP-style feature importance, partial dependence, what-if, bias detection, fairness | agent-tools-service.js |
+
+### Category 20: Geospatial (10 tools)
+
+| Tool | Purpose | Key Params |
+|------|---------|------------|
+| `canvas_geo_geocode` | Forward/reverse geocode, batch, validate, autocomplete | action, address, lat, lng, addresses, country |
+| `canvas_geo_route` | Route directions, optimize, alternatives, ETA, isochrone | action, origin, destination, waypoints, mode |
+| `canvas_geo_distance` | Haversine/vincenty distance, matrix, area, contains, bearing | action, point1, point2, points, polygon, unit |
+| `canvas_geo_fence` | Geofence create/check/nearby/trigger/batch | action, fenceId, type, center, radius, vertices, point |
+| `canvas_geo_search` | Place/POI search, nearby, details, categories, trending | action, query, location, radius, category, placeId |
+| `canvas_geo_timezone` | Timezone lookup, convert, offset, DST, list | action, lat, lng, timezone, fromTimezone, toTimezone |
+| `canvas_geo_elevation` | Elevation point, path profile, area, slope, terrain | action, lat, lng, points, bounds, unit |
+| `canvas_geo_ip` | IP geolocation, batch, validate, VPN detection | action, ip, ips, fields |
+| `canvas_geo_cluster` | K-means, DBSCAN, hierarchical, heatmap, convex hull | action, points, k, epsilon, minPoints |
+| `canvas_geo_transform` | CRS conversion, DMS↔decimal, GeoJSON, WKT, buffer | action, lat, lng, fromCrs, toCrs, dms, geometry |
+
+### Category 21: Cloud & Infrastructure (11 tools)
+
+| Tool | Purpose | Key Params |
+|------|---------|------------|
+| `canvas_cloud_deploy` | Deploy services, rollback, promote, canary/blue-green | action, provider, service, environment, image, strategy |
+| `canvas_cloud_scale` | Auto-scaling policies, scheduled, scale-to-zero | action, service, minInstances, maxInstances, metric |
+| `canvas_cloud_logs` | Fetch, search, tail, export, analyze cloud logs | action, service, logGroup, query, level, startTime |
+| `canvas_cloud_secrets` | Secret vault: get/set/rotate/audit/version | action, name, value, environment, rotationDays |
+| `canvas_cloud_cost` | Cost summary, breakdown, forecast, optimize, budget | action, provider, period, groupBy, budgetAmount |
+| `canvas_cloud_storage` | S3/GCS/Blob upload, download, lifecycle, presign | action, bucket, key, content, expiration, acl |
+| `canvas_cloud_dns` | DNS records, zones, health checks, propagation | action, zone, name, type, value, ttl |
+| `canvas_cloud_monitor` | Health, alarms, dashboards, SLOs, incidents, uptime | action, service, metric, threshold, sloTarget |
+| `canvas_cloud_network` | VPCs, subnets, firewalls, load balancers, peering | action, vpcId, cidr, port, subnetId, peerVpcId |
+| `canvas_cloud_container` | ECS/GKE/AKS clusters, services, pods, rollouts | action, cluster, service, image, replicas, registry |
+| `canvas_cloud_iam` | Users, roles, policies, service accounts, MFA, audit | action, username, role, policy, permissions |
+
+### Category 22: Advanced Security (11 tools)
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `canvas_scan_vulnerabilities` | SAST, DAST, SCA, container, IaC vulnerability scanning with reports | agent-tools-service.js |
+| `canvas_policy_enforce` | Compliance checks (SOC2/HIPAA/PCI/GDPR), policy creation, drift detection | agent-tools-service.js |
+| `canvas_threat_model` | STRIDE, DREAD, attack trees, risk matrices, data flow analysis | agent-tools-service.js |
+| `canvas_incident_response` | Incident lifecycle — create, triage, contain, forensics, playbooks, metrics | agent-tools-service.js |
+| `canvas_pentest_recon` | Port scanning, fingerprinting, DNS recon, SSL audit, header audit | agent-tools-service.js |
+| `canvas_waf_manage` | WAF rules, IP block/allow, rate limiting, geo-blocking, managed rulesets | agent-tools-service.js |
+| `canvas_siem_query` | Log search, event correlation, alert triage, threat intel, dashboard | agent-tools-service.js |
+| `canvas_zero_trust` | Identity verification, device posture, micro-segmentation, access policies | agent-tools-service.js |
+| `canvas_container_security` | Image scanning, runtime protection, admission control, secrets scanning | agent-tools-service.js |
+| `canvas_api_security` | Auth audit, OWASP scanning, schema fuzzing, JWT audit, endpoint discovery | agent-tools-service.js |
+| `canvas_supply_chain` | SBOM generation/analysis, provenance verification, artifact signing, license audit | agent-tools-service.js |
+
+### Category 23: Image Processing — *delegated* (13 tools)
+
+These tools are defined in `CANVAS_TOOLS` but at execution time are delegated to `agent-tools-service.js` via `executeToolCall()`, reusing the same image implementations as the universal chat agent.
+
+| Tool | Purpose | Backend Service |
+|------|---------|----------------|
+| `image_create` | Create/resize/thumbnail images | image-processing-service.js |
+| `image_transform` | Rotate, flip, crop, adjust | image-processing-service.js |
+| `image_convert` | Format conversion (PNG↔JPEG↔WebP etc.) | image-processing-service.js |
+| `image_compose` | Composite, watermark, overlay | image-processing-service.js |
+| `image_filter` | Blur, sharpen, grayscale, sepia | image-processing-service.js |
+| `image_analyze` | Metadata, histogram, dominant colors | image-processing-service.js |
+| `image_batch` | Batch process multiple images | image-processing-service.js |
+| `image_background` | Remove/replace background | image-processing-service.js |
+| `image_face` | Face detection and processing | image-processing-service.js |
+| `image_ai` | AI-powered image enhancements | image-processing-service.js |
+| `image_export` | Export with format/quality options | image-processing-service.js |
+| `image_ocr` | Extract text from images (OCR) | agent-tools-service.js |
+| `generate_image` | AI image generation (DALL-E etc.) | agent-tools-service.js |
 
 ---
 
@@ -363,7 +612,8 @@ The deploy endpoint in `canvas-deploy-routes.js` bridges this gap: after deployi
 
 | Model | Purpose |
 |-------|---------|
-| `CanvasProject` | Full project storage (files as JSON, settings, deployment info) |
+| `CanvasProject` | Canvas-app project storage (files as JSON, settings, deployment info) |
+| `CanvasBuildProject` | Canvas-build project storage (files, chatHistory, metadata — native JSON columns) |
 | `CanvasBuild` | Build records with logs, artifacts, timing |
 | `CanvasDeployment` | Deployment records (subdomain, URL, status, traffic) |
 | `CanvasTemplate` | Starter templates (by category/framework) |

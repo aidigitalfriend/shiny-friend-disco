@@ -17,7 +17,6 @@ import express from 'express';
 import Stripe from 'stripe';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
-import { getSource, sourceFilter } from '../lib/source-utils.js';
 
 const router = express.Router();
 
@@ -241,10 +240,9 @@ router.get('/plan/:userId', requireAuth, async (req, res) => {
 router.get('/dashboard/:userId', requireAuth, async (req, res) => {
   try {
     const userId = req.userId; // Use auth token, not URL param
-    const source = getSource(req);
     const { start, end } = getCurrentPeriod();
 
-    // Fetch everything in parallel — projects scoped by source
+    // Fetch everything in parallel
     const [plan, projects, deployments, usageRecords, subscriptions] =
       await Promise.all([
         // Hosting plan (or create free)
@@ -252,9 +250,9 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           where: { userId, status: 'active' },
           orderBy: { createdAt: 'desc' },
         }),
-        // User's canvas projects — filtered by source
+        // User's canvas projects
         prisma.canvasProject.findMany({
-          where: { userId, ...sourceFilter(source) },
+          where: { userId },
           orderBy: { updatedAt: 'desc' },
           include: {
             deployments: {
@@ -267,19 +265,18 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
             },
           },
         }),
-        // Deployments for source-scoped projects
+        // Deployments for user's projects
         prisma.canvasDeployment.findMany({
           where: {
-            project: { userId, ...sourceFilter(source) },
+            project: { userId },
           },
           orderBy: { createdAt: 'desc' },
         }),
-        // Usage records for current period (source-scoped if available)
+        // Usage records for current period
         prisma.appUsageRecord.findMany({
           where: {
             userId,
             createdAt: { gte: start, lte: end },
-            ...(source ? { appSource: source } : {}),
           },
           orderBy: { createdAt: 'desc' },
         }),
@@ -500,7 +497,6 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
 router.get('/usage/:userId', requireAuth, async (req, res) => {
   try {
     const userId = req.userId; // Use auth token
-    const source = getSource(req);
     const { period = 'current' } = req.query;
 
     let periodStart, periodEnd;

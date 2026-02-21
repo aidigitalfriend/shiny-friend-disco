@@ -28,6 +28,10 @@ const AGENT_PRODUCTS: Record<
       productId: process.env['STRIPE_PRODUCT_JULIE-GIRLFRIEND_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_JULIE-GIRLFRIEND_MONTHLY']!,
     },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_JULIE-GIRLFRIEND_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_JULIE-GIRLFRIEND_YEARLY']!,
+    },
   },
   'emma-emotional': {
     daily: {
@@ -41,6 +45,10 @@ const AGENT_PRODUCTS: Record<
     monthly: {
       productId: process.env['STRIPE_PRODUCT_EMMA-EMOTIONAL_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_EMMA-EMOTIONAL_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_EMMA-EMOTIONAL_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_EMMA-EMOTIONAL_YEARLY']!,
     },
   },
   einstein: {
@@ -56,6 +64,10 @@ const AGENT_PRODUCTS: Record<
       productId: process.env['STRIPE_PRODUCT_EINSTEIN_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_EINSTEIN_MONTHLY']!,
     },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_EINSTEIN_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_EINSTEIN_YEARLY']!,
+    },
   },
   'tech-wizard': {
     daily: {
@@ -69,6 +81,10 @@ const AGENT_PRODUCTS: Record<
     monthly: {
       productId: process.env['STRIPE_PRODUCT_TECH-WIZARD_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_TECH-WIZARD_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_TECH-WIZARD_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_TECH-WIZARD_YEARLY']!,
     },
   },
   'mrs-boss': {
@@ -84,6 +100,10 @@ const AGENT_PRODUCTS: Record<
       productId: process.env['STRIPE_PRODUCT_MRS-BOSS_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_MRS-BOSS_MONTHLY']!,
     },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_MRS-BOSS_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_MRS-BOSS_YEARLY']!,
+    },
   },
   'comedy-king': {
     daily: {
@@ -97,6 +117,10 @@ const AGENT_PRODUCTS: Record<
     monthly: {
       productId: process.env['STRIPE_PRODUCT_COMEDY-KING_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_COMEDY-KING_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_COMEDY-KING_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_COMEDY-KING_YEARLY']!,
     },
   },
   'chess-player': {
@@ -112,6 +136,10 @@ const AGENT_PRODUCTS: Record<
       productId: process.env['STRIPE_PRODUCT_CHESS-PLAYER_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_CHESS-PLAYER_MONTHLY']!,
     },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_CHESS-PLAYER_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_CHESS-PLAYER_YEARLY']!,
+    },
   },
   'fitness-guru': {
     daily: {
@@ -125,6 +153,10 @@ const AGENT_PRODUCTS: Record<
     monthly: {
       productId: process.env['STRIPE_PRODUCT_FITNESS-GURU_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_FITNESS-GURU_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_FITNESS-GURU_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_FITNESS-GURU_YEARLY']!,
     },
   },
   'travel-buddy': {
@@ -140,6 +172,10 @@ const AGENT_PRODUCTS: Record<
       productId: process.env['STRIPE_PRODUCT_TRAVEL-BUDDY_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_TRAVEL-BUDDY_MONTHLY']!,
     },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_TRAVEL-BUDDY_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_TRAVEL-BUDDY_YEARLY']!,
+    },
   },
   'drama-queen': {
     daily: {
@@ -153,6 +189,10 @@ const AGENT_PRODUCTS: Record<
     monthly: {
       productId: process.env['STRIPE_PRODUCT_DRAMA-QUEEN_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_DRAMA-QUEEN_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_DRAMA-QUEEN_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_DRAMA-QUEEN_YEARLY']!,
     },
   },
   'chef-biew': {
@@ -168,6 +208,10 @@ const AGENT_PRODUCTS: Record<
       productId: process.env['STRIPE_PRODUCT_CHEF-BIEW_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_CHEF-BIEW_MONTHLY']!,
     },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_CHEF-BIEW_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_CHEF-BIEW_YEARLY']!,
+    },
   },
   'professor-astrology': {
     daily: {
@@ -181,6 +225,10 @@ const AGENT_PRODUCTS: Record<
     monthly: {
       productId: process.env['STRIPE_PRODUCT_PROFESSOR-ASTROLOGY_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_PROFESSOR-ASTROLOGY_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_PROFESSOR-ASTROLOGY_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_PROFESSOR-ASTROLOGY_YEARLY']!,
     },
   },
   // ✅ ALL 18 AGENTS NOW HAVE DEDICATED STRIPE PRODUCTS
@@ -197,6 +245,10 @@ const AGENT_PRODUCTS: Record<
       productId: process.env['STRIPE_PRODUCT_NID-GAMING_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_NID-GAMING_MONTHLY']!,
     },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_NID-GAMING_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_NID-GAMING_YEARLY']!,
+    },
   },
   'ben-sega': {
     daily: {
@@ -210,6 +262,10 @@ const AGENT_PRODUCTS: Record<
     monthly: {
       productId: process.env['STRIPE_PRODUCT_BEN-SEGA_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_BEN-SEGA_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_BEN-SEGA_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_BEN-SEGA_YEARLY']!,
     },
   },
   'bishop-burger': {
@@ -225,6 +281,10 @@ const AGENT_PRODUCTS: Record<
       productId: process.env['STRIPE_PRODUCT_BISHOP-BURGER_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_BISHOP-BURGER_MONTHLY']!,
     },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_BISHOP-BURGER_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_BISHOP-BURGER_YEARLY']!,
+    },
   },
   'knight-logic': {
     daily: {
@@ -238,6 +298,10 @@ const AGENT_PRODUCTS: Record<
     monthly: {
       productId: process.env['STRIPE_PRODUCT_KNIGHT-LOGIC_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_KNIGHT-LOGIC_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_KNIGHT-LOGIC_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_KNIGHT-LOGIC_YEARLY']!,
     },
   },
   'lazy-pawn': {
@@ -253,6 +317,10 @@ const AGENT_PRODUCTS: Record<
       productId: process.env['STRIPE_PRODUCT_LAZY-PAWN_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_LAZY-PAWN_MONTHLY']!,
     },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_LAZY-PAWN_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_LAZY-PAWN_YEARLY']!,
+    },
   },
   'rook-jokey': {
     daily: {
@@ -266,6 +334,10 @@ const AGENT_PRODUCTS: Record<
     monthly: {
       productId: process.env['STRIPE_PRODUCT_ROOK-JOKEY_MONTHLY']!,
       priceId: process.env['STRIPE_PRICE_ROOK-JOKEY_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_ROOK-JOKEY_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_ROOK-JOKEY_YEARLY']!,
     },
   },
   // GenCraft Pro - AI App Builder
@@ -300,7 +372,7 @@ export function getAgentSubscriptionPlan(
     // Fallback to generic products if agent not configured
     return {
       name: `${agentId} ${plan.charAt(0).toUpperCase() + plan.slice(1)} Access`,
-      price: plan === 'daily' ? 1 : plan === 'weekly' ? 5 : plan === 'yearly' ? 120 : 15,
+      price: plan === 'daily' ? 1 : plan === 'weekly' ? 5 : plan === 'yearly' ? 150 : 15,
       interval: plan === 'daily' ? 'day' : plan === 'weekly' ? 'week' : plan === 'yearly' ? 'year' : 'month',
       productId:
         process.env['STRIPE_PRODUCT_JULIE-GIRLFRIEND_' + plan.toUpperCase()]!,
@@ -317,11 +389,14 @@ export function getAgentSubscriptionPlan(
   }
 
   const intervals = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' } as const;
-  const prices = { daily: 1, weekly: 5, monthly: 15, yearly: 120 };
+  const isGencraft = agentId === 'gencraft-pro';
+  const prices = isGencraft
+    ? { weekly: 7, monthly: 19, yearly: 120 }
+    : { daily: 1, weekly: 5, monthly: 15, yearly: 150 };
 
   return {
     name: `${agentId} ${plan.charAt(0).toUpperCase() + plan.slice(1)} Access`,
-    price: prices[plan],
+    price: prices[plan as keyof typeof prices] || 15,
     interval: intervals[plan],
     productId: planData.productId,
     priceId: planData.priceId,
@@ -353,7 +428,7 @@ export const SUBSCRIPTION_PLANS = {
   },
   yearly: {
     name: 'Yearly Access',
-    price: 120,
+    price: 150,
     interval: 'year' as const,
     productId: process.env.STRIPE_PRODUCT_YEARLY!,
     priceId: process.env.STRIPE_PRICE_YEARLY!,

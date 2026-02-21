@@ -13,7 +13,7 @@ export default function FAQsPage() {
         },
         {
           q: 'How do I get started?',
-          a: 'Create your account, browse our AI agents at /agents, and choose the one that fits your needs. Purchase access for $1/day, $5/week, or $15/month. Once purchased, access your agent through the Studio at /studio for interactive conversations or use Canvas for code generation.',
+          a: 'Create your account, browse our AI agents at /agents, and choose the one that fits your needs. 🎁 50% OFF Welcome Gift: $1/day trial, $5/week (was $10), $15/month (was $30), or $150/year (was $300). Once purchased, access your agent through the Studio at /studio for interactive conversations or use Canvas for code generation.',
         },
         {
           q: 'What is the AI Studio?',
@@ -67,7 +67,7 @@ export default function FAQsPage() {
       questions: [
         {
           q: 'What are the pricing plans?',
-          a: 'We offer simple per-agent pricing: $1/day, $5/week, or $15/month. Each one-time purchase gives you unlimited access to one AI agent including Studio chat, Canvas generation, and API access. No auto-renewal—pay only when you want access.',
+          a: 'We offer simple per-agent pricing with a 🎁 50% OFF Welcome Gift: $1/day trial, $5/week (was $10), $15/month (was $30), or $150/year (was $300). Each one-time purchase gives you unlimited access to one AI agent including Studio chat, Canvas generation, and API access. No auto-renewal—pay only when you want access.',
         },
         {
           q: "What does 'per agent' pricing mean?",

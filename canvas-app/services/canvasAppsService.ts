@@ -1,59 +1,56 @@
 /**
- * Canvas Apps Service — App CRUD via /api/canvas-projects
+ * Canvas Apps Service — App CRUD via /api/canvas-builder/my-apps
  *
  * IMPORTANT: This service is for the STANDALONE canvas-app product.
- * All requests include source=canvas-app to isolate data from canvas-build.
+ * Database isolation: canvas-app uses the `canvas_projects` table (CanvasProject),
+ * canvas-build uses a separate `canvas_build_projects` table (CanvasBuildProject).
+ * No source-column filtering needed — table-level separation enforces isolation.
  *
  * Provides getApps(), saveApp(), updateApp() with backend persistence.
- * Uses DB-backed canvas-state for offline cache (replaces raw localStorage).
- * Falls back to localStorage read for guests / when API unavailable.
+ * Uses DB-backed canvas-state for offline cache (ZERO localStorage).
  */
 import { GeneratedApp } from '../types';
 
-const API_BASE = '/api/canvas-projects';
-const SOURCE = 'canvas-app'; // Product isolation tag
-const LS_KEY = 'canvas_apps_cache';
+const API_BASE = '/api/canvas-builder/my-apps';
+const CACHE_KEY = 'canvas_apps_cache';
 const STATE_API = '/api/user/preferences/canvas-state';
 
-/** Read cache — try DB canvas-state first, fall back to localStorage */
+// In-memory session cache (lost on page close for guests)
+let _memoryCache: GeneratedApp[] | null = null;
+
+/** Read cache — try DB canvas-state first, fall back to in-memory session cache */
 async function readCache(): Promise<GeneratedApp[]> {
+  // Return in-memory cache if available
+  if (_memoryCache !== null) return _memoryCache;
+
   try {
-    const res = await fetch(`${STATE_API}/${LS_KEY}`, { credentials: 'include' });
+    const res = await fetch(`${STATE_API}/${CACHE_KEY}`, { credentials: 'include' });
     if (res.ok) {
       const json = await res.json();
       if (Array.isArray(json.data) && json.data.length > 0) {
-        return json.data;
+        _memoryCache = json.data;
+        return _memoryCache;
       }
     }
   } catch { /* fall through */ }
 
-  // Fallback to localStorage (guests / offline)
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
+  return [];
 }
 
-/** Write cache to both DB canvas-state and localStorage */
+/** Write cache to DB canvas-state + in-memory session cache (ZERO localStorage) */
 async function writeCache(apps: GeneratedApp[]): Promise<void> {
   const trimmed = apps.slice(0, 50);
+  _memoryCache = trimmed;
 
   // Write to DB
   try {
-    await fetch(`${STATE_API}/${LS_KEY}`, {
+    await fetch(`${STATE_API}/${CACHE_KEY}`, {
       method: 'PUT',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(trimmed),
     });
-  } catch { /* offline */ }
-
-  // Write to localStorage as fallback cache
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(trimmed));
-  } catch { /* quota exceeded */ }
+  } catch { /* offline — in-memory cache still has the data */ }
 }
 
 const canvasAppsService = {
@@ -63,7 +60,7 @@ const canvasAppsService = {
    */
   async getApps(): Promise<GeneratedApp[]> {
     try {
-      const res = await fetch(`${API_BASE}?source=${SOURCE}`, {
+      const res = await fetch(API_BASE, {
         credentials: 'include',
       });
 
@@ -105,7 +102,6 @@ const canvasAppsService = {
           modelId: app.modelId,
           files: app.files,
           history: app.history,
-          source: SOURCE,
         }),
       });
 
@@ -151,7 +147,6 @@ const canvasAppsService = {
           files: updates.files,
           history: updates.history,
           isFavorite: updates.isFavorite,
-          source: SOURCE,
         }),
       });
 

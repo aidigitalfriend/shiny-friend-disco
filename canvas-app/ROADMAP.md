@@ -116,7 +116,7 @@ canvas-app/                              # Canvas Studio — Standalone Vite+Rea
 │   ├── FileTree.tsx                     # Multi-file project tree with add/rename/delete
 │   ├── ImageToCode.tsx                  # Upload image → AI generates matching code
 │   ├── PlanStatusBar.tsx                # Shows active plan + expiry
-│   ├── PricingPaywall.tsx               # Stripe pricing — $7/week, $15/month, $120/year
+│   ├── PricingPaywall.tsx               # Stripe pricing — $7/week, $19/month, $120/year (50% OFF Welcome Gift)
 │   ├── Preview.tsx                      # Basic HTML iframe preview
 │   ├── SandpackPreview.tsx              # Sandpack-powered live preview with console
 │   ├── TemplatesPanel.tsx               # Template library — HTML, React, Vue, etc.

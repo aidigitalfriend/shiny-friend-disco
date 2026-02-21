@@ -2,9 +2,9 @@
 
 > Monorepo: Next.js 16 frontend + Express v5 backend + Vite canvas-app
 > Database: PostgreSQL via Prisma ORM (56 models, 33 enums)
-> AI: 11 providers, 18 agents, 188+ agent tools, 35 canvas tools
+> AI: 11 providers, 18 agents, 199+ agent tools, 201 canvas tools
 > Storage: 100% database-backed — ZERO localStorage
-> Last updated: June 2025
+> Last updated: February 2026
 
 ---
 
@@ -173,16 +173,16 @@ All routes mounted under `/api` with `apiLimiter` (500 req/15min):
 
 | File | Lines | Purpose |
 |------|------:|---------|
-| agent-tools-service.js | 12,063 | 188+ tool implementations (157 exports) |
+| agent-tools-service.js | 12,233 | 188+ tool implementations (157 exports) |
 | archive-processing-service.js | 3,497 | ZIP/TAR processing (8 canvas tools) |
 | image-processing-service.js | 3,201 | Sharp-based image processing (11 tools) |
 | web-dev-tools-service.js | 2,650 | Dev tools (filesystem, search, analysis, debug) |
 | web-frontend-service.js | 2,579 | Web analysis, scaffolding, optimization |
 | video-processing-service.js | 2,496 | FFmpeg video processing (8 tools, 42 actions) |
 | agent-strict-prompts.js | 2,442 | Agent system prompts + personalities |
-| canvas-tool-executor.js | 1,430 | Canvas tool execution engine |
-| agent-intelligence-service.js | 1,078 | Agent intelligence (memory, safety, UI) |
-| canvas-tool-definitions.js | 997 | 35 canvas tool schemas |
+| canvas-tool-executor.js | ~2,260 | Canvas tool execution engine |
+| agent-intelligence-service.js | 1,618 | Agent intelligence (memory, safety, UI, workflows, delegation, metrics) |
+| canvas-tool-definitions.js | ~3,770 | 201 canvas tool schemas (35 native + 153 direct-import + 13 delegated image) |
 | multimodal-ai-service.js | 958 | Multi-modal AI (vision, document analysis) |
 | db.js | 943 | Legacy Sequelize database setup |
 | analytics-tracker.js | 651 | Analytics event tracking |
@@ -240,7 +240,7 @@ All routes mounted under `/api` with `apiLimiter` (500 req/15min):
 | **Agent** | Agent, AgentSubscription, AgentFile, AgentPersonalization, AgentMemory |
 | **Chat** | ChatSession, ChatMessage, ChatFeedback, ChatSettings, ChatQuickAction |
 | **Chat Canvas** | ChatCanvasFile, ChatCanvasHistory, ChatCanvasProject |
-| **Canvas Studio** | CanvasProject, CanvasBuild, CanvasDeployment, CanvasTemplate, CanvasDeployCredential, CanvasAsset, CanvasMonitoringLog, CanvasErrorGroup |
+| **Canvas Studio** | CanvasProject, CanvasBuildProject, CanvasBuild, CanvasDeployment, CanvasTemplate, CanvasDeployCredential, CanvasAsset, CanvasMonitoringLog, CanvasErrorGroup |
 | **Analytics** | Visitor, Session, PageView, AnalyticsEvent, ToolUsage, UserEvent, ApiUsage, ChatAnalyticsInteraction |
 | **Community** | CommunityPost, CommunityComment, CommunityLike, CommunityGroup, CommunityMembership, CommunityEvent, CommunityContent, CommunitySuggestion, CommunityModeration, CommunityMetrics |
 | **Commerce** | Transaction, UserFavorites |
@@ -322,7 +322,7 @@ agent-chat-stream.js (1,298 lines)
     → Calls LLM with tool definitions
     → LLM may call tools (188+ available)
     ↓
-agent-tools-service.js (12,063 lines, 157 exports)
+agent-tools-service.js (12,233 lines, 157 exports)
     → executeToolCall(toolName, toolInput, userId, agentId)
     → Real execution: file I/O, API calls, image processing, etc.
     → Results returned to LLM for continued conversation
@@ -350,9 +350,9 @@ SSE stream back to frontend
 | **Web** | 5 | webSearch, fetchUrl, scrapeWebpage, checkWebsiteStatus, analyzeSEO |
 | **Dev Tools** | 4 | devFilesystem, devSearch, devIntelligence, devDebug |
 | **Database** | 6 | dbQuery, dbSchema, dbMigrate, dbBackup, dbSeed, dbMonitor |
-| **API Tools** | 5 | apiRequest, apiTest, apiMock, apiDocument, apiMonitor |
-| **AI/ML** | 8 | textGenerate, textSummarize, textTranslate, textSentiment, imageGenerate, imageDescribe, codeGenerate, codeReview |
-| **Security** | 5 | securityScan, encryptData, hashData, validateInput, checkVulnerabilities |
+| **API Tools** | 10 | apiRequest, apiTest, apiMock, apiDocument, apiTransform, webhookListen, sdkGenerate, apiValidate, apiProxy, apiDiff |
+| **AI/ML** | 8 | llmChat, llmEmbed, llmFinetune, mlTrain, mlPredict, llmAnalyze, llmModerate, mlPipeline |
+| **Security** | 9 | cryptoHash, cryptoEncrypt, cryptoSign, scanSecrets, scanMalware, authGenerate, scanDependency, passwordAudit, sslInspect |
 | **Content/Markdown** | 7 | markdownRender, markdownConvert, markdownTemplates, contentGenerate, contentOptimize, contentSchedule, emailTemplate |
 | **Analytics** | 6 | trackEvent, getMetrics, generateReport, exportData, compareAnalytics, predictTrend |
 | **Archive** | 8 | archiveCore, archiveEdit, archiveStructure, archiveSecurity, archiveBulk, archiveConvert, archiveIntelligence, archiveDeploy |
@@ -843,7 +843,7 @@ EnhancedChatLayout.tsx (346 lines)
 | Chat sessions | `GET/POST /api/chat/sessions` → Prisma `ChatSession` + `ChatMessage` |
 | Tool state | `GET/PUT /api/user/preferences/tool-state/:toolName` → Prisma `UserPreferences` JSON |
 | Theme | Cookie (`theme`) + DB fallback |
-| Canvas projects | `GET/POST /api/canvas-projects` → File-based or Prisma `CanvasProject` |
+| Canvas projects | `GET/POST /api/canvas-projects` → Prisma `CanvasBuildProject` (canvas-build) or `/api/canvas-builder/my-apps` → Prisma `CanvasProject` (canvas-app) |
 | Gamification | `GET/POST /api/gamification` → Prisma via sync-service |
 
 ---
@@ -947,7 +947,7 @@ SSL: Let's Encrypt via NGINX
 
 | File | Lines | Purpose |
 |------|------:|---------|
-| agent-tools-service.js | 12,063 | All 188+ tool implementations |
+| agent-tools-service.js | 12,233 | All 188+ tool implementations |
 | UniversalAgentChat.tsx | 4,481 | Main chat component |
 | CanvasPage.tsx | 3,700 | Canvas build overlay |
 | archive-processing-service.js | 3,497 | Archive tool implementations |
@@ -959,7 +959,7 @@ SSL: Let's Encrypt via NGINX
 | agent-strict-prompts.js | 2,442 | Agent personality prompts |
 | prisma/schema.prisma | 1,810 | Database schema |
 | App.tsx (canvas-app) | 1,707 | Canvas Studio main |
-| canvas-tool-executor.js | 1,430 | Canvas tool execution |
+| canvas-tool-executor.js | ~2,260 | Canvas tool execution |
 | admin-dashboard.js | 1,342 | Admin dashboard API |
 | user.js (routes) | 1,333 | User API routes |
 | agent-chat-stream.js | 1,298 | Chat streaming API |
@@ -969,9 +969,9 @@ SSL: Let's Encrypt via NGINX
 | server-simple.js | 1,161 | Main server entry |
 | canvas-routes.js | 1,153 | Canvas AI generation |
 | canvas-builder-routes.js | 1,197 | Canvas builder API |
-| agent-intelligence-service.js | 1,078 | Agent intelligence |
+| agent-intelligence-service.js | 1,618 | Agent intelligence |
 | QuickActionsPanel.tsx | 1,026 | Quick actions |
-| canvas-tool-definitions.js | 997 | Canvas tool schemas |
+| canvas-tool-definitions.js | ~3,770 | Canvas tool schemas |
 | canvas-deploy-routes.js | 996 | Canvas deployment |
 | app-hosting-routes.js | 995 | App hosting API |
 | email.js (services) | 974 | Email service |

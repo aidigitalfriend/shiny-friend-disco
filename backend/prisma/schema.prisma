@@ -87,6 +87,7 @@ model User {
   chatInteractions     ChatAnalyticsInteraction[]
   security             UserSecurity?
   canvasProjects       CanvasProject[]
+  canvasBuildProjects  CanvasBuildProject[]
   canvasDeployCredentials CanvasDeployCredential[]
   canvasAssets         CanvasAsset[]
   appHostingPlans      AppHostingPlan[]
@@ -1413,12 +1414,48 @@ model CanvasProject {
   forks           CanvasProject[]      @relation("ProjectForks")
   
   @@index([userId])
-  @@index([userId, source])
   @@index([subdomain])
   @@index([status])
   @@index([isPublic])
   @@index([createdAt])
   @@map("canvas_projects")
+}
+
+// ============================================
+// CANVAS BUILD PROJECTS (universal-chat overlay — separate table)
+// Simpler schema for the canvas-build product inside universal-chat.
+// Previously shared canvas_projects table with source-column isolation;
+// now has its own dedicated table for true DB-level separation.
+// ============================================
+
+model CanvasBuildProject {
+  id              String    @id @default(cuid())
+  userId          String
+  name            String    @db.VarChar(200)
+  description     String?   @db.VarChar(1000)
+
+  // Project files stored as JSON array of { path, name, content, language }
+  files           Json      @default("[]")
+
+  // Chat history — array of { role, content, timestamp }
+  chatHistory     Json      @default("[]")
+
+  // Arbitrary metadata (agent, model, etc.)
+  metadata        Json      @default("{}")
+
+  // Visual
+  thumbnail       String?
+  tags            String[]  @default([])
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Relations
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("canvas_build_projects")
 }
 
 model CanvasBuild {

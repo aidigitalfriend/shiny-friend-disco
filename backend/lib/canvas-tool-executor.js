@@ -33,6 +33,159 @@ import {
   devDebug,
 } from './web-dev-tools-service.js';
 import {
+  devTest,
+  devGit,
+  devNpm,
+  devDocker,
+  webScreenshot,
+  webLighthouse,
+  webScrape,
+  dbQuery,
+  dbSchema,
+  dbBackup,
+  dbMigrate,
+  dbAnalyze,
+  dbConnect,
+  apiRequest,
+  apiMock,
+  apiDocument,
+  apiTest,
+  apiTransform,
+  webhookListen,
+  sdkGenerate,
+  apiValidate,
+  apiProxy,
+  apiDiff,
+  llmChat,
+  llmEmbed,
+  llmFinetune,
+  mlTrain,
+  mlPredict,
+  llmAnalyze,
+  llmModerate,
+  mlPipeline,
+  cryptoHash,
+  cryptoEncrypt,
+  cryptoSign,
+  scanSecrets,
+  scanMalware,
+  authGenerate,
+  scanDependency,
+  passwordAudit,
+  sslInspect,
+  saveContext,
+  recallContext,
+  writeFile,
+  createFolder,
+  listFolders,
+  fileExists,
+  getProjectTree,
+  moveFile,
+  zipFiles,
+  unzipFiles,
+  fileWatch,
+  syncFiles,
+  markdownConvert,
+  markdownValidate,
+  markdownGenerate,
+  markdownToc,
+  markdownFormat,
+  markdownMerge,
+  markdownExtract,
+  markdownSlides,
+  analyticsTrack,
+  analyticsDashboard,
+  logParse,
+  monitorHealth,
+  telemetrySend,
+  analyticsExport,
+  logAggregate,
+  metricsCollect,
+  workflowCreate,
+  workflowExecute,
+  workflowSchedule,
+  workflowVisualize,
+  workflowOptimize,
+  workflowTemplate,
+  workflowHistory,
+  workflowValidate,
+  kgCreate,
+  kgQuery,
+  kgVisualize,
+  kgMerge,
+  kgReason,
+  kgImport,
+  kgExport,
+  kgStats,
+  growthAnalyze,
+  pricingSimulate,
+  abTestRun,
+  abTestAnalyze,
+  leadEnrich,
+  campaignGenerate,
+  cohortAnalyze,
+  funnelOptimize,
+  attributionModel,
+  teamInvite,
+  roleAssign,
+  commentThread,
+  taskAssign,
+  approvalFlow,
+  activityLog,
+  accessAudit,
+  notifyTeam,
+  llmRouter,
+  llmCostOptimize,
+  llmGuardrail,
+  llmEvaluate,
+  agentSpawn,
+  agentReflect,
+  llmFallback,
+  llmCache,
+  agentHandoff,
+  dataProfile,
+  dataClean,
+  dataVisualize,
+  featureEngineer,
+  modelCompare,
+  dataTransform,
+  dataPipeline,
+  modelExplain,
+  geoGeocode,
+  geoRoute,
+  geoDistance,
+  geoFence,
+  geoSearch,
+  geoTimezone,
+  geoElevation,
+  geoIp,
+  geoCluster,
+  geoTransform,
+  cloudDeploy,
+  cloudScale,
+  cloudLogs,
+  cloudSecrets,
+  cloudCost,
+  cloudStorage,
+  cloudDns,
+  cloudMonitor,
+  cloudNetwork,
+  cloudContainer,
+  cloudIam,
+  scanVulnerabilities,
+  policyEnforce,
+  threatModel,
+  incidentResponse,
+  pentestRecon,
+  wafManage,
+  siemQuery,
+  zeroTrust,
+  containerSecurity,
+  apiSecurity,
+  supplyChain,
+  executeToolCall,
+} from './agent-tools-service.js';
+import {
   webAnalyze,
   webScaffold,
   webOptimize,
@@ -44,7 +197,17 @@ import {
   agentUI,
   agentControl,
   editorSelect,
+  agentWorkflow,
+  agentDelegate,
+  agentMetrics,
 } from './agent-intelligence-service.js';
+
+// Image / agent tools that are delegated to agent-tools-service
+const DELEGATED_AGENT_TOOLS = new Set([
+  'image_create', 'image_transform', 'image_convert', 'image_compose',
+  'image_filter', 'image_analyze', 'image_batch', 'image_background',
+  'image_face', 'image_ai', 'image_export', 'image_ocr', 'generate_image',
+]);
 
 // =============================================================================
 // MAIN DISPATCHER
@@ -82,6 +245,462 @@ export async function executeCanvasTool(toolName, input, context) {
       return fileCopy(input, files);
     case 'canvas_list_directory':
       return listDirectory(input, files);
+
+    // ─── FILE SYSTEM (Extended — direct-import) ───
+    case 'canvas_write_file': {
+      const r = await writeFile(input.filename, input.content, input.folder || '', context.userId || 'default', null);
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_create_folder': {
+      const r = await createFolder(input.path, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_list_folders': {
+      const r = await listFolders(input.folder || '', context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_file_exists': {
+      const r = await fileExists(input.path, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_get_project_tree': {
+      const r = await getProjectTree(input.folder || '', context.userId || 'default', input.max_depth || 10);
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_move_file': {
+      const r = await moveFile(input.source, input.destination, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_zip_files': {
+      const r = await zipFiles(input.files, input.output || 'archive.zip', context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_unzip_files': {
+      const r = await unzipFiles(input.file, input.destination || '.', context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_file_watch': {
+      const r = await fileWatch(input.action, input.path, { events: input.events, recursive: input.recursive }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_sync_files': {
+      const r = await syncFiles(input.action, input.source, input.destination, { recursive: input.recursive }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── CONTENT & MARKDOWN (direct-import) ───
+    case 'canvas_markdown_convert': {
+      const r = await markdownConvert(input.content, input.format, {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_markdown_validate': {
+      const r = await markdownValidate(input.content, {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_markdown_generate': {
+      const r = await markdownGenerate(input.template, input.data || {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_markdown_toc': {
+      const r = await markdownToc(input.content, { maxLevel: input.max_depth || 4 }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_markdown_format': {
+      const r = await markdownFormat(input.content, {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_markdown_merge': {
+      const r = await markdownMerge(input.files, { separator: input.separator, addTitles: input.addTitles }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_markdown_extract': {
+      const r = await markdownExtract(input.content, input.action, {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_markdown_slides': {
+      const r = await markdownSlides(input.content, { format: input.format, separator: input.separator }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── ANALYTICS & MONITORING ───
+    case 'canvas_analytics_track': {
+      const r = await analyticsTrack(input.eventName, input.eventData || {}, { visitorId: input.visitorId, sessionId: input.sessionId }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_analytics_dashboard': {
+      const r = await analyticsDashboard(input.action || 'summary', { hours: input.hours }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_log_parse': {
+      const r = await logParse(input.content, {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_monitor_health': {
+      const r = await monitorHealth(input.target, {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_telemetry_send': {
+      const r = await telemetrySend(input.service, input.data || {}, { environment: input.environment, endpoint: input.endpoint }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_analytics_export': {
+      const r = await analyticsExport(input.format, { hours: input.hours, eventFilter: input.eventFilter, limit: input.limit }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_log_aggregate': {
+      const r = await logAggregate(input.content, { groupBy: input.groupBy, topN: input.topN }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_metrics_collect': {
+      const r = await metricsCollect(input.action, { name: input.name, value: input.value, tags: input.tags }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── WORKFLOW & AUTOMATION ───
+    case 'canvas_workflow_create': {
+      const r = await workflowCreate(input.name, { steps: input.steps, description: input.description, tags: input.tags }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_workflow_execute': {
+      const r = await workflowExecute(input.workflowId, { dryRun: input.dryRun, startStep: input.startStep, variables: input.variables }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_workflow_schedule': {
+      const r = await workflowSchedule(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_workflow_visualize': {
+      const r = await workflowVisualize(input.workflowId, { format: input.format }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_workflow_optimize': {
+      const r = await workflowOptimize(input.workflowId, { focus: input.focus }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_workflow_template': {
+      const r = await workflowTemplate(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_workflow_history': {
+      const r = await workflowHistory(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_workflow_validate': {
+      const r = await workflowValidate({ workflowId: input.workflowId, steps: input.steps, strict: input.strict }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── KNOWLEDGE GRAPH ───
+    case 'canvas_kg_create': {
+      const r = await kgCreate(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_kg_query': {
+      const r = await kgQuery(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_kg_visualize': {
+      const r = await kgVisualize(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_kg_merge': {
+      const r = await kgMerge(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_kg_reason': {
+      const r = await kgReason(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_kg_import': {
+      const r = await kgImport(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_kg_export': {
+      const r = await kgExport(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_kg_stats': {
+      const r = await kgStats(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── GROWTH & MARKETING ───
+    case 'canvas_growth_analyze': {
+      const r = await growthAnalyze(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_pricing_simulate': {
+      const r = await pricingSimulate(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_ab_test_run': {
+      const r = await abTestRun(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_ab_test_analyze': {
+      const r = await abTestAnalyze(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_lead_enrich': {
+      const r = await leadEnrich(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_campaign_generate': {
+      const r = await campaignGenerate(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cohort_analyze': {
+      const r = await cohortAnalyze(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_funnel_optimize': {
+      const r = await funnelOptimize(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_attribution_model': {
+      const r = await attributionModel(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── COLLABORATION & TEAM ───
+    case 'canvas_team_invite': {
+      const r = await teamInvite(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_role_assign': {
+      const r = await roleAssign(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_comment_thread': {
+      const r = await commentThread(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_task_assign': {
+      const r = await taskAssign(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_approval_flow': {
+      const r = await approvalFlow(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_activity_log': {
+      const r = await activityLog(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_access_audit': {
+      const r = await accessAudit(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_notify_team': {
+      const r = await notifyTeam(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── AI ORCHESTRATION ───
+    case 'canvas_llm_router': {
+      const r = await llmRouter(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_llm_cost_optimize': {
+      const r = await llmCostOptimize(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_llm_guardrail': {
+      const r = await llmGuardrail(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_llm_evaluate': {
+      const r = await llmEvaluate(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_agent_spawn': {
+      const r = await agentSpawn(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_agent_reflect': {
+      const r = await agentReflect(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_llm_fallback': {
+      const r = await llmFallback(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_llm_cache': {
+      const r = await llmCache(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_agent_handoff': {
+      const r = await agentHandoff(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── DATA SCIENCE & ML ───
+    case 'canvas_data_profile': {
+      const r = await dataProfile(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_data_clean': {
+      const r = await dataClean(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_data_visualize': {
+      const r = await dataVisualize(input.type || 'bar', input.data || {}, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_feature_engineer': {
+      const r = await featureEngineer(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_model_compare': {
+      const r = await modelCompare(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_data_transform': {
+      const r = await dataTransform(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_data_pipeline': {
+      const r = await dataPipeline(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_model_explain': {
+      const r = await modelExplain(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── GEOSPATIAL ───
+    case 'canvas_geo_geocode': {
+      const r = await geoGeocode(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_geo_route': {
+      const r = await geoRoute(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_geo_distance': {
+      const r = await geoDistance(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_geo_fence': {
+      const r = await geoFence(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_geo_search': {
+      const r = await geoSearch(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_geo_timezone': {
+      const r = await geoTimezone(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_geo_elevation': {
+      const r = await geoElevation(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_geo_ip': {
+      const r = await geoIp(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_geo_cluster': {
+      const r = await geoCluster(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_geo_transform': {
+      const r = await geoTransform(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── CLOUD & INFRASTRUCTURE ───
+    case 'canvas_cloud_deploy': {
+      const r = await cloudDeploy(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cloud_scale': {
+      const r = await cloudScale(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cloud_logs': {
+      const r = await cloudLogs(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cloud_secrets': {
+      const r = await cloudSecrets(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cloud_cost': {
+      const r = await cloudCost(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cloud_storage': {
+      const r = await cloudStorage(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cloud_dns': {
+      const r = await cloudDns(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cloud_monitor': {
+      const r = await cloudMonitor(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cloud_network': {
+      const r = await cloudNetwork(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cloud_container': {
+      const r = await cloudContainer(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_cloud_iam': {
+      const r = await cloudIam(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── ADVANCED SECURITY ───
+    case 'canvas_scan_vulnerabilities': {
+      const r = await scanVulnerabilities(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_policy_enforce': {
+      const r = await policyEnforce(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_threat_model': {
+      const r = await threatModel(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_incident_response': {
+      const r = await incidentResponse(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_pentest_recon': {
+      const r = await pentestRecon(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_waf_manage': {
+      const r = await wafManage(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_siem_query': {
+      const r = await siemQuery(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_zero_trust': {
+      const r = await zeroTrust(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_container_security': {
+      const r = await containerSecurity(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_api_security': {
+      const r = await apiSecurity(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_supply_chain': {
+      const r = await supplyChain(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
 
     // ─── TERMINAL ───
     case 'canvas_terminal_run':
@@ -134,6 +753,22 @@ export async function executeCanvasTool(toolName, input, context) {
       return archiveToolProxy(devIntelligence, input, context);
     case 'canvas_dev_debug':
       return archiveToolProxy(devDebug, input, context);
+    case 'canvas_dev_test': {
+      const r = await devTest(input.action, input.framework, input.path, input.options || {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_dev_git': {
+      const r = await devGit(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_dev_npm': {
+      const r = await devNpm(input.action, input.package, input.options || {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_dev_docker': {
+      const r = await devDocker(input.action, input.options || input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
 
     // ─── WEB & FRONTEND TOOLS ───
     case 'canvas_web_analyze':
@@ -144,6 +779,158 @@ export async function executeCanvasTool(toolName, input, context) {
       return archiveToolProxy(webOptimize, input, context);
     case 'canvas_web_transform':
       return archiveToolProxy(webTransform, input, context);
+    case 'canvas_web_screenshot': {
+      const r = await webScreenshot(input.url, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_web_lighthouse': {
+      const r = await webLighthouse(input.url, input.categories, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_web_scrape': {
+      const r = await webScrape(input.url, input.selectors || {}, input.format, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── DATABASE TOOLS ───
+    case 'canvas_db_query': {
+      const r = await dbQuery(input.sql, input.params || [], input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_db_schema': {
+      const r = await dbSchema(input.action, input.table, input.definition, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_db_backup': {
+      const r = await dbBackup(input.action, input.table, input.format, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_db_migrate': {
+      const r = await dbMigrate(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_db_analyze': {
+      const r = await dbAnalyze(input.sql, input.table, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_db_connect': {
+      const r = await dbConnect(input.action, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── API & INTEGRATIONS ───
+    case 'canvas_api_request': {
+      const r = await apiRequest(input.url, input.method, input.headers || {}, input.body, { auth: input.auth, timeout: input.timeout }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_api_mock': {
+      const r = await apiMock(input.action, input.endpoint, { method: input.method, response: input.response, ...input }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_api_document': {
+      const r = await apiDocument(input.action, input.source, { format: input.format, title: input.title, version: input.version }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_api_test': {
+      const r = await apiTest(input.url, input.method, { status: input.expectedStatus, bodyContains: input.bodyContains, ...input.assertions }, { loadConfig: input.loadConfig, ...input }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_api_transform': {
+      const r = await apiTransform(input.action, input.source, { sourceFormat: input.sourceFormat, targetFormat: input.targetFormat }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_webhook_listen': {
+      const r = await webhookListen(input.action, input.name || input.url, { events: input.events, webhookId: input.webhookId, eventId: input.eventId, ...input }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_sdk_generate': {
+      const r = await sdkGenerate(input.spec, input.language, { className: input.name, ...input }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_api_validate': {
+      const r = await apiValidate(input.action, input.input, input.schema, {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_api_proxy': {
+      const r = await apiProxy(input.action, input.url, input.method, input.headers || {}, input.body, input.proxyConfig || {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_api_diff': {
+      const r = await apiDiff(input.action, input.before, input.after, {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── AI & ML ───
+    case 'canvas_llm_chat': {
+      const r = await llmChat(input.messages, input.model || 'auto', { systemPrompt: input.systemPrompt, temperature: input.temperature, maxTokens: input.maxTokens }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_llm_embed': {
+      const r = await llmEmbed(input.text || input.texts, input.model, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_llm_finetune': {
+      const r = await llmFinetune(input.action, { trainingFile: input.trainingFile, model: input.baseModel, hyperparameters: input.hyperparams, jobId: input.jobId, data: input.data }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_ml_train': {
+      const r = await mlTrain(input.action, { algorithm: input.algorithm, model: input.model, data: input.data, modelId: input.modelId, ...input.params }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_ml_predict': {
+      const r = await mlPredict(input.modelId, input.input || input.inputs, input, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_llm_analyze': {
+      const r = await llmAnalyze(input.action, input.text, input.options || {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_llm_moderate': {
+      const r = await llmModerate(input.action, input.text, input.texts, input.options || {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_ml_pipeline': {
+      const r = await mlPipeline(input.action, input.pipelineId, input.step, input.data, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+
+    // ─── SECURITY TOOLS ───
+    case 'canvas_crypto_hash': {
+      const r = await cryptoHash(input.input, input.algorithm || 'sha256', input.encoding || 'hex', context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_crypto_encrypt': {
+      const r = await cryptoEncrypt(input.action, input.data, input.key, input.algorithm || 'aes-256-gcm', context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_crypto_sign': {
+      const r = await cryptoSign(input.action, input.data, input.key, input.algorithm || 'sha256', context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_scan_secrets': {
+      const r = await scanSecrets(input.content, {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_scan_malware': {
+      const r = await scanMalware(input.content, {}, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_auth_generate': {
+      const r = await authGenerate(input.type, { subject: input.subject, issuer: input.issuer, expiresIn: input.expiresIn, claims: input.claims, prefix: input.prefix, length: input.length, secret: input.secret }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_scan_dependency': {
+      const r = await scanDependency(input.action, input.manifest, input.ecosystem || 'npm', input.severity || 'all', context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_password_audit': {
+      const r = await passwordAudit(input.action, { password: input.password, length: input.length, words: input.words, policy: input.policy }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_ssl_inspect': {
+      const r = await sslInspect(input.action, { hostname: input.hostname, port: input.port, commonName: input.commonName, days: input.days }, context.userId || 'default');
+      return { result: r, files: context.files || [] };
+    }
 
     // ─── AGENT INTELLIGENCE ───
     case 'canvas_agent_memory':
@@ -156,12 +943,36 @@ export async function executeCanvasTool(toolName, input, context) {
       return archiveToolProxy(agentControl, input, context);
     case 'canvas_editor_select':
       return archiveToolProxy(editorSelect, input, context);
+    case 'canvas_save_context': {
+      const r = await saveContext(input.key, input.value, context.userId || 'default', input.agentId);
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_recall_context': {
+      const r = await recallContext(input.key, context.userId || 'default', input.agentId);
+      return { result: r, files: context.files || [] };
+    }
+    case 'canvas_agent_workflow':
+      return archiveToolProxy(agentWorkflow, input, context);
+    case 'canvas_agent_delegate':
+      return archiveToolProxy(agentDelegate, input, context);
+    case 'canvas_agent_metrics':
+      return archiveToolProxy(agentMetrics, input, context);
 
-    default:
+    default: {
+      // Delegate image/agent tools to agent-tools-service
+      if (DELEGATED_AGENT_TOOLS.has(toolName)) {
+        try {
+          const agentResult = await executeToolCall(toolName, input, userId);
+          return { result: agentResult, files };
+        } catch (err) {
+          return { result: { success: false, error: err.message }, files };
+        }
+      }
       return {
         result: { error: `Unknown tool: ${toolName}` },
         files,
       };
+    }
   }
 }
 
