@@ -139,7 +139,8 @@ export const requireAnyCanvasPlan = async (req, res, next) => {
   const source = req.body?.source || req.query?.source || req.headers?.['x-canvas-source'];
 
   try {
-    // If source is explicitly canvas-app, check canvas-studio plan
+    // If source is explicitly canvas-app, check canvas-studio plan first,
+    // then fall through to accept any active subscription
     if (source === 'canvas-app') {
       const sub = await prisma.agentSubscription.findFirst({
         where: {
@@ -153,9 +154,21 @@ export const requireAnyCanvasPlan = async (req, res, next) => {
         req.activePlan = { type: 'canvas-app', subscription: sub };
         return next();
       }
+      // No canvas-studio sub — accept any active subscription
+      const anySub = await prisma.agentSubscription.findFirst({
+        where: {
+          userId: req.userId,
+          status: 'active',
+          expiryDate: { gt: new Date() },
+        },
+      });
+      if (anySub) {
+        req.activePlan = { type: 'canvas-app', subscription: anySub };
+        return next();
+      }
       return res.status(403).json({
         success: false,
-        error: 'Canvas Studio subscription required.',
+        error: 'Active subscription required. Purchase any plan to access Canvas Studio.',
         code: 'PLAN_REQUIRED',
         product: 'canvas-app',
       });
