@@ -1004,21 +1004,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     Record<string, 'up' | 'down' | null>
   >({});
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
-  // Per-session pinned/saved messages stored as Record<sessionId, messageId[]> in localStorage
-  const [allPinnedMessages, setAllPinnedMessages] = useState<Record<string, string[]>>(() => {
-    if (typeof window === 'undefined') return {};
-    try {
-      const stored = localStorage.getItem(`pinned-msgs-${agent.id}`);
-      return stored ? JSON.parse(stored) : {};
-    } catch { return {}; }
-  });
-  const [allSavedMessages, setAllSavedMessages] = useState<Record<string, string[]>>(() => {
-    if (typeof window === 'undefined') return {};
-    try {
-      const stored = localStorage.getItem(`saved-msgs-${agent.id}`);
-      return stored ? JSON.parse(stored) : {};
-    } catch { return {}; }
-  });
+  // Per-session pinned/saved messages stored in database (keyed by sessionId in local state)
+  const [allPinnedMessages, setAllPinnedMessages] = useState<Record<string, string[]>>({});
+  const [allSavedMessages, setAllSavedMessages] = useState<Record<string, string[]>>({});
   // Derived sets for the active session
   const pinnedMessages = new Set(allPinnedMessages[activeSessionId] || []);
   const savedMessages = new Set(allSavedMessages[activeSessionId] || []);
@@ -1315,6 +1303,32 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 : s
             )
           );
+
+          // Extract pinned/saved message IDs from DB response
+          const pinnedIds = (data.session.messages || [])
+            .filter((msg: any) => msg.isPinned)
+            .map((msg: any) => msg.id);
+          const savedIds = (data.session.messages || [])
+            .filter((msg: any) => msg.isSaved)
+            .map((msg: any) => msg.id);
+          if (pinnedIds.length > 0) {
+            setAllPinnedMessages((prev) => ({ ...prev, [sessionId]: pinnedIds }));
+          } else {
+            setAllPinnedMessages((prev) => {
+              const next = { ...prev };
+              delete next[sessionId];
+              return next;
+            });
+          }
+          if (savedIds.length > 0) {
+            setAllSavedMessages((prev) => ({ ...prev, [sessionId]: savedIds }));
+          } else {
+            setAllSavedMessages((prev) => {
+              const next = { ...prev };
+              delete next[sessionId];
+              return next;
+            });
+          }
         }
       } catch (err) {
         console.error('Failed to fetch session messages', err);
@@ -1575,6 +1589,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   }, []);
 
   const handleTogglePinMessage = useCallback((messageId: string) => {
+    // Optimistic update
     setAllPinnedMessages((prev) => {
       const sessionPins = prev[activeSessionId] || [];
       const exists = sessionPins.includes(messageId);
@@ -1584,14 +1599,18 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           ? sessionPins.filter((id) => id !== messageId)
           : [...sessionPins, messageId],
       };
-      // Clean up empty arrays
       if (updated[activeSessionId].length === 0) delete updated[activeSessionId];
-      try { localStorage.setItem(`pinned-msgs-${agent.id}`, JSON.stringify(updated)); } catch {}
       return updated;
     });
-  }, [activeSessionId, agent.id]);
+    // Persist to DB
+    fetch(`/api/chat/messages/${messageId}/pin`, {
+      method: 'PATCH',
+      credentials: 'include',
+    }).catch((err) => console.error('Failed to toggle pin', err));
+  }, [activeSessionId]);
 
   const handleToggleSaveMessage = useCallback((messageId: string) => {
+    // Optimistic update
     setAllSavedMessages((prev) => {
       const sessionSaves = prev[activeSessionId] || [];
       const exists = sessionSaves.includes(messageId);
@@ -1602,10 +1621,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           : [...sessionSaves, messageId],
       };
       if (updated[activeSessionId].length === 0) delete updated[activeSessionId];
-      try { localStorage.setItem(`saved-msgs-${agent.id}`, JSON.stringify(updated)); } catch {}
       return updated;
     });
-  }, [activeSessionId, agent.id]);
+    // Persist to DB
+    fetch(`/api/chat/messages/${messageId}/save`, {
+      method: 'PATCH',
+      credentials: 'include',
+    }).catch((err) => console.error('Failed to toggle save', err));
+  }, [activeSessionId]);
 
   // Scroll to a pinned/saved message and highlight it briefly
   const scrollToMessage = useCallback((messageId: string) => {

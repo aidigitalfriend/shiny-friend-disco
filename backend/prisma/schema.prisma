@@ -359,6 +359,8 @@ model ChatMessage {
   metadata     Json?       @default("{}")
   tokenCount   Int?
   latencyMs    Int?
+  isPinned     Boolean     @default(false)
+  isSaved      Boolean     @default(false)
   createdAt    DateTime    @default(now())
 
   // Relations

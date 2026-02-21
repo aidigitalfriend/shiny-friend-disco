@@ -230,6 +230,8 @@ router.get(
             role: msg.role,
             content: msg.content,
             metadata: msg.metadata || {},
+            isPinned: msg.isPinned || false,
+            isSaved: msg.isSaved || false,
             createdAt: msg.createdAt,
           }))
         : interactionMessages.map(msg => ({
@@ -237,6 +239,8 @@ router.get(
             role: msg.role,
             content: msg.content,
             metadata: {},
+            isPinned: false,
+            isSaved: false,
             createdAt: msg.createdAt,
           }));
 
@@ -512,6 +516,74 @@ router.post(
         success: false,
         error: 'Failed to save messages',
       });
+    }
+  },
+);
+
+// PATCH /api/chat/messages/:messageId/pin - Toggle pin on a message
+router.patch(
+  '/messages/:messageId/pin',
+  requireAuth,
+  [param('messageId').isString().notEmpty()],
+  validateRequest,
+  async (req, res) => {
+    try {
+      const { messageId } = req.params;
+      const userId = req.user._id;
+
+      // Find the message and verify ownership through session
+      const message = await prisma.chatMessage.findUnique({
+        where: { id: messageId },
+        include: { session: true },
+      });
+
+      if (!message || message.session.userId !== userId) {
+        return res.status(404).json({ success: false, error: 'Message not found' });
+      }
+
+      const updated = await prisma.chatMessage.update({
+        where: { id: messageId },
+        data: { isPinned: !message.isPinned },
+      });
+
+      res.json({ success: true, messageId, isPinned: updated.isPinned });
+    } catch (error) {
+      console.error('Error toggling pin:', error);
+      res.status(500).json({ success: false, error: 'Failed to toggle pin' });
+    }
+  },
+);
+
+// PATCH /api/chat/messages/:messageId/save - Toggle save on a message
+router.patch(
+  '/messages/:messageId/save',
+  requireAuth,
+  [param('messageId').isString().notEmpty()],
+  validateRequest,
+  async (req, res) => {
+    try {
+      const { messageId } = req.params;
+      const userId = req.user._id;
+
+      // Find the message and verify ownership through session
+      const message = await prisma.chatMessage.findUnique({
+        where: { id: messageId },
+        include: { session: true },
+      });
+
+      if (!message || message.session.userId !== userId) {
+        return res.status(404).json({ success: false, error: 'Message not found' });
+      }
+
+      const updated = await prisma.chatMessage.update({
+        where: { id: messageId },
+        data: { isSaved: !message.isSaved },
+      });
+
+      res.json({ success: true, messageId, isSaved: updated.isSaved });
+    } catch (error) {
+      console.error('Error toggling save:', error);
+      res.status(500).json({ success: false, error: 'Failed to toggle save' });
     }
   },
 );
