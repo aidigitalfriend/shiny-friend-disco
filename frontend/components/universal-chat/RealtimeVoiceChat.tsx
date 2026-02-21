@@ -34,8 +34,8 @@ const AGENT_VOICE_MAP: Record<string, OpenAIVoice> = {
   'comedy-king': 'echo',             // Male, warm, playful
   'rook-jokey': 'echo',              // Male, witty, direct
   'lazy-pawn': 'alloy',              // Male, laid-back, casual
-  'tech-wizard': 'alloy',            // Male, tech-savvy, balanced
-  'ben-sega': 'coral',               // Male, friendly founder
+  'tech-wizard': 'ash',              // Male, confident, tech-savvy
+  'ben-sega': 'ballad',              // Male, warm storyteller founder
   'bishop-burger': 'ballad',         // Male, warm storyteller
   'fitness-guru': 'ash',             // Male, confident, motivating
   'travel-buddy': 'echo',            // Male, friendly, adventurous
@@ -177,7 +177,7 @@ export default function RealtimeVoiceChat({
       const tokenResponse = await fetch('/api/realtime/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ systemPrompt }),
+        body: JSON.stringify({ systemPrompt, agentId: agentId || '' }),
       });
 
       if (!tokenResponse.ok) {
@@ -336,7 +336,7 @@ export default function RealtimeVoiceChat({
         const errMsg = event.error?.message || (typeof event.error === 'string' ? event.error : JSON.stringify(event.error));
         const errCode = event.error?.code || event.error?.type || '';
         // Ignore benign interruption-related errors
-        if (errCode === 'response_already_completed' || errCode === 'response_not_found') {
+        if (errCode === 'response_already_completed' || errCode === 'response_not_found' || errCode === 'response_cancel_not_active') {
           break;
         }
         console.error('[RealtimeVoice] API error:', errCode, errMsg);

@@ -4,6 +4,31 @@ import { verifyRequest, unauthorizedResponse } from '@/lib/validateAuth';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+// Server-side voice map — gender-accurate voices for each agent
+type OpenAIVoice = 'alloy' | 'ash' | 'ballad' | 'coral' | 'echo' | 'sage' | 'shimmer' | 'verse' | 'marin' | 'cedar';
+const AGENT_VOICE_MAP: Record<string, OpenAIVoice> = {
+  // Female agents
+  'julie-girlfriend': 'shimmer',
+  'emma-emotional': 'shimmer',
+  'drama-queen': 'verse',
+  'mrs-boss': 'marin',
+  'chef-biew': 'coral',
+  'professor-astrology': 'shimmer',
+  // Male agents
+  'einstein': 'sage',
+  'chess-player': 'cedar',
+  'knight-logic': 'sage',
+  'comedy-king': 'echo',
+  'rook-jokey': 'echo',
+  'lazy-pawn': 'alloy',
+  'tech-wizard': 'ash',
+  'ben-sega': 'ballad',
+  'bishop-burger': 'ballad',
+  'fitness-guru': 'ash',
+  'travel-buddy': 'echo',
+  'nid-gaming': 'echo',
+};
+
 /**
  * POST /api/realtime/token
  * Get ephemeral token for OpenAI Realtime API
@@ -26,7 +51,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { systemPrompt } = await request.json();
+    const { systemPrompt, agentId } = await request.json();
+
+    // Resolve voice from agent ID — gender-accurate
+    const voice: OpenAIVoice = AGENT_VOICE_MAP[agentId || ''] || 'alloy';
 
     // Create ephemeral token for client-side Realtime API access
     // Using the latest gpt-4o-realtime-preview model
@@ -38,7 +66,7 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({
         model: 'gpt-4o-realtime-preview',
-        voice: 'alloy',
+        voice,
         instructions: systemPrompt || 'You are a helpful AI assistant. Be conversational, friendly, and concise.',
         input_audio_format: 'pcm16',
         output_audio_format: 'pcm16',
