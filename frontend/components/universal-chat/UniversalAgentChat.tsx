@@ -16,6 +16,7 @@ import {
   CodeBracketIcon,
   MagnifyingGlassIcon,
   ChevronDownIcon,
+  ChevronUpIcon,
 } from '@heroicons/react/24/solid';
 import {
   HandThumbUpIcon,
@@ -1005,6 +1006,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const [pinnedMessages, setPinnedMessages] = useState<Set<string>>(new Set());
   const [savedMessages, setSavedMessages] = useState<Set<string>>(new Set());
+  const [showPinnedPanel, setShowPinnedPanel] = useState(false);
+  const [showSavedPanel, setShowSavedPanel] = useState(false);
+  const [highlightedMessageId, setHighlightedMessageId] = useState<string | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editingContent, setEditingContent] = useState<string>('');
   const [previewImage, setPreviewImage] = useState<{
@@ -1573,6 +1577,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       }
       return next;
     });
+  }, []);
+
+  // Scroll to a pinned/saved message and highlight it briefly
+  const scrollToMessage = useCallback((messageId: string) => {
+    const el = document.getElementById(`msg-${messageId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setHighlightedMessageId(messageId);
+      setTimeout(() => setHighlightedMessageId(null), 2000);
+    }
   }, []);
 
   // Regenerate the last assistant response
@@ -3127,6 +3141,109 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       externalUrl="https://onelastai.co/dashboard/overview"
     >
       <div className="flex flex-col h-full">
+        {/* Pinned & Saved Messages Panel */}
+        {(pinnedMessages.size > 0 || savedMessages.size > 0) && (
+          <div className="border-b border-neural-200 bg-gradient-to-r from-neural-50/80 to-white/80 backdrop-blur-sm">
+            {/* Panel Toggle Buttons */}
+            <div className="flex items-center gap-1 px-3 py-1.5">
+              {pinnedMessages.size > 0 && (
+                <button
+                  onClick={() => { setShowPinnedPanel(!showPinnedPanel); setShowSavedPanel(false); }}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
+                    showPinnedPanel
+                      ? 'bg-brand-100 text-brand-700 shadow-sm'
+                      : 'text-brand-600 hover:bg-brand-50'
+                  }`}
+                >
+                  <MapPinSolidIcon className="w-3.5 h-3.5" />
+                  <span>{pinnedMessages.size} Pinned</span>
+                  {showPinnedPanel ? <ChevronUpIcon className="w-3 h-3" /> : <ChevronDownIcon className="w-3 h-3" />}
+                </button>
+              )}
+              {savedMessages.size > 0 && (
+                <button
+                  onClick={() => { setShowSavedPanel(!showSavedPanel); setShowPinnedPanel(false); }}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
+                    showSavedPanel
+                      ? 'bg-amber-100 text-amber-700 shadow-sm'
+                      : 'text-amber-600 hover:bg-amber-50'
+                  }`}
+                >
+                  <BookmarkSolidIcon className="w-3.5 h-3.5" />
+                  <span>{savedMessages.size} Saved</span>
+                  {showSavedPanel ? <ChevronUpIcon className="w-3 h-3" /> : <ChevronDownIcon className="w-3 h-3" />}
+                </button>
+              )}
+            </div>
+
+            {/* Pinned Messages Dropdown */}
+            {showPinnedPanel && pinnedMessages.size > 0 && (
+              <div className="max-h-48 overflow-y-auto px-3 pb-2 space-y-1.5 custom-scrollbar">
+                {activeSession?.messages
+                  .filter((m) => pinnedMessages.has(m.id))
+                  .map((msg) => (
+                    <button
+                      key={`pin-${msg.id}`}
+                      onClick={() => { scrollToMessage(msg.id); setShowPinnedPanel(false); }}
+                      className="w-full flex items-start gap-2 p-2 rounded-lg hover:bg-brand-50 transition-all text-left group"
+                    >
+                      <MapPinSolidIcon className="w-3.5 h-3.5 text-brand-500 mt-0.5 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <span className={`text-[10px] font-semibold uppercase tracking-wide ${
+                            msg.role === 'user' ? 'text-brand-600' : 'text-neural-500'
+                          }`}>
+                            {msg.role === 'user' ? 'You' : agent.name}
+                          </span>
+                          <span className="text-[10px] text-neural-400">
+                            <FormattedTime date={msg.timestamp} />
+                          </span>
+                        </div>
+                        <p className="text-xs text-neural-700 line-clamp-2 group-hover:text-brand-700 transition-colors">
+                          {msg.content.replace(/[#*_`~>\[\]()!]/g, '').slice(0, 120)}{msg.content.length > 120 ? '...' : ''}
+                        </p>
+                      </div>
+                      <ChevronDownIcon className="w-3 h-3 text-neural-400 mt-0.5 -rotate-90 group-hover:text-brand-500 flex-shrink-0" />
+                    </button>
+                  ))}
+              </div>
+            )}
+
+            {/* Saved Messages Dropdown */}
+            {showSavedPanel && savedMessages.size > 0 && (
+              <div className="max-h-48 overflow-y-auto px-3 pb-2 space-y-1.5 custom-scrollbar">
+                {activeSession?.messages
+                  .filter((m) => savedMessages.has(m.id))
+                  .map((msg) => (
+                    <button
+                      key={`save-${msg.id}`}
+                      onClick={() => { scrollToMessage(msg.id); setShowSavedPanel(false); }}
+                      className="w-full flex items-start gap-2 p-2 rounded-lg hover:bg-amber-50 transition-all text-left group"
+                    >
+                      <BookmarkSolidIcon className="w-3.5 h-3.5 text-amber-500 mt-0.5 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 mb-0.5">
+                          <span className={`text-[10px] font-semibold uppercase tracking-wide ${
+                            msg.role === 'user' ? 'text-brand-600' : 'text-neural-500'
+                          }`}>
+                            {msg.role === 'user' ? 'You' : agent.name}
+                          </span>
+                          <span className="text-[10px] text-neural-400">
+                            <FormattedTime date={msg.timestamp} />
+                          </span>
+                        </div>
+                        <p className="text-xs text-neural-700 line-clamp-2 group-hover:text-amber-700 transition-colors">
+                          {msg.content.replace(/[#*_`~>\[\]()!]/g, '').slice(0, 120)}{msg.content.length > 120 ? '...' : ''}
+                        </p>
+                      </div>
+                      <ChevronDownIcon className="w-3 h-3 text-neural-400 mt-0.5 -rotate-90 group-hover:text-amber-500 flex-shrink-0" />
+                    </button>
+                  ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
           {activeSession?.messages.map((message) => {
@@ -3135,10 +3252,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
             return (
             <div
+              id={`msg-${message.id}`}
               key={message.id}
               className={`flex flex-col ${
                 message.role === 'user' ? 'items-end' : 'items-start'
-              }`}
+              } ${highlightedMessageId === message.id ? 'animate-pulse' : ''}`}
             >
               {/* Pinned / Saved indicator */}
               {(pinnedMessages.has(message.id) || savedMessages.has(message.id)) && (
@@ -3162,7 +3280,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   message.role === 'user'
                     ? 'bg-gradient-to-r from-brand-600 to-accent-600 text-white'
                     : 'bg-white border border-neural-100 text-neural-800'
-                } ${pinnedMessages.has(message.id) ? 'ring-1 ring-brand-300' : ''}`}
+                } ${pinnedMessages.has(message.id) ? 'ring-1 ring-brand-300' : ''} ${highlightedMessageId === message.id ? 'ring-2 ring-brand-400 shadow-lg shadow-brand-200/50' : ''}`}
               >
                 <div
                   className={`prose prose-sm max-w-none ${
