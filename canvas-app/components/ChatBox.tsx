@@ -7,9 +7,10 @@ interface ChatBoxProps {
   messages: ChatMessage[];
   onSendMessage: (text: string) => void;
   isGenerating: boolean;
+  streamingText?: string;
 }
 
-const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage, isGenerating }) => {
+const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage, isGenerating, streamingText }) => {
   const [input, setInput] = useState('');
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -18,7 +19,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage, isGenerating
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, streamingText]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,7 +71,15 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage, isGenerating
             <span className="text-[10px] text-gray-500 mt-1 px-1">{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
         ))}
-        {isGenerating && (
+        {isGenerating && streamingText && (
+          <div className="flex flex-col items-start">
+            <div className="max-w-[90%] px-4 py-3 rounded-2xl text-xs leading-relaxed bg-[#111] text-gray-300 rounded-tl-none border border-cyan-900/30 whitespace-pre-wrap">
+              {streamingText}
+              <span className="inline-block w-1.5 h-3.5 bg-cyan-400 ml-0.5 animate-pulse" />
+            </div>
+          </div>
+        )}
+        {isGenerating && !streamingText && (
           <div className="flex items-center gap-2 text-cyan-400 text-[10px] px-2 font-bold uppercase tracking-widest italic animate-pulse">
             <span className="flex gap-1">
               <span className="w-1 h-1 bg-cyan-400 rounded-full"></span>

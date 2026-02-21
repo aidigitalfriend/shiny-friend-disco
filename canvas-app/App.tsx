@@ -129,6 +129,7 @@ const App: React.FC = () => {
     error: null,
     progressMessage: '',
   });
+  const [chatStreamingText, setChatStreamingText] = useState('');
   const [showOverlay, setShowOverlay] = useState(true);
 
   // New state for templates and languages
@@ -520,8 +521,9 @@ const App: React.FC = () => {
     setGenState({
       isGenerating: true,
       error: null,
-      progressMessage: 'Master Coder is thinking...',
+      progressMessage: 'Building...',
     });
+    setChatStreamingText('');
 
     try {
       // Build files array from editor bridge for tool calling context
@@ -598,15 +600,13 @@ const App: React.FC = () => {
               const event = JSON.parse(d);
               if (event.token) {
                 assistantText += event.token;
-                setGenState((prev) => ({
-                  ...prev,
-                  progressMessage: assistantText.slice(-120),
-                }));
+                setChatStreamingText(assistantText);
               }
               if (event.tool_start) {
+                const toolLabel = event.tool_start.name.replace(/^canvas_/, '').replace(/_/g, ' ');
                 setGenState((prev) => ({
                   ...prev,
-                  progressMessage: `Running ${event.tool_start.name.replace(/^canvas_/, '').replace(/_/g, ' ')}...`,
+                  progressMessage: `Running ${toolLabel}...`,
                 }));
               }
               if (event.files) {
@@ -672,8 +672,10 @@ const App: React.FC = () => {
         saveApp(newApp, true);
       }
 
+      setChatStreamingText('');
       setGenState({ isGenerating: false, error: null, progressMessage: '' });
     } catch (err: any) {
+      setChatStreamingText('');
       setGenState({
         isGenerating: false,
         error: err.message,
@@ -1354,6 +1356,7 @@ const App: React.FC = () => {
                     messages={currentApp?.history || []}
                     onSendMessage={(text) => handleChatMessage(text)}
                     isGenerating={genState.isGenerating}
+                    streamingText={chatStreamingText}
                   />
                 </div>
               )}
