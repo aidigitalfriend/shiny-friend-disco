@@ -3050,7 +3050,37 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   body: JSON.stringify({ messages: messagesToSave }),
                 }
               );
-              if (!saveResp.ok) {
+              if (saveResp.ok) {
+                // Sync DB IDs back into local state so pin/save uses correct IDs
+                const saveData = await saveResp.json();
+                if (saveData.success && saveData.messages?.length > 0) {
+                  const dbMessages = saveData.messages;
+                  // Map: local IDs in order → DB IDs in order (user first, then assistant)
+                  const idMap: Record<string, string> = {};
+                  let idx = 0;
+                  if (displayContent && displayContent.trim() && dbMessages[idx]) {
+                    idMap[userMessage.id] = dbMessages[idx].id;
+                    idx++;
+                  }
+                  if (fullContent && fullContent.trim() && dbMessages[idx]) {
+                    idMap[assistantMessageId] = dbMessages[idx].id;
+                  }
+                  if (Object.keys(idMap).length > 0) {
+                    setSessions((prev) =>
+                      prev.map((s) =>
+                        s.id === sessionIdToUse
+                          ? {
+                              ...s,
+                              messages: s.messages.map((m) =>
+                                idMap[m.id] ? { ...m, id: idMap[m.id] } : m
+                              ),
+                            }
+                          : s
+                      )
+                    );
+                  }
+                }
+              } else {
                 console.error(
                   'Failed to save messages:',
                   await saveResp.text()
