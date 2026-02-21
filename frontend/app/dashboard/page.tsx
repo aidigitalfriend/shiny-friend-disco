@@ -439,7 +439,7 @@ function DashboardContent() {
                       <strong>{subscriptionSuccess.plan}</strong> plan.
                     </p>
                     <Link
-                      href={`/agents/${subscriptionSuccess.slug}`}
+                      href={subscriptionSuccess.slug === 'gencraft-pro' ? '/canvas-app/' : `/agents/${subscriptionSuccess.slug}`}
                       className="inline-flex items-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
                     >
                       Start Chatting <ArrowRight className="w-4 h-4 ml-2" />

@@ -130,7 +130,11 @@ function SubscriptionSuccessContent() {
 
   const handleAgentRedirect = () => {
     if (agentSlug) {
-      router.push(`/agents/${agentSlug}?fresh=1`);
+      if (agentSlug === 'gencraft-pro') {
+        router.push('/canvas-app/');
+      } else {
+        router.push(`/agents/${agentSlug}?fresh=1`);
+      }
     }
   };
 

@@ -359,7 +359,7 @@ function SubscriptionContent() {
 
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
-                  href={`/agents/${agentSlug}`}
+                  href={agentSlug === 'gencraft-pro' ? '/canvas-app/' : `/agents/${agentSlug}`}
                   className="flex-1 text-center py-3 px-6 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-semibold rounded-xl shadow-sm transition-all"
                 >
                   🚀 Start Chatting

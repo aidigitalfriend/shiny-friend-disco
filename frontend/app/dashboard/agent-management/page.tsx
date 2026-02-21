@@ -216,7 +216,11 @@ export default function AgentManagementPage() {
   };
 
   const handleChatWithAgent = (agentId: string) => {
-    router.push(`/agents/${agentId}`);
+    if (agentId === 'gencraft-pro') {
+      router.push('/canvas-app/');
+    } else {
+      router.push(`/agents/${agentId}`);
+    }
   };
 
   const handleRefreshSubscriptions = () => {
