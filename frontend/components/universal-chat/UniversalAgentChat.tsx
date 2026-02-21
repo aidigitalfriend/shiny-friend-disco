@@ -27,7 +27,13 @@ import {
   PencilIcon,
   XMarkIcon,
   SparklesIcon,
+  MapPinIcon,
+  BookmarkIcon,
 } from '@heroicons/react/24/outline';
+import {
+  MapPinIcon as MapPinSolidIcon,
+  BookmarkIcon as BookmarkSolidIcon,
+} from '@heroicons/react/24/solid';
 import EnhancedChatLayout, { useChatTheme } from './EnhancedChatLayout';
 import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
@@ -997,6 +1003,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     Record<string, 'up' | 'down' | null>
   >({});
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
+  const [pinnedMessages, setPinnedMessages] = useState<Set<string>>(new Set());
+  const [savedMessages, setSavedMessages] = useState<Set<string>>(new Set());
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editingContent, setEditingContent] = useState<string>('');
   const [previewImage, setPreviewImage] = useState<{
@@ -1541,6 +1549,30 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     } catch (err) {
       console.error('Failed to copy message', err);
     }
+  }, []);
+
+  const handleTogglePinMessage = useCallback((messageId: string) => {
+    setPinnedMessages((prev) => {
+      const next = new Set(prev);
+      if (next.has(messageId)) {
+        next.delete(messageId);
+      } else {
+        next.add(messageId);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleToggleSaveMessage = useCallback((messageId: string) => {
+    setSavedMessages((prev) => {
+      const next = new Set(prev);
+      if (next.has(messageId)) {
+        next.delete(messageId);
+      } else {
+        next.add(messageId);
+      }
+      return next;
+    });
   }, []);
 
   // Regenerate the last assistant response
@@ -3104,16 +3136,33 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             return (
             <div
               key={message.id}
-              className={`flex ${
-                message.role === 'user' ? 'justify-end' : 'justify-start'
+              className={`flex flex-col ${
+                message.role === 'user' ? 'items-end' : 'items-start'
               }`}
             >
+              {/* Pinned / Saved indicator */}
+              {(pinnedMessages.has(message.id) || savedMessages.has(message.id)) && (
+                <div className={`flex items-center gap-1.5 mb-1 text-xs ${message.role === 'user' ? 'mr-1' : 'ml-1'}`}>
+                  {pinnedMessages.has(message.id) && (
+                    <span className="flex items-center gap-0.5 text-brand-500">
+                      <MapPinSolidIcon className="w-3 h-3" />
+                      <span>Pinned</span>
+                    </span>
+                  )}
+                  {savedMessages.has(message.id) && (
+                    <span className="flex items-center gap-0.5 text-amber-500">
+                      <BookmarkSolidIcon className="w-3 h-3" />
+                      <span>Saved</span>
+                    </span>
+                  )}
+                </div>
+              )}
               <div
                 className={`max-w-[80%] rounded-2xl px-4 py-3 shadow-sm ${
                   message.role === 'user'
                     ? 'bg-gradient-to-r from-brand-600 to-accent-600 text-white'
                     : 'bg-white border border-neural-100 text-neural-800'
-                }`}
+                } ${pinnedMessages.has(message.id) ? 'ring-1 ring-brand-300' : ''}`}
               >
                 <div
                   className={`prose prose-sm max-w-none ${
@@ -3878,6 +3927,37 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     >
                       <ArrowPathIcon className="w-4 h-4" />
                     </button>
+                    <div className="w-px h-4 mx-1 bg-neural-200" />
+                    <button
+                      onClick={() => handleTogglePinMessage(message.id)}
+                      className={`p-1.5 rounded-lg transition-all ${
+                        pinnedMessages.has(message.id)
+                          ? 'bg-brand-50 text-brand-600'
+                          : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'
+                      }`}
+                      title={pinnedMessages.has(message.id) ? 'Unpin message' : 'Pin message'}
+                    >
+                      {pinnedMessages.has(message.id) ? (
+                        <MapPinSolidIcon className="w-4 h-4" />
+                      ) : (
+                        <MapPinIcon className="w-4 h-4" />
+                      )}
+                    </button>
+                    <button
+                      onClick={() => handleToggleSaveMessage(message.id)}
+                      className={`p-1.5 rounded-lg transition-all ${
+                        savedMessages.has(message.id)
+                          ? 'bg-amber-50 text-amber-600'
+                          : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'
+                      }`}
+                      title={savedMessages.has(message.id) ? 'Unsave message' : 'Save message'}
+                    >
+                      {savedMessages.has(message.id) ? (
+                        <BookmarkSolidIcon className="w-4 h-4" />
+                      ) : (
+                        <BookmarkIcon className="w-4 h-4" />
+                      )}
+                    </button>
                   </div>
                 )}
 
@@ -3928,6 +4008,37 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           title="Edit message"
                         >
                           <PencilIcon className="w-4 h-4" />
+                        </button>
+                        <div className="w-px h-4 mx-0.5 bg-white/20" />
+                        <button
+                          onClick={() => handleTogglePinMessage(message.id)}
+                          className={`p-1.5 rounded-lg transition-all ${
+                            pinnedMessages.has(message.id)
+                              ? 'text-white bg-white/20'
+                              : 'text-white/60 hover:text-white hover:bg-white/10'
+                          }`}
+                          title={pinnedMessages.has(message.id) ? 'Unpin message' : 'Pin message'}
+                        >
+                          {pinnedMessages.has(message.id) ? (
+                            <MapPinSolidIcon className="w-4 h-4" />
+                          ) : (
+                            <MapPinIcon className="w-4 h-4" />
+                          )}
+                        </button>
+                        <button
+                          onClick={() => handleToggleSaveMessage(message.id)}
+                          className={`p-1.5 rounded-lg transition-all ${
+                            savedMessages.has(message.id)
+                              ? 'text-amber-300 bg-white/20'
+                              : 'text-white/60 hover:text-white hover:bg-white/10'
+                          }`}
+                          title={savedMessages.has(message.id) ? 'Unsave message' : 'Save message'}
+                        >
+                          {savedMessages.has(message.id) ? (
+                            <BookmarkSolidIcon className="w-4 h-4" />
+                          ) : (
+                            <BookmarkIcon className="w-4 h-4" />
+                          )}
                         </button>
                       </div>
                     )}

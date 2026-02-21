@@ -14,7 +14,16 @@ import {
   ClockIcon,
   MagnifyingGlassIcon,
   XMarkIcon,
+  ArchiveBoxIcon,
+  MapPinIcon,
+  ShareIcon,
+  BookmarkIcon,
 } from '@heroicons/react/24/outline';
+import {
+  MapPinIcon as MapPinSolidIcon,
+  BookmarkIcon as BookmarkSolidIcon,
+  ArchiveBoxIcon as ArchiveBoxSolidIcon,
+} from '@heroicons/react/24/solid';
 import Image from 'next/image';
 import { FormattedDate } from '@/components/FormattedDateTime';
 
@@ -24,6 +33,8 @@ interface ChatSession {
   lastMessage?: string;
   messageCount?: number;
   updatedAt?: Date;
+  isPinned?: boolean;
+  isArchived?: boolean;
 }
 
 interface ChatSessionSidebarProps {
@@ -37,6 +48,9 @@ interface ChatSessionSidebarProps {
   onDeleteSession: (id: string) => void;
   onRenameSession: (id: string, newName: string) => void;
   onExportSession?: (id: string) => void;
+  onArchiveSession?: (id: string) => void;
+  onPinSession?: (id: string) => void;
+  onShareSession?: (id: string) => void;
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   theme?: 'default' | 'neural';
@@ -53,6 +67,9 @@ export default function ChatSessionSidebar({
   onDeleteSession,
   onRenameSession,
   onExportSession,
+  onArchiveSession,
+  onPinSession,
+  onShareSession,
   isCollapsed = false,
   onToggleCollapse,
   theme = 'default',
@@ -62,6 +79,10 @@ export default function ChatSessionSidebar({
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
+  const [showPinnedOnly, setShowPinnedOnly] = useState(false);
+  const [localPinned, setLocalPinned] = useState<Set<string>>(new Set());
+  const [localArchived, setLocalArchived] = useState<Set<string>>(new Set());
   const menuRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -108,6 +129,50 @@ export default function ChatSessionSidebar({
     if (e.key === 'Enter') handleRenameConfirm();
     if (e.key === 'Escape') handleRenameCancel();
   };
+
+  const handleTogglePin = (sessionId: string) => {
+    setLocalPinned((prev) => {
+      const next = new Set(prev);
+      if (next.has(sessionId)) {
+        next.delete(sessionId);
+      } else {
+        next.add(sessionId);
+      }
+      return next;
+    });
+    if (onPinSession) onPinSession(sessionId);
+    setOpenMenuId(null);
+  };
+
+  const handleToggleArchive = (sessionId: string) => {
+    setLocalArchived((prev) => {
+      const next = new Set(prev);
+      if (next.has(sessionId)) {
+        next.delete(sessionId);
+      } else {
+        next.add(sessionId);
+      }
+      return next;
+    });
+    if (onArchiveSession) onArchiveSession(sessionId);
+    setOpenMenuId(null);
+  };
+
+  const handleShare = (sessionId: string) => {
+    if (onShareSession) {
+      onShareSession(sessionId);
+    } else {
+      // Fallback: copy session link to clipboard
+      const url = `${window.location.origin}/agents/${agentId}?session=${sessionId}`;
+      navigator.clipboard.writeText(url).then(() => {
+        // brief feedback
+      }).catch(() => {});
+    }
+    setOpenMenuId(null);
+  };
+
+  const isSessionPinned = (id: string) => localPinned.has(id);
+  const isSessionArchived = (id: string) => localArchived.has(id);
 
   // Generate initials from agent name (e.g. "Drama Queen" -> "DQ")
   const agentInitials = agentName
@@ -244,6 +309,9 @@ export default function ChatSessionSidebar({
                 {sessions.length} conversation{sessions.length !== 1 ? 's' : ''}
               </p>
             </div>
+          </div>
+          {/* Action icons row under agent name */}
+          <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-white/15">
             <div className="flex items-center space-x-1">
               <button
                 onClick={() => {
@@ -254,17 +322,39 @@ export default function ChatSessionSidebar({
                     setSearchQuery('');
                   }
                 }}
-                className={`p-2 rounded-xl transition-all ${isSearchOpen ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
+                className={`p-1.5 rounded-lg transition-all ${isSearchOpen ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
                 title="Search conversations"
               >
-                <MagnifyingGlassIcon className="w-4 h-4" />
+                <MagnifyingGlassIcon className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={onNewChat}
-                className="p-2 rounded-xl bg-white/15 text-white/80 hover:bg-white/25 hover:text-white transition-all"
+                className="p-1.5 rounded-lg bg-white/15 text-white/80 hover:bg-white/25 hover:text-white transition-all"
                 title="New conversation"
               >
-                <PlusIcon className="w-4 h-4" />
+                <PlusIcon className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => setShowArchived(!showArchived)}
+                className={`p-1.5 rounded-lg transition-all ${showArchived ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
+                title={showArchived ? 'Hide archived' : 'Show archived'}
+              >
+                {showArchived ? (
+                  <ArchiveBoxSolidIcon className="w-3.5 h-3.5" />
+                ) : (
+                  <ArchiveBoxIcon className="w-3.5 h-3.5" />
+                )}
+              </button>
+              <button
+                onClick={() => setShowPinnedOnly(!showPinnedOnly)}
+                className={`p-1.5 rounded-lg transition-all ${showPinnedOnly ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
+                title={showPinnedOnly ? 'Show all' : 'Show pinned only'}
+              >
+                {showPinnedOnly ? (
+                  <MapPinSolidIcon className="w-3.5 h-3.5" />
+                ) : (
+                  <MapPinIcon className="w-3.5 h-3.5" />
+                )}
               </button>
             </div>
           </div>
@@ -301,8 +391,8 @@ export default function ChatSessionSidebar({
       {/* ── Sessions List ───────────────────────────────── */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar">
         {(() => {
-          // Filter sessions based on search query
-          const filteredSessions = searchQuery
+          // Filter sessions based on search query, pin, and archive state
+          let filteredSessions = searchQuery
             ? sessions.filter(
                 (s) =>
                   s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -311,6 +401,23 @@ export default function ChatSessionSidebar({
                     .includes(searchQuery.toLowerCase())
               )
             : sessions;
+
+          // Filter by archived state
+          if (showArchived) {
+            filteredSessions = filteredSessions.filter((s) => isSessionArchived(s.id));
+          } else {
+            filteredSessions = filteredSessions.filter((s) => !isSessionArchived(s.id));
+          }
+
+          // Filter pinned only
+          if (showPinnedOnly) {
+            filteredSessions = filteredSessions.filter((s) => isSessionPinned(s.id));
+          }
+
+          // Sort: pinned sessions first
+          const pinnedSessions = filteredSessions.filter((s) => isSessionPinned(s.id));
+          const unpinnedSessions = filteredSessions.filter((s) => !isSessionPinned(s.id));
+          const sortedSessions = [...pinnedSessions, ...unpinnedSessions];
 
           if (sessions.length === 0) {
             return (
@@ -322,19 +429,35 @@ export default function ChatSessionSidebar({
             );
           }
 
-          if (filteredSessions.length === 0) {
+          if (sortedSessions.length === 0) {
             return (
               <div className="text-center py-8 text-neural-400">
-                <MagnifyingGlassIcon className="w-10 h-10 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">No matching conversations</p>
-                <p className="text-xs mt-1">Try a different search term</p>
+                {showArchived ? (
+                  <>
+                    <ArchiveBoxIcon className="w-10 h-10 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No archived conversations</p>
+                  </>
+                ) : showPinnedOnly ? (
+                  <>
+                    <MapPinIcon className="w-10 h-10 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No pinned conversations</p>
+                    <p className="text-xs mt-1">Pin a chat from the menu</p>
+                  </>
+                ) : (
+                  <>
+                    <MagnifyingGlassIcon className="w-10 h-10 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No matching conversations</p>
+                    <p className="text-xs mt-1">Try a different search term</p>
+                  </>
+                )}
               </div>
             );
           }
 
-          return filteredSessions.map((session) => {
+          return sortedSessions.map((session) => {
             const isActive = session.id === activeSessionId;
             const isRenaming = renamingId === session.id;
+            const isPinned = isSessionPinned(session.id);
 
             return (
               <div
@@ -362,11 +485,16 @@ export default function ChatSessionSidebar({
                       />
                     ) : (
                       <>
-                        <h4
-                          className={`font-medium text-sm truncate ${isActive ? 'text-brand-700' : 'text-neural-800'}`}
-                        >
-                          {session.name}
-                        </h4>
+                        <div className="flex items-center gap-1.5">
+                          {isPinned && (
+                            <MapPinSolidIcon className="w-3 h-3 text-brand-500 flex-shrink-0" title="Pinned" />
+                          )}
+                          <h4
+                            className={`font-medium text-sm truncate ${isActive ? 'text-brand-700' : 'text-neural-800'}`}
+                          >
+                            {session.name}
+                          </h4>
+                        </div>
                         {session.lastMessage && (
                           <p className="text-xs truncate mt-0.5 text-neural-500">
                             {session.lastMessage}
@@ -407,7 +535,56 @@ export default function ChatSessionSidebar({
                       </button>
 
                       {openMenuId === session.id && (
-                        <div className="absolute right-0 top-full mt-1 w-36 rounded-xl shadow-lg border z-50 py-1 bg-white border-neural-100">
+                        <div className="absolute right-0 top-full mt-1 w-40 rounded-xl shadow-lg border z-50 py-1 bg-white border-neural-100">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleTogglePin(session.id);
+                            }}
+                            className="w-full px-3 py-2 text-left text-sm flex items-center space-x-2 hover:bg-neural-50 text-neural-700"
+                          >
+                            {isPinned ? (
+                              <>
+                                <MapPinSolidIcon className="w-4 h-4 text-brand-500" />
+                                <span>Unpin</span>
+                              </>
+                            ) : (
+                              <>
+                                <MapPinIcon className="w-4 h-4" />
+                                <span>Pin</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleArchive(session.id);
+                            }}
+                            className="w-full px-3 py-2 text-left text-sm flex items-center space-x-2 hover:bg-neural-50 text-neural-700"
+                          >
+                            {isSessionArchived(session.id) ? (
+                              <>
+                                <ArchiveBoxSolidIcon className="w-4 h-4 text-amber-500" />
+                                <span>Unarchive</span>
+                              </>
+                            ) : (
+                              <>
+                                <ArchiveBoxIcon className="w-4 h-4" />
+                                <span>Archive</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShare(session.id);
+                            }}
+                            className="w-full px-3 py-2 text-left text-sm flex items-center space-x-2 hover:bg-neural-50 text-neural-700"
+                          >
+                            <ShareIcon className="w-4 h-4" />
+                            <span>Share</span>
+                          </button>
+                          <div className="border-t border-neural-100 my-1" />
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -431,6 +608,7 @@ export default function ChatSessionSidebar({
                               <span>Export</span>
                             </button>
                           )}
+                          <div className="border-t border-neural-100 my-1" />
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
