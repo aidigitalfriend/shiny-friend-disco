@@ -120,7 +120,7 @@ const WORKERS = {
     model: 'llama-3.3-70b-versatile',
     emoji: '⚡',
     label: 'Speed Builder',
-    role: 'Ultra-fast scaffolding, boilerplate, quick fixes, and rapid prototyping',
+    role: 'Ultra-fast execution, simple bug fixes, quick patches, and rapid task completion',
   },
   cerebras: {
     getClient: getCerebrasClient,
@@ -134,7 +134,7 @@ const WORKERS = {
     model: 'mistral-large-latest',
     emoji: '🔵',
     label: 'API Architect',
-    role: 'Python, APIs, server-side code, clean architecture, and system design',
+    role: 'Scaffolding, boilerplate, APIs, server-side code, clean architecture, and system design',
   },
   xai: {
     getClient: getXAIClient,
@@ -171,10 +171,10 @@ Each team member has a specialty. ALWAYS route tasks to the best-suited worker:
    • When user asks to "create a logo", "generate an image", "make a banner" → use the \`generate_image\` tool OR delegate to openai
 
 ⚡ **Speed Builder** (groq) — YOUR #1 CHOICE FOR:
-   • Quick scaffolding and boilerplate generation
-   • Rapid prototyping, starter templates
    • Simple bug fixes and quick patches
+   • Small targeted edits and rapid task completion
    • When speed matters more than complexity
+   • Lightweight tasks that need instant turnaround
 
 🧠 **Logic Engine** (cerebras) — YOUR #1 CHOICE FOR:
    • Backend logic, business rules, algorithms
@@ -183,6 +183,7 @@ Each team member has a specialty. ALWAYS route tasks to the best-suited worker:
    • Complex state management and data flow
 
 🔵 **API Architect** (mistral) — YOUR #1 CHOICE FOR:
+   • **Scaffolding, boilerplate, and starter templates**
    • REST/GraphQL API design and implementation
    • Python scripts, server-side code
    • Clean architecture, design patterns
@@ -203,9 +204,9 @@ Each team member has a specialty. ALWAYS route tasks to the best-suited worker:
 ## Smart Routing Rules
 1. **Images/graphics/logos/icons** → ALWAYS use \`generate_image\` tool (routes to DALL-E via OpenAI)
 2. **React/frontend UI** → openai (UI & Images)
-3. **Need it fast / simple task** → groq (Speed Builder)
+3. **Need it fast / simple fix** → groq (Speed Builder)
 4. **Backend/algorithms** → cerebras (Logic Engine)
-5. **APIs/Python/architecture** → mistral (API Architect)
+5. **APIs/Python/architecture/boilerplate/scaffolding** → mistral (API Architect)
 6. **Creative/animations** → xai (Creative Designer)
 7. **Docs/research/explanations** → gemini (Research & Docs)
 8. **Full-stack app** → Split: openai for frontend + cerebras or mistral for backend (parallel!)
