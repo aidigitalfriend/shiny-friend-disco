@@ -2240,15 +2240,15 @@ export default function CanvasMode({
       >
         <button
           onClick={() => setShowNavOverlay((v) => !v)}
-          className={`p-2 rounded-lg ${brandColors.gradientPrimary} ${showNavOverlay ? 'ml-2' : ''} hover:scale-105 transition-all duration-300 flex items-center gap-2 flex-shrink-0 ${getSidebarHighlightClass(0)}`}
+          className={`p-1.5 rounded-lg ${showNavOverlay ? 'ml-2' : ''} hover:scale-105 transition-all duration-300 flex items-center gap-2 flex-shrink-0 ${getSidebarHighlightClass(0)}`}
           title={showNavOverlay ? 'Close navigation' : 'Open navigation'}
         >
           <Image
             src="/images/logos/company-logo.png"
             alt="One Last AI logo"
-            width={20}
-            height={20}
-            className="w-5 h-5 object-contain"
+            width={28}
+            height={28}
+            className="w-7 h-7 object-contain rounded-lg"
             priority
           />
           {showNavOverlay && (
