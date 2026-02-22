@@ -357,6 +357,8 @@ tmp/
 # Integration test outputs
 integration-test-results/
 test-results/
+playwright-report/
+**/playwright-report/
 
 # Generated documentation
 docs/generated/
