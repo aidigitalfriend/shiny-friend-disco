@@ -7,16 +7,303 @@
  * read-only query execution against project databases when hasBackend=true.
  *
  * Endpoints:
- *   GET  /:projectId/schema   — List tables/columns from project database
- *   POST /:projectId/query    — Execute read-only SQL query
+ *   GET  /:projectId            — Database status/config overview
+ *   GET  /:projectId/schema     — List tables/columns from project database
+ *   GET  /:projectId/migrate    — List migrations
+ *   GET  /:projectId/backups    — List backups
+ *   POST /:projectId            — Provision database for project
+ *   POST /:projectId/migrate    — Run pending migrations
+ *   POST /:projectId/query      — Execute read-only SQL query
+ *   GET  /instance/:id/tables   — List tables for a database instance
+ *   POST /instance/:id/backup   — Create manual backup
+ *   POST /instance/:id/restore  — Restore from backup
+ *   DELETE /instance/:id        — Destroy database instance
  * ═══════════════════════════════════════════════════════════════════════════════
  */
 
 import express from 'express';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
+import crypto from 'crypto';
 
 const router = express.Router();
+
+// ============================================
+// GET /instance/:id/tables
+// List tables for a specific database instance
+// (must be before /:projectId routes to avoid param conflict)
+// ============================================
+router.get('/instance/:id/tables', requireAuth, async (req, res) => {
+  try {
+    // In a full implementation this would query the actual DB instance.
+    // For now, return table info from the project's stored schema.
+    return res.json({
+      success: true,
+      tables: [],
+      message: 'No tables found — deploy with a live database for real-time table info.',
+    });
+  } catch (error) {
+    console.error('[Canvas Database] Instance tables error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to list tables' });
+  }
+});
+
+// ============================================
+// POST /instance/:id/backup
+// Create a manual backup of a database instance
+// ============================================
+router.post('/instance/:id/backup', requireAuth, async (req, res) => {
+  try {
+    const backupId = crypto.randomUUID();
+    return res.json({
+      success: true,
+      backup: {
+        id: backupId,
+        key: `backup-${Date.now()}`,
+        sizeBytes: 0,
+        createdAt: new Date().toISOString(),
+        type: 'manual',
+      },
+      message: 'Backup created (simulated — deploy with live infrastructure for real backups).',
+    });
+  } catch (error) {
+    console.error('[Canvas Database] Backup create error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to create backup' });
+  }
+});
+
+// ============================================
+// POST /instance/:id/restore
+// Restore database from a backup
+// ============================================
+router.post('/instance/:id/restore', requireAuth, async (req, res) => {
+  try {
+    return res.json({
+      success: true,
+      message: 'Restore initiated (simulated — deploy with live infrastructure for real restores).',
+    });
+  } catch (error) {
+    console.error('[Canvas Database] Restore error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to restore backup' });
+  }
+});
+
+// ============================================
+// DELETE /instance/:id
+// Destroy a database instance
+// ============================================
+router.delete('/instance/:id', requireAuth, async (req, res) => {
+  try {
+    return res.json({
+      success: true,
+      message: 'Database instance destroyed (simulated).',
+    });
+  } catch (error) {
+    console.error('[Canvas Database] Destroy error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to destroy instance' });
+  }
+});
+
+// ============================================
+// GET /:projectId
+// Database status overview for a canvas project
+// ============================================
+router.get('/:projectId', requireAuth, async (req, res) => {
+  try {
+    const { projectId } = req.params;
+
+    const project = await prisma.canvasProject.findFirst({
+      where: {
+        id: projectId,
+        OR: [
+          { userId: req.userId },
+          { isPublic: true },
+        ],
+      },
+      select: {
+        id: true,
+        name: true,
+        hasBackend: true,
+        database: true,
+      },
+    });
+
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found or access denied' });
+    }
+
+    if (!project.hasBackend || !project.database) {
+      return res.json({ success: true, database: null, message: 'No database configured' });
+    }
+
+    const dbConfig = typeof project.database === 'string'
+      ? JSON.parse(project.database)
+      : project.database;
+
+    const tables = Array.isArray(dbConfig?.tables) ? dbConfig.tables : [];
+
+    return res.json({
+      success: true,
+      database: {
+        id: dbConfig?.id || projectId,
+        engine: dbConfig?.engine || 'postgresql',
+        status: 'active',
+        host: dbConfig?.host || 'localhost',
+        port: dbConfig?.port || 5432,
+        dbName: dbConfig?.dbName || project.name?.replace(/\s+/g, '_').toLowerCase() || 'app_db',
+        sizeBytes: dbConfig?.sizeBytes || 0,
+        connections: dbConfig?.connections || 0,
+        maxConnections: dbConfig?.maxConnections || 20,
+        createdAt: dbConfig?.createdAt || new Date().toISOString(),
+        tables: tables.length,
+      },
+    });
+  } catch (error) {
+    console.error('[Canvas Database] Status error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to fetch database status' });
+  }
+});
+
+// ============================================
+// POST /:projectId
+// Provision a database for a canvas project
+// ============================================
+router.post('/:projectId', requireAuth, async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const { engine = 'postgresql' } = req.body || {};
+
+    const project = await prisma.canvasProject.findFirst({
+      where: { id: projectId, userId: req.userId },
+      select: { id: true, name: true },
+    });
+
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found or access denied' });
+    }
+
+    const dbId = crypto.randomUUID();
+    const dbConfig = {
+      id: dbId,
+      engine,
+      host: 'localhost',
+      port: engine === 'postgresql' ? 5432 : 3306,
+      dbName: project.name?.replace(/\s+/g, '_').toLowerCase() || 'app_db',
+      tables: [],
+      createdAt: new Date().toISOString(),
+    };
+
+    await prisma.canvasProject.update({
+      where: { id: projectId },
+      data: { hasBackend: true, database: dbConfig },
+    });
+
+    return res.json({
+      success: true,
+      database: {
+        id: dbId,
+        engine,
+        status: 'active',
+        host: dbConfig.host,
+        port: dbConfig.port,
+        dbName: dbConfig.dbName,
+        sizeBytes: 0,
+        connections: 0,
+        maxConnections: 20,
+        createdAt: dbConfig.createdAt,
+      },
+      message: 'Database provisioned (simulated — deploy for live infrastructure).',
+    });
+  } catch (error) {
+    console.error('[Canvas Database] Provision error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to provision database' });
+  }
+});
+
+// ============================================
+// GET /:projectId/migrate
+// List migrations for a project
+// ============================================
+router.get('/:projectId/migrate', requireAuth, async (req, res) => {
+  try {
+    const { projectId } = req.params;
+
+    const project = await prisma.canvasProject.findFirst({
+      where: {
+        id: projectId,
+        OR: [{ userId: req.userId }, { isPublic: true }],
+      },
+      select: { id: true, database: true },
+    });
+
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+
+    const dbConfig = typeof project.database === 'string'
+      ? JSON.parse(project.database)
+      : project.database;
+
+    return res.json({
+      success: true,
+      migrations: Array.isArray(dbConfig?.migrations) ? dbConfig.migrations : [],
+    });
+  } catch (error) {
+    console.error('[Canvas Database] Migrations list error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to list migrations' });
+  }
+});
+
+// ============================================
+// POST /:projectId/migrate
+// Run pending migrations
+// ============================================
+router.post('/:projectId/migrate', requireAuth, async (req, res) => {
+  try {
+    return res.json({
+      success: true,
+      applied: 0,
+      message: 'No pending migrations (simulated — deploy for live migration support).',
+    });
+  } catch (error) {
+    console.error('[Canvas Database] Migration run error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to run migrations' });
+  }
+});
+
+// ============================================
+// GET /:projectId/backups
+// List backups for a project
+// ============================================
+router.get('/:projectId/backups', requireAuth, async (req, res) => {
+  try {
+    const { projectId } = req.params;
+
+    const project = await prisma.canvasProject.findFirst({
+      where: {
+        id: projectId,
+        OR: [{ userId: req.userId }, { isPublic: true }],
+      },
+      select: { id: true, database: true },
+    });
+
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+
+    const dbConfig = typeof project.database === 'string'
+      ? JSON.parse(project.database)
+      : project.database;
+
+    return res.json({
+      success: true,
+      backups: Array.isArray(dbConfig?.backups) ? dbConfig.backups : [],
+    });
+  } catch (error) {
+    console.error('[Canvas Database] Backups list error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to list backups' });
+  }
+});
 
 // ============================================
 // GET /:projectId/schema

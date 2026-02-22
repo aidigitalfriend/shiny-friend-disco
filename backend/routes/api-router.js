@@ -121,6 +121,9 @@ import canvasBuildsRouter from './canvas-builds-routes.js';
 // Import Canvas Video Editor routes (AI video editing pipeline)
 import canvasVideoEditorRouter from './canvas-video-editor-routes.js';
 
+// Import Canvas Agent-Ops routes (natural language agent commands)
+import canvasAgentOpsRouter from './canvas-agent-ops-routes.js';
+
 // Import Studio routes (AI chat with multiple providers)
 import studioRouter from './studio.js';
 
@@ -481,6 +484,13 @@ router.use('/monitoring', canvasMonitoringRouter);
 
 router.use('/assets', apiLimiter);
 router.use('/assets', canvasAssetRouter);
+
+// ============================================
+// CANVAS AGENT-OPS ROUTES (Natural language agent commands)
+// ============================================
+
+router.use('/agent-ops', apiLimiter);
+router.use('/agent-ops', canvasAgentOpsRouter);
 
 // ============================================
 // CANVAS VIDEO EDITOR ROUTES (AI Video Editing Pipeline)
