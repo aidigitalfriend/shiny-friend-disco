@@ -31,7 +31,7 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<ChatTheme>('default');
+  const [theme, setThemeState] = useState<ChatTheme>('neural');
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   // Load theme from localStorage first, then DB

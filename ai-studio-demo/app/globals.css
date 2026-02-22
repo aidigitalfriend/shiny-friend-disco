@@ -97,3 +97,348 @@ html, body, #__next {
   height: 100%;
   overflow: hidden;
 }
+
+/* ==========================================
+   PREMIUM DARK THEME — Canvas-App Style
+   Activated via .dark-theme class on a scoped container <div>
+   Near-black base with violet↔cyan gradient accents
+   ========================================== */
+
+/* ── Base ─────────────────────────────────── */
+.dark-theme body {
+  background: #0a0a0a !important;
+  color: #d1d5db !important;
+}
+
+/* Scoped dark-theme: when .dark-theme is the container itself */
+div.dark-theme {
+  background: #0a0a0a !important;
+  color: #d1d5db !important;
+}
+
+/* ── Container / Page Backgrounds ──────────── */
+.dark-theme .bg-gray-50,
+.dark-theme .bg-gray-100 {
+  background-color: #0a0a0a !important;
+}
+
+.dark-theme .bg-gradient-to-br,
+.dark-theme .from-slate-50,
+.dark-theme .via-blue-50,
+.dark-theme .to-indigo-50 {
+  background: #0a0a0a !important;
+}
+
+/* ── Cards / Surfaces ─────────────────────── */
+.dark-theme .bg-white {
+  background-color: #111111 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow:
+    0 4px 25px -5px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+.dark-theme .bg-white:hover {
+  box-shadow:
+    0 8px 40px -8px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(139, 92, 246, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  transform: none;
+}
+
+/* White with opacity */
+.dark-theme .bg-white\/80,
+.dark-theme .bg-white\/90,
+.dark-theme .bg-white\/95 {
+  background-color: rgba(17, 17, 17, 0.95) !important;
+  backdrop-filter: blur(20px) !important;
+}
+
+/* ── Text Colors ──────────────────────────── */
+.dark-theme .text-neural-500 {
+  color: #8b95a5 !important;
+}
+.dark-theme .text-neural-600 {
+  color: #c9d1d9 !important;
+}
+.dark-theme .text-neural-700 {
+  color: #d1d5db !important;
+}
+.dark-theme .text-neural-800 {
+  color: #e5e7eb !important;
+}
+.dark-theme .text-neural-900 {
+  color: #f3f4f6 !important;
+}
+.dark-theme .text-neural-400 {
+  color: #6b7280 !important;
+}
+
+.dark-theme .text-gray-900 {
+  color: #f3f4f6 !important;
+}
+.dark-theme .text-gray-800 {
+  color: #e5e7eb !important;
+}
+.dark-theme .text-gray-700 {
+  color: #d1d5db !important;
+}
+.dark-theme .text-gray-600 {
+  color: #9ca3af !important;
+}
+.dark-theme .text-gray-500 {
+  color: #6b7280 !important;
+}
+.dark-theme .text-gray-400 {
+  color: #4b5563 !important;
+}
+
+/* ── Borders ──────────────────────────────── */
+.dark-theme .border-neural-100,
+.dark-theme .border-neural-200,
+.dark-theme .border-gray-100,
+.dark-theme .border-gray-200 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ── Header / Nav ─────────────────────────── */
+.dark-theme header.bg-white,
+.dark-theme header {
+  background-color: rgba(10, 10, 10, 0.95) !important;
+  backdrop-filter: blur(20px) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ── Hover States ─────────────────────────── */
+.dark-theme .hover\:bg-brand-50:hover {
+  background-color: rgba(139, 92, 246, 0.1) !important;
+}
+
+.dark-theme .hover\:bg-gray-50:hover,
+.dark-theme .hover\:bg-gray-100:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ── Brand Accent Backgrounds ─────────────── */
+.dark-theme .bg-brand-50 {
+  background-color: rgba(139, 92, 246, 0.08) !important;
+}
+
+/* ── Brand gradient accents → violet-to-cyan ── */
+.dark-theme .from-brand-600,
+.dark-theme .from-brand-500 {
+  --tw-gradient-from: #8b5cf6 !important;
+}
+.dark-theme .to-accent-600,
+.dark-theme .to-accent-500,
+.dark-theme .via-accent-500 {
+  --tw-gradient-to: #06b6d4 !important;
+}
+
+/* ── Buttons ──────────────────────────────── */
+.dark-theme .btn-primary {
+  background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 20px -4px rgba(139, 92, 246, 0.35) !important;
+}
+
+.dark-theme .btn-primary:hover {
+  box-shadow:
+    0 6px 30px -4px rgba(139, 92, 246, 0.5),
+    0 0 40px rgba(6, 182, 212, 0.15) !important;
+  transform: translateY(-1px);
+}
+
+.dark-theme .btn-secondary {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: #e5e7eb !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark-theme .btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(139, 92, 246, 0.3) !important;
+}
+
+/* ── Dropdown / Popover ───────────────────── */
+.dark-theme .shadow-lg {
+  background-color: #111111 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.8) !important;
+}
+
+.dark-theme .shadow-sm {
+  box-shadow: 0 1px 8px -2px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ── Form Elements ────────────────────────── */
+.dark-theme input,
+.dark-theme textarea,
+.dark-theme select {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #d1d5db !important;
+}
+
+.dark-theme input:focus,
+.dark-theme textarea:focus,
+.dark-theme select:focus {
+  border-color: rgba(139, 92, 246, 0.5) !important;
+  box-shadow:
+    0 0 0 2px rgba(139, 92, 246, 0.15),
+    0 0 20px rgba(139, 92, 246, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.dark-theme input::placeholder,
+.dark-theme textarea::placeholder {
+  color: #4b5563 !important;
+}
+
+/* ── Right Sidebar ────────────────────────── */
+.dark-theme .border-l.bg-gray-50 {
+  background-color: #0d0d0d !important;
+  border-left-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ── Left Sidebar ─────────────────────────── */
+.dark-theme aside.bg-white,
+.dark-theme .border-r.bg-white {
+  background-color: #0d0d0d !important;
+  border-right-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ── Chat Input Bar ───────────────────────── */
+.dark-theme .border-t.border-neural-100 {
+  border-top-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ── Quick Actions Panel ──────────────────── */
+.dark-theme .ring-1.ring-neural-200,
+.dark-theme .ring-1.ring-neural-100 {
+  --tw-ring-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ── Active brand buttons → violet gradient ── */
+.dark-theme .bg-gradient-to-r.from-brand-600.to-accent-600 {
+  background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%) !important;
+  box-shadow: 0 4px 16px -4px rgba(139, 92, 246, 0.3) !important;
+}
+
+/* ── Left sidebar header gradient → violet ── */
+.dark-theme .bg-gradient-to-br.from-brand-600.to-brand-700 {
+  background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%) !important;
+}
+
+/* ── Scrollbar (dark theme) ───────────────── */
+.dark-theme ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dark-theme ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark-theme ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+
+.dark-theme ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ── Chat message prose overrides (dark) ──── */
+.dark-theme .prose-p\:text-neural-600,
+.dark-theme .prose p {
+  color: #9ca3af !important;
+}
+
+.dark-theme .prose-headings\:text-neural-800,
+.dark-theme .prose h1,
+.dark-theme .prose h2,
+.dark-theme .prose h3,
+.dark-theme .prose h4 {
+  color: #e5e7eb !important;
+}
+
+.dark-theme .prose-strong\:text-brand-600,
+.dark-theme .prose strong,
+.dark-theme .prose strong.text-brand-600 {
+  color: #a78bfa !important;
+  -webkit-text-fill-color: #a78bfa !important;
+  background: none !important;
+}
+
+.dark-theme .prose-a\:text-brand-600,
+.dark-theme .prose a {
+  color: #22d3ee !important;
+}
+
+.dark-theme .prose-em\:text-neural-500,
+.dark-theme .prose em {
+  color: #b4bcd0 !important;
+}
+
+.dark-theme .prose-li\:text-neural-600,
+.dark-theme .prose li {
+  color: #c9d1d9 !important;
+}
+
+/* ── Code blocks (dark) ───────────────────── */
+.dark-theme .prose code {
+  background-color: rgba(96, 165, 250, 0.15) !important;
+  color: #93c5fd !important;
+  border-color: rgba(96, 165, 250, 0.25) !important;
+}
+
+/* Inline code inside user messages (blue gradient) — white on translucent */
+.dark-theme .prose-invert code,
+.prose-invert code {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.dark-theme .prose pre {
+  background-color: #0a0a0a !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ── Tables (dark) ────────────────────────── */
+.dark-theme table {
+  background-color: #111111 !important;
+}
+
+.dark-theme thead {
+  background-color: rgba(139, 92, 246, 0.08) !important;
+}
+
+.dark-theme th {
+  color: #e5e7eb !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.dark-theme td {
+  color: #9ca3af !important;
+  border-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+.dark-theme tr:hover {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* ── Typing indicator (dark) ──────────────── */
+.dark-theme .bg-brand-500 {
+  background-color: #a78bfa !important;
+}
+
+/* ── Accent corner glows → violet/cyan ────── */
+.dark-theme .bg-brand-500\/3 {
+  background-color: rgba(139, 92, 246, 0.04) !important;
+}
+
+.dark-theme .bg-accent-500\/3 {
+  background-color: rgba(6, 182, 212, 0.04) !important;
+}
