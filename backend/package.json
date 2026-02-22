@@ -50,7 +50,7 @@
     "@types/formidable": "^3.4.6",
     "@types/html2canvas": "^0.5.35",
     "@types/ioredis": "^5.0.0",
-    "@types/lru-cache": "^7.10.9",
+    "@types/lru-cache": "^7.10.10",
     "@types/multer": "^2.0.0",
     "@types/natural": "^5.1.5",
     "@types/react-window": "^1.8.8",
