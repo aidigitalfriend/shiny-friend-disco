@@ -2240,7 +2240,7 @@ export default function CanvasMode({
       >
         <button
           onClick={() => setShowNavOverlay((v) => !v)}
-          className={`p-1.5 rounded-lg ${showNavOverlay ? 'ml-2' : ''} hover:scale-105 transition-all duration-300 flex items-center gap-2 flex-shrink-0 ${getSidebarHighlightClass(0)}`}
+          className={`p-1.5 rounded-lg bg-white/10 ${showNavOverlay ? 'ml-2' : ''} hover:bg-white/20 hover:scale-105 transition-all duration-300 flex items-center gap-2 flex-shrink-0 ${getSidebarHighlightClass(0)}`}
           title={showNavOverlay ? 'Close navigation' : 'Open navigation'}
         >
           <Image
