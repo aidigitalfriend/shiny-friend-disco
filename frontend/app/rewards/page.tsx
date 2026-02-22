@@ -415,7 +415,7 @@ export default function RewardsCenterPage() {
               <Link href="/agents" className="btn-primary bg-white text-brand-600 hover:bg-neural-50">
                 Explore AI Agents
               </Link>
-              <Link href="/studio" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600">
+              <Link href="/ai-studio-demo" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600">
                 Try AI Studio
               </Link>
             </div>

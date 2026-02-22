@@ -47,7 +47,7 @@ export default function Header() {
     { name: 'Agents', href: '/agents' },
     { name: 'Tools', href: '/tools' },
     { name: 'Status', href: '/status' },
-    { name: 'AI Studio', href: '/studio' },
+    { name: 'AI Studio', href: '/ai-studio-demo' },
     { name: 'AI Lab', href: '/lab' },
     { name: 'AI Space', href: '/canvas-app' },
     { name: 'AI Interface', href: 'https://maula.onelastai.co', external: true },

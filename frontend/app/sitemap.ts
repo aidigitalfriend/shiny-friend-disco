@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: '/pricing', priority: 0.9, changeFrequency: 'weekly' as const },
     { url: '/contact', priority: 0.6, changeFrequency: 'monthly' as const },
     { url: '/agents', priority: 0.9, changeFrequency: 'weekly' as const },
-    { url: '/studio', priority: 0.8, changeFrequency: 'weekly' as const },
+    { url: '/ai-studio-demo', priority: 0.8, changeFrequency: 'weekly' as const },
     { url: '/docs', priority: 0.7, changeFrequency: 'monthly' as const },
     { url: '/community', priority: 0.7, changeFrequency: 'daily' as const },
     { url: '/support', priority: 0.5, changeFrequency: 'monthly' as const },

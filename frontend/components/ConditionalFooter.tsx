@@ -8,7 +8,7 @@ export default function ConditionalFooter() {
 
   // Hide footer on specific pages
   const isAgentPage = pathname?.startsWith('/agents/');
-  const isStudioPage = pathname === '/studio';
+  const isStudioPage = pathname === '/ai-studio-demo';
   const isAuthPage = pathname?.startsWith('/auth/');
   const isDashboardPage = pathname?.startsWith('/dashboard');
   const isLiveSupportPage = pathname === '/support/live-support';

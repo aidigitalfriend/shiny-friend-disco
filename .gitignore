@@ -544,4 +544,6 @@ test-redis.js
 test-status.js
 validate-api.cjs
 validate-db.js
-strip_ts.py
+strip_ts.pyai-studio-demo/node_modules
+ai-studio-demo/.next
+ai-studio-demo/.env

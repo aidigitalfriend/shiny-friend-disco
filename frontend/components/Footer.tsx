@@ -122,7 +122,7 @@ export default function Footer() {
   // All navigation links in one organized structure
   const footerLinks = [
     { name: 'Agents', href: '/agents' },
-    { name: 'AI Studio', href: '/studio' },
+    { name: 'AI Studio', href: '/ai-studio-demo' },
     { name: 'AI Lab', href: '/lab' },
     { name: 'AI Interface', href: 'https://maula.onelastai.co', external: true },
     { name: 'Pricing', href: '/overview' },
