@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import UniversalAgentChat from '@/components/chat/UniversalAgentChat';
 import type { AgentChatConfig } from '@/components/chat/UniversalAgentChat';
 
@@ -41,5 +42,16 @@ I'm your free AI assistant — here to help with **coding**, **writing**, **rese
 };
 
 export default function DemoPage() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+
+  if (!mounted) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-gray-950">
+        <div className="animate-pulse text-gray-400 text-lg">Loading AI Studio Demo...</div>
+      </div>
+    );
+  }
+
   return <UniversalAgentChat agent={demoAgentConfig} />;
 }
