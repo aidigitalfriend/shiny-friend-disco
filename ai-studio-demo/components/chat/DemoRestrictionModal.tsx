@@ -49,12 +49,12 @@ export default function DemoRestrictionModal({
           <p className="text-gray-300 mb-8">
             Visit{' '}
             <a
-              href="https://www.maula.ai"
+              href="https://www.onelastai.co"
               target="_blank"
               rel="noopener noreferrer"
               className="text-blue-400 hover:text-blue-300 underline font-semibold"
             >
-              www.maula.ai
+              www.onelastai.co
             </a>{' '}
             and sign up for full access.
           </p>
@@ -67,7 +67,7 @@ export default function DemoRestrictionModal({
               Got it
             </button>
             <a
-              href="https://www.maula.ai"
+              href="https://www.onelastai.co"
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center"
