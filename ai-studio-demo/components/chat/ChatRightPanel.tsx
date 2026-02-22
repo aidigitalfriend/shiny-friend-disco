@@ -8,7 +8,7 @@ import {
   SunIcon,
   Cog6ToothIcon,
 } from '@heroicons/react/24/outline';
-import CanvasMode from './canvas-build/CanvasMode';
+import DemoRestrictionModal from './DemoRestrictionModal';
 
 interface ChatRightPanelProps {
   theme?: 'default' | 'neural';
@@ -32,9 +32,10 @@ export default function ChatRightPanel({
   isSettingsActive = false,
 }: ChatRightPanelProps) {
   const [isCanvasOpen, setIsCanvasOpen] = useState(false);
+  const [showCanvasRestriction, setShowCanvasRestriction] = useState(false);
 
   const handleOpenCanvas = () => {
-    setIsCanvasOpen(true);
+    setShowCanvasRestriction(true);
   };
 
   return (
@@ -131,13 +132,13 @@ export default function ChatRightPanel({
         </div>
       </div>
 
-      {/* Full Canvas Mode Overlay */}
-      <CanvasMode
-        isOpen={isCanvasOpen}
-        onClose={() => setIsCanvasOpen(false)}
-        theme={theme}
-        agentId={agentId}
-        agentName={agentName}
+      {/* Canvas Demo Restriction Modal */}
+      <DemoRestrictionModal
+        isOpen={showCanvasRestriction}
+        onClose={() => setShowCanvasRestriction(false)}
+        feature="Canvas Build is not available in the demo version"
+        description="Build full-stack web applications with AI Canvas Builder featuring multi-agent orchestration, real-time preview, and one-click deployment."
+        icon={<CodeBracketIcon className="w-10 h-10 text-white" />}
       />
     </>
   );

@@ -40,6 +40,7 @@ import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
 import type { MemorySettings, AutoMemory } from './QuickActionsPanel';
 import RealtimeVoiceChat from './RealtimeVoiceChat';
+import DemoRestrictionModal from './DemoRestrictionModal';
 // CodeBlock type (was in realtimeChatService.ts)
 interface CodeBlock {
   language: string;
@@ -1028,6 +1029,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   );
   const [isVoiceChatOpen, setIsVoiceChatOpen] = useState(false);
   const [showVoiceUpgradeModal, setShowVoiceUpgradeModal] = useState(false);
+  const [demoRestriction, setDemoRestriction] = useState<'voice' | 'mic' | 'upload' | 'memory' | null>(null);
   const { hasActiveSubscription } = useSubscriptionStatus();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -4306,22 +4308,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           onToggleCollapse={() =>
             setActivePanel(activePanel === 'quick-actions' ? null : 'quick-actions')
           }
-          onMicToggle={handleMicrophoneToggle}
-          onFileUpload={() => fileInputRef.current?.click()}
-          onVoiceCall={() => {
-            if (hasActiveSubscription) {
-              setIsVoiceChatOpen(true);
-            } else {
-              setShowVoiceUpgradeModal(true);
-            }
-          }}
+          onMicToggle={() => setDemoRestriction('mic')}
+          onFileUpload={() => setDemoRestriction('upload')}
+          onVoiceCall={() => setDemoRestriction('voice')}
           isRecording={isRecording}
           hasSpeechRecognition={hasSpeechRecognition}
           streamAnalytics={streamAnalytics}
           activePanel={activePanel}
-          onToggleMemory={() =>
-            setActivePanel(activePanel === 'memory' ? null : 'memory')
-          }
+          onToggleMemory={() => setDemoRestriction('memory')}
           onToggleStats={() =>
             setActivePanel(activePanel === 'stats' ? null : 'stats')
           }
@@ -4729,84 +4723,45 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
       {/* Voice Chat Upgrade Modal */}
       {showVoiceUpgradeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 border border-gray-700 shadow-2xl">
-            <div className="text-center">
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
-                <PhoneIcon className="w-10 h-10 text-white" />
-              </div>
-              <h2 className="text-2xl font-bold text-white mb-3">
-                🎤 Real-time Voice Chat
-              </h2>
-              <p className="text-gray-300 mb-6">
-                Experience natural conversations with AI - just like a phone
-                call! Speak naturally and get instant voice responses.
-              </p>
-
-              <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
-                <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
-                  <SparklesIcon className="w-5 h-5 text-yellow-400" />
-                  Premium Features Include:
-                </h3>
-                <ul className="text-gray-300 text-sm space-y-2">
-                  <li className="flex items-center gap-2">
-                    <span className="text-green-400">✓</span> Real-time
-                    speech-to-speech
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-green-400">✓</span> Natural voice
-                    conversations
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-green-400">✓</span> Interrupt anytime
-                    (barge-in)
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-green-400">✓</span> Unique voices per
-                    agent
-                  </li>
-                </ul>
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setShowVoiceUpgradeModal(false)}
-                  className="flex-1 px-4 py-3 rounded-xl border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all"
-                >
-                  Maybe Later
-                </button>
-                <a
-                  href="/pricing"
-                  className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center"
-                >
-                  View Plans 🚀
-                </a>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setShowVoiceUpgradeModal(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
-              title="Close"
-              aria-label="Close modal"
-            >
-              <XMarkIcon className="w-6 h-6" />
-            </button>
-          </div>
-        </div>
+        <DemoRestrictionModal
+          isOpen={true}
+          onClose={() => setShowVoiceUpgradeModal(false)}
+          feature="Live Voice Conversation is not available in the demo version"
+          description="Experience natural real-time voice conversations with AI agents — just like a phone call! Speak naturally and get instant voice responses."
+          icon={<PhoneIcon className="w-10 h-10 text-white" />}
+        />
       )}
 
-      {/* Realtime Voice Chat (True Speech-to-Speech) */}
-      <RealtimeVoiceChat
-        isOpen={isVoiceChatOpen}
-        onClose={() => setIsVoiceChatOpen(false)}
-        agentName={agent.name}
-        agentId={agent.id}
-        agentIcon={agent.icon}
-        systemPrompt={
-          agent.systemPrompt || `You are ${agent.name}, a helpful AI assistant.`
-        }
+      {/* Demo Restriction Modals */}
+      <DemoRestrictionModal
+        isOpen={demoRestriction === 'voice'}
+        onClose={() => setDemoRestriction(null)}
+        feature="Live Voice Conversation is not available in the demo version"
+        description="Experience natural real-time voice conversations with AI agents — just like a phone call! Speak naturally and get instant voice responses."
+        icon={<PhoneIcon className="w-10 h-10 text-white" />}
       />
+      <DemoRestrictionModal
+        isOpen={demoRestriction === 'mic'}
+        onClose={() => setDemoRestriction(null)}
+        feature="Speech Recognition is not available in the demo version"
+        description="Use your microphone to dictate messages hands-free with real-time speech-to-text transcription."
+        icon={<MicrophoneIcon className="w-10 h-10 text-white" />}
+      />
+      <DemoRestrictionModal
+        isOpen={demoRestriction === 'upload'}
+        onClose={() => setDemoRestriction(null)}
+        feature="File Upload is not available in the demo version"
+        description="Upload images, documents, and files to chat with AI agents for analysis, code review, and multimodal conversations."
+        icon={<PaperClipIcon className="w-10 h-10 text-white" />}
+      />
+      <DemoRestrictionModal
+        isOpen={demoRestriction === 'memory'}
+        onClose={() => setDemoRestriction(null)}
+        feature="Memory is not available in the demo version"
+        description="Enable persistent memory so your AI agents remember context across sessions for truly personalized conversations."
+        icon={<SparklesIcon className="w-10 h-10 text-white" />}
+      />
+
     </EnhancedChatLayout>
   );
 }
