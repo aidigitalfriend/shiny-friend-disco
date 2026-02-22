@@ -2557,6 +2557,40 @@ export default function CanvasMode({
       <div
         className={`${showChatPanel ? 'w-[320px]' : 'w-0'} flex flex-col ${brandColors.bgPanel} ${showChatPanel ? `${brandColors.border} border-r` : 'border-transparent'} relative z-10 transition-all duration-300 overflow-hidden`}
       >
+        {/* Demo Restriction Overlay */}
+        {showChatPanel && (
+          <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm p-6">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+              <ChatBubbleLeftRightIcon className="w-8 h-8 text-white" />
+            </div>
+            <h3 className="text-lg font-bold text-white mb-2 text-center">
+              🚫 Agent Chat Panel is not available in the demo
+            </h3>
+            <p className="text-gray-300 text-sm text-center mb-4 leading-relaxed">
+              The AI Canvas Builder agent chat with multi-agent orchestration is a premium feature.
+            </p>
+            <p className="text-gray-300 text-sm text-center mb-5">
+              Visit{' '}
+              <a
+                href="https://www.onelastai.co"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-400 hover:text-blue-300 underline font-semibold"
+              >
+                www.onelastai.co
+              </a>{' '}
+              and sign up for full access.
+            </p>
+            <a
+              href="https://www.onelastai.co"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center text-sm"
+            >
+              Sign Up Free 🚀
+            </a>
+          </div>
+        )}
         {/* Header */}
         <div
           className={`flex items-center justify-between px-4 py-3 ${brandColors.border} border-b`}

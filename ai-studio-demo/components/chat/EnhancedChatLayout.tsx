@@ -14,7 +14,7 @@ import Image from 'next/image';
 import ChatSessionSidebar from './ChatSessionSidebar';
 import ChatSettingsPanel, { AgentSettings } from './ChatSettingsPanel';
 import ChatRightPanel from './ChatRightPanel';
-import DemoRestrictionModal from './DemoRestrictionModal';
+import CanvasMode from './canvas-build/CanvasMode';
 import { ThemeProvider, useChatTheme, ChatTheme } from './ThemeContext';
 
 // Re-export for backward compatibility
@@ -79,7 +79,6 @@ function EnhancedChatLayoutContent({
     'sessions' | 'settings'
   >('sessions');
   const [isMobileCanvasOpen, setIsMobileCanvasOpen] = useState(false);
-  const [showCanvasRestriction, setShowCanvasRestriction] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Check for mobile
@@ -178,7 +177,7 @@ function EnhancedChatLayoutContent({
                 {/* Canvas */}
                 <button
                   onClick={() => {
-                    setShowCanvasRestriction(true);
+                    setIsMobileCanvasOpen(true);
                     setIsMobileMenuOpen(false);
                   }}
                   className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-brand-50 ring-1 ring-neural-200"
@@ -326,13 +325,13 @@ function EnhancedChatLayoutContent({
       <div className="absolute top-0 left-0 w-64 h-64 bg-brand-500/3 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-500/3 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Mobile Canvas Demo Restriction Modal */}
-      <DemoRestrictionModal
-        isOpen={showCanvasRestriction}
-        onClose={() => setShowCanvasRestriction(false)}
-        feature="Canvas Build is not available in the demo version"
-        description="Build full-stack web applications with AI Canvas Builder featuring multi-agent orchestration, real-time preview, and one-click deployment."
-        icon={<CodeBracketIcon className="w-10 h-10 text-white" />}
+      {/* Mobile Canvas Mode */}
+      <CanvasMode
+        isOpen={isMobileCanvasOpen}
+        onClose={() => setIsMobileCanvasOpen(false)}
+        theme={theme}
+        agentId={agentId}
+        agentName={agentName}
       />
     </div>
   );
