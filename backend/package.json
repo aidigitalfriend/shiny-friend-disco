@@ -102,7 +102,7 @@
     "jspdf": "^4.1.0",
     "lru-cache": "^11.2.4",
     "mammoth": "^1.11.0",
-    "markdown-it": "^14.1.0",
+    "markdown-it": "^14.1.1",
     "mathjs": "^15.1.0",
     "microsoft-cognitiveservices-speech-sdk": "^1.47.0",
     "morgan": "^1.10.1",
