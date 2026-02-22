@@ -2776,7 +2776,7 @@ export default function CanvasMode({
                 }`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${multiAgentMode ? 'bg-cyan-400 animate-pulse' : 'bg-gray-600'}`} />
-                {multiAgentMode ? '⚡ Multi-Agent' : 'Single Agent'}
+                {multiAgentMode ? '⚡ 6 AI Specialists' : 'Single Agent'}
               </button>
               {multiAgentMode && workerStatuses.length > 0 && (
                 <div className="flex items-center gap-1">
@@ -2796,6 +2796,7 @@ export default function CanvasMode({
             {/* Worker Status Cards (when workers are active) */}
             {isGenerating && multiAgentMode && workerStatuses.length > 0 && (
               <div className="mb-2 space-y-1">
+                <div className="text-[9px] font-bold text-violet-400 uppercase tracking-widest px-1">Team Activity</div>
                 {workerStatuses.map((ws) => (
                   <div
                     key={ws.worker}
@@ -2816,7 +2817,7 @@ export default function CanvasMode({
                         ? '❌ Failed'
                         : ws.status === 'tool'
                         ? `🔧 ${(ws.tool || '').replace(/^canvas_/, '').replace(/_/g, ' ')}`
-                        : '⏳ Building...'}
+                        : ws.task ? `⏳ ${ws.task.substring(0, 35)}${ws.task.length > 35 ? '...' : ''}` : '⏳ Building...'}
                     </span>
                   </div>
                 ))}
