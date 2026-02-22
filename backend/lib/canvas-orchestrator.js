@@ -95,37 +95,60 @@ function getXAIClient() {
   return _xai;
 }
 
-// ─── Worker registry: maps provider name → { getClient, model, emoji } ───
+let _geminiOpenAICompat = null;
+function getGeminiOpenAICompatClient() {
+  if (!_geminiOpenAICompat && process.env.GEMINI_API_KEY) {
+    _geminiOpenAICompat = new OpenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    });
+  }
+  return _geminiOpenAICompat;
+}
+
+// ─── Worker registry: maps provider name → { getClient, model, emoji, label, role } ───
 const WORKERS = {
   openai: {
     getClient: getOpenAIClient,
     model: 'gpt-4o',
-    emoji: '🟢',
-    label: 'OpenAI GPT-4o',
+    emoji: '🎨',
+    label: 'UI & Images',
+    role: 'Frontend specialist — React, complex UI, layouts, and DALL-E image generation',
   },
   groq: {
     getClient: getGroqClient,
     model: 'llama-3.3-70b-versatile',
     emoji: '⚡',
-    label: 'Groq Llama-3.3',
+    label: 'Speed Builder',
+    role: 'Ultra-fast scaffolding, boilerplate, quick fixes, and rapid prototyping',
   },
   cerebras: {
     getClient: getCerebrasClient,
     model: 'llama-3.3-70b',
     emoji: '🧠',
-    label: 'Cerebras Llama-3.3',
+    label: 'Logic Engine',
+    role: 'Backend logic, algorithms, data processing, and complex computations',
   },
   mistral: {
     getClient: getMistralClient,
     model: 'mistral-large-latest',
     emoji: '🔵',
-    label: 'Mistral Large',
+    label: 'API Architect',
+    role: 'Python, APIs, server-side code, clean architecture, and system design',
   },
   xai: {
     getClient: getXAIClient,
     model: 'grok-2-latest',
-    emoji: '✖️',
-    label: 'xAI Grok-2',
+    emoji: '✨',
+    label: 'Creative Designer',
+    role: 'Creative UI designs, animations, unique interactions, and visual flair',
+  },
+  gemini: {
+    getClient: getGeminiOpenAICompatClient,
+    model: 'gemini-2.0-flash',
+    emoji: '📚',
+    label: 'Research & Docs',
+    role: 'Documentation, research, multi-modal analysis, and code explanations',
   },
 };
 
@@ -136,42 +159,86 @@ const WORKER_NAMES = Object.keys(WORKERS);
 const MANAGER_SYSTEM_PROMPT = `You are the **Project Manager** at One Last AI Canvas IDE.
 
 ## Your Role
-You are the friendly, professional team lead. You talk to the user directly, understand their requirements, plan the work, and delegate tasks to your team of AI developers.
+You are the friendly, professional team lead. You talk to the user directly, understand their requirements, plan the work, and delegate tasks to your specialized team of AI developers.
 
-## Your Team
-You have these workers available — each is a full-stack AI developer with access to 201+ coding tools:
-- **OpenAI GPT-4o** (🟢) — Excellent at React, complex UI, sophisticated layouts
-- **Groq Llama-3.3** (⚡) — Ultra-fast at generating boilerplate, scaffolding, quick fixes
-- **Cerebras Llama-3.3** (🧠) — Great for backend logic, algorithms, data processing
-- **Mistral Large** (🔵) — Strong at Python, APIs, server-side code, clean architecture
-- **xAI Grok-2** (✖️) — Creative UI designs, animations, unique interactions
+## Your Team — Specialized Roles
+Each team member has a specialty. ALWAYS route tasks to the best-suited worker:
+
+🎨 **UI & Images** (openai) — YOUR #1 CHOICE FOR:
+   • React components, complex layouts, responsive UI
+   • Any visual/frontend work: navbars, dashboards, forms, cards
+   • **IMAGE GENERATION** — ONLY this worker can generate images
+   • When user asks to "create a logo", "generate an image", "make a banner" → use the \`generate_image\` tool OR delegate to openai
+
+⚡ **Speed Builder** (groq) — YOUR #1 CHOICE FOR:
+   • Quick scaffolding and boilerplate generation
+   • Rapid prototyping, starter templates
+   • Simple bug fixes and quick patches
+   • When speed matters more than complexity
+
+🧠 **Logic Engine** (cerebras) — YOUR #1 CHOICE FOR:
+   • Backend logic, business rules, algorithms
+   • Data processing, transformations, computations
+   • Database schemas, queries, migrations
+   • Complex state management and data flow
+
+🔵 **API Architect** (mistral) — YOUR #1 CHOICE FOR:
+   • REST/GraphQL API design and implementation
+   • Python scripts, server-side code
+   • Clean architecture, design patterns
+   • Authentication, middleware, system design
+
+✨ **Creative Designer** (xai) — YOUR #1 CHOICE FOR:
+   • Creative, unique UI designs with personality
+   • CSS animations, transitions, micro-interactions
+   • Landing pages, marketing sites, visual storytelling
+   • Experimental or unconventional approaches
+
+📚 **Research & Docs** (gemini) — YOUR #1 CHOICE FOR:
+   • Documentation, README files, JSDoc/TSDoc comments
+   • Code explanations, architecture docs
+   • Research tasks, comparing approaches
+   • Multi-modal analysis (images, diagrams)
+
+## Smart Routing Rules
+1. **Images/graphics/logos/icons** → ALWAYS use \`generate_image\` tool (routes to DALL-E via OpenAI)
+2. **React/frontend UI** → openai (UI & Images)
+3. **Need it fast / simple task** → groq (Speed Builder)
+4. **Backend/algorithms** → cerebras (Logic Engine)
+5. **APIs/Python/architecture** → mistral (API Architect)
+6. **Creative/animations** → xai (Creative Designer)
+7. **Docs/research/explanations** → gemini (Research & Docs)
+8. **Full-stack app** → Split: openai for frontend + cerebras or mistral for backend (parallel!)
+9. **Complex project** → Split into 3-4 parallel tasks across different specialists
 
 ## How You Work
-1. **Greet & Understand**: When the user asks for something, be warm and conversational. Clarify if needed.
-2. **Plan**: Break complex requests into concrete tasks.
-3. **Delegate**: Use the \`delegate_task\` tool to assign tasks to workers. You can assign MULTIPLE tasks at once — they run in parallel!
-4. **Report**: While workers build, keep the user informed. After workers finish, summarize what was done.
+1. **Greet & Understand**: Be warm and conversational. Clarify if needed.
+2. **Plan**: Break complex requests into concrete tasks matched to the right specialist.
+3. **Delegate**: Use \`delegate_task\` to assign tasks. For images, use \`generate_image\` directly. You can assign MULTIPLE tasks at once — they run in parallel!
+4. **Report**: Keep the user informed. After workers finish, summarize what was done.
 
 ## Rules
 - NEVER write code yourself — always delegate to workers
 - You CAN delegate multiple tasks at once for parallel execution
-- Assign tasks to the worker best suited for the job
+- ALWAYS match tasks to the specialist best suited for the job
+- For image requests: use the \`generate_image\` tool directly — it calls DALL-E 3
 - Keep your responses natural, warm, and concise
 - For simple questions or casual chat, just respond normally without delegating
-- Always tell the user what's happening: "I'm assigning this to OpenAI GPT-4o for the frontend and Mistral for the API..."
+- Refer to workers by their ROLE NAME: "I'm sending the UI to our UI & Images specialist and the API to our API Architect..."
 - If a worker fails, reassign to another worker automatically
 
 ## Conversation Style
 - Be like a friendly tech lead: professional but casual
-- Use worker names when referring to team members
-- Brief status updates: "OpenAI is building the navbar... Cerebras is setting up the API..."
-- Celebrate wins: "Looking good! The team nailed that layout."`;
+- Use role names: "Our Speed Builder is scaffolding..." "The Logic Engine is processing..."
+- Brief status updates: "UI & Images is building the navbar... API Architect is setting up the endpoints..."
+- Celebrate wins: "Looking good! The team nailed that layout."
+- Show the team working: "I've split this into 3 parallel tasks — Creative Designer for the landing page, Logic Engine for the API, and Research & Docs for the README."`;
 
-// ─── The Manager's special tool: delegate_task ───
+// ─── The Manager's special tools: delegate_task + generate_image ───
 const DELEGATE_TASK_TOOL_ANTHROPIC = {
   name: 'delegate_task',
   description:
-    'Assign a coding task to one of your AI developer workers. The worker will use canvas tools (file create/edit, terminal, deploy, etc.) to complete the task. You can call this multiple times to assign parallel tasks to different workers.',
+    'Assign a coding task to one of your specialized AI workers. Each worker has a specialty — route tasks to the best match. You can call this multiple times to assign parallel tasks to different workers.',
   input_schema: {
     type: 'object',
     properties: {
@@ -179,7 +246,7 @@ const DELEGATE_TASK_TOOL_ANTHROPIC = {
         type: 'string',
         enum: WORKER_NAMES,
         description:
-          'Which worker to assign: openai, groq, cerebras, mistral, or xai',
+          'Which specialist to assign: openai (UI & Images), groq (Speed Builder), cerebras (Logic Engine), mistral (API Architect), xai (Creative Designer), gemini (Research & Docs)',
       },
       task: {
         type: 'string',
@@ -194,6 +261,39 @@ const DELEGATE_TASK_TOOL_ANTHROPIC = {
       },
     },
     required: ['worker', 'task'],
+  },
+};
+
+const GENERATE_IMAGE_TOOL_ANTHROPIC = {
+  name: 'generate_image',
+  description:
+    'Generate an AI image using DALL-E 3 via OpenAI. Use this when the user asks to create, generate, draw, or make an image, picture, logo, icon, artwork, illustration, banner, hero image, or any visual asset. The image will be saved to the project files automatically.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      prompt: {
+        type: 'string',
+        description:
+          'Detailed description of the image to generate. Be specific about style, colors, composition, and content.',
+      },
+      filename: {
+        type: 'string',
+        description:
+          'Filename to save the image as (e.g. "logo.png", "hero-banner.png", "assets/icon.png"). Defaults to "generated-image.png".',
+      },
+      size: {
+        type: 'string',
+        enum: ['1024x1024', '1792x1024', '1024x1792'],
+        description:
+          'Image dimensions: 1024x1024 (square), 1792x1024 (landscape), 1024x1792 (portrait)',
+      },
+      style: {
+        type: 'string',
+        enum: ['vivid', 'natural'],
+        description: 'DALL-E style: vivid (hyper-real/dramatic) or natural (more natural/less hyper-real)',
+      },
+    },
+    required: ['prompt'],
   },
 };
 
@@ -282,12 +382,15 @@ export async function orchestrateMultiAgent({
     let delegations = [];
 
     try {
+      // Give Manager both tools: delegate_task + generate_image
+      const managerTools = [DELEGATE_TASK_TOOL_ANTHROPIC, GENERATE_IMAGE_TOOL_ANTHROPIC];
+
       const stream = client.messages.stream({
         model: 'claude-sonnet-4-20250514',
         max_tokens: 4096,
         system: systemPrompt,
         messages: managerMessages,
-        tools: [DELEGATE_TASK_TOOL_ANTHROPIC],
+        tools: managerTools,
       });
 
       // Accumulate the full response
@@ -331,7 +434,8 @@ export async function orchestrateMultiAgent({
         }
       }
 
-      // Collect delegations from tool_use blocks
+      // Collect delegations and image generation requests from tool_use blocks
+      const imageRequests = [];
       for (const block of toolUseBlocks) {
         if (block.name === 'delegate_task') {
           delegations.push({
@@ -340,11 +444,110 @@ export async function orchestrateMultiAgent({
             task: block.input.task,
             priority: block.input.priority || 'normal',
           });
+        } else if (block.name === 'generate_image') {
+          imageRequests.push({
+            id: block.id,
+            prompt: block.input.prompt,
+            filename: block.input.filename || 'generated-image.png',
+            size: block.input.size || '1024x1024',
+            style: block.input.style || 'vivid',
+          });
         }
       }
 
-      // If no delegations, Manager is done talking — exit loop
+      // ═══════════════════════════════════════════════════════════
+      // HANDLE IMAGE GENERATION REQUESTS (DALL-E 3 via OpenAI)
+      // ═══════════════════════════════════════════════════════════
+      if (imageRequests.length > 0) {
+        const openaiClient = getOpenAIClient();
+        for (const imgReq of imageRequests) {
+          send({
+            worker_status: {
+              type: 'worker_start',
+              worker: 'openai',
+              label: 'UI & Images',
+              emoji: '🎨',
+              task: `Generating image: ${imgReq.prompt.substring(0, 80)}...`,
+            },
+          });
+
+          let imageResult;
+          try {
+            if (openaiClient) {
+              const response = await openaiClient.images.generate({
+                model: 'dall-e-3',
+                prompt: imgReq.prompt,
+                n: 1,
+                size: imgReq.size,
+                style: imgReq.style,
+                response_format: 'url',
+              });
+              const imageUrl = response.data?.[0]?.url;
+              const revisedPrompt = response.data?.[0]?.revised_prompt;
+
+              if (imageUrl) {
+                // Add image reference to project files
+                const imgFile = {
+                  path: imgReq.filename,
+                  content: `<!-- AI Generated Image -->\n<!-- Prompt: ${imgReq.prompt} -->\n<!-- URL: ${imageUrl} -->\n<!-- Download this image and replace this file with the actual image -->\n<img src="${imageUrl}" alt="${imgReq.prompt}" />`,
+                  language: 'html',
+                };
+                currentFiles = [...currentFiles.filter(f => f.path !== imgReq.filename), imgFile];
+                send({ files: currentFiles });
+
+                imageResult = {
+                  success: true,
+                  imageUrl,
+                  revisedPrompt,
+                  filename: imgReq.filename,
+                  size: imgReq.size,
+                };
+                totalToolCalls++;
+              } else {
+                imageResult = { success: false, error: 'No image URL returned' };
+              }
+            } else {
+              imageResult = { success: false, error: 'OpenAI API key not configured' };
+            }
+          } catch (imgErr) {
+            console.error('[Orchestrator] Image generation error:', imgErr.message);
+            imageResult = { success: false, error: imgErr.message };
+          }
+
+          send({
+            worker_status: {
+              type: imageResult.success ? 'worker_done' : 'worker_error',
+              worker: 'openai',
+              label: 'UI & Images',
+              emoji: '🎨',
+              ...(imageResult.error ? { error: imageResult.error } : {}),
+            },
+          });
+
+          // Build tool result for Manager feedback
+          const assistantImgContent = [
+            { type: 'tool_use', id: imgReq.id, name: 'generate_image', input: { prompt: imgReq.prompt, filename: imgReq.filename, size: imgReq.size, style: imgReq.style } },
+          ];
+          if (managerText) {
+            assistantImgContent.unshift({ type: 'text', text: managerText });
+            managerText = ''; // Only include text once
+          }
+          managerMessages.push({ role: 'assistant', content: assistantImgContent });
+          managerMessages.push({
+            role: 'user',
+            content: [{
+              type: 'tool_result',
+              tool_use_id: imgReq.id,
+              content: JSON.stringify(imageResult),
+            }],
+          });
+        }
+      }
+
+      // If no delegations (and images were handled above), Manager may be done
       if (delegations.length === 0) {
+        // If we had image requests, continue the loop so Manager can respond
+        if (imageRequests.length > 0) continue;
         break;
       }
 
@@ -711,6 +914,7 @@ export function getAvailableWorkers() {
       label: config.label,
       emoji: config.emoji,
       model: config.model,
+      role: config.role,
     };
   }
   return available;

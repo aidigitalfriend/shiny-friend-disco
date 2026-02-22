@@ -73,7 +73,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           {multiAgentMode ? '⚡ Multi-Agent ON' : 'Single Agent'}
         </button>
         {multiAgentMode && (
-          <span className="text-[9px] text-gray-500 italic">7 AI workers</span>
+          <span className="text-[9px] text-gray-500 italic">6 AI specialists</span>
         )}
       </div>
 
@@ -96,7 +96,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             </p>
             <p className="text-xs text-gray-500 leading-relaxed">
               {multiAgentMode
-                ? 'Your team of 7 AI developers is standing by. Describe what to build — the Manager will plan and delegate.'
+                ? 'Your specialized AI team is standing by — UI & Images, Speed Builder, Logic Engine, API Architect, Creative Designer, and Research & Docs. Describe what to build!'
                 : 'Ask me to add animations, change colors, or add complex functionality to your app.'}
             </p>
           </div>
@@ -129,7 +129,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         {/* Worker Status Cards (multi-agent mode) */}
         {isGenerating && multiAgentMode && workerStatuses.length > 0 && (
           <div className="space-y-2">
-            <div className="text-[9px] font-bold text-violet-400 uppercase tracking-widest px-1">Active Workers</div>
+            <div className="text-[9px] font-bold text-violet-400 uppercase tracking-widest px-1">Team Activity</div>
             {workerStatuses.map((ws) => (
               <div
                 key={ws.worker}
@@ -145,12 +145,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 <span className="font-semibold">{ws.label}</span>
                 <span className="flex-1 text-right text-gray-500 truncate">
                   {ws.status === 'done'
-                    ? '✅ Complete'
+                    ? '✅ Done'
                     : ws.status === 'error'
                     ? '❌ Failed'
                     : ws.status === 'tool'
                     ? `🔧 ${(ws.tool || '').replace(/^canvas_/, '').replace(/_/g, ' ')}`
-                    : '⏳ Building...'}
+                    : ws.task ? `⏳ ${ws.task.substring(0, 40)}${ws.task.length > 40 ? '...' : ''}` : '⏳ Building...'}
                 </span>
               </div>
             ))}
