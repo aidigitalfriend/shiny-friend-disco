@@ -240,6 +240,30 @@ export default function ChatSessionSidebar({
           <PlusIcon className="w-5 h-5 text-brand-500" />
         </button>
 
+        {/* Archive button */}
+        <button
+          onClick={() => {
+            if (onToggleCollapse) onToggleCollapse();
+            setTimeout(() => setShowArchived(true), 300);
+          }}
+          className="p-3 hover:bg-neural-100 transition-colors"
+          title="Show archived"
+        >
+          <ArchiveBoxIcon className="w-5 h-5 text-neural-500" />
+        </button>
+
+        {/* Pin filter button */}
+        <button
+          onClick={() => {
+            if (onToggleCollapse) onToggleCollapse();
+            setTimeout(() => setShowPinnedOnly(true), 300);
+          }}
+          className="p-3 hover:bg-neural-100 transition-colors"
+          title="Show pinned"
+        >
+          <MapPinIcon className="w-5 h-5 text-neural-500" />
+        </button>
+
         {/* Session indicators */}
         <div className="flex-1 py-2 space-y-1">
           {sessions.slice(0, 8).map((session) => (
