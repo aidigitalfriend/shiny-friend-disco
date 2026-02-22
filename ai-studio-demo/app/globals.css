@@ -99,6 +99,184 @@ html, body, #__next {
 }
 
 /* ==========================================
+   GLOBAL DARK THEME — Charcoal Base
+   Always applied (matches main app appearance)
+   ========================================== */
+
+/* Dark Theme Global Override */
+body {
+  background: linear-gradient(
+    135deg,
+    #1a1a1a 0%,
+    #2e2e2e 50%,
+    #264653 100%
+  ) !important;
+  background-attachment: fixed;
+  color: #e2e8f0 !important;
+}
+
+/* Dark Theme for all light backgrounds */
+.bg-gradient-to-br,
+.from-slate-50,
+.via-blue-50,
+.to-indigo-50 {
+  background: linear-gradient(
+    135deg,
+    #1a1a1a 0%,
+    #2e2e2e 50%,
+    #264653 100%
+  ) !important;
+  background-attachment: fixed;
+}
+
+/* Dark cards with luxurious shadows */
+.bg-white {
+  background-color: #333333 !important;
+  border-color: rgba(51, 51, 51, 0.8) !important;
+  box-shadow:
+    0 4px 25px -5px rgba(15, 15, 35, 0.4),
+    0 10px 30px -5px rgba(26, 17, 51, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+.bg-white:hover {
+  box-shadow:
+    0 8px 40px -8px rgba(15, 15, 35, 0.6),
+    0 15px 50px -10px rgba(26, 17, 51, 0.4),
+    0 0 20px rgba(34, 51, 68, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  transform: translateY(-2px);
+}
+
+/* Gray backgrounds → dark */
+.bg-gray-50,
+.bg-gray-100 {
+  background-color: #1a1a1a !important;
+}
+
+/* Dark theme text colors */
+.text-neural-600 {
+  color: #94a3b8 !important;
+}
+
+.text-neural-700 {
+  color: #cbd5e1 !important;
+}
+
+.text-neural-800 {
+  color: #e2e8f0 !important;
+}
+
+.text-neural-500 {
+  color: #64748b !important;
+}
+
+.text-neural-900 {
+  color: #f1f5f9 !important;
+}
+
+/* Dark theme borders */
+.border-neural-100 {
+  border-color: rgba(51, 51, 51, 0.8) !important;
+}
+
+.border-neural-200 {
+  border-color: rgba(51, 51, 51, 0.9) !important;
+}
+
+/* Dark theme header */
+header.bg-white {
+  background-color: rgba(26, 26, 26, 0.95) !important;
+  backdrop-filter: blur(10px);
+  border-bottom-color: rgba(51, 51, 51, 0.8) !important;
+}
+
+/* Dark theme hover states */
+.hover\:bg-brand-50:hover {
+  background-color: rgba(51, 51, 51, 0.3) !important;
+}
+
+.hover\:bg-gray-50:hover,
+.hover\:bg-gray-100:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Multi-color buttons with dark theme */
+.btn-primary {
+  background: linear-gradient(
+    135deg,
+    #223344 0%,
+    #3b235a 50%,
+    #1a3d2f 100%
+  ) !important;
+  color: #e2e8f0 !important;
+  box-shadow:
+    0 4px 25px -5px rgba(15, 15, 35, 0.4),
+    0 10px 30px -5px rgba(26, 17, 51, 0.3) !important;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(
+    135deg,
+    #2a4055 0%,
+    #4a2d6b 50%,
+    #208040 100%
+  ) !important;
+  box-shadow:
+    0 0 30px rgba(34, 51, 68, 0.4),
+    0 0 60px rgba(59, 35, 90, 0.3),
+    0 10px 40px rgba(26, 61, 47, 0.2) !important;
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn-secondary {
+  background-color: #333333 !important;
+  color: #e2e8f0 !important;
+  border-color: #223344 !important;
+}
+
+.btn-secondary:hover {
+  background-color: rgba(51, 51, 51, 0.8) !important;
+  border-color: #3b235a !important;
+}
+
+/* Dropdown menus dark theme */
+.shadow-lg {
+  background-color: #333333 !important;
+  border-color: rgba(51, 51, 51, 0.8) !important;
+  box-shadow: 0 10px 40px -10px rgba(15, 15, 35, 0.6) !important;
+}
+
+/* Form elements dark theme */
+input,
+textarea,
+select {
+  background-color: #333333 !important;
+  border-color: #223344 !important;
+  color: #e2e8f0 !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* White with opacity → dark */
+.bg-white\/80,
+.bg-white\/90,
+.bg-white\/95 {
+  background-color: rgba(51, 51, 51, 0.95) !important;
+  backdrop-filter: blur(20px) !important;
+}
+
+/* ==========================================
    PREMIUM DARK THEME — Canvas-App Style
    Activated via .dark-theme class on a scoped container <div>
    Near-black base with violet↔cyan gradient accents
