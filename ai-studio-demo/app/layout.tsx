@@ -14,6 +14,20 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
+      <head>
+        {/* Intercept fetch() calls so /api/... gets prefixed with basePath */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function() {
+            var _f = window.fetch;
+            window.fetch = function(input, init) {
+              if (typeof input === 'string' && input.startsWith('/api/')) {
+                input = '/ai-studio-demo' + input;
+              }
+              return _f.call(this, input, init);
+            };
+          })();
+        `}} />
+      </head>
       <body className="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
         <AuthProvider>
           {children}
