@@ -3,9 +3,7 @@ const nextConfig = {
   basePath: '/ai-studio-demo',
   reactStrictMode: true,
   images: {
-    remotePatterns: [
-      { protocol: 'https', hostname: '**' },
-    ],
+    unoptimized: true,
   },
 };
 
