@@ -3673,8 +3673,17 @@ export default function CanvasMode({
                   <div
                     className={`flex flex-col items-center justify-center h-full ${brandColors.textSecondary}`}
                   >
-                    <EyeIcon className="w-10 h-10 opacity-30 mb-2" />
-                    <p className="text-xs">Preview here</p>
+                    <pre className="text-[8px] leading-[10px] font-mono opacity-40 mb-3 select-none" style={{ letterSpacing: '1px' }}>
+{`  ___  _  _ ___   _      _   ___ _____
+ / _ \| \| | __| | |    /_\ / __|_   _|
+| (_) | .  | _|  | |__ / _ \\__ \ | |
+ \___/|_|\_|___| |____/_/ \_\___/ |_|
+        _   ___
+       /_\ |_ _|
+      / _ \ | |
+     /_/ \_\___|`}
+                    </pre>
+                    <p className="text-[10px] opacity-30 tracking-widest uppercase">Canvas Preview</p>
                   </div>
                 )}
               </div>
@@ -3701,12 +3710,20 @@ export default function CanvasMode({
                 <div
                   className={`flex flex-col items-center justify-center h-full ${brandColors.textSecondary}`}
                 >
-                  <div
-                    className={`w-20 h-20 rounded-2xl ${brandColors.bgSecondary} flex items-center justify-center mb-4 border ${brandColors.borderAccent}`}
-                  >
-                    <SparklesIcon
-                      className={`w-10 h-10 ${brandColors.accentCyan} opacity-60`}
-                    />
+                  <pre className="text-[11px] sm:text-sm leading-tight font-mono opacity-30 mb-6 select-none bg-gradient-to-b from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent" style={{ letterSpacing: '2px' }}>
+{`  ___  _  _ ___   _      _   ___ _____
+ / _ \\| \\| | __| | |    /_\\ / __|_   _|
+| (_) | .  | _|  | |__ / _ \\\\__ \\ | |
+ \\___/|_|\\_|___| |____/_/ \\_\\___/ |_|
+        _   ___
+       /_\\ |_ _|
+      / _ \\ | |
+     /_/ \\_\\___|`}
+                  </pre>
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="h-px w-12 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />
+                    <SparklesIcon className={`w-5 h-5 ${brandColors.accentCyan} opacity-60`} />
+                    <div className="h-px w-12 bg-gradient-to-r from-transparent via-purple-500 to-transparent" />
                   </div>
                   <h3
                     className={`text-lg font-semibold ${brandColors.gradientText} mb-2`}
@@ -3717,7 +3734,7 @@ export default function CanvasMode({
                     Select a template or describe what you want.
                     <br />
                     <span className={brandColors.accentPurple}>
-                      Preview will appear here!
+                      Your preview will appear here
                     </span>
                   </p>
                   {isGenerating && (
