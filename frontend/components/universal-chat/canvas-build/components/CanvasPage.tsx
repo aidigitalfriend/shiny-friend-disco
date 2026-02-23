@@ -11,11 +11,13 @@ import {
 import { useDeployment } from '../hooks/useDeployment';
 import { useCanvasAgent } from '../hooks/useCanvasAgent';
 import { useEditorBridge } from '../hooks/useEditorBridge';
+import { useCanvasBuildPipeline } from '../hooks/useCanvasBuildPipeline';
 import { useEditorStateSync } from '../hooks/useEditorStateSync';
 import { useAuth } from '../../../../contexts/AuthContext';
 // Subscription check removed — provider selection simplified
 import ProjectFileTree from './ProjectFileTree';
 import DeploymentPanel from './DeploymentPanel';
+import BuildPipelinePanel from './BuildPipelinePanel';
 import DeployCredentialsPanel from './DeployCredentialsPanel';
 import SearchPanel from './SearchPanel';
 import DiffViewer from './DiffViewer';
@@ -60,6 +62,7 @@ import {
   RectangleGroupIcon,
   RocketLaunchIcon,
   KeyIcon,
+  WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 
 // Lazy load Monaco Editor with proper error handling
@@ -955,6 +958,19 @@ export default function CanvasMode({
     clearError: clearDeployError,
   } = useDeployment(userId);
 
+  // Build Pipeline Hook — server-side builds for canvas-build projects
+  const {
+    builds: pipelineBuilds,
+    activeBuild: pipelineActiveBuild,
+    logs: pipelineLogs,
+    isBuilding: pipelineIsBuilding,
+    buildError: pipelineBuildError,
+    loadBuilds: pipelineLoadBuilds,
+    startBuild: pipelineStartBuild,
+    cancelBuild: pipelineCancelBuild,
+    clearError: pipelineClearError,
+  } = useCanvasBuildPipeline(userId);
+
   // Canvas Agent Hook — file ops, build validation, deploy, auto-fix
   // NOTE: processAgentResponse is no longer used — backend handles tool calling now
   const {
@@ -1032,6 +1048,7 @@ export default function CanvasMode({
   const [showHistoryPanel, setShowHistoryPanel] = useState(false);
   const [showDeployPanel, setShowDeployPanel] = useState(false);
   const [showCredentialsPanel, setShowCredentialsPanel] = useState(false);
+  const [showBuildPanel, setShowBuildPanel] = useState(false);
   const [showNavOverlay, setShowNavOverlay] = useState(false);
   const [abortController, setAbortController] =
     useState<AbortController | null>(null);
@@ -1051,6 +1068,7 @@ export default function CanvasMode({
     | 'search'
     | 'terminal'
     | 'diff'
+    | 'build'
   >('chat');
   const [splitView, setSplitView] = useState(false);
   const [historySearchQuery, setHistorySearchQuery] = useState('');
@@ -1294,11 +1312,13 @@ export default function CanvasMode({
     const settingsActive = activePane === 'settings';
     const deployActive = activePane === 'deploy';
     const credentialsActive = activePane === 'credentials';
+    const buildActive = activePane === 'build';
     setShowChatPanel(chatActive);
     setShowFilesPanel(filesActive);
     setShowHistoryPanel(historyActive || settingsActive);
     setShowDeployPanel(deployActive);
     setShowCredentialsPanel(credentialsActive);
+    setShowBuildPanel(buildActive);
     setShowTemplates(activePane === 'templates');
 
     if (activePane === 'preview') {
@@ -2464,6 +2484,28 @@ export default function CanvasMode({
             )}
           </button>
           <div className="h-px w-full bg-white/5 my-1" />
+          {/* Build Button */}
+          <button
+            onClick={() =>
+              setActivePane((prev) =>
+                prev === 'build' ? 'preview' : 'build'
+              )
+            }
+            className={`p-2 rounded-lg flex items-center ${showNavOverlay ? 'justify-start gap-3 px-3' : 'justify-center'} transition-all duration-300 ${
+              activePane === 'build'
+                ? 'bg-gradient-to-r from-violet-500 to-purple-600 text-white'
+                : `${brandColors.bgSecondary} ${brandColors.textSecondary} ${brandColors.bgHover}`
+            } ${getSidebarHighlightClass(13)}`}
+            title="Build Pipeline"
+          >
+            <WrenchScrewdriverIcon className="w-5 h-5" />
+            {showNavOverlay && (
+              <span className={`text-sm ${brandColors.text}`}>Build</span>
+            )}
+            {pipelineIsBuilding && (
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-violet-500 animate-pulse" />
+            )}
+          </button>
           {/* Deploy Button */}
           <button
             onClick={() =>
@@ -2475,7 +2517,7 @@ export default function CanvasMode({
               activePane === 'deploy'
                 ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white'
                 : `${brandColors.bgSecondary} ${brandColors.textSecondary} ${brandColors.bgHover}`
-            } ${getSidebarHighlightClass(13)}`}
+            } ${getSidebarHighlightClass(14)}`}
             title="Deploy"
           >
             <RocketLaunchIcon className="w-5 h-5" />
@@ -2977,9 +3019,9 @@ export default function CanvasMode({
         </div>
       </div>
 
-      {/* =========== CENTER PANEL: FILES / HISTORY / SETTINGS / DEPLOY / CREDENTIALS / SEARCH / TERMINAL =========== */}
+      {/* =========== CENTER PANEL: FILES / HISTORY / SETTINGS / BUILD / DEPLOY / CREDENTIALS / SEARCH / TERMINAL =========== */}
       <div
-        className={`${showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal' ? 'w-[280px]' : 'w-0'} flex flex-col ${brandColors.bgPanel} ${showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal' ? `${brandColors.border} border-r` : 'border-transparent'} relative z-10 transition-all duration-300 overflow-hidden`}
+        className={`${showFilesPanel || showHistoryPanel || showBuildPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal' ? 'w-[280px]' : 'w-0'} flex flex-col ${brandColors.bgPanel} ${showFilesPanel || showHistoryPanel || showBuildPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal' ? `${brandColors.border} border-r` : 'border-transparent'} relative z-10 transition-all duration-300 overflow-hidden`}
       >
         <div
           className={`flex items-center gap-2 px-3 py-3 ${brandColors.border} border-b`}
@@ -2996,11 +3038,14 @@ export default function CanvasMode({
             <MagnifyingGlassIcon className={`w-4 h-4 text-cyan-400`} />
           ) : activePane === 'terminal' ? (
             <CodeBracketIcon className={`w-4 h-4 text-green-400`} />
+          ) : activePane === 'build' ? (
+            <WrenchScrewdriverIcon className={`w-4 h-4 text-violet-400`} />
           ) : (
             <FolderIcon className={`w-4 h-4 ${brandColors.accentCyan}`} />
           )}
           {(showFilesPanel ||
             showHistoryPanel ||
+            showBuildPanel ||
             showDeployPanel ||
             showCredentialsPanel ||
             activePane === 'search' ||
@@ -3010,15 +3055,17 @@ export default function CanvasMode({
                 ? 'History'
                 : activePane === 'settings'
                   ? 'Settings'
-                  : activePane === 'deploy'
-                    ? 'Deploy'
-                    : activePane === 'credentials'
-                      ? 'Credentials'
-                      : activePane === 'search'
-                        ? 'Search'
-                        : activePane === 'terminal'
-                          ? 'Terminal'
-                          : 'Files'}
+                  : activePane === 'build'
+                    ? 'Build'
+                    : activePane === 'deploy'
+                      ? 'Deploy'
+                      : activePane === 'credentials'
+                        ? 'Credentials'
+                        : activePane === 'search'
+                          ? 'Search'
+                          : activePane === 'terminal'
+                            ? 'Terminal'
+                            : 'Files'}
             </span>
           )}
           {generatedFiles.length > 0 &&
@@ -3421,6 +3468,25 @@ export default function CanvasMode({
               )}
             </div>
           )
+        )}
+
+        {/* ===== BUILD PIPELINE PANEL ===== */}
+        {activePane === 'build' && showBuildPanel && (
+          <div className="flex-1 overflow-hidden">
+            <BuildPipelinePanel
+              projectId={historyEntries[0]?.id || null}
+              builds={pipelineBuilds}
+              activeBuild={pipelineActiveBuild}
+              logs={pipelineLogs}
+              isBuilding={pipelineIsBuilding}
+              buildError={pipelineBuildError}
+              onStartBuild={pipelineStartBuild}
+              onCancelBuild={pipelineCancelBuild}
+              onLoadBuilds={pipelineLoadBuilds}
+              onClearError={pipelineClearError}
+              onClose={() => setActivePane('preview')}
+            />
+          </div>
         )}
 
         {/* ===== DEPLOY PANEL ===== */}

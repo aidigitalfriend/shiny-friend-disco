@@ -1454,6 +1454,7 @@ model CanvasBuildProject {
 
   // Relations
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  builds          CanvasBuild[]
 
   @@index([userId])
   @@index([createdAt])
@@ -1462,7 +1463,8 @@ model CanvasBuildProject {
 
 model CanvasBuild {
   id              String             @id @default(cuid())
-  projectId       String
+  projectId       String?            // canvas-app projects (CanvasProject)
+  buildProjectId  String?            // universal-chat projects (CanvasBuildProject)
   version         Int                @default(1)
   status          CanvasBuildStatus  @default(pending)
   
@@ -1486,9 +1488,11 @@ model CanvasBuild {
   errorStack      String?            @db.Text
   
   // Relations
-  project         CanvasProject      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project         CanvasProject?      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  buildProject    CanvasBuildProject? @relation(fields: [buildProjectId], references: [id], onDelete: Cascade)
   
   @@index([projectId])
+  @@index([buildProjectId])
   @@index([status])
   @@index([createdAt])
   @@map("canvas_builds")
