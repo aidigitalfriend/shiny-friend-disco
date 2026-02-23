@@ -181,6 +181,9 @@ export default function RealtimeVoiceChat({
       });
 
       if (!tokenResponse.ok) {
+        if (tokenResponse.status === 401) {
+          throw new Error('Please log in to use voice chat. Authentication is required for realtime sessions.');
+        }
         throw new Error('Failed to get session token');
       }
 
