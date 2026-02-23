@@ -3748,7 +3748,7 @@ export default function CanvasMode({
             </div>
           ) : viewMode === 'preview' ? (
             /* ===== PREVIEW VIEW ===== */
-            <div className="w-full h-full p-4 overflow-auto">
+            <div className="w-full h-full overflow-auto">
               {generatedCode ? (
                 <div
                   className={`${deviceStyles[previewDevice]} bg-white rounded-xl overflow-hidden transition-all duration-300`}
@@ -3766,20 +3766,16 @@ export default function CanvasMode({
                 </div>
               ) : (
                 <div
-                  className={`flex flex-col items-center justify-center h-full ${brandColors.textSecondary} relative overflow-hidden`}
+                  className={`flex items-center justify-center w-full h-full ${brandColors.textSecondary} relative overflow-hidden`}
                 >
                   {/* Animated background effects */}
                   <div className="absolute inset-0 pointer-events-none">
                     <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-cyan-500/8 rounded-full blur-[100px] animate-pulse" />
                     <div className="absolute bottom-1/3 right-1/4 w-72 h-72 bg-purple-500/8 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '1.5s' }} />
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-pink-500/5 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '3s' }} />
-                    <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'radial-gradient(circle, rgba(34,211,238,0.4) 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
-                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500/20 to-transparent" />
                   </div>
-                  {/* ASCII Art Background Watermark */}
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-                    <pre className="text-[6px] sm:text-[8px] leading-[8px] sm:leading-[10px] font-mono opacity-[0.12] select-none whitespace-pre bg-gradient-to-b from-cyan-400/60 via-purple-400/40 to-pink-400/60 bg-clip-text text-transparent" style={{ letterSpacing: '1px' }}>
+                  {/* ASCII Art - Full Screen */}
+                  <pre className="w-full h-full font-mono select-none whitespace-pre overflow-hidden flex items-center justify-center text-[0.55vw] leading-[0.7vw] opacity-[0.18] bg-gradient-to-b from-cyan-400/80 via-purple-400/60 to-pink-400/80 bg-clip-text text-transparent">
 {`.==========================================================================================================.
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
@@ -3839,28 +3835,9 @@ export default function CanvasMode({
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
 .==========================================================================================================.`}
-                    </pre>
-                  </div>
-                  {/* Foreground content */}
-                  <div className="flex items-center gap-2 mb-4 relative z-10">
-                    <div className="h-px w-12 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />
-                    <SparklesIcon className={`w-5 h-5 ${brandColors.accentCyan} opacity-60`} />
-                    <div className="h-px w-12 bg-gradient-to-r from-transparent via-purple-500 to-transparent" />
-                  </div>
-                  <h3
-                    className={`text-lg font-semibold ${brandColors.gradientText} mb-2 relative z-10`}
-                  >
-                    Ready to Create
-                  </h3>
-                  <p className="text-sm text-center relative z-10">
-                    Select a template or describe what you want.
-                    <br />
-                    <span className={brandColors.accentPurple}>
-                      Your preview will appear here
-                    </span>
-                  </p>
+                  </pre>
                   {isGenerating && (
-                    <div className="flex items-center gap-2 mt-3 text-xs text-cyan-300 relative z-10">
+                    <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 text-xs text-cyan-300 z-10">
                       <div className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
                       <span>Generating preview...</span>
                     </div>
