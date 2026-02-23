@@ -7,8 +7,42 @@ import express from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
-import db from '../lib/db.js';
+import bcrypt from 'bcryptjs';
+import { prisma } from '../lib/prisma.js';
 import { cache, cacheKeys } from '../lib/cache.js';
+
+// --- Local helpers (migrated from db.js wrapper) ---
+const db = {
+  prisma,
+  User: {
+    findById: (id) => prisma.user.findUnique({ where: { id } }),
+    findByEmail: (email) => prisma.user.findUnique({ where: { email: email.toLowerCase() } }),
+    findBySessionId: (sessionId) => prisma.user.findFirst({ where: { sessionId } }),
+    async update(id, data) {
+      if (data.password) data.password = await bcrypt.hash(data.password, parseInt(process.env.BCRYPT_ROUNDS || '12'));
+      return prisma.user.update({ where: { id }, data: { ...data, updatedAt: new Date() } });
+    },
+    async updateByEmail(email, data) {
+      if (data.password) data.password = await bcrypt.hash(data.password, parseInt(process.env.BCRYPT_ROUNDS || '12'));
+      return prisma.user.update({ where: { email: email.toLowerCase() }, data: { ...data, updatedAt: new Date() } });
+    },
+    comparePassword: (password, hash) => bcrypt.compare(password, hash),
+  },
+  AgentSubscription: {
+    findByUser: (userId) => prisma.agentSubscription.findMany({ where: { userId }, include: { agent: true }, orderBy: { createdAt: 'desc' } }),
+  },
+  Favorites: {
+    findByUser: (userId) => prisma.userFavorites.findMany({ where: { userId }, orderBy: { createdAt: 'desc' } }),
+    add: (userId, itemType, itemId, notes = null) => prisma.userFavorites.upsert({
+      where: { userId_itemType_itemId: { userId, itemType, itemId } },
+      update: { notes },
+      create: { userId, itemType, itemId, notes },
+    }),
+    remove: (userId, itemType, itemId) => prisma.userFavorites.delete({
+      where: { userId_itemType_itemId: { userId, itemType, itemId } },
+    }),
+  },
+};
 
 const router = express.Router();
 
@@ -1017,9 +1051,6 @@ router.get('/conversations/:userId', async (req, res) => {
       return res.status(400).json({ success: false, error: 'User ID required' });
     }
 
-    // Import prisma for direct queries
-    const { prisma } = await import('../lib/prisma.js');
-
     // Build where clause
     const whereClause = {
       userId,
@@ -1117,9 +1148,6 @@ router.get('/conversations/:userId/export', async (req, res) => {
       return res.status(400).json({ success: false, error: 'User ID required' });
     }
 
-    // Import prisma for direct queries
-    const { prisma } = await import('../lib/prisma.js');
-
     // Get all conversations with messages
     const chatSessions = await prisma.chatSession.findMany({
       where: { userId },
@@ -1193,8 +1221,6 @@ router.get('/analytics/advanced', async (req, res) => {
     if (!userId) {
       return res.status(401).json({ success: false, error: 'Authentication required' });
     }
-
-    const { prisma } = await import('../lib/prisma.js');
 
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
@@ -1454,9 +1480,6 @@ router.get('/analytics', async (req, res) => {
     if (!user) {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
-
-    // Import prisma for direct queries
-    const { prisma } = await import('../lib/prisma.js');
 
     // Get user's agent subscriptions
     let activeAgents = 0;
