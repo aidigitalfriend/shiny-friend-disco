@@ -600,7 +600,7 @@ export async function orchestrateMultiAgent({
               error: err.message,
             },
           });
-          return { files: currentFiles, framework: currentFramework, toolCalls: 0, sandboxDir };
+          return { files: currentFiles, framework: currentFramework, toolCalls: 0, sandboxDir, failed: true, error: err.message };
         })
       );
 
@@ -647,6 +647,7 @@ export async function orchestrateMultiAgent({
       // Tool results for each delegation
       const toolResults = delegations.map((d) => {
         const workerResult = results[delegations.indexOf(d)];
+        const workerFailed = workerResult?.failed === true;
         const filesCreated = (workerResult?.files || [])
           .filter((f) => !currentFiles.find((cf) => cf.path === f.path && cf.content === f.content))
           .map((f) => f.path);
@@ -654,11 +655,13 @@ export async function orchestrateMultiAgent({
           type: 'tool_result',
           tool_use_id: d.id,
           content: JSON.stringify({
-            success: true,
+            success: !workerFailed,
             worker: d.worker,
             toolCalls: workerResult?.toolCalls || 0,
             filesModified: (workerResult?.files || []).map((f) => f.path),
-            summary: `Worker ${d.worker} completed: ${workerResult?.toolCalls || 0} tool calls`,
+            summary: workerFailed
+              ? `Worker ${d.worker} FAILED: ${workerResult?.error || 'unknown error'}. Please reassign this task to another worker (e.g. openai or mistral).`
+              : `Worker ${d.worker} completed: ${workerResult?.toolCalls || 0} tool calls`,
           }),
         };
       });
@@ -704,8 +707,30 @@ async function runWorker({ worker, task, files, framework, userId, projectId, sa
   const workerConfig = WORKERS[worker];
   if (!workerConfig) throw new Error(`Unknown worker: ${worker}`);
 
-  const client = workerConfig.getClient();
-  if (!client) throw new Error(`${worker} API key not configured`);
+  // ── Provider cascade: try assigned provider first, then fallbacks ──
+  // This ensures a worker's task completes even if its provider is down
+  const FALLBACK_ORDER = ['openai', 'mistral', 'groq', 'cerebras'];
+  const providerCascade = [worker, ...FALLBACK_ORDER.filter(p => p !== worker)];
+
+  let activeClient = null;
+  let activeModel = null;
+  let activeWorkerName = worker;
+
+  for (const providerName of providerCascade) {
+    const cfg = WORKERS[providerName];
+    if (!cfg) continue;
+    const c = cfg.getClient();
+    if (!c) continue;
+    activeClient = c;
+    activeModel = cfg.model;
+    activeWorkerName = providerName;
+    if (providerName !== worker) {
+      console.log(`[Worker:${worker}] Falling back to ${providerName} (${cfg.label})`);
+      send({ worker_status: { type: 'worker_fallback', worker, fallbackTo: providerName } });
+    }
+    break;
+  }
+  if (!activeClient) throw new Error(`${worker} — no provider available (all API keys missing)`);
 
   const MAX_TOOL_ROUNDS = 10;
   let currentFiles = [...files];
@@ -734,8 +759,8 @@ async function runWorker({ worker, task, files, framework, userId, projectId, sa
     try {
       // All workers use OpenAI-compatible API
       streamResult = await streamWorkerWithTools(
-        client,
-        workerConfig.model,
+        activeClient,
+        activeModel,
         workerSystemPrompt,
         messages,
         openaiTools,
@@ -743,9 +768,29 @@ async function runWorker({ worker, task, files, framework, userId, projectId, sa
         send
       );
     } catch (err) {
-      console.error(`[Worker:${worker}] Stream error round ${round}:`, err.message);
+      console.error(`[Worker:${worker}] Stream error round ${round} (${activeWorkerName}):`, err.message);
       // Try one more round, if this is the first failure
       if (round === 0) {
+        // Try cascading to next provider before retrying same round
+        const nextIdx = providerCascade.indexOf(activeWorkerName) + 1;
+        let cascaded = false;
+        for (let i = nextIdx; i < providerCascade.length; i++) {
+          const fallbackName = providerCascade[i];
+          const cfg = WORKERS[fallbackName];
+          if (!cfg) continue;
+          const c = cfg.getClient();
+          if (!c) continue;
+          console.log(`[Worker:${worker}] Cascading from ${activeWorkerName} to ${fallbackName}`);
+          send({ worker_status: { type: 'worker_fallback', worker, fallbackTo: fallbackName, reason: err.message } });
+          activeClient = c;
+          activeModel = cfg.model;
+          activeWorkerName = fallbackName;
+          cascaded = true;
+          break;
+        }
+        if (cascaded) {
+          continue; // Retry with new provider
+        }
         send({ worker_status: { type: 'worker_retry', worker, error: err.message } });
         continue;
       }
