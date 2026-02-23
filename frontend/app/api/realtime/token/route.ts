@@ -37,6 +37,17 @@ const AGENT_VOICE_MAP: Record<string, OpenAIVoice> = {
 export async function POST(request: NextRequest) {
   // Require auth — voice sessions cost money
   const authResult = verifyRequest(request);
+  
+  // Debug: log cookie state
+  const allCookies = request.cookies.getAll().map(c => c.name);
+  const sessionCookie = request.cookies.get('session_id')?.value || request.cookies.get('sessionId')?.value;
+  console.log('[Realtime Token Auth]', {
+    authOk: authResult.ok,
+    cookies: allCookies,
+    hasSessionCookie: !!sessionCookie,
+    sessionPrefix: sessionCookie?.substring(0, 15),
+  });
+  
   if (!authResult.ok) {
     return unauthorizedResponse('Authentication required for voice sessions');
   }
