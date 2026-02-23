@@ -12,8 +12,8 @@
  *   chatHistory → chatHistory         (native JSON column)
  *   metadata    → metadata            (native JSON column)
  *
- * Pricing Gate:
- *   Write operations check subscription via requireAnyCanvasPlan.
+ * Auth Gate:
+ *   Write operations require authentication (requireAuth).
  *   Read operations use optionalAuth (guests can view own projects).
  */
 
@@ -21,7 +21,6 @@ import express from 'express';
 import { body, param, validationResult } from 'express-validator';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
-import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
 
 const router = express.Router();
 
@@ -128,9 +127,9 @@ router.get('/', optionalAuth, async (req, res) => {
 
 /**
  * POST /api/canvas-projects
- * Create or upsert a canvas-build project. Requires active subscription.
+ * Create or upsert a canvas-build project.
  */
-router.post('/', requireAuth, requireAnyCanvasPlan, [
+router.post('/', requireAuth, [
   body('name').optional().isString().isLength({ min: 1, max: 200 }),
   body('description').optional().isString().isLength({ max: 1000 }),
   body('code').optional().isString(),
@@ -261,9 +260,9 @@ router.get('/:projectId', optionalAuth, [
 
 /**
  * PUT /api/canvas-projects/:projectId
- * Update a canvas-build project. Requires active subscription.
+ * Update a canvas-build project.
  */
-router.put('/:projectId', requireAuth, requireAnyCanvasPlan, [
+router.put('/:projectId', requireAuth, [
   param('projectId').isString().isLength({ min: 1 }),
   body('name').optional().isString().isLength({ min: 1, max: 200 }),
   body('description').optional().isString().isLength({ max: 1000 }),
@@ -306,9 +305,9 @@ router.put('/:projectId', requireAuth, requireAnyCanvasPlan, [
 
 /**
  * DELETE /api/canvas-projects/:projectId
- * Delete a canvas-build project. Requires active subscription.
+ * Delete a canvas-build project.
  */
-router.delete('/:projectId', requireAuth, requireAnyCanvasPlan, [
+router.delete('/:projectId', requireAuth, [
   param('projectId').isString().isLength({ min: 1 }),
 ], validateRequest, async (req, res) => {
   try {

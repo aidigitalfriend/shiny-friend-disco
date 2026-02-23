@@ -1383,10 +1383,29 @@ export default function CanvasMode({
     }, 1000);
   }, [messages, getMessagesStorageKey, agentId]);
 
+  const pendingPreviewCode = useRef<string | null>(null);
+
   const updatePreview = useCallback((code: string) => {
-    if (previewRef.current) {
-      // Comprehensive CSS fix for icons and layout issues
-      const iconFixCSS = `
+    if (!previewRef.current) {
+      // Iframe not mounted yet (e.g. split view just enabled) — queue the update
+      pendingPreviewCode.current = code;
+      // Retry after React renders the iframe
+      const retryInterval = setInterval(() => {
+        if (previewRef.current && pendingPreviewCode.current) {
+          const pending = pendingPreviewCode.current;
+          pendingPreviewCode.current = null;
+          clearInterval(retryInterval);
+          updatePreview(pending);
+        }
+      }, 100);
+      // Give up after 3s
+      setTimeout(() => clearInterval(retryInterval), 3000);
+      return;
+    }
+    pendingPreviewCode.current = null;
+
+    // Comprehensive CSS fix for icons and layout issues
+    const iconFixCSS = `
 <style>
   /* CRITICAL: Fix for oversized icons - constrain ALL SVGs aggressively */
   svg:not([width]):not([class*="w-"]):not(.chart):not(.graph) { 
@@ -1438,19 +1457,19 @@ export default function CanvasMode({
   }
 </style>
 `;
-      // Insert CSS fix before </head> if head exists, otherwise before </body>
-      let fixedCode = code;
-      if (code.includes('</head>')) {
-        fixedCode = code.replace('</head>', iconFixCSS + '</head>');
-      } else if (code.includes('</body>')) {
-        fixedCode = code.replace('</body>', iconFixCSS + '</body>');
-      } else {
-        // No head or body tag found, prepend the CSS
-        fixedCode = iconFixCSS + code;
-      }
+    // Insert CSS fix before </head> if head exists, otherwise before </body>
+    let fixedCode = code;
+    if (code.includes('</head>')) {
+      fixedCode = code.replace('</head>', iconFixCSS + '</head>');
+    } else if (code.includes('</body>')) {
+      fixedCode = code.replace('</body>', iconFixCSS + '</body>');
+    } else {
+      // No head or body tag found, prepend the CSS
+      fixedCode = iconFixCSS + code;
+    }
 
-      // Also try to initialize Lucide if it's being used
-      const lucideInit = `
+    // Also try to initialize Lucide if it's being used
+    const lucideInit = `
 <script>
   if (typeof lucide !== 'undefined' && lucide.createIcons) {
     document.addEventListener('DOMContentLoaded', function() { 
@@ -1473,17 +1492,16 @@ export default function CanvasMode({
   }
 </script>
 `;
-      if (fixedCode.includes('lucide') || fixedCode.includes('data-lucide')) {
-        fixedCode = fixedCode.replace('</body>', lucideInit + '</body>');
-      }
+    if (fixedCode.includes('lucide') || fixedCode.includes('data-lucide')) {
+      fixedCode = fixedCode.replace('</body>', lucideInit + '</body>');
+    }
 
-      // Use doc.write() with allow-same-origin sandbox (required for external CDN requests)
-      const doc = previewRef.current.contentDocument;
-      if (doc) {
-        doc.open();
-        doc.write(fixedCode);
-        doc.close();
-      }
+    // Use doc.write() with allow-same-origin sandbox (required for external CDN requests)
+    const doc = previewRef.current.contentDocument;
+    if (doc) {
+      doc.open();
+      doc.write(fixedCode);
+      doc.close();
     }
   }, []);
 
