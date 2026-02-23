@@ -1563,6 +1563,9 @@ export default function CanvasMode({
     setShowTemplates(false);
     setGenerationStatus('generating');
 
+    // Auto-enable split view so user sees code + live preview side by side
+    setSplitView(true);
+
     // Add streaming placeholder
     const streamingMsgId = (Date.now() + 1).toString();
     setMessages((prev) => [
@@ -1795,6 +1798,7 @@ export default function CanvasMode({
                 if (entryFile) {
                   const cleaned = normalizeCode(entryFile.content);
                   setGeneratedCode(cleaned);
+                  setSelectedFile(entryFile);
                   updatePreview(cleaned);
                 }
               }
@@ -1876,6 +1880,8 @@ export default function CanvasMode({
           updatePreview(cleaned);
         }
 
+        // Switch from split to full preview after successful generation
+        setSplitView(false);
         setViewMode('preview');
         setGenerationStatus('success');
 
@@ -1923,7 +1929,8 @@ export default function CanvasMode({
           )
         );
       } else if (streamedText.trim()) {
-        // Conversational response
+        // Conversational response — no files generated, revert split view
+        setSplitView(false);
         setGenerationStatus('idle');
         setMessages((prev) =>
           prev.map((m) =>
