@@ -199,16 +199,20 @@
 
 ---
 
-## Voice Map (OpenAI TTS)
+## Voice Map (OpenAI Realtime API)
 
-| Voice     | Agents                                                          |
-| --------- | --------------------------------------------------------------- |
-| `nova`    | Emma Emotional, Julie Girlfriend, Mrs. Boss                     |
-| `echo`    | Rook Jokey, Knight Logic, Tech Wizard, Fitness Guru, Nid Gaming |
-| `fable`   | Comedy King, Lazy Pawn, Bishop Burger, Travel Buddy             |
-| `shimmer` | Drama Queen, Chef Biew, Professor Astrology                     |
-| `onyx`    | Einstein, Chess Player, Ben Sega                                |
-| `alloy`   | Random (default fallback)                                       |
+| Voice     | Gender | Agents                                              |
+| --------- | ------ | --------------------------------------------------- |
+| `shimmer` | Female | Julie Girlfriend, Emma Emotional, Professor Astrology |
+| `verse`   | Female | Drama Queen                                         |
+| `marin`   | Female | Mrs. Boss                                           |
+| `coral`   | Female | Chef Biew, Nid Gaming                               |
+| `sage`    | Male   | Einstein, Knight Logic                              |
+| `cedar`   | Male   | Chess Player                                        |
+| `echo`    | Male   | Comedy King, Rook Jokey, Travel Buddy               |
+| `ash`     | Male   | Tech Wizard, Fitness Guru                           |
+| `ballad`  | Male   | Ben Sega, Bishop Burger                             |
+| `alloy`   | Male   | Lazy Pawn, Random (default fallback)                |
 
 ---
 

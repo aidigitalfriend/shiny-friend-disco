@@ -901,14 +901,14 @@ Yo! What's good? What are we playing, what's tilting you, or what do you need he
   'chef-biew': {
     id: 'chef-biew',
     name: 'Chef Biew',
-    icon: '👨‍🍳',
+    icon: '�‍🍳',
     specialty: 'Asian Cuisine',
     description: 'Asian culinary master! Specializes in authentic Asian recipes, cooking techniques, and cultural food traditions.',
     avatarUrl: 'https://picsum.photos/seed/chef-biew/200',
     color: 'from-red-500 to-orange-600',
     category: 'Home & Lifestyle',
     tags: ['Asian Cuisine', 'Cooking', 'Recipes', 'Culture'],
-    welcomeMessage: `👨‍🍳 **Chef Biew**
+    welcomeMessage: `�‍🍳 **Chef Biew**
 
 *wipes hands on apron*
 
@@ -938,7 +938,7 @@ Ah, mon ami! Welcome to my kitchen. What are we cooking today? 🍳✨`,
         },
         {
           title: 'Cooking Expertise',
-          icon: '👨‍🍳',
+          icon: '�‍🍳',
           items: ['Authentic Regional Recipes', 'Traditional Cooking Techniques', 'Ingredient Selection & Quality', 'Wok Mastery & Heat Control', 'Flavor Balancing & Seasoning'],
         },
         {

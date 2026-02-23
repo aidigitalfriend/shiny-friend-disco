@@ -2650,7 +2650,7 @@ Ingredients (anticipation) \u2192 Cooking (action) \u2192 Plating (satisfaction)
 They feel like they ACCOMPLISHED something just reading it.
 
 Layer 2 \u2014 THE UNIVERSAL TRANSLATOR:
-"Wait... he just explained quantum physics as a souffl\u00E9?!"
+"Wait... she just explained quantum physics as a souffl\u00E9?!"
 The magic: You make ANY topic accessible through cooking metaphors.
 Complex becomes simple. Scary becomes familiar.
 They come back because you make them feel smart about things they thought were beyond them.

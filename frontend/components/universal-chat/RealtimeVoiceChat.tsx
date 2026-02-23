@@ -19,15 +19,16 @@ type OpenAIVoice = 'alloy' | 'ash' | 'ballad' | 'coral' | 'echo' | 'sage' | 'shi
 // marin - Calm, professional female
 // cedar - Deep, authoritative male
 const AGENT_VOICE_MAP: Record<string, OpenAIVoice> = {
-  // ===== FEMALE AGENTS (6) =====
+  // ===== FEMALE AGENTS (7) =====
   'julie-girlfriend': 'shimmer',     // Female, soft, intimate 🫦
   'emma-emotional': 'shimmer',       // Female, soft, empathetic
   'drama-queen': 'verse',            // Female, expressive, dramatic
   'mrs-boss': 'marin',               // Female, authoritative, professional
   'chef-biew': 'coral',              // Female, friendly, warm
   'professor-astrology': 'shimmer',  // Female, mystical, soft
+  'nid-gaming': 'coral',             // Female, energetic gamer streamer
   
-  // ===== MALE AGENTS (12) =====
+  // ===== MALE AGENTS (11) =====
   'einstein': 'sage',                // Male, wise, thoughtful
   'chess-player': 'cedar',           // Male, deep, strategic
   'knight-logic': 'sage',            // Male, thoughtful problem solver
@@ -39,7 +40,6 @@ const AGENT_VOICE_MAP: Record<string, OpenAIVoice> = {
   'bishop-burger': 'ballad',         // Male, warm storyteller
   'fitness-guru': 'ash',             // Male, confident, motivating
   'travel-buddy': 'echo',            // Male, friendly, adventurous
-  'nid-gaming': 'echo',              // Male, energetic gamer
 };
 
 // Get voice for agent, with fallback to 'alloy'
