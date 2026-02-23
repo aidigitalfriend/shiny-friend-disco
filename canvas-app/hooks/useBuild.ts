@@ -1,6 +1,6 @@
 /**
  * useBuild — Build pipeline hook
- * Calls backend /api/canvas-builder/build/* endpoints via fetch
+ * Calls backend /api/builds/* endpoints via fetch
  */
 import { useCallback } from 'react';
 import { useBuildStore } from '../stores/buildStore';
@@ -16,12 +16,13 @@ export function useBuild() {
     store.updateBuildStatus(buildId, 'building');
 
     try {
-      // POST /api/canvas-builder/build/:projectId
-      const response = await fetch(`${API_BASE}/api/canvas-builder/build/${projectId}`, {
+      // POST /api/builds (projectId in body)
+      const response = await fetch(`${API_BASE}/api/builds`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
+          projectId,
           files: {},
           framework: 'static',
           buildCommand: 'npm run build',
@@ -39,7 +40,7 @@ export function useBuild() {
 
         while (attempts < maxAttempts) {
           const statusRes = await fetch(
-            `${API_BASE}/api/canvas-builder/build/${resultBuildId}/status`,
+            `${API_BASE}/api/builds/${resultBuildId}/status`,
             { credentials: 'include' }
           );
           const status = await statusRes.json();

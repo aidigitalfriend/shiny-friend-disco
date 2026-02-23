@@ -1,14 +1,14 @@
 /**
  * Canvas Builds Routes — /api/builds
  *
- * Standalone mount for the canvas-app BuildPanel which calls:
- *   GET  /api/builds/:projectId       — list builds for a project
- *   POST /api/builds                  — start a new build
- *   GET  /api/builds/:buildId/logs    — stream build logs
- *   POST /api/builds/:buildId/cancel  — cancel a running build
+ * Single source of truth for all build pipeline endpoints.
+ * Used by canvas-app (standalone SPA) — both BuildPanel.tsx and useBuild.ts.
  *
- * The canvas-builder-routes.js has build endpoints under /api/canvas-builder/build/*
- * but the canvas-app (Vite SPA on port 3001) uses /api/builds/* instead.
+ *   GET  /api/builds/:projectId         — list builds for a project
+ *   POST /api/builds                    — start a new build
+ *   GET  /api/builds/:buildId/status    — get build status
+ *   GET  /api/builds/:buildId/logs      — stream/get build logs
+ *   POST /api/builds/:buildId/cancel    — cancel a running build
  */
 
 import express from 'express';
@@ -124,6 +124,43 @@ router.post('/', requireAuth, async (req, res) => {
   } catch (error) {
     console.error('[Builds] Start build error:', error);
     res.status(500).json({ success: false, error: 'Failed to start build' });
+  }
+});
+
+// ============================================================
+// GET /api/builds/:buildId/status — Get build status
+// ============================================================
+router.get('/:buildId/status', optionalAuth, async (req, res) => {
+  try {
+    const build = await prisma.canvasBuild.findUnique({
+      where: { id: req.params.buildId },
+      include: { project: { select: { userId: true, isPublic: true } } },
+    });
+
+    if (!build) {
+      return res.status(404).json({ success: false, error: 'Build not found' });
+    }
+
+    if (build.project.userId !== req.userId && !build.project.isPublic) {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    res.json({
+      success: true,
+      build: {
+        id: build.id,
+        version: build.version,
+        status: build.status,
+        duration: build.duration,
+        createdAt: build.createdAt,
+        startedAt: build.startedAt,
+        completedAt: build.completedAt,
+        errorMessage: build.errorMessage,
+      },
+    });
+  } catch (error) {
+    console.error('[Builds] Get build status error:', error);
+    res.status(500).json({ success: false, error: 'Failed to get build status' });
   }
 });
 
