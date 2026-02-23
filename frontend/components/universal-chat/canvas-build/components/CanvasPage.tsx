@@ -2807,21 +2807,42 @@ export default function CanvasMode({
         {/* Chat Input */}
         {showChatPanel && (
           <div className={`p-3 ${brandColors.border} border-t`}>
-            {/* Multi-Agent Toggle */}
-            <div className="flex items-center justify-between mb-2">
+            {/* Mode Toggle — Team Workers vs Single Agent */}
+            <div className="flex items-center gap-1.5 mb-2">
+              {/* Team Workers Badge */}
               <button
-                onClick={() => setMultiAgentMode((prev) => !prev)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
+                onClick={() => setMultiAgentMode(true)}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
                   multiAgentMode
-                    ? 'bg-gradient-to-r from-violet-600/30 to-cyan-600/30 text-cyan-300 border border-cyan-500/40'
-                    : `${brandColors.bgInput} ${brandColors.textSecondary} border ${brandColors.border} hover:border-gray-500`
+                    ? 'bg-gradient-to-r from-violet-600/30 to-cyan-600/30 text-cyan-300 border border-cyan-500/40 shadow-[0_0_8px_rgba(6,182,212,0.15)]'
+                    : `${brandColors.bgInput} ${brandColors.textSecondary} border ${brandColors.border} hover:border-violet-500/40 hover:text-violet-300 opacity-60`
                 }`}
+                title="Team of 6 AI specialists work together — a Manager delegates tasks to specialized workers for best results"
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${multiAgentMode ? 'bg-cyan-400 animate-pulse' : 'bg-gray-600'}`} />
-                {multiAgentMode ? '⚡ 6 AI Specialists' : 'Single Agent'}
+                <span>👥</span>
+                <span>Team Workers</span>
+                {multiAgentMode && <span className="ml-0.5 px-1 py-0.5 rounded bg-cyan-500/20 text-cyan-400 text-[8px]">6 AI</span>}
               </button>
+
+              {/* Single Agent Badge */}
+              <button
+                onClick={() => setMultiAgentMode(false)}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
+                  !multiAgentMode
+                    ? 'bg-gradient-to-r from-amber-600/30 to-orange-600/30 text-amber-300 border border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.15)]'
+                    : `${brandColors.bgInput} ${brandColors.textSecondary} border ${brandColors.border} hover:border-amber-500/40 hover:text-amber-300 opacity-60`
+                }`}
+                title="Single Claude agent handles everything — faster for simple tasks, uses one powerful AI model"
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${!multiAgentMode ? 'bg-amber-400 animate-pulse' : 'bg-gray-600'}`} />
+                <span>🤖</span>
+                <span>Single Agent</span>
+              </button>
+
+              {/* Worker emoji indicators during active multi-agent generation */}
               {multiAgentMode && workerStatuses.length > 0 && (
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 ml-auto">
                   {workerStatuses.map((ws) => (
                     <span
                       key={ws.worker}
@@ -2833,6 +2854,13 @@ export default function CanvasMode({
                   ))}
                 </div>
               )}
+            </div>
+
+            {/* Active Mode Description */}
+            <div className={`text-[9px] mb-2 px-1 ${brandColors.textSecondary}`}>
+              {multiAgentMode
+                ? '🧠 Manager + 6 specialists collaborate to build your project'
+                : '⚡ One powerful Claude agent builds everything — great for quick tasks'}
             </div>
 
             {/* Worker Status Cards (when workers are active) */}
@@ -2863,6 +2891,17 @@ export default function CanvasMode({
                     </span>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {/* Single Agent Activity Indicator */}
+            {isGenerating && !multiAgentMode && (
+              <div className="mb-2">
+                <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-[10px] border bg-amber-500/10 border-amber-500/30 text-amber-300 animate-pulse">
+                  <span>🤖</span>
+                  <span className="font-semibold">Claude</span>
+                  <span className={`flex-1 text-right ${brandColors.textSecondary}`}>⏳ Building your project...</span>
+                </div>
               </div>
             )}
 
