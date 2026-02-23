@@ -43,9 +43,10 @@ function extractSession(req) {
     }
   }
 
-  // 3. Cookie lookup — handle duplicate cookies by taking the last value
+  // 3. Cookie lookup — collect ALL unique session cookie values
+  //    (handles cases where one cookie is stale but another is valid)
   const cookieHeader = req.headers?.cookie || '';
-  let sessionId = null;
+  const sessionIds = new Set();
 
   for (const cookie of cookieHeader.split(';')) {
     const eqIdx = cookie.indexOf('=');
@@ -53,20 +54,25 @@ function extractSession(req) {
     const name = cookie.slice(0, eqIdx).trim();
     const value = cookie.slice(eqIdx + 1).trim();
     if (name === 'sessionId' || name === 'session_id' || name === 'canvas_session' || name === 'neural_token') {
-      sessionId = value; // last wins (handles duplicates)
+      if (value) sessionIds.add(value);
     }
   }
 
   // 4. Fallback to express cookie-parser
-  if (!sessionId) {
-    sessionId =
-      req.cookies?.sessionId ||
-      req.cookies?.session_id ||
-      req.cookies?.canvas_session ||
-      req.cookies?.neural_token;
+  const parserCookies = [
+    req.cookies?.sessionId,
+    req.cookies?.session_id,
+    req.cookies?.canvas_session,
+    req.cookies?.neural_token,
+  ].filter(Boolean);
+  for (const v of parserCookies) sessionIds.add(v);
+
+  const allIds = [...sessionIds];
+  if (allIds.length > 0) {
+    return { sessionIds: allIds, sessionId: allIds[0] };
   }
 
-  return sessionId ? { sessionId } : null;
+  return null;
 }
 
 /**
@@ -125,8 +131,10 @@ export const requireAuth = async (req, res, next) => {
       return next();
     }
 
-    if (session?.sessionId) {
-      const user = await resolveUser(session.sessionId);
+    // Try all session cookie values (handles stale cookies from different auth flows)
+    const sessionIds = session?.sessionIds || (session?.sessionId ? [session.sessionId] : []);
+    for (const sid of sessionIds) {
+      const user = await resolveUser(sid);
       if (user) {
         req.userId = user.id;
         req.user = user;
@@ -160,17 +168,21 @@ export const optionalAuth = async (req, res, next) => {
       return next();
     }
 
-    if (session?.sessionId) {
-      const user = await resolveUser(session.sessionId);
+    // Try all session cookie values
+    const sessionIds = session?.sessionIds || (session?.sessionId ? [session.sessionId] : []);
+    for (const sid of sessionIds) {
+      const user = await resolveUser(sid);
       if (user) {
         req.userId = user.id;
         req.user = user;
         req.isAuthenticated = true;
         return next();
       }
+    }
 
-      // Valid cookie but no DB match — treat as guest with stable ID
-      req.userId = `guest_${session.sessionId}`;
+    // Valid cookies but no DB match — treat as guest with stable ID
+    if (sessionIds.length > 0) {
+      req.userId = `guest_${sessionIds[0]}`;
       req.isAuthenticated = false;
       return next();
     }
