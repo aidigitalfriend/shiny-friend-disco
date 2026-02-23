@@ -852,43 +852,159 @@ export async function notifyAdminNewUser(data) {
 }
 
 // =====================================================
-// UTILITY: Parse User-Agent for login alerts
+// UTILITY: Parse User-Agent & IP for login alerts
 // =====================================================
 
+/**
+ * Extract the real client IP from behind NGINX / load balancers.
+ * Priority: X-Forwarded-For → X-Real-IP → req.ip (Express trust proxy) → socket
+ */
+function getClientIp(req) {
+  let ip =
+    req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
+    req.headers['x-real-ip'] ||
+    req.ip ||  // Express respects trust proxy
+    req.socket?.remoteAddress ||
+    'Unknown';
+
+  // Strip IPv4-mapped IPv6 prefix (::ffff:1.2.3.4 → 1.2.3.4)
+  if (ip.startsWith('::ffff:')) ip = ip.slice(7);
+
+  return ip;
+}
+
+/**
+ * Check if an IP is a loopback / private address
+ */
+function isLocalIp(ip) {
+  return ['127.0.0.1', '::1', 'localhost', '0.0.0.0'].includes(ip) ||
+         ip.startsWith('10.') ||
+         ip.startsWith('192.168.') ||
+         /^172\.(1[6-9]|2\d|3[01])\./.test(ip);
+}
+
+/**
+ * Try to get geo location from IP using free ip-api.com service.
+ * Returns "City, Country" or "N/A" on failure. Non-blocking with timeout.
+ */
+async function getIpLocation(ip) {
+  if (!ip || ip === 'Unknown' || isLocalIp(ip)) {
+    return isLocalIp(ip) ? 'Local / Server' : 'N/A';
+  }
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    const res = await fetch(`http://ip-api.com/json/${ip}?fields=status,city,regionName,country`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    const data = await res.json();
+    if (data.status === 'success') {
+      const parts = [data.city, data.regionName, data.country].filter(Boolean);
+      return parts.length > 0 ? parts.join(', ') : 'N/A';
+    }
+  } catch {
+    // Timeout or network error — non-critical
+  }
+  return 'N/A';
+}
+
+/**
+ * Parse browser name + version from User-Agent string
+ */
+function parseBrowser(ua) {
+  if (!ua) return 'Unknown';
+
+  // Order matters — check specific browsers before generic ones
+  const browsers = [
+    { name: 'Samsung Internet', regex: /SamsungBrowser\/([\d.]+)/ },
+    { name: 'Opera', regex: /(?:OPR|Opera)\/([\d.]+)/ },
+    { name: 'Brave', regex: /Brave\/([\d.]+)/ },
+    { name: 'Vivaldi', regex: /Vivaldi\/([\d.]+)/ },
+    { name: 'Microsoft Edge', regex: /Edg(?:e|A|iOS)?\/([\d.]+)/ },
+    { name: 'Firefox', regex: /Firefox\/([\d.]+)/ },
+    { name: 'Chrome', regex: /Chrome\/([\d.]+)/ },
+    { name: 'Safari', regex: /Version\/([\d.]+).*Safari/ },
+    { name: 'Mobile Safari', regex: /Mobile\/\w+ Safari/ },
+  ];
+
+  for (const { name, regex } of browsers) {
+    const match = ua.match(regex);
+    if (match) return match[1] ? `${name} ${match[1]}` : name;
+  }
+
+  // Fallback for bots / tools
+  if (ua.includes('curl')) return 'curl';
+  if (ua.includes('PostmanRuntime')) return 'Postman';
+  if (ua.includes('axios')) return 'axios (API client)';
+  if (ua.includes('node-fetch') || ua.includes('undici')) return 'Node.js (server)';
+
+  return 'Unknown';
+}
+
+/**
+ * Parse operating system from User-Agent string
+ */
+function parseOS(ua) {
+  if (!ua) return 'Unknown';
+
+  // Check specific before generic
+  const systems = [
+    { name: 'iOS', regex: /(?:iPhone|iPad|iPod).*OS ([\d_]+)/ },
+    { name: 'Android', regex: /Android ([\d.]+)/ },
+    { name: 'Chrome OS', regex: /CrOS/ },
+    { name: 'macOS', regex: /Mac OS X ([\d_.]+)/ },
+    { name: 'Windows 11', regex: /Windows NT 10\.0.*Build\/(?:2[2-9]\d{3}|[3-9]\d{4})/ },
+    { name: 'Windows 10', regex: /Windows NT 10/ },
+    { name: 'Windows 8.1', regex: /Windows NT 6\.3/ },
+    { name: 'Windows 8', regex: /Windows NT 6\.2/ },
+    { name: 'Windows 7', regex: /Windows NT 6\.1/ },
+    { name: 'Windows', regex: /Windows/ },
+    { name: 'Ubuntu', regex: /Ubuntu/ },
+    { name: 'Linux', regex: /Linux/ },
+  ];
+
+  for (const { name, regex } of systems) {
+    const match = ua.match(regex);
+    if (match) {
+      if (match[1]) {
+        const ver = match[1].replace(/_/g, '.');
+        return `${name} ${ver}`;
+      }
+      return name;
+    }
+  }
+
+  return 'Unknown';
+}
+
+/**
+ * Parse device type from User-Agent string
+ */
+function parseDevice(ua) {
+  if (!ua) return 'Unknown';
+  if (/Tablet|iPad/i.test(ua)) return 'Tablet';
+  if (/Mobile|iPhone|Android.*Mobile|iPod/i.test(ua)) return 'Mobile';
+  return 'Desktop';
+}
+
 export function parseLoginDetails(req) {
-  const ua = req.get('User-Agent') || '';
-  const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
-             req.headers['x-real-ip'] ||
-             req.socket?.remoteAddress || 'Unknown';
+  const ua = req.get('User-Agent') || req.headers['user-agent'] || '';
+  const ip = getClientIp(req);
 
-  // Parse browser
-  let browser = 'Unknown';
-  if (ua.includes('Firefox')) browser = 'Firefox';
-  else if (ua.includes('Edg/')) browser = 'Microsoft Edge';
-  else if (ua.includes('Chrome') && !ua.includes('Edg')) browser = 'Chrome';
-  else if (ua.includes('Safari') && !ua.includes('Chrome')) browser = 'Safari';
-  else if (ua.includes('Opera') || ua.includes('OPR')) browser = 'Opera';
+  const browser = parseBrowser(ua);
+  const os = parseOS(ua);
+  const device = parseDevice(ua);
 
-  // Parse OS
-  let os = 'Unknown';
-  if (ua.includes('Windows NT 10')) os = 'Windows 10/11';
-  else if (ua.includes('Windows')) os = 'Windows';
-  else if (ua.includes('Mac OS X')) os = 'macOS';
-  else if (ua.includes('Linux')) os = 'Linux';
-  else if (ua.includes('Android')) os = 'Android';
-  else if (ua.includes('iOS') || ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
-
-  // Parse device
-  let device = 'Desktop';
-  if (ua.includes('Mobile') || ua.includes('Android') || ua.includes('iPhone')) device = 'Mobile';
-  else if (ua.includes('Tablet') || ua.includes('iPad')) device = 'Tablet';
+  // Fetch geo location async — returns promise; callers can await or fire-and-forget
+  const locationPromise = getIpLocation(ip);
 
   return {
-    ip,
+    ip: isLocalIp(ip) ? `${ip} (local)` : ip,
     browser,
     os,
     device,
-    location: 'N/A',
+    location: 'Resolving...',
     time: new Date().toLocaleString('en-US', {
       weekday: 'long',
       year: 'numeric',
@@ -897,9 +1013,26 @@ export function parseLoginDetails(req) {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
+      timeZone: 'UTC',
       timeZoneName: 'short',
     }),
+    _locationPromise: locationPromise,
   };
+}
+
+/**
+ * Async version — resolves geo before returning.
+ * Use: const details = await parseLoginDetailsAsync(req);
+ */
+export async function parseLoginDetailsAsync(req) {
+  const details = parseLoginDetails(req);
+  try {
+    details.location = await details._locationPromise;
+  } catch {
+    details.location = 'N/A';
+  }
+  delete details._locationPromise;
+  return details;
 }
 
 // Keep backward compatibility for legacy template callers

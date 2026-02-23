@@ -19,7 +19,7 @@ import {
   sendLoginAlertEmail,
   sendPasswordResetEmail,
   sendPasswordChangedEmail,
-  parseLoginDetails,
+  parseLoginDetailsAsync,
   notifyAdminNewUser,
 } from '../services/email.js';
 
@@ -495,10 +495,9 @@ router.post('/verify-2fa', async (req, res) => {
     setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
 
     // Send login alert after 2FA verification (non-blocking)
-    const loginDetails = parseLoginDetails(req);
-    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(err =>
-      console.error('[EMAIL] Login alert (2FA) failed:', err.message)
-    );
+    parseLoginDetailsAsync(req).then(loginDetails =>
+      sendLoginAlertEmail(user.email, user.name, loginDetails)
+    ).catch(err => console.error('[EMAIL] Login alert (2FA) failed:', err.message));
 
     res.json({
       success: true,
@@ -589,10 +588,9 @@ router.post('/verify-login-otp', async (req, res) => {
     setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
 
     // Send login alert email (non-blocking)
-    const loginDetails = parseLoginDetails(req);
-    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(err =>
-      console.error('[EMAIL] Login alert (OTP) failed:', err.message)
-    );
+    parseLoginDetailsAsync(req).then(loginDetails =>
+      sendLoginAlertEmail(user.email, user.name, loginDetails)
+    ).catch(err => console.error('[EMAIL] Login alert (OTP) failed:', err.message));
 
     // Send welcome email on first ever login
     const timeSinceCreation = Date.now() - new Date(user.createdAt).getTime();
@@ -1140,8 +1138,9 @@ router.get('/google/callback', async (req, res) => {
     console.log(`✅ Google OAuth: ${user.email} logged in (${user.id})`);
 
     // Send login alert (and welcome if new user) — non-blocking
-    const loginDetails = parseLoginDetails(req);
-    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(() => {});
+    parseLoginDetailsAsync(req).then(loginDetails =>
+      sendLoginAlertEmail(user.email, user.name, loginDetails)
+    ).catch(() => {});
     if (isNewUser) {
       sendWelcomeEmail(user.email, user.name).catch(() => {});
       notifyAdminNewUser({ name: user.name, email: user.email }).catch(() => {});
@@ -1333,8 +1332,9 @@ router.get('/github/callback', async (req, res) => {
     console.log(`✅ GitHub OAuth: ${user.email} logged in (${user.id})`);
 
     // Send login alert (and welcome if new user) — non-blocking
-    const loginDetails = parseLoginDetails(req);
-    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(() => {});
+    parseLoginDetailsAsync(req).then(loginDetails =>
+      sendLoginAlertEmail(user.email, user.name, loginDetails)
+    ).catch(() => {});
     if (isNewUser) {
       sendWelcomeEmail(user.email, user.name).catch(() => {});
       notifyAdminNewUser({ name: user.name, email: user.email }).catch(() => {});
@@ -1508,8 +1508,9 @@ router.get('/yahoo/callback', async (req, res) => {
     console.log(`✅ Yahoo OAuth: ${user.email} logged in (${user.id})`);
 
     // Send login alert (and welcome if new user) — non-blocking
-    const loginDetails = parseLoginDetails(req);
-    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(() => {});
+    parseLoginDetailsAsync(req).then(loginDetails =>
+      sendLoginAlertEmail(user.email, user.name, loginDetails)
+    ).catch(() => {});
     if (isNewUser) {
       sendWelcomeEmail(user.email, user.name).catch(() => {});
       notifyAdminNewUser({ name: user.name, email: user.email }).catch(() => {});
@@ -1677,8 +1678,9 @@ router.get('/microsoft/callback', async (req, res) => {
     console.log(`✅ Microsoft OAuth: ${user.email} logged in (${user.id})`);
 
     // Send login alert (and welcome if new user) — non-blocking
-    const loginDetails = parseLoginDetails(req);
-    sendLoginAlertEmail(user.email, user.name, loginDetails).catch(() => {});
+    parseLoginDetailsAsync(req).then(loginDetails =>
+      sendLoginAlertEmail(user.email, user.name, loginDetails)
+    ).catch(() => {});
     if (isNewUser) {
       sendWelcomeEmail(user.email, user.name).catch(() => {});
       notifyAdminNewUser({ name: user.name, email: user.email }).catch(() => {});
