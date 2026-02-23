@@ -96,6 +96,17 @@ export const requireAuth = async (req, res, next) => {
   try {
     const session = extractSession(req);
 
+    // Debug: log auth attempts for canvas routes
+    if (req.path?.includes('canvas') || req.path?.includes('orchestrate')) {
+      console.log('[Auth Debug]', req.method, req.path, {
+        hasSession: !!session,
+        sessionUserId: session?.userId,
+        sessionId: session?.sessionId ? session.sessionId.substring(0, 12) + '...' : null,
+        cookies: Object.keys(req.cookies || {}),
+        hasCookieHeader: !!req.headers?.cookie,
+      });
+    }
+
     if (session?.userId) {
       req.userId = session.userId;
       req.isAuthenticated = true;
