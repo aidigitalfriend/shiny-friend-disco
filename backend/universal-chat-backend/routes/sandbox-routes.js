@@ -1,6 +1,5 @@
 /**
  * SANDBOX ROUTES - ECS Fargate Container Lifecycle Management
- * (Universal Chat Backend — requires subscription)
  *
  * Manages cloud sandbox containers for live code execution:
  * - Start/stop sandbox containers (ECS tasks)
@@ -20,7 +19,7 @@ import {
   ListTasksCommand,
 } from '@aws-sdk/client-ecs';
 import { requireAuth } from '../lib/auth-middleware.js';
-import { requireSubscription } from '../lib/plan-middleware.js';
+import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
 
 const router = express.Router();
 
@@ -76,10 +75,16 @@ setInterval(async () => {
 // HELPERS
 // ============================================
 
+/**
+ * Generate a unique session ID
+ */
 function generateSessionId() {
   return `sandbox-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 }
 
+/**
+ * Run a new ECS Fargate task
+ */
 async function startSandboxTask(sessionId) {
   const command = new RunTaskCommand({
     cluster: ECS_CONFIG.cluster,
@@ -103,7 +108,7 @@ async function startSandboxTask(sessionId) {
     },
     tags: [
       { key: 'sandbox-session', value: sessionId },
-      { key: 'app', value: 'onelastai-universal-chat' },
+      { key: 'app', value: 'onelastai' },
     ],
   });
 
@@ -124,26 +129,45 @@ async function startSandboxTask(sessionId) {
   };
 }
 
+/**
+ * Stop an ECS task
+ */
 async function stopSandboxTask(taskArn) {
   const command = new StopTaskCommand({
     cluster: ECS_CONFIG.cluster,
     task: taskArn,
     reason: 'Sandbox session ended',
   });
+
   return ecsClient.send(command);
 }
 
+/**
+ * Describe task(s) to get status and network info
+ */
 async function describeTasks(taskArns) {
   if (!taskArns.length) return [];
+
   const command = new DescribeTasksCommand({
     cluster: ECS_CONFIG.cluster,
     tasks: taskArns,
   });
+
   const result = await ecsClient.send(command);
   return result.tasks || [];
 }
 
+/**
+ * Extract public IP from a task's network attachments
+ */
 function getPublicIp(task) {
+  const eni = task.attachments?.find(
+    (a) => a.type === 'ElasticNetworkInterface'
+  );
+  if (!eni) return null;
+
+  const detail = eni.details?.find((d) => d.name === 'networkInterfaceId');
+  // Public IP is in the container's networkInterfaces
   for (const container of task.containers || []) {
     for (const ni of container.networkInterfaces || []) {
       if (ni.publicIpv4Address) return ni.publicIpv4Address;
@@ -152,6 +176,9 @@ function getPublicIp(task) {
   return null;
 }
 
+/**
+ * Wait for task to reach RUNNING state with public IP
+ */
 async function waitForTask(taskArn, maxWaitMs = 120000) {
   const startTime = Date.now();
   const pollInterval = 3000;
@@ -170,7 +197,9 @@ async function waitForTask(taskArn, maxWaitMs = 120000) {
 
     if (task.lastStatus === 'RUNNING') {
       const publicIp = getPublicIp(task);
-      if (publicIp) return { publicIp, task };
+      if (publicIp) {
+        return { publicIp, task };
+      }
     }
 
     await new Promise((resolve) => setTimeout(resolve, pollInterval));
@@ -180,21 +209,30 @@ async function waitForTask(taskArn, maxWaitMs = 120000) {
 }
 
 // ============================================
-// ROUTES — requireAuth + requireSubscription
+// ROUTES
 // ============================================
 
-router.post('/start', requireAuth, requireSubscription, async (req, res) => {
+/**
+ * POST /api/sandbox/start
+ * Start a new sandbox container
+ *
+ * Body: { userId?, projectId? }
+ * Returns: { sessionId, status }
+ */
+router.post('/start', requireAuth, requireAnyCanvasPlan, async (req, res) => {
   try {
     const { userId, projectId } = req.body;
     const sessionId = generateSessionId();
 
     console.log(`[Sandbox] Starting new sandbox: ${sessionId}`);
 
-    const { taskArn } = await startSandboxTask(sessionId);
+    // Start ECS task
+    const { taskArn, status } = await startSandboxTask(sessionId);
 
+    // Register in memory
     sandboxRegistry.set(sessionId, {
       taskArn,
-      userId: userId || req.userId || 'anonymous',
+      userId: userId || 'anonymous',
       projectId: projectId || null,
       status: 'PROVISIONING',
       publicIp: null,
@@ -202,19 +240,27 @@ router.post('/start', requireAuth, requireSubscription, async (req, res) => {
       lastActivity: Date.now(),
     });
 
+    // Return immediately — client will poll /status
     res.json({
       success: true,
       message: 'Sandbox is starting',
-      data: { sessionId, status: 'PROVISIONING', taskArn },
+      data: {
+        sessionId,
+        status: 'PROVISIONING',
+        taskArn,
+      },
     });
 
+    // Background: wait for running + update registry
     waitForTask(taskArn)
       .then(({ publicIp }) => {
         const sandbox = sandboxRegistry.get(sessionId);
         if (sandbox) {
           sandbox.status = 'RUNNING';
           sandbox.publicIp = publicIp;
-          console.log(`[Sandbox] ${sessionId} is RUNNING at ${publicIp}:${ECS_CONFIG.containerPort}`);
+          console.log(
+            `[Sandbox] ${sessionId} is RUNNING at ${publicIp}:${ECS_CONFIG.containerPort}`
+          );
         }
       })
       .catch((err) => {
@@ -227,21 +273,34 @@ router.post('/start', requireAuth, requireSubscription, async (req, res) => {
       });
   } catch (error) {
     console.error('[Sandbox] Start error:', error);
-    res.status(500).json({ success: false, message: 'Failed to start sandbox', error: error.message });
+    res.status(500).json({
+      success: false,
+      message: 'Failed to start sandbox',
+      error: error.message,
+    });
   }
 });
 
+/**
+ * GET /api/sandbox/status/:sessionId
+ * Get sandbox status and connection URL
+ */
 router.get('/status/:sessionId', requireAuth, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const sandbox = sandboxRegistry.get(sessionId);
 
     if (!sandbox) {
-      return res.status(404).json({ success: false, message: 'Sandbox not found' });
+      return res.status(404).json({
+        success: false,
+        message: 'Sandbox not found',
+      });
     }
 
+    // Update last activity
     sandbox.lastActivity = Date.now();
 
+    // If we still don't have IP, try to fetch from ECS
     if (sandbox.status === 'PROVISIONING' && sandbox.taskArn) {
       try {
         const tasks = await describeTasks([sandbox.taskArn]);
@@ -257,11 +316,14 @@ router.get('/status/:sessionId', requireAuth, async (req, res) => {
             sandbox.status = 'STOPPED';
             sandbox.error = task.stoppedReason || 'Task stopped';
           } else {
-            sandbox.status = task.lastStatus;
+            sandbox.status = task.lastStatus; // PENDING, etc.
           }
         }
       } catch (err) {
-        console.error(`[Sandbox] Status check error for ${sessionId}:`, err.message);
+        console.error(
+          `[Sandbox] Status check error for ${sessionId}:`,
+          err.message
+        );
       }
     }
 
@@ -277,40 +339,67 @@ router.get('/status/:sessionId', requireAuth, async (req, res) => {
       data.publicIp = sandbox.publicIp;
     }
 
-    if (sandbox.error) data.error = sandbox.error;
+    if (sandbox.error) {
+      data.error = sandbox.error;
+    }
 
     res.json({ success: true, data });
   } catch (error) {
     console.error('[Sandbox] Status error:', error);
-    res.status(500).json({ success: false, message: 'Failed to get sandbox status' });
+    res.status(500).json({
+      success: false,
+      message: 'Failed to get sandbox status',
+    });
   }
 });
 
+/**
+ * POST /api/sandbox/stop/:sessionId
+ * Stop a sandbox container
+ */
 router.post('/stop/:sessionId', requireAuth, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const sandbox = sandboxRegistry.get(sessionId);
 
     if (!sandbox) {
-      return res.status(404).json({ success: false, message: 'Sandbox not found' });
+      return res.status(404).json({
+        success: false,
+        message: 'Sandbox not found',
+      });
     }
 
-    if (sandbox.taskArn) await stopSandboxTask(sandbox.taskArn);
+    if (sandbox.taskArn) {
+      await stopSandboxTask(sandbox.taskArn);
+    }
 
     sandbox.status = 'STOPPED';
     sandboxRegistry.delete(sessionId);
 
     console.log(`[Sandbox] Stopped: ${sessionId}`);
-    res.json({ success: true, message: 'Sandbox stopped', data: { sessionId, status: 'STOPPED' } });
+
+    res.json({
+      success: true,
+      message: 'Sandbox stopped',
+      data: { sessionId, status: 'STOPPED' },
+    });
   } catch (error) {
     console.error('[Sandbox] Stop error:', error);
-    res.status(500).json({ success: false, message: 'Failed to stop sandbox' });
+    res.status(500).json({
+      success: false,
+      message: 'Failed to stop sandbox',
+    });
   }
 });
 
+/**
+ * GET /api/sandbox/list
+ * List all active sandboxes (admin)
+ */
 router.get('/list', requireAuth, async (req, res) => {
   try {
     const sandboxes = [];
+
     for (const [sessionId, sandbox] of sandboxRegistry.entries()) {
       sandboxes.push({
         sessionId,
@@ -318,37 +407,70 @@ router.get('/list', requireAuth, async (req, res) => {
         userId: sandbox.userId,
         projectId: sandbox.projectId,
         publicIp: sandbox.publicIp,
-        url: sandbox.publicIp ? `http://${sandbox.publicIp}:${ECS_CONFIG.containerPort}` : null,
+        url: sandbox.publicIp
+          ? `http://${sandbox.publicIp}:${ECS_CONFIG.containerPort}`
+          : null,
         createdAt: new Date(sandbox.createdAt).toISOString(),
         uptime: Math.floor((Date.now() - sandbox.createdAt) / 1000),
         lastActivity: new Date(sandbox.lastActivity).toISOString(),
       });
     }
-    res.json({ success: true, data: { count: sandboxes.length, sandboxes } });
+
+    res.json({
+      success: true,
+      data: {
+        count: sandboxes.length,
+        sandboxes,
+      },
+    });
   } catch (error) {
     console.error('[Sandbox] List error:', error);
-    res.status(500).json({ success: false, message: 'Failed to list sandboxes' });
+    res.status(500).json({
+      success: false,
+      message: 'Failed to list sandboxes',
+    });
   }
 });
 
+/**
+ * POST /api/sandbox/proxy/:sessionId/{*path}
+ * Proxy a request to the running sandbox container
+ *
+ * Example: POST /api/sandbox/proxy/sandbox-123/files/write
+ *   -> proxied to http://<container-ip>:3000/files/write
+ */
 router.all('/proxy/:sessionId/{*path}', async (req, res) => {
   try {
     const { sessionId } = req.params;
     const sandbox = sandboxRegistry.get(sessionId);
 
-    if (!sandbox) return res.status(404).json({ success: false, message: 'Sandbox not found' });
-    if (sandbox.status !== 'RUNNING' || !sandbox.publicIp) {
-      return res.status(503).json({ success: false, message: `Sandbox is not ready (status: ${sandbox.status})` });
+    if (!sandbox) {
+      return res.status(404).json({
+        success: false,
+        message: 'Sandbox not found',
+      });
     }
 
+    if (sandbox.status !== 'RUNNING' || !sandbox.publicIp) {
+      return res.status(503).json({
+        success: false,
+        message: `Sandbox is not ready (status: ${sandbox.status})`,
+      });
+    }
+
+    // Update activity
     sandbox.lastActivity = Date.now();
 
+    // Build target URL — strip /proxy/:sessionId from path
     const targetPath = req.params.path || '';
     const targetUrl = `http://${sandbox.publicIp}:${ECS_CONFIG.containerPort}/${targetPath}`;
 
+    // Forward request to sandbox container
     const fetchOptions = {
       method: req.method,
-      headers: { 'Content-Type': req.headers['content-type'] || 'application/json' },
+      headers: {
+        'Content-Type': req.headers['content-type'] || 'application/json',
+      },
     };
 
     if (['POST', 'PUT', 'PATCH'].includes(req.method) && req.body) {
@@ -367,23 +489,37 @@ router.all('/proxy/:sessionId/{*path}', async (req, res) => {
     }
   } catch (error) {
     console.error('[Sandbox] Proxy error:', error);
-    res.status(502).json({ success: false, message: 'Failed to reach sandbox container', error: error.message });
+    res.status(502).json({
+      success: false,
+      message: 'Failed to reach sandbox container',
+      error: error.message,
+    });
   }
 });
 
-router.post('/exec/:sessionId', requireAuth, requireSubscription, async (req, res) => {
+/**
+ * POST /api/sandbox/exec/:sessionId
+ * Execute a command in the sandbox
+ *
+ * Body: { command: "npm install express" }
+ */
+router.post('/exec/:sessionId', requireAuth, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const { command } = req.body;
     const sandbox = sandboxRegistry.get(sessionId);
 
     if (!sandbox || sandbox.status !== 'RUNNING' || !sandbox.publicIp) {
-      return res.status(404).json({ success: false, message: 'Sandbox not found or not running' });
+      return res.status(404).json({
+        success: false,
+        message: 'Sandbox not found or not running',
+      });
     }
 
     sandbox.lastActivity = Date.now();
 
     const targetUrl = `http://${sandbox.publicIp}:${ECS_CONFIG.containerPort}/exec`;
+
     const response = await fetch(targetUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -394,32 +530,51 @@ router.post('/exec/:sessionId', requireAuth, requireSubscription, async (req, re
     res.status(response.status).json(data);
   } catch (error) {
     console.error('[Sandbox] Exec error:', error);
-    res.status(502).json({ success: false, message: 'Failed to execute command in sandbox', error: error.message });
+    res.status(502).json({
+      success: false,
+      message: 'Failed to execute command in sandbox',
+      error: error.message,
+    });
   }
 });
 
+/**
+ * GET /api/sandbox/preview/:sessionId
+ * Get preview URL for sandbox's running dev server
+ */
 router.get('/preview/:sessionId', requireAuth, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const sandbox = sandboxRegistry.get(sessionId);
 
     if (!sandbox || sandbox.status !== 'RUNNING' || !sandbox.publicIp) {
-      return res.status(404).json({ success: false, message: 'Sandbox not found or not running' });
+      return res.status(404).json({
+        success: false,
+        message: 'Sandbox not found or not running',
+      });
     }
 
     sandbox.lastActivity = Date.now();
 
+    // Fetch preview info from sandbox
     const targetUrl = `http://${sandbox.publicIp}:${ECS_CONFIG.containerPort}/preview`;
     const response = await fetch(targetUrl);
     const data = await response.json();
 
-    if (data.url) data.url = data.url.replace('localhost', sandbox.publicIp);
+    // Replace localhost references with public IP
+    if (data.url) {
+      data.url = data.url.replace('localhost', sandbox.publicIp);
+    }
     data.sandboxUrl = `http://${sandbox.publicIp}:${ECS_CONFIG.containerPort}`;
 
     res.json({ success: true, data });
   } catch (error) {
     console.error('[Sandbox] Preview error:', error);
-    res.status(502).json({ success: false, message: 'Failed to get preview', error: error.message });
+    res.status(502).json({
+      success: false,
+      message: 'Failed to get preview',
+      error: error.message,
+    });
   }
 });
 
