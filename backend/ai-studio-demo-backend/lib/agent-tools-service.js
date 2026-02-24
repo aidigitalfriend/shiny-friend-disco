@@ -9549,7 +9549,7 @@ export async function llmChat(messages, model = 'auto', options = {}, userId = '
     }
 
     // Fallback: direct fetch to internal chat API
-    const chatResponse = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3005'}/api/chat/simple`, {
+    const chatResponse = await fetch(`${BACKEND_API_URL}/api/chat/simple`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages, model, ...options }),

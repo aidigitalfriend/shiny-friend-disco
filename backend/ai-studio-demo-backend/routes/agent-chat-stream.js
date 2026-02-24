@@ -1,6 +1,8 @@
 import express from 'express';
 import { verifyRequestAsync } from '../lib/auth-middleware.js';
 import { TOOL_DEFINITIONS, executeToolCall, getToolsForOpenAI } from '../lib/agent-tools-service.js';
+import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
+import { buildAgentSystemMessage } from '../lib/personality-integration.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // CORE TOOLS — Curated subset sent to AI models (~28 tools ≈ 5-7K tokens)
@@ -54,47 +56,80 @@ console.log(`[chat-stream] Core tools loaded: ${CORE_TOOLS.length} of ${TOOL_DEF
 const router = express.Router();
 
 // ═══════════════════════════════════════════════════════════════════
-// STRICT PROMPTS CACHE - Fetch from backend (single source of truth)
-// agent-strict-prompts.js is the ONLY source for agent personalities
+// STRICT PROMPTS — LOCAL (self-contained, no cross-backend fetch)
+// agent-strict-prompts.js + personality-integration.js are imported
+// directly from ../lib/ — no dependency on port 3005
 // ═══════════════════════════════════════════════════════════════════
-const BACKEND_API_URL = process.env.BACKEND_API_URL || 'http://localhost:3005';
 
-// AgentPromptConfig: { systemPrompt: string, temperature: number }
+const TOOL_CAPABILITIES_BLOCK = `
 
+TOOL CAPABILITIES (188 tools across 24 categories):
+You have access to real tools that you can use when appropriate. The system will present these tools to you and you decide when to call them based on the user's request.
+
+**Core Utilities:** web_search, fetch_url, execute_code, calculate, get_current_time, get_weather, generate_video, http_request, fetch_webpage, run_command
+**Document Parsing:** parse_pdf, parse_docx, parse_csv, parse_json, parse_markdown, parse_html, transcribe_audio
+**Image Processing:** image_create, image_transform, image_convert, image_compose, image_filter, image_analyze, image_batch, image_background, image_face, image_ai, image_export, image_ocr, generate_image
+**Video Processing:** video_transform, video_convert, video_analyze, video_overlay, video_filter, video_audio, video_ai, video_batch
+**Archive/ZIP:** archive_core, archive_edit, archive_structure, archive_security, archive_bulk, archive_convert, archive_intelligence, archive_deploy
+**Developer Tools:** dev_filesystem, dev_search, dev_intelligence, dev_debug, dev_test, dev_git, dev_npm, dev_docker
+**Web & Frontend:** web_analyze, web_scaffold, web_optimize, web_transform, web_screenshot, web_lighthouse, web_scrape
+**Database:** db_query, db_schema, db_backup, db_migrate, db_analyze, db_connect
+**API & Integrations:** api_request, api_mock, api_document, api_test, api_transform, webhook_listen, sdk_generate
+**AI & ML:** llm_chat, llm_embed, llm_finetune, ml_train, ml_predict
+**Security:** crypto_hash, crypto_encrypt, crypto_sign, scan_secrets, scan_malware, auth_generate
+**Agent Intelligence:** agent_memory, agent_safety, agent_ui, agent_control, editor_select, save_context, recall_context
+**File System:** create_file, read_file, modify_file, write_file, delete_file, list_files, file_exists, create_folder, list_folders, move_file, copy_file, rename_file, zip_files, unzip_files, get_project_tree, file_watch, sync_files
+**Content & Markdown:** markdown_convert, markdown_validate, markdown_generate, markdown_toc, markdown_format
+**Analytics & Monitoring:** analytics_track, analytics_dashboard, log_parse, monitor_health, telemetry_send
+**Convenience:** think_step_by_step, generate_code, debug_code, summarize_file, search_in_files, find_file_by_name, get_symbols, git_status, git_log, read_json, create_zip, list_zip_contents, extract_zip
+**Finance & Accounting:** invoice_generate, expense_track, budget_plan, financial_report, tax_calculate, currency_convert, payment_process
+**Project Management:** project_create, task_manage, milestone_track, gantt_generate, sprint_plan, resource_allocate, deadline_track
+**Communication & Email:** email_draft, email_template, newsletter_create, notification_send, sms_send, calendar_manage, meeting_schedule
+**CRM & Sales:** lead_track, pipeline_manage, deal_forecast, customer_profile, sales_report, proposal_generate, contract_draft
+**HR & Recruiting:** resume_parse, job_post, interview_schedule, employee_onboard, payroll_calculate, performance_review, org_chart
+**Legal & Compliance:** contract_analyze, compliance_check, nda_generate, terms_generate, privacy_audit, regulatory_report, ip_search
+**Marketing & SEO:** seo_audit, keyword_research, social_post, campaign_track, ab_test, brand_monitor, content_calendar
+**Data & BI:** data_visualize, report_generate, kpi_dashboard, data_export, pivot_table, trend_analyze, forecast_model
+
+TOOL USAGE RULES:
+- Use tools when the task requires them — don't just talk about doing things, actually DO them
+- When generate_image returns a URL, include it as: ![description](url)
+- When file operations return download URLs, include them as: [filename](url)
+- You CAN create images, search the web, run code, manage files, query databases, hash data, parse documents, run tests, and much more — these are real capabilities, not pretend
+- Never say "I can't do that" for tasks covered by your tools
+- Never suggest external websites (Canva, Photoshop, etc.) for things your tools can do`;
+
+// Build prompts data locally — same logic as main backend's /api/agent/prompts endpoint
+function buildLocalAgentPrompts() {
+  const data = {};
+  for (const [agentId] of Object.entries(STRICT_AGENT_PROMPTS)) {
+    const fullSystemPrompt = buildAgentSystemMessage(agentId, '');
+    data[agentId] = {
+      systemPrompt: fullSystemPrompt + TOOL_CAPABILITIES_BLOCK,
+      temperature: AGENT_TEMPERATURES[agentId] || 0.7,
+    };
+  }
+  return data;
+}
+
+// Cache the built prompts (rebuild every 5 minutes for hot-reload safety)
 let cachedStrictPrompts = null;
 let strictPromptsCacheTimestamp = 0;
 const STRICT_PROMPTS_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-async function fetchStrictAgentPrompts() {
+function getStrictAgentPrompts() {
   const now = Date.now();
-  if (
-    cachedStrictPrompts &&
-    now - strictPromptsCacheTimestamp < STRICT_PROMPTS_CACHE_TTL
-  ) {
+  if (cachedStrictPrompts && now - strictPromptsCacheTimestamp < STRICT_PROMPTS_CACHE_TTL) {
     return cachedStrictPrompts;
   }
-  try {
-    const response = await fetch(`${BACKEND_API_URL}/api/agent/prompts`, {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    if (response.ok) {
-      const data = await response.json();
-      if (data.success && data.data) {
-        cachedStrictPrompts = data.data;
-        strictPromptsCacheTimestamp = now;
-        console.log('[chat-stream] Loaded STRICT_AGENT_PROMPTS from backend');
-        return cachedStrictPrompts;
-      }
-    }
-  } catch (error) {
-    console.error('[chat-stream] Failed to fetch STRICT_AGENT_PROMPTS:', error);
-  }
-  return cachedStrictPrompts || {};
+  cachedStrictPrompts = buildLocalAgentPrompts();
+  strictPromptsCacheTimestamp = now;
+  console.log('[chat-stream] Built STRICT_AGENT_PROMPTS locally (self-contained)');
+  return cachedStrictPrompts;
 }
 
-async function getStrictPromptForAgent(agentId) {
-  const prompts = await fetchStrictAgentPrompts();
+function getStrictPromptForAgent(agentId) {
+  const prompts = getStrictAgentPrompts();
   return prompts[agentId] || null;
 }
 

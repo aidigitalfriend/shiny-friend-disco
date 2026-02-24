@@ -35,6 +35,10 @@ import canvasRouter from './canvas-routes.js';
 import canvasDeployRouter from './canvas-deploy-routes.js';
 import canvasProjectRouter from './canvas-project-routes.js';
 
+// Agent Strict Prompts (local — self-contained)
+import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
+import { buildAgentSystemMessage } from '../lib/personality-integration.js';
+
 const router = express.Router();
 
 // ============================================
@@ -158,6 +162,22 @@ router.use('/canvas', canvasDeployRouter);
 
 router.use('/canvas-projects', apiLimiter);
 router.use('/canvas-projects', canvasProjectRouter);
+
+// ============================================
+// AGENT PROMPTS (local — self-contained)
+// ============================================
+
+router.get('/agent/prompts', (req, res) => {
+  const data = {};
+  for (const [agentId] of Object.entries(STRICT_AGENT_PROMPTS)) {
+    const fullSystemPrompt = buildAgentSystemMessage(agentId, '');
+    data[agentId] = {
+      systemPrompt: fullSystemPrompt,
+      temperature: AGENT_TEMPERATURES[agentId] || 0.7,
+    };
+  }
+  res.json({ success: true, data });
+});
 
 // ============================================
 // ERROR HANDLING
