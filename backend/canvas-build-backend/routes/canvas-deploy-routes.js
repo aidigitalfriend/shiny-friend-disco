@@ -991,4 +991,93 @@ function mapFramework(fw) {
   return valid.includes(fw) ? fw : 'html';
 }
 
+// ============================================
+// DEPLOYMENT STATUS & UNDEPLOY ROUTES
+// ============================================
+
+/**
+ * GET /api/canvas/deploy/:deploymentId/status
+ * Get deployment status by ID
+ */
+router.get('/deploy/:deploymentId/status', requireAuth, async (req, res) => {
+  try {
+    const { deploymentId } = req.params;
+
+    const deployment = await prisma.canvasDeployment.findFirst({
+      where: { id: deploymentId },
+      include: { project: { select: { userId: true, name: true } } },
+    }).catch(() => null);
+
+    if (!deployment) {
+      return res.status(404).json({ success: false, error: 'Deployment not found' });
+    }
+
+    // Verify ownership
+    if (deployment.project?.userId !== req.userId) {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    res.json({
+      success: true,
+      deployment: {
+        id: deployment.id,
+        status: deployment.status,
+        url: deployment.url,
+        subdomain: deployment.subdomain,
+        type: deployment.type,
+        deployedAt: deployment.deployedAt,
+        createdAt: deployment.createdAt,
+        updatedAt: deployment.updatedAt,
+        projectName: deployment.project?.name,
+      },
+    });
+  } catch (error) {
+    console.error('[CanvasDeploy] Get status error:', error);
+    res.status(500).json({ success: false, error: 'Failed to get deployment status' });
+  }
+});
+
+/**
+ * DELETE /api/canvas/deploy/:deploymentId
+ * Undeploy / stop a deployment
+ */
+router.delete('/deploy/:deploymentId', requireAuth, async (req, res) => {
+  try {
+    const { deploymentId } = req.params;
+
+    const deployment = await prisma.canvasDeployment.findFirst({
+      where: { id: deploymentId },
+      include: { project: { select: { userId: true } } },
+    }).catch(() => null);
+
+    if (!deployment) {
+      return res.status(404).json({ success: false, error: 'Deployment not found' });
+    }
+
+    // Verify ownership
+    if (deployment.project?.userId !== req.userId) {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    // Update deployment status to stopped
+    await prisma.canvasDeployment.update({
+      where: { id: deploymentId },
+      data: { status: 'stopped', updatedAt: new Date() },
+    }).catch(() => null);
+
+    // Update project status
+    if (deployment.projectId) {
+      await prisma.canvasProject.update({
+        where: { id: deployment.projectId },
+        data: { status: 'stopped', updatedAt: new Date() },
+      }).catch(() => null);
+    }
+
+    res.json({ success: true, message: 'Deployment stopped' });
+  } catch (error) {
+    console.error('[CanvasDeploy] Undeploy error:', error);
+    res.status(500).json({ success: false, error: 'Failed to stop deployment' });
+  }
+});
+
 export default router;
