@@ -207,7 +207,7 @@ function getDemoRequestUserEmail(data: { name: string; date: string; time: strin
       </p>
       
       <div style="text-align: center;">
-        <a href="https://onelastai.co/agents" class="btn">Explore AI Agents →</a>
+        <a href="https://chat.onelastai.co/agents" class="btn">Explore AI Agents →</a>
       </div>
     </div>
     <div class="footer">

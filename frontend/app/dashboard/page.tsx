@@ -439,7 +439,7 @@ function DashboardContent() {
                       <strong>{subscriptionSuccess.plan}</strong> plan.
                     </p>
                     <Link
-                      href={subscriptionSuccess.slug === 'gencraft-pro' ? '/canvas-app/' : `/agents/${subscriptionSuccess.slug}`}
+                      href={subscriptionSuccess.slug === 'gencraft-pro' ? 'https://app.onelastai.co/' : `https://chat.onelastai.co/agents/${subscriptionSuccess.slug}`}
                       className="inline-flex items-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
                     >
                       Start Chatting <ArrowRight className="w-4 h-4 ml-2" />
@@ -743,7 +743,7 @@ function DashboardContent() {
                 ) : (
                   <div className="text-center py-8 text-neural-500">
                     <p className="text-sm">No agent subscriptions yet.</p>
-                    <Link href="/agents" className="text-brand-600 hover:underline text-sm mt-2 inline-block">
+                    <Link href="https://chat.onelastai.co/agents" className="text-brand-600 hover:underline text-sm mt-2 inline-block">
                       Browse available agents →
                     </Link>
                   </div>
@@ -1042,7 +1042,7 @@ function DashboardContent() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Link
-                href="/agents"
+                href="https://chat.onelastai.co/agents"
                 className="flex items-center p-4 bg-brand-50 rounded-lg hover:bg-brand-100 transition-colors group"
               >
                 <span className="text-2xl mr-3">🤖</span>

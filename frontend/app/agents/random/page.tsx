@@ -63,7 +63,7 @@ export default function RandomAgent() {
 
         if (data.hasAccess) {
           // User has subscription, go to agent chat
-          router.push(`/agents/${randomAgent.slug}`);
+          window.location.href = `https://chat.onelastai.co/agents/${randomAgent.slug}`;
         } else {
           // No subscription, go to subscribe page
           router.push(

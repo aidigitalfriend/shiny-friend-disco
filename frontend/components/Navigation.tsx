@@ -23,7 +23,7 @@ export default function Navigation() {
 
   const navigation = [
     { name: 'Home', href: '/', icon: HomeIcon },
-    { name: 'AI Agents', href: '/agents', icon: UserGroupIcon },
+    { name: 'AI Agents', href: 'https://chat.onelastai.co/agents', icon: UserGroupIcon },
     { name: 'Dev Tools', href: '/tools', icon: WrenchScrewdriverIcon },
     { name: 'Dark Theme', href: '/dark-theme', icon: CpuChipIcon },
     { name: 'IP Info', href: '/ip-info', icon: GlobeAltIcon },

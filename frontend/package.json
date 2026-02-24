@@ -18,7 +18,6 @@
     "test:report": "playwright show-report"
   },
   "dependencies": {
-    "@onelastai/database": "file:../packages/database",
     "@anthropic-ai/sdk": "^0.71.2",
     "@aws-sdk/client-s3": "^3.964.0",
     "@aws-sdk/s3-request-presigner": "^3.964.0",
@@ -29,6 +28,7 @@
     "@mistralai/mistralai": "^1.11.0",
     "@monaco-editor/react": "^4.7.0",
     "@next/bundle-analyzer": "^16.1.1",
+    "@onelastai/database": "file:../packages/database",
     "@playwright/test": "^1.57.0",
     "@prisma/client": "^6.19.2",
     "@radix-ui/react-avatar": "^1.1.11",
@@ -157,7 +157,7 @@
     "@types/nodemailer": "^7.0.5",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "autoprefixer": "^10.4.23",
+    "autoprefixer": "^10.4.24",
     "cross-env": "^10.1.0",
     "eslint": "^9.39.2",
     "eslint-config-next": "^16",

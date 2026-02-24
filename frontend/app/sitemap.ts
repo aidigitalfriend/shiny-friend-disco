@@ -14,8 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: '/about', priority: 0.8, changeFrequency: 'monthly' as const },
     { url: '/pricing', priority: 0.9, changeFrequency: 'weekly' as const },
     { url: '/contact', priority: 0.6, changeFrequency: 'monthly' as const },
-    { url: '/agents', priority: 0.9, changeFrequency: 'weekly' as const },
-    { url: '/ai-studio-demo', priority: 0.8, changeFrequency: 'weekly' as const },
+    { url: '/contact', priority: 0.6, changeFrequency: 'monthly' as const },
     { url: '/docs', priority: 0.7, changeFrequency: 'monthly' as const },
     { url: '/community', priority: 0.7, changeFrequency: 'daily' as const },
     { url: '/support', priority: 0.5, changeFrequency: 'monthly' as const },
@@ -51,9 +50,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/lab/story-weaver',
   ];
 
+  // Subdomain pages
+  const subdomainPages = [
+    { url: 'https://chat.onelastai.co/agents', priority: 0.9, changeFrequency: 'weekly' as const },
+    { url: 'https://demo.onelastai.co', priority: 0.8, changeFrequency: 'weekly' as const },
+    { url: 'https://app.onelastai.co', priority: 0.8, changeFrequency: 'weekly' as const },
+  ];
+
   return [
     ...staticPages.map((page) => ({
       url: `${baseUrl}${page.url}`,
+      lastModified: now,
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+    })),
+    ...subdomainPages.map((page) => ({
+      url: page.url,
       lastModified: now,
       changeFrequency: page.changeFrequency,
       priority: page.priority,

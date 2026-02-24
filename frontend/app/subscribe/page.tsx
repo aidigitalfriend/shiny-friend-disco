@@ -359,7 +359,7 @@ function SubscriptionContent() {
 
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
-                  href={agentSlug === 'gencraft-pro' ? '/canvas-app/' : `/agents/${agentSlug}`}
+                  href={agentSlug === 'gencraft-pro' ? 'https://app.onelastai.co/' : `https://chat.onelastai.co/agents/${agentSlug}`}
                   className="flex-1 text-center py-3 px-6 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-semibold rounded-xl shadow-sm transition-all"
                 >
                   🚀 Start Chatting
@@ -519,7 +519,7 @@ function SubscriptionContent() {
         {/* Back Link */}
         <div className="text-center">
           <Link
-            href="/agents"
+            href="https://chat.onelastai.co/agents"
             className="text-brand-600 hover:text-brand-700 font-medium transition-colors"
           >
             ← Back to All Agents

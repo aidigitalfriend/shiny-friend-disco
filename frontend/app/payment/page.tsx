@@ -589,7 +589,7 @@ function PaymentContent() {
           </Link>
           <span className="text-gray-400">|</span>
           <Link
-            href="/agents"
+            href="https://chat.onelastai.co/agents"
             className="text-brand-600 hover:text-brand-700 transition-colors"
           >
             Back to All Agents →

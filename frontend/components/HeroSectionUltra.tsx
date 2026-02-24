@@ -257,7 +257,7 @@ export default function HeroSectionUltra() {
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link
-              href="/canvas-app"
+              href="https://app.onelastai.co"
               className="group relative inline-flex items-center gap-2 px-8 py-4 bg-white text-neural-900 font-bold rounded-xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-white/20 hover:scale-105"
             >
               <span className="relative z-10">Start Building</span>
