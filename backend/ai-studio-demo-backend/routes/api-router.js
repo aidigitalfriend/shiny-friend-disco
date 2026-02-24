@@ -35,6 +35,9 @@ import canvasRouter from './canvas-routes.js';
 import canvasDeployRouter from './canvas-deploy-routes.js';
 import canvasProjectRouter from './canvas-project-routes.js';
 
+// Sandbox routes (ECS container lifecycle)
+import sandboxRouter from './sandbox-routes.js';
+
 // Agent Strict Prompts (local — self-contained)
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
@@ -162,6 +165,13 @@ router.use('/canvas', canvasDeployRouter);
 
 router.use('/canvas-projects', apiLimiter);
 router.use('/canvas-projects', canvasProjectRouter);
+
+// ============================================
+// SANDBOX ROUTES (ECS Container Lifecycle)
+// ============================================
+
+router.use('/sandbox', apiLimiter);
+router.use('/sandbox', sandboxRouter);
 
 // ============================================
 // AGENT PROMPTS (local — self-contained)

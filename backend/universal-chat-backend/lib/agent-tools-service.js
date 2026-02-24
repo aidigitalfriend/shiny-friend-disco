@@ -259,7 +259,7 @@ const MAX_DATABASE_SIZE = 1024 * 1024; // 1MB
 const BACKEND_API_URL =
   process.env.BACKEND_API_URL ||
   process.env.BACKEND_URL ||
-  'http://localhost:3005';
+  `http://localhost:${process.env.PORT || 3008}`;
 
 // ═══════════════════════════════════════════════════════════════════
 // TOOL DEFINITIONS — Anthropic format (input_schema)

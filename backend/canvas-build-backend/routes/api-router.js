@@ -20,6 +20,9 @@ import canvasRouter from './canvas-routes.js';
 import canvasDeployRouter from './canvas-deploy-routes.js';
 import canvasProjectRouter from './canvas-project-routes.js';
 
+// Sandbox routes (ECS container lifecycle)
+import sandboxRouter from './sandbox-routes.js';
+
 const router = express.Router();
 
 // ============================================
@@ -86,6 +89,13 @@ router.use('/canvas', canvasDeployRouter);
 
 router.use('/canvas-projects', apiLimiter);
 router.use('/canvas-projects', canvasProjectRouter);
+
+// ============================================
+// SANDBOX ROUTES (ECS Container Lifecycle)
+// ============================================
+
+router.use('/sandbox', apiLimiter);
+router.use('/sandbox', sandboxRouter);
 
 // ============================================
 // ERROR HANDLING

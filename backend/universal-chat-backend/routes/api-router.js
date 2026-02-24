@@ -28,6 +28,9 @@ import agentSearchRouter from './agent-search.js';
 import mediaRouter from './media-routes.js';
 import uploadsRouter from './uploads.js';
 
+// Sandbox routes (ECS container lifecycle)
+import sandboxRouter from './sandbox-routes.js';
+
 // Auth + subscription middleware
 import { requireAuth } from '../lib/auth-middleware.js';
 import { requireSubscription } from '../lib/plan-middleware.js';
@@ -135,6 +138,13 @@ router.use('/media', mediaRouter);
 
 router.use('/uploads', apiLimiter);
 router.use('/uploads', uploadsRouter);
+
+// ============================================
+// SANDBOX ROUTES (ECS Container Lifecycle) — subscription required
+// ============================================
+
+router.use('/sandbox', apiLimiter);
+router.use('/sandbox', sandboxRouter);
 
 // ============================================
 // SUBSCRIPTIONS ROUTES (alias)

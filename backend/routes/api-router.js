@@ -34,8 +34,7 @@ import userMemoryRouter from './user-memory.js';
 // Import User Preferences routes (settings, themes, chat history)
 import userPreferencesRouter from './user-preferences.js';
 
-// Import Agent Memory & Tools routes
-import agentMemoryRouter from './agent-memory-routes.js';
+// (agent-memory-routes deleted — now in standalone backends)
 
 // Import Agent Strict Prompts (single source of truth for agent personalities)
 import {
@@ -49,8 +48,7 @@ import { buildAgentSystemMessage } from '../lib/personality-integration.js';
 // Import Media Processing routes
 import mediaRouter from './media-routes.js';
 
-// Import Canvas Generation routes
-import canvasRouter from './canvas-routes.js';
+// (canvas-routes deleted — now in standalone backends)
 
 // Import Canvas Project routes
 import canvasProjectRouter from './canvas-project-routes.js';
@@ -61,11 +59,10 @@ import uploadsRouter from './uploads.js';
 // Import Agent System (Orchestrator + Specialized Agents)
 import agentSystemRouter from './agent-system-routes.js';
 
-// Import Agent Chat Stream routes
-import agentChatStreamRouter from './agent-chat-stream.js';
+// (agent-chat-stream deleted — now in standalone backends)
 
 // Import Agent Search route (direct web search + AI summary)
-import agentSearchRouter from './agent-search.js';
+// (agent-search deleted — now in standalone backends)
 
 // Import Agent Performance routes
 import agentPerformanceRouter from './agent-performance.js';
@@ -118,8 +115,7 @@ import canvasAssetRouter from './canvas-asset-routes.js';
 // Import Canvas Builds routes (standalone mount for canvas-app BuildPanel)
 import canvasBuildsRouter from './canvas-builds-routes.js';
 
-// Import Canvas Video Editor routes (AI video editing pipeline)
-import canvasVideoEditorRouter from './canvas-video-editor-routes.js';
+// (canvas-video-editor-routes deleted — now in standalone backends)
 
 // Import Canvas Agent-Ops routes (natural language agent commands)
 import canvasAgentOpsRouter from './canvas-agent-ops-routes.js';
@@ -258,21 +254,15 @@ router.use('/user', userRouter);
 router.use('/agents', apiLimiter);
 router.use('/agents', agentsRouter);
 
-// Agent Memory & Tools (learning, web search, etc.)
-router.use('/agents', apiLimiter);
-router.use('/agents', agentMemoryRouter);
+// Agent Memory & Tools (moved to standalone backends)
 
 // Agent subscriptions
 router.use('/agent/subscriptions', apiLimiter);
 router.use('/agent/subscriptions', agentSubscriptionsRouter);
 
-// Agent chat stream
-router.use('/agent/chat-stream', apiLimiter);
-router.use('/agent/chat-stream', agentChatStreamRouter);
+// Agent chat stream (moved to standalone backends)
 
-// Agent search (direct web search + AI summary)
-router.use('/agent/search', apiLimiter);
-router.use('/agent/search', agentSearchRouter);
+// Agent search (moved to standalone backends)
 
 // Agent performance
 router.use('/agent/performance', apiLimiter);
@@ -356,7 +346,7 @@ router.use('/media', mediaRouter);
 // ============================================
 
 router.use('/canvas', apiLimiter);
-router.use('/canvas', canvasRouter);
+// (canvasRouter deleted — now in standalone backends)
 router.use('/canvas', canvasDeployRouter);
 
 // ============================================
@@ -493,11 +483,8 @@ router.use('/agent-ops', apiLimiter);
 router.use('/agent-ops', canvasAgentOpsRouter);
 
 // ============================================
-// CANVAS VIDEO EDITOR ROUTES (AI Video Editing Pipeline)
+// CANVAS VIDEO EDITOR ROUTES (moved to standalone backends)
 // ============================================
-
-router.use('/video-editor', apiLimiter);
-router.use('/video-editor', canvasVideoEditorRouter);
 
 // ============================================
 // ANALYTICS ROUTES

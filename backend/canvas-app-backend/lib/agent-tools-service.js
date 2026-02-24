@@ -259,7 +259,7 @@ const MAX_DATABASE_SIZE = 1024 * 1024; // 1MB
 const BACKEND_API_URL =
   process.env.BACKEND_API_URL ||
   process.env.BACKEND_URL ||
-  'http://localhost:3005';
+  `http://localhost:${process.env.PORT || 3006}`;
 
 // ═══════════════════════════════════════════════════════════════════
 // TOOL DEFINITIONS — Anthropic format (input_schema)
@@ -9549,7 +9549,7 @@ export async function llmChat(messages, model = 'auto', options = {}, userId = '
     }
 
     // Fallback: direct fetch to internal chat API
-    const chatResponse = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3005'}/api/chat/simple`, {
+    const chatResponse = await fetch(`${BACKEND_API_URL}/api/chat/simple`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages, model, ...options }),
