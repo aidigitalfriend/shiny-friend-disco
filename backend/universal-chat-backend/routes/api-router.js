@@ -31,6 +31,9 @@ import uploadsRouter from './uploads.js';
 // Sandbox routes (ECS container lifecycle)
 import sandboxRouter from './sandbox-routes.js';
 
+// Editor Bridge (real-time editor state management)
+import editorBridgeRouter from './editor-bridge-routes.js';
+
 // Auth + subscription middleware
 import { requireAuth } from '../lib/auth-middleware.js';
 import { requireSubscription } from '../lib/plan-middleware.js';
@@ -145,6 +148,13 @@ router.use('/uploads', uploadsRouter);
 
 router.use('/sandbox', apiLimiter);
 router.use('/sandbox', sandboxRouter);
+
+// ============================================
+// EDITOR BRIDGE (real-time editor state) — auth handled per-route, subscription on writes
+// ============================================
+
+router.use('/editor', apiLimiter);
+router.use('/editor', editorBridgeRouter);
 
 // ============================================
 // SUBSCRIPTIONS ROUTES (alias)

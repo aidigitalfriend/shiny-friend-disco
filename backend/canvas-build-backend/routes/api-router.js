@@ -23,6 +23,9 @@ import canvasProjectRouter from './canvas-project-routes.js';
 // Sandbox routes (ECS container lifecycle)
 import sandboxRouter from './sandbox-routes.js';
 
+// Editor Bridge routes (editor state management, file ops, version history)
+import editorBridgeRouter from './editor-bridge-routes.js';
+
 const router = express.Router();
 
 // ============================================
@@ -96,6 +99,13 @@ router.use('/canvas-projects', canvasProjectRouter);
 
 router.use('/sandbox', apiLimiter);
 router.use('/sandbox', sandboxRouter);
+
+// ============================================
+// EDITOR BRIDGE ROUTES (Editor State, File Ops, Version History, SSE)
+// ============================================
+
+router.use('/editor', apiLimiter);
+router.use('/editor', editorBridgeRouter);
 
 // ============================================
 // ERROR HANDLING

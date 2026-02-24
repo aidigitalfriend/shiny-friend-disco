@@ -38,6 +38,9 @@ import canvasProjectRouter from './canvas-project-routes.js';
 // Sandbox routes (ECS container lifecycle)
 import sandboxRouter from './sandbox-routes.js';
 
+// Editor Bridge (real-time editor state management)
+import editorBridgeRouter from './editor-bridge-routes.js';
+
 // Agent Strict Prompts (local — self-contained)
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
@@ -172,6 +175,13 @@ router.use('/canvas-projects', canvasProjectRouter);
 
 router.use('/sandbox', apiLimiter);
 router.use('/sandbox', sandboxRouter);
+
+// ============================================
+// EDITOR BRIDGE (real-time editor state)
+// ============================================
+
+router.use('/editor', apiLimiter);
+router.use('/editor', editorBridgeRouter);
 
 // ============================================
 // AGENT PROMPTS (local — self-contained)

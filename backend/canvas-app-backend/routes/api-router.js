@@ -50,6 +50,9 @@ import canvasDatabaseRouter from './canvas-database-routes.js';
 // Import Canvas Agent-Ops routes (natural language agent commands)
 import canvasAgentOpsRouter from './canvas-agent-ops-routes.js';
 
+// Import Editor Bridge routes (editor state management, file ops, version history)
+import editorBridgeRouter from './editor-bridge-routes.js';
+
 const router = express.Router();
 
 // ============================================
@@ -161,6 +164,13 @@ router.use('/canvas-builder', canvasBuilderRouter);
 
 router.use('/sandbox', apiLimiter);
 router.use('/sandbox', sandboxRouter);
+
+// ============================================
+// EDITOR BRIDGE ROUTES (Editor State, File Ops, Version History, SSE)
+// ============================================
+
+router.use('/editor', apiLimiter);
+router.use('/editor', editorBridgeRouter);
 
 // ============================================
 // CANVAS BUILDS ROUTES (canvas-app BuildPanel)
