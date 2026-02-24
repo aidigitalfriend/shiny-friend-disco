@@ -28,6 +28,10 @@ import agentSearchRouter from './agent-search.js';
 import mediaRouter from './media-routes.js';
 import uploadsRouter from './uploads.js';
 
+// Agent Strict Prompts (local — self-contained, no cross-backend fetch)
+import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
+import { buildAgentSystemMessage } from '../lib/personality-integration.js';
+
 const router = express.Router();
 
 // ============================================
@@ -131,6 +135,23 @@ router.use('/uploads', uploadsRouter);
 
 router.use('/subscriptions', apiLimiter);
 router.use('/subscriptions', agentSubscriptionsRouter);
+
+// ============================================
+// AGENT PROMPTS (local — self-contained)
+// Serves agent personality prompts for any internal consumer
+// ============================================
+
+router.get('/agent/prompts', (req, res) => {
+  const data = {};
+  for (const [agentId] of Object.entries(STRICT_AGENT_PROMPTS)) {
+    const fullSystemPrompt = buildAgentSystemMessage(agentId, '');
+    data[agentId] = {
+      systemPrompt: fullSystemPrompt,
+      temperature: AGENT_TEMPERATURES[agentId] || 0.7,
+    };
+  }
+  res.json({ success: true, data });
+});
 
 // ============================================
 // ERROR HANDLING
