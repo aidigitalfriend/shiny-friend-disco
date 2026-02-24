@@ -103,12 +103,12 @@ export function useAuth(): UseAuthReturn {
     }
   }, [user]);
 
-  const login = useCallback((redirect = '/canvas-app') => {
-    window.location.href = `/auth/login?redirect=${encodeURIComponent(redirect)}`;
+  const login = useCallback((redirect = 'https://app.onelastai.co/canvas-app') => {
+    window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(redirect)}`;
   }, []);
 
-  const signup = useCallback((redirect = '/canvas-app') => {
-    window.location.href = `/auth/signup?redirect=${encodeURIComponent(redirect)}`;
+  const signup = useCallback((redirect = 'https://app.onelastai.co/canvas-app') => {
+    window.location.href = `https://onelastai.co/auth/signup?redirect=${encodeURIComponent(redirect)}`;
   }, []);
 
   const logout = useCallback(async () => {

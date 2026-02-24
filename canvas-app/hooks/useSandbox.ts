@@ -26,7 +26,7 @@ export function useSandbox() {
     setIsCreating(true);
     setError(null);
     try {
-      const res = await fetch('/api/sandbox', {
+      const res = await fetch('/api/sandbox/start', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -46,8 +46,8 @@ export function useSandbox() {
 
   const destroySandbox = useCallback(async (sandboxId: string) => {
     try {
-      await fetch(`/api/sandbox/${sandboxId}`, {
-        method: 'DELETE',
+      await fetch(`/api/sandbox/stop/${sandboxId}`, {
+        method: 'POST',
         credentials: 'include',
       });
       setSandbox(null);
@@ -74,7 +74,7 @@ export function useSandbox() {
 
   const getSandboxStatus = useCallback(async (sandboxId: string) => {
     try {
-      const res = await fetch(`/api/sandbox/${sandboxId}`, { credentials: 'include' });
+      const res = await fetch(`/api/sandbox/status/${sandboxId}`, { credentials: 'include' });
       if (!res.ok) throw new Error('Failed to get status');
       const data = await res.json();
       setSandbox(data.sandbox);

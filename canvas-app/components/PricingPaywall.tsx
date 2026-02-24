@@ -101,7 +101,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
   const handlePurchase = async (planId: string) => {
     if (!userId || !userEmail) {
       // Redirect to login
-      window.location.href = '/auth/login?redirect=/canvas-app';
+      window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fapp.onelastai.co%2Fcanvas-app';
       return;
     }
 

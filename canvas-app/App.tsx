@@ -341,7 +341,7 @@ const App: React.FC = () => {
 
     // Auth gate — if not logged in, redirect to main site login
     if (!authUser) {
-      window.location.href = '/auth/login?redirect=/canvas-app';
+      window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fapp.onelastai.co%2Fcanvas-app';
       return;
     }
 
@@ -393,7 +393,7 @@ const App: React.FC = () => {
       if (response.status === 401) {
         setGenState({ isGenerating: false, error: null, progressMessage: '' });
         clearAuthUser();
-        window.location.href = '/auth/login?redirect=/canvas-app';
+        window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fapp.onelastai.co%2Fcanvas-app';
         return;
       }
       if (response.status === 403) {
@@ -532,7 +532,7 @@ const App: React.FC = () => {
 
     // Auth gate — if not logged in, redirect to main site login
     if (!authUser) {
-      window.location.href = '/auth/login?redirect=/canvas-app';
+      window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fapp.onelastai.co%2Fcanvas-app';
       return;
     }
 
@@ -598,7 +598,7 @@ const App: React.FC = () => {
       if (response.status === 401) {
         setGenState({ isGenerating: false, error: null, progressMessage: '' });
         clearAuthUser();
-        window.location.href = '/auth/login?redirect=/canvas-app';
+        window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fapp.onelastai.co%2Fcanvas-app';
         return;
       }
       if (response.status === 403) {
@@ -1000,14 +1000,14 @@ const App: React.FC = () => {
                 </p>
                 <div className="flex flex-col gap-3 w-full">
                   <a
-                    href="/auth/login?redirect=/canvas-app"
+                    href="https://onelastai.co/auth/login?redirect=https%3A%2F%2Fapp.onelastai.co%2Fcanvas-app"
                     className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-semibold text-sm hover:from-emerald-400 hover:to-cyan-400 transition-all shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30"
                   >
                     <LogIn className="w-4 h-4" />
                     Log In
                   </a>
                   <a
-                    href="/auth/signup?redirect=/canvas-app"
+                    href="https://onelastai.co/auth/signup?redirect=https%3A%2F%2Fapp.onelastai.co%2Fcanvas-app"
                     className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border border-white/[0.12] text-gray-300 font-semibold text-sm hover:bg-white/[0.05] hover:border-white/[0.2] transition-all"
                   >
                     <UserPlus className="w-4 h-4" />

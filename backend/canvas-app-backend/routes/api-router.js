@@ -44,6 +44,12 @@ import canvasBuildsRouter from './canvas-builds-routes.js';
 // Import Canvas Video Editor routes (AI video editing pipeline)
 import canvasVideoEditorRouter from './canvas-video-editor-routes.js';
 
+// Import Canvas Database routes (schema inspection, query runner)
+import canvasDatabaseRouter from './canvas-database-routes.js';
+
+// Import Canvas Agent-Ops routes (natural language agent commands)
+import canvasAgentOpsRouter from './canvas-agent-ops-routes.js';
+
 const router = express.Router();
 
 // ============================================
@@ -197,6 +203,20 @@ router.use('/analytics', analyticsRouter);
 
 router.use('/subscriptions', apiLimiter);
 router.use('/subscriptions', agentSubscriptionsRouter);
+
+// ============================================
+// CANVAS DATABASE ROUTES (Schema inspection, query runner)
+// ============================================
+
+router.use('/database', apiLimiter);
+router.use('/database', canvasDatabaseRouter);
+
+// ============================================
+// CANVAS AGENT-OPS ROUTES (Natural language agent commands)
+// ============================================
+
+router.use('/agent-ops', apiLimiter);
+router.use('/agent-ops', canvasAgentOpsRouter);
 
 // ============================================
 // ERROR HANDLING
