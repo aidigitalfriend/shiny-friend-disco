@@ -27,7 +27,7 @@
     "@heroicons/react": "^2.0.18",
     "@mistralai/mistralai": "^1.11.0",
     "@monaco-editor/react": "^4.7.0",
-    "@next/bundle-analyzer": "^16.1.1",
+    "@next/bundle-analyzer": "^16.1.6",
     "@onelastai/database": "file:../packages/database",
     "@playwright/test": "^1.57.0",
     "@prisma/client": "^6.19.2",
