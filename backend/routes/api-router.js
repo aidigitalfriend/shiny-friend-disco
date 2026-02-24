@@ -8,21 +8,21 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 
 // Import existing route handlers
-import analyticsRouter from './analytics.js';
+// (analytics deleted — now in lab-backend:3013)
 import agentSubscriptionsRouter from './agentSubscriptions.js';
 import agentsRouter from './agents.js';
 import authRouter from './auth.js';
-import userRouter from './user.js';
+// (user deleted — now in community-backend:3011)
 import gamificationRouter from './gamification.js';
-import communityRouter from './community.js';
+// (community deleted — now in community-backend:3011)
 
 // Import NEW route handlers for complete tracking
-import supportRouter from './support.js';
+// (support deleted — now in live-support-backend:3012)
 import billingRouter from './billing.js';
 import careersRouter from './careers.js';
 import webinarsRouter from './webinars.js';
 import favoritesRouter from './favorites.js';
-import suggestionsRouter from './suggestions.js';
+// (suggestions deleted — now in community-backend:3011)
 import chatRouter from './chat.js';
 
 // Import Chat Sessions routes
@@ -31,8 +31,7 @@ import chatSessionsRouter from './chat-sessions.js';
 // Import User Memory routes (memory profile + auto-memories)
 import userMemoryRouter from './user-memory.js';
 
-// Import User Preferences routes (settings, themes, chat history)
-import userPreferencesRouter from './user-preferences.js';
+// (user-preferences deleted — now in tools-backend:3010)
 
 // (agent-memory-routes deleted — now in standalone backends)
 
@@ -100,8 +99,7 @@ import adminDashboardRouter from './admin-dashboard.js';
 // Import Admin Analytics routes
 import adminAnalyticsRouter from './admin-analytics.js';
 
-// Import Tools routes
-import toolsRouter from './tools.js';
+// (tools deleted — now in tools-backend:3010)
 
 // Import Canvas Database routes (schema inspection, query runner)
 import canvasDatabaseRouter from './canvas-database-routes.js';
@@ -237,15 +235,8 @@ router.get('/cookie-consent', apiLimiter, (req, res) => {
 router.use('/user/memory', apiLimiter);
 router.use('/user/memory', userMemoryRouter);
 
-// User preferences (chat settings, themes, chat history — all in DB)
-router.use('/user/preferences', apiLimiter);
-router.use('/user/preferences', userPreferencesRouter);
-
-// Generic user routes (profile, settings, subscriptions, etc.)
-router.use('/users', apiLimiter);
-router.use('/users', userRouter);
-router.use('/user', apiLimiter);
-router.use('/user', userRouter);
+// (user/preferences → tools-backend:3010)
+// (users, user → community-backend:3011)
 
 // ============================================
 // AGENT ROUTES
@@ -440,12 +431,7 @@ router.use('/admin/dashboard', adminDashboardRouter);
 router.use('/admin/analytics', apiLimiter);
 router.use('/admin/analytics', adminAnalyticsRouter);
 
-// ============================================
-// TOOLS ROUTES
-// ============================================
-
-router.use('/tools', apiLimiter);
-router.use('/tools', toolsRouter);
+// (tools → tools-backend:3010)
 
 // ============================================
 // CANVAS BUILDS ROUTES (canvas-app BuildPanel)
@@ -486,12 +472,7 @@ router.use('/agent-ops', canvasAgentOpsRouter);
 // CANVAS VIDEO EDITOR ROUTES (moved to standalone backends)
 // ============================================
 
-// ============================================
-// ANALYTICS ROUTES
-// ============================================
-
-router.use('/analytics', apiLimiter);
-router.use('/analytics', analyticsRouter);
+// (analytics → lab-backend:3013)
 
 // ============================================
 // GAMIFICATION ROUTES
@@ -500,28 +481,9 @@ router.use('/analytics', analyticsRouter);
 router.use('/gamification', apiLimiter);
 router.use('/gamification', gamificationRouter);
 
-// ============================================
-// COMMUNITY ROUTES
-// ============================================
+// (community → community-backend:3011)
 
-router.use('/community', apiLimiter);
-router.use('/community', communityRouter);
-
-// ============================================
-// SUPPORT ROUTES
-// ============================================
-
-router.use('/support', apiLimiter);
-router.use('/support', supportRouter);
-
-// Contact routes (direct access for frontend)
-router.use('/contact', apiLimiter);
-router.post('/contact', supportRouter);
-router.get('/contact', supportRouter);
-router.get('/contact/stats/overview', supportRouter);
-router.get('/contact/:id', supportRouter);
-router.patch('/contact/:id/status', supportRouter);
-router.post('/contact/:id/response', supportRouter);
+// (support + contact → live-support-backend:3012)
 
 // ============================================
 // BILLING ROUTES
@@ -551,12 +513,7 @@ router.use('/webinars', webinarsRouter);
 router.use('/favorites', apiLimiter);
 router.use('/favorites', favoritesRouter);
 
-// ============================================
-// SUGGESTIONS ROUTES
-// ============================================
-
-router.use('/suggestions', apiLimiter);
-router.use('/suggestions', suggestionsRouter);
+// (suggestions → community-backend:3011)
 
 // ============================================
 // CHAT ROUTES
