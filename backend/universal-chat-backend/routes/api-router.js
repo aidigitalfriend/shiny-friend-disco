@@ -28,6 +28,10 @@ import agentSearchRouter from './agent-search.js';
 import mediaRouter from './media-routes.js';
 import uploadsRouter from './uploads.js';
 
+// Auth + subscription middleware
+import { requireAuth } from '../lib/auth-middleware.js';
+import { requireSubscription } from '../lib/plan-middleware.js';
+
 // Agent Strict Prompts (local — self-contained, no cross-backend fetch)
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
@@ -102,24 +106,27 @@ router.use('/chat/sessions', apiLimiter);
 router.use('/chat/sessions', chatSessionsRouter);
 
 // ============================================
-// AGENT CHAT STREAM (SSE streaming AI)
+// AGENT CHAT STREAM (SSE streaming AI) — subscription required
 // ============================================
 
 router.use('/agent/chat-stream', apiLimiter);
+router.use('/agent/chat-stream', requireAuth, requireSubscription);
 router.use('/agent/chat-stream', agentChatStreamRouter);
 
 // ============================================
-// AGENT SEARCH (web search + AI summary)
+// AGENT SEARCH (web search + AI summary) — subscription required
 // ============================================
 
 router.use('/agent/search', apiLimiter);
+router.use('/agent/search', requireAuth, requireSubscription);
 router.use('/agent/search', agentSearchRouter);
 
 // ============================================
-// MEDIA ROUTES (image generation)
+// MEDIA ROUTES (image generation) — subscription required
 // ============================================
 
 router.use('/media', apiLimiter);
+router.use('/media', requireAuth, requireSubscription);
 router.use('/media', mediaRouter);
 
 // ============================================
