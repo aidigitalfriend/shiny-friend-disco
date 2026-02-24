@@ -21,18 +21,18 @@ router.get('/health', (_req, res) => res.json({ status: 'ok', service: 'lab-back
 router.use('/auth', authRouter);
 
 // Analytics
-router.use('/analytics', rateLimiters.apiLimiter, analyticsRouter);
+router.use('/analytics', rateLimiters.api, analyticsRouter);
 
 // Lab — experiments (simple endpoints)
-router.use('/lab', rateLimiters.apiLimiter, labExperimentsRouter);
+router.use('/lab', rateLimiters.api, labExperimentsRouter);
 
 // Lab — emotion visualizer
-router.use('/lab/emotion-visualizer', rateLimiters.apiLimiter, emotionVisualizerRouter);
+router.use('/lab/emotion-visualizer', rateLimiters.api, emotionVisualizerRouter);
 
 // Lab — story weaver
-router.use('/lab/story-weaver', rateLimiters.apiLimiter, storyWeaverRouter);
+router.use('/lab/story-weaver', rateLimiters.api, storyWeaverRouter);
 
 // Lab — battle arena
-router.use('/lab/battle-arena', rateLimiters.apiLimiter, battleArenaRouter);
+router.use('/lab/battle-arena', rateLimiters.api, battleArenaRouter);
 
 export default router;
