@@ -101,7 +101,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
   const handlePurchase = async (planId: string) => {
     if (!userId || !userEmail) {
       // Redirect to login
-      window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fstudio.onelastai.co%2Fcanvas-studio';
+      window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fstudio.onelastai.co';
       return;
     }
 
@@ -119,8 +119,8 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
           plan: planId,
           userId,
           email: userEmail,
-          successUrl: `${window.location.origin}/canvas-studio/?purchase=success&session_id={CHECKOUT_SESSION_ID}`,
-          cancelUrl: `${window.location.origin}/canvas-studio/`,
+          successUrl: `${window.location.origin}/?purchase=success&session_id={CHECKOUT_SESSION_ID}`,
+          cancelUrl: `${window.location.origin}/`,
         }),
       });
 
