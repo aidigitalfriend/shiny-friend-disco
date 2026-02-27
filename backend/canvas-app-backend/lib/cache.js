@@ -131,10 +131,12 @@ class CacheManager {
   async init() {
     this.initialized = true;
     const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
+    const redisPrefix = process.env.REDIS_PREFIX || '';
     
     try {
-      // Try Redis first
+      // Try Redis first — uses keyPrefix to namespace all keys for this backend
       this.client = new Redis(redisUrl, {
+        keyPrefix: redisPrefix,
         retryDelayOnFailover: 100,
         enableReadyCheck: true,
         maxRetriesPerRequest: 3,
@@ -147,7 +149,7 @@ class CacheManager {
       });
 
       this.client.on('connect', () => {
-        console.log('✅ Redis cache connected to:', redisUrl.replace(/:[^:@]+@/, ':***@'));
+        console.log(`✅ Redis cache connected (prefix: "${redisPrefix || 'none'}") to:`, redisUrl.replace(/:[^:@]+@/, ':***@'));
         this.isConnected = true;
       });
 
@@ -237,9 +239,15 @@ class CacheManager {
 
     try {
       if (this.client && this.isConnected) {
-        const keys = await this.client.keys(pattern);
+        // ioredis keyPrefix is NOT applied to KEYS command, so add it manually
+        // But DEL DOES auto-prepend keyPrefix, so strip it from found keys
+        const prefix = this.client.options.keyPrefix || '';
+        const prefixedPattern = prefix + pattern;
+        const keys = await this.client.keys(prefixedPattern);
         if (keys.length > 0) {
-          await this.client.del(keys);
+          // Strip prefix from keys because del() will re-add it
+          const strippedKeys = prefix ? keys.map(k => k.startsWith(prefix) ? k.slice(prefix.length) : k) : keys;
+          await this.client.del(strippedKeys);
         }
       } else if (this.memoryCache) {
         this.memoryCache.clear();
