@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => {
     preview: {
       port: 3001,
       host: '0.0.0.0',
+      allowedHosts: ['studio.onelastai.co', 'localhost'],
     },
     plugins: [tailwindcss(), react()],
     define: {
