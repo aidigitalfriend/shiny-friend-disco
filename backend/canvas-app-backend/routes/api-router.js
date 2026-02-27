@@ -1,27 +1,32 @@
 /**
- * CANVAS APP BACKEND — FULL API ROUTER (Standalone)
- * All routes mounted — this backend serves the canvas-app frontend.
+ * CANVAS APP BACKEND — API ROUTER (Standalone, Canvas-Only)
+ * 
+ * This backend ONLY serves studio.onelastai.co (canvas-studio frontend).
+ * Main-site routes (agents, chat, billing, etc.) are served by
+ * universal-chat-backend on port 3008.
+ * 
+ * Routes kept here:
+ *   - Canvas core: canvas, canvas-projects, canvas-builder, builds, monitoring,
+ *     assets, video-editor, database, agent-ops, editor, apps, sandbox
+ *   - Auth: session checks and logout (needed by canvas-studio login)
+ *   - User: preferences and canvas-state persistence
+ *   - Subscriptions: plan checks and Stripe flows for canvas-studio paywall
+ *   - Video generation: models, generate, status (used by canvas video panel)
+ *   - Analytics: error reporting from canvas-studio ErrorBoundary
  */
 
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 
-// ── Auth & User ──
+// ── Auth & User (needed by canvas-studio login + preferences) ──
 import authRouter from './auth.js';
 import userPreferencesRouter from './user-preferences.js';
 import userMemoryRouter from './user-memory.js';
 
-// ── Agents ──
-import agentsRouter from './agents.js';
+// ── Subscriptions (canvas-studio paywall) ──
 import agentSubscriptionsRouter from './agentSubscriptions.js';
-import agentPerformanceRouter from './agent-performance.js';
-import agentSystemRouter from './agent-system-routes.js';
 
-// ── Agent Prompts (strict personality system) ──
-import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
-import { buildAgentSystemMessage } from '../lib/personality-integration.js';
-
-// ── Canvas routes ──
+// ── Canvas routes (core purpose of this backend) ──
 import canvasRouter from './canvas-routes.js';
 import canvasProjectRouter from './canvas-project-routes.js';
 import canvasBuilderRouter from './canvas-builder-routes.js';
@@ -36,38 +41,16 @@ import canvasAgentOpsRouter from './canvas-agent-ops-routes.js';
 // ── Editor Bridge ──
 import editorBridgeRouter from './editor-bridge-routes.js';
 
-// ── Chat & Studio ──
-import chatRouter from './chat.js';
-import chatSessionsRouter from './chat-sessions.js';
-import studioRouter from './studio.js';
-
-// ── Media & Uploads ──
-import mediaRouter from './media-routes.js';
-import uploadsRouter from './uploads.js';
-import videoRouter from './video-router.js';
-
-// ── AI Core ──
-import aiCoreRouter from './ai-core-routes.js';
-import marketplaceRouter from './marketplace-routes.js';
-
 // ── Apps & Hosting ──
 import appsRouter from './apps-routes.js';
 import appHostingRouter from './app-hosting-routes.js';
 import sandboxRouter from './sandbox-routes.js';
 
-// ── Business routes ──
-import analyticsRouter from './analytics.js';
-import billingRouter from './billing.js';
-import gamificationRouter from './gamification.js';
-import favoritesRouter from './favorites.js';
-import newsletterRouter from './newsletter.js';
-import careersRouter from './careers.js';
-import webinarsRouter from './webinars.js';
-import jobsRouter from './jobs.js';
+// ── Video generation (canvas video editor panel) ──
+import videoRouter from './video-router.js';
 
-// ── Admin ──
-import adminDashboardRouter from './admin-dashboard.js';
-import adminAnalyticsRouter from './admin-analytics.js';
+// ── Analytics (error reporting from canvas-studio) ──
+import analyticsRouter from './analytics.js';
 
 const router = express.Router();
 
@@ -75,10 +58,9 @@ const router = express.Router();
 // GLOBAL MIDDLEWARE
 // ============================================
 
-// API-specific rate limiting
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 500, // limit each IP to 500 API requests per windowMs
+  max: 500,
   message: {
     success: false,
     message: 'API rate limit exceeded, please try again later.',
@@ -88,48 +70,49 @@ const apiLimiter = rateLimit({
 });
 
 // ============================================
-// API VERSIONING & HEALTH CHECKS
+// HEALTH & VERSION
 // ============================================
 
-// Health check endpoint
 router.get('/health', (req, res) => {
   res.json({
     success: true,
-    message: 'API is healthy',
+    message: 'Canvas App API is healthy',
     timestamp: new Date().toISOString(),
-    version: '1.0.0',
+    version: '2.0.0',
     environment: process.env.NODE_ENV || 'development',
+    backend: 'canvas-app-backend',
   });
 });
 
-// API version info
 router.get('/version', (req, res) => {
   res.json({
     success: true,
-    version: '1.0.0',
+    version: '2.0.0',
     apiVersion: 'v1',
+    backend: 'canvas-app-backend',
     buildDate: new Date().toISOString(),
     features: [
-      'authentication',
       'canvas',
       'canvas-builder',
       'canvas-projects',
       'video-editor',
       'sandbox',
       'monitoring',
-      'subscriptions',
+      'database',
+      'agent-ops',
+      'deployment',
     ],
   });
 });
 
 // ============================================
-// AUTHENTICATION ROUTES
+// AUTHENTICATION (canvas-studio login)
 // ============================================
 router.use('/auth', apiLimiter);
 router.use('/auth', authRouter);
 
 // ============================================
-// USER ROUTES
+// USER ROUTES (canvas-studio preferences/state)
 // ============================================
 router.use('/user/memory', apiLimiter);
 router.use('/user/memory', userMemoryRouter);
@@ -137,66 +120,12 @@ router.use('/user/preferences', apiLimiter);
 router.use('/user/preferences', userPreferencesRouter);
 
 // ============================================
-// AGENT ROUTES
+// SUBSCRIPTIONS (canvas-studio paywall)
 // ============================================
-router.use('/agents', apiLimiter);
-router.use('/agents', agentsRouter);
 router.use('/agent/subscriptions', apiLimiter);
 router.use('/agent/subscriptions', agentSubscriptionsRouter);
-router.use('/agent/performance', apiLimiter);
-router.use('/agent/performance', agentPerformanceRouter);
-router.use('/agent-system', apiLimiter);
-router.use('/agent-system', agentSystemRouter);
-
-// Agent strict prompts endpoint
-const TOOL_CAPABILITIES_BLOCK = `
-
-TOOL CAPABILITIES (188 tools across 24 categories):
-You have access to real tools that you can use when appropriate. The system will present these tools to you and you decide when to call them based on the user's request.
-
-**Core Utilities:** web_search, fetch_url, execute_code, calculate, get_current_time, get_weather, generate_video, http_request, fetch_webpage, run_command
-**Document Parsing:** parse_pdf, parse_docx, parse_csv, parse_json, parse_markdown, parse_html, transcribe_audio
-**Image Processing:** image_create, image_transform, image_convert, image_compose, image_filter, image_analyze, image_batch, image_background, image_face, image_ai, image_export, image_ocr, generate_image
-**Video Processing:** video_transform, video_convert, video_analyze, video_overlay, video_filter, video_audio, video_ai, video_batch
-**Archive/ZIP:** archive_core, archive_edit, archive_structure, archive_security, archive_bulk, archive_convert, archive_intelligence, archive_deploy
-**Developer Tools:** dev_filesystem, dev_search, dev_intelligence, dev_debug, dev_test, dev_git, dev_npm, dev_docker
-**Web & Frontend:** web_analyze, web_scaffold, web_optimize, web_transform, web_screenshot, web_lighthouse, web_scrape
-**Database:** db_query, db_schema, db_backup, db_migrate, db_analyze, db_connect
-**API & Integrations:** api_request, api_mock, api_document, api_test, api_transform, webhook_listen, sdk_generate
-**AI & ML:** llm_chat, llm_embed, llm_finetune, ml_train, ml_predict
-**Security:** crypto_hash, crypto_encrypt, crypto_sign, scan_secrets, scan_malware, auth_generate
-**Agent Intelligence:** agent_memory, agent_safety, agent_ui, agent_control, editor_select, save_context, recall_context
-**File System:** create_file, read_file, modify_file, write_file, delete_file, list_files, file_exists, create_folder, list_folders, move_file, copy_file, rename_file, zip_files, unzip_files, get_project_tree, file_watch, sync_files
-**Content & Markdown:** markdown_convert, markdown_validate, markdown_generate, markdown_toc, markdown_format
-**Analytics & Monitoring:** analytics_track, analytics_dashboard, log_parse, monitor_health, telemetry_send
-**Convenience:** think_step_by_step, generate_code, debug_code, summarize_file, search_in_files, find_file_by_name, get_symbols, git_status, git_log, read_json, create_zip, list_zip_contents, extract_zip
-**Finance & Accounting:** invoice_generate, expense_track, budget_plan, financial_report, tax_calculate, currency_convert, payment_process
-**Project Management:** project_create, task_manage, milestone_track, gantt_generate, sprint_plan, resource_allocate, deadline_track
-**Communication & Email:** email_draft, email_template, newsletter_create, notification_send, sms_send, calendar_manage, meeting_schedule
-**CRM & Sales:** lead_track, pipeline_manage, deal_forecast, customer_profile, sales_report, proposal_generate, contract_draft
-**HR & Recruiting:** resume_parse, job_post, interview_schedule, employee_onboard, payroll_calculate, performance_review, org_chart
-**Legal & Compliance:** contract_analyze, compliance_check, nda_generate, terms_generate, privacy_audit, regulatory_report, ip_search
-**Marketing & SEO:** seo_audit, keyword_research, social_post, campaign_track, ab_test, brand_monitor, content_calendar
-**Data & BI:** data_visualize, report_generate, kpi_dashboard, data_export, pivot_table, trend_analyze, forecast_model
-
-TOOL USAGE RULES:
-- Use tools when the task requires them
-- When generate_image returns a URL, include it as: ![description](url)
-- When file operations return download URLs, include them as: [filename](url)
-- Never say "I can't do that" for tasks covered by your tools
-- Never suggest external websites for things your tools can do`;
-
-router.get('/agent/prompts', (req, res) => {
-  const data = {};
-  for (const [agentId, _prompt] of Object.entries(STRICT_AGENT_PROMPTS)) {
-    const fullSystemPrompt = buildAgentSystemMessage(agentId, '');
-    data[agentId] = {
-      systemPrompt: fullSystemPrompt + TOOL_CAPABILITIES_BLOCK,
-      temperature: AGENT_TEMPERATURES[agentId] || 0.7,
-    };
-  }
-  res.json({ success: true, data });
-});
+router.use('/subscriptions', apiLimiter);
+router.use('/subscriptions', agentSubscriptionsRouter);
 
 // ============================================
 // COOKIE CONSENT
@@ -223,35 +152,7 @@ router.get('/cookie-consent', apiLimiter, (req, res) => {
 });
 
 // ============================================
-// CHAT & STUDIO ROUTES
-// ============================================
-router.use('/chat', apiLimiter);
-router.use('/chat', chatRouter);
-router.use('/chat/sessions', apiLimiter);
-router.use('/chat/sessions', chatSessionsRouter);
-router.use('/studio', apiLimiter);
-router.use('/studio', studioRouter);
-
-// ============================================
-// MEDIA & UPLOADS ROUTES
-// ============================================
-router.use('/media', apiLimiter);
-router.use('/media', mediaRouter);
-router.use('/uploads', apiLimiter);
-router.use('/uploads', uploadsRouter);
-router.use('/video', apiLimiter);
-router.use('/video', videoRouter);
-
-// ============================================
-// AI CORE & MARKETPLACE ROUTES
-// ============================================
-router.use('/ai-core', apiLimiter);
-router.use('/ai-core', aiCoreRouter);
-router.use('/marketplace', apiLimiter);
-router.use('/marketplace', marketplaceRouter);
-
-// ============================================
-// CANVAS ROUTES
+// CANVAS ROUTES (core purpose)
 // ============================================
 router.use('/canvas', apiLimiter);
 router.use('/canvas', canvasRouter);
@@ -276,7 +177,7 @@ router.use('/editor', apiLimiter);
 router.use('/editor', editorBridgeRouter);
 
 // ============================================
-// APPS & HOSTING ROUTES
+// APPS & HOSTING
 // ============================================
 router.use('/apps', apiLimiter);
 router.use('/apps', appsRouter);
@@ -286,54 +187,34 @@ router.use('/sandbox', apiLimiter);
 router.use('/sandbox', sandboxRouter);
 
 // ============================================
-// BUSINESS ROUTES
+// VIDEO GENERATION (canvas video panel)
+// ============================================
+router.use('/video', apiLimiter);
+router.use('/video', videoRouter);
+
+// ============================================
+// ANALYTICS (error reporting)
 // ============================================
 router.use('/analytics', apiLimiter);
 router.use('/analytics', analyticsRouter);
-router.use('/billing', apiLimiter);
-router.use('/billing', billingRouter);
-router.use('/gamification', apiLimiter);
-router.use('/gamification', gamificationRouter);
-router.use('/favorites', apiLimiter);
-router.use('/favorites', favoritesRouter);
-router.use('/newsletter', apiLimiter);
-router.use('/newsletter', newsletterRouter);
-router.use('/careers', apiLimiter);
-router.use('/careers', careersRouter);
-router.use('/webinars', apiLimiter);
-router.use('/webinars', webinarsRouter);
-router.use('/jobs', apiLimiter);
-router.use('/jobs', jobsRouter);
-router.use('/subscriptions', apiLimiter);
-router.use('/subscriptions', agentSubscriptionsRouter);
-
-// ============================================
-// ADMIN ROUTES
-// ============================================
-router.use('/admin/dashboard', apiLimiter);
-router.use('/admin/dashboard', adminDashboardRouter);
-router.use('/admin/analytics', apiLimiter);
-router.use('/admin/analytics', adminAnalyticsRouter);
 
 // ============================================
 // ERROR HANDLING
 // ============================================
 
-// 404 handler for API routes
 router.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: 'API endpoint not found',
+    message: 'Canvas API endpoint not found',
     path: req.originalUrl,
     method: req.method,
+    hint: 'This backend only serves canvas-specific routes. Main-site routes are at port 3008.',
   });
 });
 
-// Global error handler
 router.use((error, req, res, _next) => {
-  console.error('API Error:', error);
+  console.error('Canvas API Error:', error);
 
-  // Handle validation errors
   if (error.name === 'ValidationError') {
     return res.status(400).json({
       success: false,
@@ -342,7 +223,6 @@ router.use((error, req, res, _next) => {
     });
   }
 
-  // Handle JWT errors
   if (error.name === 'JsonWebTokenError') {
     return res.status(401).json({
       success: false,
@@ -357,7 +237,6 @@ router.use((error, req, res, _next) => {
     });
   }
 
-  // Handle Prisma/database errors
   if (
     error.name === 'PrismaClientKnownRequestError' ||
     error.name === 'PrismaClientValidationError'
@@ -368,7 +247,6 @@ router.use((error, req, res, _next) => {
     });
   }
 
-  // Generic error
   res.status(500).json({
     success: false,
     message: 'Internal server error',
