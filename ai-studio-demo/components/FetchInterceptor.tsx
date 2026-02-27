@@ -1,24 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
-
 /**
- * Intercepts fetch() calls so that /api/... gets prefixed with basePath.
- * This runs only on the client after hydration, avoiding hydration mismatches.
+ * FetchInterceptor — no-op now that basePath has been removed.
+ * The app lives on its own subdomain (demo.onelastai.co) so
+ * /api/... calls resolve correctly without any prefix.
  */
 export function FetchInterceptor() {
-  useEffect(() => {
-    const originalFetch = window.fetch;
-    window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
-      if (typeof input === 'string' && input.startsWith('/api/')) {
-        input = '/ai-studio-demo' + input;
-      }
-      return originalFetch.call(this, input, init);
-    };
-    return () => {
-      window.fetch = originalFetch;
-    };
-  }, []);
-
   return null;
 }
