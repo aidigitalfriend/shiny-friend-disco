@@ -3,12 +3,12 @@ import { NextRequest, NextResponse } from 'next/server';
 // Force dynamic rendering so we always hit the backend
 export const dynamic = 'force-dynamic';
 
-// This route is a thin proxy to the main analytics implementation
-// running on the Express backend at /api/user/analytics. This avoids
-// maintaining two separate analytics systems.
+// This route is a thin proxy to the community-backend analytics endpoint
+// at /api/user/analytics. In production, nginx routes directly to port 3011;
+// this proxy is used in development mode only.
 export async function GET(request: NextRequest) {
   try {
-    const backendBase = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+    const backendBase = process.env.COMMUNITY_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3011';
 
     const incomingUrl = new URL(request.url);
     const targetUrl = new URL('/api/user/analytics', backendBase);
