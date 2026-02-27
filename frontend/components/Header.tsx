@@ -19,11 +19,11 @@ export default function Header() {
 
   useEffect(() => setMounted(true), []);
 
-  // Hide header on agent chat pages and canvas-app
+  // Hide header on agent chat pages and canvas-studio
   if (
     (pathname?.startsWith('/agents/') &&
       pathname !== '/agents') ||
-    pathname === '/canvas-app'
+    pathname === '/canvas-studio'
   ) {
     return null;
   }
@@ -49,7 +49,7 @@ export default function Header() {
     { name: 'Status', href: '/status' },
     { name: 'AI Studio', href: 'https://demo.onelastai.co' },
     { name: 'AI Lab', href: '/lab' },
-    { name: 'AI Space', href: 'https://app.onelastai.co' },
+    { name: 'AI Space', href: 'https://studio.onelastai.co' },
     { name: 'AI Interface', href: 'https://maula.onelastai.co', external: true },
   ];
 

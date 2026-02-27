@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   return {
-    base: '/canvas-app/',
+    base: '/canvas-studio/',
     server: {
       port: 3001,
       host: '0.0.0.0',

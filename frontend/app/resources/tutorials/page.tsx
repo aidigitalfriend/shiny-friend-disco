@@ -464,7 +464,7 @@ export default function TutorialsPage() {
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="https://app.onelastai.co" className="btn-primary bg-gradient-to-r from-brand-500 to-accent-500 hover:opacity-90">
+                <Link href="https://studio.onelastai.co" className="btn-primary bg-gradient-to-r from-brand-500 to-accent-500 hover:opacity-90">
                   Try Canvas Builder
                   <ArrowRight className="w-5 h-5 ml-2 inline" />
                 </Link>

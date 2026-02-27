@@ -14,7 +14,7 @@ export default function ConditionalFooter() {
   const isLiveSupportPage = pathname === '/support/live-support';
   const isLabPage = pathname?.startsWith('/lab');
   const isToolsPage = pathname?.startsWith('/tools');
-  const isCanvasAppPage = pathname === '/canvas-app';
+  const isCanvasAppPage = pathname === '/canvas-studio';
   const isBlogPage = pathname === '/resources/blog';
 
   // Don't render footer on these pages

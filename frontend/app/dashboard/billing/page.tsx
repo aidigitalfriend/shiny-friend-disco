@@ -362,7 +362,7 @@ export default function BillingPage() {
                             {isCancelling ? 'Cancelling...' : 'Cancel'}
                           </button>
                           <Link
-                            href={sub.agentId === 'gencraft-pro' ? 'https://app.onelastai.co/' : `https://chat.onelastai.co/agents/${sub.agentId}`}
+                            href={sub.agentId === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${sub.agentId}`}
                             className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl transition-colors"
                           >
                             Chat Now

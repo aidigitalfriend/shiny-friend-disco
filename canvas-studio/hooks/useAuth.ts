@@ -103,11 +103,11 @@ export function useAuth(): UseAuthReturn {
     }
   }, [user]);
 
-  const login = useCallback((redirect = 'https://app.onelastai.co/canvas-app') => {
+  const login = useCallback((redirect = 'https://studio.onelastai.co/canvas-studio') => {
     window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(redirect)}`;
   }, []);
 
-  const signup = useCallback((redirect = 'https://app.onelastai.co/canvas-app') => {
+  const signup = useCallback((redirect = 'https://studio.onelastai.co/canvas-studio') => {
     window.location.href = `https://onelastai.co/auth/signup?redirect=${encodeURIComponent(redirect)}`;
   }, []);
 
@@ -132,8 +132,8 @@ export function useAuth(): UseAuthReturn {
           plan: planType,
           userId: user.id,
           email: user.email,
-          successUrl: `${window.location.origin}/canvas-app/?purchase=success&session_id={CHECKOUT_SESSION_ID}`,
-          cancelUrl: `${window.location.origin}/canvas-app/`,
+          successUrl: `${window.location.origin}/canvas-studio/?purchase=success&session_id={CHECKOUT_SESSION_ID}`,
+          cancelUrl: `${window.location.origin}/canvas-studio/`,
         }),
       });
       const data = await res.json();

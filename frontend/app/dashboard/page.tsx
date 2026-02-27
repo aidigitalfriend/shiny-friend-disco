@@ -439,7 +439,7 @@ function DashboardContent() {
                       <strong>{subscriptionSuccess.plan}</strong> plan.
                     </p>
                     <Link
-                      href={subscriptionSuccess.slug === 'gencraft-pro' ? 'https://app.onelastai.co/' : `https://chat.onelastai.co/agents/${subscriptionSuccess.slug}`}
+                      href={subscriptionSuccess.slug === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${subscriptionSuccess.slug}`}
                       className="inline-flex items-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
                     >
                       Start Chatting <ArrowRight className="w-4 h-4 ml-2" />

@@ -131,7 +131,7 @@ function SubscriptionSuccessContent() {
   const handleAgentRedirect = () => {
     if (agentSlug) {
       if (agentSlug === 'gencraft-pro') {
-        window.location.href = 'https://app.onelastai.co/';
+        window.location.href = 'https://studio.onelastai.co/';
       } else {
         window.location.href = `https://chat.onelastai.co/agents/${agentSlug}?fresh=1`;
       }
@@ -369,7 +369,7 @@ function SubscriptionSuccessContent() {
               </Link>
               {agentSlug === 'gencraft-pro' ? (
                 <a
-                  href="https://app.onelastai.co/"
+                  href="https://studio.onelastai.co/"
                   className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 transition-all"
                 >
                   <Sparkles className="w-5 h-5" />

@@ -2,7 +2,7 @@
  * FileTree Component for Standalone Canvas App
  * Displays project structure and enables file selection
  * 
- * This is the STANDALONE version at /canvas-app/
+ * This is the STANDALONE version at /canvas-studio/
  */
 
 import React, { useState } from 'react';

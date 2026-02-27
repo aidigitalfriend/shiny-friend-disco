@@ -217,7 +217,7 @@ export default function AgentManagementPage() {
 
   const handleChatWithAgent = (agentId: string) => {
     if (agentId === 'gencraft-pro') {
-      window.location.href = 'https://app.onelastai.co/';
+      window.location.href = 'https://studio.onelastai.co/';
     } else {
       window.location.href = `https://chat.onelastai.co/agents/${agentId}`;
     }

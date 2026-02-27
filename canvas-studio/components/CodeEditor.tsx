@@ -2,7 +2,7 @@
  * CodeEditor Component for Standalone Canvas App
  * Editable code editor with selection/cursor tracking
  * 
- * This is the STANDALONE version at /canvas-app/
+ * This is the STANDALONE version at /canvas-studio/
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';

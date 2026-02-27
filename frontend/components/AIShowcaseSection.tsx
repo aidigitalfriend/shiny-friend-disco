@@ -267,7 +267,7 @@ export default function AIShowcaseSection() {
                 </svg>
               </Link>
               <Link
-                href="https://app.onelastai.co"
+                href="https://studio.onelastai.co"
                 className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-white/10 text-white font-semibold rounded-xl transition-all"
               >
                 <span>✨</span>

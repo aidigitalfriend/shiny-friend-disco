@@ -2,7 +2,7 @@
  * DeployPanel - One Last AI Subdomain Hosting
  * Deploy projects to {your-site}.onelastai.co — free SSL, CDN, instant shareable links
  * 
- * This is the canvas-app version (onelastai.co/canvas-app) — One Last AI hosting ONLY.
+ * This is the canvas-app version (onelastai.co/canvas-studio) — One Last AI hosting ONLY.
  * For 3rd-party deploys (Vercel, Railway, etc.), see the deploy routes.
  */
 

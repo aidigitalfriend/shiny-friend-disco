@@ -60,7 +60,7 @@ router.get('/version', (req, res) => {
     buildDate: new Date().toISOString(),
     architecture: 'microservices',
     backends: {
-      'canvas-app':       { port: 3006, subdomain: 'app.onelastai.co' },
+      'canvas-app':       { port: 3006, subdomain: 'studio.onelastai.co' },
       'canvas-build':     { port: 3007, subdomain: 'build.onelastai.co' },
       'universal-chat':   { port: 3008, subdomain: 'chat.onelastai.co' },
       'ai-studio-demo':   { port: 3009, subdomain: 'demo.onelastai.co' },
