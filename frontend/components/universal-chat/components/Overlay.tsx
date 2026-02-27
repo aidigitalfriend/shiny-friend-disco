@@ -61,12 +61,13 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         <div className="w-full flex justify-center mb-4 sm:mb-6 md:mb-8">
           <pre
             ref={asciiRef}
-            className="text-green-400 leading-tight glow-green font-mono select-none whitespace-pre"
+            className="text-green-400 leading-tight font-mono select-none whitespace-pre"
             style={{
               fontSize: '14px',
               transform: `scale(${scale})`,
               transformOrigin: 'center center',
               transition: 'transform 0.3s ease',
+              textShadow: '0 0 10px rgba(74, 222, 128, 0.6)',
             }}
           >
             {ASCII_ART}
@@ -74,8 +75,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         </div>
 
         <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl 2xl:text-8xl font-bold text-gray-200 text-center tracking-tighter">
-          <span className="text-green-400 glow-green">Neural</span> 
-          <span className="text-cyan-400 glow-cyan ml-1 sm:ml-2">Link</span>
+          <span className="text-green-400" style={{ textShadow: '0 0 10px rgba(74, 222, 128, 0.6)' }}>Neural</span> 
+          <span className="text-cyan-400 ml-1 sm:ml-2" style={{ textShadow: '0 0 10px rgba(34, 211, 238, 0.6)' }}>Link</span>
         </h1>
         <p className="text-gray-500 mt-3 sm:mt-4 md:mt-6 italic font-mono text-[10px] sm:text-xs md:text-sm lg:text-base uppercase tracking-[0.2em] sm:tracking-[0.3em] animate-pulse">
           Standby for Core Initialization

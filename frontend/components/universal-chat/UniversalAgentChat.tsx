@@ -36,6 +36,7 @@ import {
   BookmarkIcon as BookmarkSolidIcon,
 } from '@heroicons/react/24/solid';
 import EnhancedChatLayout, { useChatTheme } from './EnhancedChatLayout';
+import Overlay from './components/Overlay';
 import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
 import type { MemorySettings, AutoMemory } from './QuickActionsPanel';
@@ -635,6 +636,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const { state: authState } = useAuth();
   // Theme
   const { isNeural: isDarkMode } = useChatTheme();
+  // Overlay
+  const [isOverlayActive, setIsOverlayActive] = useState(true);
 
   // Sessions state
   const [sessions, setSessions] = useState<ChatSession[]>([
@@ -3205,6 +3208,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   }, []);
 
   return (
+    <>
+    <Overlay active={isOverlayActive} onActivate={() => setIsOverlayActive(false)} />
     <EnhancedChatLayout
       agentId={agent.id}
       agentName={agent.name}
@@ -4787,5 +4792,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       />
     </EnhancedChatLayout>
+    </>
   );
 }
