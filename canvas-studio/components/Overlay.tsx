@@ -22,16 +22,16 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       <div className="max-w-5xl w-full flex flex-col items-center relative z-10">
         <pre className="text-green-400 text-[5px] sm:text-[7px] md:text-[9px] lg:text-xs leading-tight text-center font-mono mb-8 select-none">
-{`.s5SSSs.                          .s                                          .s5SSSs.  s.  
-      SS. .s    s.  .s5SSSs.                .s5SSSs.  .s5SSSs.  .s5SSSSs.           SS. SS. 
-sS    S%S       SS.       SS.     sS              SS.       SS.    SSS        sS    S%S S%S 
-SS    S%S sSs.  S%S sS    `:;     SS        sS    S%S sS    `:;    S%S        SS    S%S S%S 
-SS    S%S SS `S.S%S SSSs.         SS        SSSs. S%S `:;;;;.      S%S        SSSs. S%S S%S 
-SS    S%S SS  `sS%S SS            SS        SS    S%S       ;;.    S%S        SS    S%S S%S 
-SS    `:; SS    `:; SS            SS        SS    `:;       `:;    `:;        SS    `:; `:; 
-SS    ;,. SS    ;,. SS    ;,.     SS    ;,. SS    ;,. .,;   ;,.    ;,.        SS    ;,. ;,. 
-`:;;;;;:' :;    ;:' `:;;;;;:'     `:;;;;;:' :;    ;:' `:;;;;;:'    ;:'        :;    ;:' ;:' 
-                                                                                            `}
+{".s5SSSs.                          .s                                          .s5SSSs.  s.  \n" +
+"      SS. .s    s.  .s5SSSs.                .s5SSSs.  .s5SSSs.  .s5SSSSs.           SS. SS. \n" +
+"sS    S%S       SS.       SS.     sS              SS.       SS.    SSS        sS    S%S S%S \n" +
+"SS    S%S sSs.  S%S sS    `:;     SS        sS    S%S sS    `:;    S%S        SS    S%S S%S \n" +
+"SS    S%S SS `S.S%S SSSs.         SS        SSSs. S%S `:;;;;.      S%S        SSSs. S%S S%S \n" +
+"SS    S%S SS  `sS%S SS            SS        SS    S%S       ;;.    S%S        SS    S%S S%S \n" +
+"SS    `:; SS    `:; SS            SS        SS    `:;       `:;    `:;        SS    `:; `:; \n" +
+"SS    ;,. SS    ;,. SS    ;,.     SS    ;,. SS    ;,. .,;   ;,.    ;,.        SS    ;,. ;,. \n" +
+"`:;;;;;:' :;    ;:' `:;;;;;:'     `:;;;;;:' :;    ;:' `:;;;;;:'    ;:'        :;    ;:' ;:' \n" +
+"                                                                                            "}
         </pre>
         <h1 className="text-4xl sm:text-6xl font-bold text-gray-200 text-center tracking-tighter">
           <span className="text-green-400">Maula</span> 
