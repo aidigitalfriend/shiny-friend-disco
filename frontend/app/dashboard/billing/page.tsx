@@ -362,7 +362,7 @@ export default function BillingPage() {
                             {isCancelling ? 'Cancelling...' : 'Cancel'}
                           </button>
                           <Link
-                            href={sub.agentId === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `/agents/${sub.agentId}`}
+                            href={sub.agentId === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${sub.agentId}`}
                             className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl transition-colors"
                           >
                             Chat Now
@@ -444,7 +444,7 @@ export default function BillingPage() {
                 Purchase access to any of our AI agents to get started with intelligent conversations
               </p>
               <Link
-                href="/agents"
+                href="https://chat.onelastai.co/agents"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-colors"
               >
                 Browse Agents
@@ -476,7 +476,7 @@ export default function BillingPage() {
             <h3 className="text-lg font-bold text-gray-900 mb-4">Quick Links</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Link
-                href="/agents"
+                href="https://chat.onelastai.co/agents"
                 className="flex items-center gap-3 p-4 bg-brand-50 rounded-xl hover:bg-brand-100 transition-colors group"
               >
                 <span className="text-2xl">🤖</span>

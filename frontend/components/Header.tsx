@@ -44,7 +44,7 @@ export default function Header() {
     external?: boolean;
     items?: Array<{ name: string; href: string }>;
   }> = [
-    { name: 'Agents', href: '/agents' },
+    { name: 'Agents', href: 'https://chat.onelastai.co/agents' },
     { name: 'Tools', href: '/tools' },
     { name: 'Status', href: '/status' },
     { name: 'AI Studio', href: 'https://demo.onelastai.co' },
@@ -350,7 +350,7 @@ export default function Header() {
                       Sign Up
                     </Link>
                     <Link
-                      href="/agents"
+                      href="https://chat.onelastai.co/agents"
                       className="block btn-primary text-center"
                       onClick={() => setIsMenuOpen(false)}
                     >

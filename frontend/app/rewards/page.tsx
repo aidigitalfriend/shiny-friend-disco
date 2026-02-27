@@ -412,7 +412,7 @@ export default function RewardsCenterPage() {
               Subscribe to your favorite AI agents and start collecting points toward amazing rewards.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/agents" className="btn-primary bg-white text-brand-600 hover:bg-neural-50">
+              <Link href="https://chat.onelastai.co/agents" className="btn-primary bg-white text-brand-600 hover:bg-neural-50">
                 Explore AI Agents
               </Link>
               <Link href="https://demo.onelastai.co" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600">

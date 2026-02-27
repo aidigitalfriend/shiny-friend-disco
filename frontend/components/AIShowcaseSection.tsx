@@ -248,7 +248,7 @@ export default function AIShowcaseSection() {
 
             <div className="flex flex-wrap gap-4">
               <Link
-                href="/agents"
+                href="https://chat.onelastai.co/agents"
                 className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-purple-500/30 group"
               >
                 Explore All Agents

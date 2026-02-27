@@ -519,7 +519,7 @@ export default function ConfigSetupPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href="/agents"
+                href="https://chat.onelastai.co/agents"
                 className="btn-primary bg-white text-brand-600 hover:bg-neural-50 inline-flex items-center gap-2"
               >
                 Explore AI Agents

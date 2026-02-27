@@ -67,14 +67,14 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
             HOME
           </a>
           <a
-            href="https://onelastai.co/agents"
+            href="https://chat.onelastai.co/agents"
             className="flex items-center gap-2.5 px-6 py-3 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.3em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
           >
             <Bot className="w-4 h-4" />
             AGENTS
           </a>
           <a
-            href="https://onelastai.co/agents"
+            href="https://chat.onelastai.co/agents"
             className="flex items-center gap-2.5 px-6 py-3 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.3em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
           >
             <MessageSquare className="w-4 h-4" />

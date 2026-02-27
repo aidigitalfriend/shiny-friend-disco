@@ -219,7 +219,7 @@ export default function AgentManagementPage() {
     if (agentId === 'gencraft-pro') {
       window.location.href = 'https://studio.onelastai.co/';
     } else {
-      window.location.href = `/agents/${agentId}`;
+      window.location.href = `https://chat.onelastai.co/agents/${agentId}`;
     }
   };
 
