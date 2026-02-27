@@ -34,8 +34,8 @@ SS    ;,. SS    ;,. SS    ;,.     SS    ;,. SS    ;,. .,;   ;,.    ;,.        SS
                                                                                             `}
         </pre>
         <h1 className="text-4xl sm:text-6xl font-bold text-gray-200 text-center tracking-tighter">
-          <span className="text-green-400">One</span> 
-          <span className="text-cyan-400 ml-2">LastAI</span>
+          <span className="text-green-400">Maula</span> 
+          <span className="text-cyan-400 ml-2">AI</span>
         </h1>
         <p className="text-gray-500 mt-6 italic font-mono text-xs sm:text-sm uppercase tracking-[0.3em] animate-pulse">
           AI Digital Friend Zone
