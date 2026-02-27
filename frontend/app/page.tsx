@@ -57,7 +57,7 @@ export default function HomePage() {
         'Access 18 specialized AI personalities including Einstein, Shakespeare, Tesla, and more. Each agent brings unique expertise to solve your specific challenges.',
       link: {
         text: 'Explore Agents',
-        href: 'https://chat.onelastai.co/agents',
+        href: '/agents',
       },
     },
     {
@@ -1014,7 +1014,7 @@ export default function HomePage() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
                 </Link>
-                <Link href="https://chat.onelastai.co/agents" className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-white/10 text-white font-semibold rounded-xl transition-all">
+                <Link href="/agents" className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-white/10 text-white font-semibold rounded-xl transition-all">
                   Browse Agents
                 </Link>
               </div>

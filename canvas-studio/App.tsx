@@ -1017,7 +1017,7 @@ const App: React.FC = () => {
               </div>
             </div>
             <div className="text-center mt-6">
-              <a href="/" className="text-gray-600 text-xs hover:text-gray-400 transition-colors font-mono tracking-wider">
+              <a href="https://onelastai.co/" className="text-gray-600 text-xs hover:text-gray-400 transition-colors font-mono tracking-wider">
                 &larr; Back to Home
               </a>
             </div>
@@ -1041,7 +1041,7 @@ const App: React.FC = () => {
                   An active subscription is required to use Canvas Studio. Choose a plan that works for you.
                 </p>
                 <a
-                  href="/overview/pricing"
+                  href="https://onelastai.co/overview/pricing"
                   className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 text-white font-semibold text-sm hover:from-violet-400 hover:to-indigo-400 transition-all shadow-lg shadow-violet-500/20 hover:shadow-violet-500/30"
                 >
                   <CreditCard className="w-4 h-4" />
@@ -1050,7 +1050,7 @@ const App: React.FC = () => {
               </div>
             </div>
             <div className="text-center mt-6">
-              <a href="/" className="text-gray-600 text-xs hover:text-gray-400 transition-colors font-mono tracking-wider">
+              <a href="https://onelastai.co/" className="text-gray-600 text-xs hover:text-gray-400 transition-colors font-mono tracking-wider">
                 &larr; Back to Home
               </a>
             </div>

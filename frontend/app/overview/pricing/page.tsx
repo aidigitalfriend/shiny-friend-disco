@@ -691,7 +691,7 @@ export default function PricingPage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="https://chat.onelastai.co/agents"
+                href="/agents"
                 className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 inline-flex items-center gap-2"
               >
                 Explore AI Agents

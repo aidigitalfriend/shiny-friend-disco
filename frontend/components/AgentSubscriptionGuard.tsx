@@ -98,7 +98,7 @@ function AgentSubscriptionGuardInner({
 
           <div className="flex flex-col gap-3">
             <Link
-              href={`/auth/login?redirect=https://chat.onelastai.co/agents/${agentId}`}
+              href={`/auth/login?redirect=/agents/${agentId}`}
               className="w-full px-6 py-3 bg-gradient-to-r from-brand-500 to-accent-500 rounded-xl font-semibold text-white hover:shadow-lg hover:shadow-brand-500/50 transition-all transform hover:scale-105"
             >
               Log In
@@ -176,7 +176,7 @@ function AgentSubscriptionGuardInner({
             </Link>
 
             <Link
-              href="https://chat.onelastai.co/agents"
+              href="/agents"
               className="w-full px-6 py-3 border border-neural-600 rounded-xl font-semibold text-neural-300 hover:bg-neural-700 transition-all"
             >
               Browse Other Agents

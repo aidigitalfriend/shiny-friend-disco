@@ -133,7 +133,7 @@ function SubscriptionSuccessContent() {
       if (agentSlug === 'gencraft-pro') {
         window.location.href = 'https://studio.onelastai.co/';
       } else {
-        window.location.href = `https://chat.onelastai.co/agents/${agentSlug}?fresh=1`;
+        window.location.href = `/agents/${agentSlug}?fresh=1`;
       }
     }
   };

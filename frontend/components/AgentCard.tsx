@@ -35,7 +35,7 @@ export default function AgentCard({ agent, index = 0 }: AgentCardProps) {
 
   // Determine link and text based on subscription status
   const linkHref = isSubscribed
-    ? `https://chat.onelastai.co/agents/${agent.id}`
+    ? `/agents/${agent.id}`
     : `/subscribe?agent=${encodeURIComponent(agent.name)}&slug=${agent.id}`;
 
   const actionText = loading

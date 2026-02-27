@@ -163,7 +163,7 @@ export default function ChatSessionSidebar({
       onShareSession(sessionId);
     } else {
       // Fallback: copy session link to clipboard
-      const url = `https://chat.onelastai.co/agents/${agentId}?session=${sessionId}`;
+      const url = `/agents/${agentId}?session=${sessionId}`;
       navigator.clipboard.writeText(url).then(() => {
         // brief feedback
       }).catch(() => {});

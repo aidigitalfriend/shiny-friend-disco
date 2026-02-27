@@ -438,7 +438,7 @@ export default function OverviewPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href="https://chat.onelastai.co/agents"
+                href="/agents"
                 className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-indigo-600 font-semibold rounded-xl hover:bg-gray-100 transition shadow-lg"
               >
                 <Bot className="w-5 h-5" />
