@@ -20,15 +20,18 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       {/* Background Grid Pattern */}
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[linear-gradient(rgba(16,185,129,0.2)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.2)_1px,transparent_1px)] bg-[length:40px_40px]"></div>
 
-      <div className="max-w-xl w-full flex flex-col items-center relative z-10">
-        <pre className="text-green-400 text-sm sm:text-base md:text-lg leading-tight text-center font-mono mb-8 select-none">
-          {`╔══╗ ╔╗ ╔ ╔══
-║  ║ ║╚╗║ ║══
-╚══╝ ╩ ╚╩ ╚══
-╦   ╔══╗ ╔══╗ ══╦══  ╔══╗ ╦
-║   ╠══╣ ╚══╗   ║    ╠══╣ ║
-╩══ ╩  ╩ ╚══╝   ╩    ╩  ╩ ╩
-── NEURAL INTERFACE ──`}
+      <div className="max-w-5xl w-full flex flex-col items-center relative z-10">
+        <pre className="text-green-400 text-[5px] sm:text-[7px] md:text-[9px] lg:text-xs leading-tight text-center font-mono mb-8 select-none">
+{`.s5SSSs.                          .s                                          .s5SSSs.  s.  
+      SS. .s    s.  .s5SSSs.                .s5SSSs.  .s5SSSs.  .s5SSSSs.           SS. SS. 
+sS    S%S       SS.       SS.     sS              SS.       SS.    SSS        sS    S%S S%S 
+SS    S%S sSs.  S%S sS    `:;     SS        sS    S%S sS    `:;    S%S        SS    S%S S%S 
+SS    S%S SS `S.S%S SSSs.         SS        SSSs. S%S `:;;;;.      S%S        SSSs. S%S S%S 
+SS    S%S SS  `sS%S SS            SS        SS    S%S       ;;.    S%S        SS    S%S S%S 
+SS    `:; SS    `:; SS            SS        SS    `:;       `:;    `:;        SS    `:; `:; 
+SS    ;,. SS    ;,. SS    ;,.     SS    ;,. SS    ;,. .,;   ;,.    ;,.        SS    ;,. ;,. 
+`:;;;;;:' :;    ;:' `:;;;;;:'     `:;;;;;:' :;    ;:' `:;;;;;:'    ;:'        :;    ;:' ;:' 
+                                                                                            `}
         </pre>
         <h1 className="text-4xl sm:text-6xl font-bold text-gray-200 text-center tracking-tighter">
           <span className="text-green-400">One</span> 
