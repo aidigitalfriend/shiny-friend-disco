@@ -41,6 +41,7 @@ import QuickActionsPanel from './QuickActionsPanel';
 import type { MemorySettings, AutoMemory } from './QuickActionsPanel';
 import RealtimeVoiceChat from './RealtimeVoiceChat';
 import DemoRestrictionModal from './DemoRestrictionModal';
+import Overlay from './Overlay';
 // CodeBlock type (was in realtimeChatService.ts)
 interface CodeBlock {
   language: string;
@@ -1029,6 +1030,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   );
   const [isVoiceChatOpen, setIsVoiceChatOpen] = useState(false);
   const [showVoiceUpgradeModal, setShowVoiceUpgradeModal] = useState(false);
+  const [isOverlayActive, setIsOverlayActive] = useState(true);
   const [demoRestriction, setDemoRestriction] = useState<'voice' | 'mic' | 'upload' | 'memory' | null>(null);
   const { hasActiveSubscription } = useSubscriptionStatus();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -3227,6 +3229,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   }, []);
 
   return (
+    <>
+    <Overlay active={isOverlayActive} onActivate={() => setIsOverlayActive(false)} />
     <EnhancedChatLayout
       agentId={agent.id}
       agentName={agent.name}
@@ -4763,5 +4767,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       />
 
     </EnhancedChatLayout>
+    </>
   );
 }
