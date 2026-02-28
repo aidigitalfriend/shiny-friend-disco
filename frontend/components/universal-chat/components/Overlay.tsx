@@ -61,59 +61,60 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
     return () => window.removeEventListener('resize', calcScale);
   }, [active]);
 
-  // — Theme-aware color tokens —
+  // — Theme tokens (ai-studio-demo palette: violet ↔ cyan on near-black) —
+  // Both modes use the rich dark aesthetic; light mode is slightly lifted
   const t = isDark
     ? {
-        bg: '#0f172a',                                    // neural-900
-        gridColor: 'rgba(14,165,233,0.15)',               // brand-500 faint
-        edgeGlow: 'rgba(14,165,233,0.3)',                 // brand-500 glow
-        edgeShadow: '0 5px 15px rgba(14,165,233,0.25)',
-        asciiColor: '#38bdf8',                            // brand-400
-        asciiGlow: '0 0 10px rgba(14,165,233,0.5)',
-        titlePrimary: '#0ea5e9',                          // brand-500
-        titlePrimaryGlow: '0 0 12px rgba(14,165,233,0.5)',
-        titleAccent: '#38bdf8',                           // brand-400
-        titleAccentGlow: '0 0 12px rgba(56,189,248,0.5)',
-        titleBase: '#e2e8f0',                             // neural-200
-        subtitle: '#64748b',                              // neural-500
-        btnBorder: 'rgba(14,165,233,0.5)',
-        btnBorderHover: 'rgba(14,165,233,0.8)',
-        btnBg: 'rgba(14,165,233,0.08)',
-        btnFillHover: 'rgba(14,165,233,0.15)',
-        btnText: '#38bdf8',                               // brand-400
-        btnShadow: '0 0 30px rgba(14,165,233,0.2)',
-        bracketColor: 'rgba(14,165,233,0.25)',
-        statusLabel: '#075985',                           // brand-800
-        statusLabelHover: '#0ea5e9',                      // brand-500
-        statusValue: '#e2e8f0',
-        statusAccent: '#38bdf8',
-        footerColor: '#1e293b',                           // neural-800
+        bg: '#0A0A0A',                                    // studio body
+        gridColor: 'rgba(139,92,246,0.10)',               // violet grid
+        edgeGlow: 'linear-gradient(90deg, #8b5cf6, #06b6d4)', // violet→cyan
+        edgeShadow: '0 0 20px rgba(139,92,246,0.35), 0 0 60px rgba(6,182,212,0.15)',
+        asciiColor: '#22d3ee',                            // bright cyan
+        asciiGlow: '0 0 8px rgba(34,211,238,0.6), 0 0 30px rgba(139,92,246,0.25)',
+        titlePrimary: '#8b5cf6',                          // violet
+        titlePrimaryGlow: '0 0 14px rgba(139,92,246,0.5)',
+        titleAccent: '#22d3ee',                           // bright cyan
+        titleAccentGlow: '0 0 14px rgba(34,211,238,0.5)',
+        titleBase: '#D1D5DB',                             // studio body text
+        subtitle: '#64748b',                              // muted
+        btnBorder: 'rgba(139,92,246,0.5)',
+        btnBorderHover: 'rgba(34,211,238,0.8)',
+        btnBg: 'rgba(139,92,246,0.08)',
+        btnFillHover: 'linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2))',
+        btnText: '#a78bfa',                               // violet light
+        btnShadow: '0 0 30px rgba(139,92,246,0.25), 0 0 60px rgba(6,182,212,0.1)',
+        bracketColor: 'rgba(139,92,246,0.3)',
+        statusLabel: '#64748b',                           // muted
+        statusLabelHover: '#a78bfa',                      // violet light
+        statusValue: '#D1D5DB',
+        statusAccent: '#22d3ee',                          // bright cyan
+        footerColor: '#1e293b',
       }
     : {
-        bg: '#f8fafc',                                    // neural-50
-        gridColor: 'rgba(14,165,233,0.08)',
-        edgeGlow: 'rgba(14,165,233,0.15)',
-        edgeShadow: '0 5px 15px rgba(14,165,233,0.1)',
-        asciiColor: '#0284c7',                            // brand-600
-        asciiGlow: 'none',
-        titlePrimary: '#0284c7',                          // brand-600
-        titlePrimaryGlow: 'none',
-        titleAccent: '#0ea5e9',                           // brand-500
-        titleAccentGlow: 'none',
-        titleBase: '#1e293b',                             // neural-800
-        subtitle: '#94a3b8',                              // neural-400
-        btnBorder: 'rgba(14,165,233,0.4)',
-        btnBorderHover: 'rgba(14,165,233,0.7)',
-        btnBg: 'rgba(14,165,233,0.04)',
-        btnFillHover: 'rgba(14,165,233,0.1)',
-        btnText: '#0284c7',                               // brand-600
-        btnShadow: '0 0 30px rgba(14,165,233,0.12)',
-        bracketColor: 'rgba(14,165,233,0.2)',
-        statusLabel: '#94a3b8',                           // neural-400
-        statusLabelHover: '#0ea5e9',
-        statusValue: '#334155',                           // neural-700
-        statusAccent: '#0ea5e9',
-        footerColor: '#cbd5e1',                           // neural-300
+        bg: '#111113',                                    // lifted dark surface
+        gridColor: 'rgba(6,182,212,0.08)',                // cyan tint grid
+        edgeGlow: 'linear-gradient(90deg, #8b5cf6, #06b6d4)',
+        edgeShadow: '0 0 15px rgba(139,92,246,0.25), 0 0 40px rgba(6,182,212,0.1)',
+        asciiColor: '#a78bfa',                            // violet light
+        asciiGlow: '0 0 6px rgba(167,139,250,0.4), 0 0 20px rgba(6,182,212,0.15)',
+        titlePrimary: '#8b5cf6',                          // violet
+        titlePrimaryGlow: '0 0 10px rgba(139,92,246,0.35)',
+        titleAccent: '#06b6d4',                           // cyan
+        titleAccentGlow: '0 0 10px rgba(6,182,212,0.35)',
+        titleBase: '#e2e8f0',
+        subtitle: '#94a3b8',                              // secondary
+        btnBorder: 'rgba(139,92,246,0.4)',
+        btnBorderHover: 'rgba(34,211,238,0.7)',
+        btnBg: 'rgba(139,92,246,0.06)',
+        btnFillHover: 'linear-gradient(135deg, rgba(139,92,246,0.15), rgba(6,182,212,0.15))',
+        btnText: '#8b5cf6',                               // violet
+        btnShadow: '0 0 25px rgba(139,92,246,0.2), 0 0 50px rgba(6,182,212,0.08)',
+        bracketColor: 'rgba(6,182,212,0.25)',
+        statusLabel: '#94a3b8',
+        statusLabelHover: '#22d3ee',
+        statusValue: '#D1D5DB',
+        statusAccent: '#06b6d4',
+        footerColor: '#1e293b',
       };
 
   return (
@@ -123,6 +124,11 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       }`}
       style={{ background: t.bg }}
     >
+      {/* Top edge glow (violet→cyan) */}
+      <div
+        className="absolute top-0 left-0 right-0 h-[1px]"
+        style={{ background: t.edgeGlow, boxShadow: t.edgeShadow }}
+      />
       {/* Bottom edge glow */}
       <div
         className="absolute bottom-0 left-0 right-0 h-[2px]"
@@ -137,6 +143,13 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           backgroundSize: '40px 40px',
         }}
       />
+      {/* Ambient gradient orbs (studio-style) */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 rounded-full opacity-[0.07]"
+          style={{ background: 'radial-gradient(circle, #8b5cf6, transparent 70%)' }} />
+        <div className="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 rounded-full opacity-[0.07]"
+          style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }} />
+      </div>
 
       <div ref={containerRef} className="w-full max-w-[1400px] flex flex-col items-center relative z-10 overflow-hidden">
         {/* ASCII Art */}
