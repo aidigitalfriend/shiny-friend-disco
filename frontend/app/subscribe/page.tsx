@@ -519,7 +519,7 @@ function SubscriptionContent() {
         {/* Back Link */}
         <div className="text-center">
           <Link
-            href="https://chat.onelastai.co/agents"
+            href="https://onelastai.co/agents"
             className="text-brand-600 hover:text-brand-700 font-medium transition-colors"
           >
             ← Back to All Agents

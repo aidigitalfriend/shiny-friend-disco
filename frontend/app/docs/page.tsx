@@ -166,7 +166,7 @@ export default function Docs() {
               <Link href="/docs/agents" className="btn-primary">
                 View Agent Docs
               </Link>
-              <Link href="https://chat.onelastai.co/agents" className="btn-secondary">
+              <Link href="https://onelastai.co/agents" className="btn-secondary">
                 Browse Agents
               </Link>
             </div>

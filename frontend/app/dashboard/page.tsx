@@ -743,7 +743,7 @@ function DashboardContent() {
                 ) : (
                   <div className="text-center py-8 text-neural-500">
                     <p className="text-sm">No agent subscriptions yet.</p>
-                    <Link href="https://chat.onelastai.co/agents" className="text-brand-600 hover:underline text-sm mt-2 inline-block">
+                    <Link href="https://onelastai.co/agents" className="text-brand-600 hover:underline text-sm mt-2 inline-block">
                       Browse available agents →
                     </Link>
                   </div>
@@ -1042,7 +1042,7 @@ function DashboardContent() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Link
-                href="https://chat.onelastai.co/agents"
+                href="https://onelastai.co/agents"
                 className="flex items-center p-4 bg-brand-50 rounded-lg hover:bg-brand-100 transition-colors group"
               >
                 <span className="text-2xl mr-3">🤖</span>

@@ -4760,7 +4760,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   Maybe Later
                 </button>
                 <a
-                  href="/pricing"
+                  href="https://onelastai.co/pricing"
                   className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center"
                 >
                   View Plans 🚀

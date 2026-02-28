@@ -261,7 +261,7 @@ export default function AgentSidebar({ currentAgentSlug }: AgentSidebarProps) {
 
           <div className="mt-6 pt-6 border-t border-neutral-700">
             <Link
-              href="https://chat.onelastai.co/agents"
+              href="https://onelastai.co/agents"
               className="block w-full py-3 px-4 bg-neutral-700 hover:bg-neutral-600 text-center font-semibold rounded-lg transition-colors"
               onClick={() => setIsOpen(false)}
             >
