@@ -3659,9 +3659,9 @@ export default function CanvasMode({
                 )}
               </div>
               {/* Right: Preview */}
-              <div className="w-1/2 h-full p-2 overflow-auto">
+              <div className="w-1/2 h-full overflow-hidden">
                 {generatedCode ? (
-                  <div className="w-full h-full bg-white rounded-lg overflow-hidden">
+                  <div className="w-full h-full bg-white overflow-hidden">
                     <iframe
                       ref={previewRef}
                       title="Preview"
@@ -3684,14 +3684,10 @@ export default function CanvasMode({
             </div>
           ) : viewMode === 'preview' ? (
             /* ===== PREVIEW VIEW ===== */
-            <div className="w-full h-full overflow-auto">
+            <div className="w-full h-full overflow-hidden">
               {generatedCode ? (
                 <div
-                  className={`${deviceStyles[previewDevice]} bg-white rounded-xl overflow-hidden transition-all duration-300`}
-                  style={{
-                    boxShadow:
-                      '0 0 60px rgba(34, 211, 238, 0.15), 0 0 30px rgba(168, 85, 247, 0.1)',
-                  }}
+                  className={`${deviceStyles[previewDevice]} bg-white overflow-hidden transition-all duration-300`}
                 >
                   <iframe
                     ref={previewRef}
