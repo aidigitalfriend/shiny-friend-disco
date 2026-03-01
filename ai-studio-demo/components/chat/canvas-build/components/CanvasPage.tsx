@@ -3706,8 +3706,8 @@ export default function CanvasMode({
                     <div className="absolute bottom-1/3 right-1/4 w-72 h-72 bg-purple-500/8 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '1.5s' }} />
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-pink-500/5 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '3s' }} />
                   </div>
-                  {/* ASCII Art - Full Screen */}
-                  <pre className="absolute inset-0 font-mono select-none whitespace-pre overflow-hidden flex items-stretch justify-stretch opacity-[0.18] bg-gradient-to-b from-cyan-400/80 via-purple-400/60 to-pink-400/80 bg-clip-text text-transparent" style={{ fontSize: 'min(0.55vw, 0.9vh)', lineHeight: 'min(0.7vw, 1.15vh)' }}>
+                  {/* ASCII Art - Full Screen Cover */}
+                  <pre className="absolute inset-0 font-mono select-none whitespace-pre overflow-hidden flex items-center justify-center opacity-[0.18] bg-gradient-to-b from-cyan-400/80 via-purple-400/60 to-pink-400/80 bg-clip-text text-transparent" style={{ fontSize: 'max(0.85vw, 1.5vh)', lineHeight: 'max(1.08vw, 1.9vh)' }}>
 {`.==========================================================================================================.
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
