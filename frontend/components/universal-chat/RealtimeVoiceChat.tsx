@@ -114,6 +114,8 @@ export default function RealtimeVoiceChat({
   const playbackContextRef = useRef<AudioContext | null>(null);
   const hasActiveResponseRef = useRef<boolean>(false);  // Track if AI is responding
   const userSpeakingRef = useRef<boolean>(false);  // Track user speaking (ref for closures)
+  const greetingSentRef = useRef<boolean>(false);  // Prevent duplicate greetings
+  const currentResponseIdRef = useRef<string | null>(null);  // Track active response to prevent overlap
 
   // Format call duration as MM:SS
   const formatDuration = (seconds: number): string => {
@@ -172,6 +174,8 @@ export default function RealtimeVoiceChat({
       setErrorMessage('');
       setTranscript('');
       setAiResponse('');
+      greetingSentRef.current = false;
+      currentResponseIdRef.current = null;
 
       // Get ephemeral token from our backend
       const tokenResponse = await fetch('/api/realtime/token', {
@@ -215,8 +219,8 @@ export default function RealtimeVoiceChat({
             turn_detection: {
               type: 'server_vad',
               threshold: 0.5,
-              prefix_padding_ms: 300,
-              silence_duration_ms: 500,
+              prefix_padding_ms: 500,
+              silence_duration_ms: 1000,
             },
           },
         }));
@@ -256,14 +260,15 @@ export default function RealtimeVoiceChat({
         break;
 
       case 'session.updated':
-        // Agent greets the user when session is ready — speaks first!
-        if (wsRef.current?.readyState === WebSocket.OPEN) {
+        // Agent greets the user ONCE when session is ready — speaks first!
+        if (!greetingSentRef.current && wsRef.current?.readyState === WebSocket.OPEN) {
+          greetingSentRef.current = true;
           const greeting = AGENT_VOICE_GREETINGS[agentId || ''] || `Hey! I'm ${agentName}. How can I help you today?`;
           wsRef.current.send(JSON.stringify({
             type: 'response.create',
             response: {
               modalities: ['text', 'audio'],
-              instructions: `Greet the user with EXACTLY this line (spoken naturally, with personality and emotion): "${greeting}"  Do NOT add anything else. Just the greeting.`,
+              instructions: `You just joined a voice call. Greet the user warmly and naturally in character. Use this as inspiration (but make it sound natural, not robotic — vary the wording slightly, use natural speech patterns): "${greeting}" Keep it short — one or two sentences max.`,
             },
           }));
         }
@@ -297,6 +302,18 @@ export default function RealtimeVoiceChat({
 
       case 'conversation.item.input_audio_transcription.completed':
         setTranscript(event.transcript || '');
+        break;
+
+      case 'response.created':
+        // New response starting — clear any stale audio from previous response
+        if (event.response?.id) {
+          // If a different response was playing, stop it
+          if (currentResponseIdRef.current && currentResponseIdRef.current !== event.response.id) {
+            stopAudioPlayback();
+          }
+          currentResponseIdRef.current = event.response.id;
+        }
+        setAiResponse('');
         break;
 
       case 'response.audio_transcript.delta':
@@ -524,6 +541,8 @@ export default function RealtimeVoiceChat({
     stopAudioCapture();
     setConnectionState('disconnected');
     setSpeakingState('idle');
+    greetingSentRef.current = false;
+    currentResponseIdRef.current = null;
   };
 
   // Handle close
