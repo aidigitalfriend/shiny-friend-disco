@@ -630,6 +630,33 @@ router.post('/verify-session', async (req, res) => {
     const customer = session.customer;
     const customerEmail = customer?.email || session.customer_email;
 
+    // ✅ CRITICAL: Verify user exists before creating subscription
+    let resolvedUserId = userId;
+    const existingUser = await prisma.user.findUnique({ where: { id: userId } });
+    if (!existingUser) {
+      console.warn('⚠️ User not found by ID:', userId, '— trying email lookup:', customerEmail);
+      // Fallback: look up user by email from Stripe session
+      if (customerEmail) {
+        const userByEmail = await prisma.user.findUnique({ where: { email: customerEmail } });
+        if (userByEmail) {
+          console.log('✅ Found user by email:', customerEmail, '→ id:', userByEmail.id);
+          resolvedUserId = userByEmail.id;
+        } else {
+          console.error('❌ User not found by email either:', customerEmail);
+          return res.status(400).json({
+            success: false,
+            error: 'User account not found. Please log in and try again.',
+          });
+        }
+      } else {
+        console.error('❌ User not found and no email available for fallback');
+        return res.status(400).json({
+          success: false,
+          error: 'User account not found. Please log in and try again.',
+        });
+      }
+    }
+
     // Determine dates — handle both subscription mode and one-time payment mode
     const subscriptionData = session.subscription;
     let startDate, expiryDate, stripeSubId;
@@ -671,7 +698,7 @@ router.post('/verify-session', async (req, res) => {
           status: 'active',
           startDate,
           expiryDate,
-          ...(existingByStripeId.userId ? {} : { userId }),
+          ...(existingByStripeId.userId ? {} : { userId: resolvedUserId }),
         },
       });
 
@@ -696,7 +723,7 @@ router.post('/verify-session', async (req, res) => {
 
     // Check if user already has subscription for this agent
     const existingSubscription = await prisma.agentSubscription.findFirst({
-      where: { userId, agentId },
+      where: { userId: resolvedUserId, agentId },
     });
 
     let subscriptionRecord;
@@ -717,7 +744,7 @@ router.post('/verify-session', async (req, res) => {
       // Create new subscription record
       subscriptionRecord = await prisma.agentSubscription.create({
         data: {
-          userId,
+          userId: resolvedUserId,
           agentId,
           plan,
           price,
