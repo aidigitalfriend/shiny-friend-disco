@@ -9,11 +9,18 @@ export async function POST(request: NextRequest) {
 
     console.log('[auth-backend/login] Proxying to backend:', backendBase);
 
+    // Forward real client IP headers so the backend sees the actual user IP
+    // (nginx sets these, but without forwarding them here the backend sees 127.0.0.1)
+    const clientIp = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
+
     const response = await fetch(`${backendBase}/api/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         cookie: request.headers.get('cookie') || '',
+        'x-forwarded-for': clientIp,
+        'x-real-ip': request.headers.get('x-real-ip') || clientIp.split(',')[0]?.trim() || '',
+        'user-agent': request.headers.get('user-agent') || '',
       },
       body: JSON.stringify(body),
       cache: 'no-store',
