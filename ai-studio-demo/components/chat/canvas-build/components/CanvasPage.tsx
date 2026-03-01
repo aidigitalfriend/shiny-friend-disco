@@ -3698,7 +3698,7 @@ export default function CanvasMode({
                 </div>
               ) : (
                 <div
-                  className={`flex items-center justify-center w-full h-full ${brandColors.textSecondary} relative overflow-hidden`}
+                  className={`w-full h-full ${brandColors.textSecondary} relative overflow-hidden`}
                 >
                   {/* Animated background effects */}
                   <div className="absolute inset-0 pointer-events-none">
@@ -3707,7 +3707,7 @@ export default function CanvasMode({
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-pink-500/5 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '3s' }} />
                   </div>
                   {/* ASCII Art - Full Screen */}
-                  <pre className="w-full h-full font-mono select-none whitespace-pre overflow-hidden flex items-center justify-center text-[0.55vw] leading-[0.7vw] opacity-[0.18] bg-gradient-to-b from-cyan-400/80 via-purple-400/60 to-pink-400/80 bg-clip-text text-transparent">
+                  <pre className="absolute inset-0 font-mono select-none whitespace-pre overflow-hidden flex items-stretch justify-stretch opacity-[0.18] bg-gradient-to-b from-cyan-400/80 via-purple-400/60 to-pink-400/80 bg-clip-text text-transparent" style={{ fontSize: 'min(0.55vw, 0.9vh)', lineHeight: 'min(0.7vw, 1.15vh)' }}>
 {`.==========================================================================================================.
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
