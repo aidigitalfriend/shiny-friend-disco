@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {
-    const backendBase = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+    const backendBase = process.env.AUTH_BACKEND_URL || 'http://127.0.0.1:3005';
     const body = await request.json();
 
     console.log('[auth-backend/verify-2fa] Proxying to backend:', backendBase);

@@ -18,8 +18,8 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 
-// ── Auth & User (needed by canvas-studio login + preferences) ──
-import authRouter from './auth.js';
+// ── Auth is handled centrally by shiny-backend (port 3005) ──
+// import authRouter from './auth.js';  // REMOVED — auth consolidated
 import userPreferencesRouter from './user-preferences.js';
 import userMemoryRouter from './user-memory.js';
 
@@ -106,10 +106,9 @@ router.get('/version', (req, res) => {
 });
 
 // ============================================
-// AUTHENTICATION (canvas-studio login)
+// AUTHENTICATION — handled by shiny-backend (port 3005)
+// All /api/auth/* requests are routed by nginx to port 3005
 // ============================================
-router.use('/auth', apiLimiter);
-router.use('/auth', authRouter);
 
 // ============================================
 // USER ROUTES (canvas-studio preferences/state)

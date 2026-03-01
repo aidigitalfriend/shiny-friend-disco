@@ -1,12 +1,13 @@
 /**
  * COMMUNITY BACKEND — API ROUTER (port 3011)
- * Mounts: auth, community, suggestions, user
+ * Mounts: community, suggestions, user
+ * Auth is handled centrally by shiny-backend (port 3005)
  */
 
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 
-import authRouter from './auth.js';
+// import authRouter from './auth.js';  // REMOVED — auth consolidated to port 3005
 import communityRouter from './community.js';
 import suggestionsRouter from './suggestions.js';
 import userRouter from './user.js';
@@ -33,10 +34,8 @@ router.get('/health', (_req, res) => {
   });
 });
 
-// ── Auth ────────────────────────────────────────────────────────
-
-router.use('/auth', apiLimiter);
-router.use('/auth', authRouter);
+// ── Auth — handled by shiny-backend (port 3005) ────────────────
+// All /api/auth/* requests are routed by nginx to port 3005
 
 // ── Community ───────────────────────────────────────────────────
 
