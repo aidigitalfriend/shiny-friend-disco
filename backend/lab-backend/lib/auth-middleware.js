@@ -20,6 +20,9 @@ import jwt from 'jsonwebtoken';
 // JWT secret must match the one in auth.js
 const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'one-last-ai-neural-link-jwt-secret-key';
 
+// Central auth backend URL (shiny-backend on port 3005 has the main user/session DB)
+const AUTH_BACKEND_URL = process.env.AUTH_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+
 /**
  * Extract session identifier from request.
  * Handles express-session, passport, and raw cookies (with duplicate-cookie safety).
@@ -96,6 +99,65 @@ async function resolveUser(sessionId) {
 }
 
 /**
+ * Cross-backend session verification fallback.
+ * When the local DB doesn't have the session (different database),
+ * call the central auth backend (shiny-backend:3005) which owns the session table.
+ * On success, also sets a neural_link_session JWT cookie so future requests skip this.
+ */
+async function resolveUserViaCentralAuth(cookieHeader, res) {
+  if (!cookieHeader) return null;
+  try {
+    const response = await fetch(`${AUTH_BACKEND_URL}/api/auth/session`, {
+      method: 'GET',
+      headers: {
+        'Cookie': cookieHeader,
+        'Accept': 'application/json',
+      },
+      signal: AbortSignal.timeout(3000), // 3s timeout
+    });
+
+    if (!response.ok) return null;
+
+    const data = await response.json();
+    if (!data?.success || !data?.user?.id) return null;
+
+    const user = data.user;
+
+    // Set neural_link_session JWT cookie so future requests use JWT path (no cross-backend call)
+    if (res && !res.headersSent) {
+      try {
+        const neuralToken = jwt.sign(
+          {
+            userId: user.id,
+            email: user.email || '',
+            iat: Math.floor(Date.now() / 1000),
+          },
+          JWT_SECRET,
+          { expiresIn: '7d', algorithm: 'HS256' }
+        );
+        res.cookie('neural_link_session', neuralToken, {
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          maxAge: 7 * 24 * 60 * 60 * 1000,
+          path: '/',
+          domain: '.onelastai.co',
+        });
+      } catch (jwtErr) {
+        // Non-fatal — auth still works, just won't cache the JWT
+        console.warn('[Auth] Failed to set JWT cookie:', jwtErr.message);
+      }
+    }
+
+    return { id: user.id, email: user.email, name: user.name, role: user.role };
+  } catch (err) {
+    // Network error or timeout — non-fatal, just means central auth is unavailable
+    console.warn('[Auth] Central auth fallback failed:', err.message);
+    return null;
+  }
+}
+
+/**
  * Strict auth — returns 401 if no valid authenticated session.
  */
 export const requireAuth = async (req, res, next) => {
@@ -143,6 +205,18 @@ export const requireAuth = async (req, res, next) => {
       }
     }
 
+    // Fallback: session cookies exist but local DB has no match (cross-database scenario).
+    // Call the central auth backend which owns the session table.
+    if (sessionIds.length > 0) {
+      const centralUser = await resolveUserViaCentralAuth(req.headers?.cookie, res);
+      if (centralUser) {
+        req.userId = centralUser.id;
+        req.user = centralUser;
+        req.isAuthenticated = true;
+        return next();
+      }
+    }
+
     return res
       .status(401)
       .json({ success: false, error: 'Authentication required' });
@@ -175,6 +249,17 @@ export const optionalAuth = async (req, res, next) => {
       if (user) {
         req.userId = user.id;
         req.user = user;
+        req.isAuthenticated = true;
+        return next();
+      }
+    }
+
+    // Fallback: session cookies exist but local DB has no match (cross-database scenario).
+    if (sessionIds.length > 0) {
+      const centralUser = await resolveUserViaCentralAuth(req.headers?.cookie, res);
+      if (centralUser) {
+        req.userId = centralUser.id;
+        req.user = centralUser;
         req.isAuthenticated = true;
         return next();
       }
@@ -297,6 +382,12 @@ export async function verifyRequestAsync(req) {
       if (user) {
         return { ok: true, user };
       }
+    }
+
+    // Cross-backend fallback (no res object, so JWT cookie won't be set)
+    const centralUser = await resolveUserViaCentralAuth(req.headers?.cookie, null);
+    if (centralUser) {
+      return { ok: true, user: centralUser };
     }
 
     return { ok: false };
