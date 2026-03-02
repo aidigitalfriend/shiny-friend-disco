@@ -162,6 +162,9 @@ router.use('/canvas-builder', apiLimiter);
 router.use('/canvas-builder', canvasBuilderRouter);
 router.use('/builds', apiLimiter);
 router.use('/builds', canvasBuildsRouter);
+// Also mount at /canvas/builds — frontend (universal-chat) calls /api/canvas/builds/*
+router.use('/canvas/builds', apiLimiter);
+router.use('/canvas/builds', canvasBuildsRouter);
 router.use('/monitoring', apiLimiter);
 router.use('/monitoring', canvasMonitoringRouter);
 router.use('/assets', apiLimiter);
