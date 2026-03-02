@@ -8,6 +8,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import { prisma } from '../lib/prisma.js';
 import { cache, cacheKeys } from '../lib/cache.js';
 
@@ -47,16 +48,48 @@ const db = {
 const router = express.Router();
 
 /**
- * Resolve userId from request: tries header, body, then session cookie.
+ * Resolve userId from request: tries JWT, header, body, session cookie, cross-backend fallback.
  * Handles duplicate cookies (browser may accumulate old + new).
  * Returns userId string or null.
  */
+const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'one-last-ai-neural-link-jwt-secret-key';
+const AUTH_BACKEND_URL = process.env.AUTH_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+
 async function resolveUserId(req) {
   // 1. Explicit header / body
   const explicit = req.headers['x-user-id'] || req.body?.userId;
   if (explicit) return explicit;
 
-  // 2. Session cookie (HttpOnly) — handle duplicates by trying last value first
+  // 2. neural_link_session JWT — decode directly to userId (skip DB lookup)
+  const neuralJwt = req.cookies?.neural_link_session;
+  if (neuralJwt) {
+    try {
+      const decoded = jwt.verify(neuralJwt, JWT_SECRET, { algorithms: ['HS256'] });
+      if (decoded?.userId) {
+        // Ensure user exists in local DB
+        try {
+          await db.prisma.user.upsert({
+            where: { id: decoded.userId },
+            update: { lastLoginAt: new Date() },
+            create: {
+              id: decoded.userId,
+              email: decoded.email || `${decoded.userId}@synced.onelastai.co`,
+              name: null,
+              role: 'user',
+              lastLoginAt: new Date(),
+            },
+          });
+        } catch (upsertErr) {
+          // Non-fatal — user may already exist with a different email
+        }
+        return decoded.userId;
+      }
+    } catch (jwtErr) {
+      // JWT expired or invalid — fall through to session cookie lookup
+    }
+  }
+
+  // 3. Session cookie (HttpOnly) — handle duplicates by trying last value first
   let sessionId = req.cookies?.session_id || req.cookies?.sessionId;
 
   // When browser sends duplicate cookies, cookie-parser picks the first.
@@ -83,6 +116,45 @@ async function resolveUserId(req) {
     });
     if (user) return user.id;
   }
+
+  // 4. Cross-backend fallback — session exists in main DB (port 3005) but not here
+  if (tryOrder.length > 0 || neuralJwt) {
+    try {
+      const response = await fetch(`${AUTH_BACKEND_URL}/api/auth/session`, {
+        method: 'GET',
+        headers: {
+          'Cookie': req.headers.cookie || '',
+          'Accept': 'application/json',
+        },
+        signal: AbortSignal.timeout(3000),
+      });
+      if (response.ok) {
+        const data = await response.json();
+        if (data?.success && data?.user?.id) {
+          // Sync user into local DB
+          try {
+            await db.prisma.user.upsert({
+              where: { id: data.user.id },
+              update: { lastLoginAt: new Date() },
+              create: {
+                id: data.user.id,
+                email: data.user.email || `${data.user.id}@synced.onelastai.co`,
+                name: data.user.name || null,
+                role: (data.user.role || 'user').toLowerCase() === 'admin' ? 'admin' : 'user',
+                lastLoginAt: new Date(),
+              },
+            });
+          } catch (upsertErr) {
+            // Non-fatal
+          }
+          return data.user.id;
+        }
+      }
+    } catch (err) {
+      console.warn('[resolveUserId] Central auth fallback failed:', err.message);
+    }
+  }
+
   return null;
 }
 
@@ -1432,44 +1504,8 @@ router.get('/analytics/advanced', async (req, res) => {
 
 router.get('/analytics', async (req, res) => {
   try {
-    let userId = req.headers['x-user-id'];
-    
-    // Debug logging
-    console.log('[analytics] cookies received:', JSON.stringify(req.cookies));
-    console.log('[analytics] raw cookie header:', req.headers.cookie);
-    console.log('[analytics] x-user-id header:', userId);
-    
-    // Check session cookie if no header
-    // Support both cookie names for compatibility
-    // When duplicate cookies exist, parse raw header to get the LAST value (most recent)
-    if (!userId) {
-      let sessionId = req.cookies?.sessionId || req.cookies?.session_id;
-      
-      // If there are duplicate cookies, get the last one from raw header
-      const rawCookie = req.headers.cookie || '';
-      const sessionIdMatches = rawCookie.match(/sessionId=([^;]+)/g);
-      const session_idMatches = rawCookie.match(/session_id=([^;]+)/g);
-      
-      if (sessionIdMatches && sessionIdMatches.length > 1) {
-        // Get last match
-        const lastMatch = sessionIdMatches[sessionIdMatches.length - 1];
-        sessionId = lastMatch.split('=')[1];
-        console.log('[analytics] Found duplicate sessionId cookies, using last:', sessionId);
-      } else if (session_idMatches && session_idMatches.length > 1) {
-        const lastMatch = session_idMatches[session_idMatches.length - 1];
-        sessionId = lastMatch.split('=')[1];
-        console.log('[analytics] Found duplicate session_id cookies, using last:', sessionId);
-      }
-      
-      console.log('[analytics] sessionId from cookie:', sessionId);
-      if (sessionId) {
-        const sessionUser = await db.User.findBySessionId(sessionId);
-        console.log('[analytics] sessionUser:', sessionUser?.id, 'expiry:', sessionUser?.sessionExpiry);
-        if (sessionUser && (!sessionUser.sessionExpiry || new Date(sessionUser.sessionExpiry) > new Date())) {
-          userId = sessionUser.id;
-        }
-      }
-    }
+    // Use the enhanced resolveUserId which checks JWT, session cookies, and cross-backend fallback
+    const userId = await resolveUserId(req);
 
     if (!userId) {
       console.log('[analytics] No userId found - returning 401');

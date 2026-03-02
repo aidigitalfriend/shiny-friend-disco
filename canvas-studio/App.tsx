@@ -1025,38 +1025,8 @@ const App: React.FC = () => {
         </div>
       )}
 
-      {!showOverlay && isAuthReady && authUser && !activePlan && (
-        <div className="fixed inset-0 z-[140] bg-[#080808] flex items-center justify-center p-4">
-          <div className="max-w-md w-full">
-            <div className="bg-[#111] border border-white/[0.08] rounded-2xl p-8 shadow-2xl">
-              <div className="flex flex-col items-center text-center">
-                <div className="w-16 h-16 bg-gradient-to-br from-violet-500/20 to-indigo-500/20 rounded-2xl flex items-center justify-center mb-6 border border-violet-500/20">
-                  <CreditCard className="w-8 h-8 text-violet-400" />
-                </div>
-                <h2 className="text-2xl font-bold text-white mb-2">Get a plan to continue</h2>
-                <p className="text-gray-400 text-sm mb-2 leading-relaxed">
-                  Welcome back, <span className="text-white">{authUser.name || authUser.email}</span>!
-                </p>
-                <p className="text-gray-500 text-xs mb-8 leading-relaxed">
-                  An active subscription is required to use Canvas Studio. Choose a plan that works for you.
-                </p>
-                <a
-                  href="https://onelastai.co/overview/pricing"
-                  className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 text-white font-semibold text-sm hover:from-violet-400 hover:to-indigo-400 transition-all shadow-lg shadow-violet-500/20 hover:shadow-violet-500/30"
-                >
-                  <CreditCard className="w-4 h-4" />
-                  View Plans &amp; Pricing
-                </a>
-              </div>
-            </div>
-            <div className="text-center mt-6">
-              <a href="https://onelastai.co/" className="text-gray-600 text-xs hover:text-gray-400 transition-colors font-mono tracking-wider">
-                &larr; Back to Home
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Plan gate removed — Canvas Studio is free for all authenticated users.
+          Subscription check still runs for premium features & plan status display. */}
       {/* ===== END AUTH & PLAN GATE ===== */}
 
       {/* Thank You Toast — shows after successful Stripe checkout */}
