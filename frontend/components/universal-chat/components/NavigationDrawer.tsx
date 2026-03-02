@@ -26,8 +26,8 @@ export const AI_PROVIDERS = [
 const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, onModuleSelect, currentSettings, onSettingsChange }) => {
   const [renderNodes, setRenderNodes] = useState(false);
   // Initialize from currentSettings
-  const [selectedProvider, setSelectedProvider] = useState(currentSettings?.provider || 'anthropic');
-  const [selectedModel, setSelectedModel] = useState(currentSettings?.model || 'Claude 3.5 Sonnet');
+  const [selectedProvider, setSelectedProvider] = useState(currentSettings?.provider || 'openai');
+  const [selectedModel, setSelectedModel] = useState(currentSettings?.model || 'GPT-4o');
   
   // Chart bars - generated once on client to avoid hydration mismatch
   const [chartBars, setChartBars] = useState<Array<{height: number; isFailed: boolean}>>([]);
@@ -57,8 +57,8 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
   // Sync with external settings when drawer opens
   useEffect(() => {
     if (isOpen && currentSettings) {
-      setSelectedProvider(currentSettings.provider || 'anthropic');
-      setSelectedModel(currentSettings.model || 'Claude 3.5 Sonnet');
+      setSelectedProvider(currentSettings.provider || 'openai');
+      setSelectedModel(currentSettings.model || 'GPT-4o');
     }
   }, [isOpen, currentSettings]);
 

@@ -1047,8 +1047,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     maxTokens: 4096,
     mode: 'balanced',
     systemPrompt: '',
-    provider: agent.aiProvider?.primary || 'anthropic',
-    model: agent.aiProvider?.model || 'claude-sonnet-4-20250514',
+    provider: agent.aiProvider?.primary || 'openai',
+    model: agent.aiProvider?.model || 'gpt-4o',
   });
 
   // Load persisted settings per agent (from DB only — no localStorage)
@@ -1135,8 +1135,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       maxTokens: 4096,
       mode: 'balanced',
       systemPrompt: '',
-      provider: agent.aiProvider?.primary || 'anthropic',
-      model: agent.aiProvider?.model || 'claude-sonnet-4-20250514',
+      provider: agent.aiProvider?.primary || 'openai',
+      model: agent.aiProvider?.model || 'gpt-4o',
     });
   }, [agent.aiProvider]);
 
@@ -4416,10 +4416,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   style={{ boxShadow: '0 -4px 24px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)' }}
                 >
                   {[
-                    { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Agent', desc: 'Full AI assistant', color: 'text-brand-600', bgActive: 'bg-brand-50' },
+                    { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Agent', desc: 'GPT-4o powered assistant', color: 'text-brand-600', bgActive: 'bg-brand-50' },
                     { id: 'images' as const, icon: PhotoIcon, label: 'Images', desc: 'DALL-E 3 generation', color: 'text-purple-600', bgActive: 'bg-purple-50' },
-                    { id: 'code' as const, icon: CodeBracketIcon, label: 'Code', desc: 'Code-focused assistant', color: 'text-emerald-600', bgActive: 'bg-emerald-50' },
-                    { id: 'search' as const, icon: MagnifyingGlassIcon, label: 'Search', desc: 'Web search + summary', color: 'text-blue-600', bgActive: 'bg-blue-50' },
+                    { id: 'code' as const, icon: CodeBracketIcon, label: 'Code', desc: 'GPT-4o optimized for code', color: 'text-emerald-600', bgActive: 'bg-emerald-50' },
+                    { id: 'search' as const, icon: MagnifyingGlassIcon, label: 'Search', desc: 'Web search + AI summary', color: 'text-blue-600', bgActive: 'bg-blue-50' },
                   ].map(mode => (
                     <button
                       key={mode.id}
