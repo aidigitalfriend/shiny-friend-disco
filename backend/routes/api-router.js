@@ -22,6 +22,7 @@ import rateLimit from 'express-rate-limit';
 
 // ── Auth (this is the SINGLE auth authority for all backends) ──
 import authRouter from './auth.js';
+import pushRouter from './push.js';
 
 const router = express.Router();
 
@@ -80,6 +81,12 @@ router.get('/version', (req, res) => {
 // ============================================
 router.use('/auth', apiLimiter);
 router.use('/auth', authRouter);
+
+// ============================================
+// PUSH NOTIFICATIONS
+// ============================================
+router.use('/push', apiLimiter);
+router.use('/push', pushRouter);
 
 // ============================================
 // COOKIE CONSENT (public — no auth required)

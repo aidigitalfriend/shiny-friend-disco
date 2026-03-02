@@ -9,6 +9,8 @@ import { GlobalThemeProvider } from '@/contexts/GlobalThemeContext';
 import { LoadingProvider } from '@/lib/loading-context';
 import SplashScreenWrapper from '@/components/SplashScreenWrapper';
 import PerformanceInitializer from './components/PerformanceInitializer';
+import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
+import PWAInstallBanner from '@/components/PWAInstallBanner';
 import '@/styles/globals.css';
 // Syntax highlighting theme for code blocks
 import 'highlight.js/styles/github-dark.css';
@@ -102,6 +104,14 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth overflow-x-hidden">
       <head>
+        {/* iOS PWA meta tags */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="One Last AI" />
+        <link rel="apple-touch-icon" href="/apple-icon.png" />
+        {/* PWA theme color */}
+        <meta name="theme-color" content="#6366f1" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
         {/* Google Tag Manager - must be raw script for SSR */}
         <script
           dangerouslySetInnerHTML={{
@@ -181,6 +191,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
                   {/* Cookie Consent Banner - Global */}
                   <CookieConsentBanner />
+
+                  {/* PWA: Service Worker Registration + Update Banner */}
+                  <ServiceWorkerRegistration />
+
+                  {/* PWA: Install Banner (Add to Home Screen) */}
+                  <PWAInstallBanner />
                 </RSCErrorBoundary>
               </GlobalThemeProvider>
             </SubscriptionProvider>
