@@ -158,6 +158,45 @@ async function resolveUserViaCentralAuth(cookieHeader, res) {
 }
 
 /**
+ * Ensure the authenticated user exists in the LOCAL database.
+ * After cross-backend auth or JWT decode, the userId comes from the central DB
+ * but may not exist in this backend's separate database. Without a local user row,
+ * FK-constrained tables (user_preferences, subscriptions, etc.) will fail.
+ *
+ * This does a lightweight upsert — creates if missing, updates lastLoginAt if exists.
+ */
+async function ensureLocalUser(user) {
+  if (!user?.id) return;
+  try {
+    await prisma.user.upsert({
+      where: { id: user.id },
+      update: { lastLoginAt: new Date() },
+      create: {
+        id: user.id,
+        email: user.email || `${user.id}@synced.onelastai.co`,
+        name: user.name || null,
+        role: (user.role || 'user').toLowerCase() === 'admin' ? 'admin' : 'user',
+        lastLoginAt: new Date(),
+      },
+    });
+  } catch (err) {
+    // If email conflicts (user exists with different id but same email), try by email
+    if (err.code === 'P2002' && user.email) {
+      try {
+        await prisma.user.update({
+          where: { email: user.email },
+          data: { lastLoginAt: new Date() },
+        });
+      } catch (retryErr) {
+        console.warn('[Auth] ensureLocalUser retry failed:', retryErr.message);
+      }
+      return;
+    }
+    console.warn('[Auth] ensureLocalUser failed:', err.message);
+  }
+}
+
+/**
  * Strict auth — returns 401 if no valid authenticated session.
  */
 export const requireAuth = async (req, res, next) => {
@@ -188,6 +227,8 @@ export const requireAuth = async (req, res, next) => {
     }
 
     if (session?.userId) {
+      // Ensure user exists in local DB (JWT gives userId from central DB)
+      await ensureLocalUser({ id: session.userId, email: session.email });
       req.userId = session.userId;
       req.isAuthenticated = true;
       return next();
@@ -210,6 +251,8 @@ export const requireAuth = async (req, res, next) => {
     if (sessionIds.length > 0) {
       const centralUser = await resolveUserViaCentralAuth(req.headers?.cookie, res);
       if (centralUser) {
+        // Sync user into local DB so FK-constrained writes work
+        await ensureLocalUser(centralUser);
         req.userId = centralUser.id;
         req.user = centralUser;
         req.isAuthenticated = true;
@@ -237,6 +280,7 @@ export const optionalAuth = async (req, res, next) => {
     const session = extractSession(req);
 
     if (session?.userId) {
+      await ensureLocalUser({ id: session.userId, email: session.email });
       req.userId = session.userId;
       req.isAuthenticated = true;
       return next();
@@ -258,6 +302,7 @@ export const optionalAuth = async (req, res, next) => {
     if (sessionIds.length > 0) {
       const centralUser = await resolveUserViaCentralAuth(req.headers?.cookie, res);
       if (centralUser) {
+        await ensureLocalUser(centralUser);
         req.userId = centralUser.id;
         req.user = centralUser;
         req.isAuthenticated = true;
