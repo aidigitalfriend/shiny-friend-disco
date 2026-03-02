@@ -173,7 +173,6 @@ async function canvasBuildProcessor(job) {
   // Fetch project & build record
   const project = await prisma.canvasProject.findUnique({
     where: { id: projectId },
-    include: { files: true },
   });
 
   if (!project) throw new Error(`Project not found: ${projectId}`);
