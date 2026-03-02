@@ -7,6 +7,7 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { prisma } from '../lib/prisma.js';
+import { requireAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
@@ -25,46 +26,7 @@ const communityLimiter = rateLimit({
 // Apply rate limiting
 router.use(communityLimiter);
 
-// ============================================
-// AUTHENTICATION MIDDLEWARE
-// ============================================
-
-async function authenticateUser(req, res, next) {
-  try {
-    const sessionId = req.cookies.session_id || req.cookies.sessionId;
-
-    if (!sessionId) {
-      return res.status(401).json({
-        success: false,
-        message: 'No session ID provided',
-      });
-    }
-
-    const sessionUser = await prisma.user.findFirst({
-      where: {
-        sessionId,
-        sessionExpiry: { gt: new Date() }
-      }
-    });
-
-    if (!sessionUser) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid or expired session',
-      });
-    }
-
-    req.userId = sessionUser.id;
-    req.user = sessionUser;
-    next();
-  } catch (error) {
-    console.error('Authentication error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Authentication failed',
-    });
-  }
-}
+// ── Use shared auth middleware (checks neural_link_session JWT first, no DB lookup needed) ──
 
 // ============================================
 // GET /api/community/posts - List community posts
@@ -159,7 +121,7 @@ router.get('/posts', async (req, res) => {
 // POST /api/community/posts - Create new post
 // ============================================
 
-router.post('/posts', authenticateUser, async (req, res) => {
+router.post('/posts', requireAuth, async (req, res) => {
   try {
     const { content, category = 'general', tags = [] } = req.body;
     const userId = req.userId;
@@ -318,7 +280,7 @@ router.get('/posts/:postId', async (req, res) => {
 // DELETE /api/community/posts/:postId - Delete post
 // ============================================
 
-router.delete('/posts/:postId', authenticateUser, async (req, res) => {
+router.delete('/posts/:postId', requireAuth, async (req, res) => {
   try {
     const { postId } = req.params;
     const userId = req.userId;
@@ -365,7 +327,7 @@ router.delete('/posts/:postId', authenticateUser, async (req, res) => {
 // POST /api/community/posts/:postId/like - Like/unlike post
 // ============================================
 
-router.post('/posts/:postId/like', authenticateUser, async (req, res) => {
+router.post('/posts/:postId/like', requireAuth, async (req, res) => {
   try {
     const { postId } = req.params;
     const userId = req.userId;
@@ -437,7 +399,7 @@ router.post('/posts/:postId/like', authenticateUser, async (req, res) => {
 // POST /api/community/posts/:postId/comments - Add comment
 // ============================================
 
-router.post('/posts/:postId/comments', authenticateUser, async (req, res) => {
+router.post('/posts/:postId/comments', requireAuth, async (req, res) => {
   try {
     const { postId } = req.params;
     const { content } = req.body;
@@ -558,7 +520,7 @@ router.get('/top-members', async (req, res) => {
 // POST /api/community/presence/ping - Update user presence
 // ============================================
 
-router.post('/presence/ping', authenticateUser, async (req, res) => {
+router.post('/presence/ping', requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
 

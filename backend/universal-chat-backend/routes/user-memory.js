@@ -7,34 +7,12 @@
 
 import express from 'express';
 import { prisma } from '../lib/prisma.js';
+import { requireAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
-// ── Auth middleware (same pattern as chat-sessions) ─────────────
-async function authenticateUser(req, res, next) {
-  try {
-    const sessionId = req.cookies?.session_id || req.cookies?.sessionId;
-    if (!sessionId) {
-      return res.status(401).json({ success: false, message: 'Not authenticated' });
-    }
-
-    const user = await prisma.user.findFirst({
-      where: { sessionId, sessionExpiry: { gt: new Date() } },
-    });
-
-    if (!user) {
-      return res.status(401).json({ success: false, message: 'Invalid or expired session' });
-    }
-
-    req.userId = user.id;
-    next();
-  } catch (error) {
-    console.error('[user-memory] Auth error:', error.message);
-    res.status(500).json({ success: false, message: 'Authentication failed' });
-  }
-}
-
-router.use(authenticateUser);
+// ── Use shared auth middleware (checks neural_link_session JWT first, no DB lookup needed) ──
+router.use(requireAuth);
 
 // ── GET /api/user/memory ────────────────────────────────────────
 router.get('/', async (req, res) => {
