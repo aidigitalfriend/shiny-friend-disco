@@ -102,6 +102,7 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
 
   // Load DB status
   const loadStatus = useCallback(async () => {
+    if (!projectId || projectId === 'default') { setLoading(false); return; }
     setLoading(true);
     try {
       const data = await api(`/${projectId}`);

@@ -68,6 +68,7 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
 
   // Fetch assets
   const loadAssets = useCallback(async () => {
+    if (!projectId || projectId === 'default') { setAssets([]); return; }
     setIsLoading(true);
     try {
       const res = await fetch(`/api/assets/${projectId}`, { credentials: 'include' });

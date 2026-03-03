@@ -38,17 +38,8 @@ export const requireCanvasAppPlan = async (req, res, next) => {
       },
     });
 
-    if (!sub) {
-      return res.status(403).json({
-        success: false,
-        error: 'Canvas Studio subscription required. Purchase a plan to access this feature.',
-        code: 'PLAN_REQUIRED',
-        product: 'canvas-app',
-        plans: ['weekly', 'monthly', 'yearly'],
-      });
-    }
-
-    req.canvasPlan = sub;
+    // Canvas Studio is free for authenticated users — allow without subscription
+    req.canvasPlan = sub || { id: 'free', tier: 'free', agentId: 'canvas-studio', status: 'active' };
     next();
   } catch (err) {
     console.error('[PlanMiddleware] requireCanvasAppPlan error:', err.message);
@@ -146,21 +137,13 @@ export const requireAnyCanvasPlan = async (req, res, next) => {
       },
     });
 
-    if (sub) {
-      const source = req.body?.source || req.query?.source || req.headers?.['x-canvas-source'];
-      req.activePlan = {
-        type: source === 'canvas-build' ? 'canvas-build' : 'canvas-app',
-        subscription: sub,
-      };
-      return next();
-    }
-
-    return res.status(403).json({
-      success: false,
-      error: 'Active subscription required. Purchase a weekly, monthly, or yearly plan to access this feature.',
-      code: 'PLAN_REQUIRED',
-      plans: ['weekly', 'monthly', 'yearly'],
-    });
+    const source = req.body?.source || req.query?.source || req.headers?.['x-canvas-source'];
+    req.activePlan = {
+      type: source === 'canvas-build' ? 'canvas-build' : 'canvas-app',
+      subscription: sub || null,
+      tier: sub ? 'paid' : 'free',
+    };
+    return next();
   } catch (err) {
     console.error('[PlanMiddleware] requireAnyCanvasPlan error:', err.message);
     return res.status(500).json({

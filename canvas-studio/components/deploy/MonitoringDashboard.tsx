@@ -79,6 +79,7 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
 
   // Fetch data based on active tab
   const fetchData = useCallback(async () => {
+    if (!projectId || projectId === 'default') return;
     setIsLoading(true);
     try {
       if (activeTab === 'logs') {
