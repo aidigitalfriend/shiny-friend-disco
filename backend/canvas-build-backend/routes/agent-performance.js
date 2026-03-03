@@ -1,5 +1,6 @@
 import express from 'express';
 import { prisma } from '../lib/prisma.js';
+import { requireAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
@@ -48,29 +49,9 @@ function calculateTrend(current, previous) {
   };
 }
 
-router.get('/:agentId', async (req, res) => {
+router.get('/:agentId', requireAuth, async (req, res) => {
   try {
-    const sessionId = req.cookies?.session_id ||
-                      req.cookies?.sessionId;
-    if (!sessionId) {
-      return res.status(401).json({ message: 'No session ID' });
-    }
-
-    // Find user by session using Prisma
-    const sessionUser = await prisma.user.findFirst({
-      where: {
-        sessionId,
-        sessionExpiry: { gt: new Date() }
-      }
-    });
-
-    if (!sessionUser) {
-      return res.status(401).json(
-        { message: 'Invalid or expired session' }
-      );
-    }
-
-    const userId = sessionUser.id;
+    const userId = req.userId;
     const agentIdParam = req.params.agentId;
     const timeRange = req.query.timeRange || '7d';
     const now = new Date();
@@ -305,21 +286,9 @@ router.get('/:agentId', async (req, res) => {
 });
 
 // GET /api/agent/performance/overview — aggregate metrics across all agents
-router.get('/overview', async (req, res) => {
+router.get('/overview', requireAuth, async (req, res) => {
   try {
-    const sessionId = req.cookies?.session_id || req.cookies?.sessionId;
-    if (!sessionId) {
-      return res.status(401).json({ success: false, message: 'No session ID' });
-    }
-
-    const sessionUser = await prisma.user.findFirst({
-      where: { sessionId, sessionExpiry: { gt: new Date() } },
-    });
-    if (!sessionUser) {
-      return res.status(401).json({ success: false, message: 'Invalid or expired session' });
-    }
-
-    const userId = sessionUser.id;
+    const userId = req.userId;
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
     // Aggregate conversations across all agents for this user

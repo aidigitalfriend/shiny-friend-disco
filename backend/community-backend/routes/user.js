@@ -189,34 +189,9 @@ const upload = multer({
 // GET /api/user/profile - Get current user profile
 router.get('/profile', async (req, res) => {
   try {
-    let userId = req.headers['x-user-id'];
-    const userEmail = req.headers['x-user-email'];
-    
-    // Also check session cookie for authentication
-    // Support both cookie names for compatibility
-    if (!userId && !userEmail) {
-      let sessionId = req.cookies?.sessionId || req.cookies?.session_id;
-      
-      // If there are duplicate cookies, get the last one from raw header (most recent)
-      const rawCookie = req.headers.cookie || '';
-      const sessionIdMatches = rawCookie.match(/sessionId=([^;]+)/g);
-      const session_idMatches = rawCookie.match(/session_id=([^;]+)/g);
-      
-      if (sessionIdMatches && sessionIdMatches.length > 1) {
-        const lastMatch = sessionIdMatches[sessionIdMatches.length - 1];
-        sessionId = lastMatch.split('=')[1];
-      } else if (session_idMatches && session_idMatches.length > 1) {
-        const lastMatch = session_idMatches[session_idMatches.length - 1];
-        sessionId = lastMatch.split('=')[1];
-      }
-      
-      if (sessionId) {
-        const sessionUser = await db.User.findBySessionId(sessionId);
-        if (sessionUser && (!sessionUser.sessionExpiry || new Date(sessionUser.sessionExpiry) > new Date())) {
-          userId = sessionUser.id;
-        }
-      }
-    }
+    // Use the enhanced resolveUserId which checks JWT, session cookies, and cross-backend fallback
+    const userId = await resolveUserId(req);
+    const userEmail = !userId ? req.headers['x-user-email'] : null;
 
     if (!userId && !userEmail) {
       return res.status(401).json({ success: false, error: 'Authentication required' });
@@ -289,34 +264,9 @@ router.get('/profile', async (req, res) => {
 // PUT /api/user/profile - Update user profile
 router.put('/profile', async (req, res) => {
   try {
-    let userId = req.headers['x-user-id'];
-    const userEmail = req.headers['x-user-email'];
-    
-    // Also check session cookie for authentication
-    // Support both cookie names for compatibility
-    if (!userId && !userEmail) {
-      let sessionId = req.cookies?.sessionId || req.cookies?.session_id;
-      
-      // If there are duplicate cookies, get the last one from raw header (most recent)
-      const rawCookie = req.headers.cookie || '';
-      const sessionIdMatches = rawCookie.match(/sessionId=([^;]+)/g);
-      const session_idMatches = rawCookie.match(/session_id=([^;]+)/g);
-      
-      if (sessionIdMatches && sessionIdMatches.length > 1) {
-        const lastMatch = sessionIdMatches[sessionIdMatches.length - 1];
-        sessionId = lastMatch.split('=')[1];
-      } else if (session_idMatches && session_idMatches.length > 1) {
-        const lastMatch = session_idMatches[session_idMatches.length - 1];
-        sessionId = lastMatch.split('=')[1];
-      }
-      
-      if (sessionId) {
-        const sessionUser = await db.User.findBySessionId(sessionId);
-        if (sessionUser && (!sessionUser.sessionExpiry || new Date(sessionUser.sessionExpiry) > new Date())) {
-          userId = sessionUser.id;
-        }
-      }
-    }
+    // Use the enhanced resolveUserId which checks JWT, session cookies, and cross-backend fallback
+    const userId = await resolveUserId(req);
+    const userEmail = !userId ? req.headers['x-user-email'] : null;
     
     const {
       name,
