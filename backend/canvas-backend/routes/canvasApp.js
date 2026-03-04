@@ -27,6 +27,7 @@ async function requireAuth(req, res, next) {
         const token =
             req.cookies?.canvas_studio_session ||
             req.cookies?.auth_token ||
+            req.cookies?.neural_link_session ||
             req.headers.authorization?.replace('Bearer ', '');
 
         if (!token) {
@@ -35,10 +36,27 @@ async function requireAuth(req, res, next) {
 
         const { payload } = await jose.jwtVerify(token, new TextEncoder().encode(JWT_SECRET));
 
-        const user = await prisma.user.findUnique({
+        // Try local user first by ID, then by email, auto-create if needed (cross-domain SSO)
+        let user = await prisma.user.findUnique({
             where: { id: payload.userId },
             include: { credits: true },
         });
+
+        if (!user && payload.email) {
+            user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
+            if (!user) {
+                user = await prisma.user.create({
+                    data: {
+                        email: payload.email,
+                        name: payload.name || payload.email.split('@')[0],
+                        passwordHash: 'cross-domain-sso',
+                        isVerified: true,
+                    },
+                    include: { credits: true },
+                });
+                console.log(`[Auth] Auto-provisioned user ${payload.email} from cross-domain SSO`);
+            }
+        }
 
         if (user) {
             req.user = user;
@@ -46,6 +64,7 @@ async function requireAuth(req, res, next) {
         }
         return res.status(401).json({ success: false, error: 'User not found' });
     } catch (e) {
+        console.log('[Auth] Token verification failed:', e.message);
         return res.status(401).json({ success: false, error: 'Authentication failed' });
     }
 }
@@ -59,6 +78,7 @@ router.get('/auth/me', async (req, res) => {
         const token =
             req.cookies?.canvas_studio_session ||
             req.cookies?.auth_token ||
+            req.cookies?.neural_link_session ||
             req.headers.authorization?.replace('Bearer ', '');
 
         if (!token) {
@@ -67,10 +87,27 @@ router.get('/auth/me', async (req, res) => {
 
         const { payload } = await jose.jwtVerify(token, new TextEncoder().encode(JWT_SECRET));
 
-        const user = await prisma.user.findUnique({
+        // Try by ID first, then email, auto-provision from main site SSO
+        let user = await prisma.user.findUnique({
             where: { id: payload.userId },
             include: { credits: true },
         });
+
+        if (!user && payload.email) {
+            user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
+            if (!user) {
+                user = await prisma.user.create({
+                    data: {
+                        email: payload.email,
+                        name: payload.name || payload.email.split('@')[0],
+                        passwordHash: 'cross-domain-sso',
+                        isVerified: true,
+                    },
+                    include: { credits: true },
+                });
+                console.log(`[Auth] Auto-provisioned user ${payload.email} via /auth/me`);
+            }
+        }
 
         if (!user) {
             return res.status(401).json({ success: false, error: 'User not found' });
@@ -82,7 +119,6 @@ router.get('/auth/me', async (req, res) => {
                 id: user.id,
                 email: user.email,
                 name: user.name,
-                credits: user.credits,
             },
         });
     } catch {

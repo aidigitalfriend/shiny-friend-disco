@@ -192,6 +192,7 @@ const requireAuth = async (req, res, next) => {
     const sessionToken =
         req.cookies?.canvas_studio_session ||
         req.cookies?.auth_token ||
+        req.cookies?.neural_link_session ||
         req.headers.authorization?.replace('Bearer ', '');
 
     if (!sessionToken) {
