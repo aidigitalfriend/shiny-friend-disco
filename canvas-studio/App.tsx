@@ -54,6 +54,7 @@ import {
   CreditCard,
   Loader2,
   UserPlus,
+  Paintbrush,
 } from 'lucide-react';
 import BuildPanel from './components/editor/BuildPanel';
 import AssetBrowser from './components/sidebar/AssetBrowser';
@@ -166,6 +167,7 @@ const App: React.FC = () => {
   // Sidebar collapse state
   const [leftToolbarOpen, setLeftToolbarOpen] = useState(false);
   const [rightToolbarOpen, setRightToolbarOpen] = useState(false);
+  const [canvasToolbarOpen, setCanvasToolbarOpen] = useState(false);
   const [leftPanelOpen, setLeftPanelOpen] = useState(false);
   const [rightPanelOpen, setRightPanelOpen] = useState(false);
 
@@ -1083,33 +1085,60 @@ const App: React.FC = () => {
         />
       </button>
 
-      {/* RIGHT CORNER LOGO — Opens right header bar */}
-      <button
-        onClick={() => {
-          const opening = !rightToolbarOpen;
-          setRightToolbarOpen(opening);
-          if (opening) {
-            setLeftToolbarOpen(false);
-            setLeftPanelOpen(false);
-          }
-        }}
-        className={`fixed top-1.5 right-1.5 z-[80] w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
-          rightToolbarOpen
-            ? 'bg-gradient-to-br from-cyan-500 to-violet-500 shadow-cyan-500/25 scale-95'
-            : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-cyan-500/30 hover:shadow-cyan-500/15 hover:scale-105'
-        }`}
-        title="Editor Tools"
-      >
-        <Settings
-          className={`w-5 h-5 transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`}
-        />
-      </button>
+      {/* RIGHT CORNER BUTTONS — Canvas + Settings, side by side */}
+      <div className="fixed top-1.5 right-1.5 z-[80] flex items-center gap-1.5">
+        {/* Canvas Icon — Opens canvas toolbar */}
+        <button
+          onClick={() => {
+            const opening = !canvasToolbarOpen;
+            setCanvasToolbarOpen(opening);
+            if (opening) {
+              setRightToolbarOpen(false);
+              setLeftToolbarOpen(false);
+              setLeftPanelOpen(false);
+            }
+          }}
+          className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+            canvasToolbarOpen
+              ? 'bg-gradient-to-br from-violet-500 to-pink-500 shadow-violet-500/25 scale-95'
+              : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
+          }`}
+          title="Canvas Tools"
+        >
+          <Paintbrush
+            className={`w-5 h-5 transition-all duration-300 ${canvasToolbarOpen ? 'text-white rotate-12' : 'text-violet-400'}`}
+          />
+        </button>
+
+        {/* Settings Gear — Opens settings toolbar */}
+        <button
+          onClick={() => {
+            const opening = !rightToolbarOpen;
+            setRightToolbarOpen(opening);
+            if (opening) {
+              setCanvasToolbarOpen(false);
+              setLeftToolbarOpen(false);
+              setLeftPanelOpen(false);
+            }
+          }}
+          className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+            rightToolbarOpen
+              ? 'bg-gradient-to-br from-cyan-500 to-violet-500 shadow-cyan-500/25 scale-95'
+              : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-cyan-500/30 hover:shadow-cyan-500/15 hover:scale-105'
+          }`}
+          title="Editor Settings"
+        >
+          <Settings
+            className={`w-5 h-5 transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`}
+          />
+        </button>
+      </div>
 
       {/* ============================================================ */}
       {/* LEFT HEADER BAR — Slides from left to right across the top */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-14 right-14 h-11 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-14 right-[104px] h-11 z-[70] transition-all duration-400 ease-in-out ${
           leftToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 -translate-x-full pointer-events-none'
@@ -1193,10 +1222,10 @@ const App: React.FC = () => {
       </div>
 
       {/* ============================================================ */}
-      {/* RIGHT HEADER BAR — Slides from right to left across the top */}
+      {/* RIGHT HEADER BAR — Settings toolbar (slides right to left) */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-14 right-14 h-11 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-14 right-[104px] h-11 z-[70] transition-all duration-400 ease-in-out ${
           rightToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -1302,11 +1331,32 @@ const App: React.FC = () => {
               <Smartphone className="w-3 h-3" />
             </button>
           </div>
+        </div>
+      </div>
 
-          {/* Divider */}
-          <div className="w-px h-5 bg-white/[0.06]" />
+      {/* ============================================================ */}
+      {/* CANVAS HEADER BAR — Canvas toolbar (slides right to left)   */}
+      {/* ============================================================ */}
+      <div
+        className={`fixed top-0 left-14 right-[104px] h-11 z-[70] transition-all duration-400 ease-in-out ${
+          canvasToolbarOpen
+            ? 'opacity-100 translate-x-0'
+            : 'opacity-0 translate-x-full pointer-events-none'
+        }`}
+      >
+        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-1 px-3 rounded-xl shadow-2xl shadow-black/30">
+          {/* Canvas label */}
+          <div className="flex items-center gap-1.5 pr-2 border-r border-white/[0.06] mr-1">
+            <div className="w-6 h-6 bg-gradient-to-br from-violet-500 to-pink-500 rounded-md flex items-center justify-center">
+              <Paintbrush className="w-3 h-3 text-white" />
+            </div>
+            <div className="hidden lg:block">
+              <h1 className="text-[10px] font-bold text-white leading-none">Canvas</h1>
+              <p className="text-[7px] text-gray-500">Tools</p>
+            </div>
+          </div>
 
-          {/* Voice & Image */}
+          {/* Voice Input */}
           <button
             onClick={() => setShowVoiceInput(true)}
             className="p-1.5 rounded-md text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
@@ -1314,6 +1364,8 @@ const App: React.FC = () => {
           >
             <Mic className="w-3 h-3" />
           </button>
+
+          {/* Image to Code */}
           <button
             onClick={() => setShowImageToCode(true)}
             className="p-1.5 rounded-md text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
@@ -1329,7 +1381,7 @@ const App: React.FC = () => {
           <button
             onClick={() => {
               setShowAnalytics(true);
-              setRightToolbarOpen(false);
+              setCanvasToolbarOpen(false);
             }}
             className="px-3 py-1.5 bg-[#111] border border-cyan-500/30 text-cyan-400 text-[10px] font-bold rounded-lg hover:border-cyan-400/60 hover:text-cyan-300 transition-all active:scale-95 flex items-center gap-1.5"
             title="Usage Analytics"
