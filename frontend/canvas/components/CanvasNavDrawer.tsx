@@ -272,8 +272,8 @@ const CanvasNavDrawer: React.FC<CanvasNavDrawerProps> = ({ isOpen, onClose }) =>
             <h3 className="text-xl font-bold text-white mb-2">Welcome to Canvas Build</h3>
             <p className="text-sm text-gray-400 text-center mb-8 max-w-md">Sign in to access your dashboard, track usage, manage projects, and view analytics.</p>
             <div className="flex gap-3 mb-8">
-              <a href="https://onelastai.co/sign-in" className="px-6 py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm rounded-lg transition-all">Sign In</a>
-              <a href="https://onelastai.co/sign-up" className="px-6 py-3 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10 font-bold text-sm rounded-lg transition-all">Create Account</a>
+              <a href="https://onelastai.co/auth/login" className="px-6 py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm rounded-lg transition-all">Sign In</a>
+              <a href="https://onelastai.co/auth/signup" className="px-6 py-3 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10 font-bold text-sm rounded-lg transition-all">Create Account</a>
             </div>
           </div>
         )}

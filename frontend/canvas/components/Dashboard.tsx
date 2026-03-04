@@ -147,8 +147,8 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
           Sign in to access your dashboard and track usage analytics.
         </p>
         <div className="flex flex-col gap-2 w-full max-w-[200px]">
-          <a href="https://onelastai.co/sign-in" className={`w-full py-2.5 text-xs font-bold rounded-lg text-center transition-all ${isDarkMode ? 'bg-cyan-500 hover:bg-cyan-400 text-black' : 'bg-cyan-600 hover:bg-cyan-700 text-white'}`}>Sign In</a>
-          <a href="https://onelastai.co/sign-up" className={`w-full py-2.5 text-xs font-bold rounded-lg text-center border transition-all ${isDarkMode ? 'border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10' : 'border-cyan-300 text-cyan-700 hover:bg-cyan-50'}`}>Create Account</a>
+          <a href="https://onelastai.co/auth/login" className={`w-full py-2.5 text-xs font-bold rounded-lg text-center transition-all ${isDarkMode ? 'bg-cyan-500 hover:bg-cyan-400 text-black' : 'bg-cyan-600 hover:bg-cyan-700 text-white'}`}>Sign In</a>
+          <a href="https://onelastai.co/auth/signup" className={`w-full py-2.5 text-xs font-bold rounded-lg text-center border transition-all ${isDarkMode ? 'border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10' : 'border-cyan-300 text-cyan-700 hover:bg-cyan-50'}`}>Create Account</a>
         </div>
       </div>
     );
