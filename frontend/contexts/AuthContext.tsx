@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
   useEffect(() => {
-    // Always check session - canvas-app needs auth state too for subscription checks
+    // Always check session - canvas-studio needs auth state too for subscription checks
     checkExistingSession();
   }, []);
 

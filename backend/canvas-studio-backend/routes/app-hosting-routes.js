@@ -1,5 +1,5 @@
 /**
- * APP HOSTING ROUTES — Canvas-App SaaS Billing, Usage & Hosting Management
+ * APP HOSTING ROUTES — Canvas-Studio SaaS Billing, Usage & Hosting Management
  *
  * GET  /api/apps/hosting/plan/:userId        — Get user's hosting plan + usage
  * POST /api/apps/hosting/plan                — Create/upgrade hosting plan

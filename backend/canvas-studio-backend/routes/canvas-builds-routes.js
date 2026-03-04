@@ -2,7 +2,7 @@
  * Canvas Builds Routes — /api/builds
  *
  * Single source of truth for all build pipeline endpoints.
- * Used by canvas-app (standalone SPA) — both BuildPanel.tsx and useBuild.ts.
+ * Used by canvas-studio (standalone SPA) — both BuildPanel.tsx and useBuild.ts.
  *
  *   GET  /api/builds/:projectId         — list builds for a project
  *   POST /api/builds                    — start a new build

@@ -1,6 +1,6 @@
 /**
  * AnalyticsDrawer — Slide-down overlay showing user usage analytics
- * Matches the canvas-app dark cyberpunk/neural aesthetic
+ * Matches the canvas-studio dark cyberpunk/neural aesthetic
  * Shows: Messages Sent, Words Generated, Avg Latency, Session Time,
  *        Live Request Activity chart, Est. Tokens, Total Exchanges, Platform Uptime
  */

@@ -1414,7 +1414,7 @@ model CanvasProject {
   lastBuildAt     DateTime?
   
   // Product source — which app created this project
-  source          String?              @db.VarChar(20) // 'canvas-app' | 'canvas-build'
+  source          String?              @db.VarChar(20) // 'canvas-studio' | 'canvas-build'
 
   // Metadata
   thumbnail       String?
@@ -1483,7 +1483,7 @@ model CanvasBuildProject {
 
 model CanvasBuild {
   id              String             @id @default(cuid())
-  projectId       String?            // canvas-app projects (CanvasProject)
+  projectId       String?            // canvas-studio projects (CanvasProject)
   buildProjectId  String?            // universal-chat projects (CanvasBuildProject)
   version         Int                @default(1)
   status          CanvasBuildStatus  @default(pending)
@@ -1599,7 +1599,7 @@ model CanvasDeployCredential {
   name            String    @default("Default") @db.VarChar(100)
   token           String    @db.Text         // AES-256-CBC encrypted
   teamId          String?   @db.VarChar(200)
-  source          String    @default("") @db.VarChar(20)  // 'canvas-app' | 'canvas-build' | '' (legacy/shared)
+  source          String    @default("") @db.VarChar(20)  // 'canvas-studio' | 'canvas-build' | '' (legacy/shared)
   isValid         Boolean   @default(true)
   lastValidatedAt DateTime  @default(now())
   createdAt       DateTime  @default(now())
@@ -1690,7 +1690,7 @@ model CanvasErrorGroup {
 }
 
 // ============================================
-// APP HOSTING & BILLING (Canvas-App SaaS)
+// APP HOSTING & BILLING (Canvas-Studio SaaS)
 // ============================================
 
 enum HostingTier {
@@ -1760,7 +1760,7 @@ model AppUsageRecord {
   hostingPlanId     String?
   deploymentId      String?
   projectId         String?
-  appSource         String?        // 'canvas-app' | 'canvas-build' — which product generated usage
+  appSource         String?        // 'canvas-studio' | 'canvas-build' — which product generated usage
   
   // Usage data
   eventType         String         // request, bandwidth, deploy, build, storage
@@ -1844,7 +1844,7 @@ model UserPreferences {
   // Per-message feedback: { "messageId": "up" | "down" }
   messageFeedback Json @default("{}")
 
-  // Canvas-app store states: { "canvas-deploy-store": {...}, "canvas-editor-settings": {...}, ... }
+  // Canvas-studio store states: { "canvas-deploy-store": {...}, "canvas-editor-settings": {...}, ... }
   // Replaces localStorage for all Zustand persist stores + deployment history
   canvasState     Json @default("{}")
 

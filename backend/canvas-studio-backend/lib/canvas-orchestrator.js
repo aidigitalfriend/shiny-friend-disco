@@ -25,7 +25,7 @@
  * The Manager NEVER touches files directly — it only delegates.
  * Workers have full access to all 201 canvas tools.
  *
- * NOTE: Only used by canvas-app and canvas-build.
+ * NOTE: Only used by canvas-studio and canvas-build.
  *       Universal chat is untouched (personality-based agents).
  * ═══════════════════════════════════════════════════════════════════════
  */

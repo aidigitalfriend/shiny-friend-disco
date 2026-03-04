@@ -57,7 +57,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          source: 'canvas-app',
+          source: 'canvas-studio',
           error: error.message,
           stack: error.stack?.slice(0, 2000),
           componentStack: errorInfo.componentStack?.slice(0, 1000),

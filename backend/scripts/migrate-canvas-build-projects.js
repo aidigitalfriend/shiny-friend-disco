@@ -134,9 +134,9 @@ async function main() {
     console.log(`\n📋 ${nullSourceCount} records with NULL source found.`);
     const result = await prisma.canvasProject.updateMany({
       where: { source: null },
-      data: { source: 'canvas-app' },
+      data: { source: 'canvas-studio' },
     });
-    console.log(`   Updated ${result.count} → source='canvas-app'`);
+    console.log(`   Updated ${result.count} → source='canvas-studio'`);
   }
 }
 

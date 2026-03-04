@@ -2,7 +2,7 @@
  * VideoEditorPanel — Main AI Video Editor UI
  *
  * Tabs: Upload → Edit (NL prompt) → Presets → Timeline → Export
- * Pattern matches canvas-app component style (Tailwind + Lucide icons)
+ * Pattern matches canvas-studio component style (Tailwind + Lucide icons)
  */
 import React, { useState, useCallback, useRef } from 'react';
 import {

@@ -1,7 +1,7 @@
 /**
  * useEditor — Editor state management hook
  * Wraps editorSettingsStore for convenient component usage
- * Canvas-app is a browser SPA that calls backend /api/canvas-projects/* endpoints
+ * Canvas-studio is a browser SPA that calls backend /api/canvas-projects/* endpoints
  */
 import { useCallback, useEffect } from 'react';
 import { useEditorSettingsStore, EditorSettings, ProblemItem } from '../stores/editorStore';

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * EDITOR BRIDGE ROUTES — canvas-app-backend (port 3006)
+ * EDITOR BRIDGE ROUTES — canvas-studio-backend (port 3006)
  * ============================================================================
  *
  * REST API + SSE for real-time editor state management.

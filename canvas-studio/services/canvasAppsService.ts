@@ -1,8 +1,8 @@
 /**
  * Canvas Apps Service — App CRUD via /api/canvas-builder/my-apps
  *
- * IMPORTANT: This service is for the STANDALONE canvas-app product.
- * Database isolation: canvas-app uses the `canvas_projects` table (CanvasProject),
+ * IMPORTANT: This service is for the STANDALONE canvas-studio product.
+ * Database isolation: canvas-studio uses the `canvas_projects` table (CanvasProject),
  * canvas-build uses a separate `canvas_build_projects` table (CanvasBuildProject).
  * No source-column filtering needed — table-level separation enforces isolation.
  *

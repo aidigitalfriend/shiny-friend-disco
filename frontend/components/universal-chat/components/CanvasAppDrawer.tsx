@@ -11,12 +11,12 @@ const CanvasAppDrawer: React.FC<CanvasAppDrawerProps> = ({ isOpen, onClose }) =>
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Set canvas-app URL when drawer opens
-  // Canvas app runs on port 3002 by default
+  // Set canvas-studio URL when drawer opens
+  // Canvas studio runs on port 3002 by default
   useEffect(() => {
     if (!isOpen) return;
     
-    // Default to port 3002 - the canvas-app dev server
+    // Default to port 3002 - the canvas-studio dev server
     const CANVAS_APP_PORT = 3002;
     
     setIsLoading(true);

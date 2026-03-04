@@ -368,7 +368,7 @@ const App: React.FC = () => {
           prompt: enhancedInstruction,
           provider: selectedModel.provider,
           modelId: selectedModel.id,
-          source: 'canvas-app',
+          source: 'canvas-studio',
           files: isInitial
             ? []
             : editorBridge.getAllFilePaths().map((p) => {
@@ -565,7 +565,7 @@ const App: React.FC = () => {
       const requestBody = multiAgentMode
         ? {
             prompt: text,
-            source: 'canvas-app',
+            source: 'canvas-studio',
             files,
             framework: 'html',
             history:
@@ -578,7 +578,7 @@ const App: React.FC = () => {
             prompt: text,
             provider: selectedModel.provider,
             modelId: selectedModel.id,
-            source: 'canvas-app',
+            source: 'canvas-studio',
             files,
             history:
               currentApp?.history?.slice(-10)?.map((m) => ({

@@ -43,7 +43,7 @@ const calculateExpiryDate = (plan, startDate) => {
   return date;
 };
 
-// GenCraft Pro pricing (canvas-app)
+// GenCraft Pro pricing (canvas-studio)
 const GENCRAFT_PRICES = {
   weekly: 7,
   monthly: 19,

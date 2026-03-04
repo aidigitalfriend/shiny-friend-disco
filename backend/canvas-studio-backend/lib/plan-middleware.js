@@ -116,7 +116,7 @@ export const requireAgentPlan = async (req, res, next) => {
  * Checks canvas-studio first, then falls back to agentId in request.
  * Use on shared endpoints that both apps hit (e.g., /api/canvas/deploy).
  *
- * Sets req.activePlan with { type: 'canvas-app' | 'canvas-build', subscription }.
+ * Sets req.activePlan with { type: 'canvas-studio' | 'canvas-build', subscription }.
  */
 export const requireAnyCanvasPlan = async (req, res, next) => {
   if (!req.isAuthenticated || !req.userId) {
@@ -139,7 +139,7 @@ export const requireAnyCanvasPlan = async (req, res, next) => {
 
     const source = req.body?.source || req.query?.source || req.headers?.['x-canvas-source'];
     req.activePlan = {
-      type: source === 'canvas-build' ? 'canvas-build' : 'canvas-app',
+      type: source === 'canvas-build' ? 'canvas-build' : 'canvas-studio',
       subscription: sub || null,
       tier: sub ? 'paid' : 'free',
     };

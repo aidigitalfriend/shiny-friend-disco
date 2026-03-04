@@ -76,11 +76,11 @@ const apiLimiter = rateLimit({
 router.get('/health', (req, res) => {
   res.json({
     success: true,
-    message: 'Canvas App API is healthy',
+    message: 'Canvas Studio API is healthy',
     timestamp: new Date().toISOString(),
     version: '2.0.0',
     environment: process.env.NODE_ENV || 'development',
-    backend: 'canvas-app-backend',
+    backend: 'canvas-studio-backend',
   });
 });
 
@@ -89,7 +89,7 @@ router.get('/version', (req, res) => {
     success: true,
     version: '2.0.0',
     apiVersion: 'v1',
-    backend: 'canvas-app-backend',
+    backend: 'canvas-studio-backend',
     buildDate: new Date().toISOString(),
     features: [
       'canvas',

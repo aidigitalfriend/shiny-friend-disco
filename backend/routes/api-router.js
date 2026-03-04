@@ -2,7 +2,7 @@
  * MAIN BACKEND — MINIMAL API ROUTER (Hub Server)
  * 
  * All business routes have been moved to standalone backends:
- *   canvas-app-backend     :3006  — canvas, builder, editor, video-editor, deploys
+ *   canvas-studio-backend  :3006  — canvas, builder, editor, video-editor, deploys
  *   canvas-build-backend   :3007  — canvas build features
  *   universal-chat-backend :3008  — chat, studio, agent-chat-stream, agent-search
  *   ai-studio-demo-backend :3009  — demo + canvas + chat
@@ -64,7 +64,7 @@ router.get('/version', (req, res) => {
     buildDate: new Date().toISOString(),
     architecture: 'microservices',
     backends: {
-      'canvas-app':       { port: 3006, subdomain: 'studio.onelastai.co' },
+      'canvas-studio':     { port: 3006, subdomain: 'studio.onelastai.co' },
       'canvas-build':     { port: 3007, subdomain: 'build.onelastai.co' },
       'universal-chat':   { port: 3008, subdomain: 'chat.onelastai.co' },
       'ai-studio-demo':   { port: 3009, subdomain: 'demo.onelastai.co' },

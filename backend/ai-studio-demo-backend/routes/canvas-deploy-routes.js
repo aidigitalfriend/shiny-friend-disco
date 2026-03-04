@@ -112,7 +112,7 @@ router.post('/credentials', requireAuth, [
   body('token').isString().isLength({ min: 10 }),
   body('name').optional().isString(),
   body('teamId').optional().isString(),
-  body('source').optional().isIn(['canvas-app', 'canvas-build']),
+  body('source').optional().isIn(['canvas-studio', 'canvas-app', 'canvas-build']),
 ], validateRequest, async (req, res) => {
   try {
     const { provider, token, name, teamId } = req.body;
@@ -230,7 +230,7 @@ router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
   body('projectName').isString().isLength({ min: 1, max: 100 }),
   body('files').isArray({ min: 1 }),
   body('framework').optional().isString(),
-  body('source').optional().isIn(['canvas-app', 'canvas-build']),
+  body('source').optional().isIn(['canvas-studio', 'canvas-app', 'canvas-build']),
 ], validateRequest, async (req, res) => {
   try {
     const { provider, projectName, files, framework, subdomain, envVars, credentialId } = req.body;

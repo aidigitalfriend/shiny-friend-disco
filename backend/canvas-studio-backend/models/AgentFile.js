@@ -1,5 +1,5 @@
 /**
- * AgentFile — Prisma-based file model for canvas-app-backend
+ * AgentFile — Prisma-based file model for canvas-studio-backend
  *
  * Wraps prisma.agentFile with convenient static methods
  * (findOne, find, create, etc.) and an instance save() pattern

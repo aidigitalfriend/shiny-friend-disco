@@ -1,9 +1,9 @@
 /**
  * ============================================================================
- * EDITOR BRIDGE SERVICE — canvas-app-backend (port 3006)
+ * EDITOR BRIDGE SERVICE — canvas-studio-backend (port 3006)
  * ============================================================================
  *
- * Server-side editor state management for the canvas-app.
+ * Server-side editor state management for the canvas-studio.
  * Bridges AI agent tool calls ↔ frontend editor state.
  *
  * Responsibilities:

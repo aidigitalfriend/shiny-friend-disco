@@ -227,7 +227,7 @@ async function listDeployedApps(source, userId) {
 
       const metadataPromises = listResult.CommonPrefixes.map(async (pfx) => {
         const subdomain = pfx.Prefix.replace(prefix, '').replace('/', '');
-        if (!subdomain || ['canvas-app', 'canvas-build', 'shared'].includes(subdomain)) return null;
+        if (!subdomain || ['canvas-studio', 'canvas-app', 'canvas-build', 'shared'].includes(subdomain)) return null;
         try {
           const metadata = await getAppMetadata(subdomain, source);
           if (metadata) {
