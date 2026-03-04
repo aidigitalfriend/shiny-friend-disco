@@ -23,8 +23,12 @@ import {
   notifyAdminNewUser,
 } from '../services/email.js';
 
-// JWT secret for neural_link_session cookie
-const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'one-last-ai-neural-link-jwt-secret-key';
+// JWT secret for neural_link_session cookie — MUST be set in environment
+const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
+if (!JWT_SECRET) {
+  console.error('FATAL: JWT_SECRET or SESSION_SECRET must be set in environment variables');
+  process.exit(1);
+}
 
 const router = express.Router();
 
@@ -200,7 +204,7 @@ router.post('/login', async (req, res) => {
     }
 
     // No 2FA — require email OTP verification
-    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpCode = crypto.randomInt(100000, 999999).toString();
     const tempToken = crypto.randomBytes(32).toString('hex');
     const tempTokenExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
@@ -307,7 +311,7 @@ router.post('/signup', async (req, res) => {
     });
 
     // Generate 6-digit verification code
-    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const verificationCode = crypto.randomInt(100000, 999999).toString();
     const verificationExpiry = new Date(Date.now() + 15 * 60 * 1000); // 15 min
 
     // Generate session for auto-login after signup
@@ -654,7 +658,7 @@ router.post('/resend-login-otp', async (req, res) => {
     }
 
     // Generate new OTP
-    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpCode = crypto.randomInt(100000, 999999).toString();
 
     await prisma.user.update({
       where: { id: user.id },
@@ -997,8 +1001,12 @@ router.get('/google', (req, res) => {
     domain: isProduction ? '.onelastai.co' : undefined,
   });
 
-  // Preserve ?redirect= param through OAuth flow
-  const redirect = req.query.redirect || '/dashboard/overview';
+  // Preserve ?redirect= param through OAuth flow — validate to prevent open redirect
+  const rawRedirect = req.query.redirect || '/dashboard/overview';
+  // Only allow relative paths starting with / (no protocol-relative //evil.com)
+  const redirect = (typeof rawRedirect === 'string' && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//'))
+    ? rawRedirect
+    : '/dashboard/overview';
   res.cookie('oauth_redirect', redirect, {
     httpOnly: true,
     secure: isProduction,
@@ -1871,7 +1879,7 @@ router.post('/resend-verification', async (req, res) => {
       return res.json({ success: true, message: 'If the account exists and is unverified, a new code has been sent.' });
     }
 
-    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const verificationCode = crypto.randomInt(100000, 999999).toString();
     const verificationExpiry = new Date(Date.now() + 15 * 60 * 1000);
 
     await prisma.user.update({

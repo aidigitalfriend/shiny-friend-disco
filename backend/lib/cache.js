@@ -112,6 +112,8 @@ export const rateLimiters = {
 // REDIS CACHE CONFIGURATION
 // ============================================
 
+const MAX_MEMORY_CACHE_SIZE = 10000; // Prevent unbounded memory growth
+
 class CacheManager {
   constructor() {
     this.client = null;
@@ -208,6 +210,11 @@ class CacheManager {
       if (this.client && this.isConnected) {
         await this.client.setex(key, ttlSeconds, data);
       } else if (this.memoryCache) {
+        // Evict oldest entries if memory cache exceeds limit
+        if (this.memoryCache.size >= MAX_MEMORY_CACHE_SIZE) {
+          const keysToDelete = [...this.memoryCache.keys()].slice(0, Math.floor(MAX_MEMORY_CACHE_SIZE * 0.2));
+          keysToDelete.forEach(k => this.memoryCache.delete(k));
+        }
         this.memoryCache.set(key, {
           data: value,
           expires: Date.now() + ttlSeconds * 1000,
@@ -237,10 +244,15 @@ class CacheManager {
 
     try {
       if (this.client && this.isConnected) {
-        const keys = await this.client.keys(pattern);
-        if (keys.length > 0) {
-          await this.client.del(keys);
-        }
+        // Use SCAN instead of KEYS to avoid blocking Redis
+        let cursor = '0';
+        do {
+          const [nextCursor, keys] = await this.client.scan(cursor, 'MATCH', pattern, 'COUNT', 100);
+          cursor = nextCursor;
+          if (keys.length > 0) {
+            await this.client.del(keys);
+          }
+        } while (cursor !== '0');
       } else if (this.memoryCache) {
         this.memoryCache.clear();
       }
@@ -263,15 +275,16 @@ class CacheManager {
         }
 
         // Override res.json to cache the response
-        const originalJson = res.json;
+        const originalJson = res.json.bind(res);
+        const cacheInstance = this;
         res.json = function (data) {
-          this.get(key).then((cached) => {
+          cacheInstance.get(key).then((cached) => {
             if (!cached) {
-              this.set(key, data, ttlSeconds);
+              cacheInstance.set(key, data, ttlSeconds);
             }
           });
-          return originalJson.call(this, data);
-        }.bind(this);
+          return originalJson.call(res, data);
+        };
 
         next();
       } catch (_error) {

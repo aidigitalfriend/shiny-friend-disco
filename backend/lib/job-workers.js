@@ -170,10 +170,9 @@ async function canvasBuildProcessor(job) {
 
   job.updateProgress(5);
 
-  // Fetch project & build record
+  // Fetch project & build record (files is a Json column, not a relation — no include needed)
   const project = await prisma.canvasProject.findUnique({
     where: { id: projectId },
-    include: { files: true },
   });
 
   if (!project) throw new Error(`Project not found: ${projectId}`);
