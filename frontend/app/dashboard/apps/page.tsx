@@ -200,30 +200,22 @@ const frameworkLabels: Record<string, string> = {
   fastapi: 'FastAPI',
 };
 
-const tierBadge: Record<
-  string,
-  { label: string; cls: string; icon: typeof Crown }
-> = {
-  free: {
-    label: 'Free',
-    cls: 'bg-slate-100 text-slate-600 border-slate-200',
-    icon: Zap,
-  },
-  starter: {
-    label: 'Starter',
-    cls: 'bg-blue-100 text-blue-700 border-blue-200',
-    icon: Rocket,
-  },
-  pro: {
-    label: 'Pro',
-    cls: 'bg-violet-100 text-violet-700 border-violet-200',
-    icon: Crown,
-  },
-  business: {
-    label: 'Business',
-    cls: 'bg-amber-100 text-amber-700 border-amber-200',
-    icon: Star,
-  },
+// Status badge based on whether a plan is active or not
+const getStatusBadge = (plan: HostingPlan) => {
+  if (plan.status === 'active' && plan.tier !== 'none') {
+    return {
+      label: 'Active',
+      cls: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+      icon: BadgeCheck,
+      tierLabel: plan.tier ? plan.tier.charAt(0).toUpperCase() + plan.tier.slice(1) : '',
+    };
+  }
+  return {
+    label: 'Inactive',
+    cls: 'bg-slate-100 text-slate-500 border-slate-200',
+    icon: AlertCircle,
+    tierLabel: '',
+  };
 };
 
 function formatRelativeTime(dateStr: string) {
@@ -396,7 +388,7 @@ export default function AppsDashboardPage() {
   const handleCancelPlan = async () => {
     if (!dashboard?.plan?.id) return;
     if (
-      !confirm('Cancel your current plan? You will be downgraded to Free tier.')
+      !confirm('Cancel your current plan? Your plan status will become inactive.')
     )
       return;
     try {
@@ -525,24 +517,30 @@ export default function AppsDashboardPage() {
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                       <div className="flex items-center gap-4">
                         {(() => {
-                          const badge =
-                            tierBadge[dashboard.plan.tier] || tierBadge.free;
+                          const badge = getStatusBadge(dashboard.plan);
                           const BadgeIcon = badge.icon;
                           return (
-                            <div
-                              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold ${badge.cls}`}
-                            >
-                              <BadgeIcon className="h-4 w-4" />
-                              {badge.label} Plan
-                            </div>
+                            <>
+                              <div
+                                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold ${badge.cls}`}
+                              >
+                                <BadgeIcon className="h-4 w-4" />
+                                {badge.label}
+                              </div>
+                              {badge.tierLabel && (
+                                <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+                                  {badge.tierLabel}
+                                </span>
+                              )}
+                            </>
                           );
                         })()}
                         <div>
-                          <p className="text-sm text-slate-500">
-                            {dashboard.plan.price > 0
-                              ? `$${dashboard.plan.price}/${dashboard.plan.billingCycle === 'yearly' ? 'yr' : 'mo'}`
-                              : 'Free forever'}
-                          </p>
+                          {dashboard.plan.price > 0 && (
+                            <p className="text-sm text-slate-500">
+                              ${dashboard.plan.price}/{dashboard.plan.billingCycle === 'yearly' ? 'yr' : 'mo'}
+                            </p>
+                          )}
                           {dashboard.plan.daysRemaining !== null &&
                             dashboard.plan.daysRemaining > 0 && (
                               <p className="text-xs text-slate-400">
@@ -552,22 +550,32 @@ export default function AppsDashboardPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        {dashboard.plan.tier !== 'business' && (
+                        {dashboard.plan.status !== 'active' || dashboard.plan.tier === 'none' ? (
                           <Link
                             href="/overview/pricing"
-                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
+                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition"
                           >
                             <ArrowUpRight className="h-4 w-4" />
-                            Upgrade Plan
+                            Get a Plan
                           </Link>
-                        )}
-                        {dashboard.plan.tier !== 'free' && (
-                          <button
-                            onClick={handleCancelPlan}
-                            className="text-sm text-slate-400 hover:text-red-500 transition"
-                          >
-                            Cancel Plan
-                          </button>
+                        ) : (
+                          <>
+                            {dashboard.plan.tier !== 'business' && (
+                              <Link
+                                href="/overview/pricing"
+                                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
+                              >
+                                <ArrowUpRight className="h-4 w-4" />
+                                Upgrade Plan
+                              </Link>
+                            )}
+                            <button
+                              onClick={handleCancelPlan}
+                              className="text-sm text-slate-400 hover:text-red-500 transition"
+                            >
+                              Cancel Plan
+                            </button>
+                          </>
                         )}
                       </div>
                     </div>
@@ -950,8 +958,7 @@ export default function AppsDashboardPage() {
                     <div className="flex flex-col md:flex-row md:items-center gap-6">
                       <div className="flex-1">
                         {(() => {
-                          const badge =
-                            tierBadge[dashboard.plan.tier] || tierBadge.free;
+                          const badge = getStatusBadge(dashboard.plan);
                           const BadgeIcon = badge.icon;
                           return (
                             <div className="flex items-center gap-4">
@@ -962,19 +969,21 @@ export default function AppsDashboardPage() {
                                 {badge.label}
                               </div>
                               <div>
-                                <p className="text-lg font-bold text-slate-900">
-                                  {dashboard.plan.price > 0
-                                    ? `$${dashboard.plan.price}`
-                                    : 'Free'}
-                                  {dashboard.plan.price > 0 && (
+                                {dashboard.plan.price > 0 ? (
+                                  <p className="text-lg font-bold text-slate-900">
+                                    ${dashboard.plan.price}
                                     <span className="text-sm font-normal text-slate-400">
                                       /
                                       {dashboard.plan.billingCycle === 'yearly'
                                         ? 'year'
                                         : 'month'}
                                     </span>
-                                  )}
-                                </p>
+                                  </p>
+                                ) : (
+                                  <p className="text-lg font-bold text-slate-400">
+                                    No Plan
+                                  </p>
+                                )}
                                 {dashboard.plan.expiryDate && (
                                   <p className="text-xs text-slate-400">
                                     Renews{' '}
@@ -991,21 +1000,30 @@ export default function AppsDashboardPage() {
                         })()}
                       </div>
                       <div className="flex gap-3">
-                        {dashboard.plan.tier !== 'business' && (
+                        {dashboard.plan.status !== 'active' || dashboard.plan.tier === 'none' ? (
                           <Link
                             href="/overview/pricing"
-                            className="px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
+                            className="px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition"
                           >
-                            Upgrade
+                            Get a Plan
                           </Link>
-                        )}
-                        {dashboard.plan.tier !== 'free' && (
-                          <button
-                            onClick={handleCancelPlan}
-                            className="px-4 py-2 text-sm text-red-500 border border-red-200 rounded-xl hover:bg-red-50 transition"
-                          >
-                            Cancel Plan
-                          </button>
+                        ) : (
+                          <>
+                            {dashboard.plan.tier !== 'business' && (
+                              <Link
+                                href="/overview/pricing"
+                                className="px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
+                              >
+                                Upgrade
+                              </Link>
+                            )}
+                            <button
+                              onClick={handleCancelPlan}
+                              className="px-4 py-2 text-sm text-red-500 border border-red-200 rounded-xl hover:bg-red-50 transition"
+                            >
+                              Cancel Plan
+                            </button>
+                          </>
                         )}
                       </div>
                     </div>

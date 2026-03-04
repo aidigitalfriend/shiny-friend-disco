@@ -161,28 +161,35 @@ router.get('/plan/:userId', requireAuth, async (req, res) => {
   try {
     const userId = req.userId; // Use auth token, not URL param
 
-    let plan = await prisma.appHostingPlan.findFirst({
+    const plan = await prisma.appHostingPlan.findFirst({
       where: { userId, status: 'active' },
       orderBy: { createdAt: 'desc' },
     });
 
-    // Auto-create free plan if none exists
+    // No plan? Return inactive state — no free tier auto-creation
     if (!plan) {
-      const freeTier = HOSTING_TIERS.free;
-      plan = await prisma.appHostingPlan.create({
-        data: {
-          userId,
-          tier: 'free',
-          status: 'active',
+      return res.json({
+        success: true,
+        plan: {
+          id: null,
+          tier: 'none',
+          status: 'inactive',
           price: 0,
           billingCycle: 'monthly',
-          maxApps: freeTier.maxApps,
-          maxBandwidthMb: freeTier.maxBandwidthMb,
-          maxRequestsPerMonth: freeTier.maxRequestsPerMonth,
-          maxStorageMb: freeTier.maxStorageMb,
-          customDomain: freeTier.customDomain,
-          sslIncluded: freeTier.sslIncluded,
-          prioritySupport: freeTier.prioritySupport,
+          maxApps: 0,
+          maxBandwidthMb: 0,
+          maxRequestsPerMonth: 0,
+          maxStorageMb: 0,
+          customDomain: false,
+          sslIncluded: false,
+          prioritySupport: false,
+          currentBandwidthMb: 0,
+          currentRequests: 0,
+          currentStorageMb: 0,
+          currentApps: 0,
+          daysRemaining: null,
+          usagePercent: { bandwidth: 0, requests: 0, storage: 0, apps: 0 },
+          tierConfig: null,
         },
       });
     }
@@ -290,26 +297,32 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
         }),
       ]);
 
-    // Auto-create free plan if none
+    // Use the fetched plan or build a "no plan" placeholder
     let hostingPlan = plan;
     if (!hostingPlan) {
-      const freeTier = HOSTING_TIERS.free;
-      hostingPlan = await prisma.appHostingPlan.create({
-        data: {
-          userId,
-          tier: 'free',
-          status: 'active',
-          price: 0,
-          billingCycle: 'monthly',
-          maxApps: freeTier.maxApps,
-          maxBandwidthMb: freeTier.maxBandwidthMb,
-          maxRequestsPerMonth: freeTier.maxRequestsPerMonth,
-          maxStorageMb: freeTier.maxStorageMb,
-          customDomain: freeTier.customDomain,
-          sslIncluded: freeTier.sslIncluded,
-          prioritySupport: freeTier.prioritySupport,
-        },
-      });
+      // No purchased plan — return inactive placeholder (no free tier)
+      hostingPlan = {
+        id: null,
+        userId,
+        tier: 'none',
+        status: 'inactive',
+        price: 0,
+        billingCycle: 'monthly',
+        maxApps: 0,
+        maxBandwidthMb: 0,
+        maxRequestsPerMonth: 0,
+        maxStorageMb: 0,
+        customDomain: false,
+        sslIncluded: false,
+        prioritySupport: false,
+        currentBandwidthMb: 0,
+        currentRequests: 0,
+        currentStorageMb: 0,
+        currentApps: 0,
+        expiryDate: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
     }
 
     // Compute usage percentages
