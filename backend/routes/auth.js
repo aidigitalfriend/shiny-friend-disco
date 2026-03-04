@@ -162,11 +162,10 @@ router.post('/login', async (req, res) => {
 
     if (!user) {
       const lockResult = await recordFailedAttempt(email, req);
-      return res.status(401).json({
+      return res.status(lockResult.locked ? 423 : 401).json({
         success: false,
-        message: 'Invalid email or password',
-        ...(lockResult.attemptsRemaining !== undefined ? { attemptsRemaining: lockResult.attemptsRemaining } : {}),
-        ...(lockResult.locked ? { locked: true, lockMessage: lockResult.message } : {}),
+        message: lockResult.locked ? lockResult.message : 'Invalid email or password',
+        ...(lockResult.locked ? { locked: true, tier: lockResult.tier, retryAfter: lockResult.retryAfter } : {}),
       });
     }
 
@@ -176,11 +175,10 @@ router.post('/login', async (req, res) => {
       : false;
     if (!isPasswordValid) {
       const lockResult = await recordFailedAttempt(email, req);
-      return res.status(401).json({
+      return res.status(lockResult.locked ? 423 : 401).json({
         success: false,
-        message: 'Invalid email or password',
-        ...(lockResult.attemptsRemaining !== undefined ? { attemptsRemaining: lockResult.attemptsRemaining } : {}),
-        ...(lockResult.locked ? { locked: true, lockMessage: lockResult.message } : {}),
+        message: lockResult.locked ? lockResult.message : 'Invalid email or password',
+        ...(lockResult.locked ? { locked: true, tier: lockResult.tier, retryAfter: lockResult.retryAfter } : {}),
       });
     }
 

@@ -154,16 +154,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: rateMsg };
       }
 
-      // Handle failed auth with attempts remaining info
+      // Handle failed auth — generic message, never expose attempt counts
       if (!response.ok) {
-        let errorMsg = data.message || 'Login failed';
-        if (data.attemptsRemaining !== undefined && data.attemptsRemaining > 0) {
-          errorMsg += ` (${data.attemptsRemaining} attempt${data.attemptsRemaining === 1 ? '' : 's'} remaining before lockout)`;
-        }
-        if (data.locked && data.lockMessage) {
-          errorMsg = data.lockMessage;
-        }
-        throw new Error(errorMsg);
+        throw new Error(data.message || 'Invalid email or password');
       }
 
       // With HttpOnly cookies, no token is returned in response
