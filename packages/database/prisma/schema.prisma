@@ -1835,6 +1835,9 @@ model UserPreferences {
   // Replaces localStorage for all Zustand persist stores + deployment history
   canvasState     Json @default("{}")
 
+  // Tool-specific state: { "domain_reputation": {...}, "whois_lookup": {...}, ... }
+  toolState       Json @default("{}")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
