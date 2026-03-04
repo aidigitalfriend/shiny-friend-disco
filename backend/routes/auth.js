@@ -333,9 +333,12 @@ router.post('/signup', async (req, res) => {
     // Successful signup — reset any lockout
     await recordSuccessfulAuth(email);
 
-    // Send verification code only (welcome email sent on first login)
+    // Send verification code + welcome email
     sendVerificationEmail(user.email, user.name || name, verificationCode).catch(err =>
       console.error('[EMAIL] Verification email failed:', err.message)
+    );
+    sendWelcomeEmail(user.email, user.name || name).catch(err =>
+      console.error('[EMAIL] Welcome email failed:', err.message)
     );
     notifyAdminNewUser({ name: user.name || name, email: user.email }).catch(err =>
       console.error('[EMAIL] Admin new user notification failed:', err.message)
@@ -593,14 +596,6 @@ router.post('/verify-login-otp', async (req, res) => {
     parseLoginDetailsAsync(req).then(loginDetails =>
       sendLoginAlertEmail(user.email, user.name, loginDetails)
     ).catch(err => console.error('[EMAIL] Login alert (OTP) failed:', err.message));
-
-    // Send welcome email on first ever login
-    const timeSinceCreation = Date.now() - new Date(user.createdAt).getTime();
-    if (timeSinceCreation < 24 * 60 * 60 * 1000 && (!user.lastLoginAt || new Date(user.lastLoginAt).getTime() === new Date(user.createdAt).getTime())) {
-      sendWelcomeEmail(user.email, user.name).catch(err =>
-        console.error('[EMAIL] Welcome email failed:', err.message)
-      );
-    }
 
     res.json({
       success: true,
