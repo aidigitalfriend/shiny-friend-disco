@@ -1,18 +1,12 @@
 /**
- * useEditorStateSync — Push Monaco editor cursor/selection state to backend via Socket.IO
+ * useEditorStateSync — Stub implementation for demo (no socket support)
  *
- * This bridges the gap between the in-browser editor and the backend's
- * `editor_select` agent tool. When the agent calls `editor_select` with
- * `get_selection` or `get_cursor_position`, the backend reads from the
- * `editorStates` Map — this hook keeps that Map up-to-date in real-time.
- *
- * Flow: Monaco events → debounce → Socket.IO 'editor-state' → backend updateEditorState()
+ * In the full app, this syncs Monaco editor cursor/selection state to backend via Socket.IO
+ * For the demo, this is a no-op since we don't have real-time backend sync
  */
 'use client';
 
-import { useEffect, useRef } from 'react';
 import type { editor as MonacoEditor } from 'monaco-editor';
-import { initializeSocket } from '../../../../lib/socket-client';
 
 interface EditorStateSyncOptions {
   /** Ref to the Monaco editor instance (from useEditorBridge) */
@@ -27,27 +21,10 @@ interface EditorStateSyncOptions {
   debounceMs?: number;
 }
 
-export function useEditorStateSync({
-  editorRef,
-  editorReady,
-  userId,
-  activeFilePath,
-  debounceMs = 200,
-}: EditorStateSyncOptions): void {
-  // Keep activeFilePath in a ref so we always emit the latest file path
-  // without re-subscribing Monaco listeners on every file change
-  const activeFileRef = useRef(activeFilePath);
-  activeFileRef.current = activeFilePath;
-
-  useEffect(() => {
-    if (!editorReady || !userId) return;
-    const editor = editorRef.current;
-    if (!editor) return;
-
-    const socket = initializeSocket();
-    let debounceTimer: ReturnType<typeof setTimeout>;
-
-    // Debounced push — merges rapid cursor + selection events
+export function useEditorStateSync(options: EditorStateSyncOptions): void {
+  // No-op for demo - socket sync not available
+  return;
+}
     const pushState = (state: Record<string, unknown>) => {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {

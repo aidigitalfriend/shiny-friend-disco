@@ -12,8 +12,7 @@ import { useDeployment } from '../hooks/useDeployment';
 import { useCanvasAgent } from '../hooks/useCanvasAgent';
 import { useEditorBridge } from '../hooks/useEditorBridge';
 import { useEditorStateSync } from '../hooks/useEditorStateSync';
-import { useAuth } from '../../../../contexts/AuthContext';
-// Subscription check removed — provider selection simplified
+// Auth removed for demo - using session-based storage instead
 import ProjectFileTree from './ProjectFileTree';
 import DeploymentPanel from './DeploymentPanel';
 import DeployCredentialsPanel from './DeployCredentialsPanel';
@@ -924,9 +923,8 @@ export default function CanvasMode({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const hasLoadedMessages = useRef(false);
 
-  // Auth context for user-scoped storage
-  const { state: authState } = useAuth();
-  const userId = authState.user?.id ?? null;
+  // Auth removed for demo - using session-based storage instead
+  const userId = null;
 
   // Canvas Projects Hook for persistent storage (user/session-scoped)
   // Now properly scoped: authenticated users by userId, guests by unique sessionId + agentId

@@ -22,18 +22,7 @@ import { Server } from 'socket.io';
 import { prisma, connectDatabase, disconnectDatabase } from './lib/prisma.js';
 
 // Middleware and services
-import {
-  initializeTracking,
-  trackVisitorMiddleware,
-  trackPageViewMiddleware,
-  trackApiMiddleware,
-} from './lib/tracking-middleware.js';
 import apiRouter from './routes/api-router.js';
-import { rateLimiters, cache } from './lib/cache.js';
-import { startSubscriptionExpirationCron } from './services/subscription-cron.js';
-import { updateEditorState, setSocketIO } from './lib/agent-intelligence-service.js';
-import { jobQueue } from './lib/job-queue.js';
-import { registerAllWorkers } from './lib/job-workers.js';
 
 const app = express();
 const server = createServer(app);
@@ -47,9 +36,6 @@ const io = new Server(server, {
   },
 });
 const PORT = process.env.PORT || 3009;
-
-// Wire Socket.IO into agent intelligence service for real-time UI events
-setSocketIO(io);
 
 // Trust proxy - required for rate limiting behind nginx/load balancers
 app.set('trust proxy', 1);
@@ -70,12 +56,6 @@ app.use(cors(corsOptions));
 
 app.use(express.json({ limit: '10mb' }));
 app.use(cookieParser());
-
-// Tracking middleware - must be after cookieParser
-app.use(initializeTracking);
-app.use(trackVisitorMiddleware);
-app.use(trackPageViewMiddleware);
-app.use(trackApiMiddleware);
 
 // ----------------------------
 // Lightweight metrics tracker
@@ -171,17 +151,6 @@ app.get('/health', async (req, res) => {
   // Check Redis status
   let redisStatus = 'not_configured';
   let redisConnected = false;
-  try {
-    if (cache.client && cache.isConnected) {
-      await cache.client.ping();
-      redisStatus = 'connected';
-      redisConnected = true;
-    } else if (cache.memoryCache) {
-      redisStatus = 'fallback_memory';
-    }
-  } catch {
-    redisStatus = 'error';
-  }
 
   // Check PostgreSQL status
   const dbCheck = await checkPostgresFast();
@@ -299,29 +268,7 @@ async function checkAIProviders() {
 
 // Helper to check Redis
 async function checkRedis() {
-  try {
-    if (cache.client && cache.isConnected) {
-      const start = Date.now();
-      await cache.client.ping();
-      return { 
-        status: 'operational', 
-        type: 'redis',
-        responseTime: Date.now() - start,
-        connected: true 
-      };
-    } else if (cache.memoryCache) {
-      return { 
-        status: 'operational', 
-        type: 'memory-fallback',
-        responseTime: 1,
-        connected: true 
-      };
-    }
-    return { status: 'degraded', type: 'none', responseTime: 0, connected: false };
-  } catch (e) {
-    return { status: 'outage', type: 'error', responseTime: 0, connected: false, error: e.message };
-  }
-}
+  return { status: 'not_configured', type: 'none', responseTime: 0, connected: false };
 
 app.get('/api/status', async (req, res) => {
   try {
@@ -1232,7 +1179,7 @@ io.on('connection', (socket) => {
     if (cursorLine !== undefined) state.cursorLine = cursorLine;
     if (cursorCol !== undefined) state.cursorCol = cursorCol;
     if (selection !== undefined) state.selection = selection;
-    updateEditorState(userId, state);
+    // Editor state sync removed for demo
   });
 
   socket.on('typing-start', (data) => {
@@ -1282,22 +1229,6 @@ async function initializeServer() {
     console.log('🔌 Connecting to PostgreSQL...');
     await connectDatabase();
 
-    // Start subscription cron job
-    startSubscriptionExpirationCron();
-
-    // Initialize background job queue (BullMQ + Redis)
-    try {
-      jobQueue.init(io);
-      registerAllWorkers();
-      console.log('✅ Background job queue initialized');
-
-      // Schedule recurring maintenance jobs
-      await jobQueue.addRepeatable('session-cleanup', { maxAge: 30 }, '0 3 * * *', { name: 'daily-session-cleanup' }).catch(() => {});
-      await jobQueue.addRepeatable('analytics-rollup', { type: 'daily' }, '0 4 * * *', { name: 'daily-analytics' }).catch(() => {});
-    } catch (err) {
-      console.warn('⚠️  Job queue init failed (non-fatal):', err.message);
-    }
-
     // Start server
     server.listen(PORT, host, () => {
       console.log(`🚀 AI Studio Demo Backend running on ${host}:${PORT}`);
@@ -1328,17 +1259,16 @@ async function initializeServer() {
 // Graceful shutdown
 process.on('SIGTERM', async () => {
   console.log('📴 SIGTERM received, shutting down...');
-  await jobQueue.shutdown().catch(() => {});
   await disconnectDatabase();
   process.exit(0);
 });
 
 process.on('SIGINT', async () => {
   console.log('📴 SIGINT received, shutting down...');
-  await jobQueue.shutdown().catch(() => {});
   await disconnectDatabase();
   process.exit(0);
 });
 
 // Start
 initializeServer();
+}

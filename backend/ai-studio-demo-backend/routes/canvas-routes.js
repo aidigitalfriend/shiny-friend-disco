@@ -1349,7 +1349,7 @@ async function generateWithGemini(prompt, modelId, currentCode, history) {
 }
 
 // Main generation endpoint — requires subscription
-router.post('/generate', requireAuth, requireAnyCanvasPlan, async (req, res) => {
+router.post('/generate', async (req, res) => {
   try {
     const { prompt, modelId, currentCode, history, provider } = req.body;
 
@@ -1443,7 +1443,7 @@ router.post('/generate', requireAuth, requireAnyCanvasPlan, async (req, res) => 
  *   { success, stdout, stderr, exitCode, files? }
  *   `files` is only returned when the command modifies the file system.
  */
-router.post('/exec', requireAuth, requireAnyCanvasPlan, async (req, res) => {
+router.post('/exec', async (req, res) => {
   try {
     const { command, files = [], cwd = '/', timeout: rawTimeout = 30000 } = req.body;
 

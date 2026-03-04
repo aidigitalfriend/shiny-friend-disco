@@ -48,32 +48,6 @@ import {
   getAgentState
 } from './agentControlTools.js';
 
-// Agent Memory tools (persistent context — writes to PostgreSQL via Prisma)
-import {
-  AGENT_MEMORY_TOOL_DEFINITIONS,
-  executeAgentMemoryTool,
-  isAgentMemoryTool,
-} from './agentMemoryTools.js';
-
-// Agent Safety tools (permission levels, approval)
-import {
-  AGENT_SAFETY_TOOL_DEFINITIONS,
-  executeAgentSafetyTool,
-  isAgentSafetyTool,
-  resolveApproval,
-  classifyOperation,
-  PERMISSION_LEVELS
-} from './agentSafetyTools.js';
-
-// Agent UI tools (messaging, progress, questions)
-import {
-  AGENT_UI_TOOL_DEFINITIONS,
-  executeAgentUITool,
-  isAgentUITool,
-  resolveQuestion,
-  getPendingQuestions
-} from './agentUITools.js';
-
 // ── NEW V2 TOOL MODULES ──
 
 // Core Utility tools (JSON, date/time, text transform)
@@ -117,50 +91,6 @@ import { DEPLOYMENT_DOCKER_TOOL_DEFINITIONS, executeDeploymentDockerTool, isDepl
 // Communication tools (email, push notifications, webhooks, SMS)
 import { COMMUNICATION_TOOL_DEFINITIONS, executeCommunicationTool, isCommunicationTool } from './communicationTools.js';
 
-// Data Processing tools (validate, transform, pipeline, diff, merge)
-import { DATA_PROCESSING_TOOL_DEFINITIONS, executeDataProcessingTool, isDataProcessingTool } from './dataProcessingTools.js';
-
-// Testing & QA tools (e2e, load, snapshot, mock server, coverage)
-import { TESTING_QA_TOOL_DEFINITIONS, executeTestingQATool, isTestingQATool } from './testingQATools.js';
-
-// Cloud Infrastructure tools (DNS, SSL, storage, secrets, scaling)
-import { CLOUD_INFRA_TOOL_DEFINITIONS, executeCloudInfraTool, isCloudInfraTool } from './cloudInfraTools.js';
-
-// Workflow Automation tools (cron, task queue, event trigger, workflow, retry)
-import { WORKFLOW_AUTOMATION_TOOL_DEFINITIONS, executeWorkflowAutomationTool, isWorkflowAutomationTool } from './workflowAutomationTools.js';
-
-// Collaboration tools (diff/merge, conflict resolve, review, share, live session)
-import { COLLABORATION_TOOL_DEFINITIONS, executeCollaborationTool, isCollaborationTool } from './collaborationTools.js';
-
-// ── NEW V4 TOOL MODULES ──
-
-// Workflow Orchestration tools (pipeline DAG, execute, schedule, visualize, optimize)
-import { WORKFLOW_ORCHESTRATOR_TOOL_DEFINITIONS, executeWorkflowOrchestratorTool, isWorkflowOrchestratorTool } from './workflowOrchestratorTools.js';
-
-// Knowledge Graph tools (create, query, visualize, merge, reason)
-import { KNOWLEDGE_GRAPH_TOOL_DEFINITIONS, executeKnowledgeGraphTool, isKnowledgeGraphTool } from './knowledgeGraphTools.js';
-
-// Business & Growth tools (funnel, pricing, A/B test, lead, campaign)
-import { BUSINESS_GROWTH_TOOL_DEFINITIONS, executeBusinessGrowthTool, isBusinessGrowthTool } from './businessGrowthTools.js';
-
-// Team Collaboration tools (invite, role, comments, tasks, approvals)
-import { TEAM_COLLABORATION_TOOL_DEFINITIONS, executeTeamCollaborationTool, isTeamCollaborationTool } from './teamCollaborationTools.js';
-
-// Advanced AI tools (LLM router, cost optimize, guardrail, eval, agent lifecycle)
-import { ADVANCED_AI_TOOL_DEFINITIONS, executeAdvancedAITool, isAdvancedAITool } from './advancedAITools.js';
-
-// Data Science tools (profile, clean, visualize, feature engineer, model compare)
-import { DATA_SCIENCE_TOOL_DEFINITIONS, executeDataScienceTool, isDataScienceTool } from './dataScienceTools.js';
-
-// Geo & Location tools (geocode, route, distance, fence)
-import { GEO_LOCATION_TOOL_DEFINITIONS, executeGeoLocationTool, isGeoLocationTool } from './geoLocationTools.js';
-
-// Cloud Control tools (deploy, scale, logs, secrets, cost)
-import { CLOUD_CONTROL_TOOL_DEFINITIONS, executeCloudControlTool, isCloudControlTool } from './cloudControlTools.js';
-
-// Advanced Security tools (scan, policy, threat model, incident response)
-import { ADVANCED_SECURITY_TOOL_DEFINITIONS, executeAdvancedSecurityTool, isAdvancedSecurityTool } from './advancedSecurityTools.js';
-
 
 // ============================================================================
 // MERGE ALL TOOLS INTO ONE ARRAY
@@ -195,15 +125,6 @@ const _rawTools = [
   // Agent Control tools (mode, state, execution control)
   ...AGENT_CONTROL_TOOL_DEFINITIONS,
 
-  // Agent Memory tools (save, get, delete, search context)
-  ...AGENT_MEMORY_TOOL_DEFINITIONS,
-
-  // Agent Safety tools (permissions, approval workflow)
-  ...AGENT_SAFETY_TOOL_DEFINITIONS,
-
-  // Agent UI tools (show_message, ask_user, show_progress)
-  ...AGENT_UI_TOOL_DEFINITIONS,
-
   // ── NEW V2 TOOL MODULES ──
   ...CORE_UTILITY_TOOL_DEFINITIONS,
   ...DOCUMENT_PARSING_TOOL_DEFINITIONS,
@@ -220,22 +141,6 @@ const _rawTools = [
   // ── NEW V3 TOOL MODULES (AK 47) ──
   ...DEPLOYMENT_DOCKER_TOOL_DEFINITIONS,
   ...COMMUNICATION_TOOL_DEFINITIONS,
-  ...DATA_PROCESSING_TOOL_DEFINITIONS,
-  ...TESTING_QA_TOOL_DEFINITIONS,
-  ...CLOUD_INFRA_TOOL_DEFINITIONS,
-  ...WORKFLOW_AUTOMATION_TOOL_DEFINITIONS,
-  ...COLLABORATION_TOOL_DEFINITIONS,
-
-  // ── NEW V4 TOOL MODULES ──
-  ...WORKFLOW_ORCHESTRATOR_TOOL_DEFINITIONS,
-  ...KNOWLEDGE_GRAPH_TOOL_DEFINITIONS,
-  ...BUSINESS_GROWTH_TOOL_DEFINITIONS,
-  ...TEAM_COLLABORATION_TOOL_DEFINITIONS,
-  ...ADVANCED_AI_TOOL_DEFINITIONS,
-  ...DATA_SCIENCE_TOOL_DEFINITIONS,
-  ...GEO_LOCATION_TOOL_DEFINITIONS,
-  ...CLOUD_CONTROL_TOOL_DEFINITIONS,
-  ...ADVANCED_SECURITY_TOOL_DEFINITIONS,
 ];
 
 // Remove duplicates — keep last occurrence (so canvas/specialized tools override core)
@@ -276,12 +181,6 @@ export async function executeTool(toolName, input, ctx = {}) {
     // Agent tools first (highest priority)
     if (isAgentControlTool(toolName)) {
       rawResult = await executeAgentControlTool(toolName, input, ctx);
-    } else if (isAgentMemoryTool(toolName)) {
-      rawResult = await executeAgentMemoryTool(toolName, input, ctx);
-    } else if (isAgentSafetyTool(toolName)) {
-      rawResult = await executeAgentSafetyTool(toolName, input, ctx);
-    } else if (isAgentUITool(toolName)) {
-      rawResult = await executeAgentUITool(toolName, input, ctx);
     }
     // Media tools
     else if (isImageTool(toolName)) {
@@ -328,36 +227,6 @@ export async function executeTool(toolName, input, ctx = {}) {
       rawResult = await executeDeploymentDockerTool(toolName, input, ctx);
     } else if (isCommunicationTool(toolName)) {
       rawResult = await executeCommunicationTool(toolName, input, ctx);
-    } else if (isDataProcessingTool(toolName)) {
-      rawResult = await executeDataProcessingTool(toolName, input, ctx);
-    } else if (isTestingQATool(toolName)) {
-      rawResult = await executeTestingQATool(toolName, input, ctx);
-    } else if (isCloudInfraTool(toolName)) {
-      rawResult = await executeCloudInfraTool(toolName, input, ctx);
-    } else if (isWorkflowAutomationTool(toolName)) {
-      rawResult = await executeWorkflowAutomationTool(toolName, input, ctx);
-    } else if (isCollaborationTool(toolName)) {
-      rawResult = await executeCollaborationTool(toolName, input, ctx);
-    }
-    // ── NEW V4 TOOL MODULES ──
-    else if (isWorkflowOrchestratorTool(toolName)) {
-      rawResult = await executeWorkflowOrchestratorTool(toolName, input, ctx);
-    } else if (isKnowledgeGraphTool(toolName)) {
-      rawResult = await executeKnowledgeGraphTool(toolName, input, ctx);
-    } else if (isBusinessGrowthTool(toolName)) {
-      rawResult = await executeBusinessGrowthTool(toolName, input, ctx);
-    } else if (isTeamCollaborationTool(toolName)) {
-      rawResult = await executeTeamCollaborationTool(toolName, input, ctx);
-    } else if (isAdvancedAITool(toolName)) {
-      rawResult = await executeAdvancedAITool(toolName, input, ctx);
-    } else if (isDataScienceTool(toolName)) {
-      rawResult = await executeDataScienceTool(toolName, input, ctx);
-    } else if (isGeoLocationTool(toolName)) {
-      rawResult = await executeGeoLocationTool(toolName, input, ctx);
-    } else if (isCloudControlTool(toolName)) {
-      rawResult = await executeCloudControlTool(toolName, input, ctx);
-    } else if (isAdvancedSecurityTool(toolName)) {
-      rawResult = await executeAdvancedSecurityTool(toolName, input, ctx);
     }
     // Canvas tools
     else if (CANVAS_TOOL_NAMES.has(toolName)) {
@@ -455,12 +324,6 @@ export function getToolsByCategory(category) {
       return EDITOR_TOOL_DEFINITIONS;
     case 'agent_control':
       return AGENT_CONTROL_TOOL_DEFINITIONS;
-    case 'agent_memory':
-      return AGENT_MEMORY_TOOL_DEFINITIONS;
-    case 'agent_safety':
-      return AGENT_SAFETY_TOOL_DEFINITIONS;
-    case 'agent_ui':
-      return AGENT_UI_TOOL_DEFINITIONS;
     case 'core_utility':
       return CORE_UTILITY_TOOL_DEFINITIONS;
     case 'document_parsing':
@@ -488,35 +351,6 @@ export function getToolsByCategory(category) {
       return DEPLOYMENT_DOCKER_TOOL_DEFINITIONS;
     case 'communication':
       return COMMUNICATION_TOOL_DEFINITIONS;
-    case 'data_processing':
-      return DATA_PROCESSING_TOOL_DEFINITIONS;
-    case 'testing_qa':
-      return TESTING_QA_TOOL_DEFINITIONS;
-    case 'cloud_infra':
-      return CLOUD_INFRA_TOOL_DEFINITIONS;
-    case 'workflow_automation':
-      return WORKFLOW_AUTOMATION_TOOL_DEFINITIONS;
-    case 'collaboration':
-      return COLLABORATION_TOOL_DEFINITIONS;
-    // V4 categories
-    case 'workflow_orchestrator':
-      return WORKFLOW_ORCHESTRATOR_TOOL_DEFINITIONS;
-    case 'knowledge_graph':
-      return KNOWLEDGE_GRAPH_TOOL_DEFINITIONS;
-    case 'business_growth':
-      return BUSINESS_GROWTH_TOOL_DEFINITIONS;
-    case 'team_collaboration':
-      return TEAM_COLLABORATION_TOOL_DEFINITIONS;
-    case 'advanced_ai':
-      return ADVANCED_AI_TOOL_DEFINITIONS;
-    case 'data_science':
-      return DATA_SCIENCE_TOOL_DEFINITIONS;
-    case 'geo_location':
-      return GEO_LOCATION_TOOL_DEFINITIONS;
-    case 'cloud_control':
-      return CLOUD_CONTROL_TOOL_DEFINITIONS;
-    case 'advanced_security':
-      return ADVANCED_SECURITY_TOOL_DEFINITIONS;
     default:
       return [];
   }
@@ -536,9 +370,6 @@ export function getCategories() {
     { name: 'code', count: CODE_TOOL_DEFINITIONS.length, description: 'Code execution and analysis' },
     { name: 'editor', count: EDITOR_TOOL_DEFINITIONS.length, description: 'Editor operations' },
     { name: 'agent_control', count: AGENT_CONTROL_TOOL_DEFINITIONS.length, description: 'Agent mode and state' },
-    { name: 'agent_memory', count: AGENT_MEMORY_TOOL_DEFINITIONS.length, description: 'Persistent context' },
-    { name: 'agent_safety', count: AGENT_SAFETY_TOOL_DEFINITIONS.length, description: 'Permissions and approval' },
-    { name: 'agent_ui', count: AGENT_UI_TOOL_DEFINITIONS.length, description: 'User interaction' },
     { name: 'core_utility', count: CORE_UTILITY_TOOL_DEFINITIONS.length, description: 'JSON, date/time, text transform' },
     { name: 'document_parsing', count: DOCUMENT_PARSING_TOOL_DEFINITIONS.length, description: 'PDF, CSV, XML, YAML, DOCX, XLSX, HTML parsing' },
     { name: 'dev', count: DEV_TOOL_DEFINITIONS.length, description: 'Format, lint, compile, bundle, test' },
@@ -553,21 +384,6 @@ export function getCategories() {
     // V3 categories (AK 47)
     { name: 'deployment_docker', count: DEPLOYMENT_DOCKER_TOOL_DEFINITIONS.length, description: 'Docker, CI/CD, static deploy' },
     { name: 'communication', count: COMMUNICATION_TOOL_DEFINITIONS.length, description: 'Email, push, webhooks, SMS' },
-    { name: 'data_processing', count: DATA_PROCESSING_TOOL_DEFINITIONS.length, description: 'ETL, validation, transform, diff' },
-    { name: 'testing_qa', count: TESTING_QA_TOOL_DEFINITIONS.length, description: 'E2E, load, snapshot, mock, coverage' },
-    { name: 'cloud_infra', count: CLOUD_INFRA_TOOL_DEFINITIONS.length, description: 'DNS, SSL, storage, secrets, scaling' },
-    { name: 'workflow_automation', count: WORKFLOW_AUTOMATION_TOOL_DEFINITIONS.length, description: 'Cron, queues, triggers, workflows' },
-    { name: 'collaboration', count: COLLABORATION_TOOL_DEFINITIONS.length, description: 'Diff/merge, review, share, live' },
-    // V4 categories
-    { name: 'workflow_orchestrator', count: WORKFLOW_ORCHESTRATOR_TOOL_DEFINITIONS.length, description: 'Pipeline DAG, execute, schedule, optimize' },
-    { name: 'knowledge_graph', count: KNOWLEDGE_GRAPH_TOOL_DEFINITIONS.length, description: 'Entity graph, query, reason, merge' },
-    { name: 'business_growth', count: BUSINESS_GROWTH_TOOL_DEFINITIONS.length, description: 'Funnel, pricing, A/B test, leads, campaigns' },
-    { name: 'team_collaboration', count: TEAM_COLLABORATION_TOOL_DEFINITIONS.length, description: 'Invite, roles, comments, tasks, approvals' },
-    { name: 'advanced_ai', count: ADVANCED_AI_TOOL_DEFINITIONS.length, description: 'LLM router, guardrail, eval, agents' },
-    { name: 'data_science', count: DATA_SCIENCE_TOOL_DEFINITIONS.length, description: 'Profile, clean, visualize, features, models' },
-    { name: 'geo_location', count: GEO_LOCATION_TOOL_DEFINITIONS.length, description: 'Geocode, route, distance, geofence' },
-    { name: 'cloud_control', count: CLOUD_CONTROL_TOOL_DEFINITIONS.length, description: 'Deploy, scale, logs, secrets, cost' },
-    { name: 'advanced_security', count: ADVANCED_SECURITY_TOOL_DEFINITIONS.length, description: 'Vuln scan, policy, threat model, incidents' },
   ];
 }
 
@@ -716,17 +532,6 @@ export {
   AGENT_MODES,
   getAgentState,
 
-  // Agent memory tools are accessed via executeAgentMemoryTool
-
-  // Agent safety
-  PERMISSION_LEVELS,
-  classifyOperation,
-  resolveApproval,
-
-  // Agent UI
-  resolveQuestion,
-  getPendingQuestions,
-
   // Individual tool arrays (for apps that need specific categories)
   TOOL_DEFINITIONS,
   CANVAS_TOOL_DEFINITIONS,
@@ -737,9 +542,6 @@ export {
   CODE_TOOL_DEFINITIONS,
   EDITOR_TOOL_DEFINITIONS,
   AGENT_CONTROL_TOOL_DEFINITIONS,
-  AGENT_MEMORY_TOOL_DEFINITIONS,
-  AGENT_SAFETY_TOOL_DEFINITIONS,
-  AGENT_UI_TOOL_DEFINITIONS,
 
   // V2 tool modules
   CORE_UTILITY_TOOL_DEFINITIONS,
@@ -757,22 +559,6 @@ export {
   // V3 tool modules (AK 47)
   DEPLOYMENT_DOCKER_TOOL_DEFINITIONS,
   COMMUNICATION_TOOL_DEFINITIONS,
-  DATA_PROCESSING_TOOL_DEFINITIONS,
-  TESTING_QA_TOOL_DEFINITIONS,
-  CLOUD_INFRA_TOOL_DEFINITIONS,
-  WORKFLOW_AUTOMATION_TOOL_DEFINITIONS,
-  COLLABORATION_TOOL_DEFINITIONS,
-
-  // V4 tool modules
-  WORKFLOW_ORCHESTRATOR_TOOL_DEFINITIONS,
-  KNOWLEDGE_GRAPH_TOOL_DEFINITIONS,
-  BUSINESS_GROWTH_TOOL_DEFINITIONS,
-  TEAM_COLLABORATION_TOOL_DEFINITIONS,
-  ADVANCED_AI_TOOL_DEFINITIONS,
-  DATA_SCIENCE_TOOL_DEFINITIONS,
-  GEO_LOCATION_TOOL_DEFINITIONS,
-  CLOUD_CONTROL_TOOL_DEFINITIONS,
-  ADVANCED_SECURITY_TOOL_DEFINITIONS,
 };
 
 
@@ -788,9 +574,6 @@ export { executeBackendTool, isBackendTool } from './backendTools.js';
 export { executeCodeTool, isCodeTool } from './codeTools.js';
 export { executeEditorTool, isEditorTool } from './editorTools.js';
 export { executeAgentControlTool, isAgentControlTool } from './agentControlTools.js';
-export { executeAgentMemoryTool, isAgentMemoryTool } from './agentMemoryTools.js';
-export { executeAgentSafetyTool, isAgentSafetyTool } from './agentSafetyTools.js';
-export { executeAgentUITool, isAgentUITool } from './agentUITools.js';
 
 // V2 tool module executors
 export { executeCoreUtilityTool, isCoreUtilityTool } from './coreUtilityTools.js';
@@ -808,22 +591,6 @@ export { executeFileSystemTool, isFileSystemTool } from './fileSystemTools.js';
 // V3 tool module executors (AK 47)
 export { executeDeploymentDockerTool, isDeploymentDockerTool } from './deploymentDockerTools.js';
 export { executeCommunicationTool, isCommunicationTool } from './communicationTools.js';
-export { executeDataProcessingTool, isDataProcessingTool } from './dataProcessingTools.js';
-export { executeTestingQATool, isTestingQATool } from './testingQATools.js';
-export { executeCloudInfraTool, isCloudInfraTool } from './cloudInfraTools.js';
-export { executeWorkflowAutomationTool, isWorkflowAutomationTool } from './workflowAutomationTools.js';
-export { executeCollaborationTool, isCollaborationTool } from './collaborationTools.js';
-
-// V4 tool module executors
-export { executeWorkflowOrchestratorTool, isWorkflowOrchestratorTool } from './workflowOrchestratorTools.js';
-export { executeKnowledgeGraphTool, isKnowledgeGraphTool } from './knowledgeGraphTools.js';
-export { executeBusinessGrowthTool, isBusinessGrowthTool } from './businessGrowthTools.js';
-export { executeTeamCollaborationTool, isTeamCollaborationTool } from './teamCollaborationTools.js';
-export { executeAdvancedAITool, isAdvancedAITool } from './advancedAITools.js';
-export { executeDataScienceTool, isDataScienceTool } from './dataScienceTools.js';
-export { executeGeoLocationTool, isGeoLocationTool } from './geoLocationTools.js';
-export { executeCloudControlTool, isCloudControlTool } from './cloudControlTools.js';
-export { executeAdvancedSecurityTool, isAdvancedSecurityTool } from './advancedSecurityTools.js';
 
 
 // ============================================================================
