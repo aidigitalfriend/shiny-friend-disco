@@ -47,9 +47,10 @@ export default function Header() {
     { name: 'Agents', href: 'https://onelastai.co/agents' },
     { name: 'Tools', href: '/tools' },
     { name: 'Status', href: '/status' },
-    { name: 'AI Studio', href: 'https://demo.onelastai.co' },
+    { name: 'Demo', href: 'https://demo.onelastai.co' },
     { name: 'AI Lab', href: '/lab' },
     { name: 'AI Space', href: 'https://studio.onelastai.co' },
+    { name: 'Canvas', href: 'https://build.onelastai.co', external: true },
     { name: 'AI Interface', href: 'https://maula.onelastai.co', external: true },
   ];
 
