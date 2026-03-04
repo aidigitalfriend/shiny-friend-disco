@@ -39,7 +39,6 @@ import {
   getRealtimeConnection,
   workspaceService,
   WSProjectFile,
-  getCurrentUser,
 } from '@shared/api';
 import {
   PRESET_TEMPLATES,
@@ -50,6 +49,7 @@ import {
   ProjectFile,
 } from './constants';
 import { fetchWithCredentials } from './fetchUtil';
+import { useAuth } from './contexts/AuthContext';
 
 type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 
@@ -156,13 +156,14 @@ const App: React.FC = () => {
     }
   );
 
-  // Fetch current user on mount for collaboration name
+  // Auth context — centralised session from AuthProvider
+  const { user: authUser, isAuthenticated, isLoading: authLoading } = useAuth();
+
+  // Sync auth user → collaboration name
   useEffect(() => {
-    getCurrentUser().then(user => {
-      if (user?.name) setCurrentUserName(user.name);
-      else if (user?.email) setCurrentUserName(user.email.split('@')[0]);
-    }).catch(() => { });
-  }, []);
+    if (authUser?.name) setCurrentUserName(authUser.name);
+    else if (authUser?.email) setCurrentUserName(authUser.email.split('@')[0]);
+  }, [authUser]);
 
   // 🤝 COLLABORATION HOOK - Real-time multiplayer editing
   const collaboration = useCollaboration({

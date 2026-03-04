@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
+import { useAuth } from '../contexts/AuthContext';
 
 const API_BASE = '/api';
 
@@ -89,41 +90,25 @@ const TYPE_COLORS: Record<string, string> = {
 type DashboardTab = 'overview' | 'analytics' | 'history' | 'usage' | 'subscription';
 
 const CanvasNavDrawer: React.FC<CanvasNavDrawerProps> = ({ isOpen, onClose }) => {
+  const { user: authUser, isAuthenticated: authIsAuthenticated, isLoading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
   const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [usageHistory, setUsageHistory] = useState<UsageRecord[]>([]);
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
 
+  // Derive auth state from context
+  const isAuthenticated = authIsAuthenticated;
+  const userProfile: UserProfile | null = authUser
+    ? { id: authUser.id, email: authUser.email, name: authUser.name }
+    : null;
+
   useEffect(() => {
-    if (isOpen) {
-      fetchUserProfile();
+    if (isOpen && authIsAuthenticated) {
       fetchUsageHistory();
       fetchProjects();
     }
-  }, [isOpen]);
-
-  const fetchUserProfile = async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetchWithCredentials(`${API_BASE}/auth/me`);
-      if (res.status === 401 || res.status === 403) {
-        setIsAuthenticated(false);
-        setIsLoading(false);
-        return;
-      }
-      const data = await res.json();
-      if (data.success && data.user) {
-        setUserProfile(data.user);
-        setIsAuthenticated(true);
-      }
-    } catch {
-      setIsAuthenticated(false);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    if (!authLoading) setIsLoading(false);
+  }, [isOpen, authIsAuthenticated, authLoading]);
 
   const fetchUsageHistory = async () => {
     try {
