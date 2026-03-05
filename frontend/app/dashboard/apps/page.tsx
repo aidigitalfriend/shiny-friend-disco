@@ -31,7 +31,6 @@ import {
   Server,
   Wifi,
   Star,
-  Check,
 } from 'lucide-react';
 
 // ── Types ──────────────────────────────────────────────────
@@ -300,7 +299,7 @@ function UsageMeter({
 
 // ── Tabs ───────────────────────────────────────────────────
 
-type TabId = 'overview' | 'projects' | 'billing';
+type TabId = 'overview' | 'projects';
 
 // ── Main Page ──────────────────────────────────────────────
 
@@ -413,7 +412,6 @@ export default function AppsDashboardPage() {
   const tabs: { id: TabId; label: string; icon: typeof Activity }[] = [
     { id: 'overview', label: 'Overview', icon: BarChart3 },
     { id: 'projects', label: 'Projects', icon: Code2 },
-    { id: 'billing', label: 'Billing', icon: CreditCard },
   ];
 
   return (
@@ -439,7 +437,7 @@ export default function AppsDashboardPage() {
                   App Hosting Dashboard
                 </h1>
                 <p className="text-white/80 mt-2 max-w-lg">
-                  Build, deploy, and manage your apps. Monitor usage, billing,
+                  Build, deploy, and manage your apps. Monitor usage
                   and hosting — all in one place.
                 </p>
               </div>
@@ -947,201 +945,7 @@ export default function AppsDashboardPage() {
                 </div>
               )}
 
-              {/* ──── BILLING TAB ──── */}
-              {activeTab === 'billing' && (
-                <div className="space-y-8">
-                  {/* Current plan summary */}
-                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                    <h3 className="text-lg font-semibold text-slate-900 mb-4">
-                      Current Plan
-                    </h3>
-                    <div className="flex flex-col md:flex-row md:items-center gap-6">
-                      <div className="flex-1">
-                        {(() => {
-                          const badge = getStatusBadge(dashboard.plan);
-                          const BadgeIcon = badge.icon;
-                          return (
-                            <div className="flex items-center gap-4">
-                              <div
-                                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-bold ${badge.cls}`}
-                              >
-                                <BadgeIcon className="h-5 w-5" />
-                                {badge.label}
-                              </div>
-                              <div>
-                                {dashboard.plan.price > 0 ? (
-                                  <p className="text-lg font-bold text-slate-900">
-                                    ${dashboard.plan.price}
-                                    <span className="text-sm font-normal text-slate-400">
-                                      /
-                                      {dashboard.plan.billingCycle === 'yearly'
-                                        ? 'year'
-                                        : 'month'}
-                                    </span>
-                                  </p>
-                                ) : (
-                                  <p className="text-lg font-bold text-slate-400">
-                                    No Plan
-                                  </p>
-                                )}
-                                {dashboard.plan.expiryDate && (
-                                  <p className="text-xs text-slate-400">
-                                    Renews{' '}
-                                    {new Date(
-                                      dashboard.plan.expiryDate
-                                    ).toLocaleDateString()}
-                                    {dashboard.plan.daysRemaining !== null &&
-                                      ` (${dashboard.plan.daysRemaining} days)`}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })()}
-                      </div>
-                      <div className="flex gap-3">
-                        {dashboard.plan.status !== 'active' || dashboard.plan.tier === 'none' ? (
-                          <Link
-                            href="/overview/pricing"
-                            className="px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition"
-                          >
-                            Get a Plan
-                          </Link>
-                        ) : (
-                          <>
-                            {dashboard.plan.tier !== 'business' && (
-                              <Link
-                                href="/overview/pricing"
-                                className="px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
-                              >
-                                Upgrade
-                              </Link>
-                            )}
-                            <button
-                              onClick={handleCancelPlan}
-                              className="px-4 py-2 text-sm text-red-500 border border-red-200 rounded-xl hover:bg-red-50 transition"
-                            >
-                              Cancel Plan
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </div>
 
-                    {/* Plan features */}
-                    {dashboard.plan.tierConfig?.features && (
-                      <div className="mt-6 grid grid-cols-2 md:grid-cols-3 gap-2">
-                        {dashboard.plan.tierConfig.features.map((f, i) => (
-                          <div
-                            key={i}
-                            className="flex items-center gap-2 text-sm text-slate-600"
-                          >
-                            <Check className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
-                            {f}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* GenCraft Subscription */}
-                  {dashboard.billing.gencraftSubscription && (
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                      <h3 className="text-lg font-semibold text-slate-900 mb-4">
-                        GenCraft Pro Subscription
-                      </h3>
-                      <div className="flex items-center gap-4">
-                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-violet-100 text-violet-700 text-sm font-semibold">
-                          <Crown className="h-4 w-4" />
-                          {dashboard.billing.gencraftSubscription.plan}
-                        </div>
-                        <span className="text-lg font-bold text-slate-900">
-                          ${dashboard.billing.gencraftSubscription.price}
-                        </span>
-                        <span
-                          className={`text-xs px-2 py-0.5 rounded-full ${
-                            dashboard.billing.gencraftSubscription.status ===
-                            'active'
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-slate-100 text-slate-500'
-                          }`}
-                        >
-                          {dashboard.billing.gencraftSubscription.status}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400 mt-2">
-                        Expires{' '}
-                        {new Date(
-                          dashboard.billing.gencraftSubscription.expiryDate
-                        ).toLocaleDateString()}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Billing History */}
-                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                    <h3 className="text-lg font-semibold text-slate-900 mb-4">
-                      Billing History
-                    </h3>
-                    {dashboard.billing.subscriptionHistory.length === 0 ? (
-                      <p className="text-slate-400 text-sm">
-                        No billing history yet.
-                      </p>
-                    ) : (
-                      <div className="space-y-2">
-                        {dashboard.billing.subscriptionHistory.map((sub) => (
-                          <div
-                            key={sub.id}
-                            className="flex items-center justify-between p-3 border border-slate-100 rounded-lg"
-                          >
-                            <div className="flex items-center gap-3">
-                              <CreditCard className="h-4 w-4 text-slate-400" />
-                              <div>
-                                <p className="text-sm font-medium text-slate-700">
-                                  GenCraft Pro —{' '}
-                                  {sub.plan.charAt(0).toUpperCase() +
-                                    sub.plan.slice(1)}
-                                </p>
-                                <p className="text-xs text-slate-400">
-                                  {new Date(sub.startDate).toLocaleDateString()}{' '}
-                                  –{' '}
-                                  {new Date(
-                                    sub.expiryDate
-                                  ).toLocaleDateString()}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <p className="text-sm font-semibold text-slate-900">
-                                ${sub.price.toFixed(2)}
-                              </p>
-                              <span
-                                className={`text-xs px-2 py-0.5 rounded-full ${
-                                  sub.status === 'active'
-                                    ? 'bg-emerald-100 text-emerald-700'
-                                    : sub.status === 'expired'
-                                      ? 'bg-slate-100 text-slate-500'
-                                      : 'bg-red-100 text-red-600'
-                                }`}
-                              >
-                                {sub.status}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-sm text-slate-500">
-                        Total spent
-                      </span>
-                      <span className="text-lg font-bold text-slate-900">
-                        ${dashboard.billing.totalSpent.toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
             </>
           )}
         </section>
