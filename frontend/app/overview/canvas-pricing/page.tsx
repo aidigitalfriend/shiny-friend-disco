@@ -47,7 +47,7 @@ const CANVAS_BUILD_PLANS = [
       'Deploy to production',
       'Export & download projects',
       'Unlimited builds',
-      'No auto-renewal',
+      'One-time purchase',
     ],
     highlight: false,
     badge: '50% OFF',
@@ -71,7 +71,7 @@ const CANVAS_BUILD_PLANS = [
       'Deploy to production',
       'Export & download projects',
       'Unlimited builds',
-      'No auto-renewal',
+      'One-time purchase',
     ],
     highlight: true,
     badge: '50% OFF · Most Popular',
@@ -95,7 +95,7 @@ const CANVAS_BUILD_PLANS = [
       'Deploy to production',
       'Export & download projects',
       'Unlimited builds',
-      'No auto-renewal',
+      'One-time purchase',
     ],
     highlight: false,
     badge: '50% OFF · Best Value',
@@ -174,7 +174,7 @@ const BUILD_CAPABILITIES = [
     icon: Shield,
     title: 'Secure & Private',
     description:
-      'All data encrypted in transit. No auto-renewal — one-time purchase. Your code and projects stay yours.',
+      'All data encrypted in transit. One-time purchase — no renewal, no upgrade, no downgrade. Your code and projects stay yours.',
   },
 ];
 
@@ -213,7 +213,7 @@ export default function CanvasPricingPage() {
 
       if (data.alreadySubscribed) {
         setError(
-          `You already have an active ${data.existingSubscription?.plan} plan.`
+          `You already have an active ${data.existingSubscription?.plan} plan. To switch plans, cancel your current plan first, then purchase a new one.`
         );
         setLoading(null);
         return;
@@ -379,7 +379,7 @@ export default function CanvasPricingPage() {
                     'Build pipeline',
                     'Production deployment',
                     'Unlimited builds',
-                    'No auto-renewal',
+                    'One-time purchase · No renewal',
                   ].map((feature, i) => (
                     <div key={i} className="flex items-center gap-2.5">
                       <div
@@ -450,10 +450,10 @@ export default function CanvasPricingPage() {
         <div className="max-w-5xl mx-auto mb-16">
           <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-100 rounded-2xl p-6 text-center">
             <p className="text-orange-700 font-semibold text-lg mb-1">
-              All plans include identical features
+              All plans are one-time purchases — no renewal, no upgrade, no downgrade
             </p>
             <p className="text-neural-600 text-sm">
-              The only difference is billing cycle and savings. Every plan gives full access to all Canvas Build capabilities below.
+              Choose your duration. When it expires, purchase a new plan. Cancel anytime to switch to a different duration.
             </p>
           </div>
         </div>
@@ -501,7 +501,7 @@ export default function CanvasPricingPage() {
                 Plan Comparison
               </h2>
               <p className="text-neural-600 mt-1">
-                Every plan includes all features — you only choose your billing cycle
+                Every plan includes all features — you only choose your duration. One-time purchase, no renewal.
               </p>
             </div>
             <div className="overflow-x-auto">
@@ -537,7 +537,8 @@ export default function CanvasPricingPage() {
                     { feature: 'Responsive Preview', w: true, m: true, y: true },
                     { feature: 'Export & Download', w: true, m: true, y: true },
                     { feature: 'Builds', w: 'Unlimited', m: 'Unlimited', y: 'Unlimited' },
-                    { feature: 'Auto-Renewal', w: 'No', m: 'No', y: 'No' },
+                    { feature: 'Purchase Type', w: 'One-time', m: 'One-time', y: 'One-time' },
+                    { feature: 'Upgrade/Downgrade', w: 'No', m: 'No', y: 'No' },
                     { feature: 'Access Duration', w: '7 days', m: '30 days', y: '365 days' },
                     { feature: 'Effective Price', w: '$1.43/day', m: '$1/day', y: '~$0.82/day' },
                   ].map((row, i) => (
@@ -606,7 +607,7 @@ export default function CanvasPricingPage() {
                 <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
                   <Shield className="w-4 h-4 text-neural-600" />
                 </div>
-                No auto-renewal
+                One-time purchase
               </span>
               <span className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
@@ -616,8 +617,9 @@ export default function CanvasPricingPage() {
               </span>
             </div>
             <p className="text-center text-sm text-neural-500 mt-4">
-              All plans are one-time purchases. No recurring charges. Access
-              expires at the end of your plan period.
+              All plans are one-time purchases. No recurring charges, no upgrade, no downgrade.
+              Access expires at the end of your plan period — then purchase a new plan.
+              Cancel anytime to switch to a different duration.
             </p>
           </div>
         </div>
@@ -645,11 +647,19 @@ export default function CanvasPricingPage() {
               },
               {
                 q: 'Are all features the same on every plan?',
-                a: 'Yes. Weekly, Monthly, and Yearly plans all include identical features — multi-agent orchestration, canvas builder, deployment, and unlimited builds. The only difference is billing cycle and savings.',
+                a: 'Yes. Weekly, Monthly, and Yearly plans all include identical features — multi-agent orchestration, canvas builder, deployment, and unlimited builds. The only difference is the access duration and price.',
               },
               {
-                q: 'Is there auto-renewal?',
-                a: 'No. All purchases are one-time. Your access expires at the end of your chosen period and you manually repurchase when you want to continue. No surprise charges ever.',
+                q: 'Is this a subscription or one-time purchase?',
+                a: 'One-time purchase only. There is no auto-renewal, no recurring billing. You pay once and get access for the chosen duration (7 days, 30 days, or 365 days). When your plan expires, you can purchase a new one.',
+              },
+              {
+                q: 'Can I upgrade or downgrade my plan?',
+                a: 'No. There are no upgrades or downgrades. If you want to switch to a different duration, cancel your current plan first, then purchase the new duration you prefer.',
+              },
+              {
+                q: 'What happens when my plan expires?',
+                a: 'Your access ends when the plan period is over. You can then purchase any plan again — weekly, monthly, or yearly. Your projects and data are retained so you can pick up where you left off.',
               },
               {
                 q: 'Can I deploy apps I build?',
