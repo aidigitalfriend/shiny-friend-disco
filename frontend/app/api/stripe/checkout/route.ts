@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Build success and cancel URLs
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://onelastai.co';
 
     let successUrl: string;
     let cancelUrl: string;
