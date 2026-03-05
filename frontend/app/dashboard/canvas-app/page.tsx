@@ -54,8 +54,10 @@ export default function CanvasAppDashboard() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const hasLoadedRef = useRef(false);
 
+  const userId = state.user?.id;
+
   const fetchUsage = useCallback(async () => {
-    if (!state.user) return;
+    if (!userId) return;
 
     setError(null);
     if (!hasLoadedRef.current) {
@@ -91,17 +93,17 @@ export default function CanvasAppDashboard() {
       setLoading(false);
       setIsRefreshing(false);
     }
-  }, [state.user]);
+  }, [userId]);
 
   useEffect(() => {
-    if (!state.user) return;
+    if (!userId) return;
     fetchUsage();
     const interval = setInterval(fetchUsage, 60000);
     return () => {
       clearInterval(interval);
       abortControllerRef.current?.abort();
     };
-  }, [state.user, fetchUsage]);
+  }, [userId, fetchUsage]);
 
   // Computed stats
   const now = Date.now();
@@ -404,15 +406,15 @@ export default function CanvasAppDashboard() {
                 </div>
               </a>
               <Link
-                href="/overview/canvas-pricing"
+                href="/dashboard/billing"
                 className="flex items-center p-4 bg-emerald-50 rounded-lg hover:bg-emerald-100 transition-colors group"
               >
                 <span className="text-2xl mr-3">💎</span>
                 <div>
                   <div className="font-medium text-gray-800 group-hover:text-emerald-600">
-                    Upgrade Plan
+                    Manage Plan
                   </div>
-                  <div className="text-sm text-gray-600">View pricing & plans</div>
+                  <div className="text-sm text-gray-600">View billing, cancel, or get a new plan</div>
                 </div>
               </Link>
               <Link
