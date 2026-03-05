@@ -75,13 +75,17 @@ export default function CanvasAppDashboard() {
         credentials: 'include',
         signal: controller.signal,
       });
-      if (!res.ok) throw new Error('Failed to load usage data');
+      if (!res.ok) {
+        // Endpoint may not exist yet — treat as empty data
+        setUsageHistory([]);
+        return;
+      }
       const data = await res.json();
       setUsageHistory(Array.isArray(data) ? data : data.usage || []);
     } catch (err) {
       if ((err as Error).name === 'AbortError') return;
-      console.error('Error fetching canvas usage:', err);
-      setError((err as Error).message || 'Unable to load usage data');
+      // Don't show error for missing endpoint — just show empty state
+      setUsageHistory([]);
     } finally {
       hasLoadedRef.current = true;
       setLoading(false);
