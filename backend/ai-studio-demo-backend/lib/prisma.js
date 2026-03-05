@@ -4,11 +4,24 @@
  * Uses AI_STUDIO_DEMO_DATABASE_URL for database isolation
  */
 
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+// Load .env BEFORE any other operations - ensures env vars are available for PrismaClient
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+dotenv.config({ path: join(__dirname, '..', '.env') });
+
 import { PrismaClient } from '@prisma/client';
 
 const globalForPrisma = globalThis;
+const dbUrl = process.env.AI_STUDIO_DEMO_DATABASE_URL || process.env.DATABASE_URL;
+if (!dbUrl) {
+  console.error('⚠️ WARNING: No database URL found (AI_STUDIO_DEMO_DATABASE_URL or DATABASE_URL)');
+}
 const prisma = globalForPrisma.__ai_studio_demo_prisma ?? new PrismaClient({
-  datasources: { db: { url: process.env.AI_STUDIO_DEMO_DATABASE_URL } },
+  datasources: { db: { url: dbUrl } },
   log: process.env.NODE_ENV === 'development' ? ['query','error','warn'] : ['error'],
 });
 if (process.env.NODE_ENV !== 'production') globalForPrisma.__ai_studio_demo_prisma = prisma;
