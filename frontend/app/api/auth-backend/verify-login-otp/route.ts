@@ -54,14 +54,8 @@ export async function POST(request: NextRequest) {
           console.log('[auth-backend/verify-login-otp] No Set-Cookie header from backend');
         }
       }
-
-      // Clear stale hostname-scoped cookies (without domain) to prevent duplicates
-      const isProduction = request.headers.get('x-forwarded-proto') === 'https' || 
-                          request.url.startsWith('https://');
-      if (isProduction) {
-        nextResponse.headers.append('Set-Cookie', 'session_id=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
-        nextResponse.headers.append('Set-Cookie', 'sessionId=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
-      }
+      // NOTE: Do NOT clear hostname-scoped cookies here - backend handles it properly
+      // Clearing here would create duplicate empty cookies that break session resolution
     }
 
     return nextResponse;

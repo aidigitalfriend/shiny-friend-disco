@@ -175,10 +175,10 @@ export async function getCurrentUser(): Promise<{
   email?: string;
 } | null> {
   try {
-    const res = await fetchWithCredentials('/api/auth/me');
+    const res = await fetchWithCredentials('/api/auth/session');
     if (!res.ok) return null;
     const data = await res.json();
-    return data.user || data;
+    return data.user || null;
   } catch {
     return null;
   }

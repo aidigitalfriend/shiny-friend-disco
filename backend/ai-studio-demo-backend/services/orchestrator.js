@@ -23,8 +23,9 @@ import DocumentationAgent from './documentation-agent.js';
 // Import AI Core services
 import ragEngine from './rag-engine.js';
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+// Initialize clients only if API keys are present (supporting demo with limited providers)
+const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
+const anthropic = process.env.ANTHROPIC_API_KEY ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }) : null;
 
 /**
  * Agent Registry - All available specialized agents
@@ -123,6 +124,11 @@ Rules:
 2. Use multiple agents for complex tasks
 3. Set requiresSequential=true if tasks depend on each other
 4. Be specific in task breakdown`;
+
+    // If OpenAI not available, use fallback directly
+    if (!openai) {
+      return this.fallbackAnalysis(userRequest);
+    }
 
     try {
       const response = await openai.chat.completions.create({
@@ -338,6 +344,17 @@ Result: ${JSON.stringify(r.result, null, 2)}
 
 Combine these results into a single, well-organized response that addresses the original request.
 Include all relevant code, explanations, and recommendations from each agent.`;
+
+    // If Anthropic not available, return results as-is
+    if (!anthropic) {
+      return {
+        combined: false,
+        results: agentResults.map(r => ({
+          agent: r.agentName,
+          result: r.result,
+        })),
+      };
+    }
 
     try {
       const response = await anthropic.messages.create({

@@ -74,12 +74,7 @@ export async function POST(request: NextRequest) {
             path: '/',
             ...(cookieDomain && { domain: cookieDomain }),
           });
-
-          // Clear stale hostname-scoped cookies (set without domain) to prevent duplicates
-          if (isProduction) {
-            nextResponse.headers.append('Set-Cookie', 'session_id=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
-            nextResponse.headers.append('Set-Cookie', 'sessionId=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
-          }
+          // NOTE: Do NOT clear hostname-scoped cookies here - backend handles it properly
         } else {
           console.log('[auth-backend/signup] Could not parse sessionId from Set-Cookie');
         }

@@ -171,9 +171,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.requires2FA && data.tempToken && data.userId) {
         // Store temp token for verification page
         sessionStorage.setItem('tempToken', data.tempToken);
-        // Redirect to 2FA verification
+        // Redirect to 2FA verification — preserve redirect param from login URL
         if (typeof window !== 'undefined') {
-          window.location.href = `/auth/verify-2fa?token=${data.tempToken}&userId=${data.userId}`;
+          const loginRedirect = new URLSearchParams(window.location.search).get('redirect') || '';
+          const redirectParam = loginRedirect ? `&redirect=${encodeURIComponent(loginRedirect)}` : '';
+          window.location.href = `/auth/verify-2fa?token=${data.tempToken}&userId=${data.userId}${redirectParam}`;
         }
         return;
       }
@@ -181,8 +183,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Check if email OTP is required (users without 2FA)
       if (data.requiresEmailOTP && data.tempToken && data.userId) {
         sessionStorage.setItem('tempToken', data.tempToken);
+        // Preserve redirect param from login URL
         if (typeof window !== 'undefined') {
-          window.location.href = `/auth/verify-login-otp?token=${data.tempToken}&userId=${data.userId}`;
+          const loginRedirect = new URLSearchParams(window.location.search).get('redirect') || '';
+          const redirectParam = loginRedirect ? `&redirect=${encodeURIComponent(loginRedirect)}` : '';
+          window.location.href = `/auth/verify-login-otp?token=${data.tempToken}&userId=${data.userId}${redirectParam}`;
         }
         return;
       }

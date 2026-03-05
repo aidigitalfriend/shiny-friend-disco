@@ -1,5 +1,5 @@
-// Prisma schema for Canvas Build Backend (standalone)
-// PostgreSQL Database: canvas_build_db
+// Prisma schema for Live Support Backend
+// PostgreSQL Database: onelastai
 
 generator client {
   provider = "prisma-client-js"
@@ -7,7 +7,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("CANVAS_BUILD_DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
 
 // ============================================

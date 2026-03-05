@@ -41,8 +41,15 @@ function LoginPageContent() {
     if (state.isAuthenticated) {
       const isAdmin = state.user?.role === 'admin';
       const redirectParam = searchParams.get('redirect');
-      const redirectTo = redirectParam || (isAdmin ? '/admin/dashboard' : '/dashboard/overview');
-      if (redirectTo.startsWith('http://') || redirectTo.startsWith('https://')) {
+      // Validate redirect: only allow *.onelastai.co domains or relative paths
+      const isSafeRedirect = redirectParam && (
+        /^https:\/\/([a-z0-9-]+\.)*onelastai\.co(\/.*)?\??$/i.test(redirectParam) ||
+        (redirectParam.startsWith('/') && !redirectParam.startsWith('//'))
+      );
+      const redirectTo = isSafeRedirect
+        ? redirectParam
+        : (isAdmin ? '/admin/dashboard' : '/dashboard/overview');
+      if (redirectTo.startsWith('http')) {
         window.location.href = redirectTo;
       } else {
         router.push(redirectTo);

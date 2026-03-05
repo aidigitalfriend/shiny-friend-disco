@@ -3,11 +3,9 @@
  *
  * Provides centralised auth state for the entire Canvas Build app.
  * Authentication works via httpOnly cookies:
- *   - `neural_link_session` — set by main site (onelastai.co) on `.onelastai.co`
- *   - `canvas_studio_session` — set by canvas-backend on `.onelastai.co`
- *   - `auth_token` — backup cookie set by canvas-backend
+ *   - `neural_link_session` — set by shiny-backend (port 3005) on `.onelastai.co`
  *
- * On mount, calls `/api/auth/me` (with credentials: 'include') to verify
+ * On mount, calls `/api/auth/session` (with credentials: 'include') to verify
  * the session and fetch user info.  If the user is already signed in on
  * the main site, the cross-domain cookie is picked up automatically.
  */
@@ -59,7 +57,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const checkSession = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetchWithCredentials('/api/auth/me');
+      const res = await fetchWithCredentials('/api/auth/session');
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.user) {

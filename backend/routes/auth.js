@@ -996,10 +996,10 @@ router.get('/google', (req, res) => {
 
   // Preserve ?redirect= param through OAuth flow — validate to prevent open redirect
   const rawRedirect = req.query.redirect || '/dashboard/overview';
-  // Only allow relative paths starting with / (no protocol-relative //evil.com)
-  const redirect = (typeof rawRedirect === 'string' && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//'))
-    ? rawRedirect
-    : '/dashboard/overview';
+  // Allow relative paths or absolute URLs to *.onelastai.co subdomains
+  const isRelativePath = typeof rawRedirect === 'string' && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//');
+  const isOnelastaiDomain = typeof rawRedirect === 'string' && /^https:\/\/([a-z0-9-]+\.)*onelastai\.co(\/.*)?$/i.test(rawRedirect);
+  const redirect = (isRelativePath || isOnelastaiDomain) ? rawRedirect : '/dashboard/overview';
   res.cookie('oauth_redirect', redirect, {
     httpOnly: true,
     secure: isProduction,
@@ -1177,8 +1177,11 @@ router.get('/github', (req, res) => {
     domain: isProduction ? '.onelastai.co' : undefined,
   });
 
-  const redirect = req.query.redirect || '/dashboard/overview';
-  res.cookie('oauth_redirect', redirect, {
+  const rawRedirectGh = req.query.redirect || '/dashboard/overview';
+  const isRelativePathGh = typeof rawRedirectGh === 'string' && rawRedirectGh.startsWith('/') && !rawRedirectGh.startsWith('//');
+  const isOnelastaiDomainGh = typeof rawRedirectGh === 'string' && /^https:\/\/([a-z0-9-]+\.)*onelastai\.co(\/.*)?$/i.test(rawRedirectGh);
+  const redirectGh = (isRelativePathGh || isOnelastaiDomainGh) ? rawRedirectGh : '/dashboard/overview';
+  res.cookie('oauth_redirect', redirectGh, {
     httpOnly: true,
     secure: isProduction,
     sameSite: 'lax',
@@ -1371,8 +1374,11 @@ router.get('/yahoo', (req, res) => {
     domain: isProduction ? '.onelastai.co' : undefined,
   });
 
-  const redirect = req.query.redirect || '/dashboard/overview';
-  res.cookie('oauth_redirect', redirect, {
+  const rawRedirectYh = req.query.redirect || '/dashboard/overview';
+  const isRelativePathYh = typeof rawRedirectYh === 'string' && rawRedirectYh.startsWith('/') && !rawRedirectYh.startsWith('//');
+  const isOnelastaiDomainYh = typeof rawRedirectYh === 'string' && /^https:\/\/([a-z0-9-]+\.)*onelastai\.co(\/.*)?$/i.test(rawRedirectYh);
+  const redirectYh = (isRelativePathYh || isOnelastaiDomainYh) ? rawRedirectYh : '/dashboard/overview';
+  res.cookie('oauth_redirect', redirectYh, {
     httpOnly: true,
     secure: isProduction,
     sameSite: 'lax',
@@ -1547,8 +1553,11 @@ router.get('/microsoft', (req, res) => {
     domain: isProduction ? '.onelastai.co' : undefined,
   });
 
-  const redirect = req.query.redirect || '/dashboard/overview';
-  res.cookie('oauth_redirect', redirect, {
+  const rawRedirectMs = req.query.redirect || '/dashboard/overview';
+  const isRelativePathMs = typeof rawRedirectMs === 'string' && rawRedirectMs.startsWith('/') && !rawRedirectMs.startsWith('//');
+  const isOnelastaiDomainMs = typeof rawRedirectMs === 'string' && /^https:\/\/([a-z0-9-]+\.)*onelastai\.co(\/.*)?$/i.test(rawRedirectMs);
+  const redirectMs = (isRelativePathMs || isOnelastaiDomainMs) ? rawRedirectMs : '/dashboard/overview';
+  res.cookie('oauth_redirect', redirectMs, {
     httpOnly: true,
     secure: isProduction,
     sameSite: 'lax',

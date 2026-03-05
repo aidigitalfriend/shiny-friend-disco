@@ -1,27 +1,27 @@
 /**
- * CANVAS BUILD BACKEND - DATABASE UTILITIES (PRISMA/POSTGRESQL)
- * Standalone PrismaClient for canvas_build_db
+ * LAB BACKEND - DATABASE UTILITIES (PRISMA/POSTGRESQL)
+ * Standalone PrismaClient for onelastai database
  */
 
 import { PrismaClient } from '@prisma/client';
 
 // Prevent multiple PrismaClient instances in development (hot reload)
 const globalForPrisma = globalThis;
-const prisma = globalForPrisma.__canvas_build_prisma ?? new PrismaClient({
-  datasourceUrl: process.env.CANVAS_BUILD_DATABASE_URL || process.env.DATABASE_URL,
+const prisma = globalForPrisma.__lab_prisma ?? new PrismaClient({
+  datasourceUrl: process.env.DATABASE_URL,
 });
-if (process.env.NODE_ENV !== 'production') globalForPrisma.__canvas_build_prisma = prisma;
+if (process.env.NODE_ENV !== 'production') globalForPrisma.__lab_prisma = prisma;
 
 export { prisma };
 
 async function connectDatabase() {
   await prisma.$connect();
-  console.log('✅ Canvas Build DB connected (PostgreSQL/Prisma)');
+  console.log('✅ Lab DB connected (PostgreSQL/Prisma)');
 }
 
 async function disconnectDatabase() {
   await prisma.$disconnect();
-  console.log('🔌 Canvas Build DB disconnected');
+  console.log('🔌 Lab DB disconnected');
 }
 
 export { connectDatabase, disconnectDatabase };

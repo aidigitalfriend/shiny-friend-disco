@@ -9,7 +9,7 @@ export default defineConfig({
     allowedHosts: ['build.onelastai.co', 'canvas.onelastai.co'],
     proxy: {
       '/api': {
-        target: 'http://localhost:3202',
+        target: 'http://localhost:3007',
         changeOrigin: true,
       },
     }
