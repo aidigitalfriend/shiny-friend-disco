@@ -558,15 +558,13 @@ export default function AppsDashboardPage() {
                           </Link>
                         ) : (
                           <>
-                            {dashboard.plan.tier !== 'business' && (
-                              <Link
-                                href="/overview/pricing"
-                                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
-                              >
-                                <ArrowUpRight className="h-4 w-4" />
-                                Upgrade Plan
-                              </Link>
-                            )}
+                            <Link
+                              href="/dashboard/billing"
+                              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
+                            >
+                              <ArrowUpRight className="h-4 w-4" />
+                              Manage Plan
+                            </Link>
                             <button
                               onClick={handleCancelPlan}
                               className="text-sm text-slate-400 hover:text-red-500 transition"
@@ -753,18 +751,18 @@ export default function AppsDashboardPage() {
                       </span>
                     </Link>
                     <Link
-                      href="/overview/pricing"
+                      href="/dashboard/billing"
                       className="group bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-brand-200 transition-all text-left"
                     >
                       <Crown className="h-6 w-6 text-amber-500" />
                       <h3 className="mt-3 text-base font-semibold text-slate-900 group-hover:text-brand-700 transition-colors">
-                        Upgrade Plan
+                        Manage Plan
                       </h3>
                       <p className="mt-1 text-sm text-slate-500">
-                        Get more apps, bandwidth, storage, and custom domains.
+                        View billing, cancel, or get a new plan when yours expires.
                       </p>
                       <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
-                        View Plans <ArrowRight className="h-3.5 w-3.5" />
+                        Manage Billing <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </Link>
                     <Link
