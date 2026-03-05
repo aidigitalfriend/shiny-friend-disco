@@ -1,13 +1,12 @@
 /**
  * ============================================================================
- * EDITOR BRIDGE SERVICE — universal-chat-backend (port 3008)
+ * EDITOR BRIDGE SERVICE — canvas-build-backend (port 3007)
  * ============================================================================
  *
- * Server-side editor state management for universal-chat's canvas-build overlay.
+ * Server-side editor state management for the canvas-build overlay.
  * Bridges AI agent tool calls ↔ frontend editor state.
  *
- * Uses CanvasBuildProject model (files JSON + chatHistory JSON).
- * Write operations are gated by requireSubscription at the route level.
+ * Uses the simpler CanvasBuildProject model (files JSON + chatHistory JSON).
  *
  * Responsibilities:
  *  1. Per-file CRUD with DB persistence (CanvasBuildProject.files)
@@ -183,6 +182,9 @@ async function persistSession(session) {
   session.dirty = false;
 }
 
+/**
+ * Close & persist a session.
+ */
 export async function closeSession(userId, projectId) {
   const key = sessionKey(userId, projectId);
   const session = sessions.get(key);
@@ -263,7 +265,12 @@ export function updateFile(session, filePath, content, source = 'user') {
   session.dirty = true;
   session.lastActivity = Date.now();
 
-  emit(session, { type: 'file_updated', path: p, data: { size: content.length }, source });
+  emit(session, {
+    type: 'file_updated',
+    path: p,
+    data: { size: content.length },
+    source,
+  });
 
   return { success: true, path: p, action: 'updated', size: content.length };
 }
@@ -422,7 +429,7 @@ export function setFiles(session, filesArr, source = 'user') {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// VERSION HISTORY
+// VERSION HISTORY (per-file undo/redo)
 // ═══════════════════════════════════════════════════════════════════
 
 function pushVersion(session, filePath, content, source) {

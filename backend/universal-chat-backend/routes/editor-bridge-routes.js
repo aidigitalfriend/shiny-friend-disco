@@ -1,10 +1,10 @@
 /**
  * ============================================================================
- * EDITOR BRIDGE ROUTES — canvas-studio-backend (port 3006)
+ * EDITOR BRIDGE ROUTES — canvas-build-backend (port 3007)
  * ============================================================================
  *
  * REST API + SSE for real-time editor state management.
- * All routes require authentication (requireAuth middleware).
+ * Auth: requireAuth only (no subscription required for canvas-build).
  *
  * Routes:
  *   POST   /api/editor/session/open     — Open/resume an editor session
@@ -34,7 +34,6 @@
  *   GET    /api/editor/tree              — Get file tree
  *
  *   GET    /api/editor/events            — SSE stream for real-time changes
- *
  *   GET    /api/editor/sessions          — List active sessions (admin)
  */
 
@@ -51,9 +50,6 @@ router.use(requireAuth);
 // SESSION MANAGEMENT
 // ═══════════════════════════════════════════════════════════════════
 
-/**
- * Open or resume an editor session for a project.
- */
 router.post('/session/open', async (req, res) => {
   try {
     const { projectId } = req.body;
@@ -72,9 +68,6 @@ router.post('/session/open', async (req, res) => {
   }
 });
 
-/**
- * Close a session (persists to DB).
- */
 router.post('/session/close', async (req, res) => {
   try {
     const { projectId } = req.body;
@@ -89,9 +82,6 @@ router.post('/session/close', async (req, res) => {
   }
 });
 
-/**
- * Force-save session to DB without closing.
- */
 router.post('/session/save', async (req, res) => {
   try {
     const { projectId } = req.body;
@@ -106,9 +96,6 @@ router.post('/session/save', async (req, res) => {
   }
 });
 
-/**
- * Get full editor state snapshot.
- */
 router.get('/state', async (req, res) => {
   try {
     const { projectId } = req.query;
@@ -261,7 +248,7 @@ router.post('/file/bulk', async (req, res) => {
 });
 
 // ═══════════════════════════════════════════════════════════════════
-// VERSION HISTORY (undo/redo)
+// VERSION HISTORY
 // ═══════════════════════════════════════════════════════════════════
 
 router.post('/undo', async (req, res) => {
@@ -313,7 +300,7 @@ router.get('/history', async (req, res) => {
 });
 
 // ═══════════════════════════════════════════════════════════════════
-// EDITOR STATE (cursor, tabs, active file)
+// EDITOR STATE
 // ═══════════════════════════════════════════════════════════════════
 
 router.post('/active-file', async (req, res) => {
@@ -424,10 +411,6 @@ router.get('/tree', async (req, res) => {
 // SSE — REAL-TIME CHANGE EVENTS
 // ═══════════════════════════════════════════════════════════════════
 
-/**
- * SSE endpoint: streams EditorChangeEvent objects as they happen.
- * Client connects with ?projectId=... and receives events in real-time.
- */
 router.get('/events', async (req, res) => {
   try {
     const { projectId } = req.query;
@@ -437,36 +420,25 @@ router.get('/events', async (req, res) => {
 
     const session = await editorBridge.getSession(req.user.id, projectId);
 
-    // Set up SSE headers
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
-      'X-Accel-Buffering': 'no', // Disable nginx buffering
+      'X-Accel-Buffering': 'no',
     });
 
-    // Send initial state
     res.write(`data: ${JSON.stringify({ type: 'connected', ...editorBridge.getEditorState(session) })}\n\n`);
 
-    // Subscribe to changes
     const unsubscribe = editorBridge.subscribe(session, (event) => {
       try {
         res.write(`data: ${JSON.stringify(event)}\n\n`);
-      } catch {
-        // Client disconnected
-      }
+      } catch { /* Client disconnected */ }
     });
 
-    // Heartbeat to keep connection alive
     const heartbeat = setInterval(() => {
-      try {
-        res.write(': heartbeat\n\n');
-      } catch {
-        clearInterval(heartbeat);
-      }
+      try { res.write(': heartbeat\n\n'); } catch { clearInterval(heartbeat); }
     }, 30000);
 
-    // Clean up on disconnect
     req.on('close', () => {
       unsubscribe();
       clearInterval(heartbeat);
@@ -477,13 +449,13 @@ router.get('/events', async (req, res) => {
 });
 
 // ═══════════════════════════════════════════════════════════════════
-// ADMIN — ACTIVE SESSIONS
+// ADMIN
 // ═══════════════════════════════════════════════════════════════════
 
 router.get('/sessions', (req, res) => {
   try {
-    const sessions = editorBridge.getActiveSessions();
-    res.json({ success: true, sessions });
+    const activeSessions = editorBridge.getActiveSessions();
+    res.json({ success: true, sessions: activeSessions });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

@@ -46,17 +46,40 @@ export function useAuth(): UseAuthReturn {
   const [showThankYou, setShowThankYou] = useState(false);
 
   const checkAuth = useCallback(async () => {
+    const parseUserFromResponse = async (res: Response): Promise<AuthUser | null> => {
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data?.success && data?.user?.id) {
+        return {
+          id: data.user.id,
+          email: data.user.email,
+          name: data.user.name,
+          avatar: data.user.avatar,
+        };
+      }
+      return null;
+    };
+
     try {
+      // Primary path: same-origin auth session check on studio domain.
       const res = await fetch('/api/auth/session', {
         credentials: 'include',
+        cache: 'no-store',
       });
-      if (!res.ok) { setUser(null); return; }
-      const data = await res.json();
-      if (data.success && data.user) {
-        setUser({ id: data.user.id, email: data.user.email, name: data.user.name, avatar: data.user.avatar });
-      } else {
-        setUser(null);
+
+      const primaryUser = await parseUserFromResponse(res);
+      if (primaryUser) {
+        setUser(primaryUser);
+        return;
       }
+
+      // Fallback path: check central domain directly to recover legacy host-only cookies.
+      const centralRes = await fetch('https://onelastai.co/api/auth/session', {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      const centralUser = await parseUserFromResponse(centralRes);
+      setUser(centralUser);
     } catch {
       setUser(null);
     }

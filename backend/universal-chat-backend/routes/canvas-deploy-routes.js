@@ -17,7 +17,6 @@ import crypto from 'crypto';
 import { prisma } from '../lib/prisma.js';
 import { rateLimiters } from '../lib/cache.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
-import { requireAnyCanvasPlan, requireAgentPlan } from '../lib/plan-middleware.js';
 import { getSource } from '../lib/source-utils.js';
 
 const router = express.Router();
@@ -225,7 +224,7 @@ router.post('/credentials/:id/validate', requireAuth, rateLimiters.agent, async 
  * POST /api/canvas/deploy
  * Deploy project files to selected platform
  */
-router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
+router.post('/deploy', requireAuth, rateLimiters.agent, [
   body('provider').isIn(['vercel', 'railway', 'netlify', 'cloudflare', 'onelastai']),
   body('projectName').isString().isLength({ min: 1, max: 100 }),
   body('files').isArray({ min: 1 }),
@@ -374,7 +373,7 @@ router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
  * POST /api/canvas/build-validate
  * Server-side validation of project files (lint, syntax check)
  */
-router.post('/build-validate', requireAuth, requireAnyCanvasPlan, [
+router.post('/build-validate', requireAuth, [
   body('files').isArray({ min: 1 }),
   body('framework').optional().isString(),
 ], validateRequest, async (req, res) => {
@@ -990,5 +989,94 @@ function mapFramework(fw) {
   const valid = ['vite_react', 'nextjs', 'html', 'express', 'fastapi'];
   return valid.includes(fw) ? fw : 'html';
 }
+
+// ============================================
+// DEPLOYMENT STATUS & UNDEPLOY ROUTES
+// ============================================
+
+/**
+ * GET /api/canvas/deploy/:deploymentId/status
+ * Get deployment status by ID
+ */
+router.get('/deploy/:deploymentId/status', requireAuth, async (req, res) => {
+  try {
+    const { deploymentId } = req.params;
+
+    const deployment = await prisma.canvasDeployment.findFirst({
+      where: { id: deploymentId },
+      include: { project: { select: { userId: true, name: true } } },
+    }).catch(() => null);
+
+    if (!deployment) {
+      return res.status(404).json({ success: false, error: 'Deployment not found' });
+    }
+
+    // Verify ownership
+    if (deployment.project?.userId !== req.userId) {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    res.json({
+      success: true,
+      deployment: {
+        id: deployment.id,
+        status: deployment.status,
+        url: deployment.url,
+        subdomain: deployment.subdomain,
+        type: deployment.type,
+        deployedAt: deployment.deployedAt,
+        createdAt: deployment.createdAt,
+        updatedAt: deployment.updatedAt,
+        projectName: deployment.project?.name,
+      },
+    });
+  } catch (error) {
+    console.error('[CanvasDeploy] Get status error:', error);
+    res.status(500).json({ success: false, error: 'Failed to get deployment status' });
+  }
+});
+
+/**
+ * DELETE /api/canvas/deploy/:deploymentId
+ * Undeploy / stop a deployment
+ */
+router.delete('/deploy/:deploymentId', requireAuth, async (req, res) => {
+  try {
+    const { deploymentId } = req.params;
+
+    const deployment = await prisma.canvasDeployment.findFirst({
+      where: { id: deploymentId },
+      include: { project: { select: { userId: true } } },
+    }).catch(() => null);
+
+    if (!deployment) {
+      return res.status(404).json({ success: false, error: 'Deployment not found' });
+    }
+
+    // Verify ownership
+    if (deployment.project?.userId !== req.userId) {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    // Update deployment status to stopped
+    await prisma.canvasDeployment.update({
+      where: { id: deploymentId },
+      data: { status: 'stopped', updatedAt: new Date() },
+    }).catch(() => null);
+
+    // Update project status
+    if (deployment.projectId) {
+      await prisma.canvasProject.update({
+        where: { id: deployment.projectId },
+        data: { status: 'stopped', updatedAt: new Date() },
+      }).catch(() => null);
+    }
+
+    res.json({ success: true, message: 'Deployment stopped' });
+  } catch (error) {
+    console.error('[CanvasDeploy] Undeploy error:', error);
+    res.status(500).json({ success: false, error: 'Failed to stop deployment' });
+  }
+});
 
 export default router;

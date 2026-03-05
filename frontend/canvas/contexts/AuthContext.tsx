@@ -55,24 +55,44 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isLoading, setIsLoading] = useState(true);
 
   const checkSession = useCallback(async () => {
+    const parseUser = async (res: Response): Promise<AuthUser | null> => {
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data?.success && data?.user?.id) {
+        return {
+          id: data.user.id,
+          email: data.user.email,
+          name: data.user.name || data.user.email?.split('@')[0] || 'User',
+          avatar: data.user.avatar,
+          role: data.user.role,
+        };
+      }
+      return null;
+    };
+
     setIsLoading(true);
     try {
-      const res = await fetchWithCredentials('/api/auth/session');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success && data.user) {
-          setUser({
-            id: data.user.id,
-            email: data.user.email,
-            name: data.user.name || data.user.email?.split('@')[0] || 'User',
-            avatar: data.user.avatar,
-            role: data.user.role,
-          });
-          setIsAuthenticated(true);
-          return;
-        }
+      const res = await fetchWithCredentials('/api/auth/session', { cache: 'no-store' });
+      const primaryUser = await parseUser(res);
+      if (primaryUser) {
+        setUser(primaryUser);
+        setIsAuthenticated(true);
+        return;
       }
-      // Not authenticated
+
+      // Fallback to the central domain. This recovers sessions that still exist only
+      // as host-only cookies on onelastai.co from older auth flows.
+      const centralRes = await fetch('https://onelastai.co/api/auth/session', {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      const centralUser = await parseUser(centralRes);
+      if (centralUser) {
+        setUser(centralUser);
+        setIsAuthenticated(true);
+        return;
+      }
+
       setUser(null);
       setIsAuthenticated(false);
     } catch {

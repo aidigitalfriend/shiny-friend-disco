@@ -340,6 +340,21 @@ const AGENT_PRODUCTS: Record<
       priceId: process.env['STRIPE_PRICE_ROOK-JOKEY_YEARLY']!,
     },
   },
+  // Canvas Build - Multi-Agent AI Builder
+  'canvas-build': {
+    weekly: {
+      productId: process.env['STRIPE_PRODUCT_CANVAS-BUILD_WEEKLY']!,
+      priceId: process.env['STRIPE_PRICE_CANVAS-BUILD_WEEKLY']!,
+    },
+    monthly: {
+      productId: process.env['STRIPE_PRODUCT_CANVAS-BUILD_MONTHLY']!,
+      priceId: process.env['STRIPE_PRICE_CANVAS-BUILD_MONTHLY']!,
+    },
+    yearly: {
+      productId: process.env['STRIPE_PRODUCT_CANVAS-BUILD_YEARLY']!,
+      priceId: process.env['STRIPE_PRICE_CANVAS-BUILD_YEARLY']!,
+    },
+  },
   // GenCraft Pro - AI App Builder
   'gencraft-pro': {
     weekly: {
@@ -390,9 +405,12 @@ export function getAgentSubscriptionPlan(
 
   const intervals = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' } as const;
   const isGencraft = agentId === 'gencraft-pro';
+  const isCanvasBuild = agentId === 'canvas-build';
   const prices = isGencraft
     ? { weekly: 7, monthly: 19, yearly: 120 }
-    : { daily: 1, weekly: 5, monthly: 15, yearly: 150 };
+    : isCanvasBuild
+      ? { weekly: 10, monthly: 30, yearly: 300 }
+      : { daily: 1, weekly: 5, monthly: 15, yearly: 150 };
 
   return {
     name: `${agentId} ${plan.charAt(0).toUpperCase() + plan.slice(1)} Access`,

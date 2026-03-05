@@ -703,6 +703,10 @@ router.get('/session', async (req, res) => {
       return res.json({ success: true, user: null });
     }
 
+    // Refresh cookies on every valid session check to heal legacy host-only cookies
+    // and maintain cross-subdomain auth consistency.
+    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
+
     res.json({
       success: true,
       user: {
@@ -746,6 +750,9 @@ const handleAuthVerify = async (req, res) => {
       clearSessionCookies(res, req);
       return res.json({ valid: false, success: true, user: null });
     }
+
+    // Same cookie refresh behavior as /session for clients using /verify alias.
+    setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
 
     res.json({
       valid: true,
