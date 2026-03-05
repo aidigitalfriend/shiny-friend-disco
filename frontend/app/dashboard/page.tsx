@@ -465,7 +465,7 @@ function DashboardContent() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* AI App Hosting Card */}
               <Link
                 href="/dashboard/apps"
@@ -494,6 +494,37 @@ function DashboardContent() {
                   </p>
                   <div className="flex items-center gap-2 text-white font-semibold text-sm group-hover:gap-3 transition-all">
                     Open AI Builder
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
+                </div>
+              </Link>
+
+              {/* Canvas App Card */}
+              <Link
+                href="/dashboard/canvas-app"
+                className="bg-gradient-to-br from-cyan-600 via-teal-600 to-emerald-500 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all group relative overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center">
+                        <span className="text-xl">🎨</span>
+                      </div>
+                      <p className="text-sm text-white/80">Canvas App</p>
+                    </div>
+                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-white/20 text-white uppercase">
+                      New
+                    </span>
+                  </div>
+                  <p className="text-2xl font-bold text-white mb-2">
+                    Canvas Build
+                  </p>
+                  <p className="text-sm text-white/80 mb-4">
+                    AI-powered code generation with live preview — build, edit, and deploy instantly.
+                  </p>
+                  <div className="flex items-center gap-2 text-white font-semibold text-sm group-hover:gap-3 transition-all">
+                    View Dashboard
                     <ArrowRight className="w-4 h-4" />
                   </div>
                 </div>
