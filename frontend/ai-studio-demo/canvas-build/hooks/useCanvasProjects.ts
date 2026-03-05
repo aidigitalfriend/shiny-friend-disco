@@ -13,7 +13,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { getCanvasSessionId } from '../../lib/sessionManager';
+import { getCanvasSessionId } from '../../../lib/sessionManager';
 
 export interface CanvasProject {
   id: string;

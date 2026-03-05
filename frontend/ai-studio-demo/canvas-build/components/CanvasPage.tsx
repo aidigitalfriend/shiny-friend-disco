@@ -11,10 +11,13 @@ import {
 import { useDeployment } from '../hooks/useDeployment';
 import { useCanvasAgent } from '../hooks/useCanvasAgent';
 import { useEditorBridge } from '../hooks/useEditorBridge';
+import { useCanvasBuildPipeline } from '../hooks/useCanvasBuildPipeline';
 import { useEditorStateSync } from '../hooks/useEditorStateSync';
-// Auth removed for demo - using session-based storage instead
+import { useAuth } from '../../../contexts/AuthContext';
+// Subscription check removed — provider selection simplified
 import ProjectFileTree from './ProjectFileTree';
 import DeploymentPanel from './DeploymentPanel';
+import BuildPipelinePanel from './BuildPipelinePanel';
 import DeployCredentialsPanel from './DeployCredentialsPanel';
 import SearchPanel from './SearchPanel';
 import DiffViewer from './DiffViewer';
@@ -59,6 +62,7 @@ import {
   RectangleGroupIcon,
   RocketLaunchIcon,
   KeyIcon,
+  WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 
 // Lazy load Monaco Editor with proper error handling
@@ -923,8 +927,9 @@ export default function CanvasMode({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const hasLoadedMessages = useRef(false);
 
-  // Auth removed for demo - using session-based storage instead
-  const userId = null;
+  // Auth context for user-scoped storage
+  const { state: authState } = useAuth();
+  const userId = authState.user?.id ?? null;
 
   // Canvas Projects Hook for persistent storage (user/session-scoped)
   // Now properly scoped: authenticated users by userId, guests by unique sessionId + agentId
@@ -952,6 +957,19 @@ export default function CanvasMode({
     deployError,
     clearError: clearDeployError,
   } = useDeployment(userId);
+
+  // Build Pipeline Hook — server-side builds for canvas-build projects
+  const {
+    builds: pipelineBuilds,
+    activeBuild: pipelineActiveBuild,
+    logs: pipelineLogs,
+    isBuilding: pipelineIsBuilding,
+    buildError: pipelineBuildError,
+    loadBuilds: pipelineLoadBuilds,
+    startBuild: pipelineStartBuild,
+    cancelBuild: pipelineCancelBuild,
+    clearError: pipelineClearError,
+  } = useCanvasBuildPipeline(userId);
 
   // Canvas Agent Hook — file ops, build validation, deploy, auto-fix
   // NOTE: processAgentResponse is no longer used — backend handles tool calling now
@@ -1030,6 +1048,7 @@ export default function CanvasMode({
   const [showHistoryPanel, setShowHistoryPanel] = useState(false);
   const [showDeployPanel, setShowDeployPanel] = useState(false);
   const [showCredentialsPanel, setShowCredentialsPanel] = useState(false);
+  const [showBuildPanel, setShowBuildPanel] = useState(false);
   const [showNavOverlay, setShowNavOverlay] = useState(false);
   const [abortController, setAbortController] =
     useState<AbortController | null>(null);
@@ -1049,6 +1068,7 @@ export default function CanvasMode({
     | 'search'
     | 'terminal'
     | 'diff'
+    | 'build'
   >('chat');
   const [splitView, setSplitView] = useState(false);
   const [historySearchQuery, setHistorySearchQuery] = useState('');
@@ -1292,11 +1312,13 @@ export default function CanvasMode({
     const settingsActive = activePane === 'settings';
     const deployActive = activePane === 'deploy';
     const credentialsActive = activePane === 'credentials';
+    const buildActive = activePane === 'build';
     setShowChatPanel(chatActive);
     setShowFilesPanel(filesActive);
     setShowHistoryPanel(historyActive || settingsActive);
     setShowDeployPanel(deployActive);
     setShowCredentialsPanel(credentialsActive);
+    setShowBuildPanel(buildActive);
     setShowTemplates(activePane === 'templates');
 
     if (activePane === 'preview') {
@@ -1361,10 +1383,29 @@ export default function CanvasMode({
     }, 1000);
   }, [messages, getMessagesStorageKey, agentId]);
 
+  const pendingPreviewCode = useRef<string | null>(null);
+
   const updatePreview = useCallback((code: string) => {
-    if (previewRef.current) {
-      // Comprehensive CSS fix for icons and layout issues
-      const iconFixCSS = `
+    if (!previewRef.current) {
+      // Iframe not mounted yet (e.g. split view just enabled) — queue the update
+      pendingPreviewCode.current = code;
+      // Retry after React renders the iframe
+      const retryInterval = setInterval(() => {
+        if (previewRef.current && pendingPreviewCode.current) {
+          const pending = pendingPreviewCode.current;
+          pendingPreviewCode.current = null;
+          clearInterval(retryInterval);
+          updatePreview(pending);
+        }
+      }, 100);
+      // Give up after 3s
+      setTimeout(() => clearInterval(retryInterval), 3000);
+      return;
+    }
+    pendingPreviewCode.current = null;
+
+    // Comprehensive CSS fix for icons and layout issues
+    const iconFixCSS = `
 <style>
   /* CRITICAL: Fix for oversized icons - constrain ALL SVGs aggressively */
   svg:not([width]):not([class*="w-"]):not(.chart):not(.graph) { 
@@ -1416,19 +1457,19 @@ export default function CanvasMode({
   }
 </style>
 `;
-      // Insert CSS fix before </head> if head exists, otherwise before </body>
-      let fixedCode = code;
-      if (code.includes('</head>')) {
-        fixedCode = code.replace('</head>', iconFixCSS + '</head>');
-      } else if (code.includes('</body>')) {
-        fixedCode = code.replace('</body>', iconFixCSS + '</body>');
-      } else {
-        // No head or body tag found, prepend the CSS
-        fixedCode = iconFixCSS + code;
-      }
+    // Insert CSS fix before </head> if head exists, otherwise before </body>
+    let fixedCode = code;
+    if (code.includes('</head>')) {
+      fixedCode = code.replace('</head>', iconFixCSS + '</head>');
+    } else if (code.includes('</body>')) {
+      fixedCode = code.replace('</body>', iconFixCSS + '</body>');
+    } else {
+      // No head or body tag found, prepend the CSS
+      fixedCode = iconFixCSS + code;
+    }
 
-      // Also try to initialize Lucide if it's being used
-      const lucideInit = `
+    // Also try to initialize Lucide if it's being used
+    const lucideInit = `
 <script>
   if (typeof lucide !== 'undefined' && lucide.createIcons) {
     document.addEventListener('DOMContentLoaded', function() { 
@@ -1451,17 +1492,16 @@ export default function CanvasMode({
   }
 </script>
 `;
-      if (fixedCode.includes('lucide') || fixedCode.includes('data-lucide')) {
-        fixedCode = fixedCode.replace('</body>', lucideInit + '</body>');
-      }
+    if (fixedCode.includes('lucide') || fixedCode.includes('data-lucide')) {
+      fixedCode = fixedCode.replace('</body>', lucideInit + '</body>');
+    }
 
-      // Use doc.write() with allow-same-origin sandbox (required for external CDN requests)
-      const doc = previewRef.current.contentDocument;
-      if (doc) {
-        doc.open();
-        doc.write(fixedCode);
-        doc.close();
-      }
+    // Use doc.write() with allow-same-origin sandbox (required for external CDN requests)
+    const doc = previewRef.current.contentDocument;
+    if (doc) {
+      doc.open();
+      doc.write(fixedCode);
+      doc.close();
     }
   }, []);
 
@@ -1540,6 +1580,9 @@ export default function CanvasMode({
     setIsGenerating(true);
     setShowTemplates(false);
     setGenerationStatus('generating');
+
+    // Auto-enable split view so user sees code + live preview side by side
+    setSplitView(true);
 
     // Add streaming placeholder
     const streamingMsgId = (Date.now() + 1).toString();
@@ -1773,6 +1816,7 @@ export default function CanvasMode({
                 if (entryFile) {
                   const cleaned = normalizeCode(entryFile.content);
                   setGeneratedCode(cleaned);
+                  setSelectedFile(entryFile);
                   updatePreview(cleaned);
                 }
               }
@@ -1854,6 +1898,8 @@ export default function CanvasMode({
           updatePreview(cleaned);
         }
 
+        // Switch from split to full preview after successful generation
+        setSplitView(false);
         setViewMode('preview');
         setGenerationStatus('success');
 
@@ -1901,7 +1947,8 @@ export default function CanvasMode({
           )
         );
       } else if (streamedText.trim()) {
-        // Conversational response
+        // Conversational response — no files generated, revert split view
+        setSplitView(false);
         setGenerationStatus('idle');
         setMessages((prev) =>
           prev.map((m) =>
@@ -2462,6 +2509,28 @@ export default function CanvasMode({
             )}
           </button>
           <div className="h-px w-full bg-white/5 my-1" />
+          {/* Build Button */}
+          <button
+            onClick={() =>
+              setActivePane((prev) =>
+                prev === 'build' ? 'preview' : 'build'
+              )
+            }
+            className={`p-2 rounded-lg flex items-center ${showNavOverlay ? 'justify-start gap-3 px-3' : 'justify-center'} transition-all duration-300 ${
+              activePane === 'build'
+                ? 'bg-gradient-to-r from-violet-500 to-purple-600 text-white'
+                : `${brandColors.bgSecondary} ${brandColors.textSecondary} ${brandColors.bgHover}`
+            } ${getSidebarHighlightClass(13)}`}
+            title="Build Pipeline"
+          >
+            <WrenchScrewdriverIcon className="w-5 h-5" />
+            {showNavOverlay && (
+              <span className={`text-sm ${brandColors.text}`}>Build</span>
+            )}
+            {pipelineIsBuilding && (
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-violet-500 animate-pulse" />
+            )}
+          </button>
           {/* Deploy Button */}
           <button
             onClick={() =>
@@ -2473,7 +2542,7 @@ export default function CanvasMode({
               activePane === 'deploy'
                 ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white'
                 : `${brandColors.bgSecondary} ${brandColors.textSecondary} ${brandColors.bgHover}`
-            } ${getSidebarHighlightClass(13)}`}
+            } ${getSidebarHighlightClass(14)}`}
             title="Deploy"
           >
             <RocketLaunchIcon className="w-5 h-5" />
@@ -2763,21 +2832,42 @@ export default function CanvasMode({
         {/* Chat Input */}
         {showChatPanel && (
           <div className={`p-3 ${brandColors.border} border-t`}>
-            {/* Multi-Agent Toggle */}
-            <div className="flex items-center justify-between mb-2">
+            {/* Mode Toggle — Team Workers vs Single Agent */}
+            <div className="flex items-center gap-1.5 mb-2">
+              {/* Team Workers Badge */}
               <button
-                onClick={() => setMultiAgentMode((prev) => !prev)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
+                onClick={() => setMultiAgentMode(true)}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
                   multiAgentMode
-                    ? 'bg-gradient-to-r from-violet-600/30 to-cyan-600/30 text-cyan-300 border border-cyan-500/40'
-                    : `${brandColors.bgInput} ${brandColors.textSecondary} border ${brandColors.border} hover:border-gray-500`
+                    ? 'bg-gradient-to-r from-violet-600/30 to-cyan-600/30 text-cyan-300 border border-cyan-500/40 shadow-[0_0_8px_rgba(6,182,212,0.15)]'
+                    : `${brandColors.bgInput} ${brandColors.textSecondary} border ${brandColors.border} hover:border-violet-500/40 hover:text-violet-300 opacity-60`
                 }`}
+                title="Team of 6 AI specialists work together — a Manager delegates tasks to specialized workers for best results"
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${multiAgentMode ? 'bg-cyan-400 animate-pulse' : 'bg-gray-600'}`} />
-                {multiAgentMode ? '⚡ 6 AI Specialists' : 'Single Agent'}
+                <span>👥</span>
+                <span>Team Workers</span>
+                {multiAgentMode && <span className="ml-0.5 px-1 py-0.5 rounded bg-cyan-500/20 text-cyan-400 text-[8px]">6 AI</span>}
               </button>
+
+              {/* Single Agent Badge */}
+              <button
+                onClick={() => setMultiAgentMode(false)}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
+                  !multiAgentMode
+                    ? 'bg-gradient-to-r from-amber-600/30 to-orange-600/30 text-amber-300 border border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.15)]'
+                    : `${brandColors.bgInput} ${brandColors.textSecondary} border ${brandColors.border} hover:border-amber-500/40 hover:text-amber-300 opacity-60`
+                }`}
+                title="Single Claude agent handles everything — faster for simple tasks, uses one powerful AI model"
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${!multiAgentMode ? 'bg-amber-400 animate-pulse' : 'bg-gray-600'}`} />
+                <span>🤖</span>
+                <span>Single Agent</span>
+              </button>
+
+              {/* Worker emoji indicators during active multi-agent generation */}
               {multiAgentMode && workerStatuses.length > 0 && (
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 ml-auto">
                   {workerStatuses.map((ws) => (
                     <span
                       key={ws.worker}
@@ -2789,6 +2879,13 @@ export default function CanvasMode({
                   ))}
                 </div>
               )}
+            </div>
+
+            {/* Active Mode Description */}
+            <div className={`text-[9px] mb-2 px-1 ${brandColors.textSecondary}`}>
+              {multiAgentMode
+                ? '🧠 Manager + 6 specialists collaborate to build your project'
+                : '⚡ One powerful Claude agent builds everything — great for quick tasks'}
             </div>
 
             {/* Worker Status Cards (when workers are active) */}
@@ -2819,6 +2916,17 @@ export default function CanvasMode({
                     </span>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {/* Single Agent Activity Indicator */}
+            {isGenerating && !multiAgentMode && (
+              <div className="mb-2">
+                <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-[10px] border bg-amber-500/10 border-amber-500/30 text-amber-300 animate-pulse">
+                  <span>🤖</span>
+                  <span className="font-semibold">Claude</span>
+                  <span className={`flex-1 text-right ${brandColors.textSecondary}`}>⏳ Building your project...</span>
+                </div>
               </div>
             )}
 
@@ -2975,9 +3083,9 @@ export default function CanvasMode({
         </div>
       </div>
 
-      {/* =========== CENTER PANEL: FILES / HISTORY / SETTINGS / DEPLOY / CREDENTIALS / SEARCH / TERMINAL =========== */}
+      {/* =========== CENTER PANEL: FILES / HISTORY / SETTINGS / BUILD / DEPLOY / CREDENTIALS / SEARCH / TERMINAL =========== */}
       <div
-        className={`${showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal' ? 'w-[280px]' : 'w-0'} flex flex-col ${brandColors.bgPanel} ${showFilesPanel || showHistoryPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal' ? `${brandColors.border} border-r` : 'border-transparent'} relative z-10 transition-all duration-300 overflow-hidden`}
+        className={`${showFilesPanel || showHistoryPanel || showBuildPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal' ? 'w-[280px]' : 'w-0'} flex flex-col ${brandColors.bgPanel} ${showFilesPanel || showHistoryPanel || showBuildPanel || showDeployPanel || showCredentialsPanel || activePane === 'search' || activePane === 'terminal' ? `${brandColors.border} border-r` : 'border-transparent'} relative z-10 transition-all duration-300 overflow-hidden`}
       >
         <div
           className={`flex items-center gap-2 px-3 py-3 ${brandColors.border} border-b`}
@@ -2994,11 +3102,14 @@ export default function CanvasMode({
             <MagnifyingGlassIcon className={`w-4 h-4 text-cyan-400`} />
           ) : activePane === 'terminal' ? (
             <CodeBracketIcon className={`w-4 h-4 text-green-400`} />
+          ) : activePane === 'build' ? (
+            <WrenchScrewdriverIcon className={`w-4 h-4 text-violet-400`} />
           ) : (
             <FolderIcon className={`w-4 h-4 ${brandColors.accentCyan}`} />
           )}
           {(showFilesPanel ||
             showHistoryPanel ||
+            showBuildPanel ||
             showDeployPanel ||
             showCredentialsPanel ||
             activePane === 'search' ||
@@ -3008,15 +3119,17 @@ export default function CanvasMode({
                 ? 'History'
                 : activePane === 'settings'
                   ? 'Settings'
-                  : activePane === 'deploy'
-                    ? 'Deploy'
-                    : activePane === 'credentials'
-                      ? 'Credentials'
-                      : activePane === 'search'
-                        ? 'Search'
-                        : activePane === 'terminal'
-                          ? 'Terminal'
-                          : 'Files'}
+                  : activePane === 'build'
+                    ? 'Build'
+                    : activePane === 'deploy'
+                      ? 'Deploy'
+                      : activePane === 'credentials'
+                        ? 'Credentials'
+                        : activePane === 'search'
+                          ? 'Search'
+                          : activePane === 'terminal'
+                            ? 'Terminal'
+                            : 'Files'}
             </span>
           )}
           {generatedFiles.length > 0 &&
@@ -3419,6 +3532,25 @@ export default function CanvasMode({
               )}
             </div>
           )
+        )}
+
+        {/* ===== BUILD PIPELINE PANEL ===== */}
+        {activePane === 'build' && showBuildPanel && (
+          <div className="flex-1 overflow-hidden">
+            <BuildPipelinePanel
+              projectId={historyEntries[0]?.id || null}
+              builds={pipelineBuilds}
+              activeBuild={pipelineActiveBuild}
+              logs={pipelineLogs}
+              isBuilding={pipelineIsBuilding}
+              buildError={pipelineBuildError}
+              onStartBuild={pipelineStartBuild}
+              onCancelBuild={pipelineCancelBuild}
+              onLoadBuilds={pipelineLoadBuilds}
+              onClearError={pipelineClearError}
+              onClose={() => setActivePane('preview')}
+            />
+          </div>
         )}
 
         {/* ===== DEPLOY PANEL ===== */}

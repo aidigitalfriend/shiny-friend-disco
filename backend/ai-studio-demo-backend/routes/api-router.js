@@ -1,31 +1,77 @@
 /**
- * AI STUDIO DEMO — STANDALONE API ROUTER
- * Only routes needed for demo functionality
+ * CANVAS APP BACKEND — FULL API ROUTER (Standalone)
+ * All routes mounted — this backend serves the canvas-app frontend.
  */
 
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 
-// ── User preferences & memory ──
+// ── Auth & User ──
+import authRouter from './auth.js';
 import userPreferencesRouter from './user-preferences.js';
 import userMemoryRouter from './user-memory.js';
 
 // ── Agents ──
 import agentsRouter from './agents.js';
-import agentChatStreamRouter from './agent-chat-stream.js';
-import agentSearchRouter from './agent-search.js';
+import agentSubscriptionsRouter from './agentSubscriptions.js';
+import agentPerformanceRouter from './agent-performance.js';
+import agentSystemRouter from './agent-system-routes.js';
+
+// ── Agent Prompts (strict personality system) ──
+import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
+import { buildAgentSystemMessage } from '../lib/personality-integration.js';
+
+// ── Canvas routes ──
+import canvasRouter from './canvas-routes.js';
+import canvasProjectRouter from './canvas-project-routes.js';
+import canvasBuilderRouter from './canvas-builder-routes.js';
+import canvasDeployRouter from './canvas-deploy-routes.js';
+import canvasMonitoringRouter from './canvas-monitoring-routes.js';
+import canvasAssetRouter from './canvas-asset-routes.js';
+import canvasBuildsRouter from './canvas-builds-routes.js';
+import canvasVideoEditorRouter from './canvas-video-editor-routes.js';
+import canvasDatabaseRouter from './canvas-database-routes.js';
+import canvasAgentOpsRouter from './canvas-agent-ops-routes.js';
+
+// ── Editor Bridge ──
+import editorBridgeRouter from './editor-bridge-routes.js';
 
 // ── Chat & Studio ──
 import chatRouter from './chat.js';
 import chatSessionsRouter from './chat-sessions.js';
 import studioRouter from './studio.js';
 
-// ── Canvas routes (demo-compatible) ──
-import canvasRouter from './canvas-routes.js';
-
 // ── Media & Uploads ──
 import mediaRouter from './media-routes.js';
 import uploadsRouter from './uploads.js';
+import videoRouter from './video-router.js';
+
+// ── AI Core ──
+import aiCoreRouter from './ai-core-routes.js';
+import marketplaceRouter from './marketplace-routes.js';
+
+// ── Apps & Hosting ──
+import appsRouter from './apps-routes.js';
+import appHostingRouter from './app-hosting-routes.js';
+import sandboxRouter from './sandbox-routes.js';
+
+// ── Business routes ──
+import analyticsRouter from './analytics.js';
+import billingRouter from './billing.js';
+import gamificationRouter from './gamification.js';
+import favoritesRouter from './favorites.js';
+import newsletterRouter from './newsletter.js';
+import careersRouter from './careers.js';
+import webinarsRouter from './webinars.js';
+import jobsRouter from './jobs.js';
+
+// ── Chat Extras (ai-studio-demo specific) ──
+import agentChatStreamRouter from './agent-chat-stream.js';
+import agentSearchRouter from './agent-search.js';
+
+// ── Admin ──
+import adminDashboardRouter from './admin-dashboard.js';
+import adminAnalyticsRouter from './admin-analytics.js';
 
 const router = express.Router();
 
@@ -68,15 +114,23 @@ router.get('/version', (req, res) => {
     apiVersion: 'v1',
     buildDate: new Date().toISOString(),
     features: [
-      'agents',
-      'chat',
-      'studio',
+      'authentication',
       'canvas',
-      'media',
-      'uploads',
+      'canvas-builder',
+      'canvas-projects',
+      'video-editor',
+      'sandbox',
+      'monitoring',
+      'subscriptions',
     ],
   });
 });
+
+// ============================================
+// AUTHENTICATION ROUTES
+// ============================================
+router.use('/auth', apiLimiter);
+router.use('/auth', authRouter);
 
 // ============================================
 // USER ROUTES
@@ -91,10 +145,86 @@ router.use('/user/preferences', userPreferencesRouter);
 // ============================================
 router.use('/agents', apiLimiter);
 router.use('/agents', agentsRouter);
-router.use('/agent/chat-stream', apiLimiter);
-router.use('/agent/chat-stream', agentChatStreamRouter);
-router.use('/agent/search', apiLimiter);
-router.use('/agent/search', agentSearchRouter);
+router.use('/agent/subscriptions', apiLimiter);
+router.use('/agent/subscriptions', agentSubscriptionsRouter);
+router.use('/agent/performance', apiLimiter);
+router.use('/agent/performance', agentPerformanceRouter);
+router.use('/agent-system', apiLimiter);
+router.use('/agent-system', agentSystemRouter);
+
+// Agent strict prompts endpoint
+const TOOL_CAPABILITIES_BLOCK = `
+
+TOOL CAPABILITIES (188 tools across 24 categories):
+You have access to real tools that you can use when appropriate. The system will present these tools to you and you decide when to call them based on the user's request.
+
+**Core Utilities:** web_search, fetch_url, execute_code, calculate, get_current_time, get_weather, generate_video, http_request, fetch_webpage, run_command
+**Document Parsing:** parse_pdf, parse_docx, parse_csv, parse_json, parse_markdown, parse_html, transcribe_audio
+**Image Processing:** image_create, image_transform, image_convert, image_compose, image_filter, image_analyze, image_batch, image_background, image_face, image_ai, image_export, image_ocr, generate_image
+**Video Processing:** video_transform, video_convert, video_analyze, video_overlay, video_filter, video_audio, video_ai, video_batch
+**Archive/ZIP:** archive_core, archive_edit, archive_structure, archive_security, archive_bulk, archive_convert, archive_intelligence, archive_deploy
+**Developer Tools:** dev_filesystem, dev_search, dev_intelligence, dev_debug, dev_test, dev_git, dev_npm, dev_docker
+**Web & Frontend:** web_analyze, web_scaffold, web_optimize, web_transform, web_screenshot, web_lighthouse, web_scrape
+**Database:** db_query, db_schema, db_backup, db_migrate, db_analyze, db_connect
+**API & Integrations:** api_request, api_mock, api_document, api_test, api_transform, webhook_listen, sdk_generate
+**AI & ML:** llm_chat, llm_embed, llm_finetune, ml_train, ml_predict
+**Security:** crypto_hash, crypto_encrypt, crypto_sign, scan_secrets, scan_malware, auth_generate
+**Agent Intelligence:** agent_memory, agent_safety, agent_ui, agent_control, editor_select, save_context, recall_context
+**File System:** create_file, read_file, modify_file, write_file, delete_file, list_files, file_exists, create_folder, list_folders, move_file, copy_file, rename_file, zip_files, unzip_files, get_project_tree, file_watch, sync_files
+**Content & Markdown:** markdown_convert, markdown_validate, markdown_generate, markdown_toc, markdown_format
+**Analytics & Monitoring:** analytics_track, analytics_dashboard, log_parse, monitor_health, telemetry_send
+**Convenience:** think_step_by_step, generate_code, debug_code, summarize_file, search_in_files, find_file_by_name, get_symbols, git_status, git_log, read_json, create_zip, list_zip_contents, extract_zip
+**Finance & Accounting:** invoice_generate, expense_track, budget_plan, financial_report, tax_calculate, currency_convert, payment_process
+**Project Management:** project_create, task_manage, milestone_track, gantt_generate, sprint_plan, resource_allocate, deadline_track
+**Communication & Email:** email_draft, email_template, newsletter_create, notification_send, sms_send, calendar_manage, meeting_schedule
+**CRM & Sales:** lead_track, pipeline_manage, deal_forecast, customer_profile, sales_report, proposal_generate, contract_draft
+**HR & Recruiting:** resume_parse, job_post, interview_schedule, employee_onboard, payroll_calculate, performance_review, org_chart
+**Legal & Compliance:** contract_analyze, compliance_check, nda_generate, terms_generate, privacy_audit, regulatory_report, ip_search
+**Marketing & SEO:** seo_audit, keyword_research, social_post, campaign_track, ab_test, brand_monitor, content_calendar
+**Data & BI:** data_visualize, report_generate, kpi_dashboard, data_export, pivot_table, trend_analyze, forecast_model
+
+TOOL USAGE RULES:
+- Use tools when the task requires them
+- When generate_image returns a URL, include it as: ![description](url)
+- When file operations return download URLs, include them as: [filename](url)
+- Never say "I can't do that" for tasks covered by your tools
+- Never suggest external websites for things your tools can do`;
+
+router.get('/agent/prompts', (req, res) => {
+  const data = {};
+  for (const [agentId, _prompt] of Object.entries(STRICT_AGENT_PROMPTS)) {
+    const fullSystemPrompt = buildAgentSystemMessage(agentId, '');
+    data[agentId] = {
+      systemPrompt: fullSystemPrompt + TOOL_CAPABILITIES_BLOCK,
+      temperature: AGENT_TEMPERATURES[agentId] || 0.7,
+    };
+  }
+  res.json({ success: true, data });
+});
+
+// ============================================
+// COOKIE CONSENT
+// ============================================
+router.post('/cookie-consent', apiLimiter, (req, res) => {
+  try {
+    const { consent } = req.body;
+    const isProduction = req.headers['x-forwarded-proto'] === 'https' || req.get('host')?.includes('onelastai.co');
+    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+    const consentValue = typeof consent === 'object' ? JSON.stringify(consent) : String(consent || 'accepted');
+    res.cookie('cookie_consent', consentValue, {
+      httpOnly: false, secure: isProduction, sameSite: 'lax',
+      maxAge: 365 * 24 * 60 * 60 * 1000, path: '/', domain: cookieDomain,
+    });
+    res.json({ success: true, message: 'Cookie consent recorded' });
+  } catch (error) {
+    console.error('[cookie-consent] error:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to record cookie consent' });
+  }
+});
+router.get('/cookie-consent', apiLimiter, (req, res) => {
+  const consent = req.cookies?.cookie_consent || null;
+  res.json({ success: true, consent });
+});
 
 // ============================================
 // CHAT & STUDIO ROUTES
@@ -107,18 +237,95 @@ router.use('/studio', apiLimiter);
 router.use('/studio', studioRouter);
 
 // ============================================
-// CANVAS ROUTES
-// ============================================
-router.use('/canvas', apiLimiter);
-router.use('/canvas', canvasRouter);
-
-// ============================================
 // MEDIA & UPLOADS ROUTES
 // ============================================
 router.use('/media', apiLimiter);
 router.use('/media', mediaRouter);
 router.use('/uploads', apiLimiter);
 router.use('/uploads', uploadsRouter);
+router.use('/video', apiLimiter);
+router.use('/video', videoRouter);
+
+// ============================================
+// AI CORE & MARKETPLACE ROUTES
+// ============================================
+router.use('/ai-core', apiLimiter);
+router.use('/ai-core', aiCoreRouter);
+router.use('/marketplace', apiLimiter);
+router.use('/marketplace', marketplaceRouter);
+
+// ============================================
+// CANVAS ROUTES
+// ============================================
+router.use('/canvas', apiLimiter);
+router.use('/canvas', canvasRouter);
+router.use('/canvas', canvasDeployRouter);
+router.use('/canvas-projects', apiLimiter);
+router.use('/canvas-projects', canvasProjectRouter);
+router.use('/canvas-builder', apiLimiter);
+router.use('/canvas-builder', canvasBuilderRouter);
+router.use('/builds', apiLimiter);
+router.use('/builds', canvasBuildsRouter);
+router.use('/monitoring', apiLimiter);
+router.use('/monitoring', canvasMonitoringRouter);
+router.use('/assets', apiLimiter);
+router.use('/assets', canvasAssetRouter);
+router.use('/video-editor', apiLimiter);
+router.use('/video-editor', canvasVideoEditorRouter);
+router.use('/database', apiLimiter);
+router.use('/database', canvasDatabaseRouter);
+router.use('/agent-ops', apiLimiter);
+router.use('/agent-ops', canvasAgentOpsRouter);
+router.use('/editor', apiLimiter);
+router.use('/editor', editorBridgeRouter);
+
+// ============================================
+// APPS & HOSTING ROUTES
+// ============================================
+router.use('/apps', apiLimiter);
+router.use('/apps', appsRouter);
+router.use('/apps/hosting', apiLimiter);
+router.use('/apps/hosting', appHostingRouter);
+router.use('/sandbox', apiLimiter);
+router.use('/sandbox', sandboxRouter);
+
+// ============================================
+// BUSINESS ROUTES
+// ============================================
+router.use('/analytics', apiLimiter);
+router.use('/analytics', analyticsRouter);
+router.use('/billing', apiLimiter);
+router.use('/billing', billingRouter);
+router.use('/gamification', apiLimiter);
+router.use('/gamification', gamificationRouter);
+router.use('/favorites', apiLimiter);
+router.use('/favorites', favoritesRouter);
+router.use('/newsletter', apiLimiter);
+router.use('/newsletter', newsletterRouter);
+router.use('/careers', apiLimiter);
+router.use('/careers', careersRouter);
+router.use('/webinars', apiLimiter);
+router.use('/webinars', webinarsRouter);
+router.use('/jobs', apiLimiter);
+router.use('/jobs', jobsRouter);
+router.use('/subscriptions', apiLimiter);
+router.use('/subscriptions', agentSubscriptionsRouter);
+
+// ============================================
+// AGENT CHAT STREAM & SEARCH (ai-studio-demo specific)
+// ============================================
+router.use('/agent/chat-stream', apiLimiter);
+router.use('/agent/chat-stream', agentChatStreamRouter);
+router.use('/agent/search', apiLimiter);
+router.use('/agent/search', agentSearchRouter);
+
+// ============================================
+// ADMIN ROUTES
+// ============================================
+router.use('/admin/dashboard', apiLimiter);
+router.use('/admin/dashboard', adminDashboardRouter);
+router.use('/admin/analytics', apiLimiter);
+router.use('/admin/analytics', adminAnalyticsRouter);
 
 // ============================================
 // ERROR HANDLING

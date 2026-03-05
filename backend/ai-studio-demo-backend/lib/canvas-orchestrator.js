@@ -298,24 +298,6 @@ const GENERATE_IMAGE_TOOL_ANTHROPIC = {
   },
 };
 
-// ─── OpenAI-format equivalents for Manager fallback ───
-const DELEGATE_TASK_TOOL_OPENAI = {
-  type: 'function',
-  function: {
-    name: 'delegate_task',
-    description: DELEGATE_TASK_TOOL_ANTHROPIC.description,
-    parameters: DELEGATE_TASK_TOOL_ANTHROPIC.input_schema,
-  },
-};
-const GENERATE_IMAGE_TOOL_OPENAI = {
-  type: 'function',
-  function: {
-    name: 'generate_image',
-    description: GENERATE_IMAGE_TOOL_ANTHROPIC.description,
-    parameters: GENERATE_IMAGE_TOOL_ANTHROPIC.input_schema,
-  },
-};
-
 // ══════════════════════════════════════════════════════════════════════
 // MAIN ORCHESTRATION FUNCTION
 // ══════════════════════════════════════════════════════════════════════
@@ -346,14 +328,10 @@ export async function orchestrateMultiAgent({
   projectId,
   send,
 }) {
-  // Manager provider cascade: prefer Anthropic, fall back to OpenAI
-  const anthropicClient = getAnthropicClient();
-  const openaiClient = getOpenAIClient();
-  if (!anthropicClient && !openaiClient) {
-    throw new Error('No AI provider available — need either ANTHROPIC_API_KEY or OPENAI_API_KEY');
+  const client = getAnthropicClient();
+  if (!client) {
+    throw new Error('Anthropic API key not configured — Manager requires Anthropic');
   }
-  let managerProvider = anthropicClient ? 'anthropic' : 'openai';
-  console.log(`[Orchestrator] Manager using provider: ${managerProvider}`);
 
   let currentFiles = [...projectFiles];
   let currentFramework = framework;
@@ -394,8 +372,8 @@ export async function orchestrateMultiAgent({
     systemPrompt += `\n\nActive mode: ${agentMode}`;
   }
 
-  // ── Call Manager with delegate_task tool ──
-  console.log(`[Orchestrator] Calling Manager (${managerProvider})...`);
+  // ── Call Manager (Anthropic) with delegate_task tool ──
+  console.log('[Orchestrator] Calling Manager (Anthropic Claude)...');
   send({ worker_status: { type: 'manager_start' } });
 
   const MAX_MANAGER_ROUNDS = 5;
@@ -405,17 +383,56 @@ export async function orchestrateMultiAgent({
     let delegations = [];
 
     try {
-      // ── Provider-specific Manager call ──
-      let toolUseBlocks = [];
+      // Give Manager both tools: delegate_task + generate_image
+      const managerTools = [DELEGATE_TASK_TOOL_ANTHROPIC, GENERATE_IMAGE_TOOL_ANTHROPIC];
 
-      if (managerProvider === 'anthropic') {
-        const result = await _runManagerAnthropic(anthropicClient, systemPrompt, managerMessages, send);
-        managerText = result.managerText;
-        toolUseBlocks = result.toolUseBlocks;
-      } else {
-        const result = await _runManagerOpenAI(openaiClient, systemPrompt, managerMessages, send);
-        managerText = result.managerText;
-        toolUseBlocks = result.toolUseBlocks;
+      const stream = client.messages.stream({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4096,
+        system: systemPrompt,
+        messages: managerMessages,
+        tools: managerTools,
+      });
+
+      // Accumulate the full response
+      const toolUseBlocks = [];
+      let currentToolBlock = null;
+
+      for await (const event of stream) {
+        if (event.type === 'content_block_start') {
+          if (event.content_block?.type === 'text') {
+            // Text block starting
+          } else if (event.content_block?.type === 'tool_use') {
+            currentToolBlock = {
+              id: event.content_block.id,
+              name: event.content_block.name,
+              inputJson: '',
+            };
+          }
+        } else if (event.type === 'content_block_delta') {
+          if (event.delta?.type === 'text_delta') {
+            managerText += event.delta.text;
+            send({ manager_token: event.delta.text });
+          } else if (event.delta?.type === 'input_json_delta') {
+            if (currentToolBlock) {
+              currentToolBlock.inputJson += event.delta.partial_json;
+            }
+          }
+        } else if (event.type === 'content_block_stop') {
+          if (currentToolBlock) {
+            try {
+              const input = JSON.parse(currentToolBlock.inputJson || '{}');
+              toolUseBlocks.push({
+                id: currentToolBlock.id,
+                name: currentToolBlock.name,
+                input,
+              });
+            } catch (e) {
+              console.warn('[Orchestrator] Failed to parse tool input:', e.message);
+            }
+            currentToolBlock = null;
+          }
+        }
       }
 
       // Collect delegations and image generation requests from tool_use blocks
@@ -663,19 +680,8 @@ export async function orchestrateMultiAgent({
         });
       }
     } catch (err) {
-      console.error(`[Orchestrator] Manager round ${round} error (${managerProvider}):`, err.message);
-
-      // ── Provider cascade: if Anthropic failed, switch to OpenAI and retry this round ──
-      if (managerProvider === 'anthropic' && openaiClient) {
-        console.log('[Orchestrator] Anthropic failed, falling back to OpenAI Manager...');
-        send({ manager_token: '\n\n🔄 Switching to backup AI provider...\n\n' });
-        managerProvider = 'openai';
-        // Retry this round with OpenAI (don't increment round)
-        round--;
-        continue;
-      }
-
-      // If manager fails with no fallback, try to continue with text we have
+      console.error(`[Orchestrator] Manager round ${round} error:`, err.message);
+      // If manager fails, try to continue with text we have
       if (managerText) {
         send({ manager_token: '\n\n⚠️ Manager encountered an issue but your request was processed.' });
       } else {
@@ -686,167 +692,6 @@ export async function orchestrateMultiAgent({
   }
 
   return { files: currentFiles, framework: currentFramework, totalToolCalls };
-}
-
-// ══════════════════════════════════════════════════════════════════════
-// MANAGER PROVIDER IMPLEMENTATIONS
-// ══════════════════════════════════════════════════════════════════════
-
-/**
- * Run a Manager round using Anthropic Claude (native API).
- * Returns { managerText, toolUseBlocks }.
- */
-async function _runManagerAnthropic(client, systemPrompt, messages, send) {
-  const managerTools = [DELEGATE_TASK_TOOL_ANTHROPIC, GENERATE_IMAGE_TOOL_ANTHROPIC];
-
-  const stream = client.messages.stream({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 4096,
-    system: systemPrompt,
-    messages: messages,
-    tools: managerTools,
-  });
-
-  let managerText = '';
-  const toolUseBlocks = [];
-  let currentToolBlock = null;
-
-  for await (const event of stream) {
-    if (event.type === 'content_block_start') {
-      if (event.content_block?.type === 'tool_use') {
-        currentToolBlock = {
-          id: event.content_block.id,
-          name: event.content_block.name,
-          inputJson: '',
-        };
-      }
-    } else if (event.type === 'content_block_delta') {
-      if (event.delta?.type === 'text_delta') {
-        managerText += event.delta.text;
-        send({ manager_token: event.delta.text });
-      } else if (event.delta?.type === 'input_json_delta') {
-        if (currentToolBlock) {
-          currentToolBlock.inputJson += event.delta.partial_json;
-        }
-      }
-    } else if (event.type === 'content_block_stop') {
-      if (currentToolBlock) {
-        try {
-          const input = JSON.parse(currentToolBlock.inputJson || '{}');
-          toolUseBlocks.push({
-            id: currentToolBlock.id,
-            name: currentToolBlock.name,
-            input,
-          });
-        } catch (e) {
-          console.warn('[Orchestrator] Failed to parse tool input:', e.message);
-        }
-        currentToolBlock = null;
-      }
-    }
-  }
-
-  return { managerText, toolUseBlocks };
-}
-
-/**
- * Run a Manager round using OpenAI GPT-4o (function calling).
- * Converts Anthropic-style messages to OpenAI format.
- * Returns { managerText, toolUseBlocks } in the same shape.
- */
-async function _runManagerOpenAI(client, systemPrompt, messages, send) {
-  // Convert Anthropic-style conversation to OpenAI format
-  const openaiMessages = [{ role: 'system', content: systemPrompt }];
-
-  for (const msg of messages) {
-    if (typeof msg.content === 'string') {
-      openaiMessages.push({ role: msg.role, content: msg.content });
-    } else if (Array.isArray(msg.content)) {
-      // Anthropic multi-part messages → OpenAI
-      if (msg.role === 'assistant') {
-        // Collect text + tool_use blocks → OpenAI assistant message with tool_calls
-        let text = '';
-        const toolCalls = [];
-        for (const block of msg.content) {
-          if (block.type === 'text') {
-            text += block.text;
-          } else if (block.type === 'tool_use') {
-            toolCalls.push({
-              id: block.id,
-              type: 'function',
-              function: { name: block.name, arguments: JSON.stringify(block.input) },
-            });
-          }
-        }
-        const assistantMsg = { role: 'assistant', content: text || null };
-        if (toolCalls.length > 0) assistantMsg.tool_calls = toolCalls;
-        openaiMessages.push(assistantMsg);
-      } else if (msg.role === 'user') {
-        // tool_result blocks → OpenAI tool messages
-        for (const block of msg.content) {
-          if (block.type === 'tool_result') {
-            openaiMessages.push({
-              role: 'tool',
-              tool_call_id: block.tool_use_id,
-              content: typeof block.content === 'string' ? block.content : JSON.stringify(block.content),
-            });
-          } else if (typeof block === 'string') {
-            openaiMessages.push({ role: 'user', content: block });
-          }
-        }
-      }
-    }
-  }
-
-  const managerTools = [DELEGATE_TASK_TOOL_OPENAI, GENERATE_IMAGE_TOOL_OPENAI];
-
-  const stream = await client.chat.completions.create({
-    model: 'gpt-4o',
-    messages: openaiMessages,
-    tools: managerTools,
-    tool_choice: 'auto',
-    stream: true,
-    temperature: 0.3,
-    max_tokens: 4096,
-  });
-
-  let managerText = '';
-  const toolCallAccumulators = {};
-
-  for await (const chunk of stream) {
-    const choice = chunk.choices?.[0];
-    if (!choice?.delta) continue;
-
-    const { delta } = choice;
-
-    if (delta.content) {
-      managerText += delta.content;
-      send({ manager_token: delta.content });
-    }
-
-    if (delta.tool_calls) {
-      for (const tc of delta.tool_calls) {
-        const idx = tc.index ?? 0;
-        if (!toolCallAccumulators[idx]) {
-          toolCallAccumulators[idx] = { id: '', name: '', arguments: '' };
-        }
-        if (tc.id) toolCallAccumulators[idx].id = tc.id;
-        if (tc.function?.name) toolCallAccumulators[idx].name = tc.function.name;
-        if (tc.function?.arguments) toolCallAccumulators[idx].arguments += tc.function.arguments;
-      }
-    }
-  }
-
-  // Convert accumulated OpenAI tool calls → same toolUseBlocks shape
-  const toolUseBlocks = Object.values(toolCallAccumulators).map((tc) => {
-    let input = {};
-    try {
-      input = JSON.parse(tc.arguments || '{}');
-    } catch {}
-    return { id: tc.id, name: tc.name, input };
-  });
-
-  return { managerText, toolUseBlocks };
 }
 
 // ══════════════════════════════════════════════════════════════════════

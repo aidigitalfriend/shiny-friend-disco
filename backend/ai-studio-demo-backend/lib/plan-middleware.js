@@ -38,8 +38,17 @@ export const requireCanvasAppPlan = async (req, res, next) => {
       },
     });
 
-    // Canvas Studio is free for authenticated users — allow without subscription
-    req.canvasPlan = sub || { id: 'free', tier: 'free', agentId: 'canvas-studio', status: 'active' };
+    if (!sub) {
+      return res.status(403).json({
+        success: false,
+        error: 'Canvas Studio subscription required. Purchase a plan to access this feature.',
+        code: 'PLAN_REQUIRED',
+        product: 'canvas-app',
+        plans: ['weekly', 'monthly', 'yearly'],
+      });
+    }
+
+    req.canvasPlan = sub;
     next();
   } catch (err) {
     console.error('[PlanMiddleware] requireCanvasAppPlan error:', err.message);
@@ -116,7 +125,7 @@ export const requireAgentPlan = async (req, res, next) => {
  * Checks canvas-studio first, then falls back to agentId in request.
  * Use on shared endpoints that both apps hit (e.g., /api/canvas/deploy).
  *
- * Sets req.activePlan with { type: 'canvas-studio' | 'canvas-build', subscription }.
+ * Sets req.activePlan with { type: 'canvas-app' | 'canvas-build', subscription }.
  */
 export const requireAnyCanvasPlan = async (req, res, next) => {
   if (!req.isAuthenticated || !req.userId) {
@@ -137,13 +146,21 @@ export const requireAnyCanvasPlan = async (req, res, next) => {
       },
     });
 
-    const source = req.body?.source || req.query?.source || req.headers?.['x-canvas-source'];
-    req.activePlan = {
-      type: source === 'canvas-build' ? 'canvas-build' : 'canvas-studio',
-      subscription: sub || null,
-      tier: sub ? 'paid' : 'free',
-    };
-    return next();
+    if (sub) {
+      const source = req.body?.source || req.query?.source || req.headers?.['x-canvas-source'];
+      req.activePlan = {
+        type: source === 'canvas-build' ? 'canvas-build' : 'canvas-app',
+        subscription: sub,
+      };
+      return next();
+    }
+
+    return res.status(403).json({
+      success: false,
+      error: 'Active subscription required. Purchase a weekly, monthly, or yearly plan to access this feature.',
+      code: 'PLAN_REQUIRED',
+      plans: ['weekly', 'monthly', 'yearly'],
+    });
   } catch (err) {
     console.error('[PlanMiddleware] requireAnyCanvasPlan error:', err.message);
     return res.status(500).json({

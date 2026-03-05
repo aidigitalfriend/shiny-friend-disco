@@ -12,7 +12,6 @@ import ChatCanvasProject from '../models/ChatCanvasProject.js';
 import ChatCanvasFile from '../models/ChatCanvasFile.js';
 import ChatCanvasHistory from '../models/ChatCanvasHistory.js';
 import { prisma } from '../lib/prisma.js';
-import { requireAuth as sharedRequireAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
@@ -20,19 +19,72 @@ const router = express.Router();
 // MIDDLEWARE
 // ============================================
 
-// Authentication middleware — delegates to shared auth-middleware
-// which checks JWT → central auth fallback (port 3005) → ensureLocalUser
-const requireAuth = (req, res, next) => {
-  sharedRequireAuth(req, res, (err) => {
-    if (err) return next(err);
-    // Map req.userId to req.user for backward compatibility
-    if (req.userId && !req.user) {
-      req.user = { _id: req.userId, id: req.userId };
-    } else if (req.user && !req.user._id) {
-      req.user._id = req.user.id;
+// Authentication middleware - validates session cookie
+const requireAuth = async (req, res, next) => {
+  try {
+    // First check if already authenticated via session or passport
+    let userId = req.session?.userId || req.user?.id;
+    
+    // If not, try to validate via sessionId cookie
+    if (!userId) {
+      let sessionId = req.cookies?.sessionId || req.cookies?.session_id;
+      
+      // Handle duplicate cookies - use the last one (most recent)
+      const rawCookie = req.headers.cookie || '';
+      const sessionIdMatches = rawCookie.match(/sessionId=([^;]+)/g);
+      const session_idMatches = rawCookie.match(/session_id=([^;]+)/g);
+      
+      if (sessionIdMatches && sessionIdMatches.length > 1) {
+        const lastMatch = sessionIdMatches[sessionIdMatches.length - 1];
+        sessionId = lastMatch.split('=')[1];
+      } else if (session_idMatches && session_idMatches.length > 1) {
+        const lastMatch = session_idMatches[session_idMatches.length - 1];
+        sessionId = lastMatch.split('=')[1];
+      }
+      
+      if (sessionId) {
+        // Import prisma for user lookup
+      // const { prisma } = await import('../lib/prisma.js');
+        
+        // Look up user by session ID
+        const user = await prisma.user.findFirst({
+          where: {
+            sessionId: sessionId,
+            OR: [
+              { sessionExpiry: null },
+              { sessionExpiry: { gt: new Date() } }
+            ]
+          },
+          select: { id: true, email: true, name: true }
+        });
+        
+        if (user) {
+          userId = user.id;
+          req.user = { _id: user.id, id: user.id, email: user.email, name: user.name };
+        }
+      }
     }
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        error: 'Authentication required',
+      });
+    }
+
+    // If we don't have req.user yet, set it
+    if (!req.user) {
+      req.user = { _id: userId, id: userId };
+    }
+    
     next();
-  });
+  } catch (error) {
+    console.error('Auth middleware error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Authentication error',
+    });
+  }
 };
 
 // Validation middleware

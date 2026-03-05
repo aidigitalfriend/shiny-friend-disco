@@ -1,16 +1,14 @@
 /**
- * SOURCE UTILS — Shared helpers for canvas-studio / canvas-build product separation.
+ * SOURCE UTILS — Shared helpers for canvas-app / canvas-build product separation.
  *
  * Both products share the same backend API but operate on isolated data.
  * Every request should carry a `source` identifier so queries only
  * return data belonging to the requesting product.
  *
- * Valid sources: 'canvas-studio' | 'canvas-build'
- * Legacy alias:  'canvas-app' → normalized to 'canvas-studio'
+ * Valid sources: 'canvas-app' | 'canvas-build'
  */
 
-const VALID_SOURCES = ['canvas-studio', 'canvas-build'];
-const LEGACY_ALIASES = { 'canvas-app': 'canvas-studio' };
+const VALID_SOURCES = ['canvas-app', 'canvas-build'];
 
 /**
  * Extract the product source from a request.
@@ -30,8 +28,7 @@ export function getSource(req) {
 
   if (!raw) return null;
   const normalized = String(raw).toLowerCase().trim();
-  const resolved = LEGACY_ALIASES[normalized] || normalized;
-  return VALID_SOURCES.includes(resolved) ? resolved : null;
+  return VALID_SOURCES.includes(normalized) ? normalized : null;
 }
 
 /**
@@ -43,7 +40,7 @@ export function requireSource(req, res, next) {
   if (!source) {
     return res.status(400).json({
       success: false,
-      error: 'Missing or invalid source. Provide ?source=canvas-studio or ?source=canvas-build',
+      error: 'Missing or invalid source. Provide ?source=canvas-app or ?source=canvas-build',
     });
   }
   req.source = source;
@@ -76,7 +73,7 @@ export function sourceFilter(source) {
  *   - record.source doesn't match the requested source
  *
  * Legacy NULL-source records are NOT shown to either product.
- * Run: UPDATE canvas_projects SET source = 'canvas-studio' WHERE source IS NULL;
+ * Run: UPDATE canvas_projects SET source = 'canvas-app' WHERE source IS NULL;
  * to assign legacy records to their proper product.
  */
 export function matchesSource(record, source) {

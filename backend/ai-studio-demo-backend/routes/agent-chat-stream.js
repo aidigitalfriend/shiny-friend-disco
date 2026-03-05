@@ -232,7 +232,7 @@ setInterval(cleanupFailedCache, 60 * 1000);
 // ═══════════════════════════════════════════════════════════════════════════════
 // PROVIDER CASCADE — Auto-fallback across ALL LLM providers
 // ═══════════════════════════════════════════════════════════════════════════════
-// Order: openai → anthropic → mistral → xai → groq → cerebras
+// Order: mistral → xai → groq → cerebras → anthropic → openai
 // Working providers first; dead accounts (no credits/deactivated) auto-cached.
 // Account-level failures skip entire provider for 30 minutes.
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -240,28 +240,7 @@ setInterval(cleanupFailedCache, 60 * 1000);
 // ProviderConfig: { name, apiUrl, models[], maxTokens, supportsVision, isAnthropic? }
 
 const PROVIDER_CASCADE = [
-  // OpenAI is PRIMARY — best tool support, vision, and code generation
-  {
-    name: 'openai',
-    apiUrl: 'https://api.openai.com/v1/chat/completions',
-    models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
-    maxTokens: 16384,
-    supportsVision: true,
-  },
-  // Anthropic — strong reasoning and long-context fallback
-  {
-    name: 'anthropic',
-    apiUrl: 'https://api.anthropic.com/v1/messages',
-    models: [
-      'claude-sonnet-4-20250514',
-      'claude-3-5-sonnet-20241022',
-      'claude-3-5-haiku-20241022',
-    ],
-    maxTokens: 8192,
-    supportsVision: true,
-    isAnthropic: true,
-  },
-  // Remaining providers as fallback cascade
+  // Prioritize providers with active accounts and best tool support
   {
     name: 'mistral',
     apiUrl: 'https://api.mistral.ai/v1/chat/completions',
@@ -294,45 +273,28 @@ const PROVIDER_CASCADE = [
     maxTokens: 8192,
     supportsVision: false,
   },
+  // Anthropic + OpenAI placed last — currently have account issues
+  // When credits/accounts are restored, move them back to top
+  {
+    name: 'anthropic',
+    apiUrl: 'https://api.anthropic.com/v1/messages',
+    models: [
+      'claude-sonnet-4-20250514',
+      'claude-3-5-sonnet-20241022',
+      'claude-3-5-haiku-20241022',
+    ],
+    maxTokens: 8192,
+    supportsVision: true,
+    isAnthropic: true,
+  },
+  {
+    name: 'openai',
+    apiUrl: 'https://api.openai.com/v1/chat/completions',
+    models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
+    maxTokens: 16384,
+    supportsVision: true,
+  },
 ];
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// MODE-SPECIFIC PROVIDER PREFERENCES
-// ═══════════════════════════════════════════════════════════════════════════════
-// Each chat mode can reorder the cascade to prefer providers best suited for
-// that task. The full cascade still applies as fallback.
-// ═══════════════════════════════════════════════════════════════════════════════
-const MODE_PREFERRED_PROVIDERS = {
-  // Code mode: OpenAI GPT-4o is best for code generation, then Anthropic Claude
-  code: ['openai', 'anthropic', 'mistral'],
-  // Images mode: OpenAI (DALL-E pre-generates), AI just presents results — any provider works
-  images: ['openai', 'anthropic', 'mistral'],
-  // Search mode: Good reasoning needed to synthesize results — OpenAI/Anthropic preferred
-  search: ['openai', 'anthropic', 'xai'],
-  // Default chat: Standard cascade order (OpenAI first)
-  chat: [],
-};
-
-// Reorder cascade based on mode preferences
-function getCascadeForMode(mode) {
-  const preferred = MODE_PREFERRED_PROVIDERS[mode] || [];
-  if (preferred.length === 0) return [...PROVIDER_CASCADE];
-
-  const cascade = [...PROVIDER_CASCADE];
-  // Move preferred providers to the front, preserving their relative order
-  const prioritized = [];
-  const remaining = [];
-  for (const provider of cascade) {
-    if (preferred.includes(provider.name)) {
-      prioritized.push(provider);
-    } else {
-      remaining.push(provider);
-    }
-  }
-  // Sort prioritized by their position in the preferred array
-  prioritized.sort((a, b) => preferred.indexOf(a.name) - preferred.indexOf(b.name));
-  return [...prioritized, ...remaining];
-}
 
 // Get API key for a provider (supports openai backup key)
 function getProviderApiKey(providerName, apiKeys) {
@@ -649,8 +611,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
         // ═══════════════════════════════════════════════════════════════════
         // CASCADE STREAMING ENGINE
         // ═══════════════════════════════════════════════════════════════════
-        // Tries providers in order: openai → anthropic → mistral → xai → groq → cerebras
-        // Mode-specific preferences may reorder this (e.g. code mode prioritizes OpenAI)
+        // Tries providers in order: mistral → xai → groq → cerebras → anthropic → openai
         // If a provider fails, automatically tries the next one.
         // If a response is truncated (token limit), the next provider CONTINUES
         // from where the previous left off — seamless to the user.
@@ -1041,7 +1002,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
         let isComplete = false;
         let anyProviderWorked = false;
 
-        const cascadeOrder = getCascadeForMode(mode || 'chat');
+        const cascadeOrder = [...PROVIDER_CASCADE];
 
         const totalCascadeTokens = cascadeOrder.reduce((sum, p) => sum + p.maxTokens, 0);
         console.log(
