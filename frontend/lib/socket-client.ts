@@ -44,7 +44,11 @@ export function initializeSocket(): Socket {
     return socket;
   }
 
-  const socketUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3005';
+  // Use configured URL, or current page origin (works across all subdomains),
+  // or localhost for SSR/dev
+  const socketUrl =
+    process.env.NEXT_PUBLIC_API_URL ||
+    (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3005');
 
   socket = io(socketUrl, {
     path: '/socket.io/',
