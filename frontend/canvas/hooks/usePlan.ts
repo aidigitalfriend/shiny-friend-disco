@@ -12,6 +12,7 @@ export function usePlan() {
   const { user, isAuthenticated } = useAuth();
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [isChecked, setIsChecked] = useState(false);
+  const [showThankYou, setShowThankYou] = useState(false);
 
   const checkPlan = useCallback(async () => {
     if (!user) {
@@ -84,11 +85,16 @@ export function usePlan() {
     if (!user) return;
     const params = new URLSearchParams(window.location.search);
     if (params.get('purchase') === 'success' && params.get('session_id')) {
-      // Re-check plan after purchase
+      // Re-check plan after purchase and show thank you
       checkPlan();
+      setShowThankYou(true);
       window.history.replaceState({}, '', window.location.pathname);
     }
   }, [user, checkPlan]);
+
+  const dismissThankYou = useCallback(() => {
+    setShowThankYou(false);
+  }, []);
 
   return {
     plan,
@@ -96,5 +102,7 @@ export function usePlan() {
     isChecked,
     checkPlan,
     startCheckout,
+    showThankYou,
+    dismissThankYou,
   };
 }

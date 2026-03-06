@@ -10,24 +10,21 @@ const PLANS = [
   {
     id: 'weekly' as const,
     label: 'Weekly',
-    price: '$5',
+    price: '$10',
     period: '/ week',
-    originalPrice: '$10',
   },
   {
     id: 'monthly' as const,
     label: 'Monthly',
-    price: '$15',
+    price: '$30',
     period: '/ month',
-    originalPrice: '$30',
     popular: true,
   },
   {
     id: 'yearly' as const,
     label: 'Yearly',
-    price: '$150',
+    price: '$300',
     period: '/ year',
-    originalPrice: '$300',
   },
 ];
 
@@ -111,7 +108,6 @@ const PlanLockOverlay: React.FC<PlanLockOverlayProps> = ({
                 )}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-gray-500 line-through text-xs">{p.originalPrice}</span>
                 <span>{p.price}</span>
                 <span className="text-[10px] text-gray-400">{p.period}</span>
               </span>
