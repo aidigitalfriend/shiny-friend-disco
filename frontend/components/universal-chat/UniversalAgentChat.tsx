@@ -48,7 +48,7 @@ interface CodeBlock {
   filename?: string;
 }
 import { useAuth } from '@/contexts/AuthContext';
-import { useSubscriptionStatus } from '@/hooks/useSubscriptionStatus';
+import { useSubscriptions } from '@/contexts/SubscriptionContext';
 // Image import removed — using native <img> for external URLs (DALL-E, S3) to avoid Next.js proxy issues
 import { FormattedTime } from '@/components/FormattedDateTime';
 import { FileOperationsPanel, detectLanguage } from './FilePreviewPanel';
@@ -1031,7 +1031,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   );
   const [isVoiceChatOpen, setIsVoiceChatOpen] = useState(false);
   const [showVoiceUpgradeModal, setShowVoiceUpgradeModal] = useState(false);
-  const { hasActiveSubscription } = useSubscriptionStatus();
+  const { hasActiveSubscription } = useSubscriptions();
+  const isAgentSubscribed = hasActiveSubscription(agent.id);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -4293,7 +4294,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           onMicToggle={handleMicrophoneToggle}
           onFileUpload={() => fileInputRef.current?.click()}
           onVoiceCall={() => {
-            if (hasActiveSubscription) {
+            if (isAgentSubscribed) {
               setIsVoiceChatOpen(true);
             } else {
               setShowVoiceUpgradeModal(true);

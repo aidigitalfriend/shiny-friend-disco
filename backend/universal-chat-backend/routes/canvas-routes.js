@@ -29,6 +29,7 @@ import {
   truncateOutput,
 } from '../lib/canvas-tool-executor.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
+import { requireAgentPlan } from '../lib/plan-middleware.js';
 import { getSource } from '../lib/source-utils.js';
 import { orchestrateMultiAgent, getAvailableWorkers } from '../lib/canvas-orchestrator.js';
 import { prisma } from '../lib/prisma.js';
@@ -133,6 +134,7 @@ function getGeminiClient() {
 router.post(
   '/agent-stream',
   requireAuth,
+  requireAgentPlan,
   // Normalize provider to lowercase before validation
   (req, _res, next) => {
     if (req.body?.provider) req.body.provider = req.body.provider.toLowerCase();
@@ -615,6 +617,7 @@ router.post(
 router.post(
   '/orchestrate-stream',
   requireAuth,
+  requireAgentPlan,
   [
     body('prompt')
       .isLength({ min: 1, max: 10000 })
@@ -1346,7 +1349,7 @@ async function generateWithGemini(prompt, modelId, currentCode, history) {
 }
 
 // Main generation endpoint
-router.post('/generate', requireAuth, async (req, res) => {
+router.post('/generate', requireAuth, requireAgentPlan, async (req, res) => {
   try {
     const { prompt, modelId, currentCode, history, provider } = req.body;
 
@@ -1440,7 +1443,7 @@ router.post('/generate', requireAuth, async (req, res) => {
  *   { success, stdout, stderr, exitCode, files? }
  *   `files` is only returned when the command modifies the file system.
  */
-router.post('/exec', requireAuth, async (req, res) => {
+router.post('/exec', requireAuth, requireAgentPlan, async (req, res) => {
   try {
     const { command, files = [], cwd = '/', timeout: rawTimeout = 30000 } = req.body;
 

@@ -17,7 +17,7 @@ import crypto from 'crypto';
 import { prisma } from '../lib/prisma.js';
 import { rateLimiters } from '../lib/cache.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
-import { requireAnyCanvasPlan, requireAgentPlan } from '../lib/plan-middleware.js';
+import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
 import { getSource } from '../lib/source-utils.js';
 
 const router = express.Router();

@@ -20,6 +20,7 @@ import {
   ListTasksCommand,
 } from '@aws-sdk/client-ecs';
 import { requireAuth } from '../lib/auth-middleware.js';
+import { requireAgentPlan } from '../lib/plan-middleware.js';
 
 const router = express.Router();
 
@@ -182,7 +183,7 @@ async function waitForTask(taskArn, maxWaitMs = 120000) {
 // ROUTES
 // ============================================
 
-router.post('/start', requireAuth, async (req, res) => {
+router.post('/start', requireAuth, requireAgentPlan, async (req, res) => {
   try {
     const { userId, projectId } = req.body;
     const sessionId = generateSessionId();

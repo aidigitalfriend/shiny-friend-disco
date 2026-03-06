@@ -17,6 +17,7 @@ import crypto from 'crypto';
 import { prisma } from '../lib/prisma.js';
 import { rateLimiters } from '../lib/cache.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
+import { requireAgentPlan } from '../lib/plan-middleware.js';
 import { getSource } from '../lib/source-utils.js';
 
 const router = express.Router();
@@ -224,7 +225,7 @@ router.post('/credentials/:id/validate', requireAuth, rateLimiters.agent, async 
  * POST /api/canvas/deploy
  * Deploy project files to selected platform
  */
-router.post('/deploy', requireAuth, rateLimiters.agent, [
+router.post('/deploy', requireAuth, requireAgentPlan, rateLimiters.agent, [
   body('provider').isIn(['vercel', 'railway', 'netlify', 'cloudflare', 'onelastai']),
   body('projectName').isString().isLength({ min: 1, max: 100 }),
   body('files').isArray({ min: 1 }),
@@ -373,7 +374,7 @@ router.post('/deploy', requireAuth, rateLimiters.agent, [
  * POST /api/canvas/build-validate
  * Server-side validation of project files (lint, syntax check)
  */
-router.post('/build-validate', requireAuth, [
+router.post('/build-validate', requireAuth, requireAgentPlan, [
   body('files').isArray({ min: 1 }),
   body('framework').optional().isString(),
 ], validateRequest, async (req, res) => {
