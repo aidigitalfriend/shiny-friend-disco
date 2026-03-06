@@ -1311,8 +1311,8 @@ const App: React.FC = () => {
         <nav className={`w-16 ${isDarkMode ? 'bg-[#111]/95 border-gray-800/50' : 'bg-white border-gray-200'} backdrop-blur-md flex flex-col items-center shrink-0 z-[60] border-r relative`}>
 
 
-          {/* Logo */}
-          <div className={`py-3 border-b ${isDarkMode ? 'border-gray-800/50' : 'border-gray-200'} w-full flex justify-center`}>
+          {/* Logo + Analytics Button */}
+          <div className={`py-3 border-b ${isDarkMode ? 'border-gray-800/50' : 'border-gray-200'} w-full flex flex-col items-center gap-2`}>
             <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-cyan-900/30">
               <img
                 src="/logo.png"
@@ -1325,6 +1325,11 @@ const App: React.FC = () => {
                 }}
               />
             </div>
+            <button onClick={() => setShowAnalytics(true)} className="p-1.5 rounded-lg transition-all text-cyan-400 hover:bg-cyan-500/20 hover:shadow-[0_0_8px_rgba(34,211,238,0.3)]" title="Analytics Dashboard">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </button>
           </div>
 
           {/* Scrollable Icon Area */}
