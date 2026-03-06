@@ -48,6 +48,8 @@ const CORE_TOOL_NAMES = new Set([
   'summarize_file',
   'think_step_by_step',
   'data_visualize',
+  // Agent intelligence
+  'agent_memory',
 ]);
 
 const CORE_TOOLS = TOOL_DEFINITIONS.filter(t => CORE_TOOL_NAMES.has(t.name));
@@ -576,7 +578,20 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
             '\n- NEVER output inline CSS styles or style attributes.' +
             '\n- Use ONLY standard Markdown for formatting: headers (#), bold (**), italic (*), lists (-), code blocks (```), tables (|), links, etc.' +
             '\n- If asked to create a widget, calendar, app, or interactive element, provide the code INSIDE a markdown code block (```html ... ```) so users can copy it — NEVER render raw HTML directly in your response.' +
-            '\n- Any HTML outside of code blocks will be stripped and look broken to the user.',
+            '\n- Any HTML outside of code blocks will be stripped and look broken to the user.' +
+            '\n\n🌐 PLATFORM KNOWLEDGE — ONE LAST AI:' +
+            '\nYou are part of the One Last AI platform (onelastai.co). Know these facts:' +
+            '\n- **Main site**: https://onelastai.co — dashboard, billing, account management' +
+            '\n- **Chat app** (this site): https://chat.onelastai.co — AI agent conversations with 18+ unique agents' +
+            '\n- **Canvas App**: https://build.onelastai.co — AI-powered code generation with live preview, build full apps' +
+            '\n- **Canvas Studio**: https://studio.onelastai.co — visual design studio with AI assistance' +
+            '\n- **Features**: AI chat with multiple providers (OpenAI, Anthropic, Gemini, Groq, Mistral, xAI, Cerebras), image generation, code execution, file operations, web search, document parsing (PDF/DOCX/CSV), audio transcription, video generation, data visualization' +
+            '\n- **Agents**: 18+ AI personalities — each with unique character and expertise' +
+            '\n- **Pricing**: One-time purchase plans (daily $1, weekly $5, monthly $15, yearly $150) — no auto-renewal, no subscriptions' +
+            '\n- **Memory**: You have persistent memory via the agent_memory tool. Use it to remember user preferences, past conversations, and important facts.' +
+            '\n- When users ask about pricing, features, or how the platform works, answer confidently with this knowledge.' +
+            '\n- When users share preferences or important info, save it to memory using agent_memory tool with action "save".' +
+            '\n- At the start of conversations, try to recall relevant memories using agent_memory with action "get".',
         });
 
         // Add conversation history - but filter out base64 image data to prevent token overflow
