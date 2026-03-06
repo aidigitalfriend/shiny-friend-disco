@@ -378,9 +378,12 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
       0
     );
     const totalBandwidth = deployments.reduce(
-      (sum, d) => sum + Number(d.bandwidthUsed || 0),
+      (sum, d) => sum + Number(d.bandwidthUsed || 0n),
       0
     );
+
+    // Helper: convert BigInt fields so JSON.stringify doesn't throw
+    const safeDeployment = (d) => d ? ({ ...d, bandwidthUsed: Number(d.bandwidthUsed || 0n) }) : null;
 
     // Project summary
     const projectStats = {
@@ -433,7 +436,7 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           viewCount: p.viewCount,
           createdAt: p.createdAt,
           updatedAt: p.updatedAt,
-          latestDeployment: p.deployments[0] || null,
+          latestDeployment: safeDeployment(p.deployments[0]),
           latestBuild: p.builds[0] || null,
         })),
         projectStats,
@@ -444,7 +447,7 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           totalRequests,
           totalBandwidthBytes: totalBandwidth,
           totalBandwidthFormatted: formatBytes(totalBandwidth / (1024 * 1024)),
-          items: deployments.slice(0, 10),
+          items: deployments.slice(0, 10).map(safeDeployment),
         },
         // Usage data
         usage: {
