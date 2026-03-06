@@ -50,6 +50,8 @@ import {
 } from './constants';
 import { fetchWithCredentials } from './fetchUtil';
 import { useAuth } from './contexts/AuthContext';
+import { usePlan } from './hooks/usePlan';
+import PlanLockOverlay from './components/PlanLockOverlay';
 
 type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 
@@ -158,6 +160,9 @@ const App: React.FC = () => {
 
   // Auth context — centralised session from AuthProvider
   const { user: authUser, isAuthenticated, isLoading: authLoading } = useAuth();
+
+  // Plan check — gates right panel behind active subscription
+  const { hasPlan, startCheckout } = usePlan();
 
   // Sync auth user → collaboration name
   useEffect(() => {
@@ -1783,6 +1788,17 @@ const App: React.FC = () => {
               style={{ height: 'calc(100% - 32px)', maxHeight: 'calc(100vh - 32px)' }}
             >
               <div className="w-80 flex flex-col" style={{ height: '100%', maxHeight: '100%', overflow: 'hidden', paddingBottom: '0' }}>
+                {/* Plan gate — lock all panels behind active subscription */}
+                {!hasPlan ? (
+                  <PlanLockOverlay
+                    isAuthenticated={isAuthenticated}
+                    onLogin={() => {
+                      window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(window.location.href)}`;
+                    }}
+                    onCheckout={startCheckout}
+                  />
+                ) : (
+                <>
                 {activePanel === 'workspace' && (
                   <div className={`h-full flex flex-col ${isDarkMode ? 'bg-[#111]/95' : 'bg-white'}`}>
                     {/* Fixed Header */}
@@ -2816,6 +2832,8 @@ const App: React.FC = () => {
                 {/* Collaboration Panel */}
                 {activePanel === 'collaboration' && (
                   <CollaborationPanel onClose={() => setActivePanel(null)} projectSlug={currentApp?.slug} />
+                )}
+                </>
                 )}
               </div>
             </div>
