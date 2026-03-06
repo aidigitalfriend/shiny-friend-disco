@@ -1064,7 +1064,7 @@ const App: React.FC = () => {
       {/* ============================================================ */}
 
       {/* RIGHT CORNER BUTTONS — Sparkle + Settings + Canvas, side by side */}
-      <div className="fixed top-1.5 right-1.5 z-[80] flex items-center gap-1.5">
+      <div className="fixed top-2 right-3 z-[80] flex items-center gap-2">
         {/* Sparkle — Opens panel tools toolbar */}
         <button
           onClick={() => {
@@ -1076,7 +1076,7 @@ const App: React.FC = () => {
               setCanvasToolbarOpen(false);
             }
           }}
-          className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
             leftToolbarOpen
               ? 'bg-gradient-to-br from-violet-500 to-cyan-500 shadow-violet-500/25 scale-95'
               : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
@@ -1084,7 +1084,7 @@ const App: React.FC = () => {
           title="Panel Tools"
         >
           <Sparkles
-            className={`w-5 h-5 transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`}
+            className={`w-6 h-6 transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`}
           />
         </button>
 
@@ -1099,7 +1099,7 @@ const App: React.FC = () => {
               setLeftPanelOpen(false);
             }
           }}
-          className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
             rightToolbarOpen
               ? 'bg-gradient-to-br from-cyan-500 to-violet-500 shadow-cyan-500/25 scale-95'
               : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-cyan-500/30 hover:shadow-cyan-500/15 hover:scale-105'
@@ -1107,7 +1107,7 @@ const App: React.FC = () => {
           title="Editor Settings"
         >
           <Settings
-            className={`w-5 h-5 transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`}
+            className={`w-6 h-6 transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`}
           />
         </button>
 
@@ -1122,7 +1122,7 @@ const App: React.FC = () => {
               setLeftPanelOpen(false);
             }
           }}
-          className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
             canvasToolbarOpen
               ? 'bg-gradient-to-br from-violet-500 to-pink-500 shadow-violet-500/25 scale-95'
               : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
@@ -1130,7 +1130,7 @@ const App: React.FC = () => {
           title="Canvas Tools"
         >
           <Paintbrush
-            className={`w-5 h-5 transition-all duration-300 ${canvasToolbarOpen ? 'text-white rotate-12' : 'text-violet-400'}`}
+            className={`w-6 h-6 transition-all duration-300 ${canvasToolbarOpen ? 'text-white rotate-12' : 'text-violet-400'}`}
           />
         </button>
       </div>
@@ -1139,23 +1139,23 @@ const App: React.FC = () => {
       {/* PANEL TOOLS HEADER BAR — Slides from right to left across the top */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-0 right-[152px] h-11 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out ${
           leftToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
-        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-1 px-3 rounded-xl shadow-2xl shadow-black/30">
+        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center justify-center gap-2 px-4 rounded-xl shadow-2xl shadow-black/30">
           {/* Brand */}
-          <div className="flex items-center gap-1.5 pr-2 border-r border-white/[0.06] mr-1">
-            <div className="w-6 h-6 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-md flex items-center justify-center">
-              <Sparkles className="w-3 h-3 text-white" />
+          <div className="flex items-center gap-2 pr-3 border-r border-white/[0.06] mr-1">
+            <div className="w-8 h-8 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-md flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-white" />
             </div>
             <div className="hidden lg:block">
-              <h1 className="text-[10px] font-bold text-white leading-none">
+              <h1 className="text-xs font-bold text-white leading-none">
                 Canvas
               </h1>
-              <p className="text-[7px] text-gray-500">Studio</p>
+              <p className="text-[9px] text-gray-500">Studio</p>
             </div>
           </div>
 
@@ -1186,19 +1186,19 @@ const App: React.FC = () => {
                   setLeftPanelOpen(true);
                 }
               }}
-              className={`flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-medium transition-all whitespace-nowrap ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
                 sidebarTab === tab.id && leftPanelOpen
                   ? 'bg-violet-500/20 text-violet-300 ring-1 ring-violet-500/25'
                   : 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
               }`}
             >
-              <tab.icon className="w-3 h-3 shrink-0" />
+              <tab.icon className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">{tab.label}</span>
             </button>
           ))}
 
           {/* Compact prompt input */}
-          <div className="ml-auto flex items-center gap-1 flex-1 max-w-[220px]">
+          <div className="ml-auto flex items-center gap-2 flex-1 max-w-[280px]">
             <input
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
@@ -1208,15 +1208,15 @@ const App: React.FC = () => {
                 }
               }}
               placeholder="Describe app..."
-              className="flex-1 px-2 py-1 text-[10px] border border-white/[0.08] rounded-md focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none bg-white/[0.03] text-gray-300 placeholder-gray-600 min-w-0"
+              className="flex-1 px-3 py-1.5 text-xs border border-white/[0.08] rounded-lg focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none bg-white/[0.03] text-gray-300 placeholder-gray-600 min-w-0"
             />
             <button
               onClick={() => handleGenerate(prompt, true)}
               disabled={genState.isGenerating || !prompt.trim()}
-              className="w-6 h-6 bg-gradient-to-r from-violet-500 to-cyan-500 text-white rounded-md flex items-center justify-center hover:from-violet-600 hover:to-cyan-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm shrink-0"
+              className="w-8 h-8 bg-gradient-to-r from-violet-500 to-cyan-500 text-white rounded-lg flex items-center justify-center hover:from-violet-600 hover:to-cyan-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm shrink-0"
               title="Generate"
             >
-              <Play className="w-3 h-3 ml-0.5" />
+              <Play className="w-4 h-4 ml-0.5" />
             </button>
           </div>
         </div>
@@ -1226,24 +1226,24 @@ const App: React.FC = () => {
       {/* RIGHT HEADER BAR — Settings toolbar (slides right to left) */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-0 right-[152px] h-11 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out ${
           rightToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
-        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-1 px-3 rounded-xl shadow-2xl shadow-black/30">
+        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center justify-center gap-3 px-4 rounded-xl shadow-2xl shadow-black/30">
           {/* Language Selector */}
           <div className="relative group">
-            <button className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
-              <span className="text-xs">
+            <button className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
+              <span className="text-sm">
                 {LANGUAGES.find((l) => l.id === currentLanguage)?.icon}
               </span>
               <span className="hidden sm:inline">
                 {LANGUAGES.find((l) => l.id === currentLanguage)?.name ||
                   'HTML'}
               </span>
-              <ChevronDown className="w-2.5 h-2.5 text-gray-500" />
+              <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
             </button>
             <div className="absolute top-full left-0 mt-1 w-56 bg-[#111] border border-white/[0.08] rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-[80] p-1.5 max-h-80 overflow-y-auto">
               <p className="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase tracking-widest">
@@ -1275,61 +1275,61 @@ const App: React.FC = () => {
           </div>
 
           {/* Divider */}
-          <div className="w-px h-5 bg-white/[0.06]" />
+          <div className="w-px h-6 bg-white/[0.06]" />
 
           {/* View Modes */}
-          <div className="flex items-center gap-0.5 bg-white/[0.02] p-0.5 rounded-md border border-white/[0.04]">
+          <div className="flex items-center gap-1 bg-white/[0.02] p-1 rounded-lg border border-white/[0.04]">
             <button
               onClick={() => setViewMode('desktop')}
-              className={`px-1.5 py-1 rounded text-[10px] font-semibold transition-all ${viewMode === 'desktop' || viewMode === 'tablet' || viewMode === 'mobile' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${viewMode === 'desktop' || viewMode === 'tablet' || viewMode === 'mobile' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
               title="Preview"
             >
-              <Eye className="w-3 h-3" />
+              <Eye className="w-4 h-4" />
             </button>
             <button
               onClick={() => {
                 setViewMode('code');
                 setEditorMode('edit');
               }}
-              className={`px-1.5 py-1 rounded text-[10px] font-semibold transition-all ${viewMode === 'code' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${viewMode === 'code' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
               title="Code"
             >
-              <Code className="w-3 h-3" />
+              <Code className="w-4 h-4" />
             </button>
             <button
               onClick={() => {
                 setViewMode('split');
                 setEditorMode('edit');
               }}
-              className={`px-1.5 py-1 rounded text-[10px] font-semibold transition-all ${viewMode === 'split' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${viewMode === 'split' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
               title="Split"
             >
-              <Columns className="w-3 h-3" />
+              <Columns className="w-4 h-4" />
             </button>
           </div>
 
           {/* Device Frames */}
-          <div className="flex items-center gap-0.5 bg-white/[0.02] p-0.5 rounded-md border border-white/[0.04]">
+          <div className="flex items-center gap-1 bg-white/[0.02] p-1 rounded-lg border border-white/[0.04]">
             <button
               onClick={() => setViewMode('desktop')}
-              className={`p-1 rounded transition-all ${viewMode === 'desktop' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
+              className={`p-1.5 rounded-md transition-all ${viewMode === 'desktop' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
               title="Desktop"
             >
-              <Monitor className="w-3 h-3" />
+              <Monitor className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('tablet')}
-              className={`p-1 rounded transition-all ${viewMode === 'tablet' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
+              className={`p-1.5 rounded-md transition-all ${viewMode === 'tablet' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
               title="Tablet"
             >
-              <Tablet className="w-3 h-3" />
+              <Tablet className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('mobile')}
-              className={`p-1 rounded transition-all ${viewMode === 'mobile' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
+              className={`p-1.5 rounded-md transition-all ${viewMode === 'mobile' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
               title="Mobile"
             >
-              <Smartphone className="w-3 h-3" />
+              <Smartphone className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -1339,40 +1339,40 @@ const App: React.FC = () => {
       {/* CANVAS HEADER BAR — Canvas toolbar (slides right to left)   */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-0 right-[152px] h-11 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out ${
           canvasToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
-        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-1 px-3 rounded-xl shadow-2xl shadow-black/30">
+        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center justify-center gap-3 px-4 rounded-xl shadow-2xl shadow-black/30">
           {/* Canvas label */}
-          <div className="flex items-center gap-1.5 pr-2 border-r border-white/[0.06] mr-1">
-            <div className="w-6 h-6 bg-gradient-to-br from-violet-500 to-pink-500 rounded-md flex items-center justify-center">
-              <Paintbrush className="w-3 h-3 text-white" />
+          <div className="flex items-center gap-2 pr-3 border-r border-white/[0.06] mr-1">
+            <div className="w-8 h-8 bg-gradient-to-br from-violet-500 to-pink-500 rounded-md flex items-center justify-center">
+              <Paintbrush className="w-4 h-4 text-white" />
             </div>
             <div className="hidden lg:block">
-              <h1 className="text-[10px] font-bold text-white leading-none">Canvas</h1>
-              <p className="text-[7px] text-gray-500">Tools</p>
+              <h1 className="text-xs font-bold text-white leading-none">Canvas</h1>
+              <p className="text-[9px] text-gray-500">Tools</p>
             </div>
           </div>
 
           {/* Voice Input */}
           <button
             onClick={() => setShowVoiceInput(true)}
-            className="p-1.5 rounded-md text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
+            className="p-2 rounded-lg text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
             title="Voice Input"
           >
-            <Mic className="w-3 h-3" />
+            <Mic className="w-4 h-4" />
           </button>
 
           {/* Image to Code */}
           <button
             onClick={() => setShowImageToCode(true)}
-            className="p-1.5 rounded-md text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
+            className="p-2 rounded-lg text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
             title="Image to Code"
           >
-            <Image className="w-3 h-3" />
+            <Image className="w-4 h-4" />
           </button>
 
           {/* Spacer */}
@@ -1384,28 +1384,28 @@ const App: React.FC = () => {
               setShowAnalytics(true);
               setCanvasToolbarOpen(false);
             }}
-            className="px-3 py-1.5 bg-[#111] border border-cyan-500/30 text-cyan-400 text-[10px] font-bold rounded-lg hover:border-cyan-400/60 hover:text-cyan-300 transition-all active:scale-95 flex items-center gap-1.5"
+            className="px-4 py-2 bg-[#111] border border-cyan-500/30 text-cyan-400 text-xs font-bold rounded-lg hover:border-cyan-400/60 hover:text-cyan-300 transition-all active:scale-95 flex items-center gap-2"
             title="Usage Analytics"
           >
-            <Activity className="w-3 h-3" />
+            <Activity className="w-4 h-4" />
             ANALYTICS
           </button>
 
           {/* Intro Button */}
           <button
             onClick={() => setShowOverlay(true)}
-            className="px-3 py-1.5 bg-[#111] border border-emerald-500/30 text-emerald-400 text-[10px] font-bold rounded-lg hover:border-emerald-400/60 hover:text-emerald-300 transition-all active:scale-95 flex items-center gap-1.5"
+            className="px-4 py-2 bg-[#111] border border-emerald-500/30 text-emerald-400 text-xs font-bold rounded-lg hover:border-emerald-400/60 hover:text-emerald-300 transition-all active:scale-95 flex items-center gap-2"
           >
-            <Sparkles className="w-3 h-3" />
+            <Sparkles className="w-4 h-4" />
             INTRO
           </button>
 
           {/* Deploy Button */}
           <button
             onClick={() => setShowDeployPanel(true)}
-            className="px-3 py-1.5 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-[10px] font-bold rounded-lg hover:from-violet-600 hover:to-cyan-600 transition-all shadow-lg shadow-violet-500/15 active:scale-95 flex items-center gap-1.5"
+            className="px-4 py-2 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-xs font-bold rounded-lg hover:from-violet-600 hover:to-cyan-600 transition-all shadow-lg shadow-violet-500/15 active:scale-95 flex items-center gap-2"
           >
-            <Rocket className="w-3 h-3" />
+            <Rocket className="w-4 h-4" />
             DEPLOY
           </button>
         </div>
