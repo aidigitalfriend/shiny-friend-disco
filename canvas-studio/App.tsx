@@ -405,7 +405,7 @@ const App: React.FC = () => {
           if (errData.code === 'PLAN_REQUIRED') {
             setGenState({
               isGenerating: false,
-              error: 'Canvas Studio subscription required. Please purchase a plan to use AI generation.',
+              error: 'GenCraft subscription required. Please purchase a plan to use AI generation.',
               progressMessage: '',
             });
             return;
@@ -998,7 +998,7 @@ const App: React.FC = () => {
                 </div>
                 <h2 className="text-2xl font-bold text-white mb-2">Sign in to start building</h2>
                 <p className="text-gray-400 text-sm mb-8 leading-relaxed">
-                  Log in or create a free account to use One Last AI Canvas Studio.
+                  Log in or create a free account to use GenCraft by One Last AI.
                 </p>
                 <div className="flex flex-col gap-3 w-full">
                   <a
@@ -1041,7 +1041,7 @@ const App: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-white font-bold text-sm mb-1">
-                  🎉 Welcome to Canvas Studio!
+                  🎉 Welcome to GenCraft!
                 </h3>
                 <p className="text-gray-400 text-xs leading-relaxed">
                   Your plan is now active. Start building amazing apps with AI —
@@ -1628,7 +1628,7 @@ const App: React.FC = () => {
             {/* Panel Footer */}
             <div className="px-3 py-2 border-t border-white/[0.06] text-center shrink-0">
               <span className="text-[9px] text-gray-600">
-                Canvas Studio &middot; Powered by One Last AI
+                GenCraft &middot; Powered by One Last AI
               </span>
             </div>
           </div>
