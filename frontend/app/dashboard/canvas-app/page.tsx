@@ -48,7 +48,7 @@ const TYPE_COLORS: Record<string, string> = {
 export default function CanvasAppDashboard() {
   const { state } = useAuth();
   const [usageHistory, setUsageHistory] = useState<UsageRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -79,7 +79,6 @@ export default function CanvasAppDashboard() {
       });
       if (!res.ok) {
         // Endpoint may not exist yet — treat as empty data
-        setUsageHistory([]);
         return;
       }
       const data = await res.json();
@@ -87,7 +86,6 @@ export default function CanvasAppDashboard() {
     } catch (err) {
       if ((err as Error).name === 'AbortError') return;
       // Don't show error for missing endpoint — just show empty state
-      setUsageHistory([]);
     } finally {
       hasLoadedRef.current = true;
       setLoading(false);
@@ -95,15 +93,16 @@ export default function CanvasAppDashboard() {
     }
   }, [userId]);
 
-  useEffect(() => {
-    if (!userId) return;
-    fetchUsage();
-    const interval = setInterval(fetchUsage, 60000);
-    return () => {
-      clearInterval(interval);
-      abortControllerRef.current?.abort();
-    };
-  }, [userId, fetchUsage]);
+  // TODO: Enable when /api/billing/usage endpoint is implemented
+  // useEffect(() => {
+  //   if (!userId) return;
+  //   fetchUsage();
+  //   const interval = setInterval(fetchUsage, 60000);
+  //   return () => {
+  //     clearInterval(interval);
+  //     abortControllerRef.current?.abort();
+  //   };
+  // }, [userId, fetchUsage]);
 
   // Computed stats
   const now = Date.now();
