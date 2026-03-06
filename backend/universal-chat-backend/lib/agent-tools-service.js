@@ -7157,14 +7157,6 @@ export async function transcribeAudio(
   userId = 'default'
 ) {
   try {
-    const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-    if (!OPENAI_API_KEY) {
-      return {
-        success: false,
-        error: 'OpenAI API key not configured for transcription',
-      };
-    }
-
     // Get file from database if it's a stored file
     let audioBuffer = null;
     let filename = path.basename(audioPath);
@@ -7181,7 +7173,6 @@ export async function transcribeAudio(
     } else if (audioPath.startsWith('/') && fs.existsSync(audioPath)) {
       audioBuffer = fs.readFileSync(audioPath);
     } else if (audioPath.startsWith('http')) {
-      // Fetch from URL
       const response = await fetch(audioPath);
       audioBuffer = Buffer.from(await response.arrayBuffer());
     }
@@ -7190,22 +7181,84 @@ export async function transcribeAudio(
       return { success: false, error: 'Could not read audio file' };
     }
 
-    // Prepare form data for Whisper API
+    // ── Primary: Deepgram Nova-2 (fastest, most accurate) ──
+    const DEEPGRAM_API_KEY = process.env.DEEPGRAM_API_KEY;
+    if (DEEPGRAM_API_KEY) {
+      console.log(`[Deepgram Nova-2] Transcribing ${filename} (${audioBuffer.length} bytes)...`);
+      const ext = path.extname(filename).toLowerCase();
+      const mimeMap = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.flac': 'audio/flac', '.webm': 'audio/webm', '.ogg': 'audio/ogg' };
+      const contentType = mimeMap[ext] || 'audio/mpeg';
+
+      const dgParams = new URLSearchParams({
+        model: 'nova-2',
+        smart_format: 'true',
+        punctuate: 'true',
+        diarize: 'true',
+        utterances: 'true',
+        detect_language: language === 'auto' ? 'true' : 'false',
+        ...(language !== 'auto' ? { language } : {}),
+      });
+
+      const dgResponse = await fetch(
+        `https://api.deepgram.com/v1/listen?${dgParams.toString()}`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Token ${DEEPGRAM_API_KEY}`,
+            'Content-Type': contentType,
+          },
+          body: audioBuffer,
+        }
+      );
+
+      if (dgResponse.ok) {
+        const dgResult = await dgResponse.json();
+        const transcript = dgResult.results?.channels?.[0]?.alternatives?.[0]?.transcript || '';
+        const confidence = dgResult.results?.channels?.[0]?.alternatives?.[0]?.confidence || 0;
+        const detectedLang = dgResult.results?.channels?.[0]?.detected_language || language;
+        const duration = dgResult.metadata?.duration || 0;
+
+        // Save transcript
+        const transcriptFilename = `transcript_${Date.now()}.txt`;
+        const s3Key = `agent-files/${userId}/transcripts/${transcriptFilename}`;
+        await uploadToS3(s3Key, transcript, 'text/plain');
+        const transcriptFile = new AgentFile({
+          userId, agentId: 'deepgram', filename: transcriptFilename,
+          mimeType: 'text/plain', size: transcript.length, s3Key, content: transcript,
+        });
+        await transcriptFile.save();
+
+        return {
+          success: true,
+          text: transcript,
+          language: detectedLang,
+          duration: Math.round(duration),
+          confidence: Math.round(confidence * 100),
+          words: transcript.split(/\s+/).filter(Boolean).length,
+          transcriptFile: transcriptFilename,
+          provider: 'deepgram-nova-2',
+          message: `Transcribed ${Math.round(duration)}s of audio (${transcript.split(/\s+/).filter(Boolean).length} words, ${Math.round(confidence * 100)}% confidence)`,
+        };
+      }
+      console.warn('[Deepgram] API error, falling back to Whisper:', dgResponse.status);
+    }
+
+    // ── Fallback: OpenAI Whisper ──
+    const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+    if (!OPENAI_API_KEY) {
+      return { success: false, error: 'No transcription provider configured (set DEEPGRAM_API_KEY or OPENAI_API_KEY)' };
+    }
+
     const FormData = (await import('form-data')).default;
     const formData = new FormData();
-    formData.append('file', audioBuffer, {
-      filename,
-      contentType: 'audio/mpeg',
-    });
+    formData.append('file', audioBuffer, { filename, contentType: 'audio/mpeg' });
     formData.append('model', 'whisper-1');
     if (language && language !== 'auto') {
       formData.append('language', language);
     }
     formData.append('response_format', 'verbose_json');
 
-    console.log(
-      `[Whisper] Transcribing ${filename} (${audioBuffer.length} bytes)...`
-    );
+    console.log(`[Whisper] Transcribing ${filename} (${audioBuffer.length} bytes)...`);
 
     const response = await fetch(
       'https://api.openai.com/v1/audio/transcriptions',
@@ -7227,20 +7280,13 @@ export async function transcribeAudio(
 
     const result = await response.json();
 
-    // Save transcript as a file
     const transcriptFilename = `transcript_${Date.now()}.txt`;
     const transcriptContent = result.text;
     const s3Key = `agent-files/${userId}/transcripts/${transcriptFilename}`;
     await uploadToS3(s3Key, transcriptContent, 'text/plain');
-
     const transcriptFile = new AgentFile({
-      userId,
-      agentId: 'whisper',
-      filename: transcriptFilename,
-      mimeType: 'text/plain',
-      size: transcriptContent.length,
-      s3Key,
-      content: transcriptContent,
+      userId, agentId: 'whisper', filename: transcriptFilename,
+      mimeType: 'text/plain', size: transcriptContent.length, s3Key, content: transcriptContent,
     });
     await transcriptFile.save();
 
@@ -7249,13 +7295,13 @@ export async function transcribeAudio(
       text: result.text,
       language: result.language || language,
       duration: result.duration,
-      segments: result.segments?.length || 0,
       words: result.text.split(/\s+/).length,
       transcriptFile: transcriptFilename,
+      provider: 'openai-whisper',
       message: `Transcribed ${Math.round(result.duration || 0)}s of audio (${result.text.split(/\s+/).length} words)`,
     };
   } catch (error) {
-    console.error('[Whisper] Transcription error:', error);
+    console.error('[Transcription] Error:', error);
     return { success: false, error: error.message };
   }
 }

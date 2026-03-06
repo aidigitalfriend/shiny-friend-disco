@@ -52,7 +52,8 @@ export async function POST(request: NextRequest) {
     return unauthorizedResponse('Authentication required for voice sessions');
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  // Use dedicated voice key (separate billing/rate limits from chat)
+  const apiKey = process.env.OPENAI_VOICE_API_KEY || process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
     return NextResponse.json(
