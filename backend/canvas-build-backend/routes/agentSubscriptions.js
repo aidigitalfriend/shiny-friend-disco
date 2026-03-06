@@ -43,11 +43,20 @@ const calculateExpiryDate = (plan, startDate) => {
   return date;
 };
 
-// GenCraft Pro pricing (canvas-app)
-const GENCRAFT_PRICES = {
-  weekly: 7,
-  monthly: 19,
-  yearly: 120,
+const APP_PLAN_CONFIG = {
+  'canvas-build': {
+    appName: 'GenCraft Pro',
+    prices: { weekly: 10, monthly: 30, yearly: 300 },
+  },
+  'gencraft-pro': {
+    appName: 'GenCraft Pro',
+    prices: { weekly: 10, monthly: 30, yearly: 300 },
+  },
+};
+
+const DEFAULT_PLAN_CONFIG = {
+  appName: 'Premium Access',
+  prices: { daily: 1, weekly: 5, monthly: 15, yearly: 150 },
 };
 
 // ============================================
@@ -64,11 +73,9 @@ router.post('/subscribe', async (req, res) => {
       });
     }
 
-    // Determine prices based on agent
-    const isGencraft = agentId === 'gencraft-pro';
-    const prices = isGencraft
-      ? GENCRAFT_PRICES
-      : { daily: 1, weekly: 5, monthly: 15, yearly: 150 };
+    const planConfig = APP_PLAN_CONFIG[agentId] || DEFAULT_PLAN_CONFIG;
+    const prices = planConfig.prices;
+    const appName = planConfig.appName;
 
     if (!prices[plan]) {
       return res.status(400).json({
@@ -106,8 +113,9 @@ router.post('/subscribe', async (req, res) => {
         const priceId = process.env[`STRIPE_PRICE_${envPrefix}_${plan.toUpperCase()}`]
           || process.env[`STRIPE_PRICE_${plan.toUpperCase()}`]
           || null;
+        const forceDynamicPrice = agentId === 'canvas-build' || agentId === 'gencraft-pro';
 
-        if (priceId) {
+        if (priceId && !forceDynamicPrice) {
           // Create Stripe Checkout Session with existing price ID
           const session = await stripeInstance.checkout.sessions.create({
             mode: 'payment',
@@ -115,7 +123,7 @@ router.post('/subscribe', async (req, res) => {
             line_items: [{ price: priceId, quantity: 1 }],
             customer_email: email || userEmail,
             client_reference_id: userId,
-            metadata: { userId, agentId, agentName: agentId, plan },
+            metadata: { userId, agentId, agentName: appName, plan },
             success_url: successUrl,
             cancel_url: cancelUrl,
             allow_promotion_codes: true,
@@ -136,7 +144,7 @@ router.post('/subscribe', async (req, res) => {
             price_data: {
               currency: 'usd',
               product_data: {
-                name: `GenCraft Pro — ${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan`,
+                name: `${appName} — ${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan`,
                 description: `${plan === 'weekly' ? '7 days' : plan === 'monthly' ? '30 days' : '1 year'} of AI app building access`,
               },
               unit_amount: prices[plan] * 100, // cents
@@ -145,7 +153,7 @@ router.post('/subscribe', async (req, res) => {
           }],
           customer_email: email || userEmail,
           client_reference_id: userId,
-          metadata: { userId, agentId, agentName: agentId, plan },
+          metadata: { userId, agentId, agentName: appName, plan },
           success_url: successUrl,
           cancel_url: cancelUrl,
           allow_promotion_codes: true,
@@ -183,7 +191,7 @@ router.post('/subscribe', async (req, res) => {
     if (userRecord?.email) {
       sendPlanPurchaseEmail(userRecord.email, userRecord.name, {
         planName: plan.charAt(0).toUpperCase() + plan.slice(1),
-        agentName: agentId === 'gencraft-pro' ? 'GenCraft Pro' : agentId,
+        agentName: appName,
         price: prices[plan],
         currency: 'USD',
         expiryDate,

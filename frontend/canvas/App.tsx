@@ -13,7 +13,6 @@ import CloudPreview from './components/CloudPreview';
 import CodeView from './components/CodeView';
 import ChatBox from './components/ChatBox';
 import AnalyticsDrawer from './components/AnalyticsDrawer';
-import ThankYouOverlay from './components/ThankYouOverlay';
 import Dashboard from './components/Dashboard';
 import Overlay from './components/Overlay';
 import DeployPanel from './components/DeployPanel';
@@ -164,7 +163,7 @@ const App: React.FC = () => {
   const { user: authUser, isAuthenticated, isLoading: authLoading } = useAuth();
 
   // Plan check — gates right panel behind active subscription
-  const { hasPlan, startCheckout, showThankYou, dismissThankYou } = usePlan();
+  const { hasPlan, startCheckout } = usePlan();
 
   // Sync auth user → collaboration name
   useEffect(() => {
@@ -3057,8 +3056,6 @@ const App: React.FC = () => {
         sessionStartTime={sessionStartTime}
         chatMessages={conversationHistory}
       />
-
-      <ThankYouOverlay isOpen={showThankYou} onContinue={dismissThankYou} />
 
       {/* Neural Link Footer */}
       <footer className={`fixed bottom-0 left-0 right-0 h-8 ${isDarkMode ? 'bg-[#0a0a0a]/95 border-gray-800/50' : 'bg-white/95 border-gray-200'} backdrop-blur-sm border-t flex items-center justify-between px-4 z-50`}>

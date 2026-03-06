@@ -55,7 +55,7 @@ function SubscriptionSuccessContent() {
 
     // Start verification if we have a session ID
     if (session) {
-      verifyStripeSession(session);
+      verifyStripeSession(session, slug || undefined);
     } else {
       // No session ID - this might be a direct access or error
       setVerificationStatus('error');
@@ -65,7 +65,7 @@ function SubscriptionSuccessContent() {
     }
   }, [searchParams]);
 
-  const verifyStripeSession = async (sessionId: string) => {
+  const verifyStripeSession = async (sessionId: string, slug?: string) => {
     try {
       console.log('🔍 Verifying Stripe session:', sessionId);
 
@@ -84,7 +84,7 @@ function SubscriptionSuccessContent() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ sessionId }),
+        body: JSON.stringify({ sessionId, slug }),
       });
 
       clearTimeout(timeout);
@@ -139,6 +139,9 @@ function SubscriptionSuccessContent() {
       }
     }
   };
+
+  const isGenCraftExperience =
+    agentSlug === 'gencraft-pro' || agentSlug === 'canvas-build';
 
   // Loading state
   if (verificationStatus === 'loading') {
@@ -282,7 +285,7 @@ function SubscriptionSuccessContent() {
               </h2>
             </div>
 
-            {agentSlug === 'gencraft-pro' ? (
+            {isGenCraftExperience ? (
               <div className="space-y-4">
                 {[
                   {
@@ -369,9 +372,9 @@ function SubscriptionSuccessContent() {
                 <LayoutDashboard className="w-5 h-5" />
                 Go to Dashboard
               </Link>
-              {agentSlug === 'gencraft-pro' ? (
+              {isGenCraftExperience ? (
                 <a
-                  href="https://studio.onelastai.co/"
+                  href={agentSlug === 'canvas-build' ? 'https://build.onelastai.co/' : 'https://studio.onelastai.co/'}
                   className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 transition-all"
                 >
                   <Sparkles className="w-5 h-5" />
