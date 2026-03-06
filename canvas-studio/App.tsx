@@ -1139,13 +1139,13 @@ const App: React.FC = () => {
       {/* PANEL TOOLS HEADER BAR — Slides from right to left across the top */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           leftToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
-        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center justify-center gap-2 px-4 rounded-xl shadow-2xl shadow-black/30">
+        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-2 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
           {/* Brand */}
           <div className="flex items-center gap-2 pr-3 border-r border-white/[0.06] mr-1">
             <div className="w-8 h-8 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-md flex items-center justify-center">
@@ -1226,13 +1226,13 @@ const App: React.FC = () => {
       {/* RIGHT HEADER BAR — Settings toolbar (slides right to left) */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           rightToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
-        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center justify-center gap-3 px-4 rounded-xl shadow-2xl shadow-black/30">
+        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-3 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
           {/* Language Selector */}
           <div className="relative group">
             <button className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
@@ -1339,13 +1339,13 @@ const App: React.FC = () => {
       {/* CANVAS HEADER BAR — Canvas toolbar (slides right to left)   */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           canvasToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
-        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center justify-center gap-3 px-4 rounded-xl shadow-2xl shadow-black/30">
+        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-3 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
           {/* Canvas label */}
           <div className="flex items-center gap-2 pr-3 border-r border-white/[0.06] mr-1">
             <div className="w-8 h-8 bg-gradient-to-br from-violet-500 to-pink-500 rounded-md flex items-center justify-center">
