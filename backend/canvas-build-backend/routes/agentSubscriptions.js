@@ -45,7 +45,7 @@ const calculateExpiryDate = (plan, startDate) => {
 
 const APP_PLAN_CONFIG = {
   'canvas-build': {
-    appName: 'GenCraft Pro',
+    appName: 'AI Canvas Pro',
     prices: { weekly: 10, monthly: 30, yearly: 300 },
   },
   'gencraft-pro': {

@@ -56,7 +56,7 @@ export function usePlan() {
         return;
       }
       try {
-        const appName = 'GenCraft Pro';
+        const appName = 'AI Canvas Pro';
         const appSlug = 'canvas-build';
         const res = await fetchWithCredentials('/api/agent/subscriptions/subscribe', {
           method: 'POST',
