@@ -290,12 +290,23 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
         }),
       ]);
 
-    // Auto-create free plan if none
+    // Auto-create or reactivate free plan if none active
     let hostingPlan = plan;
     if (!hostingPlan) {
       const freeTier = HOSTING_TIERS.free;
-      hostingPlan = await prisma.appHostingPlan.create({
-        data: {
+      // Use upsert to handle the @@unique([userId, tier]) constraint —
+      // a cancelled/expired free plan may already exist
+      hostingPlan = await prisma.appHostingPlan.upsert({
+        where: { userId_tier: { userId, tier: 'free' } },
+        update: {
+          status: 'active',
+          currentBandwidthMb: 0,
+          currentRequests: 0,
+          currentStorageMb: 0,
+          currentApps: 0,
+          lastResetAt: new Date(),
+        },
+        create: {
           userId,
           tier: 'free',
           status: 'active',
@@ -484,7 +495,7 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('[Hosting] Dashboard error:', error);
+    console.error('[Hosting] Dashboard error:', error.message, error.code || '', error.meta || '');
     res
       .status(500)
       .json({ success: false, error: 'Failed to load dashboard data' });
