@@ -34,6 +34,13 @@ function sanitizeFilename(name: string) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!bucket || !region) {
+    return NextResponse.json(
+      { message: 'S3 is not configured. Set S3_REGION and S3_UPLOAD_BUCKET env vars.' },
+      { status: 500 }
+    );
+  }
+
   try {
     const { filename, contentType } = await request.json();
 
@@ -45,21 +52,6 @@ export async function POST(request: NextRequest) {
     }
 
     const safeFilename = sanitizeFilename(filename);
-
-    // If S3 is not configured, use local file storage
-    if (!bucket || !region) {
-      const key = `${Date.now()}-${crypto.randomUUID()}-${safeFilename}`;
-      const origin = request.headers.get('origin') || request.headers.get('x-forwarded-proto') + '://' + request.headers.get('host') || '';
-
-      return NextResponse.json({
-        uploadUrl: `${origin}/api/uploads/local?key=${encodeURIComponent(key)}`,
-        fileUrl: `${origin}/chat-uploads/${key}`,
-        key,
-        expiresIn: 300,
-        storage: 'local',
-      });
-    }
-
     const key = `chat-uploads/${Date.now()}-${crypto.randomUUID()}-${safeFilename}`;
 
     const uploadUrl = await getSignedUrl(
