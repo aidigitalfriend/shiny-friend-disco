@@ -112,6 +112,7 @@ export default function RealtimeVoiceChat({
   const audioQueueRef = useRef<Int16Array[]>([]);
   const isPlayingRef = useRef<boolean>(false);
   const playbackContextRef = useRef<AudioContext | null>(null);
+  const nextPlayTimeRef = useRef<number>(0);
   const hasActiveResponseRef = useRef<boolean>(false);  // Track if AI is responding
   const userSpeakingRef = useRef<boolean>(false);  // Track user speaking (ref for closures)
   const greetingSentRef = useRef<boolean>(false);  // Prevent duplicate greetings
@@ -330,9 +331,7 @@ export default function RealtimeVoiceChat({
         if (event.delta && !userSpeakingRef.current) {
           const audioData = base64ToInt16Array(event.delta);
           audioQueueRef.current.push(audioData);
-          if (!isPlayingRef.current) {
-            playAudioQueue();
-          }
+          playAudioQueue();  // Schedule chunk — gapless via AudioContext clock
           setSpeakingState('ai_speaking');
         }
         break;
@@ -375,8 +374,9 @@ export default function RealtimeVoiceChat({
     // Clear the audio queue
     audioQueueRef.current = [];
     isPlayingRef.current = false;
+    nextPlayTimeRef.current = 0;
     
-    // Stop and close the playback context
+    // Close context — stops all scheduled audio immediately
     if (playbackContextRef.current) {
       playbackContextRef.current.close().catch(() => {});
       playbackContextRef.current = null;
@@ -395,54 +395,47 @@ export default function RealtimeVoiceChat({
     return new Int16Array(bytes.buffer);
   };
 
-  // Play audio queue
-  const playAudioQueue = async () => {
-    if (isPlayingRef.current || audioQueueRef.current.length === 0) return;
-
-    isPlayingRef.current = true;
+  // Play audio queue — gapless scheduled playback using AudioContext clock
+  const playAudioQueue = () => {
+    if (audioQueueRef.current.length === 0) return;
 
     if (!playbackContextRef.current) {
       playbackContextRef.current = new AudioContext({ sampleRate: 24000 });
+      nextPlayTimeRef.current = 0;
     }
 
-    while (audioQueueRef.current.length > 0 && isPlayingRef.current) {
-      // Check if we should stop (user interrupted)
-      if (!isPlayingRef.current) {
-        break;
-      }
-      
+    const ctx = playbackContextRef.current;
+
+    // Reset schedule if we've fallen behind or just started
+    if (nextPlayTimeRef.current < ctx.currentTime) {
+      nextPlayTimeRef.current = ctx.currentTime;
+    }
+
+    while (audioQueueRef.current.length > 0) {
       const audioData = audioQueueRef.current.shift()!;
-      
+
       // Convert Int16 to Float32
       const float32Data = new Float32Array(audioData.length);
       for (let i = 0; i < audioData.length; i++) {
         float32Data[i] = audioData[i] / 32768.0;
       }
 
-      // Check again before creating buffer
-      if (!isPlayingRef.current || !playbackContextRef.current) {
-        break;
-      }
-
       try {
-        const audioBuffer = playbackContextRef.current.createBuffer(1, float32Data.length, 24000);
+        const audioBuffer = ctx.createBuffer(1, float32Data.length, 24000);
         audioBuffer.copyToChannel(float32Data, 0);
 
-        const source = playbackContextRef.current.createBufferSource();
+        const source = ctx.createBufferSource();
         source.buffer = audioBuffer;
-        source.connect(playbackContextRef.current.destination);
-        
-        await new Promise<void>((resolve) => {
-          source.onended = () => resolve();
-          source.start();
-        });
+        source.connect(ctx.destination);
+
+        // Schedule at precise time — gapless playback, no clicks/pops
+        source.start(nextPlayTimeRef.current);
+        nextPlayTimeRef.current += audioBuffer.duration;
       } catch (e) {
-        // Context was closed (interrupted)
+        // Context was closed (user interrupted)
         break;
       }
     }
-
-    isPlayingRef.current = false;
   };
 
   // Start capturing audio from microphone
@@ -454,6 +447,7 @@ export default function RealtimeVoiceChat({
           channelCount: 1,
           echoCancellation: true,
           noiseSuppression: true,
+          autoGainControl: true,
         },
       });
       streamRef.current = stream;

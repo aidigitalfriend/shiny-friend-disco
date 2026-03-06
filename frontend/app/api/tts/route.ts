@@ -19,7 +19,7 @@ async function callElevenLabsWithRetry(
   
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_192`,
       {
         method: 'POST',
         headers: {
@@ -29,10 +29,12 @@ async function callElevenLabsWithRetry(
         },
         body: JSON.stringify({
           text,
-          model_id: 'eleven_monolingual_v1',
+          model_id: 'eleven_multilingual_v2',
           voice_settings: {
             stability: 0.5,
             similarity_boost: 0.75,
+            style: 0.3,
+            use_speaker_boost: true,
           },
         }),
       }
