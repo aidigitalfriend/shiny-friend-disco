@@ -1063,50 +1063,28 @@ const App: React.FC = () => {
       {/* CORNER LOGO BUTTONS — Top-left & Top-right, always visible */}
       {/* ============================================================ */}
 
-      {/* LEFT CORNER LOGO — Opens left header bar */}
-      <button
-        onClick={() => {
-          const opening = !leftToolbarOpen;
-          setLeftToolbarOpen(opening);
-          if (!opening) setLeftPanelOpen(false);
-          if (opening) {
-            setRightToolbarOpen(false);
-          }
-        }}
-        className={`fixed top-1.5 left-1.5 z-[80] w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
-          leftToolbarOpen
-            ? 'bg-gradient-to-br from-violet-500 to-cyan-500 shadow-violet-500/25 scale-95'
-            : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
-        }`}
-        title="Panel Tools"
-      >
-        <Sparkles
-          className={`w-5 h-5 transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`}
-        />
-      </button>
-
-      {/* RIGHT CORNER BUTTONS — Canvas + Settings, side by side */}
+      {/* RIGHT CORNER BUTTONS — Sparkle + Settings + Canvas, side by side */}
       <div className="fixed top-1.5 right-1.5 z-[80] flex items-center gap-1.5">
-        {/* Canvas Icon — Opens canvas toolbar */}
+        {/* Sparkle — Opens panel tools toolbar */}
         <button
           onClick={() => {
-            const opening = !canvasToolbarOpen;
-            setCanvasToolbarOpen(opening);
+            const opening = !leftToolbarOpen;
+            setLeftToolbarOpen(opening);
+            if (!opening) setLeftPanelOpen(false);
             if (opening) {
               setRightToolbarOpen(false);
-              setLeftToolbarOpen(false);
-              setLeftPanelOpen(false);
+              setCanvasToolbarOpen(false);
             }
           }}
           className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
-            canvasToolbarOpen
-              ? 'bg-gradient-to-br from-violet-500 to-pink-500 shadow-violet-500/25 scale-95'
+            leftToolbarOpen
+              ? 'bg-gradient-to-br from-violet-500 to-cyan-500 shadow-violet-500/25 scale-95'
               : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
           }`}
-          title="Canvas Tools"
+          title="Panel Tools"
         >
-          <Paintbrush
-            className={`w-5 h-5 transition-all duration-300 ${canvasToolbarOpen ? 'text-white rotate-12' : 'text-violet-400'}`}
+          <Sparkles
+            className={`w-5 h-5 transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`}
           />
         </button>
 
@@ -1132,16 +1110,39 @@ const App: React.FC = () => {
             className={`w-5 h-5 transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`}
           />
         </button>
+
+        {/* Canvas Icon — Opens canvas toolbar */}
+        <button
+          onClick={() => {
+            const opening = !canvasToolbarOpen;
+            setCanvasToolbarOpen(opening);
+            if (opening) {
+              setRightToolbarOpen(false);
+              setLeftToolbarOpen(false);
+              setLeftPanelOpen(false);
+            }
+          }}
+          className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+            canvasToolbarOpen
+              ? 'bg-gradient-to-br from-violet-500 to-pink-500 shadow-violet-500/25 scale-95'
+              : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
+          }`}
+          title="Canvas Tools"
+        >
+          <Paintbrush
+            className={`w-5 h-5 transition-all duration-300 ${canvasToolbarOpen ? 'text-white rotate-12' : 'text-violet-400'}`}
+          />
+        </button>
       </div>
 
       {/* ============================================================ */}
-      {/* LEFT HEADER BAR — Slides from left to right across the top */}
+      {/* PANEL TOOLS HEADER BAR — Slides from right to left across the top */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-14 right-[104px] h-11 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-0 right-[152px] h-11 z-[70] transition-all duration-400 ease-in-out ${
           leftToolbarOpen
             ? 'opacity-100 translate-x-0'
-            : 'opacity-0 -translate-x-full pointer-events-none'
+            : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
         <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-1 px-3 rounded-xl shadow-2xl shadow-black/30">
@@ -1225,7 +1226,7 @@ const App: React.FC = () => {
       {/* RIGHT HEADER BAR — Settings toolbar (slides right to left) */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-14 right-[104px] h-11 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-0 right-[152px] h-11 z-[70] transition-all duration-400 ease-in-out ${
           rightToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -1338,7 +1339,7 @@ const App: React.FC = () => {
       {/* CANVAS HEADER BAR — Canvas toolbar (slides right to left)   */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-14 right-[104px] h-11 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-0 left-0 right-[152px] h-11 z-[70] transition-all duration-400 ease-in-out ${
           canvasToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
