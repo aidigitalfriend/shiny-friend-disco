@@ -12,7 +12,7 @@ import Preview from './components/Preview';
 import CloudPreview from './components/CloudPreview';
 import CodeView from './components/CodeView';
 import ChatBox from './components/ChatBox';
-import CanvasNavDrawer from './components/CanvasNavDrawer';
+import AnalyticsDrawer from './components/AnalyticsDrawer';
 import Dashboard from './components/Dashboard';
 import Overlay from './components/Overlay';
 import DeployPanel from './components/DeployPanel';
@@ -90,7 +90,8 @@ const App: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [sidebarHighlight, setSidebarHighlight] = useState(false);
-  const [showNavDrawer, setShowNavDrawer] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
+  const [sessionStartTime] = useState(Date.now());
   const [genState, setGenState] = useState<GenerationState>({
     isGenerating: false,
     error: null,
@@ -1085,39 +1086,7 @@ const App: React.FC = () => {
     }
   };
 
-  // Navigation drawer handler
-  const handleNavigate = (action: string) => {
-    setShowNavDrawer(false);
 
-    switch (action) {
-      case 'workspace':
-        setActivePanel('workspace');
-        break;
-      case 'assistant':
-        setActivePanel('assistant');
-        break;
-      case 'dashboard':
-        setActivePanel('dashboard');
-        break;
-      case 'files':
-        setActivePanel('files');
-        break;
-      case 'tools':
-        setActivePanel('tools');
-        break;
-      case 'settings':
-        setActivePanel('settings');
-        break;
-      case 'templates':
-        setShowTemplatesModal(true);
-        break;
-      case 'main-app':
-        window.location.href = '/';
-        break;
-      default:
-        break;
-    }
-  };
 
   const savePhoto = () => {
     if (capturedImage) {
@@ -1340,19 +1309,7 @@ const App: React.FC = () => {
       <div className={`flex flex-1 overflow-hidden transition-opacity duration-300 ${isOverlayActive ? 'opacity-0' : 'opacity-100'}`} style={{ height: 'calc(100vh - 32px)', marginBottom: '32px' }}>
         {/* 1. Left Vertical Nav Bar - Neural Style */}
         <nav className={`w-16 ${isDarkMode ? 'bg-[#111]/95 border-gray-800/50' : 'bg-white border-gray-200'} backdrop-blur-md flex flex-col items-center shrink-0 z-[60] border-r relative`}>
-          {/* Hamburger Menu Button */}
-          <button
-            onClick={() => setShowNavDrawer(true)}
-            className={`w-full py-2 flex justify-center items-center border-b ${isDarkMode ? 'border-gray-800/50 hover:bg-cyan-500/10' : 'border-gray-200 hover:bg-cyan-500/5'} transition-all duration-300 group`}
-          >
-            <div className="relative">
-              <svg className={`w-5 h-5 ${isDarkMode ? 'text-cyan-400' : 'text-cyan-600'} group-hover:text-cyan-300 transition-colors`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-              {/* Glow effect on hover */}
-              <div className="absolute inset-0 bg-cyan-400/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-          </button>
+
 
           {/* Logo */}
           <div className={`py-3 border-b ${isDarkMode ? 'border-gray-800/50' : 'border-gray-200'} w-full flex justify-center`}>
@@ -1409,6 +1366,13 @@ const App: React.FC = () => {
               <button onClick={() => togglePanel('dashboard')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'dashboard' ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30 shadow-[0_0_10px_rgba(34,211,238,0.2)]' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`} title="Dashboard">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </button>
+
+              {/* Analytics */}
+              <button onClick={() => setShowAnalytics(true)} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20`} title="Analytics">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </button>
 
@@ -3081,12 +3045,11 @@ const App: React.FC = () => {
       {/* Hidden Canvas for photo capture */}
       <canvas ref={canvasRef} className="hidden" />
 
-      {/* Navigation Drawer */}
-      <CanvasNavDrawer
-        isOpen={showNavDrawer}
-        onClose={() => setShowNavDrawer(false)}
-        onNavigate={handleNavigate}
-        isDarkMode={isDarkMode}
+      <AnalyticsDrawer
+        isOpen={showAnalytics}
+        onClose={() => setShowAnalytics(false)}
+        sessionStartTime={sessionStartTime}
+        chatMessages={conversationHistory}
       />
 
       {/* Neural Link Footer */}

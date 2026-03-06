@@ -5,7 +5,6 @@ import {
   GenerationState,
   ChatMessage,
 } from '../types';
-import { trackCanvasUsage, trackCanvasProject } from '../components/CanvasNavDrawer';
 import { fetchWithCredentials } from '../fetchUtil';
 
 type ActivePanel = 'workspace' | 'assistant' | 'dashboard' | 'files' | 'tools' | 'settings' | 'history' | 'templates' | 'deploy' | null;
@@ -111,14 +110,6 @@ export function useGeneration(deps: UseGenerationDeps) {
         setCurrentApp(newApp);
         saveHistory([newApp, ...history].slice(0, 10));
 
-        trackCanvasUsage({
-          type: 'generation',
-          model: 'backend-selected',
-          provider: 'backend-selected',
-          credits: 1,
-          description: instruction.substring(0, 50)
-        });
-        trackCanvasProject({ name: newApp.name, creditsUsed: 1 });
       } else if (currentApp) {
         const updatedApp = {
           ...currentApp,
@@ -131,13 +122,6 @@ export function useGeneration(deps: UseGenerationDeps) {
           history.map((a) => (a.id === updatedApp.id ? updatedApp : a))
         );
 
-        trackCanvasUsage({
-          type: 'edit',
-          model: 'backend-selected',
-          provider: 'backend-selected',
-          credits: 1,
-          description: 'Edit: ' + instruction.substring(0, 40)
-        });
       }
 
       setGenState({ isGenerating: false, error: null, progressMessage: '' });

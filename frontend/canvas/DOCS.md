@@ -115,7 +115,6 @@ The frontend sends `POST /api/canvas/stream` and receives SSE events:
 | Component | File | Lines | Purpose |
 |-----------|------|-------|---------|
 | **Preview** | `Preview.tsx` | 1,018 | Sandpack-based live preview — HTML, React/JSX/TSX, Python execution. Sub-components: SandpackEditor, CodeExecutionPreview. Device frames (desktop/tablet/mobile) |
-| **CanvasNavDrawer** | `CanvasNavDrawer.tsx` | 1,231 | Full navigation drawer with all nav items, usage tracking (trackCanvasUsage), billing info, user profile |
 | **DeployPanel** | `DeployPanel.tsx` | 882 | Full deploy workflow — Vercel/Netlify/GitHub Pages/custom, environment config, build settings, deploy history |
 | **VideoPanel** | `VideoPanel.tsx` | 775 | AI video generation panel — prompt-based video creation, preview, download via fal.ai |
 | **Dashboard** | `Dashboard.tsx` | 649 | Analytics dashboard — project stats, usage metrics, recent activity, charts |
@@ -321,7 +320,6 @@ frontend/canvas-studio/                  (~15,074 lines source)
 ├── metadata.json                       7 lines — App metadata
 │
 ├── components/                      (8,323 lines — 21 files)
-│   ├── CanvasNavDrawer.tsx            1,231 — Navigation drawer + usage tracking
 │   ├── Preview.tsx                    1,018 — Sandpack live preview + device frames
 │   ├── DeployPanel.tsx                  882 — Multi-provider deployment workflow
 │   ├── VideoPanel.tsx                   775 — AI video generation (fal.ai)
