@@ -495,10 +495,10 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('[Hosting] Dashboard error:', error.message, error.code || '', error.meta || '');
+    console.error('[Hosting] Dashboard error:', error.message, error.code || '', error.meta || '', error.stack?.slice(0, 500));
     res
       .status(500)
-      .json({ success: false, error: 'Failed to load dashboard data' });
+      .json({ success: false, error: 'Failed to load dashboard data', detail: error.message });
   }
 });
 
