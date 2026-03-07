@@ -1671,34 +1671,6 @@ const App: React.FC = () => {
             </button>
           </div>
 
-          {/* Device Frames */}
-          <div className="flex items-center gap-1 bg-white/[0.02] p-1 rounded-lg border border-white/[0.04]">
-            <button
-              onClick={() => setViewMode('desktop')}
-              className={`p-1.5 rounded-md transition-all ${viewMode === 'desktop' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
-              title="Desktop"
-            >
-              <Monitor className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setViewMode('tablet')}
-              className={`p-1.5 rounded-md transition-all ${viewMode === 'tablet' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
-              title="Tablet"
-            >
-              <Tablet className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setViewMode('mobile')}
-              className={`p-1.5 rounded-md transition-all ${viewMode === 'mobile' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
-              title="Mobile"
-            >
-              <Smartphone className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Divider */}
-          <div className="w-px h-6 bg-white/[0.06]" />
-
           {/* Terminal Toggle */}
           <button
             onClick={() => setBottomPanelOpen((prev) => !prev)}
@@ -1824,7 +1796,7 @@ const App: React.FC = () => {
       {/* ============================================================ */}
       {/* MAIN BODY — Full screen with optional side panels */}
       {/* ============================================================ */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      <div className={`flex-1 flex min-h-0 overflow-hidden transition-[padding] duration-300 ${leftToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'pt-14' : ''}`}>
         {/* LEFT PANEL — Opens when a tab is selected from left header bar */}
         <aside
           className={`shrink-0 flex flex-col bg-[#0d0d0d]/95 backdrop-blur-xl border-r border-white/[0.06] transition-all duration-300 ease-in-out overflow-hidden ${
