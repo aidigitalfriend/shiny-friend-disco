@@ -55,6 +55,18 @@ import {
   Loader2,
   UserPlus,
   Paintbrush,
+  GitBranch,
+  Package,
+  Lock,
+  Search,
+  AlertTriangle,
+  Terminal as TerminalIcon,
+  Wand2,
+  Receipt,
+  BarChart3,
+  Globe,
+  RotateCcw,
+  Zap,
 } from 'lucide-react';
 import BuildPanel from './components/editor/BuildPanel';
 import AssetBrowser from './components/sidebar/AssetBrowser';
@@ -63,6 +75,36 @@ import MonitoringDashboard from './components/deploy/MonitoringDashboard';
 import AgentPanel from './components/sidebar/AgentPanel';
 import VideoEditorPanel from './components/video/VideoEditorPanel';
 import AnalyticsDrawer from './components/AnalyticsDrawer';
+
+// ── Previously unused components — now wired ──
+import { default as ToastContainer, toast } from './components/shared/Toast';
+import PlanStatusBar from './components/PlanStatusBar';
+import CodeView from './components/CodeView';
+import EditorTabs from './components/editor/EditorTabs';
+import EditorStatusBar from './components/editor/EditorStatusBar';
+import EditorSettings from './components/editor/EditorSettings';
+import ProblemPanel from './components/editor/ProblemPanel';
+import SearchReplace from './components/editor/SearchReplace';
+import TerminalManager from './components/editor/TerminalManager';
+import DeviceFrames from './components/preview/DeviceFrames';
+import PreviewToolbar from './components/preview/PreviewToolbar';
+import ConsolePanel from './components/preview/ConsolePanel';
+import NetworkPanel, { type NetworkRequest } from './components/preview/NetworkPanel';
+import AIAutofix from './components/ai/AIAutofix';
+import AIExplain from './components/ai/AIExplain';
+import AIRefactor, { type RefactorSuggestion } from './components/ai/AIRefactor';
+import AITestWriter, { type GeneratedTest } from './components/ai/AITestWriter';
+import GitPanel from './components/sidebar/GitPanel';
+import DependenciesPanel from './components/sidebar/DependenciesPanel';
+import EnvironmentVars from './components/sidebar/EnvironmentVars';
+import HistoryPanel, { type HistoryEntry } from './components/sidebar/HistoryPanel';
+import DeployStatus from './components/deploy/DeployStatus';
+import DomainManager from './components/deploy/DomainManager';
+import HostingDashboard from './components/deploy/HostingDashboard';
+import RollbackPanel from './components/deploy/RollbackPanel';
+import InvoiceHistory from './components/billing/InvoiceHistory';
+import UsageDashboard from './components/billing/UsageDashboard';
+import { useEditorSettingsStore } from './stores/editorStore';
 
 // Preview view mode type (separate from legacy ViewMode)
 type PreviewViewMode = 'desktop' | 'tablet' | 'mobile' | 'code' | 'split';
@@ -78,13 +120,23 @@ type SidebarTab =
   | 'database'
   | 'monitor'
   | 'agent'
-  | 'video';
+  | 'video'
+  | 'ai'
+  | 'git'
+  | 'deps'
+  | 'env'
+  | 'search'
+  | 'billing';
+
+type BottomPanelTab = 'terminal' | 'problems' | 'console' | 'network';
+type AiSubTab = 'autofix' | 'explain' | 'refactor' | 'tests';
+type BillingSubTab = 'usage' | 'invoices';
 
 // Hardcoded to Anthropic — backend handles model selection and fallback automatically
 const DEFAULT_MODEL: ModelOption = {
   id: 'claude-sonnet-4-20250514',
   name: 'Claude Sonnet',
-  provider: 'anthropic',
+  provider: 'Anthropic',
   description: 'Best quality code generation.',
 };
 
@@ -201,6 +253,70 @@ const App: React.FC = () => {
   const [showAnalytics, setShowAnalytics] = useState(false);
   const sessionStartTimeRef = useRef<number>(Date.now());
 
+  // ── Bottom panel state ──
+  const [bottomPanelOpen, setBottomPanelOpen] = useState(false);
+  const [bottomPanelTab, setBottomPanelTab] = useState<BottomPanelTab>('terminal');
+
+  // ── Editor settings modal ──
+  const [showEditorSettings, setShowEditorSettings] = useState(false);
+
+  // ── AI tools sub-tab ──
+  const [aiSubTab, setAiSubTab] = useState<AiSubTab>('autofix');
+  const [codeErrors, setCodeErrors] = useState<Array<{id: string; file: string; line: number; column: number; message: string; severity: 'error' | 'warning'; fixable: boolean; suggestedFix?: string}>>([]);
+  const [refactorSuggestions, setRefactorSuggestions] = useState<RefactorSuggestion[]>([]);
+  const [generatedTests, setGeneratedTests] = useState<GeneratedTest[]>([]);
+  const [aiExplanation, setAiExplanation] = useState<{summary: string; detailed: string; complexity?: string; suggestions?: string[]; relatedConcepts?: string[]} | undefined>(undefined);
+  const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
+
+  // ── Preview panel controls ──
+  const [previewZoom, setPreviewZoom] = useState(100);
+  const [showConsole, setShowConsole] = useState(false);
+  const [showNetwork, setShowNetwork] = useState(false);
+  const [consoleEntries, setConsoleEntries] = useState<Array<{id: string; level: 'log' | 'warn' | 'error' | 'info' | 'debug'; message: string; timestamp: number; source?: string; line?: number}>>([]);
+  const [networkRequests, setNetworkRequests] = useState<NetworkRequest[]>([]);
+  const previewIframeRef = useRef<HTMLIFrameElement | null>(null);
+
+  // ── Git panel state ──
+  const [gitBranch] = useState('main');
+  const [gitFiles, setGitFiles] = useState<Array<{path: string; status: 'modified' | 'added' | 'deleted' | 'renamed' | 'untracked'; staged: boolean; additions?: number; deletions?: number}>>([]);
+  const [gitCommits, setGitCommits] = useState<Array<{id: string; message: string; author: string; date: string; hash: string}>>([]);
+
+  // ── Dependencies state ──
+  const [dependencies, setDependencies] = useState<Array<{name: string; version: string; latestVersion?: string; isDev: boolean; description?: string; hasUpdate?: boolean}>>([]);
+  const [isInstallingDep, setIsInstallingDep] = useState(false);
+
+  // ── Environment variables ──
+  const [envVars, setEnvVars] = useState<Array<{key: string; value: string; isSecret: boolean; description?: string}>>([]);
+
+  // ── Billing sub-tab ──
+  const [billingSubTab, setBillingSubTab] = useState<BillingSubTab>('usage');
+  const [invoices, setInvoices] = useState<Array<{id: string; date: string; amount: number; currency: string; status: 'paid' | 'pending' | 'failed' | 'refunded'; description: string; pdfUrl?: string; paymentMethod?: string}>>([]);
+  const [usageMetrics, setUsageMetrics] = useState<Array<{label: string; used: number; limit: number; unit: string; icon: 'tokens' | 'generations' | 'storage' | 'compute'; resetDate?: string}>>([
+    { label: 'AI Generations', used: 0, limit: 100, unit: 'requests', icon: 'generations' },
+    { label: 'Token Usage', used: 0, limit: 500000, unit: 'tokens', icon: 'tokens' },
+    { label: 'Storage', used: 0, limit: 1024, unit: 'MB', icon: 'storage' },
+    { label: 'Compute Time', used: 0, limit: 60, unit: 'minutes', icon: 'compute' },
+  ]);
+
+  // ── Deploy sub-panels ──
+  const [deploySteps, setDeploySteps] = useState<Array<{id: string; label: string; status: 'pending' | 'running' | 'success' | 'error' | 'skipped'; duration?: number; error?: string}>>([]);
+  const [domains, setDomains] = useState<Array<{id: string; domain: string; sslStatus: 'active' | 'pending' | 'error' | 'none'; dnsStatus: 'verified' | 'pending' | 'error'; isPrimary: boolean; addedAt: string}>>([]);
+  const [deployVersions, setDeployVersions] = useState<Array<{id: string; version: string; commitHash?: string; commitMessage?: string; deployedAt: string; deployedBy: string; url?: string; isCurrent: boolean; status: 'active' | 'superseded' | 'failed'; size?: number}>>([]);
+  const [hostingStats, setHostingStats] = useState({
+    totalRequests: { label: 'Total Requests', value: '0', change: '+0%' },
+    bandwidth: { label: 'Bandwidth', value: '0 MB', change: '+0%' },
+    avgResponseTime: { label: 'Avg Response', value: '0ms', change: '+0%' },
+    uniqueVisitors: { label: 'Visitors', value: '0', change: '+0%' },
+    uptimePercent: { label: 'Uptime', value: '100%', change: '+0%' },
+    errorRate: { label: 'Error Rate', value: '0%', change: '+0%' },
+  });
+
+  // ── History entries for HistoryPanel ──
+  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
+
+  // ── Editor settings store ──
+  const editorSettingsStore = useEditorSettingsStore();
+
   // Auth & plan are handled by useAuth hook above — no inline effect needed
 
   // Load apps from database
@@ -246,6 +362,83 @@ const App: React.FC = () => {
     };
     return editorBridge.onFileChange(handleFileChange);
   }, [editorMode, currentApp]);
+
+  // Sync history → HistoryPanel entries
+  useEffect(() => {
+    setHistoryEntries(
+      history.map((app) => ({
+        id: app.id,
+        action: 'generate' as const,
+        title: app.name,
+        description: app.prompt,
+        prompt: app.prompt,
+        timestamp: app.timestamp,
+        filesChanged: editorBridge.getAllFilePaths() || ['index.html'],
+        isBookmarked: false,
+      }))
+    );
+  }, [history]);
+
+  // Sync files → git panel (track modified files)
+  useEffect(() => {
+    if (currentApp) {
+      const paths = editorBridge.getAllFilePaths();
+      setGitFiles(
+        paths.map((p) => ({
+          path: p,
+          status: 'modified' as const,
+          staged: false,
+          additions: 0,
+          deletions: 0,
+        }))
+      );
+    }
+  }, [projectFiles, currentApp]);
+
+  // Sync active file to editor tabs
+  useEffect(() => {
+    if (activeFilePath) {
+      const name = activeFilePath.split('/').pop() || activeFilePath;
+      editorSettingsStore.openTab(activeFilePath, name, currentLanguage);
+    }
+  }, [activeFilePath]);
+
+  // Listen for iframe console messages
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'console') {
+        setConsoleEntries((prev) => [
+          ...prev,
+          {
+            id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            level: event.data.level || 'log',
+            message: String(event.data.message || ''),
+            timestamp: Date.now(),
+            source: event.data.source,
+            line: event.data.line,
+          },
+        ]);
+      }
+      if (event.data?.type === 'network') {
+        setNetworkRequests((prev) => [
+          ...prev,
+          {
+            id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            method: event.data.method || 'GET',
+            url: event.data.url || '',
+            status: event.data.status || 0,
+            requestStatus: event.data.status >= 400 ? 'error' : 'success',
+            size: event.data.size,
+            time: event.data.time,
+            type: event.data.resourceType || 'fetch',
+            timestamp: Date.now(),
+          },
+        ]);
+      }
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
 
   // Sidebar discovery animation - runs once on first load
   // Persisted to DB via /api/user/preferences/ui-flags (ZERO localStorage)
@@ -874,6 +1067,167 @@ const App: React.FC = () => {
     setActivePanel('workspace');
   };
 
+  // ── AI Tool Handlers ──
+  const handleAIAutofix = async (errorId: string) => {
+    const error = codeErrors.find((e) => e.id === errorId);
+    if (!error || !error.suggestedFix) return;
+    const filePath = error.file.startsWith('/') ? error.file : `/${error.file}`;
+    const file = editorBridge.getFile(filePath);
+    if (file) {
+      editorBridge.updateFile(filePath, error.suggestedFix);
+      setProjectFiles(editorBridge.getProjectTree());
+      setCodeErrors((prev) => prev.filter((e) => e.id !== errorId));
+      toast.success(`Fixed error in ${error.file}`);
+    }
+  };
+
+  const handleAIFixAll = async () => {
+    const fixable = codeErrors.filter((e) => e.fixable && e.suggestedFix);
+    for (const error of fixable) {
+      await handleAIAutofix(error.id);
+    }
+    toast.success(`Fixed ${fixable.length} errors`);
+  };
+
+  const handleAIExplain = async (code: string) => {
+    setIsAiAnalyzing(true);
+    try {
+      const res = await fetch('/api/canvas/agent-stream', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: `Explain this code concisely:\n\n${code}`, source: 'canvas-studio', provider: 'anthropic' }),
+      });
+      if (res.ok) {
+        const reader = res.body?.getReader();
+        const decoder = new TextDecoder();
+        let text = '';
+        if (reader) {
+          let buf = '';
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop() || '';
+            for (const line of lines) {
+              if (!line.startsWith('data: ')) continue;
+              const d = line.slice(6);
+              if (d === '[DONE]') continue;
+              try { const ev = JSON.parse(d); if (ev.token) text += ev.token; } catch {}
+            }
+          }
+        }
+        setAiExplanation({ summary: text.slice(0, 200), detailed: text });
+      }
+    } catch { toast.error('Failed to explain code'); }
+    setIsAiAnalyzing(false);
+  };
+
+  const handleAIRefactorApply = async (id: string) => {
+    const suggestion = refactorSuggestions.find((s) => s.id === id);
+    if (!suggestion) return;
+    const filePath = suggestion.file.startsWith('/') ? suggestion.file : `/${suggestion.file}`;
+    editorBridge.updateFile(filePath, suggestion.refactoredCode);
+    setProjectFiles(editorBridge.getProjectTree());
+    setRefactorSuggestions((prev) => prev.filter((s) => s.id !== id));
+    toast.success(`Applied refactoring: ${suggestion.title}`);
+  };
+
+  const handleAIRefactorRefresh = async () => {
+    if (!currentApp?.code) return;
+    setIsAiAnalyzing(true);
+    try {
+      const res = await fetch('/api/canvas/agent-stream', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: `Analyze this code and suggest refactoring improvements. Return JSON array of suggestions with fields: type, title, description, originalCode, refactoredCode, impact.\n\nCode:\n${currentApp.code.slice(0, 3000)}`, source: 'canvas-studio', provider: 'anthropic' }),
+      });
+      if (res.ok) {
+        const reader = res.body?.getReader();
+        const decoder = new TextDecoder();
+        let text = '';
+        if (reader) {
+          let buf = '';
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop() || '';
+            for (const line of lines) {
+              if (!line.startsWith('data: ')) continue;
+              const d = line.slice(6);
+              if (d === '[DONE]') continue;
+              try { const ev = JSON.parse(d); if (ev.token) text += ev.token; } catch {}
+            }
+          }
+        }
+        // Try to parse suggestions from AI response
+        try {
+          const jsonMatch = text.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            setRefactorSuggestions(parsed.map((s: any, i: number) => ({
+              id: `refactor-${i}`,
+              type: s.type || 'optimize',
+              title: s.title || 'Suggestion',
+              description: s.description || '',
+              file: activeFilePath || '/index.html',
+              lineRange: [1, 10] as [number, number],
+              originalCode: s.originalCode || '',
+              refactoredCode: s.refactoredCode || '',
+              impact: s.impact || 'medium',
+            })));
+          }
+        } catch { /* Could not parse suggestions */ }
+      }
+    } catch { toast.error('Failed to analyze code'); }
+    setIsAiAnalyzing(false);
+  };
+
+  const handleGenerateTests = (code: string, framework: string, type: string) => {
+    setIsAiAnalyzing(true);
+    fetch('/api/canvas/agent-stream', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: `Write ${type} tests using ${framework} for this code:\n\n${code}`, source: 'canvas-studio', provider: 'anthropic' }),
+    }).then(async (res) => {
+      if (res.ok) {
+        const reader = res.body?.getReader();
+        const decoder = new TextDecoder();
+        let text = '';
+        if (reader) {
+          let buf = '';
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop() || '';
+            for (const line of lines) {
+              if (!line.startsWith('data: ')) continue;
+              const d = line.slice(6);
+              if (d === '[DONE]') continue;
+              try { const ev = JSON.parse(d); if (ev.token) text += ev.token; } catch {}
+            }
+          }
+        }
+        setGeneratedTests([{
+          id: `test-${Date.now()}`,
+          name: `${type} test`,
+          code: text,
+          type: type as GeneratedTest['type'],
+          framework: framework as GeneratedTest['framework'],
+          status: 'pending',
+        }]);
+      }
+    }).catch(() => toast.error('Failed to generate tests'))
+    .finally(() => setIsAiAnalyzing(false));
+  };
+
   // Get language-specific system prompt addition
   const getLanguagePromptAddition = (lang: ProgrammingLanguage): string => {
     const languagePrompts: Partial<Record<ProgrammingLanguage, string>> = {
@@ -1178,6 +1532,12 @@ const App: React.FC = () => {
             { id: 'monitor' as SidebarTab, label: 'Monitor', icon: Activity },
             { id: 'agent' as SidebarTab, label: 'Agent', icon: Bot },
             { id: 'video' as SidebarTab, label: 'Video', icon: Film },
+            { id: 'ai' as SidebarTab, label: 'AI', icon: Wand2 },
+            { id: 'git' as SidebarTab, label: 'Git', icon: GitBranch },
+            { id: 'deps' as SidebarTab, label: 'Deps', icon: Package },
+            { id: 'env' as SidebarTab, label: 'Env', icon: Lock },
+            { id: 'search' as SidebarTab, label: 'Search', icon: Search },
+            { id: 'billing' as SidebarTab, label: 'Billing', icon: Receipt },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -1335,6 +1695,27 @@ const App: React.FC = () => {
               <Smartphone className="w-4 h-4" />
             </button>
           </div>
+
+          {/* Divider */}
+          <div className="w-px h-6 bg-white/[0.06]" />
+
+          {/* Terminal Toggle */}
+          <button
+            onClick={() => setBottomPanelOpen((prev) => !prev)}
+            className={`p-2 rounded-lg transition-all ${bottomPanelOpen ? 'bg-violet-500/20 text-violet-300' : 'text-gray-400 hover:text-violet-300 hover:bg-violet-500/10'}`}
+            title="Toggle Terminal"
+          >
+            <TerminalIcon className="w-4 h-4" />
+          </button>
+
+          {/* Editor Settings */}
+          <button
+            onClick={() => setShowEditorSettings(true)}
+            className="p-2 rounded-lg text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
+            title="Editor Settings"
+          >
+            <Settings className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
@@ -1380,6 +1761,32 @@ const App: React.FC = () => {
 
           {/* Spacer */}
           <div className="flex-1" />
+
+          {/* Hosting Dashboard */}
+          <button
+            onClick={() => {
+              setSidebarTab('monitor');
+              setLeftPanelOpen(true);
+              setCanvasToolbarOpen(false);
+            }}
+            className="px-3 py-2 bg-[#111] border border-white/[0.08] text-gray-400 text-xs font-bold rounded-lg hover:border-violet-500/30 hover:text-violet-300 transition-all active:scale-95 flex items-center gap-1.5"
+            title="Hosting Dashboard"
+          >
+            <Globe className="w-3.5 h-3.5" />
+            HOSTING
+          </button>
+
+          {/* Rollback */}
+          <button
+            onClick={() => {
+              toast.info('Rollback panel — deploy history will appear after your first deploy');
+            }}
+            className="px-3 py-2 bg-[#111] border border-white/[0.08] text-gray-400 text-xs font-bold rounded-lg hover:border-orange-500/30 hover:text-orange-300 transition-all active:scale-95 flex items-center gap-1.5"
+            title="Rollback Deployments"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            ROLLBACK
+          </button>
 
           {/* Analytics Button */}
           <button
@@ -1458,8 +1865,26 @@ const App: React.FC = () => {
                 {sidebarTab === 'video' && (
                   <Film className="w-3.5 h-3.5 text-violet-400" />
                 )}
+                {sidebarTab === 'ai' && (
+                  <Wand2 className="w-3.5 h-3.5 text-violet-400" />
+                )}
+                {sidebarTab === 'git' && (
+                  <GitBranch className="w-3.5 h-3.5 text-violet-400" />
+                )}
+                {sidebarTab === 'deps' && (
+                  <Package className="w-3.5 h-3.5 text-violet-400" />
+                )}
+                {sidebarTab === 'env' && (
+                  <Lock className="w-3.5 h-3.5 text-violet-400" />
+                )}
+                {sidebarTab === 'search' && (
+                  <Search className="w-3.5 h-3.5 text-violet-400" />
+                )}
+                {sidebarTab === 'billing' && (
+                  <Receipt className="w-3.5 h-3.5 text-violet-400" />
+                )}
                 <span className="text-xs font-semibold text-gray-200 capitalize">
-                  {sidebarTab === 'database' ? 'Database' : sidebarTab}
+                  {sidebarTab === 'database' ? 'Database' : sidebarTab === 'deps' ? 'Dependencies' : sidebarTab === 'env' ? 'Environment' : sidebarTab === 'ai' ? 'AI Tools' : sidebarTab}
                 </span>
               </div>
               <div className="flex items-center gap-1">
@@ -1552,34 +1977,23 @@ const App: React.FC = () => {
                 </div>
               )}
               {sidebarTab === 'history' && (
-                <div className="flex-1 overflow-y-auto p-3 custom-scrollbar">
-                  {isLoadingHistory ? (
-                    <div className="flex items-center justify-center py-12">
-                      <div className="w-6 h-6 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-                    </div>
-                  ) : history.length > 0 ? (
-                    <div className="space-y-1.5">
-                      {history.map((app) => (
-                        <button
-                          key={app.id}
-                          onClick={() => setCurrentApp(app)}
-                          className={`w-full text-left px-3 py-2.5 text-xs rounded-lg transition-all border ${currentApp?.id === app.id ? 'bg-violet-500/15 border-violet-500/30 text-violet-300' : 'bg-white/[0.02] text-gray-400 border-white/[0.06] hover:border-violet-500/20 hover:bg-violet-500/5'}`}
-                        >
-                          <div className="font-semibold mb-0.5 truncate">
-                            {app.name}
-                          </div>
-                          <div className="text-[10px] opacity-50">
-                            {new Date(app.timestamp).toLocaleString()}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-12 text-gray-500 text-xs">
-                      <Clock className="w-8 h-8 mx-auto mb-3 opacity-30" />
-                      <p>No history yet</p>
-                    </div>
-                  )}
+                <div className="flex-1 overflow-hidden">
+                  <HistoryPanel
+                    entries={historyEntries}
+                    onRestore={(entry) => {
+                      const app = history.find((a) => a.id === entry.id);
+                      if (app) setCurrentApp(app);
+                    }}
+                    onPreview={(entry) => {
+                      const app = history.find((a) => a.id === entry.id);
+                      if (app) setCurrentApp(app);
+                    }}
+                    onBookmark={(id) => {
+                      setHistoryEntries((prev) =>
+                        prev.map((e) => e.id === id ? { ...e, isBookmarked: !e.isBookmarked } : e)
+                      );
+                    }}
+                  />
                 </div>
               )}
               {sidebarTab === 'build' && (
@@ -1626,6 +2040,244 @@ const App: React.FC = () => {
                   <VideoEditorPanel />
                 </div>
               )}
+
+              {/* ── AI Tools Panel ── */}
+              {sidebarTab === 'ai' && (
+                <div className="flex-1 overflow-hidden flex flex-col">
+                  {/* AI sub-tabs */}
+                  <div className="flex border-b border-white/[0.06] shrink-0">
+                    {([
+                      { id: 'autofix' as AiSubTab, label: 'Autofix', icon: Zap },
+                      { id: 'explain' as AiSubTab, label: 'Explain', icon: MessageSquare },
+                      { id: 'refactor' as AiSubTab, label: 'Refactor', icon: Wand2 },
+                      { id: 'tests' as AiSubTab, label: 'Tests', icon: CheckCircle },
+                    ] as const).map((tab) => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setAiSubTab(tab.id)}
+                        className={`flex-1 px-2 py-2 text-[10px] font-medium transition-all ${
+                          aiSubTab === tab.id
+                            ? 'text-violet-300 border-b-2 border-violet-500'
+                            : 'text-gray-500 hover:text-gray-300'
+                        }`}
+                      >
+                        <tab.icon className="w-3 h-3 mx-auto mb-0.5" />
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex-1 overflow-hidden">
+                    {aiSubTab === 'autofix' && (
+                      <AIAutofix
+                        errors={codeErrors}
+                        onFix={handleAIAutofix}
+                        onFixAll={handleAIFixAll}
+                        onNavigate={(file, line) => {
+                          setActiveFilePath(file.startsWith('/') ? file : `/${file}`);
+                          setViewMode('code');
+                        }}
+                        isAnalyzing={isAiAnalyzing}
+                      />
+                    )}
+                    {aiSubTab === 'explain' && (
+                      <AIExplain
+                        selectedCode={activeFilePath ? editorBridge.getFile(activeFilePath)?.content?.slice(0, 500) : undefined}
+                        selectedFile={activeFilePath || undefined}
+                        explanation={aiExplanation}
+                        isLoading={isAiAnalyzing}
+                        onExplain={handleAIExplain}
+                      />
+                    )}
+                    {aiSubTab === 'refactor' && (
+                      <AIRefactor
+                        suggestions={refactorSuggestions}
+                        onApply={handleAIRefactorApply}
+                        onDismiss={(id) => setRefactorSuggestions((prev) => prev.filter((s) => s.id !== id))}
+                        onRefresh={handleAIRefactorRefresh}
+                        onNavigate={(file, line) => {
+                          setActiveFilePath(file.startsWith('/') ? file : `/${file}`);
+                          setViewMode('code');
+                        }}
+                        isAnalyzing={isAiAnalyzing}
+                      />
+                    )}
+                    {aiSubTab === 'tests' && (
+                      <AITestWriter
+                        selectedCode={activeFilePath ? editorBridge.getFile(activeFilePath)?.content : undefined}
+                        selectedFile={activeFilePath || undefined}
+                        tests={generatedTests}
+                        onGenerate={handleGenerateTests}
+                        onRunTest={(id) => toast.info('Test runner connected — run tests in terminal')}
+                        onRunAll={() => toast.info('Run all tests in terminal')}
+                        onCopyTest={(code) => {
+                          navigator.clipboard.writeText(code);
+                          toast.success('Test code copied!');
+                        }}
+                        onAddToProject={(test) => {
+                          const testPath = `/tests/${test.name.replace(/\s+/g, '-')}.test.ts`;
+                          editorBridge.createFile(testPath, test.code);
+                          setProjectFiles(editorBridge.getProjectTree());
+                          toast.success(`Added ${testPath}`);
+                        }}
+                        isGenerating={isAiAnalyzing}
+                      />
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* ── Git Panel ── */}
+              {sidebarTab === 'git' && (
+                <div className="flex-1 overflow-hidden">
+                  <GitPanel
+                    branch={gitBranch}
+                    files={gitFiles}
+                    commits={gitCommits}
+                    onStage={(path) => setGitFiles((prev) => prev.map((f) => f.path === path ? { ...f, staged: true } : f))}
+                    onUnstage={(path) => setGitFiles((prev) => prev.map((f) => f.path === path ? { ...f, staged: false } : f))}
+                    onStageAll={() => setGitFiles((prev) => prev.map((f) => ({ ...f, staged: true })))}
+                    onUnstageAll={() => setGitFiles((prev) => prev.map((f) => ({ ...f, staged: false })))}
+                    onCommit={(message) => {
+                      const staged = gitFiles.filter((f) => f.staged);
+                      if (staged.length === 0) { toast.warning('No staged files'); return; }
+                      setGitCommits((prev) => [{
+                        id: `c-${Date.now()}`,
+                        message,
+                        author: authUser?.name || 'You',
+                        date: new Date().toISOString(),
+                        hash: Date.now().toString(36).slice(-7),
+                      }, ...prev]);
+                      setGitFiles((prev) => prev.filter((f) => !f.staged));
+                      toast.success(`Committed ${staged.length} file(s)`);
+                    }}
+                    onDiscard={(path) => setGitFiles((prev) => prev.filter((f) => f.path !== path))}
+                    onPush={() => toast.info('Push to remote (coming soon)')}
+                    onPull={() => toast.info('Pull from remote (coming soon)')}
+                  />
+                </div>
+              )}
+
+              {/* ── Dependencies Panel ── */}
+              {sidebarTab === 'deps' && (
+                <div className="flex-1 overflow-hidden">
+                  <DependenciesPanel
+                    dependencies={dependencies}
+                    onAdd={(name, isDev) => {
+                      setDependencies((prev) => [...prev, { name, version: 'latest', isDev, description: '' }]);
+                      toast.success(`Added ${name}`);
+                    }}
+                    onRemove={(name) => {
+                      setDependencies((prev) => prev.filter((d) => d.name !== name));
+                      toast.success(`Removed ${name}`);
+                    }}
+                    onUpdate={(name) => {
+                      setDependencies((prev) => prev.map((d) => d.name === name ? { ...d, hasUpdate: false, version: d.latestVersion || d.version } : d));
+                      toast.success(`Updated ${name}`);
+                    }}
+                    onUpdateAll={() => {
+                      setDependencies((prev) => prev.map((d) => ({ ...d, hasUpdate: false, version: d.latestVersion || d.version })));
+                      toast.success('All dependencies updated');
+                    }}
+                    isInstalling={isInstallingDep}
+                  />
+                </div>
+              )}
+
+              {/* ── Environment Variables ── */}
+              {sidebarTab === 'env' && (
+                <div className="flex-1 overflow-hidden">
+                  <EnvironmentVars
+                    variables={envVars}
+                    onChange={(vars) => setEnvVars(vars)}
+                  />
+                </div>
+              )}
+
+              {/* ── Search & Replace ── */}
+              {sidebarTab === 'search' && (
+                <div className="flex-1 overflow-hidden">
+                  <SearchReplace
+                    onSearch={(query, flags) => {
+                      const allPaths = editorBridge.getAllFilePaths();
+                      const results: string[] = [];
+                      allPaths.forEach((p) => {
+                        const file = editorBridge.getFile(p);
+                        if (file?.content?.includes(query)) {
+                          results.push(p);
+                        }
+                      });
+                      if (results.length > 0) toast.info(`Found in ${results.length} file(s)`);
+                      else toast.info('No results found');
+                    }}
+                    onReplace={(search, replace) => {
+                      if (activeFilePath) {
+                        const file = editorBridge.getFile(activeFilePath);
+                        if (file?.content) {
+                          editorBridge.updateFile(activeFilePath, file.content.replace(search, replace));
+                          setProjectFiles(editorBridge.getProjectTree());
+                          toast.success('Replaced in current file');
+                        }
+                      }
+                    }}
+                    onReplaceAll={(search, replace) => {
+                      const allPaths = editorBridge.getAllFilePaths();
+                      let count = 0;
+                      allPaths.forEach((p) => {
+                        const file = editorBridge.getFile(p);
+                        if (file?.content?.includes(search)) {
+                          editorBridge.updateFile(p, file.content.replaceAll(search, replace));
+                          count++;
+                        }
+                      });
+                      setProjectFiles(editorBridge.getProjectTree());
+                      toast.success(`Replaced in ${count} file(s)`);
+                    }}
+                    onNavigateResult={(file, line, column) => {
+                      setActiveFilePath(file.startsWith('/') ? file : `/${file}`);
+                      setViewMode('code');
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* ── Billing Panel ── */}
+              {sidebarTab === 'billing' && (
+                <div className="flex-1 overflow-hidden flex flex-col">
+                  <div className="flex border-b border-white/[0.06] shrink-0">
+                    <button
+                      onClick={() => setBillingSubTab('usage')}
+                      className={`flex-1 px-3 py-2 text-xs font-medium transition-all ${billingSubTab === 'usage' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                    >
+                      <BarChart3 className="w-3 h-3 inline mr-1" />
+                      Usage
+                    </button>
+                    <button
+                      onClick={() => setBillingSubTab('invoices')}
+                      className={`flex-1 px-3 py-2 text-xs font-medium transition-all ${billingSubTab === 'invoices' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                    >
+                      <Receipt className="w-3 h-3 inline mr-1" />
+                      Invoices
+                    </button>
+                  </div>
+                  <div className="flex-1 overflow-hidden">
+                    {billingSubTab === 'usage' && (
+                      <UsageDashboard
+                        metrics={usageMetrics}
+                        plan={activePlan?.type || 'Free'}
+                        billingCycle="monthly"
+                        onUpgrade={() => setShowPricingPaywall(true)}
+                      />
+                    )}
+                    {billingSubTab === 'invoices' && (
+                      <InvoiceHistory
+                        invoices={invoices}
+                        onDownload={(id) => toast.info('Download invoice (coming soon)')}
+                        onViewDetails={(id) => toast.info('View invoice details (coming soon)')}
+                      />
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Panel Footer */}
@@ -1658,12 +2310,109 @@ const App: React.FC = () => {
               </p>
             </div>
           )}
-          <div className="h-full">
+          <div className="h-full flex flex-col">
             {editorMode === 'edit' &&
             (viewMode === 'code' || viewMode === 'split') ? (
-              <div className="h-full flex">
-                {viewMode === 'split' && (
-                  <div className="w-1/2 border-r border-white/[0.06]">
+              <div className="flex-1 flex flex-col min-h-0">
+                {/* Editor Tabs */}
+                <EditorTabs
+                  onTabSelect={(path) => {
+                    setActiveFilePath(path);
+                  }}
+                  onTabClose={(path) => {
+                    editorSettingsStore.closeTab(path);
+                    if (activeFilePath === path) {
+                      const tabs = editorSettingsStore.tabs;
+                      const remaining = tabs.filter((t) => t.path !== path);
+                      setActiveFilePath(remaining[0]?.path || null);
+                    }
+                  }}
+                />
+                <div className="flex-1 flex min-h-0">
+                  {viewMode === 'split' && (
+                    <div className="w-1/2 border-r border-white/[0.06]">
+                      <SandpackPreview
+                        code={currentApp?.code || ''}
+                        language={
+                          ['react', 'nextjs'].includes(currentLanguage)
+                            ? 'react'
+                            : 'html'
+                        }
+                        viewMode="desktop"
+                        onViewModeChange={setViewMode}
+                        onCodeChange={(newCode) => {
+                          if (currentApp) {
+                            const updatedApp = { ...currentApp, code: newCode };
+                            setCurrentApp(updatedApp);
+                            saveApp(updatedApp, false);
+                          }
+                        }}
+                      />
+                    </div>
+                  )}
+                  <div className={viewMode === 'split' ? 'w-1/2' : 'w-full'}>
+                    <CodeEditor
+                      filePath={activeFilePath || '/index.html'}
+                      darkMode={true}
+                      onSave={(content) => {
+                        if (activeFilePath) {
+                          editorBridge.updateFile(activeFilePath, content);
+                          const newCode = editorBridge.toCode();
+                          if (currentApp) {
+                            const updatedApp = { ...currentApp, code: newCode };
+                            setCurrentApp(updatedApp);
+                            saveApp(updatedApp, false);
+                          }
+                        }
+                      }}
+                      onChange={() => {}}
+                    />
+                  </div>
+                </div>
+                {/* Editor Status Bar */}
+                <EditorStatusBar
+                  language={currentLanguage}
+                  encoding="UTF-8"
+                  gitBranch={gitBranch}
+                  gitStatus={gitFiles.length > 0 ? 'dirty' : 'clean'}
+                  isConnected={true}
+                  isSaving={false}
+                />
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col min-h-0">
+                {/* Preview Toolbar */}
+                <PreviewToolbar
+                  device={viewMode === 'tablet' ? 'tablet' : viewMode === 'mobile' ? 'mobile' : 'desktop'}
+                  onDeviceChange={(device) => setViewMode(device as PreviewViewMode)}
+                  url={`preview://${currentApp?.name || 'untitled'}`}
+                  onRefresh={() => {
+                    // Force re-render preview by briefly clearing code
+                    if (currentApp) {
+                      const code = currentApp.code;
+                      setCurrentApp({ ...currentApp, code: '' });
+                      setTimeout(() => setCurrentApp((prev) => prev ? { ...prev, code } : null), 50);
+                    }
+                  }}
+                  onOpenExternal={() => {
+                    if (currentApp?.code) {
+                      const blob = new Blob([currentApp.code], { type: 'text/html' });
+                      window.open(URL.createObjectURL(blob), '_blank');
+                    }
+                  }}
+                  showConsole={showConsole}
+                  onToggleConsole={() => setShowConsole(!showConsole)}
+                  showNetwork={showNetwork}
+                  onToggleNetwork={() => setShowNetwork(!showNetwork)}
+                  zoom={previewZoom}
+                  onZoomChange={setPreviewZoom}
+                  isLoading={genState.isGenerating}
+                />
+                {/* Preview with DeviceFrames */}
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  <DeviceFrames
+                    device={viewMode === 'tablet' ? 'tablet' : viewMode === 'mobile' ? 'mobile' : 'desktop'}
+                  >
                     <SandpackPreview
                       code={currentApp?.code || ''}
                       language={
@@ -1671,7 +2420,7 @@ const App: React.FC = () => {
                           ? 'react'
                           : 'html'
                       }
-                      viewMode="desktop"
+                      viewMode={viewMode}
                       onViewModeChange={setViewMode}
                       onCodeChange={(newCode) => {
                         if (currentApp) {
@@ -1681,45 +2430,86 @@ const App: React.FC = () => {
                         }
                       }}
                     />
+                  </DeviceFrames>
+                </div>
+                {/* Console / Network Panels below preview */}
+                {(showConsole || showNetwork) && (
+                  <div className="h-48 border-t border-white/[0.06] flex flex-col shrink-0">
+                    <div className="flex border-b border-white/[0.06] shrink-0">
+                      {showConsole && (
+                        <button
+                          onClick={() => { setShowConsole(true); setShowNetwork(false); }}
+                          className={`px-3 py-1.5 text-[10px] font-medium ${!showNetwork ? 'text-violet-300 border-b border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                        >
+                          Console ({consoleEntries.length})
+                        </button>
+                      )}
+                      {showNetwork && (
+                        <button
+                          onClick={() => { setShowNetwork(true); setShowConsole(false); }}
+                          className={`px-3 py-1.5 text-[10px] font-medium ${!showConsole ? 'text-violet-300 border-b border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                        >
+                          Network ({networkRequests.length})
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex-1 overflow-hidden">
+                      {showConsole && !showNetwork && (
+                        <ConsolePanel
+                          entries={consoleEntries}
+                          onClear={() => setConsoleEntries([])}
+                        />
+                      )}
+                      {showNetwork && !showConsole && (
+                        <NetworkPanel
+                          requests={networkRequests}
+                          onClear={() => setNetworkRequests([])}
+                        />
+                      )}
+                    </div>
                   </div>
                 )}
-                <div className={viewMode === 'split' ? 'w-1/2' : 'w-full'}>
-                  <CodeEditor
-                    filePath={activeFilePath || '/index.html'}
-                    darkMode={true}
-                    onSave={(content) => {
-                      if (activeFilePath) {
-                        editorBridge.updateFile(activeFilePath, content);
-                        const newCode = editorBridge.toCode();
-                        if (currentApp) {
-                          const updatedApp = { ...currentApp, code: newCode };
-                          setCurrentApp(updatedApp);
-                          saveApp(updatedApp, false);
-                        }
-                      }
-                    }}
-                    onChange={() => {}}
-                  />
+              </div>
+            )}
+
+            {/* Bottom Panel — Terminal / Problems */}
+            {bottomPanelOpen && (
+              <div className="h-56 border-t border-white/[0.06] flex flex-col shrink-0 bg-[#0a0a0a]">
+                <div className="flex items-center border-b border-white/[0.06] shrink-0 px-2">
+                  <button
+                    onClick={() => setBottomPanelTab('terminal')}
+                    className={`px-3 py-1.5 text-[10px] font-medium transition-all ${bottomPanelTab === 'terminal' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                  >
+                    <TerminalIcon className="w-3 h-3 inline mr-1" />
+                    Terminal
+                  </button>
+                  <button
+                    onClick={() => setBottomPanelTab('problems')}
+                    className={`px-3 py-1.5 text-[10px] font-medium transition-all ${bottomPanelTab === 'problems' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                  >
+                    <AlertTriangle className="w-3 h-3 inline mr-1" />
+                    Problems
+                  </button>
+                  <div className="flex-1" />
+                  <button
+                    onClick={() => setBottomPanelOpen(false)}
+                    className="p-1 text-gray-500 hover:text-gray-300 transition-all"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  {bottomPanelTab === 'terminal' && <TerminalManager />}
+                  {bottomPanelTab === 'problems' && (
+                    <ProblemPanel
+                      onNavigate={(file, line, column) => {
+                        setActiveFilePath(file.startsWith('/') ? file : `/${file}`);
+                        setViewMode('code');
+                      }}
+                    />
+                  )}
                 </div>
               </div>
-            ) : (
-              <SandpackPreview
-                code={currentApp?.code || ''}
-                language={
-                  ['react', 'nextjs'].includes(currentLanguage)
-                    ? 'react'
-                    : 'html'
-                }
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
-                onCodeChange={(newCode) => {
-                  if (currentApp) {
-                    const updatedApp = { ...currentApp, code: newCode };
-                    setCurrentApp(updatedApp);
-                    saveApp(updatedApp, false);
-                  }
-                }}
-              />
             )}
           </div>
         </main>
@@ -1853,6 +2643,22 @@ const App: React.FC = () => {
         chatMessages={currentApp?.history || []}
         projectId={currentApp?.id}
       />
+
+      {/* Editor Settings Modal */}
+      <EditorSettings
+        isOpen={showEditorSettings}
+        onClose={() => setShowEditorSettings(false)}
+      />
+
+      {/* Plan Status Bar */}
+      {activePlan && (
+        <div className="fixed bottom-0 left-0 z-[60]">
+          <PlanStatusBar plan={activePlan} />
+        </div>
+      )}
+
+      {/* Toast Notifications */}
+      <ToastContainer />
     </div>
   );
 };
