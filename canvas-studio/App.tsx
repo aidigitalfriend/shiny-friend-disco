@@ -17,7 +17,6 @@ import VoiceInput from './components/VoiceInput';
 import ImageToCode from './components/ImageToCode';
 import DeployPanel from './components/DeployPanel';
 import Overlay from './components/Overlay';
-import PricingPaywall from './components/PricingPaywall';
 import { useAuth } from './hooks/useAuth';
 import canvasAppsService from './services/canvasAppsService';
 import { editorBridge, useEditorStore } from './services/editorBridge';
@@ -1758,14 +1757,31 @@ const App: React.FC = () => {
         </div>
       )}
 
-      {/* Subscription Paywall Modal */}
+      {/* Subscription Required Modal */}
       {showPricingPaywall && (
-        <PricingPaywall
-          userId={authUser?.id || null}
-          userEmail={authUser?.email || null}
-          onClose={() => setShowPricingPaywall(false)}
-          isOverlay={true}
-        />
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="max-w-sm w-full bg-[#111] border border-white/[0.08] rounded-2xl p-8 shadow-2xl text-center">
+            <div className="w-14 h-14 mx-auto mb-5 bg-gradient-to-br from-violet-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center border border-violet-500/20">
+              <CreditCard className="w-7 h-7 text-violet-400" />
+            </div>
+            <h2 className="text-xl font-bold text-white mb-2">Subscription Required</h2>
+            <p className="text-gray-400 text-sm leading-relaxed mb-6">
+              You need an active GenCraft plan to use AI features. Choose a plan to get started.
+            </p>
+            <a
+              href="https://onelastai.co/overview/pricing"
+              className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-semibold text-sm hover:from-violet-400 hover:to-cyan-400 transition-all shadow-lg shadow-violet-500/20"
+            >
+              View Plans
+            </a>
+            <button
+              onClick={() => setShowPricingPaywall(false)}
+              className="mt-3 text-gray-500 text-xs hover:text-gray-300 transition-colors"
+            >
+              Maybe later
+            </button>
+          </div>
+        </div>
       )}
 
       {/* Templates Panel */}
