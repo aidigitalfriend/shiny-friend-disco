@@ -17,6 +17,7 @@ import VoiceInput from './components/VoiceInput';
 import ImageToCode from './components/ImageToCode';
 import DeployPanel from './components/DeployPanel';
 import Overlay from './components/Overlay';
+import PricingPaywall from './components/PricingPaywall';
 import { useAuth } from './hooks/useAuth';
 import canvasAppsService from './services/canvasAppsService';
 import { editorBridge, useEditorStore } from './services/editorBridge';
@@ -188,6 +189,14 @@ const App: React.FC = () => {
     dismissThankYou,
     clearUser: clearAuthUser,
   } = useAuth();
+
+  // Subscription paywall state
+  const [showPricingPaywall, setShowPricingPaywall] = useState(false);
+
+  // Close paywall after successful purchase
+  useEffect(() => {
+    if (showThankYou) setShowPricingPaywall(false);
+  }, [showThankYou]);
 
   // Analytics drawer state
   const [showAnalytics, setShowAnalytics] = useState(false);
@@ -399,23 +408,15 @@ const App: React.FC = () => {
         return;
       }
       if (response.status === 403) {
-        // Check if this is a plan requirement
+        setGenState({ isGenerating: false, error: null, progressMessage: '' });
         try {
           const errData = await response.clone().json();
           if (errData.code === 'PLAN_REQUIRED') {
-            setGenState({
-              isGenerating: false,
-              error: 'GenCraft subscription required. Please purchase a plan to use AI generation.',
-              progressMessage: '',
-            });
+            setShowPricingPaywall(true);
             return;
           }
         } catch { /* not JSON */ }
-        setGenState({
-          isGenerating: false,
-          error: 'Access denied. Please try again.',
-          progressMessage: '',
-        });
+        setShowPricingPaywall(true);
         return;
       }
 
@@ -604,11 +605,15 @@ const App: React.FC = () => {
         return;
       }
       if (response.status === 403) {
-        setGenState({
-          isGenerating: false,
-          error: 'Access denied. Please try again.',
-          progressMessage: '',
-        });
+        setGenState({ isGenerating: false, error: null, progressMessage: '' });
+        try {
+          const errData = await response.clone().json();
+          if (errData.code === 'PLAN_REQUIRED') {
+            setShowPricingPaywall(true);
+            return;
+          }
+        } catch { /* not JSON */ }
+        setShowPricingPaywall(true);
         return;
       }
 
@@ -1027,8 +1032,7 @@ const App: React.FC = () => {
         </div>
       )}
 
-      {/* Plan gate removed — Canvas Studio is free for all authenticated users.
-          Subscription check still runs for premium features & plan status display. */}
+      {/* Plan gate — handled on-demand when user triggers AI features (403 → PricingPaywall) */}
       {/* ===== END AUTH & PLAN GATE ===== */}
 
       {/* Thank You Toast — shows after successful Stripe checkout */}
@@ -1752,6 +1756,16 @@ const App: React.FC = () => {
             </button>
           </div>
         </div>
+      )}
+
+      {/* Subscription Paywall Modal */}
+      {showPricingPaywall && (
+        <PricingPaywall
+          userId={authUser?.id || null}
+          userEmail={authUser?.email || null}
+          onClose={() => setShowPricingPaywall(false)}
+          isOverlay={true}
+        />
       )}
 
       {/* Templates Panel */}
