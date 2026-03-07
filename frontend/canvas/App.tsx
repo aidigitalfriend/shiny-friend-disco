@@ -1757,15 +1757,38 @@ const App: React.FC = () => {
               style={{ height: 'calc(100% - 32px)', maxHeight: 'calc(100vh - 32px)' }}
             >
               <div className="w-80 flex flex-col" style={{ height: '100%', maxHeight: '100%', overflow: 'hidden', paddingBottom: '0' }}>
-                {/* Plan gate — lock all panels behind active subscription */}
+                {/* Plan gate — redirect to central pricing page */}
                 {!hasPlan ? (
-                  <PlanLockOverlay
-                    isAuthenticated={isAuthenticated}
-                    onLogin={() => {
-                      window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(window.location.href)}`;
-                    }}
-                    onCheckout={startCheckout}
-                  />
+                  <div className="h-full flex flex-col items-center justify-center px-6 py-8 text-center bg-[#111]/98 backdrop-blur-xl">
+                    <div className="relative mb-6">
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-cyan-500/30 flex items-center justify-center shadow-lg shadow-cyan-500/10">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                      </div>
+                    </div>
+                    <h3 className="text-lg font-bold text-white mb-2">Subscription Required</h3>
+                    <p className="text-sm text-gray-400 mb-6 leading-relaxed max-w-[240px]">
+                      You need an active AI Canvas Pro plan to access premium features.
+                    </p>
+                    {!isAuthenticated ? (
+                      <button
+                        onClick={() => {
+                          window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(window.location.href)}`;
+                        }}
+                        className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm"
+                      >
+                        Sign In to Continue
+                      </button>
+                    ) : (
+                      <a
+                        href="https://onelastai.co/overview/canvas-pricing"
+                        className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm text-center inline-block"
+                      >
+                        View Plans & Subscribe
+                      </a>
+                    )}
+                  </div>
                 ) : (
                 <>
                 {activePanel === 'workspace' && (
