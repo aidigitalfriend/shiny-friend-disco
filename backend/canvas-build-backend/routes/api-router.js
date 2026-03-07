@@ -40,6 +40,9 @@ import appsRouter from './apps-routes.js';
 import appHostingRouter from './app-hosting-routes.js';
 import sandboxRouter from './sandbox-routes.js';
 
+// ── Workspace & Hosting Bridge (frontend-expected paths) ──
+import { workspaceRouter, hostingRouter } from './workspace-hosting-routes.js';
+
 // ── Business ──
 import analyticsRouter from './analytics.js';
 import billingRouter from './billing.js';
@@ -177,6 +180,15 @@ router.use('/agent-ops', apiLimiter);
 router.use('/agent-ops', canvasAgentOpsRouter);
 router.use('/editor', apiLimiter);
 router.use('/editor', editorBridgeRouter);
+
+// ============================================
+// WORKSPACE & HOSTING BRIDGE ROUTES
+// (Maps frontend-expected paths to existing backend logic)
+// ============================================
+router.use('/workspace', apiLimiter);
+router.use('/workspace', workspaceRouter);
+router.use('/hosting', apiLimiter);
+router.use('/hosting', hostingRouter);
 
 // ============================================
 // APPS & HOSTING ROUTES
