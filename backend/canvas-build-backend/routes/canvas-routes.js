@@ -135,9 +135,20 @@ router.post(
   '/agent-stream',
   requireAuth,
   requireCanvasBuildPlan,
-  // Normalize provider to lowercase before validation
+  // Normalize provider & accept projectFiles alias
   (req, _res, next) => {
     if (req.body?.provider) req.body.provider = req.body.provider.toLowerCase();
+    else req.body.provider = 'anthropic';
+    if (!req.body.modelId) req.body.modelId = 'auto';
+    // Accept projectFiles (object map) as alias for files (array)
+    if (!req.body.files && req.body.projectFiles) {
+      const pf = req.body.projectFiles;
+      if (typeof pf === 'object' && !Array.isArray(pf)) {
+        req.body.files = Object.entries(pf).map(([path, content]) => ({ path, content, language: path.split('.').pop() || 'text' }));
+      } else if (Array.isArray(pf)) {
+        req.body.files = pf;
+      }
+    }
     next();
   },
   [
@@ -176,8 +187,8 @@ router.post(
 
       const {
         prompt,
-        provider,
-        modelId,
+        provider = 'anthropic',
+        modelId = 'auto',
         files: projectFiles = [],
         framework = 'html',
         editorContext,
