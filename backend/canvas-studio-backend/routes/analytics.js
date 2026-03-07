@@ -610,4 +610,41 @@ router.get('/analytics/current', (req, res) => {
   });
 });
 
+// ============================================
+// CLIENT-SIDE ERROR REPORTING
+// ============================================
+router.post('/error', async (req, res) => {
+  try {
+    const { source, error, stack, componentStack, timestamp, url, userAgent } = req.body;
+    console.error(`[ClientError] ${source || 'unknown'}:`, error, '| URL:', url);
+
+    // Store in DB if possible
+    try {
+      await prisma.analyticsEvent.create({
+        data: {
+          eventName: 'client_error',
+          eventData: {
+            source: source || 'canvas-studio',
+            error: String(error || '').slice(0, 2000),
+            stack: String(stack || '').slice(0, 2000),
+            componentStack: String(componentStack || '').slice(0, 1000),
+            url,
+            userAgent,
+          },
+          timestamp: timestamp ? new Date(timestamp) : new Date(),
+          visitorId: req.cookies?.visitorId || 'unknown',
+          sessionId: req.cookies?.sessionId || 'unknown',
+        },
+      });
+    } catch {
+      // Table may not exist — log only
+    }
+
+    res.json({ success: true, message: 'Error reported' });
+  } catch (err) {
+    console.error('[Analytics] Error report failed:', err.message);
+    res.status(500).json({ success: false, message: 'Failed to record error' });
+  }
+});
+
 export default router;

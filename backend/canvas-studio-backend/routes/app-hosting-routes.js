@@ -435,7 +435,7 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           viewCount: p.viewCount,
           createdAt: p.createdAt,
           updatedAt: p.updatedAt,
-          latestDeployment: p.deployments[0] || null,
+          latestDeployment: p.deployments[0] ? { ...p.deployments[0], bandwidthUsed: Number(p.deployments[0].bandwidthUsed || 0) } : null,
           latestBuild: p.builds[0] || null,
         })),
         projectStats,
@@ -446,7 +446,10 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           totalRequests,
           totalBandwidthBytes: totalBandwidth,
           totalBandwidthFormatted: formatBytes(totalBandwidth / (1024 * 1024)),
-          items: deployments.slice(0, 10),
+          items: deployments.slice(0, 10).map((d) => ({
+            ...d,
+            bandwidthUsed: Number(d.bandwidthUsed || 0),
+          })),
         },
         // Usage data
         usage: {

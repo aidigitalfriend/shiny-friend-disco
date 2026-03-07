@@ -1771,4 +1771,58 @@ router.post('/builds/:buildId/cancel', requireAuth, async (req, res) => {
   }
 });
 
+// ── Image to Code ──
+router.post('/image-to-code', requireAuth, async (req, res) => {
+  try {
+    const { image, mimeType, language } = req.body;
+    if (!image) {
+      return res.status(400).json({ success: false, error: 'No image provided' });
+    }
+
+    const anthropic = getAnthropicClient();
+    if (!anthropic) {
+      return res.status(503).json({ success: false, error: 'AI service not configured' });
+    }
+
+    const langPrompt = language === 'html'
+      ? 'Generate a complete, self-contained HTML file with embedded CSS and JavaScript.'
+      : language === 'react'
+        ? 'Generate a React component with Tailwind CSS.'
+        : `Generate code in ${language || 'HTML'}.`;
+
+    const message = await anthropic.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4096,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: {
+                type: 'base64',
+                media_type: mimeType || 'image/png',
+                data: image,
+              },
+            },
+            {
+              type: 'text',
+              text: `Convert this UI design/mockup into clean, production-ready code. ${langPrompt} Match the layout, spacing, colors, and typography as closely as possible. Only output the code, no explanation.`,
+            },
+          ],
+        },
+      ],
+    });
+
+    const code = message.content[0]?.type === 'text' ? message.content[0].text : '';
+    // Strip markdown code fences if present
+    const cleaned = code.replace(/^```[\w]*\n?/, '').replace(/\n?```$/, '');
+
+    res.json({ success: true, code: cleaned });
+  } catch (error) {
+    console.error('[ImageToCode] Error:', error.message);
+    res.status(500).json({ success: false, error: 'Failed to convert image to code' });
+  }
+});
+
 export default router;
