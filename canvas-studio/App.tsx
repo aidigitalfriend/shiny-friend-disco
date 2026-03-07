@@ -2380,11 +2380,8 @@ const App: React.FC = () => {
                   onZoomChange={setPreviewZoom}
                   isLoading={genState.isGenerating}
                 />
-                {/* Preview with DeviceFrames */}
-                <div className="flex-1 min-h-0 overflow-hidden">
-                  <DeviceFrames
-                    device={viewMode === 'tablet' ? 'tablet' : viewMode === 'mobile' ? 'mobile' : 'desktop'}
-                  >
+                {/* Preview — full screen */}
+                <div className="flex-1 min-h-0 overflow-hidden bg-white">
                     <SandpackPreview
                       code={currentApp?.code || ''}
                       language={
@@ -2402,7 +2399,6 @@ const App: React.FC = () => {
                         }
                       }}
                     />
-                  </DeviceFrames>
                 </div>
                 {/* Console / Network Panels below preview */}
                 {(showConsole || showNetwork) && (
