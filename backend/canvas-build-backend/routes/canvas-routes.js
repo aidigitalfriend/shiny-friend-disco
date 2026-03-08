@@ -1,7 +1,7 @@
 /**
  * CANVAS GENERATION API ROUTES
  * Endpoints for AI-powered canvas content generation
- * Supports: OpenAI, Anthropic, Groq, Cerebras, Mistral, xAI, Gemini
+ * Supports: OpenAI, Groq, Cerebras, Mistral, xAI
  *
  * NEW: /agent-stream endpoint uses real LLM tool calling (no regex parsing)
  *   Backend defines tools → LLM decides → Backend executes → results sent back
@@ -10,14 +10,11 @@
 import express from 'express';
 import { body, validationResult } from 'express-validator';
 import OpenAI from 'openai';
-import Anthropic from '@anthropic-ai/sdk';
 import Groq from 'groq-sdk';
-import { GoogleGenAI } from '@google/genai';
 import {
   CANVAS_TOOLS,
   CANVAS_SYSTEM_PROMPT,
   getCanvasToolsForOpenAI,
-  getCanvasToolsForAnthropic,
 } from '../lib/canvas-tool-definitions.js';
 import {
   executeCanvasTool,
@@ -43,25 +40,16 @@ const router = express.Router();
 
 // Lazy initialization of AI clients
 let openaiClient = null;
-let anthropicClient = null;
 let groqClient = null;
 let cerebrasClient = null;
 let mistralClient = null;
 let xaiClient = null;
-let geminiClient = null;
 
 function getOpenAIClient() {
   if (!openaiClient && process.env.OPENAI_API_KEY) {
     openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   }
   return openaiClient;
-}
-
-function getAnthropicClient() {
-  if (!anthropicClient && process.env.ANTHROPIC_API_KEY) {
-    anthropicClient = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  }
-  return anthropicClient;
 }
 
 function getGroqClient() {
@@ -101,12 +89,7 @@ function getXAIClient() {
   return xaiClient;
 }
 
-function getGeminiClient() {
-  if (!geminiClient && process.env.GEMINI_API_KEY) {
-    geminiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  }
-  return geminiClient;
-}
+
 
 /**
  * POST /api/canvas/agent-stream
@@ -115,7 +98,7 @@ function getGeminiClient() {
  *
  * Flow:
  *   1. Frontend sends user message + current project files
- *   2. Backend sends to LLM with CANVAS_TOOLS (Anthropic tool_use / OpenAI functions)
+ *   2. Backend sends to LLM with CANVAS_TOOLS (OpenAI function calling)
  *   3. LLM decides which tools to call
  *   4. Backend executes tools via canvas-tool-executor
  *   5. Results fed back to LLM for next round (tool calling loop)
@@ -138,7 +121,7 @@ router.post(
   // Normalize provider & accept projectFiles alias
   (req, _res, next) => {
     if (req.body?.provider) req.body.provider = req.body.provider.toLowerCase();
-    else req.body.provider = 'anthropic';
+    else req.body.provider = 'openai';
     if (!req.body.modelId) req.body.modelId = 'auto';
     // Accept projectFiles (object map) as alias for files (array)
     if (!req.body.files && req.body.projectFiles) {
@@ -158,12 +141,10 @@ router.post(
     body('provider')
       .isIn([
         'openai',
-        'anthropic',
         'groq',
         'cerebras',
         'mistral',
         'xai',
-        'gemini',
       ])
       .withMessage('Invalid provider'),
     body('modelId').exists().withMessage('Model ID is required'),
@@ -187,7 +168,7 @@ router.post(
 
       const {
         prompt,
-        provider = 'anthropic',
+        provider = 'openai',
         modelId = 'auto',
         files: projectFiles = [],
         framework = 'html',
@@ -277,7 +258,6 @@ router.post(
       // ── Provider Cascade — same as agent chat ──
       // If one provider fails, try the next one automatically
       const PROVIDER_CASCADE = [
-        { name: 'anthropic', model: 'claude-sonnet-4-20250514' },
         { name: 'openai', model: 'gpt-4o' },
         { name: 'groq', model: 'llama-3.3-70b-versatile' },
         { name: 'mistral', model: 'mistral-large-latest' },
@@ -310,34 +290,15 @@ router.post(
         for (const providerConfig of cascadeOrder) {
           const currentProvider = providerConfig.name;
           const currentModel = providerConfig.model;
-          const isAnthropic = currentProvider === 'anthropic';
-          const isGemini = currentProvider === 'gemini';
 
           try {
-            if (isAnthropic) {
-              streamResult = await streamAnthropicWithTools(
-                currentModel,
-                systemPrompt,
-                conversationMessages,
-                send
-              );
-            } else if (isGemini) {
-              streamResult = await streamGeminiFallback(
-                currentModel,
-                systemPrompt,
-                conversationMessages,
-                send
-              );
-            } else {
-              // OpenAI-compatible providers (openai, groq, cerebras, mistral, xai)
-              streamResult = await streamOpenAIWithTools(
-                currentProvider,
-                currentModel,
-                systemPrompt,
-                conversationMessages,
-                send
-              );
-            }
+            streamResult = await streamOpenAIWithTools(
+              currentProvider,
+              currentModel,
+              systemPrompt,
+              conversationMessages,
+              send
+            );
             // Success! Update active provider and break cascade
             activeProvider = currentProvider;
             activeModel = currentModel;
@@ -383,127 +344,59 @@ router.post(
           sandboxDir,
         };
 
-        if (activeProvider === 'anthropic') {
-          // Anthropic format: assistant content blocks + user tool_result
-          const assistantContent = [];
-          if (streamResult.text) {
-            assistantContent.push({ type: 'text', text: streamResult.text });
-          }
-          for (const tc of streamResult.toolCalls) {
-            assistantContent.push({
-              type: 'tool_use',
-              id: tc.id,
-              name: tc.name,
-              input: tc.input,
-            });
-          }
+        // OpenAI format: assistant with tool_calls + tool role messages
+        const assistantMsg = {
+          role: 'assistant',
+          content: streamResult.text || null,
+          tool_calls: streamResult.toolCalls.map((tc) => ({
+            id: tc.id,
+            type: 'function',
+            function: { name: tc.name, arguments: JSON.stringify(tc.input) },
+          })),
+        };
+        conversationMessages.push(assistantMsg);
+
+        for (const tc of streamResult.toolCalls) {
+          send({ tool_start: { name: tc.name, input: tc.input } });
+          console.log(
+            `[CanvasAgent] Executing ${tc.name}:`,
+            JSON.stringify(tc.input).substring(0, 200)
+          );
+
+          const execResult = await executeCanvasTool(
+            tc.name,
+            tc.input,
+            executionContext
+          );
+          totalToolCalls++;
+
+          currentFiles = execResult.files || currentFiles;
+          if (execResult.sandboxDir) sandboxDir = execResult.sandboxDir;
+          if (execResult.frameworkChanged)
+            currentFramework = execResult.frameworkChanged;
+
+          const resultContent = JSON.stringify(execResult.result, null, 2);
           conversationMessages.push({
-            role: 'assistant',
-            content: assistantContent,
+            role: 'tool',
+            tool_call_id: tc.id,
+            content:
+              resultContent.length > 10000
+                ? resultContent.substring(0, 10000) + '\n... [truncated]'
+                : resultContent,
           });
 
-          const toolResults = [];
-          for (const tc of streamResult.toolCalls) {
-            send({ tool_start: { name: tc.name, input: tc.input } });
-            console.log(
-              `[CanvasAgent] Executing ${tc.name}:`,
-              JSON.stringify(tc.input).substring(0, 200)
-            );
+          send({ tool_result: { name: tc.name, result: execResult.result } });
 
-            const execResult = await executeCanvasTool(
-              tc.name,
-              tc.input,
-              executionContext
-            );
-            totalToolCalls++;
-
-            // Update state from execution
-            currentFiles = execResult.files || currentFiles;
-            if (execResult.sandboxDir) sandboxDir = execResult.sandboxDir;
-            if (execResult.frameworkChanged)
-              currentFramework = execResult.frameworkChanged;
-
-            const resultContent = JSON.stringify(execResult.result, null, 2);
-            toolResults.push({
-              type: 'tool_result',
-              tool_use_id: tc.id,
-              content:
-                resultContent.length > 10000
-                  ? resultContent.substring(0, 10000) + '\n... [truncated]'
-                  : resultContent,
-            });
-
-            send({ tool_result: { name: tc.name, result: execResult.result } });
-
-            // Send updated files after file-modifying tool calls
-            if (
-              tc.name.startsWith('canvas_file_') ||
-              tc.name === 'canvas_terminal_run' ||
-              tc.name === 'canvas_project_add_dependency' ||
-              tc.name === 'canvas_project_set_env'
-            ) {
-              send({ files: currentFiles });
-            }
-            if (execResult.frameworkChanged) {
-              send({ framework: currentFramework });
-            }
+          if (
+            tc.name.startsWith('canvas_file_') ||
+            tc.name === 'canvas_terminal_run' ||
+            tc.name === 'canvas_project_add_dependency' ||
+            tc.name === 'canvas_project_set_env'
+          ) {
+            send({ files: currentFiles });
           }
-          conversationMessages.push({ role: 'user', content: toolResults });
-        } else {
-          // OpenAI format: assistant with tool_calls + tool role messages
-          const assistantMsg = {
-            role: 'assistant',
-            content: streamResult.text || null,
-            tool_calls: streamResult.toolCalls.map((tc) => ({
-              id: tc.id,
-              type: 'function',
-              function: { name: tc.name, arguments: JSON.stringify(tc.input) },
-            })),
-          };
-          conversationMessages.push(assistantMsg);
-
-          for (const tc of streamResult.toolCalls) {
-            send({ tool_start: { name: tc.name, input: tc.input } });
-            console.log(
-              `[CanvasAgent] Executing ${tc.name}:`,
-              JSON.stringify(tc.input).substring(0, 200)
-            );
-
-            const execResult = await executeCanvasTool(
-              tc.name,
-              tc.input,
-              executionContext
-            );
-            totalToolCalls++;
-
-            currentFiles = execResult.files || currentFiles;
-            if (execResult.sandboxDir) sandboxDir = execResult.sandboxDir;
-            if (execResult.frameworkChanged)
-              currentFramework = execResult.frameworkChanged;
-
-            const resultContent = JSON.stringify(execResult.result, null, 2);
-            conversationMessages.push({
-              role: 'tool',
-              tool_call_id: tc.id,
-              content:
-                resultContent.length > 10000
-                  ? resultContent.substring(0, 10000) + '\n... [truncated]'
-                  : resultContent,
-            });
-
-            send({ tool_result: { name: tc.name, result: execResult.result } });
-
-            if (
-              tc.name.startsWith('canvas_file_') ||
-              tc.name === 'canvas_terminal_run' ||
-              tc.name === 'canvas_project_add_dependency' ||
-              tc.name === 'canvas_project_set_env'
-            ) {
-              send({ files: currentFiles });
-            }
-            if (execResult.frameworkChanged) {
-              send({ framework: currentFramework });
-            }
+          if (execResult.frameworkChanged) {
+            send({ framework: currentFramework });
           }
         }
       }
@@ -768,15 +661,15 @@ router.post(
  */
 router.get('/workers', requireAuth, (req, res) => {
   const workers = getAvailableWorkers();
-  const managerAvailable = !!process.env.ANTHROPIC_API_KEY;
+  const managerAvailable = !!process.env.OPENAI_API_KEY;
 
   res.json({
     success: true,
     orchestration: {
       available: managerAvailable,
       manager: {
-        provider: 'anthropic',
-        model: 'claude-sonnet-4-20250514',
+        provider: 'openai',
+        model: 'gpt-4o',
         role: 'Project Manager — plans, delegates, reports',
         available: managerAvailable,
       },
@@ -786,93 +679,8 @@ router.get('/workers', requireAuth, (req, res) => {
 });
 
 // ═══════════════════════════════════════════════════════════════════
-// STREAMING HELPERS — Provider-specific tool calling streams
+// STREAMING HELPER — OpenAI-compatible tool calling stream
 // ═══════════════════════════════════════════════════════════════════
-
-/**
- * Stream from Anthropic with tool_use support.
- * Streams text tokens to the frontend as they arrive.
- * Returns collected text and any tool calls.
- */
-async function streamAnthropicWithTools(modelId, systemPrompt, messages, send) {
-  const client = getAnthropicClient();
-  if (!client) throw new Error('Anthropic not configured');
-
-  const tools = getCanvasToolsForAnthropic();
-  let collectedText = '';
-  const toolCalls = [];
-  let currentToolId = '';
-  let currentToolName = '';
-  let currentToolInputJson = '';
-  let inToolUseBlock = false;
-  let finishReason = 'stop';
-
-  const stream = await client.messages.stream({
-    model: modelId,
-    max_tokens: 16000,
-    system: systemPrompt,
-    messages,
-    tools,
-  });
-
-  for await (const event of stream) {
-    // Text content — stream to user
-    if (event.type === 'content_block_delta' && event.delta?.text) {
-      collectedText += event.delta.text;
-      send({ token: event.delta.text });
-    }
-
-    // Tool use block start
-    if (
-      event.type === 'content_block_start' &&
-      event.content_block?.type === 'tool_use'
-    ) {
-      inToolUseBlock = true;
-      currentToolId = event.content_block.id;
-      currentToolName = event.content_block.name;
-      currentToolInputJson = '';
-      send({ token: `\n\n🔧 *${formatToolName(currentToolName)}...*\n\n` });
-    }
-
-    // Tool input JSON accumulation
-    if (
-      event.type === 'content_block_delta' &&
-      event.delta?.type === 'input_json_delta'
-    ) {
-      currentToolInputJson += event.delta.partial_json;
-    }
-
-    // Tool use block end
-    if (event.type === 'content_block_stop' && inToolUseBlock) {
-      try {
-        const toolInput = JSON.parse(currentToolInputJson || '{}');
-        toolCalls.push({
-          id: currentToolId,
-          name: currentToolName,
-          input: toolInput,
-        });
-      } catch (e) {
-        console.error(
-          '[CanvasAgent] Failed to parse tool input:',
-          currentToolInputJson?.substring(0, 200)
-        );
-      }
-      inToolUseBlock = false;
-    }
-
-    // Stop reason
-    if (event.type === 'message_delta') {
-      if (event.delta?.stop_reason === 'tool_use') finishReason = 'tool_use';
-      else if (event.delta?.stop_reason === 'end_turn') finishReason = 'stop';
-    }
-  }
-
-  return {
-    text: collectedText,
-    finishReason,
-    toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
-  };
-}
 
 /**
  * Stream from OpenAI-compatible providers with function calling support.
@@ -974,28 +782,6 @@ async function streamOpenAIWithTools(
 }
 
 /**
- * Gemini fallback — no native tool calling, just text generation.
- * The system prompt tells Gemini about available tools but it can't call them directly.
- */
-async function streamGeminiFallback(modelId, systemPrompt, messages, send) {
-  const client = getGeminiClient();
-  if (!client) throw new Error('Gemini not configured');
-
-  const lastMessage = messages[messages.length - 1];
-  const promptText = `${systemPrompt}\n\nUser request: ${lastMessage?.content || ''}`;
-
-  const result = await client.models.generateContent({
-    model: modelId,
-    contents: promptText,
-  });
-
-  const text = result.text || '';
-  send({ token: text });
-
-  return { text, finishReason: 'stop', toolCalls: undefined };
-}
-
-/**
  * Format tool name for display (e.g. "canvas_file_create" → "Creating file")
  */
 function formatToolName(name) {
@@ -1023,12 +809,10 @@ function formatToolName(name) {
 router.get('/status', (req, res) => {
   const providers = {
     openai: !!process.env.OPENAI_API_KEY,
-    anthropic: !!process.env.ANTHROPIC_API_KEY,
     groq: !!process.env.GROQ_API_KEY,
     cerebras: !!process.env.CEREBRAS_API_KEY,
     mistral: !!process.env.MISTRAL_API_KEY,
     xai: !!process.env.XAI_API_KEY,
-    gemini: !!process.env.GEMINI_API_KEY,
   };
 
   const activeProviders = Object.entries(providers)
@@ -1043,12 +827,10 @@ router.get('/status', (req, res) => {
       activeProviders,
       supportedProviders: [
         'openai',
-        'anthropic',
         'groq',
         'cerebras',
         'mistral',
         'xai',
-        'gemini',
       ],
       maxPromptLength: 5000,
       maxCodeLength: 8000,
@@ -1247,118 +1029,6 @@ async function generateWithOpenAI(prompt, modelId, currentCode, history) {
   }
 }
 
-// Generate with Anthropic
-async function generateWithAnthropic(prompt, modelId, currentCode, history) {
-  const client = getAnthropicClient();
-  if (!client) {
-    throw new Error('Anthropic API key not configured');
-  }
-
-  let systemPrompt = SYSTEM_INSTRUCTION;
-  let userPrompt = prompt;
-
-  if (currentCode) {
-    userPrompt = `Current code:\n${currentCode}\n\n${prompt}`;
-  }
-
-  if (history && history.length > 0) {
-    const historyText = history.map(msg => `${msg.role}: ${msg.text}`).join('\n');
-    userPrompt = `${historyText}\n\n${userPrompt}`;
-  }
-
-  try {
-    const message = await client.messages.create({
-      model: modelId || 'claude-3-5-sonnet-20241022',
-      max_tokens: 4096,
-      system: systemPrompt,
-      messages: [
-        { role: 'user', content: userPrompt }
-      ],
-    });
-
-    let generatedCode = message.content[0]?.text || '';
-    generatedCode = cleanCode(generatedCode);
-
-    // Ensure it's valid HTML
-    if (!generatedCode.includes('<html') && !generatedCode.includes('<!DOCTYPE')) {
-      generatedCode = `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generated App</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-</head>
-<body>
-    ${generatedCode}
-</body>
-</html>`;
-    }
-
-    return generatedCode;
-  } catch (error) {
-    console.error('Anthropic generation error:', error);
-    throw new Error(`Anthropic generation failed: ${error.message}`);
-  }
-}
-
-// Generate with Gemini
-async function generateWithGemini(prompt, modelId, currentCode, history) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error('Gemini API key not configured');
-  }
-
-  if (!geminiClient) {
-    const { GoogleGenerativeAI } = await import('@google/generative-ai');
-    geminiClient = new GoogleGenerativeAI(apiKey);
-  }
-
-  const model = geminiClient.getGenerativeModel({ model: modelId || 'gemini-1.5-flash' });
-
-  let fullPrompt = SYSTEM_INSTRUCTION + '\n\n';
-
-  if (currentCode) {
-    fullPrompt += `Current code:\n${currentCode}\n\n`;
-  }
-
-  if (history && history.length > 0) {
-    const historyText = history.map(msg => `${msg.role}: ${msg.text}`).join('\n');
-    fullPrompt += `${historyText}\n\n`;
-  }
-
-  fullPrompt += prompt;
-
-  try {
-    const result = await model.generateContent(fullPrompt);
-    let generatedCode = result.response.text();
-    generatedCode = cleanCode(generatedCode);
-
-    // Ensure it's valid HTML
-    if (!generatedCode.includes('<html') && !generatedCode.includes('<!DOCTYPE')) {
-      generatedCode = `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generated App</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-</head>
-<body>
-    ${generatedCode}
-</body>
-</html>`;
-    }
-
-    return generatedCode;
-  } catch (error) {
-    console.error('Gemini generation error:', error);
-    throw new Error(`Gemini generation failed: ${error.message}`);
-  }
-}
-
 // Main generation endpoint
 router.post('/generate', requireAuth, requireCanvasBuildPlan, async (req, res) => {
   try {
@@ -1373,7 +1043,7 @@ router.post('/generate', requireAuth, requireCanvasBuildPlan, async (req, res) =
 
     let generatedCode;
 
-    // Provider priority: Groq → OpenAI → Anthropic → Gemini
+    // Provider priority: Groq → OpenAI
     const targetProvider = provider || 'groq';
 
     try {
@@ -1384,29 +1054,13 @@ router.post('/generate', requireAuth, requireCanvasBuildPlan, async (req, res) =
         case 'openai':
           generatedCode = await generateWithOpenAI(prompt, modelId, currentCode, history);
           break;
-        case 'anthropic':
-          generatedCode = await generateWithAnthropic(prompt, modelId, currentCode, history);
-          break;
-        case 'gemini':
-          generatedCode = await generateWithGemini(prompt, modelId, currentCode, history);
-          break;
         default:
-          // Fallback cascade
+          // Fallback cascade: Groq → OpenAI
           try {
             generatedCode = await generateWithGroq(prompt, modelId, currentCode, history);
           } catch (groqError) {
             console.warn('Groq failed, trying OpenAI:', groqError.message);
-            try {
-              generatedCode = await generateWithOpenAI(prompt, modelId, currentCode, history);
-            } catch (openaiError) {
-              console.warn('OpenAI failed, trying Anthropic:', openaiError.message);
-              try {
-                generatedCode = await generateWithAnthropic(prompt, modelId, currentCode, history);
-              } catch (anthropicError) {
-                console.warn('Anthropic failed, trying Gemini:', anthropicError.message);
-                generatedCode = await generateWithGemini(prompt, modelId, currentCode, history);
-              }
-            }
+            generatedCode = await generateWithOpenAI(prompt, modelId, currentCode, history);
           }
       }
     } catch (error) {

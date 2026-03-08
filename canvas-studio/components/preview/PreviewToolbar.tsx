@@ -58,7 +58,7 @@ const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   isLoading = false,
 }) => {
   return (
-    <div className="fixed top-0 left-0 right-0 h-10 bg-[#111113]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center px-3 gap-2 z-[60]">
+    <div className="h-10 shrink-0 bg-[#111113]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center px-3 gap-2 z-[10] shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
       {/* Device Selector */}
       <div className="flex items-center bg-white/[0.04] rounded-lg p-0.5 border border-white/[0.06]">
         {devices.map(({ type, icon: Icon, label, shortcut }) => (
