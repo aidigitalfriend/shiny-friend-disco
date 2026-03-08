@@ -92,7 +92,7 @@ export function useAuth(): UseAuthReturn {
       const data = await res.json();
       if (data.success && data.subscriptions) {
         const canvasSub = data.subscriptions.find((s: any) =>
-          s.agentId === 'canvas-studio'
+          s.agentId === 'canvas-studio' || s.agentId === 'gencraft-pro'
         );
         if (canvasSub) {
           const startDate = new Date(canvasSub.startDate || canvasSub.createdAt);

@@ -333,7 +333,7 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
           ) : (
             <div className="h-full flex items-center justify-center p-4 bg-[#1a1a2e]">
               <div
-                className={`bg-white rounded-lg overflow-hidden shadow-2xl transition-all duration-300 ${
+                className={`bg-canvas-dark rounded-lg overflow-hidden shadow-2xl transition-all duration-300 ${
                   viewMode === 'mobile' ? 'rounded-[2rem] border-8 border-gray-800' : ''
                 } ${viewMode === 'tablet' ? 'rounded-2xl border-4 border-gray-700' : ''}`}
                 style={{

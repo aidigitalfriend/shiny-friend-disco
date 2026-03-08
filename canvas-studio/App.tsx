@@ -2394,7 +2394,7 @@ const App: React.FC = () => {
                   isLoading={genState.isGenerating}
                 />
                 {/* Preview — full screen */}
-                <div className="flex-1 min-h-0 overflow-hidden bg-[#0d0d10] rounded-lg border border-white/[0.06] m-1 shadow-2xl shadow-black/40">
+                <div className="flex-1 min-h-0 overflow-hidden bg-[#0d0d10] rounded-lg border border-white/[0.06] m-1 mt-11 shadow-2xl shadow-black/40">
                     <SandpackPreview
                       code={currentApp?.code || ''}
                       language={
