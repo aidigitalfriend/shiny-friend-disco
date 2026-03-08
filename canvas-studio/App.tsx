@@ -1420,6 +1420,19 @@ const App: React.FC = () => {
       {/* CORNER LOGO BUTTONS — Top-left & Top-right, always visible */}
       {/* ============================================================ */}
 
+      {/* LEFT CORNER — Company logo */}
+      <div className="fixed top-2 left-3 z-[80] flex items-center">
+        <a
+          href="https://onelastai.co"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-12 h-12 rounded-xl flex items-center justify-center bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105 transition-all duration-300 shadow-lg"
+          title="One Last AI"
+        >
+          <img src="/icons/icon-96x96.png" alt="One Last AI" className="w-7 h-7 rounded-md" />
+        </a>
+      </div>
+
       {/* RIGHT CORNER BUTTONS — Sparkle + Settings + Canvas, side by side */}
       <div className="fixed top-2 right-3 z-[80] flex items-center gap-2">
         {/* Sparkle — Opens panel tools toolbar */}
@@ -2265,7 +2278,7 @@ const App: React.FC = () => {
         {/* CENTER — Full-screen Preview / Code Area */}
         {/* ============================================================ */}
         <main
-          className="flex-1 relative overflow-hidden bg-[#0a0a0a] min-w-0"
+          className="flex-1 relative overflow-hidden bg-[#0a0a0a] min-w-0 pl-[60px] pr-[180px]"
           onClick={() => {
             if (leftToolbarOpen) setLeftToolbarOpen(false);
             if (rightToolbarOpen) setRightToolbarOpen(false);
@@ -2381,7 +2394,7 @@ const App: React.FC = () => {
                   isLoading={genState.isGenerating}
                 />
                 {/* Preview — full screen */}
-                <div className="flex-1 min-h-0 overflow-hidden bg-white">
+                <div className="flex-1 min-h-0 overflow-hidden bg-[#0d0d10] rounded-lg border border-white/[0.06] m-1 shadow-2xl shadow-black/40">
                     <SandpackPreview
                       code={currentApp?.code || ''}
                       language={
