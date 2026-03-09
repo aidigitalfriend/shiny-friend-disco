@@ -5,15 +5,12 @@
 
 import express from 'express';
 import orchestrator from '../services/orchestrator.js';
-import codeExecutionService from '../services/code-execution-service.js';
 
 // Import individual agents for direct access
 import CodeGenerationAgent from '../services/code-generation-agent.js';
 import RefactorAgent from '../services/refactor-agent.js';
 import DebugAgent from '../services/debug-agent.js';
 import TestAgent from '../services/test-agent.js';
-import BuildAgent from '../services/build-agent.js';
-import DeployAgent from '../services/deploy-agent.js';
 import FileSystemAgent from '../services/filesystem-agent.js';
 import UIAgent from '../services/ui-agent.js';
 import DocumentationAgent from '../services/documentation-agent.js';
@@ -26,8 +23,6 @@ const agents = {
   refactor: new RefactorAgent(),
   debug: new DebugAgent(),
   test: new TestAgent(),
-  build: new BuildAgent(),
-  deploy: new DeployAgent(),
   filesystem: new FileSystemAgent(),
   ui: new UIAgent(),
   documentation: new DocumentationAgent(),
@@ -455,83 +450,5 @@ router.post('/analyze', async (req, res) => {
 // ============================================
 // CODE EXECUTION ROUTES
 // ============================================
-
-/**
- * POST /api/agent-system/code/execute
- * Execute code in a sandboxed environment
- */
-router.post('/code/execute', async (req, res) => {
-  try {
-    const { language, code, timeout } = req.body;
-
-    if (!language || !code) {
-      return res.status(400).json({
-        success: false,
-        error: 'Language and code are required',
-        supportedLanguages: codeExecutionService.getSupportedLanguages(),
-      });
-    }
-
-    // Validate code for dangerous patterns
-    const validation = codeExecutionService.validateCode(language, code);
-    if (!validation.safe) {
-      return res.status(400).json({
-        success: false,
-        error: 'Code contains potentially dangerous patterns',
-        violations: validation.violations,
-      });
-    }
-
-    // Execute code
-    const result = await codeExecutionService.executeCode(language, code, { timeout });
-    
-    res.json({
-      success: result.success,
-      ...result,
-    });
-
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
-});
-
-/**
- * GET /api/agent-system/code/languages
- * Get supported programming languages
- */
-router.get('/code/languages', (req, res) => {
-  res.json({
-    success: true,
-    languages: codeExecutionService.getSupportedLanguages(),
-    limits: codeExecutionService.LIMITS,
-  });
-});
-
-/**
- * POST /api/agent-system/code/validate
- * Validate code without executing
- */
-router.post('/code/validate', (req, res) => {
-  try {
-    const { language, code } = req.body;
-
-    if (!language || !code) {
-      return res.status(400).json({
-        success: false,
-        error: 'Language and code are required',
-      });
-    }
-
-    const validation = codeExecutionService.validateCode(language, code);
-    
-    res.json({
-      success: true,
-      ...validation,
-    });
-
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
-});
 
 export default router;

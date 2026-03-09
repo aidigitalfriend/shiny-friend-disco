@@ -291,6 +291,53 @@ router.get('/check/:userId/:agentId', async (req, res) => {
 // ============================================
 // 4. Get All Active Subscriptions
 // ============================================
+
+// POST /check — accepts {userId, agentId} in body (frontend proxy compat)
+router.post('/check', async (req, res) => {
+  try {
+    const { userId, agentId } = req.body;
+
+    if (!userId || !agentId) {
+      return res.status(400).json({
+        success: false,
+        error: 'userId and agentId are required',
+      });
+    }
+
+    const subscription = await prisma.agentSubscription.findFirst({
+      where: {
+        userId,
+        agentId,
+        status: 'active',
+        expiryDate: { gt: new Date() },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    let daysRemaining = 0;
+    if (subscription && subscription.expiryDate) {
+      daysRemaining = Math.ceil(
+        (new Date(subscription.expiryDate).getTime() - Date.now()) /
+          (1000 * 60 * 60 * 24),
+      );
+    }
+
+    res.json({
+      hasActiveSubscription: !!subscription,
+      hasAccess: !!subscription,
+      subscription: subscription
+        ? { ...subscription, daysRemaining }
+        : null,
+    });
+  } catch (error) {
+    console.error('Error checking subscription (POST):', error);
+    res.status(500).json({
+      error: 'Failed to check subscription',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+});
+
 router.get('/active', async (req, res) => {
   try {
     const subscriptions = await prisma.agentSubscription.findMany({

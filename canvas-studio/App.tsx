@@ -2392,7 +2392,10 @@ const App: React.FC = () => {
                   zoom={previewZoom}
                   onZoomChange={setPreviewZoom}
                   isLoading={genState.isGenerating}
+                  navOpen={leftToolbarOpen || rightToolbarOpen || canvasToolbarOpen}
                 />
+                {/* Spacer for fixed PreviewToolbar */}
+                <div className={`shrink-0 transition-all duration-300 ${leftToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'h-24' : 'h-10'}`} />
                 {/* Preview — full screen */}
                 <div className="flex-1 min-h-0 overflow-hidden bg-[#0d0d10] rounded-lg border border-white/[0.06] m-1 shadow-2xl shadow-black/40">
                     <SandpackPreview

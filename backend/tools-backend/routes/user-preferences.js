@@ -48,8 +48,8 @@ function safeJsonParse(val, fallback = {}) {
   try { return JSON.parse(val); } catch { return fallback; }
 }
 
-// ── GET /api/user/preferences ───────────────────────────────────
-router.get('/', async (req, res) => {
+// ── GET /api/user/preferences and /api/user/preferences/:userId ──
+async function getPreferences(req, res) {
   try {
     const prefs = await prisma.userPreferences.findUnique({
       where: { userId: req.userId },
@@ -94,7 +94,10 @@ router.get('/', async (req, res) => {
     console.error('[user-preferences] GET error:', error.message);
     res.status(500).json({ success: false, message: 'Failed to load preferences' });
   }
-});
+}
+
+router.get('/', getPreferences);
+router.get('/:userId', getPreferences);
 
 // ── PUT /api/user/preferences ───────────────────────────────────
 // Full save — replaces everything

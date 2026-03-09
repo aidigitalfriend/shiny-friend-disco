@@ -34,6 +34,7 @@ interface PreviewToolbarProps {
   onZoomChange: (zoom: number) => void;
   onFullscreen?: () => void;
   isLoading?: boolean;
+  navOpen?: boolean;
 }
 
 const devices: { type: DeviceType; icon: React.FC<any>; label: string; shortcut: string }[] = [
@@ -56,9 +57,13 @@ const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   onZoomChange,
   onFullscreen,
   isLoading = false,
+  navOpen = false,
 }) => {
   return (
-    <div className="h-10 shrink-0 bg-[#111113]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center px-3 gap-2 z-[10] shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
+    <div
+      className="fixed left-0 right-0 h-10 bg-[#111113]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center px-3 gap-2 z-[60] shadow-[0_2px_12px_rgba(0,0,0,0.5)] transition-[top] duration-300"
+      style={{ top: navOpen ? '3.5rem' : '0' }}
+    >
       {/* Device Selector */}
       <div className="flex items-center bg-white/[0.04] rounded-lg p-0.5 border border-white/[0.06]">
         {devices.map(({ type, icon: Icon, label, shortcut }) => (

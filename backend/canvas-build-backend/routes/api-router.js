@@ -11,7 +11,6 @@ import rateLimit from 'express-rate-limit';
 
 // ── User ──
 import userPreferencesRouter from './user-preferences.js';
-import userMemoryRouter from './user-memory.js';
 
 // ── Subscriptions ──
 import agentSubscriptionsRouter from './agentSubscriptions.js';
@@ -31,9 +30,8 @@ import canvasAgentOpsRouter from './canvas-agent-ops-routes.js';
 // ── Editor Bridge ──
 import editorBridgeRouter from './editor-bridge-routes.js';
 
-// ── Uploads & Video ──
+// ── Uploads ──
 import uploadsRouter from './uploads.js';
-import videoRouter from './video-router.js';
 
 // ── Apps & Hosting ──
 import appsRouter from './apps-routes.js';
@@ -108,8 +106,6 @@ router.get('/version', (req, res) => {
 // ============================================
 // USER ROUTES
 // ============================================
-router.use('/user/memory', apiLimiter);
-router.use('/user/memory', userMemoryRouter);
 router.use('/user/preferences', apiLimiter);
 router.use('/user/preferences', userPreferencesRouter);
 
@@ -150,8 +146,6 @@ router.get('/cookie-consent', apiLimiter, (req, res) => {
 // ============================================
 router.use('/uploads', apiLimiter);
 router.use('/uploads', uploadsRouter);
-router.use('/video', apiLimiter);
-router.use('/video', videoRouter);
 
 // ============================================
 // CANVAS ROUTES

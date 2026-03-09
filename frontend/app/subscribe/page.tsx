@@ -12,9 +12,12 @@ function SubscriptionContent() {
   const agentName = searchParams.get('agent') || 'AI Agent';
   const agentSlug = searchParams.get('slug') || 'agent';
   const intent = searchParams.get('intent'); // Check for cancel intent
+  const cancelled = searchParams.get('cancelled'); // Stripe checkout cancelled
   const [checking, setChecking] = useState(true);
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(
+    cancelled === 'true' ? 'Payment was cancelled. You can try again when ready.' : null
+  );
   const [activeSubscription, setActiveSubscription] = useState<any>(null); // ✅ Track active subscription
   const [cancelling, setCancelling] = useState(false); // ✅ Track cancel operation
 

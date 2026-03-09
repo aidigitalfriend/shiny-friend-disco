@@ -11,7 +11,6 @@
  *   - Auth: session checks and logout (needed by canvas-studio login)
  *   - User: preferences and canvas-state persistence
  *   - Subscriptions: plan checks and Stripe flows for canvas-studio paywall
- *   - Video generation: models, generate, status (used by canvas video panel)
  *   - Analytics: error reporting from canvas-studio ErrorBoundary
  */
 
@@ -19,9 +18,7 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 
 // ── Auth is handled centrally by shiny-backend (port 3005) ──
-// import authRouter from './auth.js';  // REMOVED — auth consolidated
 import userPreferencesRouter from './user-preferences.js';
-import userMemoryRouter from './user-memory.js';
 
 // ── Subscriptions (canvas-studio paywall) ──
 import agentSubscriptionsRouter from './agentSubscriptions.js';
@@ -45,9 +42,6 @@ import editorBridgeRouter from './editor-bridge-routes.js';
 import appsRouter from './apps-routes.js';
 import appHostingRouter from './app-hosting-routes.js';
 import sandboxRouter from './sandbox-routes.js';
-
-// ── Video generation (canvas video editor panel) ──
-import videoRouter from './video-router.js';
 
 // ── Analytics (error reporting from canvas-studio) ──
 import analyticsRouter from './analytics.js';
@@ -113,8 +107,6 @@ router.get('/version', (req, res) => {
 // ============================================
 // USER ROUTES (canvas-studio preferences/state)
 // ============================================
-router.use('/user/memory', apiLimiter);
-router.use('/user/memory', userMemoryRouter);
 router.use('/user/preferences', apiLimiter);
 router.use('/user/preferences', userPreferencesRouter);
 
@@ -187,12 +179,6 @@ router.use('/apps/hosting', apiLimiter);
 router.use('/apps/hosting', appHostingRouter);
 router.use('/sandbox', apiLimiter);
 router.use('/sandbox', sandboxRouter);
-
-// ============================================
-// VIDEO GENERATION (canvas video panel)
-// ============================================
-router.use('/video', apiLimiter);
-router.use('/video', videoRouter);
 
 // ============================================
 // ANALYTICS (error reporting)

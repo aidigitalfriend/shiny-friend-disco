@@ -14,8 +14,6 @@ import CodeGenerationAgent from './code-generation-agent.js';
 import RefactorAgent from './refactor-agent.js';
 import DebugAgent from './debug-agent.js';
 import TestAgent from './test-agent.js';
-import BuildAgent from './build-agent.js';
-import DeployAgent from './deploy-agent.js';
 import FileSystemAgent from './filesystem-agent.js';
 import UIAgent from './ui-agent.js';
 import DocumentationAgent from './documentation-agent.js';
@@ -53,18 +51,6 @@ const AGENT_REGISTRY = {
     name: 'Test Agent',
     description: 'Generates unit tests, integration tests, and test suites',
     triggers: ['test', 'unit test', 'integration test', 'testing', 'coverage', 'spec', 'jest', 'mocha'],
-  },
-  build: {
-    agent: BuildAgent,
-    name: 'Build Agent',
-    description: 'Handles build processes, bundling, compilation, and project setup',
-    triggers: ['build', 'compile', 'bundle', 'webpack', 'vite', 'package', 'npm', 'yarn', 'dependency'],
-  },
-  deploy: {
-    agent: DeployAgent,
-    name: 'Deploy Agent',
-    description: 'Manages deployment to servers, cloud platforms, and production environments',
-    triggers: ['deploy', 'deployment', 'production', 'server', 'hosting', 'aws', 'vercel', 'docker', 'ci/cd'],
   },
   filesystem: {
     agent: FileSystemAgent,

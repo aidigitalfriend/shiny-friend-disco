@@ -1,6 +1,17 @@
 /**
- * CANVAS APP BACKEND — FULL API ROUTER (Standalone)
- * All routes mounted — this backend serves the canvas-app frontend.
+ * AI STUDIO DEMO BACKEND — API ROUTER (Standalone)
+ * Port 3009 · demo.onelastai.co
+ *
+ * Routes kept:
+ *   - Auth: login/signup/verify (standalone demo auth)
+ *   - User: preferences, memory
+ *   - Subscriptions: plan checks and Stripe flows
+ *   - Chat: sessions, messages, streaming
+ *   - Canvas: projects, builder, builds, deploy, monitoring, assets, etc.
+ *   - Media: image generation
+ *   - Uploads: presign, proxy
+ *   - Analytics: error reporting
+ *   - Agent chat stream & search (demo-specific SSE)
  */
 
 import express from 'express';
@@ -11,11 +22,8 @@ import authRouter from './auth.js';
 import userPreferencesRouter from './user-preferences.js';
 import userMemoryRouter from './user-memory.js';
 
-// ── Agents ──
-import agentsRouter from './agents.js';
+// ── Subscriptions ──
 import agentSubscriptionsRouter from './agentSubscriptions.js';
-import agentPerformanceRouter from './agent-performance.js';
-import agentSystemRouter from './agent-system-routes.js';
 
 // ── Agent Prompts (strict personality system) ──
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
@@ -36,42 +44,25 @@ import canvasAgentOpsRouter from './canvas-agent-ops-routes.js';
 // ── Editor Bridge ──
 import editorBridgeRouter from './editor-bridge-routes.js';
 
-// ── Chat & Studio ──
+// ── Chat ──
 import chatRouter from './chat.js';
 import chatSessionsRouter from './chat-sessions.js';
-import studioRouter from './studio.js';
 
 // ── Media & Uploads ──
 import mediaRouter from './media-routes.js';
 import uploadsRouter from './uploads.js';
-import videoRouter from './video-router.js';
-
-// ── AI Core ──
-import aiCoreRouter from './ai-core-routes.js';
-import marketplaceRouter from './marketplace-routes.js';
 
 // ── Apps & Hosting ──
 import appsRouter from './apps-routes.js';
 import appHostingRouter from './app-hosting-routes.js';
 import sandboxRouter from './sandbox-routes.js';
 
-// ── Business routes ──
+// ── Analytics ──
 import analyticsRouter from './analytics.js';
-import billingRouter from './billing.js';
-import gamificationRouter from './gamification.js';
-import favoritesRouter from './favorites.js';
-import newsletterRouter from './newsletter.js';
-import careersRouter from './careers.js';
-import webinarsRouter from './webinars.js';
-import jobsRouter from './jobs.js';
 
 // ── Chat Extras (ai-studio-demo specific) ──
 import agentChatStreamRouter from './agent-chat-stream.js';
 import agentSearchRouter from './agent-search.js';
-
-// ── Admin ──
-import adminDashboardRouter from './admin-dashboard.js';
-import adminAnalyticsRouter from './admin-analytics.js';
 
 const router = express.Router();
 
@@ -141,16 +132,10 @@ router.use('/user/preferences', apiLimiter);
 router.use('/user/preferences', userPreferencesRouter);
 
 // ============================================
-// AGENT ROUTES
+// SUBSCRIPTIONS
 // ============================================
-router.use('/agents', apiLimiter);
-router.use('/agents', agentsRouter);
 router.use('/agent/subscriptions', apiLimiter);
 router.use('/agent/subscriptions', agentSubscriptionsRouter);
-router.use('/agent/performance', apiLimiter);
-router.use('/agent/performance', agentPerformanceRouter);
-router.use('/agent-system', apiLimiter);
-router.use('/agent-system', agentSystemRouter);
 
 // Agent strict prompts endpoint
 const TOOL_CAPABILITIES_BLOCK = `
@@ -227,14 +212,12 @@ router.get('/cookie-consent', apiLimiter, (req, res) => {
 });
 
 // ============================================
-// CHAT & STUDIO ROUTES
+// CHAT ROUTES
 // ============================================
 router.use('/chat', apiLimiter);
 router.use('/chat', chatRouter);
 router.use('/chat/sessions', apiLimiter);
 router.use('/chat/sessions', chatSessionsRouter);
-router.use('/studio', apiLimiter);
-router.use('/studio', studioRouter);
 
 // ============================================
 // MEDIA & UPLOADS ROUTES
@@ -243,16 +226,6 @@ router.use('/media', apiLimiter);
 router.use('/media', mediaRouter);
 router.use('/uploads', apiLimiter);
 router.use('/uploads', uploadsRouter);
-router.use('/video', apiLimiter);
-router.use('/video', videoRouter);
-
-// ============================================
-// AI CORE & MARKETPLACE ROUTES
-// ============================================
-router.use('/ai-core', apiLimiter);
-router.use('/ai-core', aiCoreRouter);
-router.use('/marketplace', apiLimiter);
-router.use('/marketplace', marketplaceRouter);
 
 // ============================================
 // CANVAS ROUTES
@@ -290,24 +263,10 @@ router.use('/sandbox', apiLimiter);
 router.use('/sandbox', sandboxRouter);
 
 // ============================================
-// BUSINESS ROUTES
+// ANALYTICS & SUBSCRIPTIONS
 // ============================================
 router.use('/analytics', apiLimiter);
 router.use('/analytics', analyticsRouter);
-router.use('/billing', apiLimiter);
-router.use('/billing', billingRouter);
-router.use('/gamification', apiLimiter);
-router.use('/gamification', gamificationRouter);
-router.use('/favorites', apiLimiter);
-router.use('/favorites', favoritesRouter);
-router.use('/newsletter', apiLimiter);
-router.use('/newsletter', newsletterRouter);
-router.use('/careers', apiLimiter);
-router.use('/careers', careersRouter);
-router.use('/webinars', apiLimiter);
-router.use('/webinars', webinarsRouter);
-router.use('/jobs', apiLimiter);
-router.use('/jobs', jobsRouter);
 router.use('/subscriptions', apiLimiter);
 router.use('/subscriptions', agentSubscriptionsRouter);
 
@@ -318,14 +277,6 @@ router.use('/agent/chat-stream', apiLimiter);
 router.use('/agent/chat-stream', agentChatStreamRouter);
 router.use('/agent/search', apiLimiter);
 router.use('/agent/search', agentSearchRouter);
-
-// ============================================
-// ADMIN ROUTES
-// ============================================
-router.use('/admin/dashboard', apiLimiter);
-router.use('/admin/dashboard', adminDashboardRouter);
-router.use('/admin/analytics', apiLimiter);
-router.use('/admin/analytics', adminAnalyticsRouter);
 
 // ============================================
 // ERROR HANDLING

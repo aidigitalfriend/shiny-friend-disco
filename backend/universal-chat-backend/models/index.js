@@ -2659,9 +2659,6 @@ export const ChatSession = ChatSessionAdapter;
 export const ChatSettings = ChatSettingsAdapter;
 export const ChatFeedback = ChatFeedbackAdapter;
 export const ChatQuickAction = ChatQuickActionAdapter;
-export const ChatCanvasProject = ChatCanvasProjectAdapter;
-export const ChatCanvasFile = ChatCanvasFileAdapter;
-export const ChatCanvasHistory = ChatCanvasHistoryAdapter;
 export const ChatInteraction = ChatInteractionAdapter;
 
 // Analytics
@@ -2707,9 +2704,6 @@ export default {
   ChatSettings,
   ChatFeedback,
   ChatQuickAction,
-  ChatCanvasProject,
-  ChatCanvasFile,
-  ChatCanvasHistory,
   ChatInteraction,
   Visitor,
   Session,

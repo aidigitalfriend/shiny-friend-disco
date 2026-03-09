@@ -1,6 +1,6 @@
 /**
- * CANVAS APP BACKEND — FULL API ROUTER (Standalone)
- * All routes mounted — this backend serves the canvas-app frontend.
+ * UNIVERSAL CHAT BACKEND — API ROUTER
+ * Routes for 18 AI agent chat, subscriptions, Stripe payments, and related features.
  */
 
 import express from 'express';
@@ -21,20 +21,7 @@ import agentSystemRouter from './agent-system-routes.js';
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
 
-// ── Canvas routes ──
-import canvasRouter from './canvas-routes.js';
-import canvasProjectRouter from './canvas-project-routes.js';
-import canvasBuilderRouter from './canvas-builder-routes.js';
-import canvasDeployRouter from './canvas-deploy-routes.js';
-import canvasMonitoringRouter from './canvas-monitoring-routes.js';
-import canvasAssetRouter from './canvas-asset-routes.js';
-import canvasBuildsRouter from './canvas-builds-routes.js';
-import canvasVideoEditorRouter from './canvas-video-editor-routes.js';
-import canvasDatabaseRouter from './canvas-database-routes.js';
-import canvasAgentOpsRouter from './canvas-agent-ops-routes.js';
 
-// ── Editor Bridge ──
-import editorBridgeRouter from './editor-bridge-routes.js';
 
 // ── Chat & Studio ──
 import chatRouter from './chat.js';
@@ -44,16 +31,12 @@ import studioRouter from './studio.js';
 // ── Media & Uploads ──
 import mediaRouter from './media-routes.js';
 import uploadsRouter from './uploads.js';
-import videoRouter from './video-router.js';
 
 // ── AI Core ──
 import aiCoreRouter from './ai-core-routes.js';
 import marketplaceRouter from './marketplace-routes.js';
 
-// ── Apps & Hosting ──
-import appsRouter from './apps-routes.js';
-import appHostingRouter from './app-hosting-routes.js';
-import sandboxRouter from './sandbox-routes.js';
+
 
 // ── Business routes ──
 import analyticsRouter from './analytics.js';
@@ -72,6 +55,9 @@ import agentSearchRouter from './agent-search.js';
 // ── Admin ──
 import adminDashboardRouter from './admin-dashboard.js';
 import adminAnalyticsRouter from './admin-analytics.js';
+
+// ── Stripe ──
+import stripeRouter from './stripe-routes.js';
 
 const router = express.Router();
 
@@ -114,14 +100,12 @@ router.get('/version', (req, res) => {
     apiVersion: 'v1',
     buildDate: new Date().toISOString(),
     features: [
-      'authentication',
-      'canvas',
-      'canvas-builder',
-      'canvas-projects',
-      'video-editor',
-      'sandbox',
-      'monitoring',
+      'agents',
+      'chat',
       'subscriptions',
+      'stripe-payments',
+      'agent-memory',
+      'analytics',
     ],
   });
 });
@@ -242,8 +226,6 @@ router.use('/media', apiLimiter);
 router.use('/media', mediaRouter);
 router.use('/uploads', apiLimiter);
 router.use('/uploads', uploadsRouter);
-router.use('/video', apiLimiter);
-router.use('/video', videoRouter);
 
 // ============================================
 // AI CORE & MARKETPLACE ROUTES
@@ -253,43 +235,7 @@ router.use('/ai-core', aiCoreRouter);
 router.use('/marketplace', apiLimiter);
 router.use('/marketplace', marketplaceRouter);
 
-// ============================================
-// CANVAS ROUTES
-// ============================================
-router.use('/canvas', apiLimiter);
-router.use('/canvas', canvasRouter);
-router.use('/canvas', canvasDeployRouter);
-router.use('/canvas-projects', apiLimiter);
-router.use('/canvas-projects', canvasProjectRouter);
-router.use('/canvas-builder', apiLimiter);
-router.use('/canvas-builder', canvasBuilderRouter);
-router.use('/builds', apiLimiter);
-router.use('/builds', canvasBuildsRouter);
-// Also mount at /canvas/builds — frontend (universal-chat) calls /api/canvas/builds/*
-router.use('/canvas/builds', apiLimiter);
-router.use('/canvas/builds', canvasBuildsRouter);
-router.use('/monitoring', apiLimiter);
-router.use('/monitoring', canvasMonitoringRouter);
-router.use('/assets', apiLimiter);
-router.use('/assets', canvasAssetRouter);
-router.use('/video-editor', apiLimiter);
-router.use('/video-editor', canvasVideoEditorRouter);
-router.use('/database', apiLimiter);
-router.use('/database', canvasDatabaseRouter);
-router.use('/agent-ops', apiLimiter);
-router.use('/agent-ops', canvasAgentOpsRouter);
-router.use('/editor', apiLimiter);
-router.use('/editor', editorBridgeRouter);
 
-// ============================================
-// APPS & HOSTING ROUTES
-// ============================================
-router.use('/apps', apiLimiter);
-router.use('/apps', appsRouter);
-router.use('/apps/hosting', apiLimiter);
-router.use('/apps/hosting', appHostingRouter);
-router.use('/sandbox', apiLimiter);
-router.use('/sandbox', sandboxRouter);
 
 // ============================================
 // BUSINESS ROUTES
@@ -298,6 +244,8 @@ router.use('/analytics', apiLimiter);
 router.use('/analytics', analyticsRouter);
 router.use('/billing', apiLimiter);
 router.use('/billing', billingRouter);
+router.use('/stripe', apiLimiter);
+router.use('/stripe', stripeRouter);
 router.use('/gamification', apiLimiter);
 router.use('/gamification', gamificationRouter);
 router.use('/favorites', apiLimiter);
