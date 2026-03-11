@@ -25,8 +25,7 @@ import {
   readFilesFromSandbox,
   truncateOutput,
 } from '../lib/canvas-tool-executor.js';
-import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
-import { requireCanvasBuildPlan } from '../lib/plan-middleware.js';
+import { optionalAuth } from '../lib/auth-middleware.js';
 import { getSource } from '../lib/source-utils.js';
 import { orchestrateMultiAgent, getAvailableWorkers } from '../lib/canvas-orchestrator.js';
 import { prisma } from '../lib/prisma.js';
@@ -116,8 +115,6 @@ function getXAIClient() {
  */
 router.post(
   '/agent-stream',
-  requireAuth,
-  requireCanvasBuildPlan,
   // Normalize provider & accept projectFiles alias
   (req, _res, next) => {
     if (req.body?.provider) req.body.provider = req.body.provider.toLowerCase();
@@ -520,8 +517,6 @@ router.post(
  */
 router.post(
   '/orchestrate-stream',
-  requireAuth,
-  requireCanvasBuildPlan,
   [
     body('prompt')
       .isLength({ min: 1, max: 10000 })
@@ -659,7 +654,7 @@ router.post(
  * GET /api/canvas/workers
  * Returns available multi-agent workers and their status
  */
-router.get('/workers', requireAuth, (req, res) => {
+router.get('/workers', (req, res) => {
   const workers = getAvailableWorkers();
   const managerAvailable = !!process.env.OPENAI_API_KEY;
 
@@ -1030,7 +1025,7 @@ async function generateWithOpenAI(prompt, modelId, currentCode, history) {
 }
 
 // Main generation endpoint
-router.post('/generate', requireAuth, requireCanvasBuildPlan, async (req, res) => {
+router.post('/generate', async (req, res) => {
   try {
     const { prompt, modelId, currentCode, history, provider } = req.body;
 
@@ -1108,7 +1103,7 @@ router.post('/generate', requireAuth, requireCanvasBuildPlan, async (req, res) =
  *   { success, stdout, stderr, exitCode, files? }
  *   `files` is only returned when the command modifies the file system.
  */
-router.post('/exec', requireAuth, requireCanvasBuildPlan, async (req, res) => {
+router.post('/exec', async (req, res) => {
   try {
     const { command, files = [], cwd = '/', timeout: rawTimeout = 30000 } = req.body;
 
@@ -1213,7 +1208,7 @@ router.get('/builds/:projectId', optionalAuth, async (req, res) => {
 /**
  * POST /api/canvas/builds — Start a new build for a canvas-build project
  */
-router.post('/builds', requireAuth, requireCanvasBuildPlan, async (req, res) => {
+router.post('/builds', async (req, res) => {
   try {
     const { projectId } = req.body;
     if (!projectId) {
@@ -1408,7 +1403,7 @@ router.get('/builds/:buildId/logs', optionalAuth, async (req, res) => {
 /**
  * POST /api/canvas/builds/:buildId/cancel — Cancel a running build
  */
-router.post('/builds/:buildId/cancel', requireAuth, async (req, res) => {
+router.post('/builds/:buildId/cancel', async (req, res) => {
   try {
     const build = await prisma.canvasBuild.findUnique({
       where: { id: req.params.buildId },
