@@ -210,6 +210,59 @@ router.get('/cookie-consent', apiLimiter, (req, res) => {
 });
 
 // ============================================
+// REALTIME VOICE TOKEN
+// GET /api/realtime/token — ephemeral OpenAI Realtime API token
+// ============================================
+const AGENT_VOICE_MAP = {
+  'julie-girlfriend': 'shimmer', 'emma-emotional': 'shimmer', 'drama-queen': 'verse',
+  'mrs-boss': 'marin', 'chef-biew': 'coral', 'professor-astrology': 'shimmer',
+  'einstein': 'sage', 'chess-player': 'cedar', 'knight-logic': 'sage',
+  'comedy-king': 'echo', 'rook-jokey': 'echo', 'lazy-pawn': 'alloy',
+  'tech-wizard': 'ash', 'ben-sega': 'ballad', 'bishop-burger': 'ballad',
+  'fitness-guru': 'ash', 'travel-buddy': 'echo', 'nid-gaming': 'echo',
+};
+
+router.post('/realtime/token', apiLimiter, async (req, res) => {
+  const apiKey = process.env.OPENAI_VOICE_API_KEY || process.env.OPENAI_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: 'OpenAI API key not configured' });
+
+  try {
+    const { systemPrompt, agentId } = req.body || {};
+    const voice = AGENT_VOICE_MAP[agentId || ''] || 'alloy';
+
+    const response = await fetch('https://api.openai.com/v1/realtime/sessions', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'gpt-4o-realtime-preview',
+        voice,
+        instructions: systemPrompt || 'You are a helpful AI assistant. Be conversational, friendly, and concise.',
+        input_audio_format: 'pcm16',
+        output_audio_format: 'pcm16',
+        input_audio_transcription: { model: 'whisper-1' },
+        turn_detection: { type: 'server_vad', threshold: 0.5, prefix_padding_ms: 300, silence_duration_ms: 500 },
+      }),
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      console.error('[Realtime Token] OpenAI error:', err);
+      return res.status(response.status).json({ error: err.message || 'Failed to create session' });
+    }
+
+    const session = await response.json();
+    res.json({
+      token: session.client_secret?.value,
+      wsUrl: 'wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview',
+      sessionId: session.id,
+    });
+  } catch (err) {
+    console.error('[Realtime Token] Error:', err.message);
+    res.status(500).json({ error: err.message || 'Internal server error' });
+  }
+});
+
+// ============================================
 // CHAT & STUDIO ROUTES
 // ============================================
 router.use('/chat', apiLimiter);
