@@ -152,10 +152,9 @@ function getStrictPromptForAgent(agentId) {
 function getApiKeys() {
   return {
     openai: process.env.OPENAI_API_KEY,
-    openaiBackup: process.env.OPENAI_API_KEY_BACKUP, // Backup key for failover
-    anthropic: process.env.ANTHROPIC_API_KEY,
-    mistral: process.env.MISTRAL_API_KEY,
+    openaiBackup: process.env.OPENAI_API_KEY_BACKUP,
     xai: process.env.XAI_API_KEY,
+    mistral: process.env.MISTRAL_API_KEY,
     groq: process.env.GROQ_API_KEY,
     cerebras: process.env.CEREBRAS_API_KEY,
   };
@@ -246,12 +245,12 @@ setInterval(cleanupFailedCache, 60 * 1000);
 // ═══════════════════════════════════════════════════════════════════════════════
 // PROVIDER CASCADE — Auto-fallback across ALL LLM providers
 // ═══════════════════════════════════════════════════════════════════════════════
-// Order: openai → anthropic → mistral → xai → groq → cerebras
+// Order: openai → xai → mistral → groq → cerebras
 // Working providers first; dead accounts (no credits/deactivated) auto-cached.
 // Account-level failures skip entire provider for 30 minutes.
 // ═══════════════════════════════════════════════════════════════════════════════
 
-// ProviderConfig: { name, apiUrl, models[], maxTokens, supportsVision, isAnthropic? }
+// ProviderConfig: { name, apiUrl, models[], maxTokens, supportsVision }
 
 const PROVIDER_CASCADE = [
   // OpenAI is PRIMARY — best tool support, vision, and code generation
@@ -262,18 +261,13 @@ const PROVIDER_CASCADE = [
     maxTokens: 16384,
     supportsVision: true,
   },
-  // Anthropic — strong reasoning and long-context fallback
+  // xAI Grok — strong reasoning fallback (replaces Anthropic)
   {
-    name: 'anthropic',
-    apiUrl: 'https://api.anthropic.com/v1/messages',
-    models: [
-      'claude-sonnet-4-20250514',
-      'claude-3-5-sonnet-20241022',
-      'claude-3-5-haiku-20241022',
-    ],
-    maxTokens: 8192,
+    name: 'xai',
+    apiUrl: 'https://api.x.ai/v1/chat/completions',
+    models: ['grok-3-mini-fast', 'grok-3-fast', 'grok-2-1212'],
+    maxTokens: 32768,
     supportsVision: true,
-    isAnthropic: true,
   },
   // Remaining providers as fallback cascade
   {
@@ -285,13 +279,6 @@ const PROVIDER_CASCADE = [
       'codestral-latest',
     ],
     maxTokens: 16384,
-    supportsVision: true,
-  },
-  {
-    name: 'xai',
-    apiUrl: 'https://api.x.ai/v1/chat/completions',
-    models: ['grok-3-mini-fast'],
-    maxTokens: 32768,
     supportsVision: true,
   },
   {
@@ -317,12 +304,12 @@ const PROVIDER_CASCADE = [
 // that task. The full cascade still applies as fallback.
 // ═══════════════════════════════════════════════════════════════════════════════
 const MODE_PREFERRED_PROVIDERS = {
-  // Code mode: OpenAI GPT-4o is best for code generation, then Anthropic Claude
-  code: ['openai', 'anthropic', 'mistral'],
+  // Code mode: OpenAI GPT-4o is best for code generation, then xAI Grok
+  code: ['openai', 'xai', 'mistral'],
   // Images mode: OpenAI (DALL-E pre-generates), AI just presents results — any provider works
-  images: ['openai', 'anthropic', 'mistral'],
-  // Search mode: Good reasoning needed to synthesize results — OpenAI/Anthropic preferred
-  search: ['openai', 'anthropic', 'xai'],
+  images: ['openai', 'xai', 'mistral'],
+  // Search mode: Good reasoning needed to synthesize results — OpenAI/xAI preferred
+  search: ['openai', 'xai', 'mistral'],
   // Default chat: Standard cascade order (OpenAI first)
   chat: [],
 };
@@ -351,10 +338,9 @@ function getCascadeForMode(mode) {
 // Get API key for a provider (supports openai backup key)
 function getProviderApiKey(providerName, apiKeys) {
   const keyMap = {
-    anthropic: apiKeys.anthropic,
     openai: apiKeys.openai,
-    mistral: apiKeys.mistral,
     xai: apiKeys.xai,
+    mistral: apiKeys.mistral,
     groq: apiKeys.groq,
     cerebras: apiKeys.cerebras,
   };
@@ -433,7 +419,7 @@ router.post('/', async (req, res) => {
     const {
       message,
       conversationHistory = [],
-      provider = settings.provider || 'anthropic',
+      provider = settings.provider || 'xai',
       model = settings.model,
       temperature: requestedTemperature = settings.temperature || 0.7,
       maxTokens = settings.maxTokens || 4096,
