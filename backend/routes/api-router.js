@@ -124,6 +124,18 @@ router.get('/cookie-consent', apiLimiter, (req, res) => {
 });
 
 // ============================================
+// BILLING — stub endpoints (returns empty until billing backend is integrated)
+// ============================================
+
+router.get('/billing/usage', apiLimiter, (req, res) => {
+  res.json({ usage: [], total: 0 });
+});
+
+router.get('/billing/subscription', apiLimiter, (req, res) => {
+  res.json({ subscription: null, plan: 'free' });
+});
+
+// ============================================
 // 404 HANDLER
 // ============================================
 
