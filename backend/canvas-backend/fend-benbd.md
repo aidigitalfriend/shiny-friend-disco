@@ -2,8 +2,8 @@
 
 > **App Name**: Canvas Backend (Original Canvas Build)  
 > **Backend Port**: 3202  
-> **Frontend**: `canvas-studio/` (Vite + React)  
-> **Domain**: canvas.onelastai.co  
+> **Frontend**: `frontend/canvas/` (Vite + React, PM2: `canvas-build`, port 3101)  
+> **Domain**: canvas.onelastai.co / build.onelastai.co  
 > **PM2 Process**: canvas-backend  
 > **Database**: PostgreSQL via Prisma ORM  
 > **Runtime**: Node.js (ESM) + Express  
@@ -172,7 +172,7 @@ Azure Content Safety middleware:
 
 ## 4. Frontend Details
 
-The canvas-backend serves the `canvas-studio/` Vite+React frontend (documented separately in canvas-studio-backend/fend-benbd.md). The frontend connects to this backend at port 3202 for:
+The canvas-backend serves the `frontend/canvas/` Vite+React frontend (PM2: `canvas-build`, port 3101). The frontend dev proxy points to `http://localhost:3202`. The frontend connects to this backend at port 3202 for:
 - AI chat and code generation
 - Workspace/project management
 - Billing and credits
@@ -652,14 +652,14 @@ Templates: Verification, Login OTP, Welcome, Login Alert, Password Reset, Passwo
 
 ```nginx
 server {
-    server_name canvas.onelastai.co;
-    
+    server_name canvas.onelastai.co build.onelastai.co;
+
     location /api/ {
         proxy_pass http://localhost:3202;
     }
-    
+
     location / {
-        proxy_pass http://localhost:3001; # canvas-studio Vite frontend
+        proxy_pass http://localhost:3101; # frontend/canvas/ Vite frontend (canvas-build)
     }
 }
 ```
