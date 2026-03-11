@@ -7,12 +7,13 @@ import {
   ProgrammingLanguage,
   Template,
   FileNode,
+  FileOperation,
 } from './types';
 import SandpackPreview from './components/SandpackPreview';
 import CodeEditor from './components/CodeEditor';
 import FileTree from './components/FileTree';
 import ChatBox from './components/ChatBox';
-import TemplatesPanel, { LANGUAGES } from './components/TemplatesPanel';
+import TemplatesPanel, { LANGUAGES, TEMPLATES } from './components/TemplatesPanel';
 import VoiceInput from './components/VoiceInput';
 import ImageToCode from './components/ImageToCode';
 import DeployPanel from './components/DeployPanel';
@@ -21,7 +22,7 @@ import { useAuth } from './hooks/useAuth';
 import canvasAppsService from './services/canvasAppsService';
 import { editorBridge, useEditorStore } from './services/editorBridge';
 import deploymentService from './services/deploymentService';
-import { DeploymentPlatform } from './types';
+import { DeploymentPlatform, ChatAttachment } from './types';
 import {
   Monitor,
   Tablet,
@@ -67,6 +68,8 @@ import {
   Globe,
   RotateCcw,
   Zap,
+  Archive,
+  Code2,
 } from 'lucide-react';
 import BuildPanel from './components/editor/BuildPanel';
 import AssetBrowser from './components/sidebar/AssetBrowser';
@@ -98,6 +101,7 @@ import GitPanel from './components/sidebar/GitPanel';
 import DependenciesPanel from './components/sidebar/DependenciesPanel';
 import EnvironmentVars from './components/sidebar/EnvironmentVars';
 import HistoryPanel, { type HistoryEntry } from './components/sidebar/HistoryPanel';
+import { useDraftsStore } from './stores/draftsStore';
 import DeployStatus from './components/deploy/DeployStatus';
 import DomainManager from './components/deploy/DomainManager';
 import HostingDashboard from './components/deploy/HostingDashboard';
@@ -113,7 +117,9 @@ type PreviewViewMode = 'desktop' | 'tablet' | 'mobile' | 'code' | 'split';
 type SidebarTab =
   | 'chat'
   | 'files'
+  | 'quickstart'
   | 'templates'
+  | 'drafts'
   | 'history'
   | 'build'
   | 'assets'
@@ -132,11 +138,11 @@ type BottomPanelTab = 'terminal' | 'problems' | 'console' | 'network';
 type AiSubTab = 'autofix' | 'explain' | 'refactor' | 'tests';
 type BillingSubTab = 'usage' | 'invoices';
 
-// Hardcoded to Anthropic — backend handles model selection and fallback automatically
+// Backend handles model selection and fallback automatically via PROVIDER_CASCADE
 const DEFAULT_MODEL: ModelOption = {
-  id: 'claude-sonnet-4-20250514',
-  name: 'Claude Sonnet',
-  provider: 'Anthropic',
+  id: 'mistral-large-latest',
+  name: 'Mistral Large',
+  provider: 'Mistral',
   description: 'Best quality code generation.',
 };
 
@@ -169,6 +175,42 @@ type ActivePanel =
   | null;
 type EditorMode = 'view' | 'edit'; // Toggle between read-only and editable code
 
+/**
+ * Strip markdown code blocks from LLM output so only conversational text
+ * appears in the chat panel. Code/files go to the Files panel instead.
+ */
+function stripCodeBlocks(text: string): string {
+  // Remove complete fenced code blocks (```...```)
+  let result = text.replace(/```[\s\S]*?```/g, '');
+  // Remove any unclosed code block at the end (streaming partial)
+  const lastOpen = result.lastIndexOf('```');
+  if (lastOpen !== -1) {
+    const after = result.substring(lastOpen + 3);
+    if (!after.includes('```')) {
+      result = result.substring(0, lastOpen);
+    }
+  }
+  // Collapse excessive newlines left behind
+  result = result.replace(/\n{3,}/g, '\n\n').trim();
+  return result;
+}
+
+/** Map a tool name to a friendly file-operation descriptor */
+function toolToFileOp(toolName: string, input: Record<string, any>): FileOperation | null {
+  const path = input?.path || input?.filename || input?.file_path || '';
+  if (toolName === 'canvas_file_create')
+    return { op: 'create', path, status: 'running' };
+  if (toolName === 'canvas_file_edit' || toolName === 'canvas_file_update')
+    return { op: 'edit', path, status: 'running' };
+  if (toolName === 'canvas_file_delete')
+    return { op: 'delete', path, status: 'running' };
+  if (toolName === 'canvas_terminal_run')
+    return { op: 'terminal', path: input?.command || 'command', status: 'running' };
+  if (toolName === 'canvas_project_add_dependency')
+    return { op: 'dependency', path: input?.package || input?.name || 'package', status: 'running' };
+  return null;
+}
+
 const App: React.FC = () => {
   const [prompt, setPrompt] = useState('');
   const [selectedModel] = useState<ModelOption>(DEFAULT_MODEL);
@@ -183,6 +225,7 @@ const App: React.FC = () => {
     progressMessage: '',
   });
   const [chatStreamingText, setChatStreamingText] = useState('');
+  const [streamingFileOps, setStreamingFileOps] = useState<FileOperation[]>([]);
   const [showOverlay, setShowOverlay] = useState(true);
 
   // Multi-Agent Orchestration state
@@ -199,12 +242,15 @@ const App: React.FC = () => {
   >([]);
 
   // New state for templates and languages
-  const [isTemplatesPanelOpen, setIsTemplatesPanelOpen] = useState(false);
+  const [templateSearch, setTemplateSearch] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState<
     ProgrammingLanguage | 'all'
   >('all');
   const [currentLanguage, setCurrentLanguage] =
     useState<ProgrammingLanguage>('html');
+
+  // Abort controller ref for stopping generation
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   // New feature modals
   const [showVoiceInput, setShowVoiceInput] = useState(false);
@@ -218,6 +264,7 @@ const App: React.FC = () => {
 
   // Sidebar collapse state
   const [leftToolbarOpen, setLeftToolbarOpen] = useState(false);
+  const [devToolbarOpen, setDevToolbarOpen] = useState(false);
   const [rightToolbarOpen, setRightToolbarOpen] = useState(false);
   const [canvasToolbarOpen, setCanvasToolbarOpen] = useState(false);
   const [leftPanelOpen, setLeftPanelOpen] = useState(false);
@@ -240,6 +287,12 @@ const App: React.FC = () => {
     dismissThankYou,
     clearUser: clearAuthUser,
   } = useAuth();
+
+  // Auth prompt popup (shown when unauthenticated user tries to use a feature)
+  const [showAuthPrompt, setShowAuthPrompt] = useState(false);
+  const authRedirect = typeof window !== 'undefined' && window.location.hostname === 'localhost'
+    ? encodeURIComponent(window.location.href)
+    : 'https%3A%2F%2Fstudio.onelastai.co';
 
   // Subscription paywall state
   const [showPricingPaywall, setShowPricingPaywall] = useState(false);
@@ -542,9 +595,9 @@ const App: React.FC = () => {
   ) => {
     if (!instruction.trim() || genState.isGenerating) return;
 
-    // Auth gate — if not logged in, redirect to main site login
+    // Auth gate — show login popup if not authenticated
     if (!authUser) {
-      window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fstudio.onelastai.co';
+      setShowAuthPrompt(true);
       return;
     }
 
@@ -563,10 +616,13 @@ const App: React.FC = () => {
         : instruction;
 
       // Use /api/canvas/agent-stream for real tool calling
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
       const response = await fetch('/api/canvas/agent-stream', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           prompt: enhancedInstruction,
           provider: selectedModel.provider,
@@ -596,7 +652,7 @@ const App: React.FC = () => {
       if (response.status === 401) {
         setGenState({ isGenerating: false, error: null, progressMessage: '' });
         clearAuthUser();
-        window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fstudio.onelastai.co';
+        setShowAuthPrompt(true);
         return;
       }
       if (response.status === 403) {
@@ -616,6 +672,7 @@ const App: React.FC = () => {
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
       let assistantText = '';
+      const genFileOps: FileOperation[] = [];
 
       if (reader) {
         let buffer = '';
@@ -640,6 +697,27 @@ const App: React.FC = () => {
                   ...prev,
                   progressMessage: `Running ${event.tool_start.name.replace(/^canvas_/, '').replace(/_/g, ' ')}...`,
                 }));
+                const fop = toolToFileOp(event.tool_start.name, event.tool_start.input || {});
+                if (fop) {
+                  genFileOps.push(fop);
+                  setStreamingFileOps([...genFileOps]);
+                }
+              }
+              if (event.tool_result) {
+                const tName = event.tool_result.name;
+                const idx = genFileOps.findIndex(
+                  (f) => f.status === 'running' && f.op === (
+                    tName === 'canvas_file_create' ? 'create' :
+                    tName === 'canvas_file_edit' || tName === 'canvas_file_update' ? 'edit' :
+                    tName === 'canvas_file_delete' ? 'delete' :
+                    tName === 'canvas_terminal_run' ? 'terminal' :
+                    tName === 'canvas_project_add_dependency' ? 'dependency' : ''
+                  )
+                );
+                if (idx >= 0) {
+                  genFileOps[idx].status = 'done';
+                  setStreamingFileOps([...genFileOps]);
+                }
               }
               if (event.files) {
                 // Apply files to editor bridge
@@ -677,6 +755,7 @@ const App: React.FC = () => {
         role: 'model',
         text: isInitial ? 'Application built!' : 'Changes applied.',
         timestamp: Date.now(),
+        fileOps: genFileOps.length > 0 ? genFileOps.map((f) => ({ ...f, status: 'done' as const })) : undefined,
       };
 
       if (isInitial) {
@@ -686,7 +765,7 @@ const App: React.FC = () => {
           code,
           prompt: instruction,
           timestamp: Date.now(),
-          history: [modelMsg],
+          history: [userMsg, modelMsg],
           language: currentLanguage,
           provider: selectedModel.provider,
           modelId: selectedModel.id,
@@ -705,9 +784,11 @@ const App: React.FC = () => {
         saveApp(updatedApp, false);
       }
 
+      setStreamingFileOps([]);
       setGenState({ isGenerating: false, error: null, progressMessage: '' });
       setViewMode('desktop');
     } catch (err: any) {
+      setStreamingFileOps([]);
       setGenState({
         isGenerating: false,
         error: err.message,
@@ -722,12 +803,12 @@ const App: React.FC = () => {
 
   // Handle messages from AI Assistant chat - uses /api/canvas/agent-stream
   // with real LLM tool calling for file operations, terminal, build validation
-  const handleChatMessage = async (text: string) => {
-    if (!text.trim() || genState.isGenerating) return;
+  const handleChatMessage = async (text: string, attachments?: ChatAttachment[]) => {
+    if ((!text.trim() && (!attachments || attachments.length === 0)) || genState.isGenerating) return;
 
-    // Auth gate — if not logged in, redirect to main site login
+    // Auth gate — show login popup if not authenticated
     if (!authUser) {
-      window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fstudio.onelastai.co';
+      setShowAuthPrompt(true);
       return;
     }
 
@@ -737,6 +818,7 @@ const App: React.FC = () => {
       progressMessage: multiAgentMode ? 'Manager is planning...' : 'Building...',
     });
     setChatStreamingText('');
+    setStreamingFileOps([]);
     setWorkerStatuses([]);
 
     try {
@@ -752,6 +834,27 @@ const App: React.FC = () => {
         };
       });
 
+      // Build the prompt — append attachment context if present
+      let enrichedPrompt = text;
+      if (attachments && attachments.length > 0) {
+        const attachmentDescriptions: string[] = [];
+        for (const att of attachments) {
+          if (att.type.startsWith('image/')) {
+            attachmentDescriptions.push(`[Attached image: ${att.name} (${att.type}, ${Math.round(att.size / 1024)}KB)]`);
+          } else {
+            // Decode text content from data URL
+            try {
+              const base64 = att.dataUrl.split(',')[1];
+              const decoded = decodeURIComponent(escape(atob(base64)));
+              attachmentDescriptions.push(`\n--- Attached file: ${att.name} ---\n${decoded}\n--- End of ${att.name} ---`);
+            } catch {
+              attachmentDescriptions.push(`[Attached file: ${att.name} (${att.type}, ${Math.round(att.size / 1024)}KB)]`);
+            }
+          }
+        }
+        enrichedPrompt = text + '\n\n' + attachmentDescriptions.join('\n');
+      }
+
       // Choose endpoint based on multi-agent mode
       const endpoint = multiAgentMode
         ? '/api/canvas/orchestrate-stream'
@@ -759,7 +862,7 @@ const App: React.FC = () => {
 
       const requestBody = multiAgentMode
         ? {
-            prompt: text,
+            prompt: enrichedPrompt,
             source: 'canvas-studio',
             files,
             framework: 'html',
@@ -770,7 +873,7 @@ const App: React.FC = () => {
               })) || [],
           }
         : {
-            prompt: text,
+            prompt: enrichedPrompt,
             provider: selectedModel.provider,
             modelId: selectedModel.id,
             source: 'canvas-studio',
@@ -782,10 +885,13 @@ const App: React.FC = () => {
               })) || [],
           };
 
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
       const response = await fetch(endpoint, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify(requestBody),
       });
 
@@ -793,7 +899,7 @@ const App: React.FC = () => {
       if (response.status === 401) {
         setGenState({ isGenerating: false, error: null, progressMessage: '' });
         clearAuthUser();
-        window.location.href = 'https://onelastai.co/auth/login?redirect=https%3A%2F%2Fstudio.onelastai.co';
+        setShowAuthPrompt(true);
         return;
       }
       if (response.status === 403) {
@@ -813,6 +919,7 @@ const App: React.FC = () => {
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
       let assistantText = '';
+      const fileOps: FileOperation[] = [];
       let latestFiles: Array<{
         path: string;
         content: string;
@@ -838,13 +945,13 @@ const App: React.FC = () => {
               // ── Manager text (multi-agent mode) ──
               if (event.manager_token) {
                 assistantText += event.manager_token;
-                setChatStreamingText(assistantText);
+                setChatStreamingText(stripCodeBlocks(assistantText));
               }
 
               // ── Standard text token (single-agent mode) ──
               if (event.token && !event.worker) {
                 assistantText += event.token;
-                setChatStreamingText(assistantText);
+                setChatStreamingText(stripCodeBlocks(assistantText));
               }
 
               // ── Worker status events (multi-agent mode) ──
@@ -905,6 +1012,30 @@ const App: React.FC = () => {
                   ...prev,
                   progressMessage: `${workerLabel}Running ${toolLabel}...`,
                 }));
+                // Track file operations for chat notifications
+                const fop = toolToFileOp(event.tool_start.name, event.tool_start.input || {});
+                if (fop) {
+                  fileOps.push(fop);
+                  setStreamingFileOps([...fileOps]);
+                }
+              }
+
+              // ── Tool result (both modes) — mark file op as done ──
+              if (event.tool_result) {
+                const tName = event.tool_result.name;
+                const idx = fileOps.findIndex(
+                  (f) => f.status === 'running' && f.op === (
+                    tName === 'canvas_file_create' ? 'create' :
+                    tName === 'canvas_file_edit' || tName === 'canvas_file_update' ? 'edit' :
+                    tName === 'canvas_file_delete' ? 'delete' :
+                    tName === 'canvas_terminal_run' ? 'terminal' :
+                    tName === 'canvas_project_add_dependency' ? 'dependency' : ''
+                  )
+                );
+                if (idx >= 0) {
+                  fileOps[idx].status = 'done';
+                  setStreamingFileOps([...fileOps]);
+                }
               }
 
               // ── Files updated (both modes) ──
@@ -940,11 +1071,14 @@ const App: React.FC = () => {
         role: 'user',
         text,
         timestamp: Date.now(),
+        attachments,
       };
+      const cleanText = stripCodeBlocks(assistantText);
       const modelMsg: ChatMessage = {
         role: 'model',
-        text: assistantText || 'Changes applied!',
+        text: cleanText || 'Changes applied!',
         timestamp: Date.now(),
+        fileOps: fileOps.length > 0 ? fileOps.map((f) => ({ ...f, status: 'done' as const })) : undefined,
       };
 
       // Update the current app with new code
@@ -971,15 +1105,29 @@ const App: React.FC = () => {
       }
 
       setChatStreamingText('');
+      setStreamingFileOps([]);
       setGenState({ isGenerating: false, error: null, progressMessage: '' });
     } catch (err: any) {
       setChatStreamingText('');
+      setStreamingFileOps([]);
       setGenState({
         isGenerating: false,
         error: err.message,
         progressMessage: '',
       });
     }
+  };
+
+  // Stop generation in progress
+  const handleStopGeneration = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setChatStreamingText('');
+    setStreamingFileOps([]);
+    setWorkerStatuses([]);
+    setGenState({ isGenerating: false, error: null, progressMessage: '' });
   };
 
   // Handle deploy completion callback from DeployPanel
@@ -1063,8 +1211,41 @@ const App: React.FC = () => {
   const handleUseTemplate = (template: Template) => {
     setPrompt(template.prompt);
     setCurrentLanguage(template.language);
-    setIsTemplatesPanelOpen(false);
-    setActivePanel('workspace');
+    setSidebarTab('quickstart');
+    setLeftPanelOpen(true);
+  };
+
+  // Drafts store
+  const { drafts, saveDraft, removeDraft } = useDraftsStore();
+
+  // Handle new chat — save current work as draft, then clear
+  const handleNewChat = () => {
+    if (currentApp && (currentApp.code || currentApp.prompt)) {
+      saveDraft(currentApp);
+    }
+    setCurrentApp(null);
+    setPrompt('');
+    setChatStreamingText('');
+    setStreamingFileOps([]);
+    setWorkerStatuses([]);
+    editorBridge.reset();
+    setProjectFiles([]);
+    setActiveFilePath(null);
+  };
+
+  // Restore a draft — load it as current app and remove from drafts
+  const handleRestoreDraft = (draftId: string) => {
+    const draft = drafts.find((d) => d.id === draftId);
+    if (!draft) return;
+    // Save current work first if any
+    if (currentApp && (currentApp.code || currentApp.prompt)) {
+      saveDraft(currentApp);
+    }
+    setCurrentApp(draft.app);
+    setPrompt(draft.app.prompt || '');
+    if (draft.app.language) setCurrentLanguage(draft.app.language);
+    removeDraft(draftId);
+    setSidebarTab('chat');
   };
 
   // ── AI Tool Handlers ──
@@ -1335,40 +1516,40 @@ const App: React.FC = () => {
     <div className="flex flex-col h-screen bg-[#0a0a0a] text-gray-300 overflow-hidden">
       <Overlay active={showOverlay} onActivate={() => setShowOverlay(false)} />
 
-      {/* ===== AUTH & PLAN GATE ===== */}
-      {/* Shows after overlay dismisses, blocks app until authenticated + plan active */}
-      {!showOverlay && !isAuthReady && (
-        <div className="fixed inset-0 z-[140] bg-[#080808] flex items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-            <p className="text-gray-500 text-sm font-mono tracking-wider">Verifying session...</p>
-          </div>
-        </div>
-      )}
-
-      {!showOverlay && isAuthReady && !authUser && (
-        <div className="fixed inset-0 z-[140] bg-[#080808] flex items-center justify-center p-4">
-          <div className="max-w-md w-full">
-            <div className="bg-[#111] border border-white/[0.08] rounded-2xl p-8 shadow-2xl">
+      {/* ===== AUTH PROMPT POPUP — shown when unauthenticated user tries to use a feature ===== */}
+      {showAuthPrompt && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" onClick={() => setShowAuthPrompt(false)}>
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          {/* Modal */}
+          <div className="relative max-w-sm w-full animate-in zoom-in-95 fade-in duration-200" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-[#111] border border-white/[0.1] rounded-2xl p-7 shadow-2xl shadow-black/50">
+              {/* Close button */}
+              <button
+                onClick={() => setShowAuthPrompt(false)}
+                className="absolute top-3 right-3 p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-white/[0.08] transition-all"
+              >
+                <X className="w-4 h-4" />
+              </button>
               <div className="flex flex-col items-center text-center">
-                <div className="w-16 h-16 bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center mb-6 border border-emerald-500/20">
-                  <Sparkles className="w-8 h-8 text-emerald-400" />
+                <div className="w-14 h-14 bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center mb-5 border border-emerald-500/20">
+                  <Sparkles className="w-7 h-7 text-emerald-400" />
                 </div>
-                <h2 className="text-2xl font-bold text-white mb-2">Sign in to start building</h2>
-                <p className="text-gray-400 text-sm mb-8 leading-relaxed">
-                  Log in or create a free account to use GenCraft by One Last AI.
+                <h2 className="text-xl font-bold text-white mb-1.5">Sign in to continue</h2>
+                <p className="text-gray-400 text-xs mb-6 leading-relaxed">
+                  Create a free account or log in to start building with AI.
                 </p>
-                <div className="flex flex-col gap-3 w-full">
+                <div className="flex flex-col gap-2.5 w-full">
                   <a
-                    href="https://onelastai.co/auth/login?redirect=https%3A%2F%2Fstudio.onelastai.co"
-                    className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-semibold text-sm hover:from-emerald-400 hover:to-cyan-400 transition-all shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30"
+                    href={`https://onelastai.co/auth/login?redirect=${authRedirect}`}
+                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-semibold text-sm hover:from-emerald-400 hover:to-cyan-400 transition-all shadow-lg shadow-emerald-500/20"
                   >
                     <LogIn className="w-4 h-4" />
                     Log In
                   </a>
                   <a
-                    href="https://onelastai.co/auth/signup?redirect=https%3A%2F%2Fstudio.onelastai.co"
-                    className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border border-white/[0.12] text-gray-300 font-semibold text-sm hover:bg-white/[0.05] hover:border-white/[0.2] transition-all"
+                    href={`https://onelastai.co/auth/signup?redirect=${authRedirect}`}
+                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-white/[0.12] text-gray-300 font-semibold text-sm hover:bg-white/[0.05] hover:border-white/[0.2] transition-all"
                   >
                     <UserPlus className="w-4 h-4" />
                     Create Free Account
@@ -1376,11 +1557,12 @@ const App: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div className="text-center mt-6">
-              <a href="https://onelastai.co/" className="text-gray-600 text-xs hover:text-gray-400 transition-colors font-mono tracking-wider">
-                &larr; Back to Home
-              </a>
-            </div>
+            <button
+              onClick={() => setShowAuthPrompt(false)}
+              className="w-full text-center mt-4 text-gray-500 text-xs hover:text-gray-300 transition-colors"
+            >
+              Maybe later — just looking around
+            </button>
           </div>
         </div>
       )}
@@ -1417,10 +1599,10 @@ const App: React.FC = () => {
       )}
 
       {/* ============================================================ */}
-      {/* CORNER LOGO BUTTONS — Top-left & Top-right, always visible */}
+      {/* CORNER LOGO BUTTONS — Only visible when a project is active */}
       {/* ============================================================ */}
 
-      {/* LEFT CORNER — Company logo */}
+      {/* LEFT CORNER — Company logo (always visible) */}
       <div className="fixed top-2 left-3 z-[80] flex items-center">
         <a
           href="https://onelastai.co"
@@ -1433,15 +1615,16 @@ const App: React.FC = () => {
         </a>
       </div>
 
-      {/* RIGHT CORNER BUTTONS — Sparkle + Settings + Canvas, side by side */}
+      {/* RIGHT CORNER BUTTONS — 4 icons: Create, Dev, Editor, Canvas */}
       <div className="fixed top-2 right-3 z-[80] flex items-center gap-2">
-        {/* Sparkle — Opens panel tools toolbar */}
+        {/* Sparkle — Opens Create toolbar (Chat, Templates, Drafts, etc.) */}
         <button
           onClick={() => {
             const opening = !leftToolbarOpen;
             setLeftToolbarOpen(opening);
             if (!opening) setLeftPanelOpen(false);
             if (opening) {
+              setDevToolbarOpen(false);
               setRightToolbarOpen(false);
               setCanvasToolbarOpen(false);
             }
@@ -1451,21 +1634,46 @@ const App: React.FC = () => {
               ? 'bg-gradient-to-br from-violet-500 to-cyan-500 shadow-violet-500/25 scale-95'
               : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
           }`}
-          title="Panel Tools"
+          title="Create"
         >
           <Sparkles
             className={`w-6 h-6 transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`}
           />
         </button>
 
-        {/* Settings Gear — Opens settings toolbar */}
+        {/* Code — Opens Dev Tools toolbar (Files, Build, DB, Git, etc.) */}
+        <button
+          onClick={() => {
+            const opening = !devToolbarOpen;
+            setDevToolbarOpen(opening);
+            if (!opening) setLeftPanelOpen(false);
+            if (opening) {
+              setLeftToolbarOpen(false);
+              setRightToolbarOpen(false);
+              setCanvasToolbarOpen(false);
+            }
+          }}
+          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+            devToolbarOpen
+              ? 'bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-emerald-500/25 scale-95'
+              : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-emerald-500/30 hover:shadow-emerald-500/15 hover:scale-105'
+          }`}
+          title="Dev Tools"
+        >
+          <Code2
+            className={`w-6 h-6 transition-all duration-300 ${devToolbarOpen ? 'text-white rotate-180' : 'text-emerald-400'}`}
+          />
+        </button>
+
+        {/* Settings Gear — Opens Editor toolbar */}
         <button
           onClick={() => {
             const opening = !rightToolbarOpen;
             setRightToolbarOpen(opening);
             if (opening) {
-              setCanvasToolbarOpen(false);
               setLeftToolbarOpen(false);
+              setDevToolbarOpen(false);
+              setCanvasToolbarOpen(false);
               setLeftPanelOpen(false);
             }
           }}
@@ -1481,14 +1689,15 @@ const App: React.FC = () => {
           />
         </button>
 
-        {/* Canvas Icon — Opens canvas toolbar */}
+        {/* Canvas Icon — Opens Canvas/Deploy toolbar */}
         <button
           onClick={() => {
             const opening = !canvasToolbarOpen;
             setCanvasToolbarOpen(opening);
             if (opening) {
-              setRightToolbarOpen(false);
               setLeftToolbarOpen(false);
+              setDevToolbarOpen(false);
+              setRightToolbarOpen(false);
               setLeftPanelOpen(false);
             }
           }}
@@ -1509,7 +1718,7 @@ const App: React.FC = () => {
       {/* PANEL TOOLS HEADER BAR — Slides from right to left across the top */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-3 right-[210px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           leftToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -1529,28 +1738,22 @@ const App: React.FC = () => {
             </div>
           </div>
 
-          {/* Panel Tab Buttons — horizontal row */}
+          {/* Create Tab Buttons — Chat, Quick Start, Templates, Drafts, History, Search */}
           {[
             { id: 'chat' as SidebarTab, label: 'Chat', icon: MessageSquare },
-            { id: 'files' as SidebarTab, label: 'Files', icon: FolderTree },
+            {
+              id: 'quickstart' as SidebarTab,
+              label: 'Quick Start',
+              icon: Zap,
+            },
             {
               id: 'templates' as SidebarTab,
-              label: 'Tmpls',
+              label: 'Templates',
               icon: LayoutTemplate,
             },
+            { id: 'drafts' as SidebarTab, label: 'Drafts', icon: Archive },
             { id: 'history' as SidebarTab, label: 'History', icon: Clock },
-            { id: 'build' as SidebarTab, label: 'Build', icon: Hammer },
-            { id: 'assets' as SidebarTab, label: 'Assets', icon: FolderOpen },
-            { id: 'database' as SidebarTab, label: 'DB', icon: Database },
-            { id: 'monitor' as SidebarTab, label: 'Monitor', icon: Activity },
-            { id: 'agent' as SidebarTab, label: 'Agent', icon: Bot },
-            { id: 'video' as SidebarTab, label: 'Video', icon: Film },
-            { id: 'ai' as SidebarTab, label: 'AI', icon: Wand2 },
-            { id: 'git' as SidebarTab, label: 'Git', icon: GitBranch },
-            { id: 'deps' as SidebarTab, label: 'Deps', icon: Package },
-            { id: 'env' as SidebarTab, label: 'Env', icon: Lock },
             { id: 'search' as SidebarTab, label: 'Search', icon: Search },
-            { id: 'billing' as SidebarTab, label: 'Billing', icon: Receipt },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -1581,13 +1784,19 @@ const App: React.FC = () => {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && prompt.trim()) {
                   handleGenerate(prompt, true);
+                  setSidebarTab('chat');
+                  setLeftPanelOpen(true);
                 }
               }}
               placeholder="Describe app..."
               className="flex-1 px-3 py-1.5 text-xs border border-white/[0.08] rounded-lg focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none bg-white/[0.03] text-gray-300 placeholder-gray-600 min-w-0"
             />
             <button
-              onClick={() => handleGenerate(prompt, true)}
+              onClick={() => {
+                handleGenerate(prompt, true);
+                setSidebarTab('chat');
+                setLeftPanelOpen(true);
+              }}
               disabled={genState.isGenerating || !prompt.trim()}
               className="w-8 h-8 bg-gradient-to-r from-violet-500 to-cyan-500 text-white rounded-lg flex items-center justify-center hover:from-violet-600 hover:to-cyan-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm shrink-0"
               title="Generate"
@@ -1599,10 +1808,70 @@ const App: React.FC = () => {
       </div>
 
       {/* ============================================================ */}
+      {/* DEV TOOLS HEADER BAR — Files, Build, DB, Git, etc.         */}
+      {/* ============================================================ */}
+      <div
+        className={`fixed top-0 left-3 right-[210px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+          devToolbarOpen
+            ? 'opacity-100 translate-x-0'
+            : 'opacity-0 translate-x-full pointer-events-none'
+        }`}
+      >
+        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-2 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
+          {/* Brand */}
+          <div className="flex items-center gap-2 pr-3 border-r border-white/[0.06] mr-1">
+            <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-cyan-500 rounded-md flex items-center justify-center">
+              <Code2 className="w-4 h-4 text-white" />
+            </div>
+            <div className="hidden lg:block">
+              <h1 className="text-xs font-bold text-white leading-none">Dev</h1>
+              <p className="text-[9px] text-gray-500">Tools</p>
+            </div>
+          </div>
+
+          {/* Dev Tab Buttons */}
+          {[
+            { id: 'files' as SidebarTab, label: 'Files', icon: FolderTree },
+            { id: 'build' as SidebarTab, label: 'Build', icon: Hammer },
+            { id: 'assets' as SidebarTab, label: 'Assets', icon: FolderOpen },
+            { id: 'database' as SidebarTab, label: 'DB', icon: Database },
+            { id: 'git' as SidebarTab, label: 'Git', icon: GitBranch },
+            { id: 'deps' as SidebarTab, label: 'Deps', icon: Package },
+            { id: 'env' as SidebarTab, label: 'Env', icon: Lock },
+            { id: 'monitor' as SidebarTab, label: 'Monitor', icon: Activity },
+            { id: 'agent' as SidebarTab, label: 'Agent', icon: Bot },
+            { id: 'video' as SidebarTab, label: 'Video', icon: Film },
+            { id: 'ai' as SidebarTab, label: 'AI', icon: Wand2 },
+            { id: 'billing' as SidebarTab, label: 'Billing', icon: Receipt },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => {
+                if (sidebarTab === tab.id && leftPanelOpen) {
+                  setLeftPanelOpen(false);
+                } else {
+                  setSidebarTab(tab.id);
+                  setLeftPanelOpen(true);
+                }
+              }}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
+                sidebarTab === tab.id && leftPanelOpen
+                  ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/25'
+                  : 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
+              }`}
+            >
+              <tab.icon className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">{tab.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ============================================================ */}
       {/* RIGHT HEADER BAR — Settings toolbar (slides right to left) */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-3 right-[210px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           rightToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -1708,7 +1977,7 @@ const App: React.FC = () => {
       {/* CANVAS HEADER BAR — Canvas toolbar (slides right to left)   */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-3 right-[180px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-3 right-[210px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           canvasToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -1809,7 +2078,7 @@ const App: React.FC = () => {
       {/* ============================================================ */}
       {/* MAIN BODY — Full screen with optional side panels */}
       {/* ============================================================ */}
-      <div className={`flex-1 flex min-h-0 overflow-hidden transition-[padding] duration-300 ${leftToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'pt-14' : ''}`}>
+      <div className={`flex-1 flex min-h-0 overflow-hidden transition-[padding] duration-300 ${leftToolbarOpen || devToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'pt-14' : ''}`}>
         {/* LEFT PANEL — Opens when a tab is selected from left header bar */}
         <aside
           className={`shrink-0 flex flex-col bg-[#0d0d0d]/95 backdrop-blur-xl border-r border-white/[0.06] transition-all duration-300 ease-in-out overflow-hidden ${
@@ -1826,8 +2095,14 @@ const App: React.FC = () => {
                 {sidebarTab === 'files' && (
                   <FolderTree className="w-3.5 h-3.5 text-violet-400" />
                 )}
+                {sidebarTab === 'quickstart' && (
+                  <Zap className="w-3.5 h-3.5 text-violet-400" />
+                )}
                 {sidebarTab === 'templates' && (
                   <LayoutTemplate className="w-3.5 h-3.5 text-violet-400" />
+                )}
+                {sidebarTab === 'drafts' && (
+                  <Archive className="w-3.5 h-3.5 text-violet-400" />
                 )}
                 {sidebarTab === 'history' && (
                   <Clock className="w-3.5 h-3.5 text-violet-400" />
@@ -1869,7 +2144,7 @@ const App: React.FC = () => {
                   <Receipt className="w-3.5 h-3.5 text-violet-400" />
                 )}
                 <span className="text-xs font-semibold text-gray-200 capitalize">
-                  {sidebarTab === 'database' ? 'Database' : sidebarTab === 'deps' ? 'Dependencies' : sidebarTab === 'env' ? 'Environment' : sidebarTab === 'ai' ? 'AI Tools' : sidebarTab}
+                  {sidebarTab === 'quickstart' ? 'Quick Start' : sidebarTab === 'database' ? 'Database' : sidebarTab === 'deps' ? 'Dependencies' : sidebarTab === 'env' ? 'Environment' : sidebarTab === 'ai' ? 'AI Tools' : sidebarTab}
                 </span>
               </div>
               <div className="flex items-center gap-1">
@@ -1889,12 +2164,15 @@ const App: React.FC = () => {
                 <div className="flex-1 flex flex-col h-full overflow-hidden">
                   <ChatBox
                     messages={currentApp?.history || []}
-                    onSendMessage={(text) => handleChatMessage(text)}
+                    onSendMessage={(text, attachments) => handleChatMessage(text, attachments)}
                     isGenerating={genState.isGenerating}
                     streamingText={chatStreamingText}
                     multiAgentMode={multiAgentMode}
                     onToggleMultiAgent={() => setMultiAgentMode((prev) => !prev)}
                     workerStatuses={workerStatuses}
+                    fileOperations={streamingFileOps}
+                    onNewChat={handleNewChat}
+                    onStopGeneration={handleStopGeneration}
                   />
                 </div>
               )}
@@ -1932,33 +2210,211 @@ const App: React.FC = () => {
                   />
                 </div>
               )}
-              {sidebarTab === 'templates' && (
+              {sidebarTab === 'quickstart' && (
                 <div className="flex-1 overflow-y-auto p-3 custom-scrollbar">
+                  {/* Prompt Input Box */}
+                  <div className="mb-4">
+                    <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">
+                      Describe Your App
+                    </p>
+                    <textarea
+                      value={prompt}
+                      onChange={(e) => setPrompt(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey && prompt.trim()) {
+                          e.preventDefault();
+                          handleGenerate(prompt, true);
+                          setSidebarTab('chat');
+                          setLeftPanelOpen(true);
+                        }
+                      }}
+                      placeholder="Describe the app you want to build..."
+                      rows={4}
+                      className="w-full px-3 py-2.5 text-xs bg-[#111] border border-white/[0.08] rounded-xl focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none text-gray-300 placeholder-gray-600 resize-none leading-relaxed"
+                    />
+                    <button
+                      onClick={() => {
+                        if (prompt.trim()) {
+                          handleGenerate(prompt, true);
+                          setSidebarTab('chat');
+                          setLeftPanelOpen(true);
+                        }
+                      }}
+                      disabled={genState.isGenerating || !prompt.trim()}
+                      className="w-full mt-2 py-2.5 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-xs font-bold rounded-xl hover:from-violet-600 hover:to-cyan-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 shadow-md"
+                    >
+                      <Play className="w-4 h-4" />
+                      Generate
+                    </button>
+                  </div>
+
+                  {/* Quick Start Templates */}
                   <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">
                     Quick Start
                   </p>
-                  <div className="space-y-1.5 mb-4">
+                  <div className="space-y-1.5">
                     {PRESET_TEMPLATES.map((tpl) => (
                       <button
                         key={tpl.name}
-                        onClick={() => {
-                          setPrompt(tpl.prompt);
-                          setSidebarTab('chat');
-                        }}
-                        className="w-full text-left px-3 py-2.5 text-xs text-gray-400 bg-white/[0.03] hover:bg-violet-500/10 hover:text-violet-300 rounded-lg border border-white/[0.06] hover:border-violet-500/20 transition-all flex justify-between items-center group"
+                        onClick={() => setPrompt(tpl.prompt)}
+                        className={`w-full text-left px-3 py-2.5 text-xs rounded-lg border transition-all flex justify-between items-center group ${
+                          prompt === tpl.prompt
+                            ? 'text-violet-300 bg-violet-500/10 border-violet-500/30'
+                            : 'text-gray-400 bg-white/[0.03] hover:bg-violet-500/10 hover:text-violet-300 border-white/[0.06] hover:border-violet-500/20'
+                        }`}
                       >
                         <span>{tpl.name}</span>
                         <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                       </button>
                     ))}
                   </div>
-                  <button
-                    onClick={() => setIsTemplatesPanelOpen(true)}
-                    className="w-full py-2 text-xs text-violet-400 hover:text-violet-300 border border-violet-500/20 hover:border-violet-500/40 rounded-lg transition-all flex items-center justify-center gap-2"
-                  >
-                    <LayoutTemplate className="w-3.5 h-3.5" />
-                    Browse All Templates
-                  </button>
+                </div>
+              )}
+              {sidebarTab === 'templates' && (
+                <div className="flex-1 flex flex-col overflow-hidden">
+                  {/* Search */}
+                  <div className="p-3 border-b border-white/[0.06]">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500" />
+                      <input
+                        type="text"
+                        placeholder="Search templates..."
+                        value={templateSearch}
+                        onChange={(e) => setTemplateSearch(e.target.value)}
+                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#111] border border-white/[0.08] rounded-lg focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none text-gray-300 placeholder-gray-600"
+                      />
+                    </div>
+                  </div>
+                  {/* Language chips */}
+                  <div className="px-3 py-2 border-b border-white/[0.06] overflow-x-auto scrollbar-hide">
+                    <div className="flex gap-1.5">
+                      <button
+                        onClick={() => setSelectedLanguage('all')}
+                        className={`px-2 py-1 rounded-md text-[10px] font-semibold whitespace-nowrap transition-all ${
+                          selectedLanguage === 'all'
+                            ? 'bg-violet-500 text-white'
+                            : 'bg-white/[0.04] text-gray-500 hover:text-gray-300 hover:bg-white/[0.08]'
+                        }`}
+                      >
+                        All
+                      </button>
+                      {LANGUAGES.map((lang) => (
+                        <button
+                          key={lang.id}
+                          onClick={() => setSelectedLanguage(lang.id)}
+                          className={`px-2 py-1 rounded-md text-[10px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${
+                            selectedLanguage === lang.id
+                              ? 'text-white'
+                              : 'bg-white/[0.04] text-gray-500 hover:text-gray-300 hover:bg-white/[0.08]'
+                          }`}
+                          style={selectedLanguage === lang.id ? { backgroundColor: lang.color } : {}}
+                        >
+                          <span className="text-[10px]">{lang.icon}</span>
+                          {lang.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {/* Template list */}
+                  <div className="flex-1 overflow-y-auto p-3 space-y-1.5 custom-scrollbar">
+                    {(() => {
+                      const filtered = TEMPLATES.filter((t) => {
+                        const matchLang = selectedLanguage === 'all' || t.language === selectedLanguage;
+                        const matchSearch =
+                          !templateSearch ||
+                          t.name.toLowerCase().includes(templateSearch.toLowerCase()) ||
+                          t.description.toLowerCase().includes(templateSearch.toLowerCase()) ||
+                          t.tags?.some((tag) => tag.toLowerCase().includes(templateSearch.toLowerCase()));
+                        return matchLang && matchSearch;
+                      });
+                      if (filtered.length === 0) {
+                        return (
+                          <div className="flex flex-col items-center justify-center py-8 text-center">
+                            <LayoutTemplate className="w-8 h-8 text-gray-600 mb-2" />
+                            <p className="text-xs text-gray-500">No templates found</p>
+                            <p className="text-[10px] text-gray-600 mt-1">Try a different filter or search</p>
+                          </div>
+                        );
+                      }
+                      return filtered.map((template) => (
+                        <button
+                          key={template.id}
+                          onClick={() => handleUseTemplate(template)}
+                          className="w-full text-left px-3 py-2.5 bg-white/[0.03] border border-white/[0.06] rounded-lg hover:border-violet-500/20 hover:bg-violet-500/5 transition-all group"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm shrink-0">
+                              {LANGUAGES.find((l) => l.id === template.language)?.icon || '📄'}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-semibold text-gray-300 truncate">{template.name}</p>
+                              <p className="text-[10px] text-gray-500 truncate">{template.description}</p>
+                            </div>
+                            <ChevronRight className="w-3 h-3 text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                          </div>
+                        </button>
+                      ));
+                    })()}
+                  </div>
+                  {/* Footer count */}
+                  <div className="px-3 py-2 border-t border-white/[0.06] text-center">
+                    <span className="text-[10px] text-gray-600">
+                      {TEMPLATES.filter((t) => {
+                        const matchLang = selectedLanguage === 'all' || t.language === selectedLanguage;
+                        const matchSearch =
+                          !templateSearch ||
+                          t.name.toLowerCase().includes(templateSearch.toLowerCase()) ||
+                          t.description.toLowerCase().includes(templateSearch.toLowerCase());
+                        return matchLang && matchSearch;
+                      }).length} templates
+                    </span>
+                  </div>
+                </div>
+              )}
+              {sidebarTab === 'drafts' && (
+                <div className="flex-1 overflow-y-auto p-3 custom-scrollbar">
+                  {drafts.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center h-full text-center p-4">
+                      <Archive className="w-10 h-10 text-gray-600 mb-3" />
+                      <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">No Drafts</p>
+                      <p className="text-xs text-gray-600">When you start a new chat, your current work is saved here.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">
+                        Saved Drafts ({drafts.length})
+                      </p>
+                      {drafts.map((draft) => (
+                        <div
+                          key={draft.id}
+                          className="group bg-white/[0.03] border border-white/[0.06] rounded-lg p-3 hover:border-violet-500/20 hover:bg-violet-500/5 transition-all"
+                        >
+                          <div className="flex items-start justify-between mb-1">
+                            <h4 className="text-xs font-semibold text-gray-300 truncate flex-1">{draft.name}</h4>
+                            <button
+                              onClick={() => removeDraft(draft.id)}
+                              className="p-0.5 text-gray-600 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
+                              title="Delete draft"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                          <p className="text-[10px] text-gray-500 truncate mb-2">{draft.prompt}</p>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[9px] text-gray-600">
+                              {new Date(draft.savedAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                            </span>
+                            <button
+                              onClick={() => handleRestoreDraft(draft.id)}
+                              className="px-2.5 py-1 text-[10px] font-semibold text-violet-400 hover:text-white bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/20 rounded-md transition-all"
+                            >
+                              Resume
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
               {sidebarTab === 'history' && (
@@ -2278,9 +2734,10 @@ const App: React.FC = () => {
         {/* CENTER — Full-screen Preview / Code Area */}
         {/* ============================================================ */}
         <main
-          className="flex-1 relative overflow-hidden bg-[#0a0a0a] min-w-0 pl-[60px] pr-[180px]"
+          className="flex-1 relative overflow-hidden bg-[#0a0a0a] min-w-0"
           onClick={() => {
             if (leftToolbarOpen) setLeftToolbarOpen(false);
+            if (devToolbarOpen) setDevToolbarOpen(false);
             if (rightToolbarOpen) setRightToolbarOpen(false);
           }}
         >
@@ -2366,8 +2823,8 @@ const App: React.FC = () => {
               </div>
             ) : (
               <div className="flex-1 flex flex-col min-h-0">
-                {/* Preview Toolbar */}
-                <PreviewToolbar
+                {/* Preview Toolbar — only show when a project is active */}
+                {currentApp && <PreviewToolbar
                   device={viewMode === 'tablet' ? 'tablet' : viewMode === 'mobile' ? 'mobile' : 'desktop'}
                   onDeviceChange={(device) => setViewMode(device as PreviewViewMode)}
                   url={`preview://${currentApp?.name || 'untitled'}`}
@@ -2392,12 +2849,11 @@ const App: React.FC = () => {
                   zoom={previewZoom}
                   onZoomChange={setPreviewZoom}
                   isLoading={genState.isGenerating}
-                  navOpen={leftToolbarOpen || rightToolbarOpen || canvasToolbarOpen}
-                />
-                {/* Spacer for fixed PreviewToolbar */}
-                <div className={`shrink-0 transition-all duration-300 ${leftToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'h-24' : 'h-10'}`} />
+                  navOpen={leftToolbarOpen || devToolbarOpen || rightToolbarOpen || canvasToolbarOpen}
+                />}
+
                 {/* Preview — full screen */}
-                <div className="flex-1 min-h-0 overflow-hidden bg-[#0d0d10] rounded-lg border border-white/[0.06] m-1 shadow-2xl shadow-black/40">
+                <div className="flex-1 min-h-0 overflow-hidden bg-[#0d0d10]">
                     <SandpackPreview
                       code={currentApp?.code || ''}
                       language={
@@ -2557,15 +3013,6 @@ const App: React.FC = () => {
           </div>
         </div>
       )}
-
-      {/* Templates Panel */}
-      <TemplatesPanel
-        isOpen={isTemplatesPanelOpen}
-        onClose={() => setIsTemplatesPanelOpen(false)}
-        onUseTemplate={handleUseTemplate}
-        selectedLanguage={selectedLanguage}
-        onLanguageChange={setSelectedLanguage}
-      />
 
       {showVoiceInput && (
         <VoiceInput

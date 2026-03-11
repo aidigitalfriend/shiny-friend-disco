@@ -266,12 +266,12 @@ router.post(
       // ── Provider Cascade — same as agent chat ──
       // If one provider fails, try the next one automatically
       const PROVIDER_CASCADE = [
-        { name: 'anthropic', model: 'claude-sonnet-4-20250514' },
-        { name: 'openai', model: 'gpt-4o' },
-        { name: 'groq', model: 'llama-3.3-70b-versatile' },
-        { name: 'mistral', model: 'mistral-large-latest' },
-        { name: 'xai', model: 'grok-2-latest' },
-        { name: 'cerebras', model: 'llama-3.3-70b' },
+        { name: 'mistral', model: 'mistral-large-latest' },   // #1
+        { name: 'xai', model: 'grok-3-mini' },               // #2
+        { name: 'openai', model: 'gpt-4o' },                  // #3
+        { name: 'gemini', model: 'gemini-2.0-flash' },        // #4
+        { name: 'cerebras', model: 'llama3.1-8b' },           // #5
+        { name: 'groq', model: 'llama-3.3-70b-versatile' },   // #6
       ];
 
       // Start with requested provider, then cascade
@@ -757,15 +757,15 @@ router.post(
  */
 router.get('/workers', requireAuth, (req, res) => {
   const workers = getAvailableWorkers();
-  const managerAvailable = !!process.env.ANTHROPIC_API_KEY;
+  const managerAvailable = !!process.env.XAI_API_KEY || !!process.env.OPENAI_API_KEY;
 
   res.json({
     success: true,
     orchestration: {
       available: managerAvailable,
       manager: {
-        provider: 'anthropic',
-        model: 'claude-sonnet-4-20250514',
+        provider: 'xai',
+        model: 'grok-2-latest',
         role: 'Project Manager — plans, delegates, reports',
         available: managerAvailable,
       },
@@ -895,7 +895,12 @@ async function streamOpenAIWithTools(
   }
   if (!client) throw new Error(`${providerName} not configured`);
 
-  const tools = getCanvasToolsForOpenAI();
+  let tools = getCanvasToolsForOpenAI();
+
+  // Most providers have a 128-tool limit (OpenAI, Groq, Cerebras, etc.)
+  if (tools.length > 128) {
+    tools = tools.slice(0, 128);
+  }
 
   const stream = await client.chat.completions.create({
     model: modelId,

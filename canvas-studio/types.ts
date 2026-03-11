@@ -3,11 +3,26 @@
  */
 
 // Chat Messages
+export interface ChatAttachment {
+  name: string;
+  type: string; // mime type
+  size: number;
+  dataUrl: string; // base64 data URL
+}
+
+export interface FileOperation {
+  op: string;       // 'create' | 'edit' | 'delete' | 'update' | 'terminal' | 'dependency'
+  path: string;     // file path or command description
+  status: 'running' | 'done';
+}
+
 export interface ChatMessage {
   role: 'user' | 'model' | 'assistant';
   text: string;
   timestamp: number;
   hasAudio?: boolean;
+  attachments?: ChatAttachment[];
+  fileOps?: FileOperation[];
 }
 
 // AI Providers

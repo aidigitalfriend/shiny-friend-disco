@@ -61,8 +61,7 @@ const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
 }) => {
   return (
     <div
-      className="fixed left-0 right-0 h-10 bg-[#111113]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center px-3 gap-2 z-[60] shadow-[0_2px_12px_rgba(0,0,0,0.5)] transition-[top] duration-300"
-      style={{ top: navOpen ? '3.5rem' : '0' }}
+      className="sticky top-0 left-0 right-0 h-10 bg-[#111113]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center px-3 gap-2 z-[60] shadow-[0_2px_12px_rgba(0,0,0,0.5)] shrink-0"
     >
       {/* Device Selector */}
       <div className="flex items-center bg-white/[0.04] rounded-lg p-0.5 border border-white/[0.06]">

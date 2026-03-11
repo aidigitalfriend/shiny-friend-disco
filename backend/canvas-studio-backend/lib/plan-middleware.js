@@ -28,7 +28,7 @@ export const requireCanvasStudioPlan = async (req, res, next) => {
     const sub = await prisma.agentSubscription.findFirst({
       where: {
         userId: req.userId,
-        agentId: 'canvas-studio',
+        agentId: { in: ['canvas-studio', 'gencraft-pro'] },
         status: 'active',
         expiryDate: { gt: new Date() },
       },

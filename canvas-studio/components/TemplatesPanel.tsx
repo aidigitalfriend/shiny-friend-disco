@@ -146,6 +146,20 @@ export const LANGUAGES: LanguageOption[] = [
   },
 ];
 
+// Category metadata
+export const CATEGORIES: { id: TemplateCategory; name: string; icon: string }[] = [
+  { id: 'landing', name: 'Landing Pages', icon: '🚀' },
+  { id: 'dashboard', name: 'Dashboards', icon: '📊' },
+  { id: 'ecommerce', name: 'E-commerce', icon: '🛒' },
+  { id: 'portfolio', name: 'Portfolios', icon: '💼' },
+  { id: 'api', name: 'APIs & Backend', icon: '⚡' },
+  { id: 'database', name: 'Database', icon: '🗄️' },
+  { id: 'automation', name: 'Automation', icon: '🤖' },
+  { id: 'component', name: 'Components', icon: '🧩' },
+  { id: 'fullstack', name: 'Full-Stack', icon: '🔥' },
+  { id: 'game', name: 'Games', icon: '🎮' },
+];
+
 // Templates organized by language and category
 export const TEMPLATES: Template[] = [
   // HTML Templates
@@ -520,19 +534,7 @@ export const TEMPLATES: Template[] = [
   },
 ];
 
-// Category metadata
-const CATEGORIES: { id: TemplateCategory; name: string; icon: string }[] = [
-  { id: 'landing', name: 'Landing Pages', icon: '🚀' },
-  { id: 'dashboard', name: 'Dashboards', icon: '📊' },
-  { id: 'ecommerce', name: 'E-commerce', icon: '🛒' },
-  { id: 'portfolio', name: 'Portfolios', icon: '💼' },
-  { id: 'api', name: 'APIs & Backend', icon: '⚡' },
-  { id: 'database', name: 'Database', icon: '🗄️' },
-  { id: 'automation', name: 'Automation', icon: '🤖' },
-  { id: 'component', name: 'Components', icon: '🧩' },
-  { id: 'fullstack', name: 'Full-Stack', icon: '🔥' },
-  { id: 'game', name: 'Games', icon: '🎮' },
-];
+// (CATEGORIES already exported above)
 
 interface TemplatesPanelProps {
   isOpen: boolean;

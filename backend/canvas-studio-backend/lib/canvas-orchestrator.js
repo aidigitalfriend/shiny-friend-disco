@@ -124,7 +124,7 @@ const WORKERS = {
   },
   cerebras: {
     getClient: getCerebrasClient,
-    model: 'llama-3.3-70b',
+    model: 'llama3.1-8b',
     emoji: '🧠',
     label: 'Logic Engine',
     role: 'Backend logic, algorithms, data processing, and complex computations',
@@ -138,7 +138,7 @@ const WORKERS = {
   },
   xai: {
     getClient: getXAIClient,
-    model: 'grok-2-latest',
+    model: 'grok-3-mini',
     emoji: '✨',
     label: 'Creative Designer',
     role: 'Creative UI designs, animations, unique interactions, and visual flair',
@@ -346,14 +346,20 @@ export async function orchestrateMultiAgent({
   projectId,
   send,
 }) {
-  // Manager provider cascade: prefer Anthropic, fall back to OpenAI
-  const anthropicClient = getAnthropicClient();
+  // Manager provider cascade: Mistral → xAI → OpenAI → Gemini → Cerebras → Groq
+  const mistralClient = getMistralClient();
+  const xaiClient = getXAIClient();
   const openaiClient = getOpenAIClient();
-  if (!anthropicClient && !openaiClient) {
-    throw new Error('No AI provider available — need either ANTHROPIC_API_KEY or OPENAI_API_KEY');
+  const cerebrasClient = getCerebrasClient();
+  const groqClient = getGroqClient();
+  const managerClient = mistralClient || xaiClient || openaiClient || cerebrasClient || groqClient;
+  if (!managerClient) {
+    throw new Error('No AI provider available — need at least one of MISTRAL_API_KEY, XAI_API_KEY, OPENAI_API_KEY, CEREBRAS_API_KEY, or GROQ_API_KEY');
   }
-  let managerProvider = anthropicClient ? 'anthropic' : 'openai';
-  console.log(`[Orchestrator] Manager using provider: ${managerProvider}`);
+  let managerProvider = mistralClient ? 'mistral' : xaiClient ? 'xai' : openaiClient ? 'openai' : cerebrasClient ? 'cerebras' : 'groq';
+  const MANAGER_MODELS = { mistral: 'mistral-large-latest', xai: 'grok-3-mini', openai: 'gpt-4o', cerebras: 'llama3.1-8b', groq: 'llama-3.3-70b-versatile' };
+  let managerModel = MANAGER_MODELS[managerProvider];
+  console.log(`[Orchestrator] Manager using provider: ${managerProvider} (${managerModel})`);
 
   let currentFiles = [...projectFiles];
   let currentFramework = framework;
@@ -408,12 +414,9 @@ export async function orchestrateMultiAgent({
       // ── Provider-specific Manager call ──
       let toolUseBlocks = [];
 
-      if (managerProvider === 'anthropic') {
-        const result = await _runManagerAnthropic(anthropicClient, systemPrompt, managerMessages, send);
-        managerText = result.managerText;
-        toolUseBlocks = result.toolUseBlocks;
-      } else {
-        const result = await _runManagerOpenAI(openaiClient, systemPrompt, managerMessages, send);
+      {
+        const activeClient = managerProvider === 'xai' ? xaiClient : managerProvider === 'mistral' ? mistralClient : managerProvider === 'openai' ? openaiClient : managerProvider === 'cerebras' ? cerebrasClient : groqClient;
+        const result = await _runManagerOpenAI(activeClient, managerModel, systemPrompt, managerMessages, send);
         managerText = result.managerText;
         toolUseBlocks = result.toolUseBlocks;
       }
@@ -665,11 +668,23 @@ export async function orchestrateMultiAgent({
     } catch (err) {
       console.error(`[Orchestrator] Manager round ${round} error (${managerProvider}):`, err.message);
 
-      // ── Provider cascade: if Anthropic failed, switch to OpenAI and retry this round ──
-      if (managerProvider === 'anthropic' && openaiClient) {
-        console.log('[Orchestrator] Anthropic failed, falling back to OpenAI Manager...');
-        send({ manager_token: '\n\n🔄 Switching to backup AI provider...\n\n' });
-        managerProvider = 'openai';
+      // ── Provider cascade: if current provider failed, try next available ──
+      const MANAGER_CASCADE = ['mistral', 'xai', 'openai', 'cerebras', 'groq'];
+      const currentIdx = MANAGER_CASCADE.indexOf(managerProvider);
+      const nextProviders = MANAGER_CASCADE.slice(currentIdx + 1);
+      let switched = false;
+      for (const np of nextProviders) {
+        const nc = np === 'xai' ? xaiClient : np === 'mistral' ? mistralClient : np === 'openai' ? openaiClient : np === 'cerebras' ? cerebrasClient : groqClient;
+        if (nc) {
+          console.log(`[Orchestrator] ${managerProvider} failed, falling back to ${np} Manager...`);
+          send({ manager_token: '\n\n🔄 Switching to backup AI provider...\n\n' });
+          managerProvider = np;
+          managerModel = MANAGER_MODELS[np];
+          switched = true;
+          break;
+        }
+      }
+      if (switched) {
         // Retry this round with OpenAI (don't increment round)
         round--;
         continue;
@@ -754,7 +769,7 @@ async function _runManagerAnthropic(client, systemPrompt, messages, send) {
  * Converts Anthropic-style messages to OpenAI format.
  * Returns { managerText, toolUseBlocks } in the same shape.
  */
-async function _runManagerOpenAI(client, systemPrompt, messages, send) {
+async function _runManagerOpenAI(client, modelId, systemPrompt, messages, send) {
   // Convert Anthropic-style conversation to OpenAI format
   const openaiMessages = [{ role: 'system', content: systemPrompt }];
 
@@ -801,7 +816,7 @@ async function _runManagerOpenAI(client, systemPrompt, messages, send) {
   const managerTools = [DELEGATE_TASK_TOOL_OPENAI, GENERATE_IMAGE_TOOL_OPENAI];
 
   const stream = await client.chat.completions.create({
-    model: 'gpt-4o',
+    model: modelId || 'grok-3-mini',
     messages: openaiMessages,
     tools: managerTools,
     tool_choice: 'auto',
@@ -864,7 +879,7 @@ async function runWorker({ worker, task, files, framework, userId, projectId, sa
 
   // ── Provider cascade: try assigned provider first, then fallbacks ──
   // This ensures a worker's task completes even if its provider is down
-  const FALLBACK_ORDER = ['openai', 'mistral', 'groq', 'cerebras'];
+  const FALLBACK_ORDER = ['mistral', 'xai', 'openai', 'cerebras', 'groq'];
   const providerCascade = [worker, ...FALLBACK_ORDER.filter(p => p !== worker)];
 
   let activeClient = null;

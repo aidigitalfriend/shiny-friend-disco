@@ -290,12 +290,16 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
         }),
       ]);
 
-    // Auto-create free plan if none
+    // Auto-create free plan if none (upsert to avoid unique constraint race)
     let hostingPlan = plan;
     if (!hostingPlan) {
       const freeTier = HOSTING_TIERS.free;
-      hostingPlan = await prisma.appHostingPlan.create({
-        data: {
+      hostingPlan = await prisma.appHostingPlan.upsert({
+        where: {
+          userId_tier: { userId, tier: 'free' },
+        },
+        update: {},
+        create: {
           userId,
           tier: 'free',
           status: 'active',
