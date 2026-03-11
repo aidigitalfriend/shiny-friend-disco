@@ -15,6 +15,7 @@ import {
   Code,
   ExternalLink,
   RefreshCw,
+  Tag,
 } from 'lucide-react';
 
 interface UsageRecord {
@@ -195,7 +196,7 @@ export default function CanvasAppDashboard() {
             <p className="text-xl text-white/90 max-w-2xl mx-auto mb-4">
               AI-powered code generation with live preview — track your builds, usage, and activity.
             </p>
-            <div className="flex items-center justify-center gap-4">
+            <div className="flex items-center justify-center gap-4 flex-wrap">
               <a
                 href="https://build.onelastai.co"
                 target="_blank"
@@ -205,6 +206,13 @@ export default function CanvasAppDashboard() {
                 Open Canvas App
                 <ExternalLink className="w-4 h-4" />
               </a>
+              <Link
+                href="/overview/canvas-pricing"
+                className="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm px-5 py-2.5 rounded-lg text-sm font-semibold transition-all"
+              >
+                <Tag className="w-4 h-4" />
+                View Pricing
+              </Link>
               <button
                 onClick={fetchUsage}
                 disabled={isRefreshing}
