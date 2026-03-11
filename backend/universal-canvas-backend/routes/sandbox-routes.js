@@ -103,7 +103,7 @@ async function startSandboxTask(sessionId) {
     },
     tags: [
       { key: 'sandbox-session', value: sessionId },
-      { key: 'app', value: 'onelastai-canvas-build' },
+      { key: 'app', value: 'onelastai-universal-canvas' },
     ],
   });
 

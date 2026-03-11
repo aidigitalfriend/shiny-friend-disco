@@ -105,7 +105,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose }) => {
   // Fetch existing credentials
   const fetchCredentials = useCallback(async () => {
     try {
-      const res = await fetchWithCredentials('/api/credentials?sourceApp=canvas-build', { credentials: 'include' });
+      const res = await fetchWithCredentials('/api/credentials?sourceApp=canvas', { credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
         setCredentials(data.credentials || []);
@@ -133,7 +133,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose }) => {
     setValidating(providerId);
 
     try {
-      const body: Record<string, any> = { provider: providerId, token: tokenInput, sourceApp: 'canvas-build' };
+      const body: Record<string, any> = { provider: providerId, token: tokenInput, sourceApp: 'canvas' };
       if (extrasInput.trim()) {
         body.extras = { accountId: extrasInput.trim() };
       }
@@ -168,7 +168,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose }) => {
     if (!confirm(`Disconnect ${providerId}? You'll need to re-enter your token to deploy again.`)) return;
 
     try {
-      const res = await fetchWithCredentials(`/api/credentials/${providerId}?sourceApp=canvas-build`, {
+      const res = await fetchWithCredentials(`/api/credentials/${providerId}?sourceApp=canvas`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -190,7 +190,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose }) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ sourceApp: 'canvas-build' }),
+        body: JSON.stringify({ sourceApp: 'canvas' }),
       });
 
       const data = await res.json();

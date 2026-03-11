@@ -3,7 +3,7 @@
  *
  * IMPORTANT: This service is for the STANDALONE canvas-studio product.
  * Database isolation: canvas-studio uses the `canvas_projects` table (CanvasProject),
- * canvas-build uses a separate `canvas_build_projects` table (CanvasBuildProject).
+ * canvas (universal-canvas) uses a separate `canvas_build_projects` table (CanvasBuildProject).
  * No source-column filtering needed — table-level separation enforces isolation.
  *
  * Provides getApps(), saveApp(), updateApp() with backend persistence.

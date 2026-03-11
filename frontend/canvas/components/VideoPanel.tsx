@@ -3,7 +3,7 @@
  * Multi-provider AI video & image generation:
  *   - RunwayML: Gen-4, Gen-4.5 (text-to-video, image-to-video, text-to-image)
  *   - fal.ai: Minimax video-01-live (text-to-video)
- * Integrates with the canvas-build sidebar as a panel.
+ * Integrates with the canvas sidebar as a panel.
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -79,7 +79,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose }) => {
 
   // Load video generation history from DB
   useEffect(() => {
-    fetchWithCredentials('/api/video/history?limit=50&sourceApp=canvas-build', { credentials: 'include' })
+    fetchWithCredentials('/api/video/history?limit=50&sourceApp=canvas', { credentials: 'include' })
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (data?.videos?.length) {
@@ -249,7 +249,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose }) => {
       const saveRes = await fetchWithCredentials('/api/video/history', {
         method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: currentPrompt, mode, provider, model: currentModel, status: 'queued', sourceApp: 'canvas-build' }),
+        body: JSON.stringify({ prompt: currentPrompt, mode, provider, model: currentModel, status: 'queued', sourceApp: 'canvas' }),
       });
       const saveData = await saveRes.json();
       if (saveData.success && saveData.video?.id) dbId = saveData.video.id;

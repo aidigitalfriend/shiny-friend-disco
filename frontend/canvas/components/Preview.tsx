@@ -385,7 +385,7 @@ body {
       if (!sandboxFiles['package.json']) {
         sandboxFiles['package.json'] = {
           content: JSON.stringify({
-            name: 'canvas-build-export',
+            name: 'canvas-export',
             version: '1.0.0',
             main: 'index.tsx',
             dependencies: dependencies,

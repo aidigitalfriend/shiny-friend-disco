@@ -1,9 +1,9 @@
 /**
  * ============================================================================
- * EDITOR BRIDGE SERVICE — canvas-build-backend (port 3007)
+ * EDITOR BRIDGE SERVICE — universal-canvas-backend (port 3007)
  * ============================================================================
  *
- * Server-side editor state management for the canvas-build overlay.
+ * Server-side editor state management for the universal-canvas overlay.
  * Bridges AI agent tool calls ↔ frontend editor state.
  *
  * Uses the simpler CanvasBuildProject model (files JSON + chatHistory JSON).

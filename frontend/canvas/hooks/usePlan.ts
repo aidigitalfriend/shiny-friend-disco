@@ -21,7 +21,7 @@ export function usePlan() {
     }
     try {
       const res = await fetchWithCredentials(
-        `/api/agent/subscriptions/check/${user.id}/canvas-build`
+        `/api/agent/subscriptions/check/${user.id}/canvas`
       );
       const data = await res.json();
       if (data.hasActiveSubscription && data.subscription) {
@@ -57,12 +57,12 @@ export function usePlan() {
       }
       try {
         const appName = 'AI Canvas Pro';
-        const appSlug = 'canvas-build';
+        const appSlug = 'canvas';
         const res = await fetchWithCredentials('/api/agent/subscriptions/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            agentId: 'canvas-build',
+            agentId: 'canvas',
             plan: planType,
             userId: user.id,
             email: user.email,

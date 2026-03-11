@@ -958,7 +958,7 @@ export default function CanvasMode({
     clearError: clearDeployError,
   } = useDeployment(userId);
 
-  // Build Pipeline Hook — server-side builds for canvas-build projects
+  // Build Pipeline Hook — server-side builds for universal-canvas projects
   const {
     builds: pipelineBuilds,
     activeBuild: pipelineActiveBuild,
@@ -1615,7 +1615,7 @@ export default function CanvasMode({
       const requestBody = multiAgentMode
         ? {
             prompt: userPrompt,
-            source: 'canvas-build',
+            source: 'universal-canvas',
             files: generatedFiles.map((f) => ({
               path: f.path,
               name: f.name,
@@ -1634,7 +1634,7 @@ export default function CanvasMode({
             prompt: userPrompt,
             provider: selectedProvider,
             modelId: selectedModel,
-            source: 'canvas-build',
+            source: 'universal-canvas',
             agentId: agentId || undefined,
             files: generatedFiles.map((f) => ({
               path: f.path,
@@ -2036,7 +2036,7 @@ export default function CanvasMode({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${entry.name || 'canvas-build'}.html`;
+    a.download = `${entry.name || 'universal-canvas'}.html`;
     a.click();
     URL.revokeObjectURL(url);
     setOpenHistoryMenuId(null);

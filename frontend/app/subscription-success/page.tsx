@@ -132,7 +132,7 @@ function SubscriptionSuccessContent() {
     if (agentSlug) {
       if (agentSlug === 'gencraft-pro') {
         window.location.href = 'https://studio.onelastai.co/';
-      } else if (agentSlug === 'canvas-build') {
+      } else if (agentSlug === 'canvas') {
         window.location.href = 'https://build.onelastai.co/';
       } else {
         window.location.href = `https://chat.onelastai.co/agents/${agentSlug}?fresh=1`;
@@ -141,7 +141,7 @@ function SubscriptionSuccessContent() {
   };
 
   const isGenCraftExperience =
-    agentSlug === 'gencraft-pro' || agentSlug === 'canvas-build';
+    agentSlug === 'gencraft-pro' || agentSlug === 'canvas';
 
   // Loading state
   if (verificationStatus === 'loading') {
@@ -374,7 +374,7 @@ function SubscriptionSuccessContent() {
               </Link>
               {isGenCraftExperience ? (
                 <a
-                  href={agentSlug === 'canvas-build' ? 'https://build.onelastai.co/' : 'https://studio.onelastai.co/'}
+                  href={agentSlug === 'canvas' ? 'https://build.onelastai.co/' : 'https://studio.onelastai.co/'}
                   className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 transition-all"
                 >
                   <Sparkles className="w-5 h-5" />

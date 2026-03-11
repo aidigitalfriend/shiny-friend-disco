@@ -24,7 +24,7 @@ const AssetsPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
   // Load assets from DB on mount
   useEffect(() => {
     setLoading(true);
-    fetchWithCredentials('/api/assets?sourceApp=canvas-build', { credentials: 'include' })
+    fetchWithCredentials('/api/assets?sourceApp=canvas', { credentials: 'include' })
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (data?.assets) {
@@ -65,7 +65,7 @@ const AssetsPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
     try {
       const formData = new FormData();
       Array.from(files).forEach(file => formData.append('files', file));
-      formData.append('sourceApp', 'canvas-build');
+      formData.append('sourceApp', 'canvas');
 
       const res = await fetchWithCredentials('/api/assets/upload', {
         method: 'POST',

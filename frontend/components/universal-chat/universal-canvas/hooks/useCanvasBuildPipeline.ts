@@ -1,5 +1,5 @@
 /**
- * useCanvasBuildPipeline — Build pipeline hook for canvas-build (universal-chat)
+ * useCanvasBuildPipeline — Build pipeline hook for universal-canvas (universal-chat)
  * Calls /api/canvas/builds/* endpoints
  */
 import { useState, useCallback, useRef, useEffect } from 'react';

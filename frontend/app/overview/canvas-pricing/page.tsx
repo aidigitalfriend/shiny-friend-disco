@@ -189,7 +189,7 @@ function CanvasPricingContent() {
     cancelled === 'true' ? 'Payment was cancelled. You can try again when ready.' : null
   );
 
-  const isSubscribed = hasActiveSubscription('canvas-build');
+  const isSubscribed = hasActiveSubscription('canvas');
 
   const handleSubscribe = async (plan: string) => {
     if (!state.isAuthenticated || !state.user) {
@@ -206,7 +206,7 @@ function CanvasPricingContent() {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          agentId: 'canvas-build',
+          agentId: 'canvas',
           agentName: 'Canvas Build',
           plan,
           userId: state.user.id,

@@ -14,7 +14,7 @@ import Image from 'next/image';
 import ChatSessionSidebar from './ChatSessionSidebar';
 import ChatSettingsPanel, { AgentSettings } from './ChatSettingsPanel';
 import ChatRightPanel from './ChatRightPanel';
-import CanvasMode from './canvas-build/CanvasMode';
+import CanvasMode from './universal-canvas/CanvasMode';
 import { ThemeProvider, useChatTheme, ChatTheme } from './ThemeContext';
 
 // Re-export for backward compatibility

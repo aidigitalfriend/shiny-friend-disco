@@ -168,7 +168,7 @@ export const useBuildStore = create<BuildStoreState & BuildStoreActions>()(
     setAutoRebuild: (auto) => set({ autoRebuild: auto }),
     clearBuilds: () => set({ builds: [], currentBuild: null, isBuilding: false, buildLogs: [] }),
   }), {
-    name: 'canvas-build-store',
+    name: 'canvas-store',
     version: 1,
     storage: createJSONStorage(() => dbStorage),
     partialize: (state) => ({

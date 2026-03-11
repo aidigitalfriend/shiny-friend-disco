@@ -1,10 +1,10 @@
-# Canvas Build — Frontend & Backend Documentation
+# Universal Canvas — Frontend & Backend Documentation
 
-> **App Name**: Canvas Build  
+> **App Name**: Universal Canvas  
 > **Backend Port**: 3007  
-> **Frontend**: Part of `frontend/components/universal-chat/canvas-build/`  
-> **Domain**: build.onelastai.co  
-> **PM2 Process**: canvas-build-backend  
+> **Frontend**: Part of `frontend/components/universal-chat/universal-canvas/`  
+> **Domain**: chat.onelastai.co (embedded panel)  
+> **PM2 Process**: universal-canvas-backend  
 > **Database**: PostgreSQL via Prisma ORM  
 > **Runtime**: Node.js (ESM) + Express + Socket.IO
 
@@ -26,7 +26,7 @@
 
 ## 1. Overview
 
-Canvas Build is the code generation and project building backend for the One Last AI platform. It powers the canvas-build mode inside the universal chat interface, providing AI-driven code generation with SSE streaming, project management, build pipelines, deployment to multiple cloud providers, and a full workspace IDE experience.
+Universal Canvas is the code generation and project building backend for the One Last AI platform. It powers the universal-canvas mode inside the universal chat interface, providing AI-driven code generation with SSE streaming, project management, build pipelines, deployment to multiple cloud providers, and a full workspace IDE experience.
 
 **Key Features:**
 - AI-powered code generation via SSE streaming (`/api/canvas/agent-stream`)
@@ -46,7 +46,7 @@ Canvas Build is the code generation and project building backend for the One Las
 ## 2. Complete File Tree
 
 ```
-backend/canvas-build-backend/
+backend/universal-canvas-backend/
 ├── server.js                          # Main Express server (port 3007)
 ├── package.json                       # Dependencies & scripts
 ├── .env                               # Environment variables
@@ -245,7 +245,7 @@ Canvas Build frontend is embedded within the Universal Chat component at `fronte
 
 **ORM**: Prisma  
 **Database**: PostgreSQL (shared RDS)  
-**Schema**: `backend/canvas-build-backend/prisma/schema.prisma`  
+**Schema**: `backend/universal-canvas-backend/prisma/schema.prisma`  
 **Total Models**: 57 (shared schema with other apps)
 
 ### Core Models (same as shared platform schema)
@@ -482,7 +482,7 @@ Synchronizes editor state between frontend Monaco editor and backend agent intel
 
 ```javascript
 {
-  name: 'canvas-build-backend',
+  name: 'universal-canvas-backend',
   script: 'server.js',
   cwd: './backend/canvas-build-backend',
   env: { NODE_ENV: 'production', PORT: 3007 }

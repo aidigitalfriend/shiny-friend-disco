@@ -433,7 +433,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const loadDeployedUrl = async () => {
       try {
-        const res = await fetchWithCredentials('/api/hosting/my-apps?sourceApp=canvas-build', { credentials: 'include' });
+        const res = await fetchWithCredentials('/api/hosting/my-apps?sourceApp=canvas', { credentials: 'include' });
         if (res.ok) {
           const data = await res.json();
           if (data.apps?.length > 0) {
@@ -503,7 +503,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const loadProjects = async () => {
       try {
-        const res = await fetchWithCredentials('/api/workspace/projects?limit=20&sourceApp=canvas-build', { credentials: 'include' });
+        const res = await fetchWithCredentials('/api/workspace/projects?limit=20&sourceApp=canvas', { credentials: 'include' });
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.projects?.length > 0) {
@@ -556,7 +556,7 @@ const App: React.FC = () => {
             files,
             editorState: { history: app.history, conversationHistory: app.history },
             mainFile: files.find(f => f.path.includes('index.html') || f.path.includes('App.'))?.path || files[0]?.path || 'index.html',
-            sourceApp: 'canvas-build',
+            sourceApp: 'canvas',
           }),
         });
         await fetchWithCredentials(`/api/workspace/projects/${app.slug}`, {
@@ -581,7 +581,7 @@ const App: React.FC = () => {
             files,
             editorState: { history: app.history, conversationHistory: app.history },
             originalPrompt: app.prompt,
-            sourceApp: 'canvas-build',
+            sourceApp: 'canvas',
           }),
         });
         if (res.ok) {
@@ -630,7 +630,7 @@ const App: React.FC = () => {
           prompt: userPrompt,
           projectFiles: filesMap,
           history: conversationHistory.slice(-10).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
-          appId: 'canvas-build',
+          appId: 'canvas',
         }),
       });
 
@@ -1268,7 +1268,7 @@ const App: React.FC = () => {
           language: currentApp.language || 'html',
           isPublic: true,
           originalPrompt: currentApp.prompt,
-          sourceApp: 'canvas-build',
+          sourceApp: 'canvas',
         }),
       });
 

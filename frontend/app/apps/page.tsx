@@ -69,7 +69,7 @@ const apps: AppInfo[] = [
     },
   },
   {
-    id: 'canvas-build',
+    id: 'canvas',
     name: 'AI Canvas Pro',
     tagline: 'AI-Powered App Builder',
     description:

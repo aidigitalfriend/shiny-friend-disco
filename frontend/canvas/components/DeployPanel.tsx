@@ -214,7 +214,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   // Fetch server-side credentials on mount
   const fetchCredentials = useCallback(async () => {
     try {
-      const res = await fetchWithCredentials('/api/credentials?sourceApp=canvas-build', { credentials: 'include' });
+      const res = await fetchWithCredentials('/api/credentials?sourceApp=canvas', { credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
         const credMap: Record<string, ServerCredential> = {};
@@ -354,7 +354,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
             buildCommand,
             outputDir,
             envVars: envVarsObj,
-            sourceApp: 'canvas-build',
+            sourceApp: 'canvas',
           }),
         });
 

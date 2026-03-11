@@ -13,7 +13,7 @@
 3. [Codebase Metrics](#3-codebase-metrics)
 4. [Backend Hub — shiny-backend (Port 3005)](#4-backend-hub--shiny-backend-port-3005)
 5. [Sub-Backend 1 — canvas-app-backend (Port 3006)](#5-sub-backend-1--canvas-app-backend-port-3006)
-6. [Sub-Backend 2 — canvas-build-backend (Port 3007)](#6-sub-backend-2--canvas-build-backend-port-3007)
+6. [Sub-Backend 2 — universal-canvas-backend (Port 3007)](#6-sub-backend-2--universal-canvas-backend-port-3007)
 7. [Sub-Backend 3 — universal-chat-backend (Port 3008)](#7-sub-backend-3--universal-chat-backend-port-3008)
 8. [Sub-Backend 4 — ai-studio-demo-backend (Port 3009)](#8-sub-backend-4--ai-studio-demo-backend-port-3009)
 9. [Sub-Backend 5 — tools-backend (Port 3010)](#9-sub-backend-5--tools-backend-port-3010)
@@ -123,7 +123,7 @@
 |---------|----------------|----------|
 | shiny-backend (3005) | 1,344 | Heavy |
 | canvas-app-backend (3006) | 1,344 | Heavy |
-| canvas-build-backend (3007) | 1,344 | Heavy |
+| universal-canvas-backend (3007) | 1,344 | Heavy |
 | universal-chat-backend (3008) | 1,344 | Heavy |
 | ai-studio-demo-backend (3009) | 1,344 | Heavy |
 | tools-backend (3010) | 181 | Lean |
@@ -286,10 +286,10 @@ agent-intelligence-service.js, agent-tools-service.js, ai-canvas-provider.js, an
 
 ---
 
-## 6. Sub-Backend 2 — canvas-build-backend (Port 3007)
+## 6. Sub-Backend 2 — universal-canvas-backend (Port 3007)
 
 **Role**: Full-featured backend for `build.onelastai.co`  
-**PM2 Name**: `canvas-build-backend`  
+**PM2 Name**: `universal-canvas-backend`  
 **server.js**: 1,344 lines  
 **Socket.IO**: Yes (7 events)
 
@@ -340,7 +340,7 @@ Full intersection of canvas IDE + chat/agents + billing + admin.
 
 ### Route Files (41)
 
-Everything from canvas-build-backend (3007) **PLUS**:
+Everything from universal-canvas-backend (3007) **PLUS**:
 
 | Additional File | Mount Path | Purpose |
 |----------------|-----------|---------|
@@ -611,7 +611,7 @@ Frontend Next.js API routes that proxy to backend services.
 |--------|-------|---------|
 | Top-level | 54 | AgentCard, Header, Footer, Navigation, SplashScreen, VoiceInput |
 | `universal-chat/` | ~20 | ChatRightPanel, SessionSidebar, RealtimeVoiceChat, EnhancedChatLayout |
-| `universal-chat/canvas-build/` | 10+ | CanvasPage, BuildPipeline, Deployment, DiffViewer, FileTree, Terminal |
+| `universal-chat/universal-canvas/` | 10+ | CanvasPage, BuildPipeline, Deployment, DiffViewer, FileTree, Terminal |
 | `ui/` | 18 | Button, card, input, badge, tooltip, CodeBlock, viewers |
 
 ### Lib (30 files)
@@ -969,7 +969,7 @@ Tools available to all agents via tool-calling pattern:
 |-----|--------|-------------|-------|
 | shiny-backend (3005) | ✅ Production | 100% | Auth authority, clean scope |
 | canvas-app-backend (3006) | ✅ Production | 95% | Canvas-focused, well-scoped |
-| canvas-build-backend (3007) | ✅ Production | 90% | Full platform clone, some bloat |
+| universal-canvas-backend (3007) | ✅ Production | 90% | Full platform clone, some bloat |
 | universal-chat-backend (3008) | ✅ Production | 95% | Most complete backend |
 | ai-studio-demo-backend (3009) | ✅ Production | 90% | Full clone, could be slimmer |
 | tools-backend (3010) | ✅ Production | 100% | Clean, focused, 24 tools |

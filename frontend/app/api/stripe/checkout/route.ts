@@ -88,8 +88,8 @@ export async function POST(request: NextRequest) {
       // GenCraft Pro redirects to pricing success page
       successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
       cancelUrl = `${baseUrl}/overview/pricing?cancelled=true`;
-    } else if (agentId === 'canvas-build') {
-      // Canvas Build redirects to canvas pricing page on cancel
+    } else if (agentId === 'canvas') {
+      // Canvas redirects to canvas pricing page on cancel
       successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
       cancelUrl = `${baseUrl}/overview/canvas-pricing?cancelled=true`;
     } else {

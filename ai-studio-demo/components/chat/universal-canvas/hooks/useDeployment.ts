@@ -199,7 +199,7 @@ export function useDeployment(userId?: string | null): UseDeploymentResult {
           installCommand: config.installCommand,
           envVars: config.envVars,
           region: config.region,
-          source: 'canvas-build',
+          source: 'universal-canvas',
           files: files.map(f => ({
             path: f.path,
             content: f.content,

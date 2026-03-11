@@ -1,6 +1,6 @@
 /**
- * CANVAS PROJECT API ROUTES — Prisma-backed (CANVAS-BUILD ONLY)
- * Endpoints for managing canvas-build projects (inside universal-chat).
+ * CANVAS PROJECT API ROUTES — Prisma-backed (UNIVERSAL-CANVAS ONLY)
+ * Endpoints for managing universal-canvas projects (inside universal-chat).
  *
  * Database Isolation:
  *   Uses the dedicated `canvas_build_projects` table (CanvasBuildProject model).
@@ -101,7 +101,7 @@ function toPrismaData({ name, description, code, chatHistory, metadata, thumbnai
 
 /**
  * GET /api/canvas-projects
- * List canvas-build projects for the authenticated user.
+ * List universal-canvas projects for the authenticated user.
  */
 router.get('/', optionalAuth, async (req, res) => {
   try {
@@ -127,7 +127,7 @@ router.get('/', optionalAuth, async (req, res) => {
 
 /**
  * POST /api/canvas-projects
- * Create or upsert a canvas-build project.
+ * Create or upsert a universal-canvas project.
  */
 router.post('/', requireAuth, [
   body('name').optional().isString().isLength({ min: 1, max: 200 }),
@@ -189,7 +189,7 @@ router.post('/', requireAuth, [
 
 /**
  * GET /api/canvas-projects/search
- * Search canvas-build projects by name or description.
+ * Search universal-canvas projects by name or description.
  * NOTE: Must be registered BEFORE /:projectId
  */
 router.get('/search', optionalAuth, async (req, res) => {
@@ -227,7 +227,7 @@ router.get('/search', optionalAuth, async (req, res) => {
 
 /**
  * GET /api/canvas-projects/:projectId
- * Load a specific canvas-build project.
+ * Load a specific universal-canvas project.
  */
 router.get('/:projectId', optionalAuth, [
   param('projectId').isString().isLength({ min: 1 }),
@@ -260,7 +260,7 @@ router.get('/:projectId', optionalAuth, [
 
 /**
  * PUT /api/canvas-projects/:projectId
- * Update a canvas-build project.
+ * Update a universal-canvas project.
  */
 router.put('/:projectId', requireAuth, [
   param('projectId').isString().isLength({ min: 1 }),
@@ -305,7 +305,7 @@ router.put('/:projectId', requireAuth, [
 
 /**
  * DELETE /api/canvas-projects/:projectId
- * Delete a canvas-build project.
+ * Delete a universal-canvas project.
  */
 router.delete('/:projectId', requireAuth, [
   param('projectId').isString().isLength({ min: 1 }),
@@ -336,7 +336,7 @@ router.delete('/:projectId', requireAuth, [
 
 /**
  * POST /api/canvas-projects/:projectId/export
- * Export a canvas-build project as HTML or JSON.
+ * Export a universal-canvas project as HTML or JSON.
  */
 router.post('/:projectId/export', requireAuth, [
   param('projectId').isString().isLength({ min: 1 }),

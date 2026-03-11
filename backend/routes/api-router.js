@@ -3,7 +3,7 @@
  * 
  * All business routes have been moved to standalone backends:
  *   canvas-studio-backend  :3006  — canvas, builder, editor, video-editor, deploys
- *   canvas-build-backend   :3007  — canvas build features
+ *   universal-canvas-backend :3007  — universal-canvas features (embedded chat panel)
  *   universal-chat-backend :3008  — chat, studio, agent-chat-stream, agent-search
  *   ai-studio-demo-backend :3009  — demo + canvas + chat
  *   tools-backend          :3010  — tools, user-preferences
@@ -65,7 +65,7 @@ router.get('/version', (req, res) => {
     architecture: 'microservices',
     backends: {
       'canvas-studio':     { port: 3006, subdomain: 'studio.onelastai.co' },
-      'canvas-build':     { port: 3007, subdomain: 'build.onelastai.co' },
+      'universal-canvas':  { port: 3007, subdomain: 'chat.onelastai.co' },
       'universal-chat':   { port: 3008, subdomain: 'chat.onelastai.co' },
       'ai-studio-demo':   { port: 3009, subdomain: 'demo.onelastai.co' },
       'tools':            { port: 3010 },

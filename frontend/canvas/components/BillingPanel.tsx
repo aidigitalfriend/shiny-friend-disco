@@ -17,7 +17,7 @@ interface BillingPanelProps {
 }
 
 const API_BASE = '/api';
-const APP_ID = 'canvas-build';
+const APP_ID = 'canvas';
 
 export const BillingPanel: React.FC<BillingPanelProps> = ({ isOpen, onClose, userId }) => {
   const [packages, setPackages] = useState<CreditPackage[]>([]);

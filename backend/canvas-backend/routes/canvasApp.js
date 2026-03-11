@@ -746,7 +746,7 @@ router.post('/billing/checkout/:appId', requireAuth, async (req, res) => {
             mode: 'payment',
             payment_method_types: ['card'],
             line_items: lineItems,
-            success_url: `https://build.onelastai.co/thank-you/?credits=${credits}&app=canvas-build&session_id={CHECKOUT_SESSION_ID}`,
+            success_url: `https://build.onelastai.co/thank-you/?credits=${credits}&app=canvas&session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.CANVAS_STUDIO_FRONTEND_URL || 'https://build.onelastai.co'}/?checkout=cancelled`,
             metadata: { userId: req.user.id, appId: req.params.appId, credits: String(credits), priceId: priceId || '' },
         });

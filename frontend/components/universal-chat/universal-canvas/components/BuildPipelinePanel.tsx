@@ -1,7 +1,7 @@
 /**
  * BuildPipelinePanel
  *
- * Build pipeline UI for universal-chat canvas-build projects.
+ * Build pipeline UI for universal-chat universal-canvas projects.
  * - Start new builds (server-side validation + linting)
  * - View build history with status badges
  * - Stream/view build logs

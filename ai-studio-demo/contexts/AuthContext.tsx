@@ -13,7 +13,7 @@ interface AuthState {
 
 interface AuthContextType {
   authState: AuthState;
-  state: AuthState; // Alias used by canvas-build
+  state: AuthState; // Alias used by universal-canvas
   login: () => Promise<void>;
   logout: () => void;
   register: () => Promise<void>;

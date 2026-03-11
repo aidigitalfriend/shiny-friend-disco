@@ -12,7 +12,7 @@ const ProjectPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
   const loadProjects = async () => {
     setLoading(true);
     try {
-      const res = await fetchWithCredentials('/api/project/list?sourceApp=canvas-build', { credentials: 'include' });
+      const res = await fetchWithCredentials('/api/project/list?sourceApp=canvas', { credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
         setProjects(data.projects || []);

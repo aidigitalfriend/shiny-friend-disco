@@ -211,7 +211,7 @@ async function listDeployedApps(source, userId) {
   const apps = [];
   const prefixes = source
     ? [`${S3_APPS_PREFIX}/${source}/`]
-    : [`${S3_APPS_PREFIX}/canvas-app/`, `${S3_APPS_PREFIX}/canvas-build/`, `${S3_APPS_PREFIX}/shared/`, `${S3_APPS_PREFIX}/`];
+    : [`${S3_APPS_PREFIX}/canvas-app/`, `${S3_APPS_PREFIX}/canvas/`, `${S3_APPS_PREFIX}/shared/`, `${S3_APPS_PREFIX}/`];
 
   for (const prefix of prefixes) {
     try {
@@ -227,7 +227,7 @@ async function listDeployedApps(source, userId) {
 
       const metadataPromises = listResult.CommonPrefixes.map(async (pfx) => {
         const subdomain = pfx.Prefix.replace(prefix, '').replace('/', '');
-        if (!subdomain || ['canvas-studio', 'canvas-app', 'canvas-build', 'shared'].includes(subdomain)) return null;
+        if (!subdomain || ['canvas-studio', 'canvas-app', 'canvas', 'shared'].includes(subdomain)) return null;
         try {
           const metadata = await getAppMetadata(subdomain, source);
           if (metadata) {

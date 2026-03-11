@@ -1,2 +1,2 @@
 'use client';
-export { default } from './universal-chat/canvas-build/CanvasMode';
+export { default } from './universal-chat/universal-canvas/CanvasMode';

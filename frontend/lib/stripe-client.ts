@@ -340,8 +340,8 @@ const AGENT_PRODUCTS: Record<
       priceId: process.env['STRIPE_PRICE_ROOK-JOKEY_YEARLY']!,
     },
   },
-  // Canvas Build - Multi-Agent AI Builder
-  'canvas-build': {
+  // Canvas - Multi-Agent AI Builder
+  'canvas': {
     weekly: {
       productId: process.env['STRIPE_PRODUCT_CANVAS-BUILD_WEEKLY']!,
       priceId: process.env['STRIPE_PRICE_CANVAS-BUILD_WEEKLY']!,
@@ -405,7 +405,7 @@ export function getAgentSubscriptionPlan(
 
   const intervals = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' } as const;
   const isGencraft = agentId === 'gencraft-pro';
-  const isCanvasBuild = agentId === 'canvas-build';
+  const isCanvasBuild = agentId === 'canvas';
   const prices = isGencraft
     ? { weekly: 7, monthly: 19, yearly: 120 }
     : isCanvasBuild

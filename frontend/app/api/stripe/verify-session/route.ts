@@ -6,7 +6,7 @@ const CANVAS_BUILD_BACKEND_URL =
   process.env.CANVAS_BUILD_BACKEND_URL || 'https://build.onelastai.co';
 
 function resolveBackendUrl(slug?: string) {
-  if (slug === 'canvas-build') return CANVAS_BUILD_BACKEND_URL;
+  if (slug === 'canvas') return CANVAS_BUILD_BACKEND_URL;
   return BACKEND_URL;
 }
 

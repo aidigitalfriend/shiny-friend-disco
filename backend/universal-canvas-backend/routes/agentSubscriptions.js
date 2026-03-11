@@ -44,7 +44,7 @@ const calculateExpiryDate = (plan, startDate) => {
 };
 
 const APP_PLAN_CONFIG = {
-  'canvas-build': {
+  'canvas': {
     appName: 'AI Canvas Pro',
     prices: { weekly: 10, monthly: 30, yearly: 300 },
   },
@@ -113,7 +113,7 @@ router.post('/subscribe', async (req, res) => {
         const priceId = process.env[`STRIPE_PRICE_${envPrefix}_${plan.toUpperCase()}`]
           || process.env[`STRIPE_PRICE_${plan.toUpperCase()}`]
           || null;
-        const forceDynamicPrice = agentId === 'canvas-build' || agentId === 'gencraft-pro';
+        const forceDynamicPrice = agentId === 'canvas' || agentId === 'gencraft-pro';
 
         if (priceId && !forceDynamicPrice) {
           // Create Stripe Checkout Session with existing price ID

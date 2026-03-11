@@ -189,7 +189,7 @@ workspaceRouter.delete('/projects/:slug', requireAuth, async (req, res) => {
 });
 
 /**
- * GET /api/workspace/databases — stub (no DB feature for canvas-build yet)
+ * GET /api/workspace/databases — stub (no DB feature for universal-canvas yet)
  */
 workspaceRouter.get('/databases', optionalAuth, (req, res) => {
   res.json({ success: true, databases: [] });
@@ -238,9 +238,7 @@ hostingRouter.get('/my-apps', optionalAuth, async (req, res) => {
     const userId = req.userId;
     if (!userId) return res.json({ success: true, apps: [] });
 
-    const source = req.query.sourceApp || 'canvas-build';
-    const apps = [];
-    const prefixes = [`${S3_APPS_PREFIX}/${source}/`, `${S3_APPS_PREFIX}/shared/`];
+    const source = req.query.sourceApp || 'canvas';
 
     for (const prefix of prefixes) {
       try {
@@ -295,7 +293,7 @@ hostingRouter.post('/deploy', requireAuth, async (req, res) => {
       return res.status(400).json({ success: false, error: 'Missing code to deploy' });
     }
 
-    const source = sourceApp || 'canvas-build';
+    const source = sourceApp || 'canvas';
     const subdomain = `app-${Date.now().toString(36)}`;
     const deploymentId = `dep_${Date.now().toString(36)}`;
     const timestamp = Date.now();
