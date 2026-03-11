@@ -2,8 +2,8 @@
 
 > **App Name**: Canvas Backend (Original Canvas Build)  
 > **Backend Port**: 3202  
-> **Frontend**: `frontend/canvas/` (Vite + React, PM2: `canvas-build`, port 3101)  
-> **Domain**: canvas.onelastai.co / build.onelastai.co  
+> **Frontend**: `frontend/canvas/` (Vite + React, PM2: `canvas`, port 3101)  
+> **Domain**: build.onelastai.co  
 > **PM2 Process**: canvas-backend  
 > **Database**: PostgreSQL via Prisma ORM  
 > **Runtime**: Node.js (ESM) + Express  
@@ -648,18 +648,18 @@ Templates: Verification, Login OTP, Welcome, Login Alert, Password Reset, Passwo
 | aiLimiter | 1 min | 30 | `/api/canvas/*` |
 | generalLimiter | 1 min | 120 | All other routes |
 
-### 9.2 NGINX (canvas.onelastai.co)
+### 9.2 NGINX (build.onelastai.co)
 
 ```nginx
 server {
-    server_name canvas.onelastai.co build.onelastai.co;
+    server_name build.onelastai.co;
 
     location /api/ {
         proxy_pass http://localhost:3202;
     }
 
     location / {
-        proxy_pass http://localhost:3101; # frontend/canvas/ Vite frontend (canvas-build)
+        proxy_pass http://localhost:3101; # frontend/canvas/ Vite frontend (PM2: canvas)
     }
 }
 ```

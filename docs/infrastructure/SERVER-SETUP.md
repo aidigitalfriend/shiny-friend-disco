@@ -35,7 +35,6 @@
 | shiny-frontend | 3000 | `npm start` (Next.js) | Main website |
 | shiny-backend | 3005 | `node server-simple.js` | Express API + Socket.io |
 | canvas-app | 3001 | `npx vite preview` | GenCraft Pro IDE |
-| neural-link-backend | 3200 | `node server.js` | Neural Link API |
 
 ### PM2 Commands
 ```bash
@@ -54,8 +53,7 @@ module.exports = {
   apps: [
     { name: 'shiny-frontend', script: 'npm', args: 'start', cwd: './frontend' },
     { name: 'shiny-backend', script: 'server-simple.js', cwd: './backend' },
-    { name: 'canvas-app', script: 'npx', args: 'vite preview --port 3001', cwd: './canvas-app' },
-    { name: 'neural-link-backend', script: 'server.js', cwd: './neural-link-backend', port: 3200 }
+    { name: 'canvas-app', script: 'npx', args: 'vite preview --port 3001', cwd: './canvas-app' }
   ]
 }
 ```
@@ -155,7 +153,6 @@ sudo certbot --nginx -d *.apps.onelastai.co --server https://acme-v02.api.letsen
 | Main site | A | onelastai.co | 47.130.228.100 |
 | WWW | CNAME | www | onelastai.co |
 | Wildcard apps | A | *.apps | 47.130.228.100 |
-| Maula subdomain | CNAME | maula | onelastai.co |
 
 ---
 
@@ -213,7 +210,6 @@ RUNWAY_API_KEY=...
 | 3000 | Next.js frontend | Application |
 | 3001 | Vite canvas-app | Application |
 | 3005 | Express backend | Application |
-| 3200 | Neural Link backend | Application |
 | 5432 | PostgreSQL (external) | Database |
 | 6379/19276 | Redis (external) | Cache |
 
