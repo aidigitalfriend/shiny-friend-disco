@@ -41,44 +41,35 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           AI Digital Friend Zone
         </p>
         
-        <div className="mt-12 relative">
-          <button 
+        {/* All 4 actions in one compact row */}
+        <div className="mt-12 flex items-center gap-3">
+          <button
             onClick={onActivate}
-            className="relative group bg-black/40 overflow-hidden border border-emerald-500/50 px-12 py-5 rounded-sm transition-all hover:border-emerald-400 hover:shadow-[0_0_30px_rgba(16,185,129,0.2)] active:scale-95"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-sm border border-emerald-500/50 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.25em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-white hover:shadow-[0_0_20px_rgba(16,185,129,0.2)] transition-all duration-300 active:scale-95"
           >
-            <div className="absolute inset-0 bg-emerald-500/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-            <span className="relative text-emerald-400 font-bold tracking-[0.4em] group-hover:text-white transition-colors text-sm">
-              LAUNCH NEURAL CHAT
-            </span>
+            <span>⚡</span>
+            Neural
           </button>
-          
-          {/* Decorative bracket lines for button */}
-          <div className="absolute -top-2 -left-2 w-4 h-4 border-t-2 border-l-2 border-emerald-900/40"></div>
-          <div className="absolute -bottom-2 -right-2 w-4 h-4 border-b-2 border-r-2 border-emerald-900/40"></div>
-        </div>
-
-        {/* Navigation buttons */}
-        <div className="mt-10 flex items-center gap-4">
           <a
             href="https://onelastai.co/"
-            className="flex items-center gap-2.5 px-6 py-3 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.3em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.25em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
           >
-            <Home className="w-4 h-4" />
-            HOME
+            <Home className="w-3.5 h-3.5" />
+            Home
           </a>
           <a
             href="https://onelastai.co/agents"
-            className="flex items-center gap-2.5 px-6 py-3 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.3em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.25em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
           >
-            <Bot className="w-4 h-4" />
-            AGENTS
+            <Bot className="w-3.5 h-3.5" />
+            Agents
           </a>
           <a
-            href="https://onelastai.co/agents"
-            className="flex items-center gap-2.5 px-6 py-3 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.3em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
+            href="https://onelastai.co/chat"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-sm border border-emerald-500/30 bg-black/40 text-emerald-400 text-xs font-bold uppercase tracking-[0.25em] hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all duration-300 active:scale-95"
           >
-            <MessageSquare className="w-4 h-4" />
-            AI CHAT
+            <MessageSquare className="w-3.5 h-3.5" />
+            AI
           </a>
         </div>
         
