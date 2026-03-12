@@ -313,27 +313,139 @@ router.post('/voice-generation', async (req, res) => {
   }
 });
 
-// ── Debate Arena (simple) ───────────────────────────────────────
+// ── Debate Arena ────────────────────────────────────────────────
 
+// GET /debate-arena — list active debates + stats (used by frontend page on load)
+router.get('/debate-arena', async (req, res) => {
+  try {
+    const { stats, debateId } = req.query;
+
+    if (debateId) {
+      const debate = await prisma.debate.findUnique({ where: { debateId } });
+      if (!debate) return res.status(404).json({ success: false, error: 'Debate not found' });
+      return res.json({ success: true, debate });
+    }
+
+    if (stats === 'true') {
+      const [totalDebates, activeDebates] = await Promise.all([
+        prisma.debate.count(),
+        prisma.debate.count({ where: { status: 'active' } }),
+      ]);
+      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      const recentDebates = await prisma.debate.findMany({
+        where: { updatedAt: { gte: twentyFourHoursAgo } },
+        select: { totalVotes: true },
+      });
+      const recentVotes = recentDebates.reduce((sum, d) => sum + d.totalVotes, 0);
+      const activeUsers = Math.max(12, activeDebates * 3 + Math.floor(Math.random() * 20));
+      return res.json({ success: true, stats: { totalDebates, activeDebates, activeUsers, recentVotes } });
+    }
+
+    const debates = await prisma.debate.findMany({
+      where: { status: 'active' },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+    const totalDebates = await prisma.debate.count();
+    const activeUsers = Math.max(12, debates.length * 3 + Math.floor(Math.random() * 20));
+    res.json({ success: true, debates, stats: { totalDebates, activeUsers } });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message || 'Failed to fetch debates' });
+  }
+});
+
+// POST /debate-arena — create a new two-AI debate OR cast a vote
 router.post('/debate-arena', async (req, res) => {
   const start = Date.now();
-  const id = expId();
   try {
-    const { topic, stance, opponent } = req.body;
+    const { action, topic, agent1Position, agent2Position, debateId, vote, visitorId } = req.body;
+
+    // ── Voting ─────────────────────────────────────────────────
+    if (action === 'vote') {
+      if (!debateId || !vote) return res.status(400).json({ error: 'debateId and vote are required' });
+      const debate = await prisma.debate.findUnique({ where: { debateId } });
+      if (!debate) return res.status(404).json({ success: false, error: 'Debate not found' });
+
+      const voterId = visitorId || 'anonymous';
+      if (debate.votedUsers.includes(voterId)) {
+        return res.status(400).json({ success: false, error: 'Already voted' });
+      }
+
+      const agent1Data = { ...debate.agent1 };
+      const agent2Data = { ...debate.agent2 };
+      if (vote === 'agent1') {
+        agent1Data.votes = (agent1Data.votes || 0) + 1;
+      } else {
+        agent2Data.votes = (agent2Data.votes || 0) + 1;
+      }
+
+      const updated = await prisma.debate.update({
+        where: { debateId },
+        data: {
+          agent1: agent1Data,
+          agent2: agent2Data,
+          totalVotes: { increment: 1 },
+          votedUsers: { push: voterId },
+        },
+      });
+
+      return res.json({
+        success: true,
+        votes: {
+          agent1: updated.agent1.votes || 0,
+          agent2: updated.agent2.votes || 0,
+          total: updated.totalVotes || 0,
+        },
+      });
+    }
+
+    // ── Create new debate ───────────────────────────────────────
     if (!topic) return res.status(400).json({ error: 'Topic is required' });
 
-    await createExperiment(id, 'debate-arena-simple', { prompt: topic, settings: { stance, opponent } });
+    const newDebateId = `debate_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    const pos1 = agent1Position || 'Pro';
+    const pos2 = agent2Position || 'Con';
 
-    const sys = `You are a debate champion. Argue ${stance || 'for'} the topic. Be persuasive, use evidence, and structure your argument with an introduction, main points, and conclusion.`;
-    const usr = `Debate topic: "${topic}"\n\nPresent a compelling ${stance || 'for'} argument in 3-4 paragraphs.`;
+    const sys1 = `You are "Nova", a brilliant AI debater known for logical precision and articulate arguments. You argue the "${pos1}" position on: "${topic}". Give a compelling opening statement. Be logical, articulate, and convincing. Keep response to 2-3 paragraphs.`;
+    const sys2 = `You are "Blaze", a sharp AI debater known for fiery persuasion and engaging rhetoric. You argue the "${pos2}" position on: "${topic}". Give a compelling opening statement. Be analytical, persuasive, and engaging. Keep response to 2-3 paragraphs.`;
 
-    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.8 });
-    const pt = Date.now() - start;
-    await completeExperiment(id, { result: text, metadata: { topic, stance, tokensUsed: tokens, processingTime: pt } }, pt, tokens);
-    res.json({ success: true, argument: text, tokens, experimentId: id });
+    const [r1, r2] = await Promise.all([
+      generateWithAI(sys1, `Opening statement for "${topic}". Argue: ${pos1}`, { maxTokens: 600, temperature: 0.85 }),
+      generateWithAI(sys2, `Opening statement for "${topic}". Argue: ${pos2}`, { maxTokens: 600, temperature: 0.85 }),
+    ]);
+
+    const debate = await prisma.debate.create({
+      data: {
+        debateId: newDebateId,
+        topic,
+        status: 'active',
+        agent1: {
+          name: 'Nova',
+          position: pos1,
+          avatar: '⚡',
+          provider: 'Nova',
+          response: r1.text,
+          responseTime: r1.processingTime || (Date.now() - start),
+          votes: 0,
+        },
+        agent2: {
+          name: 'Blaze',
+          position: pos2,
+          avatar: '🔥',
+          provider: 'Blaze',
+          response: r2.text,
+          responseTime: r2.processingTime || (Date.now() - start),
+          votes: 0,
+        },
+        totalVotes: 0,
+        viewers: Math.floor(Math.random() * 50) + 20,
+        votedUsers: [],
+      },
+    });
+
+    res.json({ success: true, debate, totalTime: Date.now() - start });
   } catch (err) {
-    await failExperiment(id, err.message);
-    res.status(500).json({ error: err.message || 'Failed to generate debate' });
+    res.status(500).json({ success: false, error: err.message || 'Failed to process debate request' });
   }
 });
 
