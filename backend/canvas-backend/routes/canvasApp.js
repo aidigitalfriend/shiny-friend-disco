@@ -12,11 +12,56 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../lib/prisma.js';
 import { emailService } from '../services/emailService.js';
 import crypto from 'crypto';
+import http from 'http';
+import https from 'https';
+import { ECSClient, RunTaskCommand, StopTaskCommand, DescribeTasksCommand, ListTasksCommand } from '@aws-sdk/client-ecs';
 
 const router = Router();
 
 const JWT_SECRET = process.env.CANVAS_STUDIO_JWT_SECRET || process.env.JWT_SECRET || 'dev-secret';
 const APP_ID = 'canvas-studio';
+
+// ============================================================================
+// ECS SANDBOX CLIENT
+// ============================================================================
+const ECS_REGION = process.env.AWS_REGION || 'us-east-1';
+const ECS_CLUSTER = process.env.ECS_CLUSTER_ARN;
+const ECS_TASK_DEF = process.env.ECS_TASK_DEFINITION || 'onelastai-sandbox';
+const ECS_SUBNETS = process.env.ECS_SUBNETS ? process.env.ECS_SUBNETS.split(',') : [];
+const ECS_SECURITY_GROUP = process.env.ECS_SECURITY_GROUP;
+const ASSIGN_PUBLIC_IP = process.env.SANDBOX_ASSIGN_PUBLIC_IP || 'ENABLED';
+
+let ecsClient = null;
+function getEcsClient() {
+    if (!ecsClient) {
+        ecsClient = new ECSClient({ region: ECS_REGION });
+    }
+    return ecsClient;
+}
+
+// Wait for task running + get IP
+async function waitForTaskIp(taskArn, maxWait = 90000) {
+    const ecs = getEcsClient();
+    const deadline = Date.now() + maxWait;
+    while (Date.now() < deadline) {
+        const desc = await ecs.send(new DescribeTasksCommand({ cluster: ECS_CLUSTER, tasks: [taskArn] }));
+        const task = desc.tasks?.[0];
+        if (!task) throw new Error('Task not found');
+        if (task.lastStatus === 'STOPPED') {
+            throw new Error(`Task stopped: ${task.stoppedReason || 'unknown reason'}`);
+        }
+        if (task.lastStatus === 'RUNNING') {
+            const eniAttachment = task.attachments?.find(a => a.type === 'ElasticNetworkInterface');
+            const ipDetail = eniAttachment?.details?.find(d => d.name === 'privateIPv4Address');
+            if (ipDetail?.value) return ipDetail.value;
+        }
+        await new Promise(r => setTimeout(r, 2000));
+    }
+    throw new Error('Timeout waiting for sandbox task to start');
+}
+
+// In-memory session store: taskArn → { ip, status, userId, startedAt }
+const sandboxSessions = new Map();
 
 // ============================================================================
 // AUTH MIDDLEWARE
@@ -1086,33 +1131,171 @@ router.post('/deploy', requireAuth, async (req, res) => {
 });
 
 // ============================================================================
-// SANDBOX ROUTES — /api/sandbox/* (stubs for cloud sandbox)
+// SANDBOX ROUTES — /api/sandbox/* (ECS Fargate cloud sandbox)
 // ============================================================================
 
-router.post('/sandbox/start', requireAuth, (req, res) => {
-    const sessionId = `sandbox-${Date.now()}`;
-    res.json({ success: true, sessionId, status: 'starting', message: 'Cloud sandbox provisioning — coming soon' });
+router.post('/sandbox/start', requireAuth, async (req, res) => {
+    if (!ECS_CLUSTER || !ECS_SUBNETS.length || !ECS_SECURITY_GROUP) {
+        return res.status(503).json({ success: false, error: 'Sandbox infrastructure not configured' });
+    }
+    try {
+        const ecs = getEcsClient();
+        const result = await ecs.send(new RunTaskCommand({
+            cluster: ECS_CLUSTER,
+            taskDefinition: ECS_TASK_DEF,
+            launchType: 'FARGATE',
+            count: 1,
+            networkConfiguration: {
+                awsvpcConfiguration: {
+                    subnets: ECS_SUBNETS,
+                    securityGroups: [ECS_SECURITY_GROUP],
+                    assignPublicIp: ASSIGN_PUBLIC_IP,
+                }
+            }
+        }));
+
+        const task = result.tasks?.[0];
+        if (!task) throw new Error('Failed to launch ECS task');
+
+        const taskArn = task.taskArn;
+        const sessionId = taskArn.split('/').pop();
+
+        sandboxSessions.set(taskArn, {
+            taskArn,
+            sessionId,
+            ip: null,
+            status: 'starting',
+            userId: req.user?.id,
+            startedAt: Date.now(),
+        });
+
+        // Async: wait for IP and mark ready
+        waitForTaskIp(taskArn).then(ip => {
+            const sess = sandboxSessions.get(taskArn);
+            if (sess) { sess.ip = ip; sess.status = 'running'; }
+        }).catch(err => {
+            const sess = sandboxSessions.get(taskArn);
+            if (sess) { sess.status = 'failed'; sess.error = err.message; }
+        });
+
+        res.json({ success: true, sessionId, taskArn, status: 'starting' });
+    } catch (error) {
+        console.error('[sandbox/start]', error);
+        res.status(500).json({ success: false, error: error.message });
+    }
 });
 
-router.post('/sandbox/:sessionId/stop', requireAuth, (req, res) => {
-    res.json({ success: true, stopped: true });
+router.post('/sandbox/:sessionId/stop', requireAuth, async (req, res) => {
+    const { sessionId } = req.params;
+    try {
+        const ecs = getEcsClient();
+        // Find taskArn by sessionId (last segment of ARN)
+        let taskArn = null;
+        for (const [arn, sess] of sandboxSessions) {
+            if (sess.sessionId === sessionId) { taskArn = arn; break; }
+        }
+        if (!taskArn) {
+            // Try to reconstruct ARN pattern (best effort)
+            taskArn = sessionId; // sessionId may already be a partial ARN
+        }
+        await ecs.send(new StopTaskCommand({ cluster: ECS_CLUSTER, task: taskArn, reason: 'User requested stop' }));
+        sandboxSessions.delete(taskArn);
+        res.json({ success: true, stopped: true });
+    } catch (error) {
+        console.error('[sandbox/stop]', error);
+        res.status(500).json({ success: false, error: error.message });
+    }
 });
 
-router.get('/sandbox/:sessionId/status', requireAuth, (req, res) => {
-    res.json({ success: true, status: 'stopped', sessionId: req.params.sessionId });
+router.get('/sandbox/:sessionId/status', requireAuth, async (req, res) => {
+    const { sessionId } = req.params;
+    // Find session
+    let session = null;
+    for (const sess of sandboxSessions.values()) {
+        if (sess.sessionId === sessionId) { session = sess; break; }
+    }
+    if (!session) {
+        return res.json({ success: true, status: 'stopped', sessionId });
+    }
+    res.json({
+        success: true,
+        sessionId,
+        status: session.status,
+        ip: session.ip,
+        error: session.error || null,
+        startedAt: session.startedAt,
+    });
 });
 
 router.get('/sandbox/sessions', requireAuth, (req, res) => {
-    res.json({ success: true, sessions: [] });
+    const userId = req.user?.id;
+    const sessions = [...sandboxSessions.values()]
+        .filter(s => !userId || s.userId === userId)
+        .map(({ taskArn, sessionId, status, ip, startedAt }) => ({ taskArn, sessionId, status, ip, startedAt }));
+    res.json({ success: true, sessions });
 });
 
-router.post('/sandbox/:sessionId/deploy', requireAuth, (req, res) => {
-    res.json({ success: true, url: null, message: 'Sandbox deployment coming soon' });
+router.post('/sandbox/:sessionId/deploy', requireAuth, async (req, res) => {
+    const { sessionId } = req.params;
+    let session = null;
+    for (const sess of sandboxSessions.values()) {
+        if (sess.sessionId === sessionId) { session = sess; break; }
+    }
+    if (!session || !session.ip) {
+        return res.status(404).json({ success: false, error: 'Sandbox session not found or not running' });
+    }
+    // Return public IP as preview URL via the sandbox's built-in preview server
+    res.json({ success: true, url: `http://${session.ip}:3000/dev/preview`, sessionId });
 });
 
-// Sandbox proxy routes
-router.all('/sandbox/:sessionId/proxy/*', requireAuth, (req, res) => {
-    res.status(503).json({ success: false, error: 'Cloud sandbox not yet available' });
+// Sandbox HTTP proxy routes — forward all requests to the sandbox container
+router.all('/sandbox/:sessionId/proxy/*', requireAuth, async (req, res) => {
+    const { sessionId } = req.params;
+    let session = null;
+    for (const sess of sandboxSessions.values()) {
+        if (sess.sessionId === sessionId) { session = sess; break; }
+    }
+    if (!session || !session.ip) {
+        return res.status(503).json({ success: false, error: 'Sandbox not ready or not found' });
+    }
+
+    // Extract the proxied path (everything after /proxy/)
+    const proxyPath = '/' + (req.params[0] || '');
+    const targetUrl = `http://${session.ip}:3000${proxyPath}`;
+
+    // Forward request body
+    const bodyStr = req.body && Object.keys(req.body).length ? JSON.stringify(req.body) : null;
+    const options = {
+        method: req.method,
+        headers: {
+            'Content-Type': 'application/json',
+            ...(bodyStr ? { 'Content-Length': Buffer.byteLength(bodyStr) } : {}),
+        },
+        timeout: 30000,
+    };
+
+    const url = new URL(targetUrl);
+    options.hostname = url.hostname;
+    options.port = url.port || 3000;
+    options.path = url.pathname + url.search;
+
+    const proxyReq = http.request(options, (proxyRes) => {
+        res.status(proxyRes.statusCode || 200);
+        Object.entries(proxyRes.headers).forEach(([k, v]) => {
+            if (k !== 'transfer-encoding') res.setHeader(k, v);
+        });
+        proxyRes.pipe(res);
+    });
+
+    proxyReq.on('error', (err) => {
+        console.error('[sandbox proxy]', err.message);
+        if (!res.headersSent) {
+            res.status(502).json({ success: false, error: 'Sandbox proxy error: ' + err.message });
+        }
+    });
+
+    if (bodyStr) proxyReq.write(bodyStr);
+    proxyReq.end();
 });
 
 export default router;
