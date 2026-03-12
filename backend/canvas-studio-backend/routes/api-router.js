@@ -46,6 +46,15 @@ import sandboxRouter from './sandbox-routes.js';
 // ── Analytics (error reporting from canvas-studio) ──
 import analyticsRouter from './analytics.js';
 
+// ── Git snapshots (virtual git for canvas projects) ──
+import canvasGitRouter from './canvas-git-routes.js';
+
+// ── Environment variables (per-project, encrypted at rest) ──
+import canvasEnvRouter from './canvas-env-routes.js';
+
+// ── Image processing tools ──
+import canvasImageRouter from './canvas-image-routes.js';
+
 const router = express.Router();
 
 // ============================================
@@ -179,6 +188,24 @@ router.use('/apps/hosting', apiLimiter);
 router.use('/apps/hosting', appHostingRouter);
 router.use('/sandbox', apiLimiter);
 router.use('/sandbox', sandboxRouter);
+
+// ============================================
+// GIT SNAPSHOTS — virtual git for canvas projects
+// ============================================
+router.use('/canvas-git', apiLimiter);
+router.use('/canvas-git', canvasGitRouter);
+
+// ============================================
+// ENVIRONMENT VARIABLES — per-project, encrypted
+// ============================================
+router.use('/canvas-env', apiLimiter);
+router.use('/canvas-env', canvasEnvRouter);
+
+// ============================================
+// IMAGE TOOLS — sharp + AI image processing
+// ============================================
+router.use('/canvas-images', apiLimiter);
+router.use('/canvas-images', canvasImageRouter);
 
 // ============================================
 // ANALYTICS (error reporting)

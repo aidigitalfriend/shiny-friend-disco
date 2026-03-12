@@ -100,6 +100,8 @@ model User {
   appUsageRecords      AppUsageRecord[]
   memoryProfile        UserMemoryProfile?
   userPreferences      UserPreferences?
+  gitSnapshots         CanvasGitSnapshot[]
+  envVars              CanvasEnvVar[]
 
   @@index([email])
   @@index([sessionId])
@@ -1420,6 +1422,8 @@ model CanvasProject {
   assets          CanvasAsset[]
   forkedFrom      CanvasProject?       @relation("ProjectForks", fields: [forkedFromId], references: [id])
   forks           CanvasProject[]      @relation("ProjectForks")
+  gitSnapshots    CanvasGitSnapshot[]
+  envVars         CanvasEnvVar[]
   
   @@index([userId])
   @@index([subdomain])
@@ -1427,6 +1431,58 @@ model CanvasProject {
   @@index([isPublic])
   @@index([createdAt])
   @@map("canvas_projects")
+}
+
+// ============================================
+// CANVAS GIT SNAPSHOTS
+// Virtual git for canvas projects — stores file snapshots as commits.
+// Each commit saves a JSON snapshot of all project files + metadata.
+// ============================================
+
+model CanvasGitSnapshot {
+  id          String   @id @default(cuid())
+  projectId   String
+  userId      String
+  message     String   @db.VarChar(500)
+  files       Json     // Full snapshot: Array<{path, content, language}>
+  fileCount   Int      @default(0)
+  hash        String   @unique  // short hex hash like git
+  branch      String   @default("main")
+  author      String?  @db.VarChar(200)
+  createdAt   DateTime @default(now())
+
+  project     CanvasProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([projectId, branch])
+  @@index([createdAt])
+  @@map("canvas_git_snapshots")
+}
+
+// ============================================
+// CANVAS ENVIRONMENT VARIABLES
+// Per-project env vars persisted in the DB.
+// Secret values are stored encrypted (AES-256-GCM).
+// ============================================
+
+model CanvasEnvVar {
+  id          String   @id @default(cuid())
+  projectId   String
+  userId      String
+  key         String   @db.VarChar(100)
+  value       String   @db.VarChar(5000)
+  isSecret    Boolean  @default(false)
+  description String?  @db.VarChar(200)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project     CanvasProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, key])
+  @@index([projectId])
+  @@map("canvas_env_vars")
 }
 
 // ============================================

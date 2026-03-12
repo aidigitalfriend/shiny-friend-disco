@@ -105,6 +105,7 @@ import AITestWriter, { type GeneratedTest } from './components/ai/AITestWriter';
 import GitPanel from './components/sidebar/GitPanel';
 import DependenciesPanel from './components/sidebar/DependenciesPanel';
 import EnvironmentVars from './components/sidebar/EnvironmentVars';
+import ImagePanel from './components/sidebar/ImagePanel';
 import HistoryPanel, { type HistoryEntry } from './components/sidebar/HistoryPanel';
 import { useDraftsStore } from './stores/draftsStore';
 import DeployStatus from './components/deploy/DeployStatus';
@@ -136,6 +137,7 @@ type SidebarTab =
   | 'git'
   | 'deps'
   | 'env'
+  | 'images'
   | 'search'
   | 'billing';
 
@@ -536,6 +538,7 @@ const App: React.FC = () => {
   const [gitBranch] = useState('main');
   const [gitFiles, setGitFiles] = useState<Array<{path: string; status: 'modified' | 'added' | 'deleted' | 'renamed' | 'untracked'; staged: boolean; additions?: number; deletions?: number}>>([]);
   const [gitCommits, setGitCommits] = useState<Array<{id: string; message: string; author: string; date: string; hash: string}>>([]);
+  const [gitLoading, setGitLoading] = useState(false);
 
   // ── Dependencies state ──
   const [dependencies, setDependencies] = useState<Array<{name: string; version: string; latestVersion?: string; isDev: boolean; description?: string; hasUpdate?: boolean}>>([]);
@@ -545,6 +548,7 @@ const App: React.FC = () => {
 
   // ── Environment variables ──
   const [envVars, setEnvVars] = useState<Array<{key: string; value: string; isSecret: boolean; description?: string}>>([]);
+  const [envVarsLoaded, setEnvVarsLoaded] = useState<string | null>(null);
 
   // ── Billing sub-tab ──
   const [billingSubTab, setBillingSubTab] = useState<BillingSubTab>('usage');
@@ -653,6 +657,40 @@ const App: React.FC = () => {
       );
     }
   }, [projectFiles, currentApp]);
+
+  // Load git status + log when git tab opens or project changes
+  useEffect(() => {
+    if (sidebarTab !== 'git' || !currentApp?.id) return;
+    let cancelled = false;
+    setGitLoading(true);
+    Promise.all([
+      fetch(`/api/canvas-git/${currentApp.id}/status`, { credentials: 'include' }).then((r) => r.json()),
+      fetch(`/api/canvas-git/${currentApp.id}/log`, { credentials: 'include' }).then((r) => r.json()),
+    ])
+      .then(([statusData, logData]) => {
+        if (cancelled) return;
+        if (statusData.success) setGitFiles(statusData.files || []);
+        if (logData.success) setGitCommits(logData.commits || []);
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setGitLoading(false); });
+    return () => { cancelled = true; };
+  }, [sidebarTab, currentApp?.id]);
+
+  // Load env vars from backend when env tab opens or project changes
+  useEffect(() => {
+    if (sidebarTab !== 'env' || !currentApp?.id) return;
+    if (envVarsLoaded === currentApp.id) return; // already loaded for this project
+    fetch(`/api/canvas-env/${currentApp.id}`, { credentials: 'include' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.variables)) {
+          setEnvVars(data.variables);
+          setEnvVarsLoaded(currentApp.id);
+        }
+      })
+      .catch(() => {});
+  }, [sidebarTab, currentApp?.id, envVarsLoaded]);
 
   // Sync active file to editor tabs
   useEffect(() => {
@@ -2106,6 +2144,7 @@ const App: React.FC = () => {
             { id: 'git' as SidebarTab, label: 'Git', icon: GitBranch },
             { id: 'deps' as SidebarTab, label: 'Deps', icon: Package },
             { id: 'env' as SidebarTab, label: 'Env', icon: Lock },
+            { id: 'images' as SidebarTab, label: 'Images', icon: Image },
             { id: 'monitor' as SidebarTab, label: 'Monitor', icon: Activity },
             { id: 'agent' as SidebarTab, label: 'Agent', icon: Bot },
             { id: 'video' as SidebarTab, label: 'Video', icon: Film },
@@ -2947,22 +2986,46 @@ const App: React.FC = () => {
                     onUnstage={(path) => setGitFiles((prev) => prev.map((f) => f.path === path ? { ...f, staged: false } : f))}
                     onStageAll={() => setGitFiles((prev) => prev.map((f) => ({ ...f, staged: true })))}
                     onUnstageAll={() => setGitFiles((prev) => prev.map((f) => ({ ...f, staged: false })))}
-                    onCommit={(message) => {
+                    onCommit={async (message) => {
                       const staged = gitFiles.filter((f) => f.staged);
                       if (staged.length === 0) { toast.warning('No staged files'); return; }
-                      setGitCommits((prev) => [{
-                        id: `c-${Date.now()}`,
-                        message,
-                        author: authUser?.name || 'You',
-                        date: new Date().toISOString(),
-                        hash: Date.now().toString(36).slice(-7),
-                      }, ...prev]);
-                      setGitFiles((prev) => prev.filter((f) => !f.staged));
-                      toast.success(`Committed ${staged.length} file(s)`);
+                      const projectId = currentApp?.id || 'default';
+                      try {
+                        const res = await fetch(`/api/canvas-git/${projectId}/commit`, {
+                          method: 'POST', credentials: 'include',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ message, author: authUser?.name || 'You' }),
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                          setGitCommits((prev) => [{ id: data.snapshot.id, message: data.snapshot.message, author: data.snapshot.author || authUser?.name || 'You', date: data.snapshot.createdAt, hash: data.snapshot.hash.slice(0, 7) }, ...prev]);
+                          setGitFiles((prev) => prev.filter((f) => !f.staged));
+                          toast.success(`Committed ${staged.length} file(s)`);
+                        } else { toast.error(data.error || 'Commit failed'); }
+                      } catch { toast.error('Commit failed — check connection'); }
                     }}
                     onDiscard={(path) => setGitFiles((prev) => prev.filter((f) => f.path !== path))}
-                    onPush={() => toast.info('Push to remote (coming soon)')}
-                    onPull={() => toast.info('Pull from remote (coming soon)')}
+                    onPush={async () => {
+                      const projectId = currentApp?.id || 'default';
+                      try {
+                        const res = await fetch(`/api/canvas-git/${projectId}/push`, { method: 'POST', credentials: 'include' });
+                        const data = await res.json();
+                        toast.info(data.message || 'Connect GitHub in Project Settings');
+                      } catch { toast.error('Push failed'); }
+                    }}
+                    onPull={async () => {
+                      if (!currentApp?.id) { toast.info('Save your project first'); return; }
+                      setGitLoading(true);
+                      try {
+                        const [statusRes, logRes] = await Promise.all([
+                          fetch(`/api/canvas-git/${currentApp.id}/status`, { credentials: 'include' }).then((r) => r.json()),
+                          fetch(`/api/canvas-git/${currentApp.id}/log`, { credentials: 'include' }).then((r) => r.json()),
+                        ]);
+                        if (statusRes.success) setGitFiles(statusRes.files || []);
+                        if (logRes.success) setGitCommits(logRes.commits || []);
+                        toast.success('Git status refreshed');
+                      } catch { toast.error('Failed to fetch git status'); } finally { setGitLoading(false); }
+                    }}
                   />
                 </div>
               )}
@@ -3001,8 +3064,25 @@ const App: React.FC = () => {
                 <div className="flex-1 overflow-hidden">
                   <EnvironmentVars
                     variables={envVars}
-                    onChange={(vars) => setEnvVars(vars)}
+                    onChange={async (vars) => {
+                      setEnvVars(vars);
+                      const projectId = currentApp?.id || 'default';
+                      try {
+                        await fetch(`/api/canvas-env/${projectId}`, {
+                          method: 'PUT', credentials: 'include',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ variables: vars }),
+                        });
+                      } catch { /* silent — UI already updated */ }
+                    }}
                   />
+                </div>
+              )}
+
+              {/* ── Image Tools Panel ── */}
+              {sidebarTab === 'images' && (
+                <div className="flex-1 overflow-hidden">
+                  <ImagePanel projectId={currentApp?.id || 'default'} />
                 </div>
               )}
 

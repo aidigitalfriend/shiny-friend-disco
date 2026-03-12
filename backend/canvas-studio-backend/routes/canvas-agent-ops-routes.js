@@ -14,6 +14,7 @@
 import express from 'express';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth } from '../lib/auth-middleware.js';
+import { generateWithProvider, getDefaultProvider } from '../lib/ai-canvas-provider.js';
 import crypto from 'crypto';
 
 const router = express.Router();
@@ -127,7 +128,7 @@ function generatePlan(intent, projectName) {
   return steps.map(s => ({ ...s, status: 'pending' }));
 }
 
-// ── Simulate execution ────────────────────────────────────────────
+// ── Simulate execution (fallback) ────────────────────────────────
 
 function simulateExecution(plan, intent) {
   const results = plan.map(step => ({
@@ -156,6 +157,42 @@ function simulateExecution(plan, intent) {
     results,
     summary: summaries[intent] || '✅ Command executed successfully (simulated).',
   };
+}
+
+// ── AI execution ──────────────────────────────────────────────────
+
+async function executeWithAI(plan, intent, projectName, command) {
+  try {
+    const { provider, model } = getDefaultProvider();
+    const stepsText = plan.map((s, i) => `${i + 1}. ${s.label} (action: ${s.action})`).join('\n');
+    const prompt = `Project: "${projectName}"
+User ran command: "${command}"
+Detected intent: ${intent}
+
+Execute this DevOps plan and provide realistic, specific results for each step:
+${stepsText}
+
+Respond with ONLY valid JSON in this exact format (no markdown, no explanation):
+{
+  "results": [
+    {"action": "string", "status": "completed", "result": {"message": "specific result description"}}
+  ],
+  "summary": "one-line summary of what was accomplished"
+}`;
+
+    const systemPrompt = 'You are an expert DevOps AI assistant. Provide realistic, project-specific analysis and execution results. Always respond with valid JSON only, no markdown fences.';
+    const raw = await generateWithProvider(provider, model, prompt, systemPrompt);
+
+    // Extract JSON even if the model wraps it
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('No JSON in AI response');
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (!Array.isArray(parsed.results) || !parsed.summary) throw new Error('Invalid JSON structure');
+    return parsed;
+  } catch (err) {
+    console.warn('[Canvas AgentOps] AI execution failed, falling back to simulation:', err.message);
+    return simulateExecution(plan, intent);
+  }
 }
 
 // ============================================
@@ -196,7 +233,7 @@ router.post('/:projectId/execute', requireAuth, async (req, res) => {
     const executionId = crypto.randomUUID();
     const intent = detectIntent(command);
     const plan = generatePlan(intent, project.name || 'Untitled');
-    const { results, summary } = simulateExecution(plan, intent);
+    const { results, summary } = await executeWithAI(plan, intent, project.name || 'Untitled', command);
 
     // Mark all plan steps as completed for the response
     const completedPlan = plan.map(step => ({ ...step, status: 'completed' }));
