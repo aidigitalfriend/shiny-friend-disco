@@ -202,11 +202,21 @@ import {
   agentMetrics,
 } from './agent-intelligence-service.js';
 
-// Image / agent tools that are delegated to agent-tools-service
+// Tools delegated to agent-tools-service for execution
 const DELEGATED_AGENT_TOOLS = new Set([
+  // Image tools
   'image_create', 'image_transform', 'image_convert', 'image_compose',
   'image_filter', 'image_analyze', 'image_batch', 'image_background',
   'image_face', 'image_ai', 'image_export', 'image_ocr', 'generate_image',
+  // Core utilities
+  'web_search', 'fetch_url', 'execute_code', 'calculate',
+  'get_current_time', 'get_weather', 'generate_video',
+  // Document parsing
+  'parse_pdf', 'parse_docx', 'parse_csv', 'transcribe_audio',
+  'parse_json', 'parse_markdown', 'parse_html',
+  // Video tools
+  'video_transform', 'video_convert', 'video_analyze', 'video_overlay',
+  'video_filter', 'video_audio', 'video_ai', 'video_batch',
 ]);
 
 // =============================================================================

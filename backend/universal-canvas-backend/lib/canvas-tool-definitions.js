@@ -3521,6 +3521,373 @@ export const CANVAS_TOOLS = [
       required: ['prompt'],
     },
   },
+
+  // ─────────────────────────────────────────────────────────────
+  // CORE UTILITIES
+  // ─────────────────────────────────────────────────────────────
+  {
+    name: 'web_search',
+    description:
+      'Search the web for current information, facts, news, or research. Use when you need up-to-date info, real-time data, or facts you are unsure about.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'The search query' },
+        num_results: { type: 'number', description: 'Number of results to return (1-10)' },
+      },
+      required: ['query'],
+    },
+  },
+  {
+    name: 'fetch_url',
+    description:
+      'Fetch and extract content from a URL or webpage. Use when the user shares a link or asks about a specific webpage.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'The URL to fetch content from' },
+      },
+      required: ['url'],
+    },
+  },
+  {
+    name: 'execute_code',
+    description:
+      'Execute code in a sandboxed environment. Supports JavaScript, TypeScript, Python, and Bash. Use for calculations, data processing, algorithm testing, shell scripting, or when user asks to run code.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        code: { type: 'string', description: 'The code to execute' },
+        language: {
+          type: 'string',
+          description: 'Programming language: javascript, typescript, python, or bash',
+          enum: ['javascript', 'typescript', 'python', 'bash'],
+        },
+      },
+      required: ['code'],
+    },
+  },
+  {
+    name: 'calculate',
+    description:
+      'Perform mathematical calculations. Use for math operations, equations, unit conversions, or formulas.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        expression: {
+          type: 'string',
+          description: 'Math expression to evaluate (e.g., "2+2", "sqrt(16)", "sin(45)")',
+        },
+      },
+      required: ['expression'],
+    },
+  },
+  {
+    name: 'get_current_time',
+    description:
+      'Get the current date and time. Use when the user asks about the current time, date, or when you need temporal context.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        timezone: {
+          type: 'string',
+          description: 'Timezone (e.g., "America/New_York", "Asia/Karachi", "UTC")',
+        },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'get_weather',
+    description:
+      'Get current weather and forecast for a location. Use when the user asks about weather conditions.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        location: {
+          type: 'string',
+          description: 'City name or location (e.g., "London", "New York, US")',
+        },
+        units: {
+          type: 'string',
+          description: 'Temperature units: metric (°C) or imperial (°F)',
+          enum: ['metric', 'imperial'],
+        },
+        forecast: {
+          type: 'boolean',
+          description: 'If true, return multi-day forecast instead of current weather',
+        },
+      },
+      required: ['location'],
+    },
+  },
+  {
+    name: 'generate_video',
+    description:
+      'Generate a short AI video from a text prompt using RunwayML. Returns video URL when processing completes.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string', description: 'Description of the video to generate' },
+        duration: { type: 'number', description: 'Duration in seconds (4 or 8)', enum: [4, 8] },
+      },
+      required: ['prompt'],
+    },
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  // DOCUMENT PARSING
+  // ─────────────────────────────────────────────────────────────
+  {
+    name: 'parse_pdf',
+    description:
+      'Extract text content from a PDF file. Use when the user uploads or asks about PDF documents.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the PDF file' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'parse_docx',
+    description:
+      'Extract text content from a Word document (.docx). Use for uploaded Word files.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the .docx file' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'parse_csv',
+    description:
+      'Parse CSV data into structured rows. Use for uploaded CSV files or data analysis.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the CSV file' },
+        delimiter: { type: 'string', description: 'Column delimiter (default: comma)' },
+        limit: { type: 'number', description: 'Max rows to return (default: 100)' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'transcribe_audio',
+    description:
+      'Transcribe speech to text from an audio file using OpenAI Whisper. Supports MP3, WAV, M4A, FLAC, WebM.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Filename or path of the audio file' },
+        language: { type: 'string', description: 'Language code (e.g., "en", "es", "ar")' },
+      },
+      required: ['file'],
+    },
+  },
+  {
+    name: 'parse_json',
+    description:
+      'Parse, validate, and transform JSON data. Supports schema validation, path extraction (JSONPath), minify/prettify, diff, and type inference.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: {
+          type: 'string',
+          enum: ['parse', 'validate', 'transform', 'prettify', 'minify', 'diff', 'schema', 'query'],
+          description: 'Action to perform',
+        },
+        data: { type: 'string', description: 'JSON string or file path' },
+        schema: { type: 'object', description: 'JSON Schema for validation' },
+        path: { type: 'string', description: 'JSONPath expression for query/transform' },
+        compare: { type: 'string', description: 'Second JSON for diff comparison' },
+      },
+      required: ['action', 'data'],
+    },
+  },
+  {
+    name: 'parse_markdown',
+    description:
+      'Parse Markdown content to extract headers, links, code blocks, frontmatter, images, tables, and structure. Supports AST traversal.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: {
+          type: 'string',
+          enum: ['parse', 'headers', 'links', 'code_blocks', 'frontmatter', 'images', 'tables', 'toc', 'ast'],
+          description: 'What to extract',
+        },
+        content: { type: 'string', description: 'Markdown content or file path' },
+        level: { type: 'number', description: 'Filter headers by level (1-6)' },
+      },
+      required: ['action', 'content'],
+    },
+  },
+  {
+    name: 'parse_html',
+    description:
+      'Parse HTML content to extract structured data using CSS selectors, DOM traversal, tables, meta tags, links, and text content.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: {
+          type: 'string',
+          enum: ['select', 'text', 'links', 'images', 'tables', 'meta', 'forms', 'headings', 'structured'],
+          description: 'Extraction type',
+        },
+        content: { type: 'string', description: 'HTML content or URL' },
+        selector: { type: 'string', description: 'CSS selector for targeted extraction' },
+        attribute: { type: 'string', description: 'Element attribute to extract' },
+      },
+      required: ['action', 'content'],
+    },
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  // VIDEO TOOLS
+  // ─────────────────────────────────────────────────────────────
+  {
+    name: 'video_transform',
+    description: 'Temporal & spatial transformations on video. Actions: trim, split, concat, speed, resize, crop_platform.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'Transformation to apply',
+          enum: ['trim', 'split', 'concat', 'speed', 'resize', 'crop_platform'],
+        },
+        options: { type: 'object', description: 'trim: {start, end}. split: {parts}. concat: {files}. speed: {factor}. resize: {width, height}. crop_platform: {platform}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_convert',
+    description: 'Format conversion, compression, GIF creation, thumbnails. Actions: format, compress, gif, thumbnail, responsive.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'Conversion type',
+          enum: ['format', 'compress', 'gif', 'thumbnail', 'responsive'],
+        },
+        options: { type: 'object', description: 'format: {format}. compress: {quality, max_size}. gif: {start, duration, width, fps}. thumbnail: {timestamp, width, height}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_analyze',
+    description: 'Inspect and analyze video files. Actions: metadata, scenes, silence, validate.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'Analysis type',
+          enum: ['metadata', 'scenes', 'silence', 'validate'],
+        },
+        options: { type: 'object', description: 'scenes: {threshold}. silence: {threshold, min_duration}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_overlay',
+    description: 'Text, subtitles, watermarks on video. Actions: text, subtitle_burn, watermark, lower_third, hook.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'Overlay type',
+          enum: ['text', 'subtitle_burn', 'watermark', 'lower_third', 'hook'],
+        },
+        options: { type: 'object', description: 'text: {text, x, y, font_size, font_color}. subtitle_burn: {subtitle_file}. watermark: {watermark_file, position, opacity}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_filter',
+    description: 'Color correction, effects, stabilization. Actions: color_correct, cinematic, brightness, contrast, blur_bg, speed_ramp, stabilize.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'Filter to apply',
+          enum: ['color_correct', 'cinematic', 'brightness', 'contrast', 'blur_bg', 'speed_ramp', 'stabilize'],
+        },
+        options: { type: 'object', description: 'color_correct: {brightness, contrast, saturation}. cinematic: {letterbox, color_temp, grain}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_audio',
+    description: 'Audio track manipulation. Actions: extract, replace, volume, normalize, fade, remove_noise, mute.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'Audio operation',
+          enum: ['extract', 'replace', 'volume', 'normalize', 'fade', 'remove_noise', 'mute'],
+        },
+        options: { type: 'object', description: 'extract: {format}. replace: {audio_file}. volume: {level}. fade: {fade_in, fade_out}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_ai',
+    description: 'AI-powered video analysis. Actions: describe, transcribe, highlights, caption, moderate, smart_crop.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Video path, filename, or URL' },
+        action: {
+          type: 'string',
+          description: 'AI analysis type',
+          enum: ['describe', 'transcribe', 'highlights', 'caption', 'moderate', 'smart_crop'],
+        },
+        options: { type: 'object', description: 'describe: {detail, frame_count}. transcribe: {language}. highlights: {count}. caption: {language, format}.' },
+      },
+      required: ['file', 'action'],
+    },
+  },
+  {
+    name: 'video_batch',
+    description: 'Multi-step batch processing. Actions: process (one op to many files), pipeline (chain ops on one file).',
+    input_schema: {
+      type: 'object',
+      properties: {
+        action: {
+          type: 'string',
+          description: 'Batch type',
+          enum: ['process', 'pipeline'],
+        },
+        files: { type: 'array', items: { type: 'string' }, description: 'Video file paths (for process)' },
+        file: { type: 'string', description: 'Single video file (for pipeline)' },
+        operation: { type: 'object', description: 'For process: {tool, action, options}' },
+        steps: { type: 'array', items: { type: 'object' }, description: 'For pipeline: [{tool, action, options}]' },
+      },
+      required: ['action'],
+    },
+  },
 ];
 
 // =============================================================================
