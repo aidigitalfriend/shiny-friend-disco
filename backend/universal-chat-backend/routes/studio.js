@@ -24,363 +24,94 @@ const studioLimiter = rateLimit({
 // Apply rate limiting
 router.use(studioLimiter);
 
-// Provider interface - using JSDoc for type documentation
-/**
- * @typedef {Object} AIProvider
- * @property {string} name - Provider name
- * @property {function} callAPI - API call function
- */
+// =====================================================
+// PROVIDERS — Mistral (primary) → xAI → OpenAI (fallback)
+// =====================================================
 
-// OpenAI Provider
-const openaiProvider = {
-  name: 'openai',
-  callAPI: async (message, conversationHistory, systemPrompt) => {
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) throw new Error('OpenAI API key not configured');
+function buildMessages(systemPrompt, conversationHistory, message) {
+  const msgs = [];
+  if (systemPrompt) msgs.push({ role: 'system', content: systemPrompt });
+  msgs.push(...conversationHistory.map(m => ({ role: m.role, content: m.content })));
+  msgs.push({ role: 'user', content: message });
+  return msgs;
+}
 
-    const messages = systemPrompt
-      ? [
-          { role: 'system', content: systemPrompt },
-          ...conversationHistory.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-          { role: 'user', content: message },
-        ]
-      : [
-          ...conversationHistory.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-          { role: 'user', content: message },
-        ];
+async function callOpenAICompatible(apiUrl, apiKey, model, messages) {
+  const response = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, messages, max_tokens: 4096, temperature: 0.7 }),
+  });
+  if (!response.ok) throw new Error(`${apiUrl} returned ${response.status}: ${await response.text()}`);
+  const data = await response.json();
+  return data.choices[0].message.content;
+}
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o',
-        messages,
-        max_tokens: 4096,
-        temperature: 0.7,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `OpenAI API returned ${response.status}: ${await response.text()}`
-      );
-    }
-
-    const data = await response.json();
-    return data.choices[0].message.content;
-  },
-};
-
-// Anthropic Provider
-const anthropicProvider = {
-  name: 'anthropic',
-  callAPI: async (message, conversationHistory, systemPrompt) => {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error('Anthropic API key not configured');
-
-    const systemMessage = systemPrompt ? `${systemPrompt}\n\n` : '';
-    const conversationText = conversationHistory
-      .map((msg) => `${msg.role}: ${msg.content}`)
-      .join('\n');
-
-    const fullPrompt = `${systemMessage}${conversationText}\nuser: ${message}`;
-
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'x-api-key': apiKey,
-        'Content-Type': 'application/json',
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: 'claude-3-sonnet-20240229',
-        max_tokens: 4096,
-        temperature: 0.7,
-        system: systemPrompt || '',
-        messages: [
-          {
-            role: 'user',
-            content: conversationHistory.length > 0
-              ? `${conversationHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n')}\n\n${message}`
-              : message
-          },
-        ],
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `Anthropic API returned ${response.status}: ${await response.text()}`
-      );
-    }
-
-    const data = await response.json();
-    return data.content[0].text;
-  },
-};
-
-// XAI Provider
-const xaiProvider = {
-  name: 'xai',
-  callAPI: async (message, conversationHistory, systemPrompt) => {
-    const apiKey = process.env.XAI_API_KEY;
-    if (!apiKey) throw new Error('XAI API key not configured');
-
-    const messages = systemPrompt
-      ? [
-          { role: 'system', content: systemPrompt },
-          ...conversationHistory.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-          { role: 'user', content: message },
-        ]
-      : [
-          ...conversationHistory.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-          { role: 'user', content: message },
-        ];
-
-    const response = await fetch('https://api.x.ai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'grok-beta',
-        messages,
-        max_tokens: 4096,
-        temperature: 0.7,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `XAI API returned ${response.status}: ${await response.text()}`
-      );
-    }
-
-    const data = await response.json();
-    return data.choices[0].message.content;
-  },
-};
-
-// Mistral Provider
+// Mistral PRIMARY
 const mistralProvider = {
   name: 'mistral',
   callAPI: async (message, conversationHistory, systemPrompt) => {
     const apiKey = process.env.MISTRAL_API_KEY;
     if (!apiKey) throw new Error('Mistral API key not configured');
-
-    const messages = systemPrompt
-      ? [
-          { role: 'system', content: systemPrompt },
-          ...conversationHistory.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-          { role: 'user', content: message },
-        ]
-      : [
-          ...conversationHistory.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-          { role: 'user', content: message },
-        ];
-
-    const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'mistral-large-latest',
-        messages,
-        max_tokens: 4096,
-        temperature: 0.7,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `Mistral API returned ${response.status}: ${await response.text()}`
-      );
-    }
-
-    const data = await response.json();
-    return data.choices[0].message.content;
-  },
-};
-
-// Gemini Provider
-const geminiProvider = {
-  name: 'gemini',
-  callAPI: async (message, conversationHistory, systemPrompt) => {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) throw new Error('Gemini API key not configured');
-
-    const contents = [];
-    if (systemPrompt) {
-      contents.push({
-        role: 'user',
-        parts: [{ text: `System: ${systemPrompt}` }],
-      });
-      contents.push({
-        role: 'model',
-        parts: [{ text: 'Understood. I will follow these instructions.' }],
-      });
-    }
-
-    contents.push(
-      ...conversationHistory.map((msg) => ({
-        role: msg.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: msg.content }],
-      })),
-      {
-        role: 'user',
-        parts: [{ text: message }],
-      }
+    return callOpenAICompatible(
+      'https://api.mistral.ai/v1/chat/completions',
+      apiKey,
+      'mistral-large-latest',
+      buildMessages(systemPrompt, conversationHistory, message)
     );
+  },
+};
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          contents,
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 4096,
-          },
-        }),
-      }
+// xAI Grok SECONDARY
+const xaiProvider = {
+  name: 'xai',
+  callAPI: async (message, conversationHistory, systemPrompt) => {
+    const apiKey = process.env.XAI_API_KEY;
+    if (!apiKey) throw new Error('xAI API key not configured');
+    return callOpenAICompatible(
+      'https://api.x.ai/v1/chat/completions',
+      apiKey,
+      'grok-3-fast',
+      buildMessages(systemPrompt, conversationHistory, message)
     );
-
-    if (!response.ok) {
-      throw new Error(
-        `Gemini API returned ${response.status}: ${await response.text()}`
-      );
-    }
-
-    const data = await response.json();
-    return data.candidates[0].content.parts[0].text;
   },
 };
 
-// Cerebras Provider
-const cerebrasProvider = {
-  name: 'cerebras',
+// OpenAI FALLBACK
+const openaiProvider = {
+  name: 'openai',
   callAPI: async (message, conversationHistory, systemPrompt) => {
-    const apiKey = process.env.CEREBRAS_API_KEY;
-    if (!apiKey) throw new Error('Cerebras API key not configured');
-
-    const messages = systemPrompt
-      ? [
-          { role: 'system', content: systemPrompt },
-          ...conversationHistory.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-          { role: 'user', content: message },
-        ]
-      : [
-          ...conversationHistory.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-          { role: 'user', content: message },
-        ];
-
-    const response = await fetch('https://api.cerebras.ai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'llama3.1-70b',
-        messages,
-        max_tokens: 4096,
-        temperature: 0.7,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `Cerebras API returned ${response.status}: ${await response.text()}`
-      );
-    }
-
-    const data = await response.json();
-    return data.choices[0].message.content;
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) throw new Error('OpenAI API key not configured');
+    return callOpenAICompatible(
+      'https://api.openai.com/v1/chat/completions',
+      apiKey,
+      'gpt-4o',
+      buildMessages(systemPrompt, conversationHistory, message)
+    );
   },
 };
 
-// Groq Provider
-const groqProvider = {
-  name: 'groq',
-  callAPI: async (message, conversationHistory, systemPrompt) => {
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey) throw new Error('Groq API key not configured');
-
-    const messages = systemPrompt
-      ? [
-          { role: 'system', content: systemPrompt },
-          ...conversationHistory.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-          { role: 'user', content: message },
-        ]
-      : [
-          ...conversationHistory.map((msg) => ({
-            role: msg.role,
-            content: msg.content,
-          })),
-          { role: 'user', content: message },
-        ];
-
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'llama-3.1-70b-versatile',
-        messages,
-        max_tokens: 4096,
-        temperature: 0.7,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `Groq API returned ${response.status}: ${await response.text()}`
-      );
-    }
-
-    const data = await response.json();
-    return data.choices[0].message.content;
-  },
+// Provider registry — single source of truth
+const providers = {
+  mistral: mistralProvider,
+  xai: xaiProvider,
+  openai: openaiProvider,
 };
+
+// Cascade: try mistral → xai → openai
+async function callWithCascade(message, conversationHistory, systemPrompt, preferredProvider = 'mistral') {
+  const order = [preferredProvider, ...Object.keys(providers).filter(k => k !== preferredProvider)];
+  for (const name of order) {
+    try {
+      return await providers[name].callAPI(message, conversationHistory, systemPrompt);
+    } catch (err) {
+      console.warn(`[studio] ${name} failed: ${err.message} — trying next provider`);
+    }
+  }
+  throw new Error('All AI providers are temporarily unavailable');
+}
+
 
 // Simple in-memory session store (resets on server restart)
 // This is intentional for Studio - sessions are temporary and per-browser
@@ -424,7 +155,7 @@ router.post('/chat', async (req, res) => {
   try {
     const {
       message,
-      provider = 'openai',
+      provider = 'mistral',
       conversationHistory = [],
       systemPrompt,
       sessionId,
@@ -437,26 +168,14 @@ router.post('/chat', async (req, res) => {
       });
     }
 
-    const selectedProvider = providers[provider];
-    if (!selectedProvider) {
-      return res.status(400).json({
-        success: false,
-        error: `Unsupported provider: ${provider}`,
-        availableProviders: Object.keys(providers),
-      });
-    }
-
-    // Call the AI provider
-    const response = await selectedProvider.callAPI(
-      message,
-      conversationHistory,
-      systemPrompt
-    );
+    // Use cascade: prefer requested provider, auto-fallback through rest
+    const preferredProvider = providers[provider] ? provider : 'mistral';
+    const response = await callWithCascade(message, conversationHistory, systemPrompt, preferredProvider);
 
     res.json({
       success: true,
       response,
-      provider,
+      provider: preferredProvider,
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

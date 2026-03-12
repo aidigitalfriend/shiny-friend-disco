@@ -155,8 +155,6 @@ function getApiKeys() {
     openaiBackup: process.env.OPENAI_API_KEY_BACKUP,
     xai: process.env.XAI_API_KEY,
     mistral: process.env.MISTRAL_API_KEY,
-    groq: process.env.GROQ_API_KEY,
-    cerebras: process.env.CEREBRAS_API_KEY,
   };
 }
 
@@ -253,15 +251,15 @@ setInterval(cleanupFailedCache, 60 * 1000);
 // ProviderConfig: { name, apiUrl, models[], maxTokens, supportsVision }
 
 const PROVIDER_CASCADE = [
-  // OpenAI is PRIMARY — best tool support, vision, and code generation
+  // Mistral PRIMARY — fast, cost-efficient, strong tool calling
   {
-    name: 'openai',
-    apiUrl: 'https://api.openai.com/v1/chat/completions',
-    models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
+    name: 'mistral',
+    apiUrl: 'https://api.mistral.ai/v1/chat/completions',
+    models: ['mistral-large-latest', 'mistral-small-latest', 'codestral-latest'],
     maxTokens: 16384,
     supportsVision: true,
   },
-  // xAI Grok — strong reasoning fallback (replaces Anthropic)
+  // xAI Grok — strong reasoning secondary
   {
     name: 'xai',
     apiUrl: 'https://api.x.ai/v1/chat/completions',
@@ -269,31 +267,13 @@ const PROVIDER_CASCADE = [
     maxTokens: 32768,
     supportsVision: true,
   },
-  // Remaining providers as fallback cascade
+  // OpenAI — final fallback, best vision & tool support
   {
-    name: 'mistral',
-    apiUrl: 'https://api.mistral.ai/v1/chat/completions',
-    models: [
-      'mistral-large-latest',
-      'mistral-small-latest',
-      'codestral-latest',
-    ],
+    name: 'openai',
+    apiUrl: 'https://api.openai.com/v1/chat/completions',
+    models: ['gpt-4o', 'gpt-4o-mini'],
     maxTokens: 16384,
     supportsVision: true,
-  },
-  {
-    name: 'groq',
-    apiUrl: 'https://api.groq.com/openai/v1/chat/completions',
-    models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
-    maxTokens: 8192,
-    supportsVision: false,
-  },
-  {
-    name: 'cerebras',
-    apiUrl: 'https://api.cerebras.ai/v1/chat/completions',
-    models: ['llama-3.3-70b', 'llama3.1-8b'],
-    maxTokens: 8192,
-    supportsVision: false,
   },
 ];
 
@@ -304,13 +284,15 @@ const PROVIDER_CASCADE = [
 // that task. The full cascade still applies as fallback.
 // ═══════════════════════════════════════════════════════════════════════════════
 const MODE_PREFERRED_PROVIDERS = {
-  // Code mode: OpenAI GPT-4o is best for code generation, then xAI Grok
-  code: ['openai', 'xai', 'mistral'],
-  // Images mode: OpenAI (DALL-E pre-generates), AI just presents results — any provider works
-  images: ['openai', 'xai', 'mistral'],
-  // Search mode: Good reasoning needed to synthesize results — OpenAI/xAI preferred
-  search: ['openai', 'xai', 'mistral'],
-  // Default chat: Standard cascade order (OpenAI first)
+  // Code mode: Codestral (Mistral) excels at code, xAI Grok as backup
+  code: ['mistral', 'xai', 'openai'],
+  // Images mode: any provider works — image tool runs separately
+  images: ['mistral', 'xai', 'openai'],
+  // Video mode: standard cascade, generate_video tool handles RunwayML
+  video: ['mistral', 'xai', 'openai'],
+  // Search mode: good reasoning to synthesize results
+  search: ['mistral', 'xai', 'openai'],
+  // Default chat: Mistral-first cascade
   chat: [],
 };
 
@@ -335,14 +317,12 @@ function getCascadeForMode(mode) {
   return [...prioritized, ...remaining];
 }
 
-// Get API key for a provider (supports openai backup key)
+// Get API key for a provider
 function getProviderApiKey(providerName, apiKeys) {
   const keyMap = {
     openai: apiKeys.openai,
     xai: apiKeys.xai,
     mistral: apiKeys.mistral,
-    groq: apiKeys.groq,
-    cerebras: apiKeys.cerebras,
   };
   return keyMap[providerName] || null;
 }
@@ -504,6 +484,20 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
 - If the search failed (see [SEARCH_FAILED] tags), answer from your own knowledge and suggest better search terms.
 - You can still handle general questions — search mode is the user's preference, not a strict limitation.`;
       console.log(`[chat-stream] Search mode activated — using search-aware system prompt`);
+    }
+
+    if (mode === 'video') {
+      const basePrompt = systemPrompt || '';
+      systemPrompt = `${basePrompt}
+
+VIDEO MODE INSTRUCTIONS:
+You are a video creation assistant with access to the generate_video tool (RunwayML) and video processing tools (video_transform, video_convert, video_analyze, video_overlay, video_filter, video_audio, video_ai, video_batch).
+- When the user asks to generate or create a video, call generate_video with a vivid, detailed prompt.
+- When the user uploads a video and asks to edit/process it, use the appropriate video_* tool.
+- After generating a video, describe what was created. The UI will render the video player automatically.
+- Suggest creative variations and follow-up ideas.
+- Never output raw video URLs in your text — the UI handles video display automatically.`;
+      console.log(`[chat-stream] Video mode activated`);
     }
 
     if (!message?.trim()) {

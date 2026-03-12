@@ -15,6 +15,7 @@ import {
   PhotoIcon,
   CodeBracketIcon,
   MagnifyingGlassIcon,
+  FilmIcon,
   ChevronDownIcon,
   ChevronUpIcon,
 } from '@heroicons/react/24/solid';
@@ -661,7 +662,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [activeSessionId, setActiveSessionId] = useState<string>('session-1');
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [chatMode, setChatMode] = useState<'chat' | 'images' | 'code' | 'search'>('chat');
+  const [chatMode, setChatMode] = useState<'chat' | 'images' | 'code' | 'search' | 'video'>('chat');
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
   const modeMenuRef = useRef<HTMLDivElement>(null);
   const [isQuickActionsCollapsed, setIsQuickActionsCollapsed] = useState(false);
@@ -4449,8 +4450,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 {chatMode === 'images' && <PhotoIcon className="w-4 h-4 text-purple-600" />}
                 {chatMode === 'code' && <CodeBracketIcon className="w-4 h-4 text-emerald-600" />}
                 {chatMode === 'search' && <MagnifyingGlassIcon className="w-4 h-4 text-blue-600" />}
+                {chatMode === 'video' && <FilmIcon className="w-4 h-4 text-rose-600" />}
                 <span className="hidden sm:inline">
-                  {chatMode === 'chat' ? 'Agent' : chatMode === 'images' ? 'Images' : chatMode === 'code' ? 'Code' : 'Search'}
+                  {chatMode === 'chat' ? 'Agent' : chatMode === 'images' ? 'Images' : chatMode === 'code' ? 'Code' : chatMode === 'search' ? 'Search' : 'Video'}
                 </span>
                 <ChevronDownIcon className={`w-3 h-3 transition-transform ${modeMenuOpen ? 'rotate-180' : ''}`} />
               </button>
@@ -4460,10 +4462,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   style={{ boxShadow: '0 -4px 24px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)' }}
                 >
                   {[
-                    { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Agent', desc: 'GPT-4o powered assistant', color: 'text-brand-600', bgActive: 'bg-brand-50' },
+                    { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Agent', desc: 'Mistral-powered assistant', color: 'text-brand-600', bgActive: 'bg-brand-50' },
                     { id: 'images' as const, icon: PhotoIcon, label: 'Images', desc: 'DALL-E 3 generation', color: 'text-purple-600', bgActive: 'bg-purple-50' },
-                    { id: 'code' as const, icon: CodeBracketIcon, label: 'Code', desc: 'GPT-4o optimized for code', color: 'text-emerald-600', bgActive: 'bg-emerald-50' },
+                    { id: 'code' as const, icon: CodeBracketIcon, label: 'Code', desc: 'Codestral optimized for code', color: 'text-emerald-600', bgActive: 'bg-emerald-50' },
                     { id: 'search' as const, icon: MagnifyingGlassIcon, label: 'Search', desc: 'Web search + AI summary', color: 'text-blue-600', bgActive: 'bg-blue-50' },
+                    { id: 'video' as const, icon: FilmIcon, label: 'Video', desc: 'RunwayML AI video generation', color: 'text-rose-600', bgActive: 'bg-rose-50' },
                   ].map(mode => (
                     <button
                       key={mode.id}
@@ -4509,12 +4512,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   chatMode === 'chat' ? `Message ${agent.name}...` :
                   chatMode === 'images' ? 'Describe the image you want to generate...' :
                   chatMode === 'code' ? 'Describe the code you need...' :
+                  chatMode === 'video' ? 'Describe the video you want to generate...' :
                   'What would you like to search for?'
                 }
                 className={`w-full px-4 py-2.5 pr-12 rounded-xl border bg-white text-neural-800 placeholder:text-neural-400 focus:ring-2 focus:border-transparent transition-all resize-none leading-6 overflow-y-auto ${
                   chatMode === 'chat' ? 'border-neural-200 focus:ring-brand-500' :
                   chatMode === 'images' ? 'border-purple-200 focus:ring-purple-500' :
                   chatMode === 'code' ? 'border-emerald-200 focus:ring-emerald-500' :
+                  chatMode === 'video' ? 'border-rose-200 focus:ring-rose-500' :
                   'border-blue-200 focus:ring-blue-500'
                 }`}
                 style={{ height: '40px', maxHeight: '256px' }}

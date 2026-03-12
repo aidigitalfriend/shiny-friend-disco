@@ -59,6 +59,9 @@ import adminAnalyticsRouter from './admin-analytics.js';
 // ── Stripe ──
 import stripeRouter from './stripe-routes.js';
 
+// ── Video (RunwayML) ──
+import videoRouter from './video-router.js';
+
 const router = express.Router();
 
 // ============================================
@@ -321,6 +324,65 @@ router.use('/agent/chat-stream', apiLimiter);
 router.use('/agent/chat-stream', agentChatStreamRouter);
 router.use('/agent/search', apiLimiter);
 router.use('/agent/search', agentSearchRouter);
+
+// ============================================
+// VIDEO GENERATION (RunwayML)
+// ============================================
+router.use('/video', apiLimiter);
+router.use('/video', videoRouter);
+
+// ============================================
+// ELEVENLABS TTS — POST /api/tts/speak
+// Body: { text, voice_id? }
+// Returns: audio/mpeg stream
+// ============================================
+router.post('/tts/speak', apiLimiter, async (req, res) => {
+  const apiKey = process.env.ELEVENLABS_API_KEY;
+  if (!apiKey) {
+    return res.status(503).json({ success: false, error: 'ElevenLabs API key not configured' });
+  }
+
+  const { text, voice_id = 'EXAVITQu4vr4xnSDxMaL' } = req.body; // default: Rachel
+  if (!text || typeof text !== 'string' || text.trim().length === 0) {
+    return res.status(400).json({ success: false, error: 'text is required' });
+  }
+  if (text.length > 5000) {
+    return res.status(400).json({ success: false, error: 'text too long (max 5000 chars)' });
+  }
+  // Sanitize voice_id — alphanumeric + hyphens only
+  if (!/^[a-zA-Z0-9\-_]{1,50}$/.test(voice_id)) {
+    return res.status(400).json({ success: false, error: 'invalid voice_id' });
+  }
+
+  try {
+    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice_id}/stream`, {
+      method: 'POST',
+      headers: {
+        'xi-api-key': apiKey,
+        'Content-Type': 'application/json',
+        'Accept': 'audio/mpeg',
+      },
+      body: JSON.stringify({
+        text: text.trim(),
+        model_id: 'eleven_turbo_v2_5',
+        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+      }),
+    });
+
+    if (!response.ok) {
+      const err = await response.text();
+      console.error('[TTS] ElevenLabs error:', err);
+      return res.status(response.status).json({ success: false, error: 'TTS generation failed' });
+    }
+
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Transfer-Encoding', 'chunked');
+    response.body.pipe(res);
+  } catch (err) {
+    console.error('[TTS] Error:', err.message);
+    res.status(500).json({ success: false, error: 'Internal server error' });
+  }
+});
 
 // ============================================
 // ADMIN ROUTES
