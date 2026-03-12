@@ -12,6 +12,7 @@ export interface ChatMessage {
 
 export interface SSEEvent {
   type: 'status' | 'text' | 'worker_text' | 'tool_start' | 'tool_result' | 'tool_side_effect' | 'file_write' | 'file_delete' |
+  'switch_file' | 'project_created' |
   'command_start' | 'command_output' | 'deploy_start' | 'deploy_complete' | 'image_result' | 'video_result' | 'archive_result' | 'backend_result' | 'code_result' | 'editor_command' |
   'agent_memory_result' | 'agent_approval_request' | 'agent_ui_message' | 'agent_ui_question' | 'agent_ui_progress' | 'agent_ui_toast' | 'agent_ui_close' |
   'agent_mode_change' | 'agent_status_change' | 'agent_task_started' | 'agent_task_completed' | 'agent_task_cancelled' |
@@ -88,6 +89,14 @@ export interface SSEEvent {
   provider?: string;
   model?: string;
   agents?: { tasksCompleted: number; tasksFailed: number };
+  // editor_command fields
+  command?: string;
+  line?: number;
+  column?: number;
+  query?: string;
+  // project_created / switch_file fields
+  files?: Record<string, string>;
+  mainFile?: string;
 }
 
 export interface ToolEvent {

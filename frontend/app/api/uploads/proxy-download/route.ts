@@ -54,6 +54,8 @@ export async function GET(request: NextRequest) {
     'onelastai-bucket.s3.ap-southeast-1.amazonaws.com', // Our S3 bucket
     'one-last-ai-bucket.s3.ap-southeast-1.amazonaws.com', // Our S3 bucket alternate
     's3.ap-southeast-1.amazonaws.com', // S3 alternate
+    'amzn-us-east-1-bucket.s3.us-east-1.amazonaws.com', // Current S3 bucket
+    's3.us-east-1.amazonaws.com', // S3 us-east-1 alternate
     'replicate.delivery', // Replicate AI
     'pbxt.replicate.delivery', // Replicate alternate
   ];

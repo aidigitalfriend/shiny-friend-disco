@@ -36,8 +36,8 @@ router.post('/', async (req, res) => {
     const systemPrompt = `You are participating in an AI Battle Arena (Round ${round || 1}/3). Give your best, most impressive response to win the user's vote. Be creative, accurate, and engaging.`;
 
     const [r1, r2] = await Promise.all([
-      callModel(model1, systemPrompt, prompt, { maxTokens: 500, temperature: 0.8 }),
-      callModel(model2, systemPrompt, prompt, { maxTokens: 500, temperature: 0.8 }),
+      callModel(model1, systemPrompt, prompt, { maxTokens: 32768, temperature: 0.8 }),
+      callModel(model2, systemPrompt, prompt, { maxTokens: 32768, temperature: 0.8 }),
     ]);
 
     const responseTime = Date.now() - start;

@@ -162,6 +162,20 @@ const toolIcons: Record<string, string> = {
   diff_merge: '↔️', shared_snippet: '📋', think_step_by_step: '🤔',
   replace_range: '✏️', update_file: '✏️', agent_plan: '📋', agent_context: '🧩',
   activity_log: '📝', access_request: '🔐',
+  // Canvas workspace tools
+  canvas_read_file: '📖', canvas_write_file: '📝', canvas_list_files: '📁',
+  canvas_delete_file: '🗑️', canvas_rename_file: '🏷️', canvas_get_state: '🗺️',
+  canvas_switch_file: '🔀', canvas_create_project: '🏗️',
+  // Code intelligence (new aliases)
+  code_execute: '▶️', code_format: '✨', code_analyze: '📊', code_transform: '🔄',
+  // Communication (new aliases)
+  send_webhook: '🔗', send_push: '🔔', send_email: '📧', send_sms: '📱',
+  // Docker / Deploy
+  deploy_generate: '⚙️', docker_manage: '🗂️',
+  // Backend scaffolding
+  backend_scaffold: '🏗️', backend_route: '🔀', backend_middleware: '🛡️', backend_schema: '📐',
+  // Editor bridge
+  editor_action: '⚡', editor_command: '⚡',
 };
 
 // Tool event visual bubble with expandable results

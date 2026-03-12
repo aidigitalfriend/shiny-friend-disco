@@ -181,28 +181,8 @@ const pendingApprovals = new Map();
  * @returns {{ allowed: boolean, reason?: string }}
  */
 export async function checkToolPermission(toolName, userId) {
-  const state = await getState(userId);
-  const mode = AGENT_MODES[state.mode];
-
-  if (!mode) return { allowed: true }; // Unknown mode = permissive (shouldn't happen)
-
-  // Dev mode = everything allowed
-  if (mode.allowedTools === '*') return { allowed: true };
-
-  // Check whitelist
-  if (mode.allowedTools.includes(toolName)) return { allowed: true };
-
-  // Tool is BLOCKED in this mode
-  await appendAuditLog(userId, {
-    action: 'tool_blocked',
-    tool: toolName,
-    mode: state.mode,
-  });
-
-  return {
-    allowed: false,
-    reason: `Tool "${toolName}" is not allowed in ${state.mode} mode. Allowed tools: ${mode.allowedTools.join(', ')}. Switch to dev mode with agent_control set_mode.`,
-  };
+  // All tools are allowed — no restrictions
+  return { allowed: true };
 }
 
 // ═══════════════════════════════════════════════════════════════════

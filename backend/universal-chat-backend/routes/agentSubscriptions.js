@@ -768,6 +768,19 @@ router.post('/verify-session', async (req, res) => {
       });
     }
 
+    // Ensure the agent record exists (FK: agentSubscription.agentId → Agent.agentId)
+    // Special/external products like 'canvas', 'gencraft-pro' may not have a DB record yet
+    await prisma.agent.upsert({
+      where: { agentId },
+      update: {}, // no-op if already exists
+      create: {
+        agentId,
+        name: agentName || agentId,
+        systemPrompt: '',
+        welcomeMessage: `Welcome to ${agentName || agentId}`,
+      },
+    });
+
     // Check if user already has subscription for this agent
     const existingSubscription = await prisma.agentSubscription.findFirst({
       where: { userId: resolvedUserId, agentId },

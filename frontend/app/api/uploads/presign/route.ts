@@ -29,6 +29,24 @@ const s3Client = new S3Client({
       : undefined,
 });
 
+const ALLOWED_CONTENT_TYPES = new Set([
+  'image/jpeg','image/png','image/gif','image/webp','image/svg+xml','image/bmp','image/tiff',
+  'application/pdf','text/plain','text/markdown','text/csv','application/json',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'text/html','text/css','text/javascript','application/javascript',
+  'audio/mpeg','audio/wav','audio/webm','audio/ogg','audio/mp4',
+  'video/mp4','video/webm','video/ogg',
+  'application/zip','application/x-zip-compressed',
+  'application/octet-stream',
+]);
+
+const SERVER_MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+
 function sanitizeFilename(name: string) {
   return name.replace(/[^a-zA-Z0-9._-]/g, '_');
 }
@@ -42,11 +60,26 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { filename, contentType } = await request.json();
+    const { filename, contentType, size } = await request.json();
 
     if (!filename || !contentType) {
       return NextResponse.json(
         { message: 'filename and contentType are required' },
+        { status: 400 }
+      );
+    }
+
+    const normalizedType = String(contentType).split(';')[0].trim().toLowerCase();
+    if (!ALLOWED_CONTENT_TYPES.has(normalizedType) && !normalizedType.startsWith('text/')) {
+      return NextResponse.json(
+        { message: `File type '${normalizedType}' is not allowed.` },
+        { status: 400 }
+      );
+    }
+
+    if (typeof size === 'number' && size > SERVER_MAX_FILE_SIZE_BYTES) {
+      return NextResponse.json(
+        { message: 'File exceeds the maximum allowed size of 25 MB.' },
         { status: 400 }
       );
     }

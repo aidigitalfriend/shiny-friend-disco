@@ -64,7 +64,7 @@ router.post('/generate', async (req, res) => {
         usr = prompt;
     }
 
-    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 1000, temperature: 0.9 });
+    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.9 });
     const pt = Date.now() - start;
 
     const wordCount = text.split(/\s+/).filter(Boolean).length;

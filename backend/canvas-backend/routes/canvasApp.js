@@ -963,7 +963,7 @@ router.post('/ai/analyze-errors', requireAuth, async (req, res) => {
                 { role: 'system', content: 'You are a code debugging expert. Analyze the error and provide a clear explanation and fix.' },
                 { role: 'user', content: `Code:\n\`\`\`\n${code.slice(0, 5000)}\n\`\`\`\n\nError:\n${codeError.slice(0, 2000)}\n\nAnalyze the error and suggest a fix.` },
             ],
-            max_tokens: 1500,
+            max_tokens: 32768,
         });
 
         res.json({ success: true, analysis: response.choices[0]?.message?.content || 'No analysis generated.' });
@@ -988,7 +988,7 @@ router.post('/ai/generate-tests', requireAuth, async (req, res) => {
                 { role: 'system', content: `You are a testing expert. Generate comprehensive unit tests for the given ${language || 'JavaScript'} code.` },
                 { role: 'user', content: `Generate unit tests for this code:\n\`\`\`${language || 'javascript'}\n${code.slice(0, 5000)}\n\`\`\`` },
             ],
-            max_tokens: 2000,
+            max_tokens: 32768,
         });
 
         res.json({ success: true, tests: response.choices[0]?.message?.content || '' });
@@ -1013,7 +1013,7 @@ router.post('/ai/analyze-refactoring', requireAuth, async (req, res) => {
                 { role: 'system', content: 'You are a code quality expert. Analyze the code and suggest refactoring improvements.' },
                 { role: 'user', content: `Analyze this code for refactoring opportunities:\n\`\`\`\n${code.slice(0, 5000)}\n\`\`\`\n\nProvide specific, actionable refactoring suggestions.` },
             ],
-            max_tokens: 2000,
+            max_tokens: 32768,
         });
 
         res.json({ success: true, analysis: response.choices[0]?.message?.content || '' });

@@ -93,7 +93,7 @@ router.post('/story-generation', async (req, res) => {
       default: sys = `You are a creative ${genre || 'fiction'} story writer.`; usr = story;
     }
 
-    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 800, temperature: 0.9 });
+    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.9 });
     const pt = Date.now() - start;
     await completeExperiment(id, { result: text, metadata: { action, genre, tokensUsed: tokens, processingTime: pt } }, pt, tokens);
     res.json({ success: true, generated: text, action, genre, tokens, experimentId: id });
@@ -127,7 +127,7 @@ router.post('/future-prediction', async (req, res) => {
 4. Supporting trends
 5. Wildcard scenarios`;
 
-    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 800, temperature: 0.8 });
+    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.8 });
     const pt = Date.now() - start;
     await completeExperiment(id, { result: text, metadata: { topic, timeframe, tokensUsed: tokens, processingTime: pt } }, pt, tokens);
     res.json({ success: true, prediction: text, topic, timeframe, tokens, experimentId: id });
@@ -157,7 +157,7 @@ router.post('/personality-analysis', async (req, res) => {
     const sys = 'You are a personality psychologist. Analyse the text and provide Big Five (OCEAN) scores 0-100, MBTI type, strengths, areas for growth, and communication style. Respond with valid JSON only.';
     const usr = `Analyse this person's personality from their writing:\n\n"${input}"\n\nRespond with JSON: { "bigFive": {"openness": 0-100, "conscientiousness": 0-100, "extraversion": 0-100, "agreeableness": 0-100, "neuroticism": 0-100}, "mbti": "XXXX", "strengths": [...], "growth": [...], "communicationStyle": "..." }`;
 
-    const { text: resultText, tokens } = await generateWithAI(sys, usr, { maxTokens: 600, temperature: 0.5 });
+    const { text: resultText, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.5 });
     const pt = Date.now() - start;
 
     let parsed;
@@ -202,7 +202,7 @@ router.post('/emotion-analysis', async (req, res) => {
 
 Text: "${text}"`;
 
-    const { text: resultText, tokens } = await generateWithAI(sys, usr, { maxTokens: 500, temperature: 0.3 });
+    const { text: resultText, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.3 });
     const pt = Date.now() - start;
 
     let parsed;
@@ -245,7 +245,7 @@ router.post('/dream-analysis', async (req, res) => {
     const sys = 'You are an expert dream interpreter combining Jungian psychology, cultural symbolism, and modern neuroscience. Provide thoughtful, personalised dream analysis.';
     const usr = `Interpret this dream in depth:\n\n"${dream}"\n\nInclude:\n1. Key symbols and their meanings\n2. Emotional themes\n3. Possible psychological significance\n4. Cultural/archetypal connections\n5. Practical insights for the dreamer`;
 
-    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 800, temperature: 0.8 });
+    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.8 });
     const pt = Date.now() - start;
     await completeExperiment(id, { result: text, metadata: { tokensUsed: tokens, processingTime: pt } }, pt, tokens);
     res.json({ success: true, interpretation: text, tokens, experimentId: id });
@@ -274,7 +274,7 @@ router.post('/image-generation', async (req, res) => {
     const sys = 'You are a creative image prompt engineer. Transform user requests into vivid, detailed image prompts optimised for AI image generation. Include composition, lighting, mood, colour palette, style details.';
     const usr = `Create a detailed, optimised image generation prompt for:\n\n"${prompt}"\n\nStyle: ${style || 'photorealistic'}\n\nProvide:\n1. Enhanced prompt (ready for DALL-E / Stable Diffusion)\n2. Negative prompt (what to avoid)\n3. Composition notes\n4. Style reference`;
 
-    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 600, temperature: 0.8 });
+    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.8 });
     const pt = Date.now() - start;
     await completeExperiment(id, { result: text, metadata: { style, tokensUsed: tokens, processingTime: pt } }, pt, tokens);
     res.json({ success: true, result: text, tokens, experimentId: id });
@@ -303,7 +303,7 @@ router.post('/voice-generation', async (req, res) => {
     const sys = 'You are a voice synthesis and audio production expert. Analyse text for optimal voice synthesis parameters and provide phonetic guidance, emphasis marks, and pacing notes.';
     const usr = `Prepare this text for voice synthesis:\n\n"${text}"\n\nVoice style: ${voice || 'neutral'}\n\nProvide:\n1. SSML-marked text\n2. Pronunciation notes\n3. Pacing and emphasis guide\n4. Emotional tone markers`;
 
-    const { text: result, tokens } = await generateWithAI(sys, usr, { maxTokens: 600, temperature: 0.6 });
+    const { text: result, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.6 });
     const pt = Date.now() - start;
     await completeExperiment(id, { result, metadata: { voice, tokensUsed: tokens, processingTime: pt } }, pt, tokens);
     res.json({ success: true, result, tokens, experimentId: id });
@@ -327,7 +327,7 @@ router.post('/debate-arena', async (req, res) => {
     const sys = `You are a debate champion. Argue ${stance || 'for'} the topic. Be persuasive, use evidence, and structure your argument with an introduction, main points, and conclusion.`;
     const usr = `Debate topic: "${topic}"\n\nPresent a compelling ${stance || 'for'} argument in 3-4 paragraphs.`;
 
-    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 800, temperature: 0.8 });
+    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.8 });
     const pt = Date.now() - start;
     await completeExperiment(id, { result: text, metadata: { topic, stance, tokensUsed: tokens, processingTime: pt } }, pt, tokens);
     res.json({ success: true, argument: text, tokens, experimentId: id });
@@ -356,7 +356,7 @@ router.post('/neural-art', async (req, res) => {
     const sys = 'You are a world-class digital artist and art director. Create detailed art concept descriptions suitable for AI generation, with technical and aesthetic guidance.';
     const usr = `Create a neural art concept for:\n\n"${description}"\n\nStyle: ${style || 'abstract'}\nMedium: ${medium || 'digital painting'}\n\nProvide:\n1. Detailed visual description\n2. Colour palette (hex codes)\n3. Composition guide\n4. Lighting and mood\n5. Style-transfer reference notes`;
 
-    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 800, temperature: 0.9 });
+    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.9 });
     const pt = Date.now() - start;
     await completeExperiment(id, { result: text, metadata: { style, medium, tokensUsed: tokens, processingTime: pt } }, pt, tokens);
     res.json({ success: true, result: text, tokens, experimentId: id });
@@ -385,7 +385,7 @@ router.post('/music-generation', async (req, res) => {
     const sys = 'You are a music composer and arranger. Create detailed musical compositions with structure, chord progressions, instrumentation, and performance notes.';
     const usr = `Compose music for:\n\n"${description}"\n\nGenre: ${genre || 'cinematic'}\nMood: ${mood || 'epic'}\nTempo: ${tempo || 120} BPM\n\nProvide:\n1. Song structure (sections)\n2. Chord progression\n3. Instrumentation\n4. Melody notes\n5. Production tips`;
 
-    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 800, temperature: 0.9 });
+    const { text, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.9 });
     const pt = Date.now() - start;
     await completeExperiment(id, { result: text, metadata: { genre, mood, tempo, tokensUsed: tokens, processingTime: pt } }, pt, tokens);
     res.json({ success: true, composition: text, tokens, experimentId: id });

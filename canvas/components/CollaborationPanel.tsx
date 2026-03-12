@@ -126,7 +126,7 @@ const CollaborationPanel: React.FC<{ onClose?: () => void; projectSlug?: string 
 
   const generateLink = async () => {
     if (!projectSlug) {
-      const link = `https://canvas.onelastai.co/collab/${Date.now().toString(36)}`;
+      const link = `https://build.onelastai.co/collab/${Date.now().toString(36)}`;
       setShareLink(link);
       navigator.clipboard.writeText(link);
       return;
@@ -143,7 +143,7 @@ const CollaborationPanel: React.FC<{ onClose?: () => void; projectSlug?: string 
         navigator.clipboard.writeText(data.shareLink);
       }
     } catch {
-      const link = `https://canvas.onelastai.co/collab/${Date.now().toString(36)}`;
+      const link = `https://build.onelastai.co/collab/${Date.now().toString(36)}`;
       setShareLink(link);
       navigator.clipboard.writeText(link);
     }

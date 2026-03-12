@@ -2239,8 +2239,36 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     async (fileList: FileList | null) => {
       if (!fileList || fileList.length === 0) return;
 
-      const maxFileSizeMb = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE) || 10;
+      const MAX_FILES_PER_UPLOAD = 10;
+      const MAX_TOTAL_ATTACHMENTS = 20;
+      const maxFileSizeMb = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE) || 25;
       const maxBytes = maxFileSizeMb * 1024 * 1024;
+      const ALLOWED_TYPES = new Set([
+        'image/jpeg','image/png','image/gif','image/webp','image/svg+xml','image/bmp','image/tiff',
+        'application/pdf','text/plain','text/markdown','text/csv','application/json',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'text/html','text/css','text/javascript','application/javascript',
+        'audio/mpeg','audio/wav','audio/webm','audio/ogg','audio/mp4',
+        'video/mp4','video/webm','video/ogg',
+        'application/zip','application/x-zip-compressed',
+      ]);
+
+      if (fileList.length > MAX_FILES_PER_UPLOAD) {
+        alert(`You can upload at most ${MAX_FILES_PER_UPLOAD} files at once.`);
+        return;
+      }
+
+      if (attachments.length >= MAX_TOTAL_ATTACHMENTS) {
+        alert(`Maximum ${MAX_TOTAL_ATTACHMENTS} attachments reached. Remove some before adding more.`);
+        return;
+      }
+
+      const rejectedFiles: string[] = [];
 
       const readPreview = (file: File) =>
         new Promise<string>((resolve, reject) => {
@@ -2260,10 +2288,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       const newAttachments: ChatAttachment[] = [];
 
       for (const file of Array.from(fileList)) {
+        if (attachments.length + newAttachments.length >= MAX_TOTAL_ATTACHMENTS) break;
+
+        const fileType = file.type || 'application/octet-stream';
+        if (!ALLOWED_TYPES.has(fileType) && !fileType.startsWith('text/')) {
+          rejectedFiles.push(`${file.name} (unsupported type: ${fileType})`);
+          continue;
+        }
+
         if (file.size > maxBytes) {
-          console.warn(
-            `Skipping ${file.name}: exceeds ${maxFileSizeMb}MB limit`
-          );
+          rejectedFiles.push(`${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB exceeds ${maxFileSizeMb} MB limit)`);
           continue;
         }
 
@@ -2273,12 +2307,20 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               filename: file.name,
-              contentType: file.type || 'application/octet-stream',
+              contentType: fileType,
+              size: file.size,
             }),
           });
 
           if (!presignResp.ok) {
-            console.error('Failed to get upload URL', await presignResp.text());
+            let reason = 'Upload not allowed';
+            try {
+              const body = await presignResp.json();
+              reason = body.message || reason;
+            } catch {
+              reason = await presignResp.text() || reason;
+            }
+            rejectedFiles.push(`${file.name} — ${reason}`);
             continue;
           }
 
@@ -2293,11 +2335,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           });
 
           if (!uploadResp.ok) {
-            console.error(
-              `Upload failed for ${file.name}:`,
-              uploadResp.status,
-              await uploadResp.text()
-            );
+            rejectedFiles.push(`${file.name} — Upload failed (${uploadResp.status}). Please try again.`);
             continue;
           }
 
@@ -2321,8 +2359,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             data: preview || `File available at ${fileUrl}`,
           });
         } catch (err) {
-          console.error('Failed to upload file', err);
+          rejectedFiles.push(`${file.name} — Could not be uploaded. Please check your connection and try again.`);
         }
+      }
+
+      if (rejectedFiles.length > 0) {
+        alert(`Some files could not be uploaded:\n\n${rejectedFiles.join('\n')}`);
       }
 
       if (newAttachments.length > 0) {
@@ -2332,7 +2374,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       }
     },
-    [inputValue]
+    [inputValue, attachments]
   );
 
   const handleExportSession = useCallback(() => {
@@ -4353,6 +4395,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             className="hidden"
             aria-label="File upload"
             multiple
+            accept="image/*,audio/*,video/mp4,video/webm,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.html,.css,.js,.ts,.py,.zip"
             onChange={(e) => {
               handleFilesSelected(e.target.files);
               e.target.value = '';

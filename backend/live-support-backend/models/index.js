@@ -305,7 +305,7 @@ class ChatSessionAdapter {
       // Build settings JSON from individual fields
       const settings = {
         temperature: this.temperature || this.settings?.temperature || 0.7,
-        maxTokens: this.maxTokens || this.settings?.maxTokens || 2000,
+        maxTokens: this.maxTokens || this.settings?.maxTokens || 32768,
         mode: this.settings?.mode || 'balanced',
         provider: this.settings?.provider || 'mistral',
         model: this.model || this.settings?.model,

@@ -387,6 +387,18 @@ router.post('/verify-session', async (req, res) => {
       });
     }
 
+    // Ensure agent record exists (FK: agentSubscription.agentId → Agent.agentId)
+    await prisma.agent.upsert({
+      where: { agentId },
+      update: {},
+      create: {
+        agentId,
+        name: agentName || agentId,
+        systemPrompt: '',
+        welcomeMessage: `Welcome to ${agentName || agentId}`,
+      },
+    });
+
     // Check existing by user+agent
     const existing = await prisma.agentSubscription.findFirst({
       where: { userId, agentId },

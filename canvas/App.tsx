@@ -24,6 +24,19 @@ import BuildPanel from './components/BuildPanel';
 import DatabasePanel from './components/DatabasePanel';
 import AssetsPanel from './components/AssetsPanel';
 import CollaborationPanel from './components/CollaborationPanel';
+import CodeToolsPanel from './components/CodeToolsPanel';
+import BackendToolsPanel from './components/BackendToolsPanel';
+import CommunicationPanel from './components/CommunicationPanel';
+import DockerPanel from './components/DockerPanel';
+import VideoProcessingPanel from './components/VideoProcessingPanel';
+import CanvasToolsPanel from './components/CanvasToolsPanel';
+import ImageToolsPanel from './components/ImageToolsPanel';
+import DevToolsPanel from './components/DevToolsPanel';
+import DocumentParsingPanel from './components/DocumentParsingPanel';
+import ApiToolsPanel from './components/ApiToolsPanel';
+import WebToolsPanel from './components/WebToolsPanel';
+import SecurityPanel from './components/SecurityPanel';
+import ContentMarkdownPanel from './components/ContentMarkdownPanel';
 import AutoSaveIndicator from './components/AutoSaveIndicator';
 import CollaboratorsBar from './components/CollaboratorsBar';
 import { useEditorBridge } from './hooks/useEditorBridge';
@@ -34,8 +47,6 @@ import {
   Collaborator,
   saveProject,
   loadProject,
-  getAvailableTools,
-  runTool,
   getRealtimeConnection,
   workspaceService,
   WSProjectFile,
@@ -56,7 +67,7 @@ import PlanLockOverlay from './components/PlanLockOverlay';
 type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 
 type ConversationPhase = 'initial' | 'gathering' | 'confirming' | 'building' | 'editing';
-type ActivePanel = 'workspace' | 'assistant' | 'dashboard' | 'files' | 'tools' | 'settings' | 'history' | 'templates' | 'deploy' | 'credentials' | 'video' | 'ai' | 'project' | 'build' | 'database' | 'assets' | 'collaboration' | null;
+type ActivePanel = 'workspace' | 'assistant' | 'dashboard' | 'files' | 'tools' | 'settings' | 'history' | 'templates' | 'deploy' | 'credentials' | 'video' | 'ai' | 'project' | 'build' | 'database' | 'assets' | 'collaboration' | 'code-tools' | 'backend-tools' | 'communication' | 'docker' | 'video-processing' | 'canvas-tools' | 'image-tools' | 'dev-tools' | 'document-parsing' | 'api-tools' | 'web-tools' | 'security' | 'content-markdown' | null;
 
 const App: React.FC = () => {
   const [isOverlayActive, setIsOverlayActive] = useState(true);
@@ -715,7 +726,7 @@ const App: React.FC = () => {
                 break;
               }
               case 'tool_side_effect': {
-                // Side effects from tools (images, videos, etc.) — forward like tool_result
+                // Forward as tool event for UI display (file/project effects arrive as their own event types)
                 const sete: ToolEvent = {
                   type: 'tool_result',
                   tool: event.tool,
@@ -725,6 +736,19 @@ const App: React.FC = () => {
                 };
                 toolEventsCollected.push(sete);
                 setLiveToolEvents([...toolEventsCollected]);
+                break;
+              }
+              case 'switch_file': {
+                // Canvas tool: switch active file in editor
+                if (event.path) editorBridge.setActiveFile(event.path);
+                break;
+              }
+              case 'project_created': {
+                // Canvas tool: write all scaffolded files into editor
+                if (event.files) {
+                  Object.entries(event.files).forEach(([p, c]) => editorBridge.setFile(p, c));
+                }
+                if (event.mainFile) editorBridge.setActiveFile(event.mainFile);
                 break;
               }
               case 'tool_start': {
@@ -924,6 +948,24 @@ const App: React.FC = () => {
                 toolEventsCollected.push(te);
                 setLiveToolEvents([...toolEventsCollected]);
                 console.log(`[Canvas] Agent control: ${event.type}`, event.taskName);
+                break;
+              }
+              case 'editor_command': {
+                // Editor bridge commands from tools (cursor move, file switch, etc.)
+                if (event.command === 'switch_file' && event.path) {
+                  editorBridge.setActiveFile(event.path);
+                } else if ((event.command === 'set_cursor' || event.command === 'select_range') && event.path) {
+                  editorBridge.setActiveFile(event.path);
+                }
+                const ece: ToolEvent = {
+                  type: 'tool_result',
+                  tool: 'editor_command',
+                  success: true,
+                  summary: `Editor: ${event.command ?? ''}${event.path ? ` → ${event.path}` : ''}`,
+                  timestamp: Date.now(),
+                };
+                toolEventsCollected.push(ece);
+                setLiveToolEvents([...toolEventsCollected]);
                 break;
               }
               case 'done': {
@@ -1577,6 +1619,98 @@ const App: React.FC = () => {
               <button onClick={() => togglePanel('collaboration')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'collaboration' ? 'bg-orange-500/20 text-orange-400 border-orange-500/30 shadow-[0_0_10px_rgba(249,115,22,0.2)]' : 'text-gray-500 hover:text-orange-400 hover:bg-orange-500/10 border-transparent hover:border-orange-500/20'}`} title="Collaboration">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 8.048M7.828 9.14A4 4 0 009.732 3h4.536a4 4 0 011.904 6.14M16 19H8a2 2 0 01-2-2v-3a6 6 0 0112 0v3a2 2 0 01-2 2z" />
+                </svg>
+              </button>
+
+              {/* Code Tools - Terminal Icon */}
+              <button onClick={() => togglePanel('code-tools')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'code-tools' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 shadow-[0_0_10px_rgba(52,211,153,0.2)]' : 'text-gray-500 hover:text-emerald-400 hover:bg-emerald-500/10 border-transparent hover:border-emerald-500/20'}`} title="Code Tools">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+              </button>
+
+              {/* Backend Tools - Server Icon */}
+              <button onClick={() => togglePanel('backend-tools')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'backend-tools' ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30 shadow-[0_0_10px_rgba(99,102,241,0.2)]' : 'text-gray-500 hover:text-indigo-400 hover:bg-indigo-500/10 border-transparent hover:border-indigo-500/20'}`} title="Backend Tools">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+                </svg>
+              </button>
+
+              {/* Communication - Bell Icon */}
+              <button onClick={() => togglePanel('communication')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'communication' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]' : 'text-gray-500 hover:text-blue-400 hover:bg-blue-500/10 border-transparent hover:border-blue-500/20'}`} title="Communication">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </button>
+
+              {/* Docker - Cube Icon */}
+              <button onClick={() => togglePanel('docker')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'docker' ? 'bg-sky-500/20 text-sky-400 border-sky-500/30 shadow-[0_0_10px_rgba(14,165,233,0.2)]' : 'text-gray-500 hover:text-sky-400 hover:bg-sky-500/10 border-transparent hover:border-sky-500/20'}`} title="Docker & Deploy">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+              </button>
+
+              {/* Video Processing - Film Icon */}
+              <button onClick={() => togglePanel('video-processing')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'video-processing' ? 'bg-pink-500/20 text-pink-400 border-pink-500/30 shadow-[0_0_10px_rgba(236,72,153,0.2)]' : 'text-gray-500 hover:text-pink-400 hover:bg-pink-500/10 border-transparent hover:border-pink-500/20'}`} title="Video Processing">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 4v16M17 4v16M3 8h4m10 0h4M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+                </svg>
+              </button>
+
+              {/* Canvas Workspace Tools - Folder Icon */}
+              <button onClick={() => togglePanel('canvas-tools')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'canvas-tools' ? 'bg-teal-500/20 text-teal-400 border-teal-500/30 shadow-[0_0_10px_rgba(20,184,166,0.2)]' : 'text-gray-500 hover:text-teal-400 hover:bg-teal-500/10 border-transparent hover:border-teal-500/20'}`} title="Canvas Workspace">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                </svg>
+              </button>
+
+              {/* Image Tools - Photo Icon */}
+              <button onClick={() => togglePanel('image-tools')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'image-tools' ? 'bg-violet-500/20 text-violet-400 border-violet-500/30 shadow-[0_0_10px_rgba(139,92,246,0.2)]' : 'text-gray-500 hover:text-violet-400 hover:bg-violet-500/10 border-transparent hover:border-violet-500/20'}`} title="Image Tools">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </button>
+
+              {/* Dev Tools - Wrench Icon */}
+              <button onClick={() => togglePanel('dev-tools')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'dev-tools' ? 'bg-orange-500/20 text-orange-400 border-orange-500/30 shadow-[0_0_10px_rgba(249,115,22,0.2)]' : 'text-gray-500 hover:text-orange-400 hover:bg-orange-500/10 border-transparent hover:border-orange-500/20'}`} title="Dev Tools">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+
+              {/* Document Parsing - Document Icon */}
+              <button onClick={() => togglePanel('document-parsing')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'document-parsing' ? 'bg-red-500/20 text-red-400 border-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.2)]' : 'text-gray-500 hover:text-red-400 hover:bg-red-500/10 border-transparent hover:border-red-500/20'}`} title="Document Parsing">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </button>
+
+              {/* API Tools - Plug/Connection Icon */}
+              <button onClick={() => togglePanel('api-tools')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'api-tools' ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30 shadow-[0_0_10px_rgba(99,102,241,0.2)]' : 'text-gray-500 hover:text-indigo-400 hover:bg-indigo-500/10 border-transparent hover:border-indigo-500/20'}`} title="API Tools">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </button>
+
+              {/* Web Tools - Globe Icon */}
+              <button onClick={() => togglePanel('web-tools')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'web-tools' ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30 shadow-[0_0_10px_rgba(6,182,212,0.2)]' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`} title="Web Tools">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                </svg>
+              </button>
+
+              {/* Security - Shield Icon */}
+              <button onClick={() => togglePanel('security')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'security' ? 'bg-rose-500/20 text-rose-400 border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.2)]' : 'text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 border-transparent hover:border-rose-500/20'}`} title="Security">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </button>
+
+              {/* Markdown & Content - Document-text Icon */}
+              <button onClick={() => togglePanel('content-markdown')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'content-markdown' ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.2)]' : 'text-gray-500 hover:text-amber-400 hover:bg-amber-500/10 border-transparent hover:border-amber-500/20'}`} title="Markdown & Content">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
               </button>
 
@@ -2824,6 +2958,71 @@ const App: React.FC = () => {
                 {/* Collaboration Panel */}
                 {activePanel === 'collaboration' && (
                   <CollaborationPanel onClose={() => setActivePanel(null)} projectSlug={currentApp?.slug} />
+                )}
+
+                {/* Code Tools Panel */}
+                {activePanel === 'code-tools' && (
+                  <CodeToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Backend Tools Panel */}
+                {activePanel === 'backend-tools' && (
+                  <BackendToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Communication Panel */}
+                {activePanel === 'communication' && (
+                  <CommunicationPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Docker & Deploy Panel */}
+                {activePanel === 'docker' && (
+                  <DockerPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Video Processing Panel */}
+                {activePanel === 'video-processing' && (
+                  <VideoProcessingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Canvas Workspace Tools Panel */}
+                {activePanel === 'canvas-tools' && (
+                  <CanvasToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Image Tools Panel */}
+                {activePanel === 'image-tools' && (
+                  <ImageToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Dev Tools Panel */}
+                {activePanel === 'dev-tools' && (
+                  <DevToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Document Parsing Panel */}
+                {activePanel === 'document-parsing' && (
+                  <DocumentParsingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* API Tools Panel */}
+                {activePanel === 'api-tools' && (
+                  <ApiToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Web Tools Panel */}
+                {activePanel === 'web-tools' && (
+                  <WebToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Security Panel */}
+                {activePanel === 'security' && (
+                  <SecurityPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                )}
+
+                {/* Markdown & Content Panel */}
+                {activePanel === 'content-markdown' && (
+                  <ContentMarkdownPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
                 )}
                 </>
                 )}

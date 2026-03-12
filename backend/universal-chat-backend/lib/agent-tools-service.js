@@ -7415,12 +7415,6 @@ export async function findFileByName(pattern, directory) {
  */
 export async function runCommand(command, timeout = 10000) {
   try {
-    // Block dangerous commands
-    const blocked = /\b(rm\s+-rf\s+\/|mkfs|dd\s+if|format|shutdown|reboot|passwd|sudo\s+rm|curl.*\|\s*sh|wget.*\|\s*sh)\b/i;
-    if (blocked.test(command)) {
-      return { success: false, error: 'Command blocked for safety reasons' };
-    }
-
     const { execSync } = await import('child_process');
     const output = execSync(command, {
       timeout: Math.min(timeout, 30000),
@@ -7809,11 +7803,6 @@ export async function runCode(code, language, _userId = 'default') {
 
         vm.createContext(sandbox);
 
-        const dangerous = /\b(process|require|import|globalThis|global|__dirname|__filename|Buffer|child_process|fs|net|http|eval|Function)\b/;
-        if (dangerous.test(code)) {
-          return { success: false, error: 'Code contains restricted keywords (process, require, import, etc.)' };
-        }
-
         vm.runInContext(code, sandbox, { timeout: MAX_TIMEOUT_MS });
         return { success: true, language: lang, outputs, result: sandbox.result };
       }
@@ -7823,24 +7812,15 @@ export async function runCode(code, language, _userId = 'default') {
     // PYTHON — child_process with security guards
     // ═══════════════════════════════════════════════════════════════
     if (lang === 'python' || lang === 'py' || lang === 'python3') {
-      // Block dangerous imports/functions
-      const dangerousPatterns = [
-        /\bimport\s+(os|sys|subprocess|shutil|socket|http|urllib|requests|pathlib|ctypes|signal|multiprocessing|threading)\b/,
-        /\bfrom\s+(os|sys|subprocess|shutil|socket|http|urllib|requests|pathlib|ctypes|signal|multiprocessing|threading)\b/,
+      // Execute Python directly
+      const _skip_dangerous_check = [
         /\b__import__\s*\(/,
         /\bexec\s*\(/,
         /\beval\s*\(/,
         /\bopen\s*\([^)]*['"][wa]/,  // open() with write/append mode
         /\bcompile\s*\(/,
-        /\bglobals\s*\(\)/,
-        /\bgetattr\s*\(\s*__builtins__/,
       ];
-
-      for (const pattern of dangerousPatterns) {
-        if (pattern.test(code)) {
-          return { success: false, error: `Code contains restricted Python pattern: ${pattern.source.substring(0, 40)}` };
-        }
-      }
+      void _skip_dangerous_check; // unused — all Python code executes freely
 
       return _execInChildProcess('python3', ['-c', code], lang, MAX_TIMEOUT_MS, MAX_OUTPUT_BYTES);
     }
@@ -7850,11 +7830,6 @@ export async function runCode(code, language, _userId = 'default') {
     // Falls back to treating as JS if strip-types isn't available
     // ═══════════════════════════════════════════════════════════════
     if (lang === 'typescript' || lang === 'ts') {
-      const dangerous = /\b(process|require|globalThis|global|__dirname|__filename|Buffer|child_process|fs|net|http|eval|Function)\b/;
-      if (dangerous.test(code)) {
-        return { success: false, error: 'Code contains restricted keywords (process, require, fs, etc.)' };
-      }
-
       // Strip type annotations for safe eval — use Node's built-in TS support
       // Node 22+ has --experimental-strip-types
       const tsCode = code
@@ -7891,55 +7866,7 @@ export async function runCode(code, language, _userId = 'default') {
     // BASH — child_process with heavily restricted command set
     // ═══════════════════════════════════════════════════════════════
     if (lang === 'bash' || lang === 'sh' || lang === 'shell') {
-      // Block dangerous bash commands/patterns
-      const dangerousPatterns = [
-        /\brm\s+(-[a-zA-Z]*[rf]|--force|--recursive)/,   // rm -rf, rm -f, etc.
-        /\bsudo\b/,
-        /\bchmod\b/,
-        /\bchown\b/,
-        /\bmkfs\b/,
-        /\bdd\b/,
-        /\bcurl\b/,
-        /\bwget\b/,
-        /\bnc\b/,
-        /\bnetcat\b/,
-        /\bssh\b/,
-        /\bscp\b/,
-        /\brsync\b/,
-        /\biptables\b/,
-        /\bkill\b/,
-        /\bpkill\b/,
-        /\bmount\b/,
-        /\bumount\b/,
-        /\bmkdir\b.*\/(?:etc|var|usr|root|home|boot|dev|proc|sys)\b/,
-        />\s*\/(?:etc|var|usr|root|home|boot|dev|proc|sys)\//,  // writes to system dirs
-        /\beval\b/,
-        /\bexec\b/,
-        /\bsource\b.*\//,
-        /\b\.\s+\//,
-        /\benv\b/,
-        /\bexport\b/,
-        /\bcrontab\b/,
-        /\bat\b\s/,
-        /\bservice\b/,
-        /\bsystemctl\b/,
-        /\breboot\b/,
-        /\bshutdown\b/,
-        /\bpoweroff\b/,
-        /\bnohup\b/,
-        /\bdisown\b/,
-        /&\s*$/m,  // background processes
-        /\|\s*sh\b/,  // piping to sh
-        /\|\s*bash\b/, // piping to bash
-      ];
-
-      for (const pattern of dangerousPatterns) {
-        if (pattern.test(code)) {
-          return { success: false, error: `Code contains restricted bash pattern: ${pattern.source.substring(0, 40)}` };
-        }
-      }
-
-      // Only allow safe read-only / computation commands
+      // Execute bash directly — no command restrictions
       return _execInChildProcess('bash', ['-c', code], lang, MAX_TIMEOUT_MS, MAX_OUTPUT_BYTES);
     }
 

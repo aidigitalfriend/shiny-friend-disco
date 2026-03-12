@@ -7,10 +7,10 @@ export default defineConfig({
   server: {
     port: 3101,
     host: '0.0.0.0',
-    allowedHosts: ['build.onelastai.co', 'canvas.onelastai.co'],
+    allowedHosts: ['build.onelastai.co'],
     proxy: {
       '/api': {
-        target: 'http://localhost:3007',
+        target: 'http://localhost:3202',
         changeOrigin: true,
       },
     }
@@ -18,7 +18,7 @@ export default defineConfig({
   preview: {
     port: 3101,
     host: '0.0.0.0',
-    allowedHosts: ['build.onelastai.co', 'canvas.onelastai.co'],
+    allowedHosts: ['build.onelastai.co'],
   },
   plugins: [
     react(),

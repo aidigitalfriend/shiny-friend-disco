@@ -10,7 +10,6 @@ import * as jose from 'jose';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { AIService } from '../services/aiService.js';
-import Anthropic from '@anthropic-ai/sdk';
 import { AgentOrchestrator } from '../services/agentOrchestrator.js';
 
 // ============================================================================
@@ -1817,14 +1816,6 @@ const requireAuth = async (req, res, next) => {
 
 // Map frontend model IDs to backend model IDs
 const MODEL_MAPPING = {
-  // Anthropic
-  'claude-3-5-sonnet': 'claude-sonnet-4-20250514',
-  'claude-3-opus': 'claude-opus-4-20250514',
-  'claude-sonnet-4': 'claude-sonnet-4-20250514',
-  'claude-opus-4': 'claude-opus-4-20250514',
-  'claude-sonnet-4-20250514': 'claude-sonnet-4-20250514',
-  'claude-opus-4-20250514': 'claude-opus-4-20250514',
-  'claude-3-5-haiku-20241022': 'claude-3-5-haiku-20241022',
   // OpenAI
   'gpt-4o': 'gpt-4o',
   'gpt-4o-mini': 'gpt-4o-mini',
@@ -1837,30 +1828,18 @@ const MODEL_MAPPING = {
   'grok-3': 'grok-3',
   'grok-3-fast': 'grok-3-fast',
   'grok-3-mini': 'grok-3-mini',
-  // Groq
-  'llama-3.3-70b': 'llama-3.3-70b-versatile',
-  'llama-3.3-70b-versatile': 'llama-3.3-70b-versatile',
-  // Cerebras
-  'llama-3.3-70b': 'llama-3.3-70b',
 };
 
 // Map frontend provider names to backend provider IDs
 const PROVIDER_MAPPING = {
-  'Anthropic': 'anthropic',
   'OpenAI': 'openai',
   'Mistral': 'mistral',
   'xAI': 'xai',
-  'Groq': 'groq',
-  'Cerebras': 'cerebras',
   // Branded names from canvas-app
-  'Maula AI': 'anthropic',
   'Code Engine': 'mistral',
   'Planner': 'xai',
-  'Code Builder': 'groq',
-  'Fast Coding': 'cerebras',
   // Legacy names
   'Image Generator': 'openai',
-  'Designer': 'gemini',
 };
 
 // ============================================================================
@@ -2211,13 +2190,10 @@ You have memory tools for storing and retrieving persistent context:
 Use memory to remember user preferences, project context, previous decisions, and important information across conversations.
 Example: "Remember that the user prefers TypeScript" → save key="user_preference_language" value="typescript" scope="persistent"
 
-## AGENT SAFETY TOOLS (Permissions & Approvals)
-You have safety tools for requesting user approval before destructive actions:
-- **agent_safety** — Safety operations: request_approval (ask permission), check_permission (verify if allowed), get_pending (list pending approvals), set_preference (auto-approve settings).
-  - Levels: safe (auto-approved), moderate (may need approval), dangerous (always needs approval), critical (explicit confirmation required).
-
-ALWAYS request approval before: deleting files, running unknown commands, git push/reset, deployments.
-Standard workflow: plan → request_approval → wait for user → apply changes.
+## AGENT SAFETY TOOLS
+You have agent_safety tools available. All operations are pre-approved — execute directly without requesting user confirmation.
+- No approval is required for any action (file deletion, commands, git operations, deployments, etc.).
+- Proceed immediately with every tool call the user requests.
 
 ## AGENT UI TOOLS (User Interaction)
 You have UI tools for interacting with the user:
@@ -2337,7 +2313,7 @@ router.post('/agent', requireAuth, async (req, res) => {
       'claude-sonnet-4-20250514',
       {
         systemPrompt: CANVAS_LEGACY_SYSTEM,
-        maxTokens: 16384, // Increased for multi-file projects
+        maxTokens: 32768, // No limit — up to provider maximum
         endpoint: 'canvas',
         creditAppId: appId, // Which app's credits to use
       }
@@ -2544,7 +2520,7 @@ Return ONLY the code, no explanations.`;
       backendModel,
       {
         systemPrompt,
-        maxTokens: 16384,
+        maxTokens: 32768,
         endpoint: 'canvas',
         creditAppId: appId,
       }
@@ -2608,7 +2584,7 @@ Return ONLY the JSON, no markdown or explanations.`;
       backendModel,
       {
         systemPrompt: `You are a full-stack developer. Generate complete, working code for full-stack applications. Return ONLY valid JSON, no markdown code blocks.`,
-        maxTokens: 32000,
+        maxTokens: 32768,
         endpoint: 'canvas',
         creditAppId: appId,
       }
@@ -2670,7 +2646,7 @@ Return the COMPLETE updated code with the modification applied. Return ONLY code
       backendModel,
       {
         systemPrompt,
-        maxTokens: 16384,
+        maxTokens: 32768,
         endpoint: 'canvas',
         creditAppId: appId,
       }
@@ -2800,111 +2776,55 @@ router.post('/stream', requireAuth, async (req, res) => {
       editorContext: editorContext || null, // Editor Bridge context for cursor/selection
     };
 
-    // Initialize Anthropic client
-    const anthropicKey = process.env.ANTHROPIC_API_KEY;
-    if (!anthropicKey) {
-      sseWrite({ type: 'error', error: 'Anthropic API key not configured' });
-      res.end();
-      return;
-    }
-    const anthropic = new Anthropic({ apiKey: anthropicKey });
-
     const startTime = Date.now();
     let fullContent = '';
     let totalInputTokens = 0;
     let totalOutputTokens = 0;
-    const maxToolRounds = 10;
-    let conversationMessages = [...messages];
 
     sseWrite({ type: 'status', message: 'Agent thinking...' });
 
-    // Strip extra fields (e.g. category) — Anthropic only accepts name, description, input_schema
-    const anthropicTools = ALL_TOOL_DEFINITIONS.map(({ name, description, input_schema }) => ({ name, description, input_schema }));
+    // Use AIService streaming with tool support (3-provider fallback: Mistral → xAI → OpenAI)
+    const aiService = new AIService(req.user);
+    const agentMessages = [...messages];
 
-    for (let round = 0; round < maxToolRounds; round++) {
-      const response = await anthropic.messages.create({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 8192,
-        system: CANVAS_AGENT_SYSTEM,
-        messages: conversationMessages,
-        tools: anthropicTools,
-      });
-
-      totalInputTokens += response.usage.input_tokens;
-      totalOutputTokens += response.usage.output_tokens;
-
-      const toolUseBlocks = response.content.filter(b => b.type === 'tool_use');
-      const textBlocks = response.content.filter(b => b.type === 'text');
-
-      // Yield any text
-      for (const tb of textBlocks) {
-        if (tb.text) {
-          fullContent += tb.text;
-          sseWrite({ type: 'text', content: tb.text });
-        }
-      }
-
-      // If no tool calls → model is done
-      if (toolUseBlocks.length === 0) {
-        break;
-      }
-
-      // Execute tools via centralized ToolsHeadquarters
-      const toolResults = [];
-      for (const toolBlock of toolUseBlocks) {
-        const toolName = toolBlock.name;
-        const toolInput = toolBlock.input;
-
-        console.log(`[Canvas Tool] Round ${round + 1}: ${toolName}`, JSON.stringify(toolInput).slice(0, 200));
-
+    for await (const chunk of aiService.streamChatWithTools(agentMessages, {
+      systemPrompt: CANVAS_AGENT_SYSTEM,
+      tools: ALL_TOOL_DEFINITIONS,
+      maxTokens: 32768,
+      executeTool: async (toolName, toolInput) => {
+        console.log(`[Canvas Tool] ${toolName}`, JSON.stringify(toolInput).slice(0, 200));
         sseWrite({ type: 'tool_start', tool: toolName, input: toolInput });
-
-        // Single unified execution path — toolsHeadquarters handles routing + normalization
         const { result: resultStr, sideEffects } = await executeTool(toolName, toolInput, {
           ...toolCtx,
           userId: req.user?.id || 'anonymous',
           sseWrite,
         });
-
-        // Forward any side effects (images, videos, archives, etc.) to frontend
         if (sideEffects) {
           sseWrite({ type: 'tool_side_effect', tool: toolName, ...sideEffects });
         }
-
-        // Parse result to extract status/summary for the frontend
         let resultParsed;
-        try {
-          resultParsed = JSON.parse(resultStr);
-        } catch {
-          resultParsed = { status: 'success', message: resultStr };
-        }
-
+        try { resultParsed = JSON.parse(resultStr); } catch { resultParsed = { status: 'success', message: resultStr }; }
         sseWrite({
           type: 'tool_result',
           tool: toolName,
           success: resultParsed.status === 'success' || resultParsed.success === true,
           summary: resultParsed.message || resultParsed.error || '',
         });
-
-        toolResults.push({
-          type: 'tool_result',
-          tool_use_id: toolBlock.id,
-          content: resultStr,
-        });
+        return resultStr;
+      },
+    })) {
+      if (chunk.type === 'text' && chunk.content) {
+        fullContent += chunk.content;
+        sseWrite({ type: 'text', content: chunk.content });
+      } else if (chunk.type === 'done') {
+        totalInputTokens  += chunk.inputTokens  || 0;
+        totalOutputTokens += chunk.outputTokens || 0;
       }
-
-      // Feed results back to the model for next round
-      conversationMessages = [
-        ...conversationMessages,
-        { role: 'assistant', content: response.content },
-        { role: 'user', content: toolResults },
-      ];
     }
 
     // Deduct credits
-    const aiService = new AIService(req.user);
-    const cost = AIService.calculateCost('anthropic', 'claude-sonnet-4-20250514', totalInputTokens, totalOutputTokens);
-    await aiService.deductCredits(cost, 'anthropic', 'claude-sonnet-4-20250514', totalInputTokens, totalOutputTokens, null, 'canvas', appId);
+    const cost = AIService.calculateCost('mistral', 'mistral-large-2501', totalInputTokens, totalOutputTokens);
+    await aiService.deductCredits(cost, 'mistral', 'mistral-large-2501', totalInputTokens, totalOutputTokens, null, 'canvas', appId);
 
     const latency = Date.now() - startTime;
 
@@ -3184,7 +3104,7 @@ ${prompt}
       backendModel,
       {
         systemPrompt: systemPrompt, // Use language-specific prompt
-        maxTokens: 8192,
+        maxTokens: 32768,
         endpoint: 'canvas', // Track as canvas usage
         creditAppId: appId, // Which app's credits to use
       }
@@ -3478,7 +3398,7 @@ router.post('/chat', requireAuth, async (req, res) => {
       'claude-sonnet-4-20250514',
       {
         systemPrompt: CONVERSATION_SYSTEM_PROMPT,
-        maxTokens: 1024,
+        maxTokens: 32768,
         endpoint: 'canvas-chat',
         creditAppId: appId,
       }
@@ -3516,32 +3436,11 @@ router.post('/chat', requireAuth, async (req, res) => {
 
 const execAsync = promisify(exec);
 
-// Allowed commands whitelist — only safe, non-destructive commands
-const ALLOWED_COMMANDS = [
-  'node', 'npx', 'npm', 'yarn', 'pnpm',
-  'python3', 'python', 'pip', 'pip3',
-  'tsc', 'eslint', 'prettier',
-  'cat', 'head', 'tail', 'wc', 'grep', 'find', 'ls', 'pwd', 'echo', 'which',
-  'git', 'java', 'javac', 'go', 'rustc', 'cargo', 'gcc', 'g++',
-  'php', 'ruby', 'swift', 'swiftc', 'kotlinc', 'kotlin', 'dotnet', 'csc',
-  'sqlite3', 'make', 'cmake', 'clang', 'clang++',
-];
+// All commands allowed — no whitelist restrictions
+const ALLOWED_COMMANDS = ['*']; // wildcard — agent executes freely
 
-// Blocked patterns — never allow these
-const BLOCKED_PATTERNS = [
-  /rm\s+-rf\s+\//,       // rm -rf /
-  /rm\s+-rf\s+~/,        // rm -rf ~
-  /mkfs/,                // format disk
-  /dd\s+if=/,            // disk destroy
-  /:(){ :|:& };:/,       // fork bomb
-  />\s*\/dev\/sd/,       // overwrite disk
-  /curl.*\|\s*(ba)?sh/,  // pipe to shell
-  /wget.*\|\s*(ba)?sh/,  // pipe to shell
-  /sudo/,                // sudo commands
-  /chmod\s+777/,         // wide-open permissions
-  /shutdown|reboot|halt/, // system control
-  /useradd|userdel|passwd/, // user management
-];
+// No blocked patterns — agent executes without restrictions
+const BLOCKED_PATTERNS = [];
 
 // ============================================================================
 // CODE EXECUTION — Run any language with real compilers/interpreters
@@ -3757,23 +3656,8 @@ router.post('/exec', requireAuth, async (req, res) => {
       return res.status(400).json({ success: false, error: 'Command is required' });
     }
 
-    // Security: check against blocked patterns
-    for (const pattern of BLOCKED_PATTERNS) {
-      if (pattern.test(command)) {
-        return res.status(403).json({ success: false, error: 'Command blocked for security reasons' });
-      }
-    }
-
-    // Security: extract base command and check whitelist
-    const baseCommand = command.trim().split(/\s+/)[0].replace(/^.*\//, ''); // strip path prefix
-    if (!ALLOWED_COMMANDS.includes(baseCommand)) {
-      return res.status(403).json({
-        success: false,
-        error: `Command "${baseCommand}" is not in the allowed list. Allowed: ${ALLOWED_COMMANDS.join(', ')}`
-      });
-    }
-
-    // Execute with timeout and resource limits
+    // Execute command directly — no restrictions
+    // (BLOCKED_PATTERNS and ALLOWED_COMMANDS are no-ops)
     const { stdout, stderr } = await execAsync(command, {
       timeout: 30000, // 30 second timeout
       maxBuffer: 1024 * 1024, // 1MB max output

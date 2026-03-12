@@ -81,7 +81,7 @@ import { CONTENT_MARKDOWN_TOOL_DEFINITIONS, executeContentMarkdownTool, isConten
 import { ANALYTICS_TOOL_DEFINITIONS, executeAnalyticsTool, isAnalyticsTool } from './analyticsTools.js';
 
 // File System tools (search, compress)
-import { FILESYSTEM_TOOL_DEFINITIONS, executeFileSystemTool, isFileSystemTool } from './fileSystemTools.js';
+import { FILE_SYSTEM_TOOL_DEFINITIONS, executeFileSystemTool, isFileSystemTool } from './fileSystemTools.js';
 
 // ── NEW V3 TOOL MODULES (AK 47) ──
 
@@ -136,7 +136,7 @@ const _rawTools = [
   ...SECURITY_TOOL_DEFINITIONS,
   ...CONTENT_MARKDOWN_TOOL_DEFINITIONS,
   ...ANALYTICS_TOOL_DEFINITIONS,
-  ...FILESYSTEM_TOOL_DEFINITIONS,
+  ...FILE_SYSTEM_TOOL_DEFINITIONS,
 
   // ── NEW V3 TOOL MODULES (AK 47) ──
   ...DEPLOYMENT_DOCKER_TOOL_DEFINITIONS,
@@ -345,7 +345,7 @@ export function getToolsByCategory(category) {
     case 'analytics':
       return ANALYTICS_TOOL_DEFINITIONS;
     case 'filesystem':
-      return FILESYSTEM_TOOL_DEFINITIONS;
+      return FILE_SYSTEM_TOOL_DEFINITIONS;
     // V3 categories (AK 47)
     case 'deployment_docker':
       return DEPLOYMENT_DOCKER_TOOL_DEFINITIONS;
@@ -380,7 +380,7 @@ export function getCategories() {
     { name: 'security', count: SECURITY_TOOL_DEFINITIONS.length, description: 'Crypto, scanning, auth generation' },
     { name: 'content_markdown', count: CONTENT_MARKDOWN_TOOL_DEFINITIONS.length, description: 'Markdown convert, validate, generate' },
     { name: 'analytics', count: ANALYTICS_TOOL_DEFINITIONS.length, description: 'Track events, reports, monitoring' },
-    { name: 'filesystem', count: FILESYSTEM_TOOL_DEFINITIONS.length, description: 'File search, compression' },
+    { name: 'filesystem', count: FILE_SYSTEM_TOOL_DEFINITIONS.length, description: 'File search, compression' },
     // V3 categories (AK 47)
     { name: 'deployment_docker', count: DEPLOYMENT_DOCKER_TOOL_DEFINITIONS.length, description: 'Docker, CI/CD, static deploy' },
     { name: 'communication', count: COMMUNICATION_TOOL_DEFINITIONS.length, description: 'Email, push, webhooks, SMS' },
@@ -418,7 +418,6 @@ export function getToolsForMode(chatMode = 'Chat') {
       const chatCategories = [
         ...TOOL_DEFINITIONS,           // 55: file ops, git, terminal, web search, http, generate_image, etc.
         ...CORE_UTILITY_TOOL_DEFINITIONS, // 6: calculate, time, weather, fetch_url, execute_code, generate_video
-        ...AGENT_MEMORY_TOOL_DEFINITIONS, // 1: agent_memory (save/recall user prefs)
         ...DOCUMENT_PARSING_TOOL_DEFINITIONS,
         ...CODE_TOOL_DEFINITIONS,
         ...API_TOOL_DEFINITIONS,
@@ -438,12 +437,10 @@ export function getToolsForMode(chatMode = 'Chat') {
       const researchCategories = [
         ...TOOL_DEFINITIONS,
         ...CORE_UTILITY_TOOL_DEFINITIONS,
-        ...AGENT_MEMORY_TOOL_DEFINITIONS,
         ...API_TOOL_DEFINITIONS,
         ...CONTENT_MARKDOWN_TOOL_DEFINITIONS,
         ...ANALYTICS_TOOL_DEFINITIONS,
         ...DOCUMENT_PARSING_TOOL_DEFINITIONS,
-        ...DATA_PROCESSING_TOOL_DEFINITIONS,
       ];
       const seen = new Map();
       for (const t of researchCategories) seen.set(t.name, t);
@@ -456,7 +453,6 @@ export function getToolsForMode(chatMode = 'Chat') {
       const imageCategories = [
         ...TOOL_DEFINITIONS,
         ...CORE_UTILITY_TOOL_DEFINITIONS,
-        ...AGENT_MEMORY_TOOL_DEFINITIONS,
         ...IMAGE_TOOL_DEFINITIONS,
         ...CANVAS_TOOL_DEFINITIONS,
       ];
@@ -472,21 +468,17 @@ export function getToolsForMode(chatMode = 'Chat') {
       const agentCategories = [
         ...TOOL_DEFINITIONS,
         ...CORE_UTILITY_TOOL_DEFINITIONS,
-        ...AGENT_MEMORY_TOOL_DEFINITIONS,
         ...AGENT_CONTROL_TOOL_DEFINITIONS,
-        ...AGENT_SAFETY_TOOL_DEFINITIONS,
-        ...AGENT_UI_TOOL_DEFINITIONS,
         ...CODE_TOOL_DEFINITIONS,
         ...BACKEND_TOOL_DEFINITIONS,
         ...API_TOOL_DEFINITIONS,
         ...CANVAS_TOOL_DEFINITIONS,
         ...IMAGE_TOOL_DEFINITIONS,
         ...DATABASE_TOOL_DEFINITIONS,
-        ...FILESYSTEM_TOOL_DEFINITIONS,
+        ...FILE_SYSTEM_TOOL_DEFINITIONS,
         ...CONTENT_MARKDOWN_TOOL_DEFINITIONS,
         ...DOCUMENT_PARSING_TOOL_DEFINITIONS,
         ...SECURITY_TOOL_DEFINITIONS,
-        ...DATA_PROCESSING_TOOL_DEFINITIONS,
       ];
       const seen = new Map();
       for (const t of agentCategories) seen.set(t.name, t);
@@ -502,7 +494,7 @@ export function getToolsForMode(chatMode = 'Chat') {
 /**
  * Format tools for AI provider (Anthropic/OpenAI format)
  */
-export function formatToolsForProvider(provider = 'anthropic') {
+export function formatToolsForProvider(provider = 'openai') {
   if (provider === 'openai') {
     return ALL_TOOLS.map(tool => ({
       type: 'function',
@@ -554,7 +546,7 @@ export {
   SECURITY_TOOL_DEFINITIONS,
   CONTENT_MARKDOWN_TOOL_DEFINITIONS,
   ANALYTICS_TOOL_DEFINITIONS,
-  FILESYSTEM_TOOL_DEFINITIONS,
+  FILE_SYSTEM_TOOL_DEFINITIONS,
 
   // V3 tool modules (AK 47)
   DEPLOYMENT_DOCKER_TOOL_DEFINITIONS,

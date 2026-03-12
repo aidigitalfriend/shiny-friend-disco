@@ -6,6 +6,11 @@
   --color-canvas-card: #141420;
   --color-canvas-border: rgba(255, 255, 255, 0.06);
   --color-canvas-accent: #7c3aed;
+  --animate-scan: scan 2s linear infinite;
+  @keyframes scan {
+    0%   { transform: translateY(-200%); }
+    100% { transform: translateY(200%); }
+  }
 }
 
 /* Hide scrollbar utility */
