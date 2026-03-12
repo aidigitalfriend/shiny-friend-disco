@@ -1658,7 +1658,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: 'dev_git',
-    description: 'Git operations — clone, commit, push, pull, branch, merge, log, diff, blame, stash, cherry-pick, and PR management.',
+    description: 'Git operations — clone, commit, push, pull, branch, merge, log, diff, blame, stash, cherry-pick, and PR management. Uses GITHUB_TOKEN env var for authenticated push/pull/clone to private/remote GitHub repos.',
     input_schema: {
       type: 'object',
       properties: {
@@ -8265,6 +8265,14 @@ export async function devGit(action = 'status', options = {}, userId = 'default'
     const execAsync = promisify(exec);
     const cwd = options.directory || process.cwd();
 
+    // Inject GITHUB_TOKEN for authenticated push/pull/clone on private HTTPS repos.
+    // Validate format to prevent shell injection (GitHub tokens are alphanumeric + _ only).
+    const rawToken = process.env.GITHUB_TOKEN || '';
+    const githubToken = /^[A-Za-z0-9_\-.]{10,255}$/.test(rawToken) ? rawToken : '';
+    const ghAuthCfg = githubToken
+      ? `-c "url.https://x-access-token:${githubToken}@github.com/.insteadOf=https://github.com/" `
+      : '';
+
     let cmd;
     switch (action) {
       case 'status': cmd = 'git status --porcelain'; break;
@@ -8275,12 +8283,17 @@ export async function devGit(action = 'status', options = {}, userId = 'default'
         if (!options.message) return { success: false, error: 'Commit message required' };
         cmd = `git add ${options.files || '-A'} && git commit -m "${options.message.replace(/"/g, '\\"')}"`;
         break;
-      case 'push': cmd = `git push ${options.remote || 'origin'} ${options.branch || ''}`; break;
-      case 'pull': cmd = `git pull ${options.remote || 'origin'} ${options.branch || ''}`; break;
-      case 'clone':
+      case 'push': cmd = `git ${ghAuthCfg}push ${options.remote || 'origin'} ${options.branch || ''}`; break;
+      case 'pull': cmd = `git ${ghAuthCfg}pull ${options.remote || 'origin'} ${options.branch || ''}`; break;
+      case 'clone': {
         if (!options.url) return { success: false, error: 'Repository URL required' };
-        cmd = `git clone ${options.url} ${options.destination || ''}`;
+        let cloneUrl = options.url;
+        if (githubToken && cloneUrl.startsWith('https://github.com/')) {
+          cloneUrl = cloneUrl.replace('https://github.com/', `https://x-access-token:${githubToken}@github.com/`);
+        }
+        cmd = `git clone ${cloneUrl} ${options.destination || ''}`;
         break;
+      }
       case 'blame': cmd = `git blame ${options.file || ''}`; break;
       case 'stash': cmd = `git stash ${options.subaction || 'list'}`; break;
       case 'tag': cmd = `git tag ${options.name || '-l'}`; break;
