@@ -1,7 +1,7 @@
 /**
  * CANVAS GENERATION API ROUTES
  * Endpoints for AI-powered canvas content generation
- * Supports: OpenAI, Groq, Cerebras, Mistral, xAI
+ * Supports: Mistral (primary), xAI (secondary), OpenAI (fallback)
  *
  * NEW: /agent-stream endpoint uses real LLM tool calling (no regex parsing)
  *   Backend defines tools → LLM decides → Backend executes → results sent back
@@ -10,7 +10,6 @@
 import express from 'express';
 import { body, validationResult } from 'express-validator';
 import OpenAI from 'openai';
-import Groq from 'groq-sdk';
 import {
   CANVAS_TOOLS,
   CANVAS_SYSTEM_PROMPT,
@@ -25,9 +24,7 @@ import {
   readFilesFromSandbox,
   truncateOutput,
 } from '../lib/canvas-tool-executor.js';
-import { optionalAuth } from '../lib/auth-middleware.js';
 import { getSource } from '../lib/source-utils.js';
-import { orchestrateMultiAgent, getAvailableWorkers } from '../lib/canvas-orchestrator.js';
 import { prisma } from '../lib/prisma.js';
 import { jobQueue, JOB_TYPES } from '../lib/job-queue.js';
 import { randomUUID } from 'crypto';
@@ -37,10 +34,8 @@ import { promises as fs } from 'fs';
 
 const router = express.Router();
 
-// Lazy initialization of AI clients
+// ── AI Clients (lazy init) — Mistral primary, xAI secondary, OpenAI fallback ──
 let openaiClient = null;
-let groqClient = null;
-let cerebrasClient = null;
 let mistralClient = null;
 let xaiClient = null;
 
@@ -49,23 +44,6 @@ function getOpenAIClient() {
     openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   }
   return openaiClient;
-}
-
-function getGroqClient() {
-  if (!groqClient && process.env.GROQ_API_KEY) {
-    groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
-  }
-  return groqClient;
-}
-
-function getCerebrasClient() {
-  if (!cerebrasClient && process.env.CEREBRAS_API_KEY) {
-    cerebrasClient = new OpenAI({
-      apiKey: process.env.CEREBRAS_API_KEY,
-      baseURL: 'https://api.cerebras.ai/v1',
-    });
-  }
-  return cerebrasClient;
 }
 
 function getMistralClient() {
@@ -86,6 +64,15 @@ function getXAIClient() {
     });
   }
   return xaiClient;
+}
+
+function getClient(providerName) {
+  switch (providerName) {
+    case 'mistral': return getMistralClient();
+    case 'xai':     return getXAIClient();
+    case 'openai':  return getOpenAIClient();
+    default: throw new Error(`Unknown provider: ${providerName}`);
+  }
 }
 
 
@@ -118,7 +105,7 @@ router.post(
   // Normalize provider & accept projectFiles alias
   (req, _res, next) => {
     if (req.body?.provider) req.body.provider = req.body.provider.toLowerCase();
-    else req.body.provider = 'openai';
+    else req.body.provider = 'mistral';
     if (!req.body.modelId) req.body.modelId = 'auto';
     // Accept projectFiles (object map) as alias for files (array)
     if (!req.body.files && req.body.projectFiles) {
@@ -136,14 +123,8 @@ router.post(
       .isLength({ min: 1, max: 10000 })
       .withMessage('Prompt must be 1-10000 characters'),
     body('provider')
-      .isIn([
-        'openai',
-        'groq',
-        'cerebras',
-        'mistral',
-        'xai',
-      ])
-      .withMessage('Invalid provider'),
+      .isIn(['mistral', 'xai', 'openai'])
+      .withMessage('Invalid provider — supported: mistral, xai, openai'),
     body('modelId').exists().withMessage('Model ID is required'),
     body('files').optional().isArray(),
     body('framework').optional().isString(),
@@ -252,14 +233,11 @@ router.post(
       // Add current prompt
       conversationMessages.push({ role: 'user', content: prompt });
 
-      // ── Provider Cascade — same as agent chat ──
-      // If one provider fails, try the next one automatically
+      // ── Provider Cascade: Mistral → xAI → OpenAI ──
       const PROVIDER_CASCADE = [
-        { name: 'openai', model: 'gpt-4o' },
-        { name: 'groq', model: 'llama-3.3-70b-versatile' },
         { name: 'mistral', model: 'mistral-large-latest' },
-        { name: 'xai', model: 'grok-2-latest' },
-        { name: 'cerebras', model: 'llama-3.3-70b' },
+        { name: 'xai',     model: 'grok-3-latest' },
+        { name: 'openai',  model: 'gpt-4o' },
       ];
 
       // Start with requested provider, then cascade
@@ -499,186 +477,17 @@ router.post(
   }
 );
 
-// ═══════════════════════════════════════════════════════════════════
-// MULTI-AGENT ORCHESTRATION ENDPOINT
-// ═══════════════════════════════════════════════════════════════════
-
-/**
- * POST /api/canvas/orchestrate-stream
- * ═══════════════════════════════════════════════════════════════════
- * Multi-Agent Orchestration: Manager (Claude) + parallel workers.
- *
- * Same SSE protocol as /agent-stream PLUS:
- *   { manager_token }   — Manager's conversational text
- *   { worker_status }   — Worker lifecycle events
- *
- * Used by canvas-app and canvas-build when multi-agent mode is ON.
- * ═══════════════════════════════════════════════════════════════════
- */
-router.post(
-  '/orchestrate-stream',
-  [
-    body('prompt')
-      .isLength({ min: 1, max: 10000 })
-      .withMessage('Prompt must be 1-10000 characters'),
-  ],
-  async (req, res) => {
-    let sandboxDir = null;
-
-    try {
-      const errors = validationResult(req);
-      if (!errors.isEmpty()) {
-        return res.status(400).json({
-          success: false,
-          error: 'Validation failed',
-          details: errors.array(),
-        });
-      }
-
-      const {
-        prompt,
-        files: projectFiles = [],
-        framework = 'html',
-        editorContext,
-        history = [],
-        agentMode,
-      } = req.body;
-
-      const userId = req.userId;
-      const projectId = req.body.projectId || null;
-      const source = getSource(req) || req.body.source || null;
-
-      console.log(
-        `[Orchestrator] Multi-agent stream: "${prompt.substring(0, 80)}..."`
-      );
-      console.log(
-        `[Orchestrator] Project: ${projectFiles.length} files, framework: ${framework}`
-      );
-
-      // ── SSE setup ──
-      res.setHeader('Content-Type', 'text/event-stream');
-      res.setHeader('Cache-Control', 'no-cache');
-      res.setHeader('Connection', 'keep-alive');
-      res.setHeader('X-Accel-Buffering', 'no');
-      res.flushHeaders();
-
-      const send = (data) => {
-        try {
-          res.write(`data: ${JSON.stringify(data)}\n\n`);
-        } catch { /* stream closed */ }
-      };
-
-      // ── Run orchestrator ──
-      const result = await orchestrateMultiAgent({
-        prompt,
-        projectFiles,
-        framework,
-        history,
-        editorContext,
-        agentMode,
-        userId,
-        projectId,
-        send,
-      });
-
-      // ── Done ──
-      send({
-        done: true,
-        files: result.files,
-        framework: result.framework,
-        totalToolCalls: result.totalToolCalls,
-        orchestrated: true,
-      });
-      res.end();
-
-      // ── Persist results (same as agent-stream) ──
-      try {
-        if (userId && source && result.files.length > 0) {
-          const isBuild = source === 'universal-canvas';
-          const chatEntry = [
-            { role: 'user', content: prompt, timestamp: new Date().toISOString() },
-            {
-              role: 'assistant',
-              content: `[Multi-agent: ${result.totalToolCalls} tool calls across workers]`,
-              timestamp: new Date().toISOString(),
-            },
-          ];
-
-          if (projectId) {
-            if (isBuild) {
-              const existing = await prisma.canvasBuildProject.findUnique({ where: { id: projectId } });
-              if (existing && existing.userId === userId) {
-                await prisma.canvasBuildProject.update({
-                  where: { id: projectId },
-                  data: {
-                    files: result.files || [],
-                    chatHistory: [
-                      ...(Array.isArray(existing.chatHistory) ? existing.chatHistory : []),
-                      ...chatEntry,
-                    ].slice(-100),
-                  },
-                });
-              }
-            } else {
-              const existing = await prisma.canvasProject.findUnique({ where: { id: projectId } });
-              if (existing && existing.userId === userId) {
-                await prisma.canvasProject.update({
-                  where: { id: projectId },
-                  data: {
-                    files: result.files || [],
-                    framework: result.framework || 'html',
-                    pages: [
-                      ...(Array.isArray(existing.pages) ? existing.pages : []),
-                      ...chatEntry,
-                    ].slice(-100),
-                  },
-                });
-              }
-            }
-          }
-        }
-      } catch (persistErr) {
-        console.warn('[Orchestrator] Auto-save failed:', persistErr.message);
-      }
-    } catch (error) {
-      console.error('[Orchestrator] Error:', error);
-      try {
-        res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-        res.end();
-      } catch { /* already closed */ }
-    }
-  }
-);
-
-/**
- * GET /api/canvas/workers
- * Returns available multi-agent workers and their status
- */
-router.get('/workers', (req, res) => {
-  const workers = getAvailableWorkers();
-  const managerAvailable = !!process.env.OPENAI_API_KEY;
-
-  res.json({
-    success: true,
-    orchestration: {
-      available: managerAvailable,
-      manager: {
-        provider: 'openai',
-        model: 'gpt-4o',
-        role: 'Project Manager — plans, delegates, reports',
-        available: managerAvailable,
-      },
-      workers,
-    },
-  });
-});
+// (multi-agent orchestration removed — single-agent, single source of truth)
+// /orchestrate-stream is gone; callers should use /agent-stream instead.
 
 // ═══════════════════════════════════════════════════════════════════
 // STREAMING HELPER — OpenAI-compatible tool calling stream
+// Single source of truth: all providers use getClient(providerName)
 // ═══════════════════════════════════════════════════════════════════
 
 /**
- * Stream from OpenAI-compatible providers with function calling support.
+ * Stream from any configured provider with function calling support.
+ * Providers share one code path via the OpenAI-compatible SDK.
  */
 async function streamOpenAIWithTools(
   providerName,
@@ -687,27 +496,8 @@ async function streamOpenAIWithTools(
   messages,
   send
 ) {
-  let client;
-  switch (providerName) {
-    case 'openai':
-      client = getOpenAIClient();
-      break;
-    case 'groq':
-      client = getGroqClient();
-      break;
-    case 'cerebras':
-      client = getCerebrasClient();
-      break;
-    case 'mistral':
-      client = getMistralClient();
-      break;
-    case 'xai':
-      client = getXAIClient();
-      break;
-    default:
-      throw new Error(`Unknown provider: ${providerName}`);
-  }
-  if (!client) throw new Error(`${providerName} not configured`);
+  const client = getClient(providerName);
+  if (!client) throw new Error(`${providerName} not configured — check API key`);
 
   const tools = getCanvasToolsForOpenAI();
 
@@ -803,11 +593,9 @@ function formatToolName(name) {
  */
 router.get('/status', (req, res) => {
   const providers = {
-    openai: !!process.env.OPENAI_API_KEY,
-    groq: !!process.env.GROQ_API_KEY,
-    cerebras: !!process.env.CEREBRAS_API_KEY,
     mistral: !!process.env.MISTRAL_API_KEY,
-    xai: !!process.env.XAI_API_KEY,
+    xai:     !!process.env.XAI_API_KEY,
+    openai:  !!process.env.OPENAI_API_KEY,
   };
 
   const activeProviders = Object.entries(providers)
@@ -817,19 +605,14 @@ router.get('/status', (req, res) => {
   res.json({
     success: true,
     status: 'operational',
+    cascade: ['mistral', 'xai', 'openai'],
     capabilities: {
       providers,
       activeProviders,
-      supportedProviders: [
-        'openai',
-        'groq',
-        'cerebras',
-        'mistral',
-        'xai',
-      ],
-      maxPromptLength: 5000,
-      maxCodeLength: 8000,
+      supportedProviders: ['mistral', 'xai', 'openai'],
+      maxPromptLength: 10000,
       streaming: true,
+      toolCalling: true,
     },
   });
 });
@@ -868,218 +651,75 @@ function cleanCode(text) {
     .trim();
 }
 
-// Generate with Groq (fast inference)
-async function generateWithGroq(prompt, modelId, currentCode, history) {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
-    // Return a mock response when API key is not configured
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generated App - Groq API Key Not Configured</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-</head>
-<body class="bg-gray-50 min-h-screen flex items-center justify-center">
-    <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden">
-        <div class="p-8">
-            <div class="text-center">
-                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-orange-100">
-                    <svg class="h-6 w-6 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                </div>
-                <h3 class="mt-4 text-lg font-medium text-gray-900">Model not available</h3>
-                <p class="mt-2 text-sm text-gray-500">
-                    Technical issue occurred. Please try again later.
-                </p>
-                <div class="mt-4 text-xs text-gray-400">
-                    Prompt: ${prompt}
-                </div>
-            </div>
-        </div>
-    </div>
-</body>
-</html>`;
+// ── Shared generate helper (all providers use same OpenAI-compatible SDK) ──
+async function generateWithProvider(providerName, modelId, prompt, currentCode, history) {
+  const DEFAULT_MODELS = {
+    mistral: 'mistral-large-latest',
+    xai:     'grok-3-latest',
+    openai:  'gpt-4o',
+  };
+  const client = getClient(providerName);
+  if (!client) throw new Error(`${providerName} not configured — check API key`);
+
+  const messages = [{ role: 'system', content: SYSTEM_INSTRUCTION }];
+  if (currentCode) messages.push({ role: 'user', content: `Current code:\n${currentCode}` });
+  if (history?.length > 0) {
+    history.forEach((msg) =>
+      messages.push({ role: msg.role === 'user' ? 'user' : 'assistant', content: msg.text })
+    );
   }
-
-  const groq = new Groq({ apiKey });
-
-  const messages = [
-    { role: 'system', content: SYSTEM_INSTRUCTION },
-  ];
-
-  if (currentCode) {
-    messages.push({ role: 'user', content: `Current code:\n${currentCode}` });
-  }
-
-  if (history && history.length > 0) {
-    history.forEach((msg) => {
-      messages.push({
-        role: msg.role === 'user' ? 'user' : 'assistant',
-        content: msg.text,
-      });
-    });
-  }
-
   messages.push({ role: 'user', content: prompt });
 
-  try {
-    const completion = await groq.chat.completions.create({
-      model: modelId || 'llama3-70b-8192',
-      messages,
-      temperature: 0.7,
-      max_tokens: 4096,
-    });
+  const completion = await client.chat.completions.create({
+    model: modelId || DEFAULT_MODELS[providerName],
+    messages,
+    temperature: 0.7,
+    max_tokens: 4096,
+  });
 
-    let generatedCode = completion.choices[0]?.message?.content || '';
-
-    // Clean the code
-    generatedCode = cleanCode(generatedCode);
-
-    // Ensure it's valid HTML
-    if (!generatedCode.includes('<html') && !generatedCode.includes('<!DOCTYPE')) {
-      generatedCode = `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generated App</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-</head>
-<body>
-    ${generatedCode}
-</body>
-</html>`;
-    }
-
-    return generatedCode;
-  } catch (error) {
-    console.error('Groq generation error:', error);
-    throw new Error(`Groq generation failed: ${error.message}`);
+  let code = cleanCode(completion.choices[0]?.message?.content || '');
+  if (!code.includes('<html') && !code.includes('<!DOCTYPE')) {
+    code = `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Generated App</title>\n  <script src="https://cdn.tailwindcss.com"></script>\n  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>\n</head>\n<body>\n  ${code}\n</body>\n</html>`;
   }
+  return code;
 }
 
-// Generate with OpenAI
-async function generateWithOpenAI(prompt, modelId, currentCode, history) {
-  const client = getOpenAIClient();
-  if (!client) {
-    throw new Error('OpenAI API key not configured');
-  }
-
-  const messages = [
-    { role: 'system', content: SYSTEM_INSTRUCTION },
-  ];
-
-  if (currentCode) {
-    messages.push({ role: 'user', content: `Current code:\n${currentCode}` });
-  }
-
-  if (history && history.length > 0) {
-    history.forEach((msg) => {
-      messages.push({
-        role: msg.role === 'user' ? 'user' : 'assistant',
-        content: msg.text,
-      });
-    });
-  }
-
-  messages.push({ role: 'user', content: prompt });
-
-  try {
-    const completion = await client.chat.completions.create({
-      model: modelId || 'gpt-4o',
-      messages,
-      temperature: 0.7,
-      max_tokens: 4096,
-    });
-
-    let generatedCode = completion.choices[0]?.message?.content || '';
-    generatedCode = cleanCode(generatedCode);
-
-    // Ensure it's valid HTML
-    if (!generatedCode.includes('<html') && !generatedCode.includes('<!DOCTYPE')) {
-      generatedCode = `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generated App</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-</head>
-<body>
-    ${generatedCode}
-</body>
-</html>`;
-    }
-
-    return generatedCode;
-  } catch (error) {
-    console.error('OpenAI generation error:', error);
-    throw new Error(`OpenAI generation failed: ${error.message}`);
-  }
-}
-
-// Main generation endpoint
+// Main generation endpoint — cascade: Mistral → xAI → OpenAI
 router.post('/generate', async (req, res) => {
   try {
-    const { prompt, modelId, currentCode, history, provider } = req.body;
-
+    const { prompt, modelId, currentCode, history } = req.body;
     if (!prompt) {
-      return res.status(400).json({
-        success: false,
-        message: 'Prompt is required',
-      });
+      return res.status(400).json({ success: false, message: 'Prompt is required' });
     }
 
+    const CASCADE = ['mistral', 'xai', 'openai'];
     let generatedCode;
+    let usedProvider;
+    let lastErr;
 
-    // Provider priority: Groq → OpenAI
-    const targetProvider = provider || 'groq';
-
-    try {
-      switch (targetProvider) {
-        case 'groq':
-          generatedCode = await generateWithGroq(prompt, modelId, currentCode, history);
-          break;
-        case 'openai':
-          generatedCode = await generateWithOpenAI(prompt, modelId, currentCode, history);
-          break;
-        default:
-          // Fallback cascade: Groq → OpenAI
-          try {
-            generatedCode = await generateWithGroq(prompt, modelId, currentCode, history);
-          } catch (groqError) {
-            console.warn('Groq failed, trying OpenAI:', groqError.message);
-            generatedCode = await generateWithOpenAI(prompt, modelId, currentCode, history);
-          }
+    for (const p of CASCADE) {
+      try {
+        generatedCode = await generateWithProvider(p, modelId, prompt, currentCode, history);
+        usedProvider = p;
+        break;
+      } catch (err) {
+        console.warn(`[/generate] ${p} failed:`, err.message);
+        lastErr = err;
       }
-    } catch (error) {
-      console.error('All providers failed:', error);
+    }
+
+    if (!generatedCode) {
       return res.status(500).json({
         success: false,
         message: 'All AI providers failed. Please try again later.',
-        error: error.message,
+        error: lastErr?.message,
       });
     }
 
-    res.json({
-      success: true,
-      code: generatedCode,
-      provider: targetProvider,
-    });
-
+    res.json({ success: true, code: generatedCode, provider: usedProvider });
   } catch (error) {
     console.error('Canvas generation error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Failed to generate canvas code',
-      error: error.message,
-    });
+    res.status(500).json({ success: false, message: 'Failed to generate canvas code', error: error.message });
   }
 });
 
@@ -1191,7 +831,7 @@ router.post('/exec', async (req, res) => {
 /**
  * GET /api/canvas/builds/:projectId — List builds for a canvas-build project
  */
-router.get('/builds/:projectId', optionalAuth, async (req, res) => {
+router.get('/builds/:projectId', async (req, res) => {
   try {
     const builds = await prisma.canvasBuild.findMany({
       where: { buildProjectId: req.params.projectId },
@@ -1317,7 +957,7 @@ router.post('/builds', async (req, res) => {
 /**
  * GET /api/canvas/builds/:buildId/status — Get build status
  */
-router.get('/builds/:buildId/status', optionalAuth, async (req, res) => {
+router.get('/builds/:buildId/status', async (req, res) => {
   try {
     const build = await prisma.canvasBuild.findUnique({
       where: { id: req.params.buildId },
@@ -1348,7 +988,7 @@ router.get('/builds/:buildId/status', optionalAuth, async (req, res) => {
 /**
  * GET /api/canvas/builds/:buildId/logs — Get/stream build logs
  */
-router.get('/builds/:buildId/logs', optionalAuth, async (req, res) => {
+router.get('/builds/:buildId/logs', async (req, res) => {
   try {
     const build = await prisma.canvasBuild.findUnique({
       where: { id: req.params.buildId },
