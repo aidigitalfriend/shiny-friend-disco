@@ -69,7 +69,15 @@ interface DatabasePanelProps {
   className?: string;
 }
 
-type Tab = 'overview' | 'migrations' | 'backups' | 'tables';
+type Tab = 'overview' | 'migrations' | 'backups' | 'tables' | 'query';
+
+interface QueryResult {
+  columns: string[];
+  rows: Record<string, unknown>[];
+  rowCount: number;
+  executionTime?: number;
+  error?: string;
+}
 
 const STATUS_STYLES: Record<string, { icon: React.ReactNode; color: string }> = {
   provisioning: { icon: <Loader2 size={14} className="animate-spin" />, color: 'text-amber-400 bg-amber-500/10' },
@@ -90,6 +98,9 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [showProvision, setShowProvision] = useState(false);
+  const [queryText, setQueryText] = useState('SELECT * FROM information_schema.tables LIMIT 10;');
+  const [queryResult, setQueryResult] = useState<QueryResult | null>(null);
+  const [queryLoading, setQueryLoading] = useState(false);
 
   const api = useCallback(async (path: string, opts?: RequestInit) => {
     const res = await fetch(`/api/database${path}`, {
@@ -186,6 +197,32 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
     } catch {} finally { setActionLoading(null); }
   };
 
+  const runQuery = async () => {
+    if (!queryText.trim()) return;
+    setQueryLoading(true);
+    setQueryResult(null);
+    try {
+      const d = await api(`/${projectId}/query`, {
+        method: 'POST',
+        body: JSON.stringify({ sql: queryText }),
+      });
+      if (d.success) {
+        setQueryResult({
+          columns: d.columns || [],
+          rows: d.rows || [],
+          rowCount: d.rowCount ?? 0,
+          executionTime: d.executionTime,
+        });
+      } else {
+        setQueryResult({ columns: [], rows: [], rowCount: 0, error: d.error || d.message || 'Query failed' });
+      }
+    } catch (e: any) {
+      setQueryResult({ columns: [], rows: [], rowCount: 0, error: e.message || 'Query error' });
+    } finally {
+      setQueryLoading(false);
+    }
+  };
+
   const copyConnectionUrl = () => {
     if (db?.connectionUrl) {
       navigator.clipboard.writeText(db.connectionUrl);
@@ -269,12 +306,12 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-white/5">
-        {(['overview', 'migrations', 'backups', 'tables'] as Tab[]).map(t => (
+      <div className="flex border-b border-white/5 overflow-x-auto scrollbar-hide">
+        {(['overview', 'query', 'tables', 'migrations', 'backups'] as Tab[]).map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`flex-1 py-2 text-[11px] transition-colors border-b-2 ${
+            className={`shrink-0 px-3 py-2 text-[11px] transition-colors border-b-2 ${
               tab === t
                 ? 'text-violet-400 border-violet-500'
                 : 'text-zinc-500 border-transparent hover:text-zinc-300'
@@ -431,8 +468,129 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
                       {t.rowCount.toLocaleString()} rows · {formatSize(t.sizeBytes)}
                     </p>
                   </div>
+                  <button
+                    onClick={() => { setTab('query'); setQueryText(`SELECT * FROM "${t.name}" LIMIT 25;`); }}
+                    className="p-1 rounded hover:bg-white/[0.08] text-zinc-600 hover:text-cyan-400 transition-colors"
+                    title="Query this table"
+                  >
+                    <Play size={11} />
+                  </button>
                 </motion.div>
               ))
+            )}
+          </div>
+        )}
+
+        {/* Query Runner Tab */}
+        {tab === 'query' && (
+          <div className="flex flex-col gap-3 h-full">
+            {/* SQL Editor */}
+            <div className="relative">
+              <textarea
+                value={queryText}
+                onChange={(e) => setQueryText(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    runQuery();
+                  }
+                }}
+                spellCheck={false}
+                rows={5}
+                placeholder="SELECT * FROM users LIMIT 10;"
+                className="w-full bg-black/40 border border-white/[0.08] rounded-lg px-3 py-2 text-[11px] font-mono text-emerald-300 placeholder-zinc-700 outline-none focus:border-violet-500/40 resize-none leading-relaxed"
+              />
+              <div className="absolute bottom-2 right-2 flex items-center gap-1.5">
+                <span className="text-[9px] text-zinc-600">⌘↵ Run</span>
+                <button
+                  onClick={runQuery}
+                  disabled={queryLoading || !queryText.trim()}
+                  className="flex items-center gap-1 px-2 py-0.5 bg-violet-600 hover:bg-violet-500 disabled:opacity-40 rounded text-[10px] text-white transition-colors"
+                >
+                  {queryLoading ? <Loader2 size={10} className="animate-spin" /> : <Play size={10} />}
+                  Run
+                </button>
+              </div>
+            </div>
+
+            {/* Quick SQL buttons */}
+            <div className="flex gap-1 flex-wrap">
+              {[
+                'SELECT * FROM information_schema.tables WHERE table_schema = \'public\';',
+                'SHOW TABLES;',
+                'SELECT version();',
+              ].map((q) => (
+                <button
+                  key={q}
+                  onClick={() => setQueryText(q)}
+                  className="px-2 py-0.5 bg-white/[0.04] hover:bg-violet-500/10 border border-white/[0.06] hover:border-violet-500/20 rounded text-[9px] text-zinc-400 hover:text-violet-300 font-mono transition-colors truncate max-w-[120px]"
+                  title={q}
+                >
+                  {q.slice(0, 18)}…
+                </button>
+              ))}
+            </div>
+
+            {/* Results */}
+            {queryLoading && (
+              <div className="flex items-center gap-2 text-xs text-zinc-400 py-4 justify-center">
+                <Loader2 size={14} className="animate-spin" /> Executing…
+              </div>
+            )}
+
+            {queryResult && !queryLoading && (
+              <div className="flex-1 overflow-hidden flex flex-col">
+                {queryResult.error ? (
+                  <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-xs text-red-400">
+                    <AlertTriangle size={12} className="inline mr-1.5" />
+                    {queryResult.error}
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] text-zinc-500">
+                        {queryResult.rowCount} row{queryResult.rowCount !== 1 ? 's' : ''}
+                        {queryResult.executionTime != null && ` · ${queryResult.executionTime}ms`}
+                      </span>
+                      <button
+                        onClick={() => {
+                          const csv = [queryResult.columns.join(','), ...queryResult.rows.map(r => queryResult.columns.map(c => JSON.stringify(r[c] ?? '')).join(','))].join('\n');
+                          navigator.clipboard.writeText(csv);
+                        }}
+                        className="text-[9px] text-zinc-500 hover:text-zinc-300 flex items-center gap-0.5"
+                      >
+                        <Copy size={9} /> CSV
+                      </button>
+                    </div>
+                    <div className="overflow-auto flex-1 border border-white/[0.06] rounded-lg">
+                      {queryResult.columns.length === 0 ? (
+                        <div className="p-4 text-center text-xs text-zinc-500">Query executed (no rows returned)</div>
+                      ) : (
+                        <table className="w-full text-[10px] border-collapse">
+                          <thead>
+                            <tr className="bg-white/[0.04]">
+                              {queryResult.columns.map(col => (
+                                <th key={col} className="px-2 py-1.5 text-left text-zinc-400 font-semibold border-b border-white/[0.06] whitespace-nowrap">{col}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {queryResult.rows.map((row, i) => (
+                              <tr key={i} className="hover:bg-white/[0.02] border-b border-white/[0.03]">
+                                {queryResult.columns.map(col => (
+                                  <td key={col} className="px-2 py-1 text-zinc-300 font-mono whitespace-nowrap max-w-[120px] truncate" title={String(row[col] ?? '')}>
+                                    {row[col] == null ? <span className="text-zinc-700">NULL</span> : String(row[col])}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
             )}
           </div>
         )}

@@ -82,26 +82,83 @@ const Terminal: React.FC<TerminalProps> = ({ sessionId, className = '' }) => {
         term.writeln('');
         term.write('\x1b[38;2;34;211;238m❯\x1b[0m ');
 
-        // Handle input
+        // Handle input with real backend execution
         let currentLine = '';
-        term.onData((data: string) => {
+        term.onData(async (data: string) => {
           if (data === '\r') {
             // Enter pressed
             term.writeln('');
             if (currentLine.trim()) {
               addOutput(sessionId, { terminalId: sessionId, type: 'stdout', text: `$ ${currentLine}` });
-              // Simulate command output
-              if (currentLine === 'clear') {
+              const cmd = currentLine.trim();
+              currentLine = '';
+
+              if (cmd === 'clear') {
                 term.clear();
-              } else if (currentLine === 'help') {
-                term.writeln('\x1b[38;2;167;139;250m  Available commands:\x1b[0m');
-                term.writeln('    npm install, npm run build, npm run dev');
-                term.writeln('    clear, help, exit');
-              } else {
-                term.writeln(`\x1b[38;2;107;114;128m  → Running: ${currentLine}\x1b[0m`);
+                term.write('\x1b[38;2;34;211;238m❯\x1b[0m ');
+                return;
               }
+
+              // Execute via backend shell endpoint
+              try {
+                const res = await fetch('/api/canvas/shell/exec', {
+                  method: 'POST',
+                  credentials: 'include',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ command: cmd, sessionId }),
+                });
+
+                if (!res.ok) {
+                  const err = await res.json().catch(() => ({ message: `HTTP ${res.status}` }));
+                  term.writeln(`\x1b[38;2;239;68;68m  ✗ ${err.message || 'Command failed'}\x1b[0m`);
+                } else if (res.headers.get('content-type')?.includes('text/event-stream')) {
+                  // SSE stream
+                  const reader = res.body?.getReader();
+                  const decoder = new TextDecoder();
+                  if (reader) {
+                    let buf = '';
+                    while (true) {
+                      const { done, value } = await reader.read();
+                      if (done) break;
+                      buf += decoder.decode(value, { stream: true });
+                      const lines = buf.split('\n');
+                      buf = lines.pop() || '';
+                      for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                          try {
+                            const ev = JSON.parse(line.slice(6));
+                            if (ev.stdout) term.write(ev.stdout.replace(/\n/g, '\r\n'));
+                            if (ev.stderr) term.write(`\x1b[38;2;239;68;68m${ev.stderr.replace(/\n/g, '\r\n')}\x1b[0m`);
+                            if (ev.exit !== undefined && ev.exit !== 0) {
+                              term.writeln(`\x1b[38;2;239;68;68m\r\n  [exit ${ev.exit}]\x1b[0m`);
+                            }
+                          } catch {}
+                        }
+                      }
+                    }
+                  }
+                } else {
+                  // JSON response
+                  const data2 = await res.json();
+                  if (data2.stdout) term.write(data2.stdout.replace(/\n/g, '\r\n'));
+                  if (data2.stderr) term.write(`\x1b[38;2;239;68;68m${data2.stderr.replace(/\n/g, '\r\n')}\x1b[0m`);
+                  if (data2.exitCode !== undefined && data2.exitCode !== 0) {
+                    term.writeln(`\r\n\x1b[38;2;239;68;68m  [exit ${data2.exitCode}]\x1b[0m`);
+                  }
+                }
+              } catch (err: any) {
+                // Fallback: simulate basic commands
+                if (cmd === 'help') {
+                  term.writeln('\x1b[38;2;167;139;250m  Available commands:\x1b[0m');
+                  term.writeln('    npm install, npm run build, npm run dev, npm test');
+                  term.writeln('    ls, pwd, cat, echo, clear, help');
+                } else {
+                  term.writeln(`\x1b[38;2;107;114;128m  → ${cmd}\x1b[0m`);
+                }
+              }
+            } else {
+              currentLine = '';
             }
-            currentLine = '';
             term.write('\x1b[38;2;34;211;238m❯\x1b[0m ');
           } else if (data === '\x7f') {
             // Backspace
@@ -109,7 +166,7 @@ const Terminal: React.FC<TerminalProps> = ({ sessionId, className = '' }) => {
               currentLine = currentLine.slice(0, -1);
               term.write('\b \b');
             }
-          } else if (data >= ' ') {
+          } else if (data.charCodeAt(0) >= 32) {
             currentLine += data;
             term.write(data);
           }

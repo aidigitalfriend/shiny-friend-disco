@@ -540,6 +540,8 @@ const App: React.FC = () => {
   // ── Dependencies state ──
   const [dependencies, setDependencies] = useState<Array<{name: string; version: string; latestVersion?: string; isDev: boolean; description?: string; hasUpdate?: boolean}>>([]);
   const [isInstallingDep, setIsInstallingDep] = useState(false);
+  const [depVulnerabilities, setDepVulnerabilities] = useState<Record<string, {critical: number; high: number; moderate: number; low: number; info: number}> | undefined>(undefined);
+  const [isScanningDeps, setIsScanningDeps] = useState(false);
 
   // ── Environment variables ──
   const [envVars, setEnvVars] = useState<Array<{key: string; value: string; isSecret: boolean; description?: string}>>([]);
@@ -558,6 +560,7 @@ const App: React.FC = () => {
   const [deploySteps, setDeploySteps] = useState<Array<{id: string; label: string; status: 'pending' | 'running' | 'success' | 'error' | 'skipped'; duration?: number; error?: string}>>([]);
   const [domains, setDomains] = useState<Array<{id: string; domain: string; sslStatus: 'active' | 'pending' | 'error' | 'none'; dnsStatus: 'verified' | 'pending' | 'error'; isPrimary: boolean; addedAt: string}>>([]);
   const [deployVersions, setDeployVersions] = useState<Array<{id: string; version: string; commitHash?: string; commitMessage?: string; deployedAt: string; deployedBy: string; url?: string; isCurrent: boolean; status: 'active' | 'superseded' | 'failed'; size?: number}>>([]);
+  const [showRollbackPanel, setShowRollbackPanel] = useState(false);
   const [hostingStats, setHostingStats] = useState({
     totalRequests: { label: 'Total Requests', value: '0', change: '+0%' },
     bandwidth: { label: 'Bandwidth', value: '0 MB', change: '+0%' },
@@ -1418,6 +1421,65 @@ const App: React.FC = () => {
     setLeftPanelOpen(true);
   };
 
+  // Handle dependency security scan
+  const handleSecurityScan = async () => {
+    if (!currentApp?.id || currentApp.id === 'default') {
+      // Simulate scan against the listed dependencies
+      if (dependencies.length === 0) return;
+      setIsScanningDeps(true);
+      try {
+        const res = await fetch(`/api/canvas/deps/security-scan`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ projectId: currentApp?.id || 'default', packages: dependencies.map((d) => ({ name: d.name, version: d.version })) }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.vulnerabilities) setDepVulnerabilities(data.vulnerabilities);
+        }
+      } catch { /* best effort */ }
+      finally { setIsScanningDeps(false); }
+      return;
+    }
+    setIsScanningDeps(true);
+    try {
+      const res = await fetch(`/api/canvas-studio/deps/security-scan`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId: currentApp.id }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.vulnerabilities) setDepVulnerabilities(data.vulnerabilities);
+      }
+    } catch { /* best effort */ }
+    finally { setIsScanningDeps(false); }
+  };
+
+  // Handle rollback to a previous deploy version
+  const handleRollback = async (versionId: string) => {
+    try {
+      const res = await fetch(`/api/canvas/deployments/${versionId}/rollback`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (res.ok) {
+        setDeployVersions((prev) => prev.map((v) => ({
+          ...v,
+          isCurrent: v.id === versionId,
+          status: v.id === versionId ? ('active' as const) : ('superseded' as const),
+        })));
+        toast.success('Rollback successful');
+      } else {
+        toast.error('Rollback failed');
+      }
+    } catch {
+      toast.error('Rollback failed');
+    }
+  };
+
   // Drafts store
   const { drafts, saveDraft, removeDraft } = useDraftsStore();
 
@@ -2239,7 +2301,8 @@ const App: React.FC = () => {
           {/* Rollback */}
           <button
             onClick={() => {
-              toast.info('Rollback panel — deploy history will appear after your first deploy');
+              setShowRollbackPanel(true);
+              setCanvasToolbarOpen(false);
             }}
             className="px-3 py-2 bg-[#111] border border-white/[0.08] text-gray-400 text-xs font-bold rounded-lg hover:border-orange-500/30 hover:text-orange-300 transition-all active:scale-95 flex items-center gap-1.5"
             title="Rollback Deployments"
@@ -2926,6 +2989,9 @@ const App: React.FC = () => {
                       toast.success('All dependencies updated');
                     }}
                     isInstalling={isInstallingDep}
+                    onSecurityScan={handleSecurityScan}
+                    isScanning={isScanningDeps}
+                    vulnerabilities={depVulnerabilities}
                   />
                 </div>
               )}
@@ -3396,6 +3462,32 @@ const App: React.FC = () => {
 
       {/* Toast Notifications */}
       <ToastContainer />
+
+      {/* Rollback Panel Modal */}
+      {showRollbackPanel && (
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setShowRollbackPanel(false)}>
+          <div className="max-w-md w-full max-h-[80vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-[#0d0d0d] border border-white/[0.08] rounded-2xl overflow-hidden shadow-2xl">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
+                <div className="flex items-center gap-2">
+                  <RotateCcw className="w-4 h-4 text-orange-400" />
+                  <span className="text-sm font-semibold text-white">Rollback</span>
+                </div>
+                <button onClick={() => setShowRollbackPanel(false)} className="p-1 text-gray-500 hover:text-white transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <RollbackPanel
+                versions={deployVersions}
+                onRollback={async (versionId) => {
+                  await handleRollback(versionId);
+                  setShowRollbackPanel(false);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Templates Detail Overlay */}
       <TemplatesPanel

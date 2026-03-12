@@ -18,6 +18,8 @@ import {
   X,
   ExternalLink,
   Loader2,
+  ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
 
 export interface Dependency {
@@ -29,6 +31,16 @@ export interface Dependency {
   hasUpdate?: boolean;
 }
 
+export interface VulnerabilitySummary {
+  critical: number;
+  high: number;
+  moderate: number;
+  low: number;
+  info: number;
+}
+
+export type VulnerabilityMap = Record<string, VulnerabilitySummary>;
+
 interface DependenciesPanelProps {
   dependencies: Dependency[];
   onAdd: (name: string, isDev: boolean) => void;
@@ -36,8 +48,19 @@ interface DependenciesPanelProps {
   onUpdate: (name: string) => void;
   onUpdateAll: () => void;
   isInstalling?: boolean;
+  onSecurityScan?: () => void;
+  isScanning?: boolean;
+  vulnerabilities?: VulnerabilityMap;
   className?: string;
 }
+
+const SEVERITY_COLORS: Record<string, string> = {
+  critical: 'bg-red-500/20 text-red-400 border-red-500/30',
+  high: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
+  moderate: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+  low: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+  info: 'bg-zinc-500/20 text-zinc-400 border-zinc-500/30',
+};
 
 const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
   dependencies,
@@ -46,6 +69,9 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
   onUpdate,
   onUpdateAll,
   isInstalling = false,
+  onSecurityScan,
+  isScanning = false,
+  vulnerabilities,
   className = '',
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -73,62 +99,83 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
     setShowAddForm(false);
   };
 
-  const DepRow: React.FC<{ dep: Dependency }> = ({ dep }) => (
-    <motion.div
-      layout
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, height: 0 }}
-      className="flex items-center px-3 py-1.5 hover:bg-white/[0.02] group"
-    >
-      <Package className="w-3 h-3 text-gray-600 mr-2 shrink-0" />
+  const DepRow: React.FC<{ dep: Dependency }> = ({ dep }) => {
+    const vulns = vulnerabilities?.[dep.name];
+    const hasVulns = vulns && (vulns.critical + vulns.high + vulns.moderate + vulns.low) > 0;
+    const worstSeverity = vulns?.critical > 0 ? 'critical' : vulns?.high > 0 ? 'high' : vulns?.moderate > 0 ? 'moderate' : vulns?.low > 0 ? 'low' : null;
+    return (
+      <motion.div
+        layout
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, height: 0 }}
+        className="flex flex-col px-3 py-1.5 hover:bg-white/[0.02] group"
+      >
+        <div className="flex items-center">
+          <Package className="w-3 h-3 text-gray-600 mr-2 shrink-0" />
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs text-gray-300 truncate">{dep.name}</span>
-          {dep.hasUpdate && (
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" title="Update available" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs text-gray-300 truncate">{dep.name}</span>
+              {dep.hasUpdate && (
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" title="Update available" />
+              )}
+              {hasVulns && worstSeverity && (
+                <span className={`text-[9px] px-1 py-0.5 rounded border font-semibold shrink-0 ${SEVERITY_COLORS[worstSeverity]}`}>
+                  {worstSeverity}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <span className="text-[10px] text-gray-600 font-mono mr-1">{dep.version}</span>
+
+          {dep.hasUpdate && dep.latestVersion && (
+            <span className="text-[10px] text-cyan-400/60 font-mono mr-2">
+              → {dep.latestVersion}
+            </span>
           )}
+
+          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            {dep.hasUpdate && (
+              <button
+                onClick={() => onUpdate(dep.name)}
+                className="p-0.5 text-cyan-400/60 hover:text-cyan-400 transition-colors"
+                title="Update"
+              >
+                <ArrowUp className="w-3 h-3" />
+              </button>
+            )}
+            <a
+              href={`https://npmjs.com/package/${dep.name}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-0.5 text-gray-500 hover:text-gray-300 transition-colors"
+              title="View on npm"
+            >
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <button
+              onClick={() => onRemove(dep.name)}
+              className="p-0.5 text-gray-500 hover:text-red-400 transition-colors"
+              title="Remove"
+            >
+              <Trash2 className="w-3 h-3" />
+            </button>
+          </div>
         </div>
-      </div>
-
-      <span className="text-[10px] text-gray-600 font-mono mr-1">{dep.version}</span>
-
-      {dep.hasUpdate && dep.latestVersion && (
-        <span className="text-[10px] text-cyan-400/60 font-mono mr-2">
-          → {dep.latestVersion}
-        </span>
-      )}
-
-      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-        {dep.hasUpdate && (
-          <button
-            onClick={() => onUpdate(dep.name)}
-            className="p-0.5 text-cyan-400/60 hover:text-cyan-400 transition-colors"
-            title="Update"
-          >
-            <ArrowUp className="w-3 h-3" />
-          </button>
+        {/* Vulnerability detail row */}
+        {hasVulns && vulns && (
+          <div className="ml-5 mt-1 flex items-center gap-1 flex-wrap">
+            {vulns.critical > 0 && <span className={`text-[9px] px-1.5 py-0.5 rounded border ${SEVERITY_COLORS.critical}`}>{vulns.critical} critical</span>}
+            {vulns.high > 0 && <span className={`text-[9px] px-1.5 py-0.5 rounded border ${SEVERITY_COLORS.high}`}>{vulns.high} high</span>}
+            {vulns.moderate > 0 && <span className={`text-[9px] px-1.5 py-0.5 rounded border ${SEVERITY_COLORS.moderate}`}>{vulns.moderate} moderate</span>}
+            {vulns.low > 0 && <span className={`text-[9px] px-1.5 py-0.5 rounded border ${SEVERITY_COLORS.low}`}>{vulns.low} low</span>}
+          </div>
         )}
-        <a
-          href={`https://npmjs.com/package/${dep.name}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="p-0.5 text-gray-500 hover:text-gray-300 transition-colors"
-          title="View on npm"
-        >
-          <ExternalLink className="w-3 h-3" />
-        </a>
-        <button
-          onClick={() => onRemove(dep.name)}
-          className="p-0.5 text-gray-500 hover:text-red-400 transition-colors"
-          title="Remove"
-        >
-          <Trash2 className="w-3 h-3" />
-        </button>
-      </div>
-    </motion.div>
-  );
+      </motion.div>
+    );
+  };
 
   return (
     <div className={`flex flex-col h-full bg-[#0a0a0c] ${className}`}>
@@ -153,6 +200,18 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
           </button>
         )}
 
+        {onSecurityScan && (
+          <button
+            onClick={onSecurityScan}
+            disabled={isScanning}
+            className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 transition-colors disabled:opacity-50"
+            title="Run security audit"
+          >
+            {isScanning ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <ShieldAlert className="w-2.5 h-2.5" />}
+            Audit
+          </button>
+        )}
+
         <button
           onClick={() => setShowAddForm(!showAddForm)}
           className="p-1 text-gray-500 hover:text-violet-400 transition-colors"
@@ -160,6 +219,33 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
           <Plus className="w-3.5 h-3.5" />
         </button>
       </div>
+
+      {/* Vulnerability summary banner */}
+      {vulnerabilities && (() => {
+        const totals = Object.values(vulnerabilities).reduce((acc, v) => ({
+          critical: acc.critical + (v.critical || 0),
+          high: acc.high + (v.high || 0),
+          moderate: acc.moderate + (v.moderate || 0),
+          low: acc.low + (v.low || 0),
+        }), { critical: 0, high: 0, moderate: 0, low: 0 });
+        const total = totals.critical + totals.high + totals.moderate + totals.low;
+        if (total === 0) return (
+          <div className="px-3 py-1.5 bg-emerald-500/5 border-b border-emerald-500/10 flex items-center gap-1.5">
+            <ShieldCheck className="w-3 h-3 text-emerald-500/60 shrink-0" />
+            <span className="text-[10px] text-emerald-500/70">No vulnerabilities found</span>
+          </div>
+        );
+        return (
+          <div className="px-3 py-1.5 bg-red-500/5 border-b border-red-500/10 flex items-center gap-2 flex-wrap">
+            <ShieldAlert className="w-3 h-3 text-red-400/70 shrink-0" />
+            <span className="text-[10px] text-red-400/80">{total} vuln{total !== 1 ? 's' : ''}</span>
+            {totals.critical > 0 && <span className="text-[9px] px-1 py-0.5 rounded border border-red-500/30 bg-red-500/10 text-red-400">{totals.critical} critical</span>}
+            {totals.high > 0 && <span className="text-[9px] px-1 py-0.5 rounded border border-orange-500/30 bg-orange-500/10 text-orange-400">{totals.high} high</span>}
+            {totals.moderate > 0 && <span className="text-[9px] px-1 py-0.5 rounded border border-yellow-500/30 bg-yellow-500/10 text-yellow-400">{totals.moderate} mod</span>}
+            {totals.low > 0 && <span className="text-[9px] px-1 py-0.5 rounded border border-blue-500/30 bg-blue-500/10 text-blue-400">{totals.low} low</span>}
+          </div>
+        );
+      })()}
 
       {/* Search */}
       <div className="px-3 py-1.5 border-b border-white/[0.06]">

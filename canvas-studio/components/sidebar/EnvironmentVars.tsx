@@ -17,6 +17,8 @@ import {
   AlertTriangle,
   X,
   Upload,
+  Download,
+  FileText,
 } from 'lucide-react';
 
 export interface EnvVariable {
@@ -41,6 +43,7 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ variables, onChange, 
   const [newKey, setNewKey] = useState('');
   const [newValue, setNewValue] = useState('');
   const [newIsSecret, setNewIsSecret] = useState(true);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const filtered = variables.filter((v) =>
     v.key.toLowerCase().includes(searchQuery.toLowerCase())
@@ -86,6 +89,50 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ variables, onChange, 
 
   const maskValue = (val: string) => '•'.repeat(Math.min(val.length, 20));
 
+  const exportEnv = () => {
+    const content = variables
+      .map((v) => `${v.key}=${v.isSecret ? `"${v.value}"` : v.value}`)
+      .join('\n');
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '.env';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importEnv = (text: string) => {
+    const newVars: EnvVariable[] = [];
+    text.split('\n').forEach((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) return;
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx < 1) return;
+      const key = trimmed.slice(0, eqIdx).trim();
+      let value = trimmed.slice(eqIdx + 1).trim();
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+        value = value.slice(1, -1);
+      }
+      if (!key.match(/^[A-Z0-9_]+$/i)) return;
+      if (!variables.some((v) => v.key === key) && !newVars.some((v) => v.key === key)) {
+        newVars.push({ key, value, isSecret: false });
+      }
+    });
+    if (newVars.length > 0) onChange([...variables, ...newVars]);
+  };
+
+  const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = ev.target?.result;
+      if (typeof text === 'string') importEnv(text);
+    };
+    reader.readAsText(file);
+  };
+
   return (
     <div className={`flex flex-col h-full bg-[#0a0a0c] ${className}`}>
       {/* Header */}
@@ -94,6 +141,29 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ variables, onChange, 
         <span className="text-xs text-gray-300 font-medium">Environment Variables</span>
         <span className="text-[10px] text-gray-600">({variables.length})</span>
         <div className="flex-1" />
+        {variables.length > 0 && (
+          <button
+            onClick={exportEnv}
+            className="p-1 text-gray-500 hover:text-cyan-400 transition-colors"
+            title="Export .env file"
+          >
+            <Download className="w-3.5 h-3.5" />
+          </button>
+        )}
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          className="p-1 text-gray-500 hover:text-emerald-400 transition-colors"
+          title="Import .env file"
+        >
+          <Upload className="w-3.5 h-3.5" />
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".env,text/plain"
+          className="sr-only"
+          onChange={handleFileImport}
+        />
         <button
           onClick={() => setShowAddForm(!showAddForm)}
           className="p-1 text-gray-500 hover:text-violet-400 transition-colors"

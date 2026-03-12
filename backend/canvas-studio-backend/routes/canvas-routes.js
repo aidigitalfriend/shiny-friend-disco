@@ -1830,4 +1830,89 @@ router.post('/image-to-code', requireAuth, async (req, res) => {
   }
 });
 
+// ── Shell Exec (Terminal.tsx real execution) ──────────────────────
+router.post('/shell/exec', async (req, res) => {
+  try {
+    const { command, sessionId } = req.body;
+    if (!command || typeof command !== 'string') {
+      return res.status(400).json({ success: false, error: 'command is required' });
+    }
+
+    const cmd = command.trim();
+    if (!cmd) return res.json({ success: true, stdout: '', stderr: '', exitCode: 0 });
+
+    const blocked = isBlockedCommand(cmd);
+    if (blocked) {
+      return res.json({ success: false, stdout: '', stderr: `Command blocked: ${blocked}`, exitCode: 1 });
+    }
+
+    const workDir = process.env.SANDBOX_WORKDIR || '/tmp';
+    const result = await execCommand(cmd, workDir, 15000);
+    return res.json({
+      success: true,
+      stdout: result.stdout || '',
+      stderr: result.stderr || '',
+      exitCode: result.exitCode ?? result.code ?? 0,
+    });
+  } catch (error) {
+    console.error('[shell/exec] Error:', error.message);
+    return res.json({
+      success: false,
+      stdout: '',
+      stderr: error.message,
+      exitCode: 1,
+    });
+  }
+});
+
+// ── Dependency Security Scan ───────────────────────────────────────
+router.post('/deps/security-scan', async (req, res) => {
+  try {
+    const { projectId, packages } = req.body;
+    if (!Array.isArray(packages)) {
+      return res.status(400).json({ success: false, error: 'packages array required' });
+    }
+
+    // Run npm audit for the package list by writing a minimal package.json
+    const os = await import('os');
+    const path = await import('path');
+    const fs = await import('fs');
+    const tmpDir = path.join(os.default.tmpdir(), `audit-${Date.now()}`);
+    fs.default.mkdirSync(tmpDir, { recursive: true });
+
+    const pkgJson = { name: 'audit-scan', version: '1.0.0', dependencies: {} };
+    for (const pkg of packages) {
+      if (pkg && pkg.name) pkgJson.dependencies[pkg.name] = pkg.version || '*';
+    }
+    fs.default.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify(pkgJson));
+
+    let vulnerabilities = {};
+    try {
+      const auditResult = await execCommand(
+        'npm install --package-lock-only --ignore-scripts 2>/dev/null && npm audit --json 2>/dev/null || echo "{}"',
+        tmpDir,
+        30000
+      );
+      const raw = auditResult.stdout.trim();
+      const lastJson = raw.slice(raw.lastIndexOf('{'));
+      const auditData = JSON.parse(lastJson || '{}');
+      const vulns = auditData.vulnerabilities || {};
+      for (const [name, info] of Object.entries(vulns)) {
+        const sev = (info.severity || 'low').toLowerCase();
+        if (!vulnerabilities[name]) vulnerabilities[name] = { critical: 0, high: 0, moderate: 0, low: 0, info: 0 };
+        vulnerabilities[name][sev] = (vulnerabilities[name][sev] || 0) + 1;
+      }
+    } catch (_) {
+      // audit failed gracefully — return empty
+    } finally {
+      fs.default.rmSync(tmpDir, { recursive: true, force: true });
+    }
+
+    return res.json({ success: true, vulnerabilities });
+  } catch (error) {
+    console.error('[deps/security-scan] Error:', error.message);
+    return res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 export default router;

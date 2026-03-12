@@ -261,6 +261,19 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ projectId, onDeployReady, class
         </div>
       )}
 
+      {/* Artifact download for completed build */}
+      {activeBuild && !isRunning && activeBuild.artifactUrl && (
+        <div className="px-4 py-2 border-t border-white/5">
+          <a
+            href={activeBuild.artifactUrl}
+            download
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 rounded text-xs text-emerald-300 transition-colors"
+          >
+            <Download size={12} /> Download Build Artifact
+          </a>
+        </div>
+      )}
+
       {/* Build History */}
       <div className="flex-1 overflow-y-auto">
         <div className="px-4 py-2">
@@ -301,7 +314,7 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ projectId, onDeployReady, class
                 </button>
 
                 <AnimatePresence>
-                  {expandedBuild === build.id && build.stages && (
+                  {expandedBuild === build.id && (
                     <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
@@ -309,7 +322,7 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ projectId, onDeployReady, class
                       className="overflow-hidden px-3 pb-2"
                     >
                       <div className="space-y-1 pt-1 border-t border-white/5">
-                        {(Array.isArray(build.stages) ? build.stages : []).map((stage: BuildStage) => (
+                        {build.stages && (Array.isArray(build.stages) ? build.stages : []).map((stage: BuildStage) => (
                           <div key={stage.id} className="flex items-center justify-between text-[10px]">
                             <div className="flex items-center gap-1.5 text-zinc-400">
                               {STAGE_ICONS[stage.id]}
@@ -324,6 +337,24 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ projectId, onDeployReady, class
                             </span>
                           </div>
                         ))}
+                        {/* Artifact download when available */}
+                        {build.artifactUrl && (
+                          <div className="pt-2 border-t border-white/5">
+                            <a
+                              href={build.artifactUrl}
+                              download
+                              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 rounded-md text-xs text-emerald-300 transition-colors w-full"
+                            >
+                              <Download size={12} />
+                              Download Artifact
+                              {(build as any).artifactSize && (
+                                <span className="ml-auto text-[10px] text-zinc-500">
+                                  {Math.round((build as any).artifactSize / 1024)}KB
+                                </span>
+                              )}
+                            </a>
+                          </div>
+                        )}
                       </div>
                     </motion.div>
                   )}
