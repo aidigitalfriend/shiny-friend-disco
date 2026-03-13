@@ -582,8 +582,9 @@ const App: React.FC = () => {
 
   // Auth & plan are handled by useAuth hook above — no inline effect needed
 
-  // Load apps from database
+  // Load apps from database — wait for auth to resolve first to avoid 401s on startup
   useEffect(() => {
+    if (!isAuthReady) return; // don't fire until session check completes
     const loadApps = async () => {
       setIsLoadingHistory(true);
       try {
@@ -596,7 +597,7 @@ const App: React.FC = () => {
       }
     };
     loadApps();
-  }, []);
+  }, [isAuthReady]);
 
   // Sync editorBridge with currentApp code
   useEffect(() => {
