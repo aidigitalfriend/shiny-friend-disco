@@ -798,9 +798,23 @@ router.delete('/plan/:planId', requireAuth, async (req, res) => {
       },
     });
 
-    // Create a new free plan
-    const freePlan = await prisma.appHostingPlan.create({
-      data: {
+    // Create or reactivate the free plan (user may already have one from a prior cancellation)
+    const freePlan = await prisma.appHostingPlan.upsert({
+      where: { userId_tier: { userId: plan.userId, tier: 'free' } },
+      update: {
+        status: 'active',
+        price: 0,
+        billingCycle: 'monthly',
+        maxApps: freeTier.maxApps,
+        maxBandwidthMb: freeTier.maxBandwidthMb,
+        maxRequestsPerMonth: freeTier.maxRequestsPerMonth,
+        maxStorageMb: freeTier.maxStorageMb,
+        customDomain: freeTier.customDomain,
+        sslIncluded: freeTier.sslIncluded,
+        prioritySupport: freeTier.prioritySupport,
+        cancelledAt: null,
+      },
+      create: {
         userId: plan.userId,
         tier: 'free',
         status: 'active',
