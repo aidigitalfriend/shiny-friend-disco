@@ -16,7 +16,15 @@
 import express from 'express';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
 import { prisma } from '../lib/prisma.js';
-import { processImage } from '../lib/image-processing-service.js';
+import {
+  imageAnalyze,
+  imageTransform,
+  imageFilter,
+  imageBackground,
+  imageCompose,
+  imageAI,
+  imageConvert,
+} from '../lib/image-processing-service.js';
 
 const router = express.Router();
 
@@ -25,10 +33,22 @@ async function ownedProject(projectId, userId) {
   return prisma.canvasProject.findFirst({ where: { id: projectId, userId }, select: { id: true } });
 }
 
-/** Wrap processImage calls with standardised error handling */
-async function runTool(toolName, params, res) {
+const TOOL_MAP = {
+  image_analyze: imageAnalyze,
+  image_transform: imageTransform,
+  image_filter: imageFilter,
+  image_background: imageBackground,
+  image_compose: imageCompose,
+  image_ai: imageAI,
+  image_convert: imageConvert,
+};
+
+/** Wrap image-processing-service calls with standardised error handling */
+async function runTool(toolName, params, res, userId = 'default') {
   try {
-    const result = await processImage({ tool: toolName, ...params });
+    const fn = TOOL_MAP[toolName];
+    if (!fn) return res.status(400).json({ success: false, error: `Unknown tool: ${toolName}` });
+    const result = await fn(params, userId);
     if (result?.success === false) {
       return res.status(400).json({ success: false, error: result.error || 'Image processing failed' });
     }
