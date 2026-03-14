@@ -140,6 +140,18 @@ export default function BillingPage() {
     }
   };
 
+  const getPurchaseUrl = (agentId: string, agentName: string) => {
+    if (agentId === 'canvas') return 'https://build.onelastai.co/overview/canvas-pricing';
+    if (agentId === 'gencraft-pro') return 'https://studio.onelastai.co/overview/pricing';
+    return `/subscribe?agent=${encodeURIComponent(agentName || agentId)}&slug=${agentId}`;
+  };
+
+  const getChatUrl = (agentId: string) => {
+    if (agentId === 'canvas') return 'https://build.onelastai.co/';
+    if (agentId === 'gencraft-pro') return 'https://studio.onelastai.co/';
+    return `https://chat.onelastai.co/agents/${agentId}`;
+  };
+
   if (!state.isAuthenticated) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
@@ -362,7 +374,7 @@ export default function BillingPage() {
                             {isCancelling ? 'Cancelling...' : 'Cancel'}
                           </button>
                           <Link
-                            href={sub.agentId === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${sub.agentId}`}
+                            href={getChatUrl(sub.agentId)}
                             className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl transition-colors"
                           >
                             Chat Now
@@ -416,7 +428,7 @@ export default function BillingPage() {
                       </div>
 
                       <Link
-                        href={`/subscribe?agent=${encodeURIComponent(sub.agentName || sub.agentId)}&slug=${sub.agentId}`}
+                        href={getPurchaseUrl(sub.agentId, sub.agentName)}
                         className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl transition-colors"
                       >
                         <RefreshCw className="w-4 h-4" />
