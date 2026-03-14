@@ -1,50 +1,137 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  ArrowRight,
   ArrowLeft,
   Activity,
   Zap,
   Palette,
-  MessageSquare,
-  Pencil,
   Code,
   ExternalLink,
   RefreshCw,
   Tag,
+  BadgeCheck,
+  AlertCircle,
+  Globe,
+  Layers,
+  Clock,
+  ArrowUpRight,
+  Crown,
+  HardDrive,
+  Wifi,
+  BarChart3,
+  Loader2,
+  Circle,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 
-interface UsageRecord {
+// ── Types ────────────────────────────────────────────────────
+
+interface HostingPlan {
   id: string;
-  type: string;
-  model: string;
-  provider: string;
-  credits: number;
-  timestamp: number;
-  description: string;
+  tier: string;
+  status: string;
+  price: number;
+  billingCycle: string;
+  maxApps: number;
+  maxBandwidthMb: number;
+  maxRequestsPerMonth: number;
+  maxStorageMb: number;
+  currentApps: number;
+  currentBandwidthMb: number;
+  currentRequests: number;
+  currentStorageMb: number;
+  daysRemaining: number | null;
+  usagePercent: { bandwidth: number; requests: number; storage: number; apps: number };
 }
 
-const PROVIDER_COLORS: Record<string, { icon: string; color: string }> = {
-  openai: { icon: '🟢', color: '#10a37f' },
-  anthropic: { icon: '🟠', color: '#d97706' },
-  gemini: { icon: '🔵', color: '#4285f4' },
-  groq: { icon: '⚡', color: '#f55036' },
-  mistral: { icon: '🟣', color: '#7c3aed' },
-  cerebras: { icon: '🧠', color: '#06b6d4' },
-  cohere: { icon: '🔶', color: '#39d353' },
-  xai: { icon: '✖️', color: '#1d9bf0' },
+interface CanvasProject {
+  id: string;
+  name: string;
+  description?: string;
+  framework: string;
+  status: string;
+  subdomain?: string | null;
+  deploymentUrl?: string | null;
+  tags: string[];
+  isPublic: boolean;
+  viewCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface DashboardData {
+  plan: HostingPlan;
+  projects: CanvasProject[];
+  projectStats: { total: number; deployed: number; draft: number; building: number; error: number };
+  deployments: { total: number; live: number; totalRequests: number; totalBandwidthFormatted: string; items: unknown[] };
+  usage: {
+    bandwidth: { used: number; limit: number; percent: number; usedFormatted?: string; limitFormatted?: string };
+    requests: { used: number; limit: number; percent: number };
+    storage: { used: number; limit: number; percent: number; usedFormatted?: string; limitFormatted?: string };
+    apps: { used: number; limit: number; percent: number };
+  };
+  billing: { currentPlan: string; monthlyPrice: number; totalSpent: number };
+}
+
+// ── Helpers ──────────────────────────────────────────────────
+
+const PROJECT_STATUS: Record<string, { label: string; cls: string; icon: typeof Circle }> = {
+  deployed: { label: 'Live', cls: 'text-emerald-600 bg-emerald-50 border-emerald-200', icon: CheckCircle2 },
+  draft: { label: 'Draft', cls: 'text-amber-600 bg-amber-50 border-amber-200', icon: Circle },
+  building: { label: 'Building', cls: 'text-blue-600 bg-blue-50 border-blue-200', icon: Loader2 },
+  error: { label: 'Error', cls: 'text-red-600 bg-red-50 border-red-200', icon: XCircle },
+  stopped: { label: 'Stopped', cls: 'text-slate-500 bg-slate-50 border-slate-200', icon: Circle },
 };
 
-const TYPE_COLORS: Record<string, string> = {
-  generation: '#06b6d4',
-  edit: '#8b5cf6',
-  api_call: '#f59e0b',
-  chat: '#10b981',
+const FRAMEWORK_LABELS: Record<string, string> = {
+  html: 'HTML/CSS/JS', vite_react: 'React', nextjs: 'Next.js', vue: 'Vue',
+  svelte: 'Svelte', astro: 'Astro', express: 'Express', fastapi: 'FastAPI',
 };
+
+function fmtRelative(dateStr: string) {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const m = Math.floor(diff / 60000);
+  const h = Math.floor(diff / 3600000);
+  const d = Math.floor(diff / 86400000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m}m ago`;
+  if (h < 24) return `${h}h ago`;
+  if (d < 7) return `${d}d ago`;
+  return new Date(dateStr).toLocaleDateString();
+}
+
+function UsageMeter({ label, icon: Icon, percent, usedFormatted, limitFormatted }: {
+  label: string; icon: typeof Activity; percent: number;
+  usedFormatted?: string; limitFormatted?: string;
+}) {
+  const bar = percent >= 90 ? 'bg-red-500' : percent >= 70 ? 'bg-amber-500' : 'bg-cyan-500';
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 p-5">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <Icon className="h-4 w-4 text-slate-400" />
+          <span className="text-sm font-medium text-slate-700">{label}</span>
+        </div>
+        <span className="text-xs text-slate-400">
+          {percent >= 90 && <AlertCircle className="inline h-3 w-3 text-red-500 mr-1" />}
+          {percent}%
+        </span>
+      </div>
+      <div className="h-2 bg-slate-100 rounded-full overflow-hidden mb-2">
+        <div className={`h-full rounded-full transition-all duration-500 ${bar}`} style={{ width: `${Math.min(100, percent)}%` }} />
+      </div>
+      <div className="flex justify-between text-xs text-slate-500">
+        <span>{usedFormatted || '—'} used</span>
+        <span>{limitFormatted || '—'} limit</span>
+      </div>
+    </div>
+  );
+}
 
 export default function CanvasAppDashboard() {
   const { state } = useAuth();

@@ -395,8 +395,12 @@ export default function AppsDashboardPage() {
 
   const handleCancelPlan = async () => {
     if (!dashboard?.plan?.id) return;
+    if (dashboard.plan.tier === 'free') {
+      setActionError('You are already on the Free plan — nothing to cancel.');
+      return;
+    }
     if (
-      !confirm('Cancel your current plan? Your plan status will become inactive.')
+      !confirm('Cancel your current plan? You will be downgraded to the Free tier immediately.')
     )
       return;
     try {
@@ -404,9 +408,14 @@ export default function AppsDashboardPage() {
         method: 'DELETE',
         credentials: 'include',
       });
-      if (res.ok) fetchDashboard();
+      if (res.ok) {
+        fetchDashboard();
+      } else {
+        const body = await res.json().catch(() => ({}));
+        setActionError(body.error || 'Failed to cancel plan — please try again.');
+      }
     } catch {
-      setActionError('Failed to cancel plan');
+      setActionError('Failed to cancel plan — please check your connection.');
     }
   };
 
@@ -574,12 +583,14 @@ export default function AppsDashboardPage() {
                               <ArrowUpRight className="h-4 w-4" />
                               Manage Plan
                             </Link>
-                            <button
-                              onClick={handleCancelPlan}
-                              className="text-sm text-slate-400 hover:text-red-500 transition"
-                            >
-                              Cancel Plan
-                            </button>
+                            {dashboard.plan.tier !== 'free' && (
+                              <button
+                                onClick={handleCancelPlan}
+                                className="text-sm text-slate-400 hover:text-red-500 transition"
+                              >
+                                Cancel Plan
+                              </button>
+                            )}
                           </>
                         )}
                       </div>
