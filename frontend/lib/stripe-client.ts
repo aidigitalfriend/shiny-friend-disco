@@ -475,6 +475,46 @@ export async function createCheckoutSession({
   successUrl: string;
   cancelUrl: string;
 }) {
+  // ── Canvas Build: use inline price_data to guarantee correct product name/price on checkout ──
+  if (agentId === 'canvas') {
+    const CANVAS_PLANS: Record<string, { amount: number; label: string; description: string }> = {
+      weekly:  { amount: 1000,  label: 'Canvas Build — Weekly Access',  description: '7-day full access to Canvas Build AI app builder' },
+      monthly: { amount: 3000,  label: 'Canvas Build — Monthly Access', description: '30-day full access to Canvas Build AI app builder' },
+      yearly:  { amount: 30000, label: 'Canvas Build — Yearly Access',  description: '365-day full access to Canvas Build AI app builder (just $25/month)' },
+    };
+    const cp = CANVAS_PLANS[plan] ?? CANVAS_PLANS['monthly'];
+    console.log('[Stripe] Canvas inline checkout:', { plan, amount: cp.amount });
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      payment_method_types: ['card'],
+      customer_email: userEmail,
+      client_reference_id: userId,
+      line_items: [
+        {
+          price_data: {
+            currency: 'usd',
+            unit_amount: cp.amount,
+            product_data: {
+              name: cp.label,
+              description: cp.description,
+            },
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: successUrl,
+      cancel_url: cancelUrl,
+      metadata: {
+        userId,
+        agentId,
+        agentName,
+        plan,
+        priceType: 'one_time',
+      },
+    });
+    return session;
+  }
+
   // Get agent-specific plan details
   const planDetails = getAgentSubscriptionPlan(agentId, plan);
 
