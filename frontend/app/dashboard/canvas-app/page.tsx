@@ -135,396 +135,337 @@ function UsageMeter({ label, icon: Icon, percent, usedFormatted, limitFormatted 
 
 export default function CanvasAppDashboard() {
   const { state } = useAuth();
-  const [usageHistory, setUsageHistory] = useState<UsageRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const hasLoadedRef = useRef(false);
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const userId = state.user?.id;
+  const userId = state.user?.id || ((state.user as Record<string, unknown>)?.userId as string | undefined);
 
-  const fetchUsage = useCallback(async () => {
+  const fetchDashboard = useCallback(async () => {
     if (!userId) return;
-
-    setError(null);
-    if (!hasLoadedRef.current) {
-      setLoading(true);
-    } else {
-      setIsRefreshing(true);
-    }
-
-    const controller = new AbortController();
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    abortControllerRef.current = controller;
-
     try {
-      const res = await fetch('/api/billing/usage', {
-        credentials: 'include',
-        signal: controller.signal,
-      });
-      if (!res.ok) {
-        // Endpoint may not exist yet — treat as empty data
-        return;
+      const [dashRes, projRes] = await Promise.all([
+        fetch(`/api/apps/hosting/dashboard/${userId}`, { credentials: 'include' }),
+        fetch('/api/canvas-builder/projects', { credentials: 'include' }),
+      ]);
+      const dashData = dashRes.ok ? await dashRes.json() : null;
+      const projData = projRes.ok ? await projRes.json() : null;
+
+      if (dashData?.success) {
+        const d: DashboardData = dashData.dashboard;
+        if (projData?.projects) d.projects = projData.projects;
+        setDashboard(d);
       }
-      const data = await res.json();
-      setUsageHistory(Array.isArray(data) ? data : data.usage || []);
     } catch (err) {
-      if ((err as Error).name === 'AbortError') return;
-      // Don't show error for missing endpoint — just show empty state
+      console.error('Canvas-app dashboard fetch error:', err);
     } finally {
-      hasLoadedRef.current = true;
       setLoading(false);
-      setIsRefreshing(false);
+      setRefreshing(false);
     }
   }, [userId]);
 
-  // TODO: Enable when /api/billing/usage endpoint is implemented
-  // useEffect(() => {
-  //   if (!userId) return;
-  //   fetchUsage();
-  //   const interval = setInterval(fetchUsage, 60000);
-  //   return () => {
-  //     clearInterval(interval);
-  //     abortControllerRef.current?.abort();
-  //   };
-  // }, [userId, fetchUsage]);
+  useEffect(() => { fetchDashboard(); }, [fetchDashboard]);
 
-  // Computed stats
-  const now = Date.now();
-  const todayStart = new Date().setHours(0, 0, 0, 0);
-  const weekStart = now - 7 * 24 * 60 * 60 * 1000;
+  const handleRefresh = () => { setRefreshing(true); fetchDashboard(); };
 
-  const totalRequests = usageHistory.length;
-  const todayRequests = usageHistory.filter(u => u.timestamp >= todayStart).length;
-  const weekRequests = usageHistory.filter(u => u.timestamp >= weekStart).length;
-  const generationCount = usageHistory.filter(u => u.type === 'generation').length;
-  const editCount = usageHistory.filter(u => u.type === 'edit').length;
-  const chatCount = usageHistory.filter(u => u.type === 'chat').length;
-  const apiCallCount = usageHistory.filter(u => u.type === 'api_call').length;
-
-  const providerBreakdown = Object.entries(
-    usageHistory.reduce((acc, u) => {
-      const p = (u.provider || 'unknown').toLowerCase();
-      acc[p] = (acc[p] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>)
-  )
-    .map(([provider, requests]) => ({
-      provider,
-      requests,
-      ...(PROVIDER_COLORS[provider] || { icon: '?', color: '#6b7280' }),
-    }))
-    .sort((a, b) => b.requests - a.requests);
-
-  const fmtTime = (ts: number) => {
-    const h = Math.floor((Date.now() - ts) / 3600000);
-    const d = Math.floor((Date.now() - ts) / 86400000);
-    if (h < 1) return 'Just now';
-    if (h < 24) return `${h}h ago`;
-    if (d < 7) return `${d}d ago`;
-    return new Date(ts).toLocaleDateString();
-  };
-
-  const typeIcon = (type: string) => {
-    const m: Record<string, typeof Zap> = {
-      generation: Zap,
-      edit: Pencil,
-      api_call: Code,
-      chat: MessageSquare,
-    };
-    return m[type] || Activity;
-  };
-
-  if (loading) {
-    return (
-      <ProtectedRoute>
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-cyan-50 to-indigo-50 flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-600 mx-auto mb-4" />
-            <p className="text-gray-600">Loading Canvas App dashboard...</p>
-          </div>
-        </div>
-      </ProtectedRoute>
-    );
-  }
+  const plan = dashboard?.plan;
+  const isActive = plan?.status === 'active';
+  const isPaid = plan && plan.tier !== 'free' && plan.tier !== 'none';
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gray-50">
-        {/* Hero Section */}
-        <section className="relative py-16 md:py-24 bg-gradient-to-r from-cyan-600 via-teal-600 to-emerald-600 text-white overflow-hidden">
-          <div className="absolute inset-0 opacity-10">
-            <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <pattern id="canvas-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <circle cx="20" cy="20" r="1.5" fill="currentColor" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#canvas-grid)" />
-            </svg>
-          </div>
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-6 text-sm transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Dashboard
-            </Link>
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
-              <Palette className="w-10 h-10" />
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              Canvas App Dashboard
-            </h1>
-            <p className="text-xl text-white/90 max-w-2xl mx-auto mb-4">
-              AI-powered code generation with live preview — track your builds, usage, and activity.
-            </p>
-            <div className="flex items-center justify-center gap-4 flex-wrap">
-              <a
-                href="https://build.onelastai.co"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm px-5 py-2.5 rounded-lg text-sm font-semibold transition-all"
-              >
-                Open Canvas App
-                <ExternalLink className="w-4 h-4" />
-              </a>
-              <Link
-                href="/overview/canvas-pricing"
-                className="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm px-5 py-2.5 rounded-lg text-sm font-semibold transition-all"
-              >
-                <Tag className="w-4 h-4" />
-                View Pricing
-              </Link>
-              <button
-                onClick={fetchUsage}
-                disabled={isRefreshing}
-                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm px-4 py-2.5 rounded-lg text-sm font-medium transition-all disabled:opacity-50"
-              >
-                <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-                Refresh
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Dashboard Content */}
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          {error && (
-            <div className="mb-6 bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 flex items-center justify-between">
-              <p>{error}</p>
-              <button onClick={fetchUsage} className="text-sm font-semibold hover:underline" disabled={isRefreshing}>
-                {isRefreshing ? 'Refreshing…' : 'Retry'}
-              </button>
-            </div>
-          )}
-
-          {/* Quick Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-            {[
-              { label: 'Total Requests', value: totalRequests, icon: Activity, color: 'cyan' },
-              { label: 'Today', value: todayRequests, icon: Zap, color: 'emerald' },
-              { label: 'This Week', value: weekRequests, icon: Activity, color: 'blue' },
-              { label: 'Generations', value: generationCount, icon: Palette, color: 'purple' },
-            ].map((stat) => {
-              const Icon = stat.icon;
-              return (
-                <div
-                  key={stat.label}
-                  className="bg-white rounded-xl p-5 shadow-sm border border-gray-200 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <div className={`p-2.5 rounded-lg bg-${stat.color}-50`}>
-                      <Icon className={`w-5 h-5 text-${stat.color}-600`} />
-                    </div>
+      <div className="min-h-screen bg-slate-50">
+        {/* Hero */}
+        <section className="bg-gradient-to-br from-cyan-600 via-teal-600 to-emerald-700 text-white">
+          <div className="max-w-6xl mx-auto px-6 py-10">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div>
+                <Link href="/dashboard" className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-3 text-sm transition-colors">
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Dashboard
+                </Link>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                    <Palette className="w-5 h-5" />
                   </div>
-                  <p className="text-sm text-gray-600 mb-1">{stat.label}</p>
-                  <p className="text-3xl font-bold text-gray-800">{stat.value}</p>
+                  <h1 className="text-2xl md:text-3xl font-bold">Canvas App Dashboard</h1>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Type Breakdown + Provider Breakdown */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
-            {/* Usage by Type */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h2 className="text-xl font-bold text-gray-800 mb-5">Usage by Type</h2>
-              <div className="space-y-4">
-                {[
-                  { label: 'Generations', count: generationCount, color: TYPE_COLORS.generation, icon: Zap },
-                  { label: 'Edits', count: editCount, color: TYPE_COLORS.edit, icon: Pencil },
-                  { label: 'AI Chat', count: chatCount, color: TYPE_COLORS.chat, icon: MessageSquare },
-                  { label: 'API Calls', count: apiCallCount, color: TYPE_COLORS.api_call, icon: Code },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  const pct = totalRequests > 0 ? (item.count / totalRequests) * 100 : 0;
-                  return (
-                    <div key={item.label}>
-                      <div className="flex justify-between items-center mb-1.5">
-                        <div className="flex items-center gap-2">
-                          <Icon className="w-4 h-4" style={{ color: item.color }} />
-                          <span className="text-sm font-medium text-gray-700">{item.label}</span>
-                        </div>
-                        <span className="text-sm font-semibold text-gray-800">{item.count}</span>
-                      </div>
-                      <div className="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
-                        <div
-                          className="h-2.5 rounded-full transition-all duration-500"
-                          style={{ width: `${pct}%`, backgroundColor: item.color }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+                <p className="text-white/80 text-sm max-w-lg">
+                  AI-powered code builder — track your projects, hosting plan, and usage in one place.
+                </p>
               </div>
-            </div>
-
-            {/* Provider Breakdown */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h2 className="text-xl font-bold text-gray-800 mb-5">AI Providers</h2>
-              {providerBreakdown.length > 0 ? (
-                <div className="space-y-3">
-                  {providerBreakdown.map((p) => {
-                    const pct = totalRequests > 0 ? (p.requests / totalRequests) * 100 : 0;
-                    return (
-                      <div key={p.provider}>
-                        <div className="flex justify-between items-center mb-1.5">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm">{p.icon}</span>
-                            <span className="text-sm font-medium text-gray-700 capitalize">{p.provider}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-gray-800">{p.requests}</span>
-                            <span className="text-xs text-gray-500">({pct.toFixed(0)}%)</span>
-                          </div>
-                        </div>
-                        <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
-                          <div
-                            className="h-2 rounded-full transition-all duration-500"
-                            style={{ width: `${pct}%`, backgroundColor: p.color }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-gray-500">
-                  <p className="text-sm">No provider data yet.</p>
-                  <p className="text-xs mt-1">Start building in Canvas to see AI provider usage.</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 mb-10">
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-xl font-bold text-gray-800">Recent Activity</h2>
-              <span className="text-sm text-gray-500">{usageHistory.length} total</span>
-            </div>
-            {usageHistory.length > 0 ? (
-              <div className="space-y-3">
-                {usageHistory.slice(0, 10).map((record) => {
-                  const Icon = typeIcon(record.type);
-                  return (
-                    <div
-                      key={record.id}
-                      className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors border border-gray-100"
-                    >
-                      <div
-                        className="p-2 rounded-lg"
-                        style={{ backgroundColor: (TYPE_COLORS[record.type] || '#6b7280') + '15' }}
-                      >
-                        <Icon className="w-4 h-4" style={{ color: TYPE_COLORS[record.type] || '#6b7280' }} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-800 truncate">
-                          {record.description || record.type.replace('_', ' ')}
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          {record.model} · {record.provider} · {fmtTime(record.timestamp)}
-                        </p>
-                      </div>
-                      <span
-                        className="text-xs px-2 py-1 rounded-full font-semibold capitalize whitespace-nowrap"
-                        style={{
-                          color: TYPE_COLORS[record.type] || '#6b7280',
-                          backgroundColor: (TYPE_COLORS[record.type] || '#6b7280') + '15',
-                        }}
-                      >
-                        {record.type.replace('_', ' ')}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-center py-12 text-gray-500">
-                <Palette className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                <p className="text-sm font-medium">No activity yet</p>
-                <p className="text-xs mt-1 mb-4">Start building in Canvas App to see your activity here.</p>
+              <div className="flex flex-wrap gap-3">
                 <a
                   href="https://build.onelastai.co"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-cyan-600 hover:text-cyan-700 font-semibold text-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-white text-teal-700 font-semibold rounded-xl hover:bg-slate-100 transition text-sm shadow-lg"
                 >
-                  Open Canvas App <ExternalLink className="w-4 h-4" />
+                  <Palette className="h-4 w-4" />
+                  Open Builder
                 </a>
+                <button
+                  onClick={handleRefresh}
+                  disabled={refreshing}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/30 text-white font-medium rounded-xl hover:bg-white/20 disabled:opacity-50 transition text-sm"
+                >
+                  <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+                  Refresh
+                </button>
               </div>
-            )}
-          </div>
-
-          {/* Quick Links */}
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-            <h2 className="text-xl font-bold text-gray-800 mb-5">Quick Links</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <a
-                href="https://build.onelastai.co"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center p-4 bg-cyan-50 rounded-lg hover:bg-cyan-100 transition-colors group"
-              >
-                <span className="text-2xl mr-3">🎨</span>
-                <div>
-                  <div className="font-medium text-gray-800 group-hover:text-cyan-600">
-                    Canvas App
-                  </div>
-                  <div className="text-sm text-gray-600">Open the builder</div>
-                </div>
-              </a>
-              <Link
-                href="/dashboard/billing"
-                className="flex items-center p-4 bg-emerald-50 rounded-lg hover:bg-emerald-100 transition-colors group"
-              >
-                <span className="text-2xl mr-3">💎</span>
-                <div>
-                  <div className="font-medium text-gray-800 group-hover:text-emerald-600">
-                    Manage Plan
-                  </div>
-                  <div className="text-sm text-gray-600">View billing, cancel, or get a new plan</div>
-                </div>
-              </Link>
-              <Link
-                href="/dashboard"
-                className="flex items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors group"
-              >
-                <span className="text-2xl mr-3">📊</span>
-                <div>
-                  <div className="font-medium text-gray-800 group-hover:text-purple-600">
-                    Main Dashboard
-                  </div>
-                  <div className="text-sm text-gray-600">All analytics</div>
-                </div>
-              </Link>
             </div>
           </div>
+        </section>
+
+        <div className="max-w-6xl mx-auto px-6 py-8 space-y-8">
+          {loading ? (
+            <div className="flex items-center justify-center py-24">
+              <Loader2 className="h-8 w-8 text-teal-600 animate-spin" />
+            </div>
+          ) : !dashboard ? (
+            <div className="text-center py-24">
+              <AlertCircle className="h-12 w-12 text-slate-300 mx-auto mb-4" />
+              <p className="text-slate-500 mb-4">Failed to load dashboard data.</p>
+              <button onClick={handleRefresh} className="text-teal-600 font-medium hover:underline">Retry</button>
+            </div>
+          ) : (
+            <>
+              {/* Plan Status Card */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    {isActive ? (
+                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold bg-emerald-50 text-emerald-700 border-emerald-200">
+                        <BadgeCheck className="h-4 w-4" />
+                        Active
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold bg-slate-100 text-slate-500 border-slate-200">
+                        <AlertCircle className="h-4 w-4" />
+                        Inactive
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                        {isPaid && <Crown className="h-3.5 w-3.5 text-amber-500" />}
+                        {plan ? (plan.tier.charAt(0).toUpperCase() + plan.tier.slice(1)) : 'No Plan'} Plan
+                      </p>
+                      {plan?.price && plan.price > 0 ? (
+                        <p className="text-xs text-slate-400">${plan.price}/{plan.billingCycle === 'yearly' ? 'yr' : 'mo'}</p>
+                      ) : (
+                        <p className="text-xs text-slate-400">Free forever</p>
+                      )}
+                      {plan?.daysRemaining !== null && plan?.daysRemaining !== undefined && plan.daysRemaining > 0 && (
+                        <p className="text-xs text-amber-500 font-medium">{plan.daysRemaining} days remaining</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {!isActive || plan?.tier === 'none' ? (
+                      <Link href="/overview/pricing" className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-xl hover:bg-teal-700 transition">
+                        <ArrowUpRight className="h-4 w-4" />
+                        Get a Plan
+                      </Link>
+                    ) : (
+                      <Link href="/dashboard/billing" className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-teal-700 border border-teal-200 rounded-xl hover:bg-teal-50 transition">
+                        <ArrowUpRight className="h-4 w-4" />
+                        Manage Plan
+                      </Link>
+                    )}
+                    <Link href="/overview/pricing" className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                      <Tag className="h-4 w-4" />
+                      Pricing
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* Stats Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: 'Total Apps', value: dashboard.projectStats.total, sub: `${dashboard.projectStats.deployed} deployed`, icon: Layers, color: 'teal' },
+                  { label: 'Live Sites', value: dashboard.deployments.live, sub: `of ${dashboard.deployments.total} deployments`, icon: Globe, color: 'emerald' },
+                  { label: 'Requests', value: dashboard.deployments.totalRequests.toLocaleString(), sub: 'all-time', icon: Activity, color: 'blue' },
+                  { label: 'Total Spent', value: `$${dashboard.billing.totalSpent.toFixed(2)}`, sub: 'lifetime', icon: BarChart3, color: 'violet' },
+                ].map((stat) => {
+                  const Icon = stat.icon;
+                  return (
+                    <div key={stat.label} className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                      <div className="flex items-center gap-2 text-slate-400 mb-2">
+                        <Icon className="h-4 w-4" />
+                        <span className="text-xs font-medium">{stat.label}</span>
+                      </div>
+                      <p className="text-2xl font-bold text-slate-900">{stat.value}</p>
+                      <p className="text-xs text-slate-400 mt-1">{stat.sub}</p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Usage Meters */}
+              <div>
+                <h3 className="text-base font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-teal-500" />
+                  Current Usage
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <UsageMeter label="Bandwidth" icon={Wifi}
+                    percent={dashboard.usage.bandwidth.percent}
+                    usedFormatted={dashboard.usage.bandwidth.usedFormatted}
+                    limitFormatted={dashboard.usage.bandwidth.limitFormatted} />
+                  <UsageMeter label="Requests" icon={Activity}
+                    percent={dashboard.usage.requests.percent}
+                    usedFormatted={String(dashboard.usage.requests.used)}
+                    limitFormatted={String(dashboard.usage.requests.limit)} />
+                  <UsageMeter label="Storage" icon={HardDrive}
+                    percent={dashboard.usage.storage.percent}
+                    usedFormatted={dashboard.usage.storage.usedFormatted}
+                    limitFormatted={dashboard.usage.storage.limitFormatted} />
+                  <UsageMeter label="Apps" icon={Layers}
+                    percent={dashboard.usage.apps.percent}
+                    usedFormatted={String(dashboard.usage.apps.used)}
+                    limitFormatted={String(dashboard.usage.apps.limit)} />
+                </div>
+              </div>
+
+              {/* Project Cards */}
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-base font-semibold text-slate-800 flex items-center gap-2">
+                    <Code className="h-4 w-4 text-teal-500" />
+                    Your Projects
+                    <span className="ml-1 text-xs font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                      {dashboard.projects.length}
+                    </span>
+                  </h3>
+                  <a
+                    href="https://build.onelastai.co"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-teal-600 hover:text-teal-700 font-medium hover:underline"
+                  >
+                    + New Project
+                  </a>
+                </div>
+                {dashboard.projects.length === 0 ? (
+                  <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+                    <Palette className="h-12 w-12 text-slate-300 mx-auto mb-4" />
+                    <p className="text-slate-500 font-medium mb-1">No projects yet</p>
+                    <p className="text-slate-400 text-sm mb-4">Start building your first AI-powered app in Canvas.</p>
+                    <a
+                      href="https://build.onelastai.co"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-teal-600 hover:text-teal-700 font-semibold text-sm"
+                    >
+                      Open Canvas Builder <ExternalLink className="w-4 h-4" />
+                    </a>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {dashboard.projects.map((project) => {
+                      const st = PROJECT_STATUS[project.status] || PROJECT_STATUS.draft;
+                      const StatusIcon = st.icon;
+                      return (
+                        <div key={project.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex-1 min-w-0">
+                              <p className="font-semibold text-slate-800 truncate">{project.name}</p>
+                              {project.description && (
+                                <p className="text-xs text-slate-500 mt-0.5 truncate">{project.description}</p>
+                              )}
+                            </div>
+                            <span className={`ml-2 flex-shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-xs font-semibold ${st.cls}`}>
+                              <StatusIcon className="h-3 w-3" />
+                              {st.label}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 flex-wrap mb-3">
+                            <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">
+                              {FRAMEWORK_LABELS[project.framework] || project.framework}
+                            </span>
+                            {project.isPublic && (
+                              <span className="text-xs bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-md font-medium">Public</span>
+                            )}
+                            {project.tags?.slice(0, 2).map((t) => (
+                              <span key={t} className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-md">{t}</span>
+                            ))}
+                          </div>
+                          <div className="flex items-center gap-3 text-xs text-slate-400 mb-4">
+                            <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{fmtRelative(project.updatedAt)}</span>
+                            {project.viewCount > 0 && (
+                              <span>{project.viewCount.toLocaleString()} views</span>
+                            )}
+                          </div>
+                          {project.deploymentUrl ? (
+                            <a
+                              href={project.deploymentUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-auto inline-flex items-center gap-1.5 text-xs text-teal-600 hover:text-teal-700 font-medium truncate"
+                            >
+                              <Globe className="h-3 w-3 flex-shrink-0" />
+                              <span className="truncate">{project.deploymentUrl.replace(/^https?:\/\//, '')}</span>
+                              <ExternalLink className="h-3 w-3 flex-shrink-0" />
+                            </a>
+                          ) : (
+                            <a
+                              href={`https://build.onelastai.co`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-auto inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-teal-600 font-medium transition-colors"
+                            >
+                              <ExternalLink className="h-3 w-3" />
+                              Open in Builder
+                            </a>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Quick Links */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <h3 className="text-base font-semibold text-slate-800 mb-4">Quick Links</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <a
+                    href="https://build.onelastai.co"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 p-4 bg-teal-50 rounded-xl hover:bg-teal-100 transition-colors group"
+                  >
+                    <span className="text-2xl">🎨</span>
+                    <div>
+                      <div className="font-medium text-slate-800 group-hover:text-teal-700 text-sm">Canvas Builder</div>
+                      <div className="text-xs text-slate-500">Open the AI app builder</div>
+                    </div>
+                  </a>
+                  <Link
+                    href="/dashboard/apps"
+                    className="flex items-center gap-3 p-4 bg-blue-50 rounded-xl hover:bg-blue-100 transition-colors group"
+                  >
+                    <span className="text-2xl">🚀</span>
+                    <div>
+                      <div className="font-medium text-slate-800 group-hover:text-blue-700 text-sm">App Hosting</div>
+                      <div className="text-xs text-slate-500">Deployments &amp; hosting plans</div>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/dashboard/billing"
+                    className="flex items-center gap-3 p-4 bg-emerald-50 rounded-xl hover:bg-emerald-100 transition-colors group"
+                  >
+                    <span className="text-2xl">💎</span>
+                    <div>
+                      <div className="font-medium text-slate-800 group-hover:text-emerald-700 text-sm">Billing</div>
+                      <div className="text-xs text-slate-500">View plans &amp; billing history</div>
+                    </div>
+                  </Link>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </ProtectedRoute>
