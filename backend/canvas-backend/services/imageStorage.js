@@ -19,7 +19,7 @@ import crypto from 'crypto';
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
-const S3_BUCKET = process.env.AWS_S3_BUCKET || 'ai-friend-zone-storage';
+const S3_BUCKET = process.env.AWS_S3_BUCKET || 'amzn-us-east-1-bucket';
 const S3_REGION = process.env.AWS_REGION || 'us-east-1';
 const S3_PREFIX = process.env.IMAGE_S3_PREFIX || 'images';
 const SIGNED_URL_TTL = parseInt(process.env.IMAGE_URL_TTL || '900', 10); // 15 min default

@@ -14,7 +14,26 @@ import { emailService } from '../services/emailService.js';
 import crypto from 'crypto';
 import http from 'http';
 import https from 'https';
+import multer from 'multer';
+import path from 'path';
 import { ECSClient, RunTaskCommand, StopTaskCommand, DescribeTasksCommand, ListTasksCommand } from '@aws-sdk/client-ecs';
+import { uploadImage, resignUrl, deleteImage, isConfigured as isS3Configured } from '../services/imageStorage.js';
+
+// ── Multer: memory storage (buffer handed to S3, never written to disk) ──────
+const ASSET_MIME_WHITELIST = new Set([
+    'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml', 'image/avif',
+    'video/mp4', 'video/webm', 'video/ogg',
+    'font/woff', 'font/woff2', 'font/ttf', 'font/otf',
+    'application/font-woff', 'application/font-woff2',
+    'application/pdf', 'application/json', 'text/plain', 'text/css',
+]);
+const assetUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 50 * 1024 * 1024 }, // 50 MB
+    fileFilter(_req, file, cb) {
+        cb(null, ASSET_MIME_WHITELIST.has(file.mimetype));
+    },
+});
 
 const router = Router();
 
@@ -925,29 +944,100 @@ router.get('/video/status/:requestId', requireAuth, (req, res) => {
 // ASSETS ROUTES — /api/assets/*
 // ============================================================================
 
+// GET /assets — list with fresh signed URLs
 router.get('/assets', requireAuth, async (req, res) => {
     try {
         const assets = await prisma.asset.findMany({
             where: { userId: req.user.id },
             orderBy: { createdAt: 'desc' },
         });
-        res.json({ success: true, assets });
+
+        // Re-sign URLs so they never expire for the caller
+        const refreshed = await Promise.all(assets.map(async (a) => {
+            if (a.s3Key) {
+                try {
+                    const { url } = await resignUrl(a.s3Key);
+                    return { ...a, url };
+                } catch { /* return as-is if re-sign fails */ }
+            }
+            return a;
+        }));
+
+        res.json({ success: true, assets: refreshed });
     } catch {
         res.json({ success: true, assets: [] });
     }
 });
 
-router.post('/assets/upload', requireAuth, async (req, res) => {
-    // Multipart upload — needs multer middleware for production
-    res.status(501).json({ success: false, error: 'Asset upload requires multipart/form-data. Configure S3 + multer.' });
+// POST /assets/upload — multipart → S3 → DB record
+router.post('/assets/upload', requireAuth, assetUpload.single('file'), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ success: false, error: 'No file provided or file type not allowed.' });
+        }
+
+        if (!isS3Configured()) {
+            return res.status(503).json({ success: false, error: 'Cloud storage not configured on this server.' });
+        }
+
+        const { originalname, mimetype, buffer, size } = req.file;
+        const ext = path.extname(originalname).replace('.', '') || 'bin';
+        const type = mimetype.startsWith('image/') ? 'image'
+            : mimetype.startsWith('video/') ? 'video'
+            : mimetype.startsWith('font/') || mimetype.includes('font-woff') ? 'font'
+            : 'document';
+
+        // Upload to S3 under assets/{userId}/
+        const s3Prefix = `assets/${req.user.id}`;
+        const { url, key } = await uploadImage(buffer, {
+            format: ext,
+            prefix: s3Prefix,
+            filename: null, // auto-generate unique key
+            ttl: 3600,      // 1-hour signed URL
+            metadata: { originalName: originalname, userId: req.user.id, mimeType: mimetype },
+        });
+
+        const asset = await prisma.asset.create({
+            data: {
+                userId: req.user.id,
+                projectId: req.body.projectId || null,
+                sourceApp: 'canvas-studio',
+                name: originalname,
+                type,
+                mimeType: mimetype,
+                size,
+                s3Key: key,
+                url,
+            },
+        });
+
+        res.json({ success: true, asset });
+    } catch (err) {
+        console.error('[Assets] Upload error:', err.message);
+        res.status(500).json({ success: false, error: 'Upload failed', detail: err.message });
+    }
 });
 
+// DELETE /assets/:id — remove from S3 + DB
 router.delete('/assets/:id', requireAuth, async (req, res) => {
     try {
-        await prisma.asset.deleteMany({ where: { id: req.params.id, userId: req.user.id } });
+        const asset = await prisma.asset.findFirst({
+            where: { id: req.params.id, userId: req.user.id },
+        });
+        if (!asset) return res.status(404).json({ success: false, error: 'Asset not found.' });
+
+        // Delete from S3 first (best-effort)
+        if (asset.s3Key) {
+            try { await deleteImage(asset.s3Key); } catch (e) {
+                console.warn('[Assets] S3 delete warning:', e.message);
+            }
+        }
+
+        await prisma.asset.delete({ where: { id: asset.id } });
         res.json({ success: true });
-    } catch {
-        res.json({ success: true });
+    } catch (err) {
+        console.error('[Assets] Delete error:', err.message);
+        res.status(500).json({ success: false, error: 'Delete failed' });
     }
 });
 
