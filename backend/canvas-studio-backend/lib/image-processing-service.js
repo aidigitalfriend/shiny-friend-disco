@@ -45,8 +45,8 @@ import {
 // SHARED HELPERS
 // ═══════════════════════════════════════════════════════════════════
 
-const S3_BUCKET = process.env.S3_BUCKET || 'onelastai-bucket';
-const S3_REGION = process.env.AWS_REGION || 'ap-southeast-1';
+const S3_BUCKET = process.env.AWS_S3_BUCKET || process.env.S3_BUCKET || 'amzn-us-east-1-bucket';
+const S3_REGION = process.env.AWS_REGION || 'us-east-1';
 const s3Client = new S3Client({
   region: S3_REGION,
   credentials: {
