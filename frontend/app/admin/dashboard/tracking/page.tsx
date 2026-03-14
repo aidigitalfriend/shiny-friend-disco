@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   MapPin,
   Smartphone,
@@ -88,13 +88,12 @@ function statusDot(device: Device): string {
   return 'bg-yellow-500';
 }
 
-// Inline Leaflet map rendered as iframe with OpenStreetMap
-function DeviceMap({ devices, selectedId }: { devices: Device[]; selectedId: string | null }) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+const GMAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
 
+// Google Maps rendered as srcdoc iframe
+function DeviceMap({ devices, selectedId }: { devices: Device[]; selectedId: string | null }) {
   const mapDevices = devices.filter(d => d.lastLat != null && d.lastLng != null);
 
-  // Center on selected or first device
   const center = (() => {
     const target = selectedId ? mapDevices.find(d => d.id === selectedId) : mapDevices[0];
     if (target) return { lat: target.lastLat!, lng: target.lastLng! };
@@ -104,7 +103,7 @@ function DeviceMap({ devices, selectedId }: { devices: Device[]; selectedId: str
   const markers = mapDevices.map(d => ({
     lat: d.lastLat!,
     lng: d.lastLng!,
-    label: d.deviceName || d.deviceModel || d.id.slice(0, 8),
+    label: (d.deviceName || d.deviceModel || d.id.slice(0, 8)).replace(/'/g, "\\'"),
     lost: d.isLost,
     selected: d.id === selectedId,
   }));
@@ -113,35 +112,49 @@ function DeviceMap({ devices, selectedId }: { devices: Device[]; selectedId: str
 <html><head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>
-<style>html,body,#map{height:100%;margin:0;padding:0;background:#0a0a0a}</style>
+<style>html,body,#map{height:100%;margin:0;padding:0;}</style>
 </head><body>
 <div id="map"></div>
 <script>
-const map = L.map('map', {
-  center: [${center.lat}, ${center.lng}],
-  zoom: ${markers.length === 1 ? 13 : 3},
-  attributionControl: false,
-});
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; OpenStreetMap &copy; CartoDB',
-}).addTo(map);
-${markers.map((m, i) => `
-L.circleMarker([${m.lat}, ${m.lng}], {
-  radius: ${m.selected ? 12 : 8},
-  color: '${m.lost ? '#ef4444' : m.selected ? '#22d3ee' : '#10b981'}',
-  fillColor: '${m.lost ? '#ef4444' : m.selected ? '#22d3ee' : '#10b981'}',
-  fillOpacity: ${m.selected ? 0.9 : 0.6},
-  weight: ${m.selected ? 3 : 2},
-}).addTo(map).bindPopup('<b>${m.label}</b>${m.lost ? '<br><span style="color:#ef4444">LOST</span>' : ''}');
-`).join('')}
+function initMap() {
+  const map = new google.maps.Map(document.getElementById('map'), {
+    center: { lat: ${center.lat}, lng: ${center.lng} },
+    zoom: ${markers.length === 1 ? 14 : 3},
+    mapTypeId: 'roadmap',
+    styles: [
+      {elementType:'geometry',stylers:[{color:'#1a1a2e'}]},
+      {elementType:'labels.text.fill',stylers:[{color:'#8ec3b9'}]},
+      {elementType:'labels.text.stroke',stylers:[{color:'#1a1a2e'}]},
+      {featureType:'road',elementType:'geometry',stylers:[{color:'#16213e'}]},
+      {featureType:'road',elementType:'geometry.stroke',stylers:[{color:'#212a37'}]},
+      {featureType:'water',elementType:'geometry',stylers:[{color:'#0d1b2a'}]},
+      {featureType:'poi',stylers:[{visibility:'off'}]},
+    ],
+  });
+  ${markers.map(m => `
+  new google.maps.Marker({
+    position: { lat: ${m.lat}, lng: ${m.lng} },
+    map,
+    title: '${m.label}',
+    icon: {
+      path: google.maps.SymbolPath.CIRCLE,
+      scale: ${m.selected ? 12 : 8},
+      fillColor: '${m.lost ? '#ef4444' : m.selected ? '#22d3ee' : '#10b981'}',
+      fillOpacity: ${m.selected ? 0.95 : 0.75},
+      strokeColor: '${m.lost ? '#ff0000' : m.selected ? '#67e8f9' : '#34d399'}',
+      strokeWeight: ${m.selected ? 3 : 1.5},
+    },
+  }).addListener('click', function() {
+    new google.maps.InfoWindow({ content: '<b style="color:#111">${m.label}</b>${m.lost ? '<br><span style="color:red;font-weight:bold">LOST</span>' : ''}' }).open(map, this);
+  });
+  `).join('')}
+}
 <\/script>
+<script src="https://maps.googleapis.com/maps/api/js?key=${GMAPS_KEY}&callback=initMap" async defer><\/script>
 </body></html>`;
 
   return (
     <iframe
-      ref={iframeRef}
       srcDoc={html}
       className="w-full h-full border-0 rounded-sm"
       sandbox="allow-scripts allow-same-origin"
