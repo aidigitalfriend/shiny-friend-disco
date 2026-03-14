@@ -215,10 +215,10 @@ const nextConfig = {
           { key: 'X-XSS-Protection', value: '1; mode=block' },
           // Referrer policy
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          // Restrict browser features (allow microphone for voice input)
+          // Restrict browser features (allow microphone for voice input, geolocation for SecureTrace)
           {
             key: 'Permissions-Policy',
-            value: 'geolocation=(), microphone=(*), camera=(), notifications=(*)',
+            value: 'geolocation=(self), microphone=(*), camera=(), notifications=(*)',
           },
           // Content Security Policy - allow Stripe, Cloudflare Insights, AI APIs, Google Maps, and S3 uploads
           {
