@@ -180,24 +180,50 @@ router.post('/checkout', async (req, res) => {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://onelastai.co';
     const stripeInstance = getStripe();
 
-    // ── Canvas Build: use inline price_data to guarantee correct product name ──
+    // ── Canvas Build checkout ──
     if (agentId === 'canvas' || agentId === 'canvas-build') {
+      const planKey = plan.toUpperCase();
+      const storedPriceId =
+        process.env[`STRIPE_PRICE_CANVAS-BUILD_${planKey}`] ||
+        process.env[`STRIPE_PRICE_CANVAS_BUILD_${planKey}`] ||
+        null;
+
+      const successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
+      const cancelUrl  = `${baseUrl}/overview/canvas-pricing?cancelled=true`;
+      const metadata   = { userId, agentId, agentName, plan, priceType: 'one_time' };
+
+      if (storedPriceId) {
+        console.log('[Stripe] Canvas Build checkout with stored priceId:', { agentId, plan, storedPriceId });
+        const session = await stripeInstance.checkout.sessions.create({
+          mode: 'payment',
+          payment_method_types: ['card'],
+          customer_email: userEmail,
+          client_reference_id: userId,
+          line_items: [{ price: storedPriceId, quantity: 1 }],
+          success_url: successUrl,
+          cancel_url: cancelUrl,
+          metadata,
+        });
+        return res.json({ success: true, url: session.url, sessionId: session.id });
+      }
+
+      // Fallback: inline price_data
       const CANVAS_PLANS = {
         weekly:  { amount: 1000,  label: 'Canvas Build — Weekly Access',  description: '7-day full access to Canvas Build AI app builder' },
         monthly: { amount: 3000,  label: 'Canvas Build — Monthly Access', description: '30-day full access to Canvas Build AI app builder' },
         yearly:  { amount: 30000, label: 'Canvas Build — Yearly Access',  description: '365-day full access to Canvas Build AI app builder (just $25/month)' },
       };
       const cp = CANVAS_PLANS[plan] ?? CANVAS_PLANS['monthly'];
-      console.log('[Stripe] Canvas inline checkout:', { agentId, plan, amount: cp.amount });
+      console.log('[Stripe] Canvas Build inline fallback:', { agentId, plan, amount: cp.amount });
       const session = await stripeInstance.checkout.sessions.create({
         mode: 'payment',
         payment_method_types: ['card'],
         customer_email: userEmail,
         client_reference_id: userId,
         line_items: [{ price_data: { currency: 'usd', unit_amount: cp.amount, product_data: { name: cp.label, description: cp.description } }, quantity: 1 }],
-        success_url: `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`,
-        cancel_url: `${baseUrl}/overview/canvas-pricing?cancelled=true`,
-        metadata: { userId, agentId, agentName, plan, priceType: 'one_time' },
+        success_url: successUrl,
+        cancel_url: cancelUrl,
+        metadata,
       });
       return res.json({ success: true, url: session.url, sessionId: session.id });
     }
