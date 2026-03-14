@@ -140,8 +140,8 @@ function SubscriptionSuccessContent() {
     }
   };
 
-  const isGenCraftExperience =
-    agentSlug === 'gencraft-pro' || agentSlug === 'canvas';
+  const isCanvasBuild = agentSlug === 'canvas' || agentSlug === 'canvas-build';
+  const isGenCraftExperience = agentSlug === 'gencraft-pro';
 
   // Loading state
   if (verificationStatus === 'loading') {
@@ -183,7 +183,7 @@ function SubscriptionSuccessContent() {
           <div className="max-w-xl mx-auto">
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
-                href="/dashboard"
+                href={isCanvasBuild ? '/dashboard/canvas-app' : '/dashboard'}
                 className="flex-1 py-3 px-6 rounded-xl font-semibold text-white bg-gradient-to-r from-brand-600 to-accent-500 hover:from-brand-700 hover:to-accent-600 transition-all text-center shadow-lg shadow-brand-500/20"
               >
                 Go to Dashboard
@@ -285,23 +285,23 @@ function SubscriptionSuccessContent() {
               </h2>
             </div>
 
-            {isGenCraftExperience ? (
+            {isCanvasBuild ? (
               <div className="space-y-4">
                 {[
                   {
                     icon: Zap,
-                    text: 'Start building apps instantly with GenCraft Pro',
-                    color: 'from-blue-500 to-cyan-500',
+                    text: 'Start building AI-powered apps instantly with Canvas Build',
+                    color: 'from-orange-500 to-red-500',
                   },
                   {
                     icon: MessageSquare,
-                    text: 'Generate full-stack applications from natural language',
-                    color: 'from-purple-500 to-pink-500',
+                    text: 'Use multi-agent orchestration and the visual canvas builder',
+                    color: 'from-blue-500 to-cyan-500',
                   },
                   {
                     icon: LayoutDashboard,
-                    text: 'Manage billing or check status from your dashboard',
-                    color: 'from-orange-500 to-red-500',
+                    text: 'Manage your builds and projects from the Canvas dashboard',
+                    color: 'from-purple-500 to-pink-500',
                   },
                 ].map((item, i) => (
                   <div
@@ -366,15 +366,24 @@ function SubscriptionSuccessContent() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href="/dashboard"
+                href={isCanvasBuild ? '/dashboard/canvas-app' : '/dashboard'}
                 className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold bg-white text-brand-600 hover:bg-neural-50 transition-all shadow-lg"
               >
                 <LayoutDashboard className="w-5 h-5" />
                 Go to Dashboard
               </Link>
-              {isGenCraftExperience ? (
+              {isCanvasBuild ? (
                 <a
-                  href={agentSlug === 'canvas' ? 'https://build.onelastai.co/' : 'https://studio.onelastai.co/'}
+                  href="https://build.onelastai.co/"
+                  className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 transition-all"
+                >
+                  <Sparkles className="w-5 h-5" />
+                  Open Canvas Build
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              ) : isGenCraftExperience ? (
+                <a
+                  href="https://studio.onelastai.co/"
                   className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 transition-all"
                 >
                   <Sparkles className="w-5 h-5" />

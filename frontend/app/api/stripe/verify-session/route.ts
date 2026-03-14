@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 // Use chat backend for subscription routes (port 3008 in production)
-const BACKEND_URL = process.env.CHAT_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
-const CANVAS_BUILD_BACKEND_URL =
-  process.env.CANVAS_BUILD_BACKEND_URL || 'https://build.onelastai.co';
+const BACKEND_URL = process.env.CHAT_BACKEND_URL || 'http://127.0.0.1:3008';
 
-function resolveBackendUrl(slug?: string) {
-  if (slug === 'canvas') return CANVAS_BUILD_BACKEND_URL;
+function resolveBackendUrl(_slug?: string) {
+  // All verify-session calls go to universal-chat-backend (3008) — it handles all agents
   return BACKEND_URL;
 }
 
@@ -19,7 +17,7 @@ export async function POST(request: NextRequest) {
     const backendBaseUrl = resolveBackendUrl(body?.slug);
 
     const backendResponse = await fetch(
-      `${backendBaseUrl}/api/agent/subscriptions/verify-session`,
+      `${backendBaseUrl}/api/stripe/verify-session`,
       {
         method: 'POST',
         headers: {
