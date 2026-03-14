@@ -19,7 +19,6 @@ import {
   Layers,
   Clock,
   ArrowUpRight,
-  Crown,
   HardDrive,
   Wifi,
   BarChart3,
@@ -170,7 +169,6 @@ export default function CanvasAppDashboard() {
 
   const plan = dashboard?.plan;
   const isActive = plan?.status === 'active';
-  const isPaid = plan && plan.tier !== 'free' && plan.tier !== 'none';
 
   return (
     <ProtectedRoute>
@@ -245,20 +243,6 @@ export default function CanvasAppDashboard() {
                         Inactive
                       </div>
                     )}
-                    <div>
-                      <p className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                        {isPaid && <Crown className="h-3.5 w-3.5 text-amber-500" />}
-                        {plan ? (plan.tier.charAt(0).toUpperCase() + plan.tier.slice(1)) : 'No Plan'} Plan
-                      </p>
-                      {plan?.price && plan.price > 0 ? (
-                        <p className="text-xs text-slate-400">${plan.price}/{plan.billingCycle === 'yearly' ? 'yr' : 'mo'}</p>
-                      ) : (
-                        <p className="text-xs text-slate-400">Free forever</p>
-                      )}
-                      {plan?.daysRemaining !== null && plan?.daysRemaining !== undefined && plan.daysRemaining > 0 && (
-                        <p className="text-xs text-amber-500 font-medium">{plan.daysRemaining} days remaining</p>
-                      )}
-                    </div>
                   </div>
                   <div className="flex items-center gap-3">
                     {!isActive || plan?.tier === 'none' ? (

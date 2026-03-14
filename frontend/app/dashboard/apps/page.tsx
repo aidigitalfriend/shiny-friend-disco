@@ -536,34 +536,14 @@ export default function AppsDashboardPage() {
                           const badge = getStatusBadge(dashboard.plan, dashboard.billing);
                           const BadgeIcon = badge.icon;
                           return (
-                            <>
-                              <div
-                                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold ${badge.cls}`}
-                              >
-                                <BadgeIcon className="h-4 w-4" />
-                                {badge.label}
-                              </div>
-                              {badge.tierLabel && (
-                                <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">
-                                  {badge.tierLabel}
-                                </span>
-                              )}
-                            </>
+                            <div
+                              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold ${badge.cls}`}
+                            >
+                              <BadgeIcon className="h-4 w-4" />
+                              {badge.label}
+                            </div>
                           );
                         })()}
-                        <div>
-                          {dashboard.plan.price > 0 && (
-                            <p className="text-sm text-slate-500">
-                              ${dashboard.plan.price}/{dashboard.plan.billingCycle === 'yearly' ? 'yr' : 'mo'}
-                            </p>
-                          )}
-                          {dashboard.plan.daysRemaining !== null &&
-                            dashboard.plan.daysRemaining > 0 && (
-                              <p className="text-xs text-slate-400">
-                                {dashboard.plan.daysRemaining} days remaining
-                              </p>
-                            )}
-                        </div>
                       </div>
                       <div className="flex items-center gap-3">
                         {dashboard.plan.status !== 'active' || dashboard.plan.tier === 'none' ? (
