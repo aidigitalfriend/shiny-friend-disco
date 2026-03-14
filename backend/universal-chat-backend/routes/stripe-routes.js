@@ -378,6 +378,7 @@ router.post('/verify-session', async (req, res) => {
 
     const agentId = session.metadata?.agentId;
     const plan = session.metadata?.plan;
+    const agentName = session.metadata?.agentName || session.metadata?.agentId;
     const userId = session.metadata?.userId || bodyUserId || session.client_reference_id;
 
     if (!agentId || !plan || !userId) {
