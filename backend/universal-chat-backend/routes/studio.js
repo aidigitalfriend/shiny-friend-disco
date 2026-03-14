@@ -47,6 +47,36 @@ async function callOpenAICompatible(apiUrl, apiKey, model, messages) {
   return data.choices[0].message.content;
 }
 
+// Streaming version — sends SSE delta chunks to `res`
+async function callOpenAICompatibleStream(apiUrl, apiKey, model, messages, res) {
+  const response = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, messages, max_tokens: 4096, temperature: 0.7, stream: true }),
+  });
+  if (!response.ok) throw new Error(`${apiUrl} returned ${response.status}`);
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const chunk = decoder.decode(value, { stream: true });
+    for (const line of chunk.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('data: ')) continue;
+      const payload = trimmed.slice(6);
+      if (payload === '[DONE]') continue;
+      try {
+        const parsed = JSON.parse(payload);
+        const delta = parsed.choices?.[0]?.delta?.content;
+        if (delta) res.write(`data: ${JSON.stringify({ delta })}\n\n`);
+      } catch { /* skip malformed */ }
+    }
+  }
+}
+
 // Mistral PRIMARY
 const mistralProvider = {
   name: 'mistral',
@@ -99,7 +129,7 @@ const providers = {
   openai: openaiProvider,
 };
 
-// Cascade: try mistral → xai → openai
+// Cascade: try preferred → rest (non-streaming)
 async function callWithCascade(message, conversationHistory, systemPrompt, preferredProvider = 'mistral') {
   const order = [preferredProvider, ...Object.keys(providers).filter(k => k !== preferredProvider)];
   for (const name of order) {
@@ -110,6 +140,31 @@ async function callWithCascade(message, conversationHistory, systemPrompt, prefe
     }
   }
   throw new Error('All AI providers are temporarily unavailable');
+}
+
+// Provider stream configs
+const providerStreamConfigs = {
+  mistral: { url: 'https://api.mistral.ai/v1/chat/completions',    key: () => process.env.MISTRAL_API_KEY, model: 'mistral-large-latest' },
+  xai:     { url: 'https://api.x.ai/v1/chat/completions',         key: () => process.env.XAI_API_KEY,     model: 'grok-3-fast' },
+  openai:  { url: 'https://api.openai.com/v1/chat/completions',   key: () => process.env.OPENAI_API_KEY,  model: 'gpt-4o' },
+};
+
+// Cascade streaming — tries each provider until one succeeds
+async function callWithCascadeStream(messages, preferredProvider = 'mistral', res) {
+  const order = [preferredProvider, ...Object.keys(providerStreamConfigs).filter(k => k !== preferredProvider)];
+  for (const name of order) {
+    const cfg = providerStreamConfigs[name];
+    const apiKey = cfg.key();
+    if (!apiKey) continue;
+    try {
+      await callOpenAICompatibleStream(cfg.url, apiKey, cfg.model, messages, res);
+      return; // success
+    } catch (err) {
+      console.warn(`[studio-stream] ${name} failed: ${err.message} — trying next`);
+    }
+  }
+  res.write(`data: ${JSON.stringify({ error: 'All AI providers are temporarily unavailable' })}\n\n`);
+  res.end();
 }
 
 
@@ -159,6 +214,7 @@ router.post('/chat', async (req, res) => {
       conversationHistory = [],
       systemPrompt,
       sessionId,
+      stream = false,
     } = req.body;
 
     if (!message) {
@@ -168,8 +224,23 @@ router.post('/chat', async (req, res) => {
       });
     }
 
-    // Use cascade: prefer requested provider, auto-fallback through rest
     const preferredProvider = providers[provider] ? provider : 'mistral';
+
+    // ── STREAMING MODE ──────────────────────────────────────────
+    if (stream) {
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      res.flushHeaders();
+
+      const messages = buildMessages(systemPrompt, conversationHistory, message);
+      await callWithCascadeStream(messages, preferredProvider, res);
+      res.write('data: [DONE]\n\n');
+      res.end();
+      return;
+    }
+
+    // ── NON-STREAMING (existing) ─────────────────────────────────
     const response = await callWithCascade(message, conversationHistory, systemPrompt, preferredProvider);
 
     res.json({

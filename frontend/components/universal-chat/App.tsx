@@ -12,7 +12,7 @@ import Footer from './components/Footer';
 import SecureTraceInstallPopup, { useSecureTracePopup } from '../SecureTraceInstallPopup';
 import { ChatSession, Message, SettingsState, NavItem, CanvasState, WorkspaceMode } from './types';
 import { DEFAULT_SETTINGS, NEURAL_PRESETS } from './constants';
-import { sendMessage, formatConversationHistory } from './services/chatService';
+import { streamMessage, formatConversationHistory } from './services/chatService';
 
 // Gemini Live types (dynamically imported when needed)
 type GoogleGenAIType = any;
@@ -99,34 +99,51 @@ const App: React.FC = () => {
     const timestamp = new Date().toLocaleTimeString();
     const userMsg: Message = { id: Date.now().toString(), sender: 'YOU', text, timestamp };
 
-    setSessions(prev => prev.map(s => 
+    setSessions(prev => prev.map(s =>
       s.active ? { ...s, messages: [...s.messages, userMsg] } : s
     ));
 
     setIsThinking(true);
-    
+
     // Build conversation history for backend API
     const history = formatConversationHistory(
       activeSession.messages.map(m => ({ sender: m.sender, text: m.text }))
     );
-    
-    // Call secure backend API (supports all 7 providers)
-    const result = await sendMessage(text, activeSession.settings, history);
-    setIsThinking(false);
 
-    // Log provider used for debugging
-    console.log(`[Neural-Link] Response from: ${result.provider} (${result.durationMs}ms)`);
-
-    const agentMsg: Message = { 
-      id: (Date.now() + 1).toString(), 
-      sender: 'AGENT', 
-      text: result.text, 
-      timestamp: new Date().toLocaleTimeString()
+    // Create an empty agent message now — tokens will fill it in incrementally
+    const agentMsgId = (Date.now() + 1).toString();
+    const agentMsg: Message = {
+      id: agentMsgId,
+      sender: 'AGENT',
+      text: '',
+      timestamp: new Date().toLocaleTimeString(),
     };
 
-    setSessions(prev => prev.map(s => 
+    setSessions(prev => prev.map(s =>
       s.active ? { ...s, messages: [...s.messages, agentMsg] } : s
     ));
+
+    await streamMessage(
+      text,
+      activeSession.settings,
+      history,
+      (token) => {
+        setSessions(prev => prev.map(s =>
+          s.active
+            ? { ...s, messages: s.messages.map(m => m.id === agentMsgId ? { ...m, text: m.text + token } : m) }
+            : s
+        ));
+      },
+      () => setIsThinking(false),
+      (err) => {
+        setSessions(prev => prev.map(s =>
+          s.active
+            ? { ...s, messages: s.messages.map(m => m.id === agentMsgId ? { ...m, text: `❌ ${err}` } : m) }
+            : s
+        ));
+        setIsThinking(false);
+      }
+    );
   };
 
   const handleFileUpload = (file: File) => {

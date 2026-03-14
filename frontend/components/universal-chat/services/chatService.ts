@@ -28,12 +28,7 @@ export interface ChatResponse {
 }
 
 /**
- * Send a message to the AI backend
- * 
- * @param prompt - User's message
- * @param settings - Current settings (provider, model, temperature, etc.)
- * @param conversationHistory - Previous messages for context
- * @returns AI response with metadata
+ * Send a message to the AI backend — returns the full response at once
  */
 export const sendMessage = async (
   prompt: string,
@@ -49,9 +44,8 @@ export const sendMessage = async (
       body: JSON.stringify({
         message: prompt,
         conversationHistory,
-        provider: settings.provider,           // anthropic, gemini, openai, etc.
-        systemPrompt: settings.customPrompt,   // Custom system instructions
-        // Future: temperature, maxTokens when backend supports
+        provider: settings.provider,
+        systemPrompt: settings.customPrompt,
       }),
     });
 
@@ -92,6 +86,61 @@ export const sendMessage = async (
       durationMs: 0,
       error: error.message,
     };
+  }
+};
+
+/**
+ * Stream a message token-by-token via SSE
+ */
+export const streamMessage = async (
+  prompt: string,
+  settings: SettingsState,
+  conversationHistory: ChatMessage[],
+  onToken: (token: string) => void,
+  onDone: () => void,
+  onError: (err: string) => void
+): Promise<void> => {
+  try {
+    const response = await fetch(`${API_BASE}/studio/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: prompt,
+        conversationHistory,
+        provider: settings.provider,
+        systemPrompt: settings.customPrompt,
+        stream: true,
+      }),
+    });
+
+    if (!response.ok || !response.body) {
+      onError(`Server error: ${response.status}`);
+      return;
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value, { stream: true });
+      for (const line of chunk.split('\n')) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data: ')) continue;
+        const payload = trimmed.slice(6);
+        if (payload === '[DONE]') { onDone(); return; }
+        try {
+          const parsed = JSON.parse(payload);
+          if (parsed.error) { onError(parsed.error); return; }
+          if (parsed.delta) onToken(parsed.delta);
+        } catch { /* skip malformed SSE line */ }
+      }
+    }
+    onDone();
+  } catch (err: any) {
+    onError(err.message || 'Stream connection error');
   }
 };
 
