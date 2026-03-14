@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3005';
+// Universal-chat-backend (port 3008) owns the analytics routes
+const BACKEND_URL = process.env.UNIVERSAL_CHAT_BACKEND_URL || process.env.BACKEND_URL || 'http://localhost:3008';
 
 export async function GET() {
   try {

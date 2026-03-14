@@ -1347,5 +1347,17 @@ process.on('SIGINT', async () => {
   process.exit(0);
 });
 
+// Prevent unhandled async errors from crashing the entire process
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('⚠️  Unhandled rejection at:', promise, 'reason:', reason);
+  // Log but do NOT exit — let PM2/the request error-handler deal with it
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('🔥 Uncaught exception:', err);
+  // Give in-flight requests a moment to drain, then exit so PM2 restarts cleanly
+  setTimeout(() => process.exit(1), 500);
+});
+
 // Start
 initializeServer();
