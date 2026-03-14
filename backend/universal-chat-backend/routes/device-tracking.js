@@ -74,7 +74,8 @@ router.post('/register', pingLimiter, async (req, res) => {
     // Check if this device is already registered
     const existing = await prisma.trackedDevice.findUnique({ where: { imeiHash } });
     if (existing) {
-      return res.status(409).json({
+      // Return 200 (not 409) so browser doesn't log a red console error
+      return res.status(200).json({
         success: false,
         message: 'This device is already registered. Please contact the SecureTrace team.',
         contactEmail: process.env.SUPPORT_EMAIL || 'support@onelastai.co',

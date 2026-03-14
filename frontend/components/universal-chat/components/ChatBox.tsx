@@ -33,6 +33,8 @@ interface ChatBoxProps {
   isThinking: boolean;
   isRecordingSTT: boolean;
   isLiveActive: boolean;
+  sttTranscript?: string;
+  onSttTranscriptUsed?: () => void;
   onSend: (text: string) => void;
   onFileUpload: (file: File) => void;
   onToggleSTT: () => void;
@@ -48,6 +50,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   isThinking, 
   isRecordingSTT,
   isLiveActive,
+  sttTranscript,
+  onSttTranscriptUsed,
   onSend, 
   onFileUpload,
   onToggleSTT,
@@ -58,6 +62,14 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   onUpdateSettings 
 }) => {
   const [inputText, setInputText] = useState("");
+
+  // Inject STT transcript into the text input whenever it arrives
+  React.useEffect(() => {
+    if (sttTranscript) {
+      setInputText(sttTranscript);
+      onSttTranscriptUsed?.();
+    }
+  }, [sttTranscript]);  // eslint-disable-line react-hooks/exhaustive-deps
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);

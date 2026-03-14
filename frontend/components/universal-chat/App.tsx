@@ -30,6 +30,7 @@ const App: React.FC = () => {
   const [isThinking, setIsThinking] = useState(false);
   const [isRecordingSTT, setIsRecordingSTT] = useState(false);
   const [isLiveActive, setIsLiveActive] = useState(false);
+  const [sttTranscript, setSttTranscript] = useState('');
 
   // Gemini Live & STT Refs
   const recognitionRef = useRef<any>(null);
@@ -178,9 +179,16 @@ const App: React.FC = () => {
       recognition.lang = 'en-US';
 
       recognition.onresult = (event: any) => {
-        const transcript = Array.from(event.results)
-          .map((result: any) => result[0].transcript)
-          .join('');
+        // Collect all final results into the input field
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          }
+        }
+        if (finalTranscript) {
+          setSttTranscript(prev => (prev + ' ' + finalTranscript).trim());
+        }
       };
 
       recognition.onend = () => setIsRecordingSTT(false);
@@ -239,7 +247,7 @@ const App: React.FC = () => {
                 });
               };
               source.connect(scriptProcessor);
-              scriptProcessor.connect(inputCtx.destination);
+              // Do NOT connect scriptProcessor to destination — that would route mic to speakers (echo)
             },
             onmessage: async (message: any) => {
               const base64 = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
@@ -344,6 +352,7 @@ const App: React.FC = () => {
           <ChatBox 
             messages={activeSession.messages} isThinking={isThinking}
             isRecordingSTT={isRecordingSTT} isLiveActive={isLiveActive}
+            sttTranscript={sttTranscript} onSttTranscriptUsed={() => setSttTranscript('')}
             onSend={handleSend} onFileUpload={handleFileUpload}
             onToggleSTT={toggleSTT} onToggleLive={toggleLive}
             agentSettings={activeSession.settings} onUpdateSettings={updateActiveSettings}
