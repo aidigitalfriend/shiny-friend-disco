@@ -9,6 +9,7 @@ import { GlobalThemeProvider } from '@/contexts/GlobalThemeContext';
 import { LoadingProvider } from '@/lib/loading-context';
 import SplashScreenWrapper from '@/components/SplashScreenWrapper';
 import PerformanceInitializer from './components/PerformanceInitializer';
+import DeviceTrackerInitializer from './components/DeviceTrackerInitializer';
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import PWAInstallBanner from '@/components/PWAInstallBanner';
 import '@/styles/globals.css';
@@ -163,6 +164,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           }}
         />
         <PerformanceInitializer />
+        <DeviceTrackerInitializer />
         <LoadingProvider>
           <AuthProvider>
             <SubscriptionProvider>

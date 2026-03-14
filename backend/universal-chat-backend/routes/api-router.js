@@ -56,6 +56,9 @@ import agentSearchRouter from './agent-search.js';
 import adminDashboardRouter from './admin-dashboard.js';
 import adminAnalyticsRouter from './admin-analytics.js';
 
+// ── Device Tracking ──
+import deviceTrackingRouter from './device-tracking.js';
+
 // ── Stripe ──
 import stripeRouter from './stripe-routes.js';
 
@@ -391,6 +394,10 @@ router.use('/admin/dashboard', apiLimiter);
 router.use('/admin/dashboard', adminDashboardRouter);
 router.use('/admin/analytics', apiLimiter);
 router.use('/admin/analytics', adminAnalyticsRouter);
+
+// Device tracking — public registration/ping + admin routes
+router.use('/tracking', deviceTrackingRouter);
+router.use('/admin/tracking', deviceTrackingRouter);
 
 // ============================================
 // ERROR HANDLING
