@@ -84,14 +84,13 @@ function getAgentSubscriptionPlan(agentId, plan) {
   const agentData = agentProducts[agentId];
 
   if (!agentData || !agentData[plan]) {
-    // Fallback to julie-girlfriend's plan
-    const fallback = agentProducts['julie-girlfriend'];
+    // Return empty priceId — caller will use inline price_data fallback
     return {
       name: `${agentId} ${plan.charAt(0).toUpperCase() + plan.slice(1)} Access`,
       price: STANDARD_PRICES[plan] || 15,
       interval: plan === 'daily' ? 'day' : plan === 'weekly' ? 'week' : plan === 'yearly' ? 'year' : 'month',
-      productId: fallback?.[plan]?.productId || null,
-      priceId: fallback?.[plan]?.priceId || null,
+      productId: null,
+      priceId: null,
     };
   }
 
@@ -178,35 +177,71 @@ router.post('/checkout', async (req, res) => {
       });
     }
 
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://onelastai.co';
+    const stripeInstance = getStripe();
+
+    // ── Canvas Build: use inline price_data to guarantee correct product name ──
+    if (agentId === 'canvas' || agentId === 'canvas-build') {
+      const CANVAS_PLANS = {
+        weekly:  { amount: 1000,  label: 'Canvas Build — Weekly Access',  description: '7-day full access to Canvas Build AI app builder' },
+        monthly: { amount: 3000,  label: 'Canvas Build — Monthly Access', description: '30-day full access to Canvas Build AI app builder' },
+        yearly:  { amount: 30000, label: 'Canvas Build — Yearly Access',  description: '365-day full access to Canvas Build AI app builder (just $25/month)' },
+      };
+      const cp = CANVAS_PLANS[plan] ?? CANVAS_PLANS['monthly'];
+      console.log('[Stripe] Canvas inline checkout:', { agentId, plan, amount: cp.amount });
+      const session = await stripeInstance.checkout.sessions.create({
+        mode: 'payment',
+        payment_method_types: ['card'],
+        customer_email: userEmail,
+        client_reference_id: userId,
+        line_items: [{ price_data: { currency: 'usd', unit_amount: cp.amount, product_data: { name: cp.label, description: cp.description } }, quantity: 1 }],
+        success_url: `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`,
+        cancel_url: `${baseUrl}/overview/canvas-pricing?cancelled=true`,
+        metadata: { userId, agentId, agentName, plan, priceType: 'one_time' },
+      });
+      return res.json({ success: true, url: session.url, sessionId: session.id });
+    }
+
     // Get agent plan details
     const planDetails = getAgentSubscriptionPlan(agentId, plan);
-
-    if (!planDetails.priceId) {
-      return res.status(400).json({
-        success: false,
-        error: `No Stripe price configured for agent "${agentId}" plan "${plan}".`,
-      });
-    }
 
     console.log('[Stripe Checkout] Creating session:', { agentId, agentName, plan, userId, userEmail, priceId: planDetails.priceId });
 
     // Build success and cancel URLs
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://onelastai.co';
     let successUrl, cancelUrl;
 
     if (agentId === 'gencraft-pro') {
       successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
       cancelUrl = `${baseUrl}/overview/pricing?cancelled=true`;
-    } else if (agentId === 'canvas-build') {
-      successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
-      cancelUrl = `${baseUrl}/overview/canvas-pricing?cancelled=true`;
     } else {
       successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
       cancelUrl = `${baseUrl}/subscribe?agent=${encodeURIComponent(agentName)}&slug=${agentId}&plan=${plan}&cancelled=true`;
     }
 
+    // When no stored Stripe price is configured, fall back to inline price_data (one-time payment)
+    if (!planDetails.priceId) {
+      const STANDARD_AMOUNTS = { daily: 100, weekly: 500, monthly: 1500, yearly: 15000 };
+      const GENCRAFT_AMOUNTS = { weekly: 700, monthly: 1900, yearly: 12000 };
+      const isGencraft = agentId === 'gencraft-pro';
+      const amounts = isGencraft ? GENCRAFT_AMOUNTS : STANDARD_AMOUNTS;
+      const amount = amounts[plan] || 1500;
+      const planLabel = plan.charAt(0).toUpperCase() + plan.slice(1);
+      const durationDesc = { daily: '1-day', weekly: '7-day', monthly: '30-day', yearly: '365-day' };
+      console.log('[Stripe] No priceId — using inline price_data fallback:', { agentId, plan, amount });
+      const session = await stripeInstance.checkout.sessions.create({
+        mode: 'payment',
+        payment_method_types: ['card'],
+        customer_email: userEmail,
+        client_reference_id: userId,
+        line_items: [{ price_data: { currency: 'usd', unit_amount: amount, product_data: { name: `${agentName} — ${planLabel} Access`, description: `${durationDesc[plan] || '30-day'} full access to ${agentName}. No auto-renewal.` } }, quantity: 1 }],
+        success_url: successUrl,
+        cancel_url: cancelUrl,
+        metadata: { userId, agentId, agentName, plan, priceType: 'one_time' },
+      });
+      return res.json({ success: true, url: session.url, sessionId: session.id });
+    }
+
     // Retrieve the price from Stripe to determine if it's one-time or recurring
-    const stripeInstance = getStripe();
     const stripePrice = await stripeInstance.prices.retrieve(planDetails.priceId);
     const isRecurring = stripePrice.type === 'recurring';
 
