@@ -245,9 +245,9 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
     // Fetch everything in parallel
     const [plan, projects, deployments, usageRecords, subscriptions] =
       await Promise.all([
-        // Hosting plan (or create free)
+        // Hosting plan — only paid tiers (free plans are not a real purchase)
         prisma.appHostingPlan.findFirst({
-          where: { userId, status: 'active' },
+          where: { userId, status: 'active', tier: { not: 'free' } },
           orderBy: { createdAt: 'desc' },
         }),
         // User's canvas projects
@@ -290,27 +290,31 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
         }),
       ]);
 
-    // Auto-create free plan if none
-    let hostingPlan = plan;
-    if (!hostingPlan) {
-      const freeTier = HOSTING_TIERS.free;
-      hostingPlan = await prisma.appHostingPlan.create({
-        data: {
-          userId,
-          tier: 'free',
-          status: 'active',
-          price: 0,
-          billingCycle: 'monthly',
-          maxApps: freeTier.maxApps,
-          maxBandwidthMb: freeTier.maxBandwidthMb,
-          maxRequestsPerMonth: freeTier.maxRequestsPerMonth,
-          maxStorageMb: freeTier.maxStorageMb,
-          customDomain: freeTier.customDomain,
-          sslIncluded: freeTier.sslIncluded,
-          prioritySupport: freeTier.prioritySupport,
-        },
-      });
-    }
+    // If no paid plan exists, return a virtual inactive plan (never auto-create active records)
+    const freeTier = HOSTING_TIERS.free;
+    let hostingPlan = plan || {
+      id: null,
+      userId,
+      tier: 'none',
+      status: 'inactive',
+      price: 0,
+      billingCycle: 'monthly',
+      maxApps: freeTier.maxApps,
+      maxBandwidthMb: freeTier.maxBandwidthMb,
+      maxRequestsPerMonth: freeTier.maxRequestsPerMonth,
+      maxStorageMb: freeTier.maxStorageMb,
+      customDomain: false,
+      sslIncluded: false,
+      prioritySupport: false,
+      currentApps: 0,
+      currentBandwidthMb: 0,
+      currentRequests: 0,
+      currentStorageMb: 0,
+      startDate: null,
+      expiryDate: null,
+      createdAt: null,
+      updatedAt: null,
+    };
 
     // Compute usage percentages
     const usagePercent = {

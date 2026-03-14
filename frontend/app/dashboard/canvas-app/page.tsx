@@ -168,7 +168,7 @@ export default function CanvasAppDashboard() {
   const handleRefresh = () => { setRefreshing(true); fetchDashboard(); };
 
   const plan = dashboard?.plan;
-  const isActive = plan?.status === 'active';
+  const isActive = plan?.status === 'active' && plan?.tier !== 'free' && plan?.tier !== 'none';
 
   return (
     <ProtectedRoute>

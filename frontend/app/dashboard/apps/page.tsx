@@ -201,7 +201,7 @@ const frameworkLabels: Record<string, string> = {
 
 // Status badge based on whether a plan is active or not
 const getStatusBadge = (plan: HostingPlan, billing?: DashboardData['billing']) => {
-  if (plan.status === 'active' && plan.tier !== 'none') {
+  if (plan.status === 'active' && plan.tier !== 'none' && plan.tier !== 'free') {
     return {
       label: 'Active',
       cls: 'bg-emerald-100 text-emerald-700 border-emerald-200',
