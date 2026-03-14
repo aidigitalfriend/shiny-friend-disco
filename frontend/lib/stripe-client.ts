@@ -397,12 +397,6 @@ export function getAgentSubscriptionPlan(
   }
 
   const planData = agentProducts[plan];
-  if (!planData?.productId || !planData?.priceId) {
-    throw new Error(
-      `Product/price IDs not configured for agent ${agentId} plan ${plan}`
-    );
-  }
-
   const intervals = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' } as const;
   const isGencraft = agentId === 'gencraft-pro';
   const isCanvasBuild = agentId === 'canvas';
@@ -411,6 +405,17 @@ export function getAgentSubscriptionPlan(
     : isCanvasBuild
       ? { weekly: 10, monthly: 30, yearly: 300 }
       : { daily: 1, weekly: 5, monthly: 15, yearly: 150 };
+
+  // If priceId/productId not configured, return empty priceId — createCheckoutSession will use inline price_data
+  if (!planData?.productId || !planData?.priceId) {
+    return {
+      name: `${agentId} ${plan.charAt(0).toUpperCase() + plan.slice(1)} Access`,
+      price: prices[plan as keyof typeof prices] || 15,
+      interval: intervals[plan],
+      productId: '',
+      priceId: '',
+    };
+  }
 
   return {
     name: `${agentId} ${plan.charAt(0).toUpperCase() + plan.slice(1)} Access`,
@@ -520,9 +525,35 @@ export async function createCheckoutSession({
 
   console.log('[Stripe] Plan details:', { agentId, plan, priceId: planDetails.priceId, productId: planDetails.productId });
 
-  // Validate priceId before calling Stripe
+  // When no stored Stripe price is configured, fall back to inline price_data (one-time payment)
   if (!planDetails.priceId || planDetails.priceId === 'undefined') {
-    throw new Error(`No Stripe price configured for agent "${agentId}" plan "${plan}". Please set STRIPE_PRICE_${agentId.toUpperCase().replace(/-/g, '-')}_${plan.toUpperCase()} environment variable.`);
+    const amount = Math.round(planDetails.price * 100);
+    const planLabel = plan.charAt(0).toUpperCase() + plan.slice(1);
+    const durationDesc: Record<string, string> = {
+      daily: '1-day', weekly: '7-day', monthly: '30-day', yearly: '365-day',
+    };
+    console.log('[Stripe] No priceId configured — using inline price_data fallback:', { agentId, plan, amount });
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      payment_method_types: ['card'],
+      customer_email: userEmail,
+      client_reference_id: userId,
+      line_items: [{
+        price_data: {
+          currency: 'usd',
+          unit_amount: amount,
+          product_data: {
+            name: `${agentName} — ${planLabel} Access`,
+            description: `${durationDesc[plan] || '30-day'} full access to ${agentName}. No auto-renewal.`,
+          },
+        },
+        quantity: 1,
+      }],
+      success_url: successUrl,
+      cancel_url: cancelUrl,
+      metadata: { userId, agentId, agentName, plan, priceType: 'one_time' },
+    });
+    return session;
   }
 
   // Retrieve the price from Stripe to determine if it's one-time or recurring
