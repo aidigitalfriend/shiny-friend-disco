@@ -1911,121 +1911,126 @@ const App: React.FC = () => {
 
       {/* LEFT CORNER — Company logo (always visible) */}
       <div className="fixed top-2 left-3 z-[80] flex items-center">
-        <a
-          href="https://onelastai.co"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-12 h-12 rounded-xl flex items-center justify-center bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105 transition-all duration-300 shadow-lg"
+        <div
+          className="w-12 h-12 rounded-xl flex items-center justify-center bg-[#111]/90 backdrop-blur-md border border-white/[0.08] shadow-lg"
           title="One Last AI"
         >
           <img src="/icons/icon-96x96.png" alt="One Last AI" className="w-7 h-7 rounded-md" />
-        </a>
+        </div>
       </div>
 
       {/* RIGHT CORNER BUTTONS — 4 icons: Create, Dev, Editor, Canvas */}
       <div className="fixed top-2 right-3 z-[80] flex items-center gap-2">
         {/* Sparkle — Opens Create toolbar (Chat, Templates, Drafts, etc.) */}
-        <button
-          onClick={() => {
-            const opening = !leftToolbarOpen;
-            setLeftToolbarOpen(opening);
-            if (!opening) setLeftPanelOpen(false);
-            if (opening) {
-              setDevToolbarOpen(false);
-              setRightToolbarOpen(false);
-              setCanvasToolbarOpen(false);
-            }
-          }}
-          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
-            leftToolbarOpen
-              ? 'bg-gradient-to-br from-violet-500 to-cyan-500 shadow-violet-500/25 scale-95'
-              : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
-          }`}
-          title="Create"
-        >
-          <Sparkles
-            className={`w-6 h-6 transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`}
-          />
-        </button>
+        <div className={`transition-all duration-300 overflow-hidden ${devToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-12 opacity-100'}`}>
+          <button
+            onClick={() => {
+              const opening = !leftToolbarOpen;
+              setLeftToolbarOpen(opening);
+              if (!opening) setLeftPanelOpen(false);
+              if (opening) {
+                setDevToolbarOpen(false);
+                setRightToolbarOpen(false);
+                setCanvasToolbarOpen(false);
+              }
+            }}
+            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+              leftToolbarOpen
+                ? 'bg-gradient-to-br from-violet-500 to-cyan-500 shadow-violet-500/25 scale-95'
+                : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
+            }`}
+            title="Create"
+          >
+            <Sparkles
+              className={`w-6 h-6 transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`}
+            />
+          </button>
+        </div>
 
         {/* Code — Opens Dev Tools toolbar (Files, Build, DB, Git, etc.) */}
-        <button
-          onClick={() => {
-            const opening = !devToolbarOpen;
-            setDevToolbarOpen(opening);
-            if (!opening) setLeftPanelOpen(false);
-            if (opening) {
-              setLeftToolbarOpen(false);
-              setRightToolbarOpen(false);
-              setCanvasToolbarOpen(false);
-            }
-          }}
-          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
-            devToolbarOpen
-              ? 'bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-emerald-500/25 scale-95'
-              : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-emerald-500/30 hover:shadow-emerald-500/15 hover:scale-105'
-          }`}
-          title="Dev Tools"
-        >
-          <Code2
-            className={`w-6 h-6 transition-all duration-300 ${devToolbarOpen ? 'text-white rotate-180' : 'text-emerald-400'}`}
-          />
-        </button>
+        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-12 opacity-100'}`}>
+          <button
+            onClick={() => {
+              const opening = !devToolbarOpen;
+              setDevToolbarOpen(opening);
+              if (!opening) setLeftPanelOpen(false);
+              if (opening) {
+                setLeftToolbarOpen(false);
+                setRightToolbarOpen(false);
+                setCanvasToolbarOpen(false);
+              }
+            }}
+            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+              devToolbarOpen
+                ? 'bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-emerald-500/25 scale-95'
+                : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-emerald-500/30 hover:shadow-emerald-500/15 hover:scale-105'
+            }`}
+            title="Dev Tools"
+          >
+            <Code2
+              className={`w-6 h-6 transition-all duration-300 ${devToolbarOpen ? 'text-white rotate-180' : 'text-emerald-400'}`}
+            />
+          </button>
+        </div>
 
         {/* Settings Gear — Opens Editor toolbar */}
-        <button
-          onClick={() => {
-            const opening = !rightToolbarOpen;
-            setRightToolbarOpen(opening);
-            if (opening) {
-              setLeftToolbarOpen(false);
-              setDevToolbarOpen(false);
-              setCanvasToolbarOpen(false);
-              setLeftPanelOpen(false);
-            }
-          }}
-          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
-            rightToolbarOpen
-              ? 'bg-gradient-to-br from-cyan-500 to-violet-500 shadow-cyan-500/25 scale-95'
-              : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-cyan-500/30 hover:shadow-cyan-500/15 hover:scale-105'
-          }`}
-          title="Editor Settings"
-        >
-          <Settings
-            className={`w-6 h-6 transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`}
-          />
-        </button>
+        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || devToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-12 opacity-100'}`}>
+          <button
+            onClick={() => {
+              const opening = !rightToolbarOpen;
+              setRightToolbarOpen(opening);
+              if (opening) {
+                setLeftToolbarOpen(false);
+                setDevToolbarOpen(false);
+                setCanvasToolbarOpen(false);
+                setLeftPanelOpen(false);
+              }
+            }}
+            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+              rightToolbarOpen
+                ? 'bg-gradient-to-br from-cyan-500 to-violet-500 shadow-cyan-500/25 scale-95'
+                : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-cyan-500/30 hover:shadow-cyan-500/15 hover:scale-105'
+            }`}
+            title="Editor Settings"
+          >
+            <Settings
+              className={`w-6 h-6 transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`}
+            />
+          </button>
+        </div>
 
         {/* Canvas Icon — Opens Canvas/Deploy toolbar */}
-        <button
-          onClick={() => {
-            const opening = !canvasToolbarOpen;
-            setCanvasToolbarOpen(opening);
-            if (opening) {
-              setLeftToolbarOpen(false);
-              setDevToolbarOpen(false);
-              setRightToolbarOpen(false);
-              setLeftPanelOpen(false);
-            }
-          }}
-          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
-            canvasToolbarOpen
-              ? 'bg-gradient-to-br from-violet-500 to-pink-500 shadow-violet-500/25 scale-95'
-              : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
-          }`}
-          title="Canvas Tools"
-        >
-          <Paintbrush
-            className={`w-6 h-6 transition-all duration-300 ${canvasToolbarOpen ? 'text-white rotate-12' : 'text-violet-400'}`}
-          />
-        </button>
+        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || devToolbarOpen || rightToolbarOpen ? 'w-0 opacity-0' : 'w-12 opacity-100'}`}>
+          <button
+            onClick={() => {
+              const opening = !canvasToolbarOpen;
+              setCanvasToolbarOpen(opening);
+              if (opening) {
+                setLeftToolbarOpen(false);
+                setDevToolbarOpen(false);
+                setRightToolbarOpen(false);
+                setLeftPanelOpen(false);
+              }
+            }}
+            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+              canvasToolbarOpen
+                ? 'bg-gradient-to-br from-violet-500 to-pink-500 shadow-violet-500/25 scale-95'
+                : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
+            }`}
+            title="Canvas Tools"
+          >
+            <Paintbrush
+              className={`w-6 h-6 transition-all duration-300 ${canvasToolbarOpen ? 'text-white rotate-12' : 'text-violet-400'}`}
+            />
+          </button>
+        </div>
       </div>
 
       {/* ============================================================ */}
       {/* PANEL TOOLS HEADER BAR — Slides from right to left across the top */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-[68px] right-[210px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-[68px] right-[60px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           leftToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -2118,7 +2123,7 @@ const App: React.FC = () => {
       {/* DEV TOOLS HEADER BAR — Files, Build, DB, Git, etc.         */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-[68px] right-[210px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-[68px] right-[60px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           devToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -2179,7 +2184,7 @@ const App: React.FC = () => {
       {/* RIGHT HEADER BAR — Settings toolbar (slides right to left) */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-[68px] right-[210px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-[68px] right-[60px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           rightToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -2285,7 +2290,7 @@ const App: React.FC = () => {
       {/* CANVAS HEADER BAR — Canvas toolbar (slides right to left)   */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-[68px] right-[210px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-[68px] right-[60px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           canvasToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
