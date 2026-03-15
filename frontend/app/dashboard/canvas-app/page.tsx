@@ -74,7 +74,21 @@ interface DashboardData {
     storage: { used: number; limit: number; percent: number; usedFormatted?: string; limitFormatted?: string };
     apps: { used: number; limit: number; percent: number };
   };
-  billing: { currentPlan: string; monthlyPrice: number; totalSpent: number };
+  billing: {
+    currentPlan: string;
+    monthlyPrice: number;
+    totalSpent: number;
+    hasActiveSubscription?: boolean;
+    gencraftSubscription?: {
+      id: string;
+      agentId: string;
+      plan: string;
+      price: number;
+      status: string;
+      expiryDate: string;
+      startDate: string;
+    } | null;
+  };
 }
 
 // ── Helpers ──────────────────────────────────────────────────
@@ -168,7 +182,10 @@ export default function CanvasAppDashboard() {
   const handleRefresh = () => { setRefreshing(true); fetchDashboard(); };
 
   const plan = dashboard?.plan;
-  const isActive = plan?.status === 'active' && plan?.tier !== 'free' && plan?.tier !== 'none';
+  const activeSub = dashboard?.billing?.gencraftSubscription;
+  const hasActiveSub = dashboard?.billing?.hasActiveSubscription ||
+    (activeSub?.status === 'active' && activeSub?.expiryDate && new Date(activeSub.expiryDate) > new Date());
+  const isActive = (plan?.status === 'active' && plan?.tier !== 'free' && plan?.tier !== 'none') || !!hasActiveSub;
 
   return (
     <ProtectedRoute>
@@ -230,22 +247,60 @@ export default function CanvasAppDashboard() {
             <>
               {/* Plan Status Card */}
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    {isActive ? (
-                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold bg-emerald-50 text-emerald-700 border-emerald-200">
-                        <BadgeCheck className="h-4 w-4" />
-                        Active
+                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-3">
+                      {isActive ? (
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold bg-emerald-50 text-emerald-700 border-emerald-200">
+                          <BadgeCheck className="h-4 w-4" />
+                          Active
+                        </div>
+                      ) : (
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold bg-slate-100 text-slate-500 border-slate-200">
+                          <AlertCircle className="h-4 w-4" />
+                          Inactive
+                        </div>
+                      )}
+                      {activeSub && (
+                        <span className="text-sm font-semibold text-slate-700 capitalize">
+                          {activeSub.agentId === 'canvas' ? 'Canvas Build' :
+                           activeSub.agentId === 'gencraft-pro' ? 'GenCraft Pro' :
+                           activeSub.agentId} — {activeSub.plan}
+                        </span>
+                      )}
+                      {!activeSub && plan?.tier && plan.tier !== 'none' && plan.tier !== 'free' && (
+                        <span className="text-sm font-semibold text-slate-700 capitalize">
+                          {plan.tier} Hosting Plan
+                        </span>
+                      )}
+                    </div>
+                    {activeSub && (
+                      <div className="flex flex-wrap gap-4 text-sm text-slate-500">
+                        <span className="flex items-center gap-1">
+                          <Tag className="h-3.5 w-3.5 text-teal-500" />
+                          <span className="font-medium text-slate-700">${activeSub.price}</span>
+                          /{activeSub.plan === 'yearly' ? 'year' : activeSub.plan === 'monthly' ? 'month' : activeSub.plan}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5 text-slate-400" />
+                          Renews {new Date(activeSub.expiryDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        </span>
                       </div>
-                    ) : (
-                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-semibold bg-slate-100 text-slate-500 border-slate-200">
-                        <AlertCircle className="h-4 w-4" />
-                        Inactive
+                    )}
+                    {!activeSub && plan?.tier && plan.tier !== 'none' && plan.tier !== 'free' && (
+                      <div className="text-sm text-slate-500">
+                        ${plan.price}/{plan.billingCycle === 'yearly' ? 'year' : 'month'}
+                        {plan.daysRemaining !== null && (
+                          <span className="ml-3">{plan.daysRemaining} days remaining</span>
+                        )}
                       </div>
+                    )}
+                    {!isActive && (
+                      <p className="text-sm text-slate-400">Purchase a plan to unlock app hosting and deployments.</p>
                     )}
                   </div>
                   <div className="flex items-center gap-3">
-                    {!isActive || plan?.tier === 'none' ? (
+                    {!isActive ? (
                       <Link href="/overview/canvas-pricing" className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-xl hover:bg-teal-700 transition">
                         <ArrowUpRight className="h-4 w-4" />
                         Get a Plan

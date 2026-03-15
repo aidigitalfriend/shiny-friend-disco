@@ -280,11 +280,11 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           },
           orderBy: { createdAt: 'desc' },
         }),
-        // GenCraft subscriptions
+        // Canvas & GenCraft subscriptions (canvas = Canvas Build, gencraft-pro = GenCraft Pro IDE)
         prisma.agentSubscription.findMany({
           where: {
             userId,
-            agentId: 'gencraft-pro',
+            agentId: { in: ['canvas', 'gencraft-pro', 'app-hosting'] },
           },
           orderBy: { createdAt: 'desc' },
         }),
@@ -394,10 +394,19 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
       if (daysRemaining < 0) daysRemaining = 0;
     }
 
-    // Billing summary
-    const activeGencraftSub = subscriptions.find(
-      (s) => s.status === 'active' && new Date(s.expiryDate) > new Date()
-    );
+    // Billing summary — prefer canvas sub, fall back to gencraft-pro
+    const activeGencraftSub =
+      subscriptions.find(
+        (s) =>
+          s.agentId === 'canvas' &&
+          s.status === 'active' &&
+          new Date(s.expiryDate) > new Date()
+      ) ||
+      subscriptions.find(
+        (s) =>
+          s.status === 'active' && new Date(s.expiryDate) > new Date()
+      ) ||
+      null;
     const totalSpent = subscriptions
       .filter((s) => s.status === 'active' || s.status === 'expired')
       .reduce((sum, s) => sum + s.price, 0);
@@ -475,6 +484,7 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           monthlyPrice: hostingPlan.price,
           billingCycle: hostingPlan.billingCycle,
           gencraftSubscription: activeGencraftSub || null,
+          hasActiveSubscription: !!activeGencraftSub,
           totalSpent,
           subscriptionHistory: subscriptions.map((s) => ({
             id: s.id,
