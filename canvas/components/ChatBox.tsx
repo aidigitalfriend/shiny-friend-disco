@@ -332,69 +332,116 @@ const ToolEventBubble: React.FC<{ event: ToolEvent }> = ({ event }) => {
   return null;
 };
 
-// Enhanced markdown renderer with streaming code block support and syntax highlighting
+// Render inline markdown: bold, italic, bold+italic, inline code
+const renderInline = (line: string, kp: string): React.ReactNode => {
+  const result: React.ReactNode[] = [];
+  const regex = /(\*\*\*[^*\n]+?\*\*\*|\*\*[^*\n]+?\*\*|\*[^*\n]+?\*|_[^_\n]+?_|`[^`\n]+?`)/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+  let idx = 0;
+  while ((match = regex.exec(line)) !== null) {
+    if (match.index > last) result.push(<span key={`${kp}t${idx++}`}>{line.slice(last, match.index)}</span>);
+    const m = match[0];
+    if (m.startsWith('***')) result.push(<strong key={`${kp}bi${idx++}`}><em>{m.slice(3, -3)}</em></strong>);
+    else if (m.startsWith('**')) result.push(<strong key={`${kp}b${idx++}`} className="text-white font-semibold">{m.slice(2, -2)}</strong>);
+    else if (m.startsWith('*') || (m.startsWith('_') && m.endsWith('_'))) result.push(<em key={`${kp}e${idx++}`} className="italic text-gray-200">{m.slice(1, -1)}</em>);
+    else if (m.startsWith('`')) result.push(<code key={`${kp}c${idx++}`} className="px-1 py-0.5 bg-black/50 rounded text-cyan-300 font-mono text-[10px]">{m.slice(1, -1)}</code>);
+    last = match.index + m.length;
+  }
+  if (last < line.length) result.push(<span key={`${kp}tail`}>{line.slice(last)}</span>);
+  return <>{result}</>;
+};
+
+// Full markdown renderer: headings, lists, code blocks, blockquotes, hr, inline formatting
 const renderMarkdown = (text: string): React.ReactNode[] => {
   const parts: React.ReactNode[] = [];
   const lines = text.split('\n');
   let i = 0;
 
   while (i < lines.length) {
-    if (lines[i].startsWith('```')) {
-      const lang = lines[i].slice(3).trim() || 'plaintext';
+    const line = lines[i];
+
+    // Fenced code block
+    if (line.startsWith('```')) {
+      const lang = line.slice(3).trim() || 'plaintext';
       const codeLines: string[] = [];
       i++;
-
-      // Collect code lines until we find closing ``` or reach end of text
-      while (i < lines.length && !lines[i].startsWith('```')) {
-        codeLines.push(lines[i]);
-        i++;
-      }
-
+      while (i < lines.length && !lines[i].startsWith('```')) { codeLines.push(lines[i]); i++; }
       const code = codeLines.join('\n');
       let highlighted = code;
-
-      // Try to highlight the code with the specified language
       try {
-        if (hljs.getLanguage(lang)) {
-          highlighted = hljs.highlight(code, { language: lang }).value;
-        } else {
-          // Auto-detect language if specified language not found
-          highlighted = hljs.highlightAuto(code).value;
-        }
-      } catch (e) {
-        // If highlighting fails, try auto-detect
-        try {
-          highlighted = hljs.highlightAuto(code).value;
-        } catch {
-          // If all highlighting fails, just use the code as-is
-          highlighted = code;
-        }
-      }
-
+        if (hljs.getLanguage(lang)) highlighted = hljs.highlight(code, { language: lang }).value;
+        else highlighted = hljs.highlightAuto(code).value;
+      } catch { try { highlighted = hljs.highlightAuto(code).value; } catch { highlighted = code; } }
       parts.push(
         <pre key={parts.length} className="my-2 p-3 bg-black/60 rounded-lg border border-gray-800 overflow-x-auto">
-          <code
-            className="text-[11px] font-mono"
-            dangerouslySetInnerHTML={{ __html: highlighted }}
-          />
+          <code className="text-[11px] font-mono" dangerouslySetInnerHTML={{ __html: highlighted }} />
         </pre>
       );
-
-      i++; // skip closing ``` if it exists
-    } else {
-      let line = lines[i];
-      // Bold — safely render using React elements
-      const segments = line.split(/(\*\*.*?\*\*)/g);
-      const lineElements = segments.map((seg, si) => {
-        if (seg.startsWith('**') && seg.endsWith('**')) {
-          return <b key={si} className="text-white font-semibold">{seg.slice(2, -2)}</b>;
-        }
-        return <span key={si}>{seg}</span>;
-      });
-      parts.push(<span key={parts.length}>{lineElements}</span>);
-      if (i < lines.length - 1) parts.push(<br key={`br-${parts.length}`} />);
-      i++;
+      i++; continue;
     }
+
+    // Headings
+    const h1 = line.match(/^#\s+(.+)$/);
+    const h2 = line.match(/^##\s+(.+)$/);
+    const h3 = line.match(/^###\s+(.+)$/);
+    if (h3) { parts.push(<div key={parts.length} className="text-xs font-semibold text-white mt-2 mb-0.5">{renderInline(h3[1], `h3-${parts.length}-`)}</div>); i++; continue; }
+    if (h2) { parts.push(<div key={parts.length} className="text-xs font-bold text-white mt-3 mb-1 border-b border-gray-700 pb-0.5">{renderInline(h2[1], `h2-${parts.length}-`)}</div>); i++; continue; }
+    if (h1) { parts.push(<div key={parts.length} className="text-sm font-bold text-white mt-3 mb-1">{renderInline(h1[1], `h1-${parts.length}-`)}</div>); i++; continue; }
+
+    // Horizontal rule
+    if (/^(---+|\*\*\*+|___+)$/.test(line.trim())) {
+      parts.push(<hr key={parts.length} className="my-2 border-gray-700" />); i++; continue;
+    }
+
+    // Blockquote
+    if (line.startsWith('> ')) {
+      parts.push(
+        <div key={parts.length} className="border-l-2 border-cyan-500/50 pl-3 my-1 text-gray-400 italic">
+          {renderInline(line.slice(2), `bq-${parts.length}-`)}
+        </div>
+      ); i++; continue;
+    }
+
+    // Unordered list
+    const ul = line.match(/^(\s*)[-*+]\s+(.+)$/);
+    if (ul) {
+      const depth = Math.floor(ul[1].length / 2);
+      parts.push(
+        <div key={parts.length} className="flex items-start gap-1.5 my-0.5" style={{ paddingLeft: `${depth * 12 + 4}px` }}>
+          <span className="text-cyan-400 flex-shrink-0 mt-0.5">•</span>
+          <span>{renderInline(ul[2], `ul-${parts.length}-`)}</span>
+        </div>
+      ); i++; continue;
+    }
+
+    // Ordered list
+    const ol = line.match(/^(\s*)(\d+)\.\s+(.+)$/);
+    if (ol) {
+      const depth = Math.floor(ol[1].length / 2);
+      parts.push(
+        <div key={parts.length} className="flex items-start gap-1.5 my-0.5" style={{ paddingLeft: `${depth * 12 + 4}px` }}>
+          <span className="text-cyan-400 flex-shrink-0 mt-0.5 min-w-[14px]">{ol[2]}.</span>
+          <span>{renderInline(ol[3], `ol-${parts.length}-`)}</span>
+        </div>
+      ); i++; continue;
+    }
+
+    // Empty line → spacer
+    if (line.trim() === '') {
+      if (parts.length > 0) parts.push(<div key={parts.length} className="h-1.5" />);
+      i++; continue;
+    }
+
+    // Regular text with inline formatting
+    parts.push(<span key={parts.length}>{renderInline(line, `p-${parts.length}-`)}</span>);
+    const nextLine = lines[i + 1];
+    const nextIsBlock = !nextLine || nextLine.trim() === '' ||
+      nextLine.match(/^#{1,3}\s/) || nextLine.match(/^\s*[-*+]\s/) ||
+      nextLine.match(/^\s*\d+\.\s/) || nextLine.startsWith('```') ||
+      nextLine.startsWith('> ') || /^(---+|\*\*\*+|___+)$/.test(nextLine.trim());
+    if (i < lines.length - 1 && !nextIsBlock) parts.push(<br key={`br-${parts.length}`} />);
+    i++;
   }
 
   return parts;

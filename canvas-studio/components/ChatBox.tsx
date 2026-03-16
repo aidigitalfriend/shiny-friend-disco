@@ -3,23 +3,12 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ChatMessage, ChatAttachment, FileOperation } from '../types';
 import { speak } from '../services/speechService';
 
-interface WorkerStatus {
-  worker: string;
-  label: string;
-  emoji: string;
-  status: 'working' | 'done' | 'error' | 'tool';
-  task?: string;
-  tool?: string;
-}
-
 interface ChatBoxProps {
   messages: ChatMessage[];
   onSendMessage: (text: string, attachments?: ChatAttachment[]) => void;
   isGenerating: boolean;
   streamingText?: string;
-  multiAgentMode?: boolean;
-  onToggleMultiAgent?: () => void;
-  workerStatuses?: WorkerStatus[];
+
   fileOperations?: FileOperation[];
   onNewChat?: () => void;
   onStopGeneration?: () => void;
@@ -28,14 +17,120 @@ interface ChatBoxProps {
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ACCEPTED_TYPES = 'image/*,.pdf,.txt,.md,.csv,.json,.js,.ts,.tsx,.jsx,.html,.css,.py,.java,.rb,.go,.rs,.c,.cpp,.h,.xml,.yaml,.yml,.toml,.sql,.sh';
 
+// Render inline markdown: bold, italic, bold+italic, inline code
+const renderInline = (line: string, kp: string): React.ReactNode => {
+  const result: React.ReactNode[] = [];
+  const regex = /(\*\*\*[^*\n]+?\*\*\*|\*\*[^*\n]+?\*\*|\*[^*\n]+?\*|_[^_\n]+?_|`[^`\n]+?`)/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+  let idx = 0;
+  while ((match = regex.exec(line)) !== null) {
+    if (match.index > last) result.push(<span key={`${kp}t${idx++}`}>{line.slice(last, match.index)}</span>);
+    const m = match[0];
+    if (m.startsWith('***')) result.push(<strong key={`${kp}bi${idx++}`}><em>{m.slice(3, -3)}</em></strong>);
+    else if (m.startsWith('**')) result.push(<strong key={`${kp}b${idx++}`} className="font-semibold text-white">{m.slice(2, -2)}</strong>);
+    else if (m.startsWith('*') || (m.startsWith('_') && m.endsWith('_'))) result.push(<em key={`${kp}e${idx++}`} className="italic text-gray-200">{m.slice(1, -1)}</em>);
+    else if (m.startsWith('`')) result.push(<code key={`${kp}c${idx++}`} className="px-1 py-0.5 bg-black/50 rounded text-cyan-300 font-mono text-[10px]">{m.slice(1, -1)}</code>);
+    last = match.index + m.length;
+  }
+  if (last < line.length) result.push(<span key={`${kp}tail`}>{line.slice(last)}</span>);
+  return <>{result}</>;
+};
+
+// Full markdown renderer: headings, lists, code blocks, blockquotes, hr, inline formatting
+const renderMarkdown = (text: string): React.ReactNode[] => {
+  const parts: React.ReactNode[] = [];
+  const lines = text.split('\n');
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // Fenced code block
+    if (line.startsWith('```')) {
+      const codeLines: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].startsWith('```')) { codeLines.push(lines[i]); i++; }
+      parts.push(
+        <pre key={parts.length} className="my-2 p-3 bg-black/60 rounded-lg border border-gray-800 overflow-x-auto">
+          <code className="text-[11px] font-mono text-gray-200">{codeLines.join('\n')}</code>
+        </pre>
+      );
+      i++; continue;
+    }
+
+    // Headings
+    const h3 = line.match(/^###\s+(.+)$/);
+    const h2 = line.match(/^##\s+(.+)$/);
+    const h1 = line.match(/^#\s+(.+)$/);
+    if (h3) { parts.push(<div key={parts.length} className="text-xs font-semibold text-white mt-2 mb-0.5">{renderInline(h3[1], `h3-${parts.length}-`)}</div>); i++; continue; }
+    if (h2) { parts.push(<div key={parts.length} className="text-xs font-bold text-white mt-3 mb-1 border-b border-cyan-900/40 pb-0.5">{renderInline(h2[1], `h2-${parts.length}-`)}</div>); i++; continue; }
+    if (h1) { parts.push(<div key={parts.length} className="text-sm font-bold text-white mt-3 mb-1">{renderInline(h1[1], `h1-${parts.length}-`)}</div>); i++; continue; }
+
+    // Horizontal rule
+    if (/^(---+|\*\*\*+|___+)$/.test(line.trim())) {
+      parts.push(<hr key={parts.length} className="my-2 border-gray-700" />); i++; continue;
+    }
+
+    // Blockquote
+    if (line.startsWith('> ')) {
+      parts.push(
+        <div key={parts.length} className="border-l-2 border-cyan-500/50 pl-3 my-1 text-gray-400 italic">
+          {renderInline(line.slice(2), `bq-${parts.length}-`)}
+        </div>
+      ); i++; continue;
+    }
+
+    // Unordered list
+    const ul = line.match(/^(\s*)[-*+]\s+(.+)$/);
+    if (ul) {
+      const depth = Math.floor(ul[1].length / 2);
+      parts.push(
+        <div key={parts.length} className="flex items-start gap-1.5 my-0.5" style={{ paddingLeft: `${depth * 12 + 4}px` }}>
+          <span className="text-cyan-400 flex-shrink-0 mt-0.5">•</span>
+          <span>{renderInline(ul[2], `ul-${parts.length}-`)}</span>
+        </div>
+      ); i++; continue;
+    }
+
+    // Ordered list
+    const ol = line.match(/^(\s*)(\d+)\.\s+(.+)$/);
+    if (ol) {
+      const depth = Math.floor(ol[1].length / 2);
+      parts.push(
+        <div key={parts.length} className="flex items-start gap-1.5 my-0.5" style={{ paddingLeft: `${depth * 12 + 4}px` }}>
+          <span className="text-cyan-400 flex-shrink-0 mt-0.5 min-w-[14px]">{ol[2]}.</span>
+          <span>{renderInline(ol[3], `ol-${parts.length}-`)}</span>
+        </div>
+      ); i++; continue;
+    }
+
+    // Empty line → spacer
+    if (line.trim() === '') {
+      if (parts.length > 0) parts.push(<div key={parts.length} className="h-1.5" />);
+      i++; continue;
+    }
+
+    // Regular text with inline formatting
+    parts.push(<span key={parts.length}>{renderInline(line, `p-${parts.length}-`)}</span>);
+    const nextLine = lines[i + 1];
+    const nextIsBlock = !nextLine || nextLine.trim() === '' ||
+      nextLine.match(/^#{1,3}\s/) || nextLine.match(/^\s*[-*+]\s/) ||
+      nextLine.match(/^\s*\d+\.\s/) || nextLine.startsWith('```') ||
+      nextLine.startsWith('> ') || /^(---+|\*\*\*+|___+)$/.test(nextLine.trim());
+    if (i < lines.length - 1 && !nextIsBlock) parts.push(<br key={`br-${parts.length}`} />);
+    i++;
+  }
+
+  return parts;
+};
+
 const ChatBox: React.FC<ChatBoxProps> = ({
   messages,
   onSendMessage,
   isGenerating,
   streamingText,
-  multiAgentMode = false,
-  onToggleMultiAgent,
-  workerStatuses = [],
+
   fileOperations = [],
   onNewChat,
   onStopGeneration,
@@ -52,7 +147,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, streamingText, workerStatuses]);
+  }, [messages, streamingText]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -217,23 +312,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
   return (
     <div className="flex flex-col h-full bg-[#0a0a0a] w-full overflow-hidden">
-      {/* Multi-Agent Toggle Bar */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-cyan-900/20 bg-[#0a0a0a]">
-        <button
-          onClick={onToggleMultiAgent}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${
-            multiAgentMode
-              ? 'bg-gradient-to-r from-violet-600/30 to-cyan-600/30 text-cyan-300 border border-cyan-500/40 shadow-sm shadow-cyan-500/10'
-              : 'bg-[#111] text-gray-500 border border-gray-800 hover:border-gray-600'
-          }`}
-        >
-          <span className={`w-2 h-2 rounded-full transition-colors ${multiAgentMode ? 'bg-cyan-400 animate-pulse' : 'bg-gray-600'}`} />
-          {multiAgentMode ? '⚡ Multi-Agent ON' : 'Single Agent'}
-        </button>
+      <div className="flex items-center justify-end px-4 py-2 border-b border-cyan-900/20 bg-[#0a0a0a]">
         <div className="flex items-center gap-2">
-          {multiAgentMode && (
-            <span className="text-[9px] text-gray-500 italic">6 AI specialists</span>
-          )}
           {onNewChat && (
             <button
               onClick={onNewChat}
@@ -251,25 +331,11 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center p-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${
-              multiAgentMode
-                ? 'bg-gradient-to-br from-violet-500/20 to-cyan-500/20 text-cyan-400'
-                : 'bg-cyan-500/20 text-cyan-400'
-            }`}>
-              {multiAgentMode ? (
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-              )}
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4 bg-cyan-500/20 text-cyan-400">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
             </div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
-              {multiAgentMode ? 'Multi-Agent Team Ready' : 'How can I help?'}
-            </p>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              {multiAgentMode
-                ? 'Your specialized AI team is standing by — UI & Images, Speed Builder, Logic Engine, API Architect, Creative Designer, and Research & Docs. Describe what to build!'
-                : 'Ask me to add animations, change colors, or add complex functionality to your app.'}
-            </p>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">How can I help?</p>
+            <p className="text-xs text-gray-500 leading-relaxed">Ask me to add animations, change colors, or add complex functionality to your app.</p>
           </div>
         )}
 
@@ -295,7 +361,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                   ))}
                 </div>
               )}
-              {msg.text}
+              {msg.role === 'model' ? renderMarkdown(msg.text) : msg.text}
               
               {/* File operation notifications for this message */}
               {msg.fileOps && msg.fileOps.length > 0 && (
@@ -317,36 +383,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           </div>
         ))}
 
-        {/* Worker Status Cards (multi-agent mode) */}
-        {isGenerating && multiAgentMode && workerStatuses.length > 0 && (
-          <div className="space-y-2">
-            <div className="text-[9px] font-bold text-violet-400 uppercase tracking-widest px-1">Team Activity</div>
-            {workerStatuses.map((ws) => (
-              <div
-                key={ws.worker}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-[10px] transition-all ${
-                  ws.status === 'done'
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                    : ws.status === 'error'
-                    ? 'bg-red-500/10 border-red-500/30 text-red-400'
-                    : 'bg-violet-500/10 border-violet-500/30 text-violet-300 animate-pulse'
-                }`}
-              >
-                <span className="text-sm">{ws.emoji}</span>
-                <span className="font-semibold">{ws.label}</span>
-                <span className="flex-1 text-right text-gray-500 truncate">
-                  {ws.status === 'done'
-                    ? '✅ Done'
-                    : ws.status === 'error'
-                    ? '❌ Failed'
-                    : ws.status === 'tool'
-                    ? `🔧 ${(ws.tool || '').replace(/^canvas_/, '').replace(/_/g, ' ')}`
-                    : ws.task ? `⏳ ${ws.task.substring(0, 40)}${ws.task.length > 40 ? '...' : ''}` : '⏳ Building...'}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+
 
         {/* Live file operations during generation */}
         {isGenerating && fileOperations.length > 0 && (
@@ -360,8 +397,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         {/* Streaming text */}
         {isGenerating && streamingText && (
           <div className="flex flex-col items-start">
-            <div className="max-w-[90%] px-4 py-3 rounded-2xl text-xs leading-relaxed bg-[#111] text-gray-300 rounded-tl-none border border-cyan-900/30 whitespace-pre-wrap">
-              {streamingText}
+            <div className="max-w-[90%] px-4 py-3 rounded-2xl text-xs leading-relaxed bg-[#111] text-gray-300 rounded-tl-none border border-cyan-900/30">
+              {renderMarkdown(streamingText)}
               <span className="inline-block w-1.5 h-3.5 bg-cyan-400 ml-0.5 animate-pulse" />
             </div>
           </div>
@@ -373,7 +410,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               <span className="w-1 h-1 bg-cyan-400 rounded-full animate-bounce"></span>
               <span className="w-1 h-1 bg-cyan-400 rounded-full animate-bounce delay-150"></span>
             </span>
-            {multiAgentMode ? 'Manager is thinking...' : 'Processing...'}
+            Processing...
           </div>
         )}
       </div>
@@ -453,7 +490,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={isGenerating}
-            placeholder={multiAgentMode ? 'Tell the team what to build...' : 'Describe changes...'}
+            placeholder="Describe changes..."
             className="w-full pl-4 pr-12 py-3 text-xs bg-[#111] border border-cyan-900/30 rounded-2xl focus:ring-2 focus:ring-cyan-500 outline-none transition-all placeholder:text-gray-600 text-gray-300"
           />
           {isGenerating && onStopGeneration ? (

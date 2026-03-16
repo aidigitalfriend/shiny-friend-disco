@@ -1339,7 +1339,8 @@ router.post('/sandbox/:sessionId/deploy', requireAuth, async (req, res) => {
 });
 
 // Sandbox HTTP proxy routes — forward all requests to the sandbox container
-router.all('/sandbox/:sessionId/proxy/*', requireAuth, async (req, res) => {
+// Using router.use() instead of router.all() to avoid path-to-regexp v8 wildcard restriction
+router.use('/sandbox/:sessionId/proxy', requireAuth, async (req, res) => {
     const { sessionId } = req.params;
     let session = null;
     for (const sess of sandboxSessions.values()) {
@@ -1349,8 +1350,8 @@ router.all('/sandbox/:sessionId/proxy/*', requireAuth, async (req, res) => {
         return res.status(503).json({ success: false, error: 'Sandbox not ready or not found' });
     }
 
-    // Extract the proxied path (everything after /proxy/)
-    const proxyPath = '/' + (req.params[0] || '');
+    // req.path contains everything after /proxy (e.g. "/index.html" or "/api/data")
+    const proxyPath = req.path || '/';
     const targetUrl = `http://${session.ip}:3000${proxyPath}`;
 
     // Forward request body

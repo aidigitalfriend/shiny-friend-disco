@@ -1777,7 +1777,7 @@ router.post('/builds/:buildId/cancel', requireAuth, async (req, res) => {
 });
 
 // ── Image to Code ──
-router.post('/image-to-code', requireAuth, async (req, res) => {
+router.post('/image-to-code', requireAuth, requireAnyCanvasPlan, async (req, res) => {
   try {
     const { image, mimeType, language } = req.body;
     if (!image) {
@@ -1831,7 +1831,7 @@ router.post('/image-to-code', requireAuth, async (req, res) => {
 });
 
 // ── Shell Exec (Terminal.tsx real execution) ──────────────────────
-router.post('/shell/exec', async (req, res) => {
+router.post('/shell/exec', requireAuth, requireAnyCanvasPlan, async (req, res) => {
   try {
     const { command, sessionId } = req.body;
     if (!command || typeof command !== 'string') {
@@ -1866,7 +1866,7 @@ router.post('/shell/exec', async (req, res) => {
 });
 
 // ── Dependency Security Scan ───────────────────────────────────────
-router.post('/deps/security-scan', async (req, res) => {
+router.post('/deps/security-scan', requireAuth, requireAnyCanvasPlan, async (req, res) => {
   try {
     const { projectId, packages } = req.body;
     if (!Array.isArray(packages)) {

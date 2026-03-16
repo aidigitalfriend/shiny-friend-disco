@@ -1,14 +1,16 @@
 'use client';
 
+import { notFound } from 'next/navigation';
 import UniversalAgentChat from '../../../components/UniversalAgentChat';
 import { AgentSubscriptionGuard } from '../../../components/AgentSubscriptionGuard';
 import { getAgentConfig } from '../agent-registry';
 
-const agentConfig = getAgentConfig('professor-astrology')!;
+export default function AgentPage({ params }: { params: { slug: string } }) {
+  const agentConfig = getAgentConfig(params.slug);
+  if (!agentConfig) notFound();
 
-export default function AgentPage() {
   return (
-    <AgentSubscriptionGuard agentId="professor-astrology" agentName={agentConfig.name}>
+    <AgentSubscriptionGuard agentId={params.slug} agentName={agentConfig.name}>
       <UniversalAgentChat agent={agentConfig} />
     </AgentSubscriptionGuard>
   );

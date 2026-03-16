@@ -431,19 +431,6 @@ const App: React.FC = () => {
   const [streamingFileOps, setStreamingFileOps] = useState<FileOperation[]>([]);
   const [showOverlay, setShowOverlay] = useState(true);
 
-  // Multi-Agent Orchestration state
-  const [multiAgentMode, setMultiAgentMode] = useState(true);
-  const [workerStatuses, setWorkerStatuses] = useState<
-    Array<{
-      worker: string;
-      label: string;
-      emoji: string;
-      status: 'working' | 'done' | 'error' | 'tool';
-      task?: string;
-      tool?: string;
-    }>
-  >([]);
-
   // New state for templates and languages
   const [templateSearch, setTemplateSearch] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState<
@@ -1060,11 +1047,10 @@ const App: React.FC = () => {
     setGenState({
       isGenerating: true,
       error: null,
-      progressMessage: multiAgentMode ? 'Manager is planning...' : 'Building...',
+      progressMessage: 'Building...',
     });
     setChatStreamingText('');
     setStreamingFileOps([]);
-    setWorkerStatuses([]);
 
     try {
       // Build files array from editor bridge for tool calling context
@@ -1100,24 +1086,10 @@ const App: React.FC = () => {
         enrichedPrompt = text + '\n\n' + attachmentDescriptions.join('\n');
       }
 
-      // Choose endpoint based on multi-agent mode
-      const endpoint = multiAgentMode
-        ? '/api/canvas/orchestrate-stream'
-        : '/api/canvas/agent-stream';
+      // Single-agent endpoint
+      const endpoint = '/api/canvas/agent-stream';
 
-      const requestBody = multiAgentMode
-        ? {
-            prompt: enrichedPrompt,
-            source: 'canvas-studio',
-            files,
-            framework: 'html',
-            history:
-              currentApp?.history?.slice(-10)?.map((m) => ({
-                role: m.role === 'user' ? 'user' : 'assistant',
-                content: m.text,
-              })) || [],
-          }
-        : {
+      const requestBody = {
             prompt: enrichedPrompt,
             provider: selectedModel.provider,
             modelId: selectedModel.id,
@@ -1187,67 +1159,13 @@ const App: React.FC = () => {
             try {
               const event = JSON.parse(d);
 
-              // ── Manager text (multi-agent mode) ──
-              if (event.manager_token) {
-                assistantText += event.manager_token;
-                setChatStreamingText(stripCodeBlocks(assistantText));
-              }
-
-              // ── Standard text token (single-agent mode) ──
+              // ── Text token ──
               if (event.token && !event.worker) {
                 assistantText += event.token;
                 setChatStreamingText(stripCodeBlocks(assistantText));
               }
 
-              // ── Worker status events (multi-agent mode) ──
-              if (event.worker_status) {
-                const ws = event.worker_status;
-                if (ws.type === 'worker_start') {
-                  setWorkerStatuses((prev) => [
-                    ...prev.filter((w) => w.worker !== ws.worker),
-                    {
-                      worker: ws.worker,
-                      label: ws.label || ws.worker,
-                      emoji: ws.emoji || '🔧',
-                      status: 'working',
-                      task: ws.task,
-                    },
-                  ]);
-                  setGenState((prev) => ({
-                    ...prev,
-                    progressMessage: `${ws.emoji || '🔧'} ${ws.label || ws.worker} is working...`,
-                  }));
-                }
-                if (ws.type === 'worker_tool') {
-                  setWorkerStatuses((prev) =>
-                    prev.map((w) =>
-                      w.worker === ws.worker
-                        ? { ...w, status: 'tool', tool: ws.tool }
-                        : w
-                    )
-                  );
-                }
-                if (ws.type === 'worker_done') {
-                  setWorkerStatuses((prev) =>
-                    prev.map((w) =>
-                      w.worker === ws.worker
-                        ? { ...w, status: 'done' }
-                        : w
-                    )
-                  );
-                }
-                if (ws.type === 'worker_error') {
-                  setWorkerStatuses((prev) =>
-                    prev.map((w) =>
-                      w.worker === ws.worker
-                        ? { ...w, status: 'error' }
-                        : w
-                    )
-                  );
-                }
-              }
-
-              // ── Tool start (both modes) ──
+              // ── Tool start ──
               if (event.tool_start) {
                 const toolLabel = event.tool_start.name.replace(/^canvas_/, '').replace(/_/g, ' ');
                 const workerLabel = event.tool_start.worker
@@ -1371,7 +1289,6 @@ const App: React.FC = () => {
     }
     setChatStreamingText('');
     setStreamingFileOps([]);
-    setWorkerStatuses([]);
     setGenState({ isGenerating: false, error: null, progressMessage: '' });
   };
 
@@ -1531,7 +1448,6 @@ const App: React.FC = () => {
     setPrompt('');
     setChatStreamingText('');
     setStreamingFileOps([]);
-    setWorkerStatuses([]);
     editorBridge.reset();
     setProjectFiles([]);
     setActiveFilePath(null);
@@ -2481,9 +2397,6 @@ const App: React.FC = () => {
                     onSendMessage={(text, attachments) => handleChatMessage(text, attachments)}
                     isGenerating={genState.isGenerating}
                     streamingText={chatStreamingText}
-                    multiAgentMode={multiAgentMode}
-                    onToggleMultiAgent={() => setMultiAgentMode((prev) => !prev)}
-                    workerStatuses={workerStatuses}
                     fileOperations={streamingFileOps}
                     onNewChat={handleNewChat}
                     onStopGeneration={handleStopGeneration}

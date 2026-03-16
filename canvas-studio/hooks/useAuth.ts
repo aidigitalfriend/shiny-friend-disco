@@ -88,34 +88,37 @@ export function useAuth(): UseAuthReturn {
   const checkPlan = useCallback(async () => {
     if (!user) { setPlan(null); setIsPlanChecked(true); return; }
     try {
-      const res = await fetch(`/api/agent/subscriptions/user/${user.id}?status=active`, { credentials: 'include' });
-      const data = await res.json();
-      if (data.success && data.subscriptions) {
-        const canvasSub = data.subscriptions.find((s: any) =>
-          s.agentId === 'canvas-studio' || s.agentId === 'gencraft-pro'
-        );
-        if (canvasSub) {
-          const startDate = new Date(canvasSub.startDate || canvasSub.createdAt);
-          const expiryDate = canvasSub.expiryDate ? new Date(canvasSub.expiryDate) : null;
-          const now = new Date();
-          const daysRemaining = expiryDate
-            ? Math.max(0, Math.ceil((expiryDate.getTime() - now.getTime()) / 86400000))
-            : null;
-          const hoursRemaining = expiryDate
-            ? Math.max(0, Math.ceil((expiryDate.getTime() - now.getTime()) / 3600000))
-            : null;
-          setPlan({
-            type: (canvasSub.plan || 'monthly') as PlanInfo['type'],
-            price: canvasSub.price || 19,
-            startDate: startDate.toISOString(),
-            expiryDate: expiryDate?.toISOString() || null,
-            isLifetime: canvasSub.plan === 'yearly',
-            daysRemaining,
-            hoursRemaining,
-          });
-        } else {
-          setPlan(null);
-        }
+      // Use strict per-agentId check endpoint — prevents cross-app plan bleed.
+      // 'canvas-studio' and 'gencraft-pro' are aliases for the same product;
+      // try canvas-studio first, then fall back to gencraft-pro.
+      const checkOne = async (agentId: string) => {
+        const res = await fetch(`/api/agent/subscriptions/check/${user.id}/${agentId}`, { credentials: 'include' });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return (data.hasActiveSubscription || data.hasAccess) ? data.subscription : null;
+      };
+
+      const canvasSub = await checkOne('canvas-studio') ?? await checkOne('gencraft-pro');
+
+      if (canvasSub) {
+        const startDate = new Date(canvasSub.startDate || canvasSub.createdAt);
+        const expiryDate = canvasSub.expiryDate ? new Date(canvasSub.expiryDate) : null;
+        const now = new Date();
+        const daysRemaining = expiryDate
+          ? Math.max(0, Math.ceil((expiryDate.getTime() - now.getTime()) / 86400000))
+          : null;
+        const hoursRemaining = expiryDate
+          ? Math.max(0, Math.ceil((expiryDate.getTime() - now.getTime()) / 3600000))
+          : null;
+        setPlan({
+          type: (canvasSub.plan || 'monthly') as PlanInfo['type'],
+          price: canvasSub.price || 19,
+          startDate: startDate.toISOString(),
+          expiryDate: expiryDate?.toISOString() || null,
+          isLifetime: canvasSub.plan === 'yearly',
+          daysRemaining,
+          hoursRemaining,
+        });
       } else {
         setPlan(null);
       }

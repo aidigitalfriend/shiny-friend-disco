@@ -11,6 +11,7 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 import { AIService } from '../services/aiService.js';
 import { AgentOrchestrator } from '../services/agentOrchestrator.js';
+import { requireCanvasPlan } from '../lib/plan-middleware.js';
 
 // ============================================================================
 // TOOLS HEADQUARTERS - All tools come from ONE place
@@ -2222,7 +2223,7 @@ Switch modes based on user intent:
 4. If unsure, chat to clarify
 5. You ARE Canvas Studio - act like it!`;
 
-router.post('/agent', requireAuth, async (req, res) => {
+router.post('/agent', requireAuth, requireCanvasPlan, async (req, res) => {
   try {
     const {
       message,
@@ -2867,7 +2868,7 @@ router.post('/stream', requireAuth, async (req, res) => {
 // Manager (Claude) coordinates specialist workers across 7 providers
 // ============================================================================
 
-router.post('/agent-stream', requireAuth, async (req, res) => {
+router.post('/agent-stream', requireAuth, requireCanvasPlan, async (req, res) => {
   try {
     const {
       prompt,
@@ -2976,7 +2977,7 @@ router.post('/agent-stream', requireAuth, async (req, res) => {
 // GENERATE APP CODE (Legacy - kept for compatibility)
 // ============================================================================
 
-router.post('/generate', requireAuth, async (req, res) => {
+router.post('/generate', requireAuth, requireCanvasPlan, async (req, res) => {
   try {
     const {
       prompt,
@@ -3345,7 +3346,7 @@ router.post('/detect-intent', (req, res) => {
 // CANVAS CHAT - For conversational flow
 // ============================================================================
 
-router.post('/chat', requireAuth, async (req, res) => {
+router.post('/chat', requireAuth, requireCanvasPlan, async (req, res) => {
   try {
     const {
       message,
