@@ -1,14 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import React from 'react';
 import {
-  CodeBracketIcon,
   ArrowTopRightOnSquareIcon,
   MoonIcon,
   SunIcon,
   Cog6ToothIcon,
 } from '@heroicons/react/24/outline';
-import CanvasMode from './universal-canvas/CanvasMode';
 
 interface ChatRightPanelProps {
   theme?: 'default' | 'neural';
@@ -31,33 +29,12 @@ export default function ChatRightPanel({
   onToggleSettings,
   isSettingsActive = false,
 }: ChatRightPanelProps) {
-  const [isCanvasOpen, setIsCanvasOpen] = useState(false);
-
-  const handleOpenCanvas = () => {
-    setIsCanvasOpen(true);
-  };
-
   return (
     <>
       {/* Right Sidebar Panel */}
       <div className="w-14 flex-shrink-0 flex flex-col border-l bg-gray-50 border-neural-100 transition-all duration-300">
         {/* Icon buttons container */}
         <div className="flex-1 flex flex-col items-center pt-4 space-y-4">
-          {/* Canvas Icon Button */}
-          <div className="flex flex-col items-center">
-            <button
-              onClick={handleOpenCanvas}
-              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group bg-gradient-to-r from-brand-600 to-accent-600 shadow-sm hover:shadow-md hover:scale-105"
-              title="Open Canvas"
-            >
-              <CodeBracketIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-white" />
-            </button>
-            <span className="mt-1 text-[9px] text-neural-400">Canvas</span>
-          </div>
-
-          {/* Divider */}
-          <div className="w-8 h-px bg-neural-200" />
-
           {/* External Link */}
           {externalUrl && (
             <div className="flex flex-col items-center">
@@ -131,14 +108,6 @@ export default function ChatRightPanel({
         </div>
       </div>
 
-      {/* Full Canvas Mode Overlay */}
-      <CanvasMode
-        isOpen={isCanvasOpen}
-        onClose={() => setIsCanvasOpen(false)}
-        theme={theme}
-        agentId={agentId}
-        agentName={agentName}
-      />
     </>
   );
 }

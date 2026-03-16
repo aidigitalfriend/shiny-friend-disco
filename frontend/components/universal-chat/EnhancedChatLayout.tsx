@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import {
-  CodeBracketIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   ArrowTopRightOnSquareIcon,
@@ -14,7 +13,7 @@ import Image from 'next/image';
 import ChatSessionSidebar from './ChatSessionSidebar';
 import ChatSettingsPanel, { AgentSettings } from './ChatSettingsPanel';
 import ChatRightPanel from './ChatRightPanel';
-import CanvasMode from './universal-canvas/CanvasMode';
+
 import { ThemeProvider, useChatTheme, ChatTheme } from './ThemeContext';
 
 // Re-export for backward compatibility
@@ -78,7 +77,7 @@ function EnhancedChatLayoutContent({
   const [activeLeftPanel, setActiveLeftPanel] = useState<
     'sessions' | 'settings'
   >('sessions');
-  const [isMobileCanvasOpen, setIsMobileCanvasOpen] = useState(false);
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Check for mobile
@@ -174,18 +173,6 @@ function EnhancedChatLayoutContent({
               <div
                 className={`absolute top-[44px] right-2 z-50 rounded-xl shadow-xl border p-2 flex flex-col space-y-1 transition-all bg-white/95 border-neural-100 backdrop-blur-xl`}
               >
-                {/* Canvas */}
-                <button
-                  onClick={() => {
-                    setIsMobileCanvasOpen(true);
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-brand-50 ring-1 ring-neural-200"
-                  title="Canvas"
-                >
-                  <CodeBracketIcon className="w-5 h-5 text-brand-600" />
-                </button>
-
                 {/* External Link */}
                 {externalUrl && (
                   <a
@@ -325,14 +312,7 @@ function EnhancedChatLayoutContent({
       <div className="absolute top-0 left-0 w-64 h-64 bg-brand-500/3 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-500/3 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Mobile Canvas Mode */}
-      <CanvasMode
-        isOpen={isMobileCanvasOpen}
-        onClose={() => setIsMobileCanvasOpen(false)}
-        theme={theme}
-        agentId={agentId}
-        agentName={agentName}
-      />
+
     </div>
   );
 }
