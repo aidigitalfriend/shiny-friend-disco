@@ -56,21 +56,23 @@ export function usePlan() {
         return;
       }
       try {
-        const appName = 'AI Canvas Pro';
-        const appSlug = 'canvas';
-        const res = await fetchWithCredentials('/api/agent/subscriptions/subscribe', {
+        const res = await fetchWithCredentials('/api/stripe/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             agentId: 'canvas',
+            agentName: 'Canvas Build',
             plan: planType,
             userId: user.id,
-            email: user.email,
-            successUrl: `https://onelastai.co/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(appName)}&slug=${appSlug}`,
-            cancelUrl: `${window.location.origin}/`,
+            userEmail: user.email,
           }),
         });
         const data = await res.json();
+        if (data.alreadySubscribed) {
+          // Re-check plan in case the stored subscription wasn't picked up yet
+          checkPlan();
+          return;
+        }
         if (data.url) {
           window.location.href = data.url;
         }
@@ -78,7 +80,7 @@ export function usePlan() {
         // Checkout failed silently
       }
     },
-    [user]
+    [user, checkPlan]
   );
 
   return {

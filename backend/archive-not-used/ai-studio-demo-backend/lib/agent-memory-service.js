@@ -2,6 +2,8 @@
  * AGENT MEMORY SERVICE
  * Handles learning extraction, memory storage, and context retrieval
  * This is the "brain" that processes conversations and builds understanding
+ *
+ * @typedef {{ type: string; content: string; data: Record<string, unknown>; importance: number; tags: string[]; createdAt?: Date; source?: { conversationId?: string; timestamp: Date } }} MemoryEntry
  */
 
 import AgentMemory from '../models/AgentMemory.js';
@@ -64,8 +66,12 @@ const LEARNING_PATTERNS = {
 
 /**
  * Extract potential learnings from a message
+ * @param {string} message
+ * @param {string} [role]
+ * @returns {MemoryEntry[]}
  */
 export function extractLearnings(message, role = 'user') {
+  /** @type {MemoryEntry[]} */
   const learnings = [];
 
   if (role !== 'user') return learnings;
@@ -107,8 +113,11 @@ export function extractLearnings(message, role = 'user') {
 
 /**
  * Map pattern categories to memory types
+ * @param {string} category
+ * @returns {string}
  */
 function mapCategoryToMemoryType(category) {
+  /** @type {Record<string, string>} */
   const mapping = {
     user_introduction: 'user_fact',
     preferences: 'user_preference',
@@ -122,8 +131,11 @@ function mapCategoryToMemoryType(category) {
 
 /**
  * Get importance score for a learning type
+ * @param {string} category
+ * @returns {number}
  */
 function getImportance(category) {
+  /** @type {Record<string, number>} */
   const scores = {
     user_introduction: 9,
     preferences: 7,
@@ -137,6 +149,8 @@ function getImportance(category) {
 
 /**
  * Extract important keywords from a message
+ * @param {string} message
+ * @returns {string[]}
  */
 function extractImportantKeywords(message) {
   const stopWords = new Set([
@@ -151,6 +165,7 @@ function extractImportantKeywords(message) {
   ]);
 
   const words = message.toLowerCase().match(/\b[a-z]{3,}\b/g) || [];
+  /** @type {Record<string, number>} */
   const wordFreq = {};
 
   words.forEach(word => {
@@ -167,6 +182,10 @@ function extractImportantKeywords(message) {
 
 /**
  * Process a conversation and extract/store learnings
+ * @param {string} userId
+ * @param {string} agentId
+ * @param {Array<{ role: string; content: string }>} messages
+ * @param {string} conversationId
  */
 export async function processConversation(userId, agentId, messages, conversationId) {
   try {
@@ -179,10 +198,11 @@ export async function processConversation(userId, agentId, messages, conversatio
         const learnings = extractLearnings(msg.content, msg.role);
 
         for (const learning of learnings) {
+          const extractedVal = /** @type {string | undefined} */ (learning.data['extractedValue']);
           // Check if we already have a similar memory
           const isDuplicate = memory.memories.some(m =>
             m.type === learning.type &&
-            m.content.toLowerCase().includes(learning.data.extractedValue?.toLowerCase() || ''),
+            m.content.toLowerCase().includes(extractedVal?.toLowerCase() || ''),
           );
 
           if (!isDuplicate) {
@@ -213,12 +233,16 @@ export async function processConversation(userId, agentId, messages, conversatio
     };
   } catch (error) {
     console.error('Error processing conversation:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
 /**
  * Build enhanced system prompt with memory context
+ * @param {string} userId
+ * @param {string} agentId
+ * @param {string} baseSystemPrompt
+ * @returns {Promise<string>}
  */
 export async function buildEnhancedSystemPrompt(userId, agentId, baseSystemPrompt) {
   try {
@@ -250,6 +274,9 @@ IMPORTANT: Use your memories naturally in conversation. Don't explicitly mention
 
 /**
  * Generate a user summary from memories (called periodically)
+ * @param {string} userId
+ * @param {string} agentId
+ * @returns {Promise<string>}
  */
 export async function generateUserSummary(userId, agentId) {
   try {
@@ -286,6 +313,9 @@ export async function generateUserSummary(userId, agentId) {
 
 /**
  * Update user profile based on explicit information
+ * @param {string} userId
+ * @param {string} agentId
+ * @param {Record<string, unknown>} profileUpdates
  */
 export async function updateUserProfile(userId, agentId, profileUpdates) {
   try {
@@ -294,12 +324,14 @@ export async function updateUserProfile(userId, agentId, profileUpdates) {
     return { success: true };
   } catch (error) {
     console.error('Error updating profile:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
 /**
  * Get memory statistics for a user-agent relationship
+ * @param {string} userId
+ * @param {string} agentId
  */
 export async function getMemoryStats(userId, agentId) {
   try {
@@ -313,6 +345,7 @@ export async function getMemoryStats(userId, agentId) {
       };
     }
 
+    /** @type {Record<string, number>} */
     const memoryTypeCount = {};
     memory.memories.forEach(m => {
       memoryTypeCount[m.type] = (memoryTypeCount[m.type] || 0) + 1;
@@ -329,12 +362,15 @@ export async function getMemoryStats(userId, agentId) {
     };
   } catch (error) {
     console.error('Error getting memory stats:', error);
-    return { exists: false, error: error.message };
+    return { exists: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
 /**
  * Clear memories for a user-agent pair (user requested)
+ * @param {string} userId
+ * @param {string} agentId
+ * @param {{ clearAll?: boolean; memoryType?: string; olderThan?: number }} [options]
  */
 export async function clearMemories(userId, agentId, options = {}) {
   try {
@@ -368,7 +404,7 @@ export async function clearMemories(userId, agentId, options = {}) {
       // Clear old memories
       const cutoff = new Date(Date.now() - options.olderThan);
       memory.memories = memory.memories.filter(m =>
-        new Date(m.source.timestamp) > cutoff,
+        m.source ? new Date(m.source.timestamp) > cutoff : true,
       );
     }
 
@@ -376,7 +412,7 @@ export async function clearMemories(userId, agentId, options = {}) {
     return { success: true, remainingMemories: memory.memories.length };
   } catch (error) {
     console.error('Error clearing memories:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
 

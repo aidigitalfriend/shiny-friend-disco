@@ -195,7 +195,9 @@ function PricingContent() {
     cancelled === 'true' ? 'Payment was cancelled. You can try again when ready.' : null
   );
 
-  const isSubscribed = hasActiveSubscription('gencraft-pro');
+  // Accept both agentIds — 'gencraft-pro' (legacy via main frontend checkout) and
+  // 'canvas-studio' (direct purchase via studio.onelastai.co PricingPaywall)
+  const isSubscribed = hasActiveSubscription('gencraft-pro') || hasActiveSubscription('canvas-studio');
 
   const handleSubscribe = async (plan: string) => {
     if (!state.isAuthenticated || !state.user) {

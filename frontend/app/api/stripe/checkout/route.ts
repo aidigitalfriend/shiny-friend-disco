@@ -41,37 +41,47 @@ export async function POST(request: NextRequest) {
     }
 
     // ✅ CRITICAL: Check if user already has active subscription for this agent
-    // Proxy this check to backend - only forward safe headers
-    const checkUrl = `${BACKEND_BASE}/api/agent/subscriptions/check/${userId}/${agentId}`;
-    const checkRes = await fetch(checkUrl, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        cookie: request.headers.get('cookie') || '',
-      },
-      cache: 'no-store',
-    });
+    // For gencraft-pro/canvas-studio (same product, two agentIds), check both so we
+    // don't charge the user twice if they already purchased under the alternate agentId.
+    const ALIAS_PAIRS: Record<string, string> = {
+      'gencraft-pro': 'canvas-studio',
+      'canvas-studio': 'gencraft-pro',
+    };
+    const agentIdAlias = ALIAS_PAIRS[agentId];
 
-    if (!checkRes.ok) {
-      const checkData = await checkRes.json();
-      return NextResponse.json(checkData, { status: checkRes.status });
-    }
+    const checkSubscription = async (id: string) => {
+      const res = await fetch(
+        `${BACKEND_BASE}/api/agent/subscriptions/check/${userId}/${id}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            cookie: request.headers.get('cookie') || '',
+          },
+          cache: 'no-store',
+        }
+      );
+      if (!res.ok) return null;
+      return res.json();
+    };
 
-    const checkData = await checkRes.json();
+    const checkData = await checkSubscription(agentId);
+    const aliasCheckData = agentIdAlias ? await checkSubscription(agentIdAlias) : null;
 
-    // Check both possible field names for backwards compatibility
-    const hasActive = checkData.hasAccess || checkData.hasActiveSubscription;
+    const primaryActive = checkData && (checkData.hasAccess || checkData.hasActiveSubscription);
+    const aliasActive = aliasCheckData && (aliasCheckData.hasAccess || aliasCheckData.hasActiveSubscription);
+    const activeSub = primaryActive ? checkData.subscription : aliasActive ? aliasCheckData.subscription : null;
 
-    if (hasActive && checkData.subscription) {
+    if (activeSub) {
       return NextResponse.json(
         {
           success: false,
-          error: `You already have an active ${checkData.subscription.plan} subscription for ${agentName}`,
+          error: `You already have an active ${activeSub.plan} subscription for ${agentName}`,
           alreadySubscribed: true,
           existingSubscription: {
-            plan: checkData.subscription.plan,
-            expiryDate: checkData.subscription.expiryDate,
-            daysRemaining: checkData.subscription.daysRemaining,
+            plan: activeSub.plan,
+            expiryDate: activeSub.expiryDate,
+            daysRemaining: activeSub.daysRemaining,
           },
         },
         { status: 400 }
