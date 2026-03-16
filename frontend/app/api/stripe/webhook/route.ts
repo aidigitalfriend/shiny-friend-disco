@@ -3,6 +3,8 @@
  * Receives events from Stripe and saves subscriptions to PostgreSQL via Prisma
  */
 
+export const dynamic = 'force-dynamic';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { headers } from 'next/headers';
 import Stripe from 'stripe';

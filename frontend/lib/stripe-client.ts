@@ -5,10 +5,16 @@
 
 import Stripe from 'stripe';
 
-// Initialize Stripe
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2023-10-16',
-});
+// Lazy-initialize Stripe to avoid crashes when STRIPE_SECRET_KEY is not set at build time
+let _stripe: Stripe | null = null;
+function getStripeClient(): Stripe {
+  if (!_stripe) {
+    _stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+      apiVersion: '2023-10-16',
+    });
+  }
+  return _stripe;
+}
 
 // Agent-specific product mappings
 const AGENT_PRODUCTS: Record<
@@ -489,7 +495,7 @@ export async function createCheckoutSession({
     };
     const cp = CANVAS_PLANS[plan] ?? CANVAS_PLANS['monthly'];
     console.log('[Stripe] Canvas inline checkout:', { plan, amount: cp.amount });
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripeClient().checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
       customer_email: userEmail,
@@ -533,7 +539,7 @@ export async function createCheckoutSession({
       daily: '1-day', weekly: '7-day', monthly: '30-day', yearly: '365-day',
     };
     console.log('[Stripe] No priceId configured — using inline price_data fallback:', { agentId, plan, amount });
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripeClient().checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
       customer_email: userEmail,
@@ -557,7 +563,7 @@ export async function createCheckoutSession({
   }
 
   // Retrieve the price from Stripe to determine if it's one-time or recurring
-  const stripePrice = await stripe.prices.retrieve(planDetails.priceId);
+  const stripePrice = await getStripeClient().prices.retrieve(planDetails.priceId);
   const isRecurring = stripePrice.type === 'recurring';
 
   console.log('[Stripe] Price type:', { priceId: planDetails.priceId, type: stripePrice.type, isRecurring });
@@ -565,7 +571,7 @@ export async function createCheckoutSession({
   // Build checkout session params based on price type
   if (isRecurring) {
     // Recurring price → subscription mode with cancel at period end (no auto-renewal)
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripeClient().checkout.sessions.create({
       mode: 'subscription',
       payment_method_types: ['card'],
       customer_email: userEmail,
@@ -597,7 +603,7 @@ export async function createCheckoutSession({
     return session;
   } else {
     // One-time price → payment mode (access duration tracked by backend)
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripeClient().checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
       customer_email: userEmail,
@@ -636,7 +642,7 @@ export function verifyWebhookSignature(
   }
 
   try {
-    return stripe.webhooks.constructEvent(payload, signature, webhookSecret);
+    return getStripeClient().webhooks.constructEvent(payload, signature, webhookSecret);
   } catch (err) {
     throw new Error(
       `Webhook signature verification failed: ${
@@ -650,21 +656,21 @@ export function verifyWebhookSignature(
  * Get subscription by ID
  */
 export async function getSubscription(subscriptionId: string) {
-  return await stripe.subscriptions.retrieve(subscriptionId);
+  return await getStripeClient().subscriptions.retrieve(subscriptionId);
 }
 
 /**
  * Cancel a subscription
  */
 export async function cancelSubscription(subscriptionId: string) {
-  return await stripe.subscriptions.cancel(subscriptionId);
+  return await getStripeClient().subscriptions.cancel(subscriptionId);
 }
 
 /**
  * Get customer subscriptions
  */
 export async function getCustomerSubscriptions(customerId: string) {
-  const subscriptions = await stripe.subscriptions.list({
+  const subscriptions = await getStripeClient().subscriptions.list({
     customer: customerId,
   });
   return subscriptions.data;
@@ -674,7 +680,7 @@ export async function getCustomerSubscriptions(customerId: string) {
  * Get customer by email
  */
 export async function getCustomerByEmail(email: string) {
-  const customers = await stripe.customers.list({
+  const customers = await getStripeClient().customers.list({
     email,
     limit: 1,
   });

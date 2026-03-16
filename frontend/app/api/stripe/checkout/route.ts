@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { createCheckoutSession } from '../../../../lib/stripe-client';
 import {
