@@ -1636,5 +1636,564 @@ router.post('/whois-lookup/export', async (req, res) => {
   }
 });
 
+// ============================================
+// HTTP HEADERS CHECK
+// ============================================
+
+router.post('/http-headers', async (req, res) => {
+  try {
+    const { url } = req.body;
+    if (!url || typeof url !== 'string') {
+      return res.status(400).json({ success: false, error: 'URL is required' });
+    }
+    let targetUrl = url.trim();
+    if (!/^https?:\/\//i.test(targetUrl)) targetUrl = 'https://' + targetUrl;
+
+    const response = await fetch(targetUrl, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(10000) });
+    const headers = {};
+    response.headers.forEach((value, key) => { headers[key] = value; });
+
+    res.json({
+      success: true,
+      data: { url: targetUrl, status: response.status, statusText: response.statusText, headers }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'Failed to fetch headers' });
+  }
+});
+
+// ============================================
+// REVERSE IP LOOKUP
+// ============================================
+
+router.post('/reverse-ip', async (req, res) => {
+  try {
+    const { ip } = req.body;
+    if (!ip || typeof ip !== 'string') {
+      return res.status(400).json({ success: false, error: 'IP address is required' });
+    }
+    // Validate IPv4 format to prevent command injection
+    const cleanIp = ip.trim();
+    if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(cleanIp)) {
+      return res.status(400).json({ success: false, error: 'Invalid IP address format' });
+    }
+
+    try {
+      const { stdout } = await execAsync(`dig -x ${cleanIp} +short`, { timeout: 10000 });
+      const hostnames = stdout.trim().split('\n').filter(Boolean).map(h => h.replace(/\.$/, ''));
+      res.json({ success: true, data: { ip: cleanIp, hostnames } });
+    } catch {
+      res.json({ success: true, data: { ip: cleanIp, hostnames: [] } });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'Reverse IP lookup failed' });
+  }
+});
+
+// ============================================
+// MX LOOKUP
+// ============================================
+
+router.post('/mx-lookup', async (req, res) => {
+  try {
+    const { domain } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+
+    const { stdout } = await execAsync(`dig MX ${clean} +short`, { timeout: 10000 });
+    const records = stdout.trim().split('\n').filter(Boolean).map(line => {
+      const parts = line.trim().split(/\s+/);
+      return { priority: parseInt(parts[0]) || 0, host: (parts[1] || '').replace(/\.$/, '') };
+    }).sort((a, b) => a.priority - b.priority);
+
+    res.json({ success: true, data: { domain: clean, records } });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'MX lookup failed' });
+  }
+});
+
+// ============================================
+// SPF CHECKER
+// ============================================
+
+router.post('/spf-checker', async (req, res) => {
+  try {
+    const { domain } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+
+    const { stdout } = await execAsync(`dig TXT ${clean} +short`, { timeout: 10000 });
+    const txtRecords = stdout.trim().split('\n').filter(Boolean).map(r => r.replace(/^"|"$/g, ''));
+    const spfRecord = txtRecords.find(r => r.startsWith('v=spf1'));
+
+    res.json({
+      success: true,
+      data: { domain: clean, spfRecord: spfRecord || null, allTxtRecords: txtRecords, valid: !!spfRecord }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'SPF check failed' });
+  }
+});
+
+// ============================================
+// DKIM CHECKER
+// ============================================
+
+router.post('/dkim-checker', async (req, res) => {
+  try {
+    const { domain, selector } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+    const sel = ((selector || 'default').trim()).replace(/[^a-z0-9\-_]/gi, '');
+    const lookupDomain = `${sel}._domainkey.${clean}`;
+
+    let record = null;
+    try {
+      const { stdout } = await execAsync(`dig TXT ${lookupDomain} +short`, { timeout: 10000 });
+      const txt = stdout.trim().replace(/^"|"$/g, '').replace(/"\s*"/g, '');
+      if (txt && txt.includes('v=DKIM1')) record = txt;
+    } catch {}
+
+    res.json({
+      success: true,
+      data: { domain: clean, selector: sel, lookupDomain, record, valid: !!record }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'DKIM check failed' });
+  }
+});
+
+// ============================================
+// DMARC CHECKER
+// ============================================
+
+router.post('/dmarc-checker', async (req, res) => {
+  try {
+    const { domain } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+
+    const { stdout } = await execAsync(`dig TXT _dmarc.${clean} +short`, { timeout: 10000 });
+    const record = stdout.trim().replace(/^"|"$/g, '').replace(/"\s*"/g, '');
+    const valid = record.includes('v=DMARC1');
+
+    const parseTag = (tag) => {
+      const match = record.match(new RegExp(`${tag}=([^;]+)`));
+      return match ? match[1].trim() : null;
+    };
+
+    res.json({
+      success: true,
+      data: {
+        domain: clean, record: valid ? record : null, valid,
+        policy: parseTag('p'), subdomainPolicy: parseTag('sp'),
+        rua: parseTag('rua'), ruf: parseTag('ruf'),
+        pct: parseTag('pct'), adkim: parseTag('adkim'), aspf: parseTag('aspf'),
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'DMARC check failed' });
+  }
+});
+
+// ============================================
+// CNAME / NS LOOKUP
+// ============================================
+
+router.post('/cname-lookup', async (req, res) => {
+  try {
+    const { domain, recordType } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+    const type = ['CNAME', 'NS', 'A', 'AAAA', 'SOA', 'TXT'].includes(recordType) ? recordType : 'CNAME';
+
+    const { stdout } = await execAsync(`dig ${type} ${clean} +short`, { timeout: 10000 });
+    const records = stdout.trim().split('\n').filter(Boolean).map(r => r.replace(/\.$/, ''));
+
+    res.json({ success: true, data: { domain: clean, type, records } });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'DNS lookup failed' });
+  }
+});
+
+// ============================================
+// WEBSITE TO IP
+// ============================================
+
+router.post('/website-to-ip', async (req, res) => {
+  try {
+    const { domain } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+
+    const { stdout: ipv4 } = await execAsync(`dig A ${clean} +short`, { timeout: 10000 });
+    let ipv6 = '';
+    try {
+      const result = await execAsync(`dig AAAA ${clean} +short`, { timeout: 10000 });
+      ipv6 = result.stdout;
+    } catch {}
+
+    res.json({
+      success: true,
+      data: {
+        domain: clean,
+        ipv4: ipv4.trim().split('\n').filter(Boolean),
+        ipv6: ipv6.trim().split('\n').filter(Boolean),
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'DNS resolution failed' });
+  }
+});
+
+// ============================================
+// SMTP TEST
+// ============================================
+
+router.post('/smtp-test', async (req, res) => {
+  try {
+    const { domain } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+
+    const { stdout: mxOut } = await execAsync(`dig MX ${clean} +short`, { timeout: 10000 });
+    const mxRecords = mxOut.trim().split('\n').filter(Boolean).map(line => {
+      const parts = line.trim().split(/\s+/);
+      return { priority: parseInt(parts[0]) || 0, host: (parts[1] || '').replace(/\.$/, '') };
+    }).sort((a, b) => a.priority - b.priority);
+
+    if (mxRecords.length === 0) {
+      return res.json({ success: true, data: { domain: clean, mxRecords: [], smtpReachable: false, message: 'No MX records found' } });
+    }
+
+    const primaryMx = mxRecords[0].host;
+    // Validate the MX hostname before using in shell command
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/i.test(primaryMx)) {
+      return res.json({ success: true, data: { domain: clean, mxRecords, primaryMx, smtpReachable: false, banner: '' } });
+    }
+
+    let smtpReachable = false;
+    let banner = '';
+    try {
+      const { stdout: ncOut } = await execAsync(`echo "QUIT" | nc -w 5 ${primaryMx} 25 2>&1 || true`, { timeout: 10000 });
+      banner = ncOut.trim().split('\n')[0] || '';
+      smtpReachable = banner.includes('220');
+    } catch {}
+
+    res.json({
+      success: true,
+      data: { domain: clean, mxRecords, primaryMx, smtpReachable, banner }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'SMTP test failed' });
+  }
+});
+
+// ============================================
+// IP BLACKLIST CHECK
+// ============================================
+
+router.post('/ip-blacklist', async (req, res) => {
+  try {
+    const { ip } = req.body;
+    if (!ip || typeof ip !== 'string') {
+      return res.status(400).json({ success: false, error: 'IP address is required' });
+    }
+    // Validate IPv4 format strictly to prevent injection
+    const cleanIp = ip.trim();
+    if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(cleanIp)) {
+      return res.status(400).json({ success: false, error: 'Invalid IPv4 address format' });
+    }
+    const parts = cleanIp.split('.').map(Number);
+    if (parts.some(n => n > 255)) {
+      return res.status(400).json({ success: false, error: 'Invalid IPv4 address' });
+    }
+    const reversed = parts.reverse().join('.');
+
+    const blacklists = [
+      'zen.spamhaus.org', 'bl.spamcop.net', 'b.barracudacentral.org',
+      'dnsbl.sorbs.net', 'spam.dnsbl.sorbs.net', 'cbl.abuseat.org',
+      'dnsbl-1.uceprotect.net',
+    ];
+
+    const results = await Promise.allSettled(
+      blacklists.map(async (bl) => {
+        try {
+          const { stdout } = await execAsync(`dig +short ${reversed}.${bl}`, { timeout: 5000 });
+          const listed = stdout.trim().length > 0;
+          return { blacklist: bl, listed, response: stdout.trim() || null };
+        } catch {
+          return { blacklist: bl, listed: false, response: null };
+        }
+      })
+    );
+
+    const checks = results.map(r => r.status === 'fulfilled' ? r.value : { blacklist: 'unknown', listed: false, response: null });
+    const listedCount = checks.filter(c => c.listed).length;
+
+    res.json({
+      success: true,
+      data: { ip: cleanIp, totalChecked: blacklists.length, listedCount, checks }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'Blacklist check failed' });
+  }
+});
+
+// ============================================
+// DNS PROPAGATION CHECK
+// ============================================
+
+router.post('/dns-propagation', async (req, res) => {
+  try {
+    const { domain, recordType } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+    const type = ['A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT', 'SOA'].includes(recordType) ? recordType : 'A';
+
+    const dnsServers = [
+      { name: 'Google', ip: '8.8.8.8' },
+      { name: 'Cloudflare', ip: '1.1.1.1' },
+      { name: 'OpenDNS', ip: '208.67.222.222' },
+      { name: 'Quad9', ip: '9.9.9.9' },
+      { name: 'Level3', ip: '4.2.2.1' },
+      { name: 'Comodo', ip: '8.26.56.26' },
+      { name: 'Verisign', ip: '64.6.64.6' },
+      { name: 'AdGuard', ip: '94.140.14.14' },
+    ];
+
+    const results = await Promise.allSettled(
+      dnsServers.map(async (server) => {
+        try {
+          const { stdout } = await execAsync(`dig @${server.ip} ${type} ${clean} +short +time=3`, { timeout: 8000 });
+          const records = stdout.trim().split('\n').filter(Boolean);
+          return { server: server.name, ip: server.ip, records, success: true };
+        } catch {
+          return { server: server.name, ip: server.ip, records: [], success: false };
+        }
+      })
+    );
+
+    const propagation = results.map(r => r.status === 'fulfilled' ? r.value : { server: 'unknown', ip: '', records: [], success: false });
+
+    res.json({ success: true, data: { domain: clean, type, propagation } });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'DNS propagation check failed' });
+  }
+});
+
+// ============================================
+// DNSKEY / DS LOOKUP
+// ============================================
+
+router.post('/dnskey-lookup', async (req, res) => {
+  try {
+    const { domain } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+
+    const { stdout: dnskeyOut } = await execAsync(`dig DNSKEY ${clean} +short`, { timeout: 10000 });
+    let dsOut = '';
+    try {
+      const result = await execAsync(`dig DS ${clean} +short`, { timeout: 10000 });
+      dsOut = result.stdout;
+    } catch {}
+
+    const dnskeys = dnskeyOut.trim().split('\n').filter(Boolean);
+    const dsRecords = dsOut.trim().split('\n').filter(Boolean);
+
+    res.json({
+      success: true,
+      data: { domain: clean, dnskeys, dsRecords, dnssecEnabled: dnskeys.length > 0 }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'DNSKEY lookup failed' });
+  }
+});
+
+// ============================================
+// BROKEN LINKS CHECKER
+// ============================================
+
+router.post('/broken-links', async (req, res) => {
+  try {
+    const { url } = req.body;
+    if (!url || typeof url !== 'string') {
+      return res.status(400).json({ success: false, error: 'URL is required' });
+    }
+    let targetUrl = url.trim();
+    if (!/^https?:\/\//i.test(targetUrl)) targetUrl = 'https://' + targetUrl;
+
+    const pageResponse = await fetch(targetUrl, { signal: AbortSignal.timeout(15000) });
+    if (!pageResponse.ok) {
+      return res.status(400).json({ success: false, error: `Failed to fetch page: ${pageResponse.status}` });
+    }
+    const html = await pageResponse.text();
+
+    const linkRegex = /href=["']([^"']+)["']/gi;
+    const links = new Set();
+    let match;
+    while ((match = linkRegex.exec(html)) !== null) {
+      try {
+        const href = match[1];
+        if (href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) continue;
+        const resolved = new URL(href, targetUrl).href;
+        links.add(resolved);
+      } catch {}
+    }
+
+    const linksArray = Array.from(links).slice(0, 20);
+    const results = await Promise.allSettled(
+      linksArray.map(async (link) => {
+        try {
+          const r = await fetch(link, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(8000) });
+          return { url: link, status: r.status, ok: r.ok };
+        } catch (e) {
+          return { url: link, status: 0, ok: false, error: e.message };
+        }
+      })
+    );
+
+    const checked = results.map(r => r.status === 'fulfilled' ? r.value : { url: 'unknown', status: 0, ok: false });
+    const broken = checked.filter(c => !c.ok);
+
+    res.json({
+      success: true,
+      data: { url: targetUrl, totalLinks: links.size, checkedLinks: linksArray.length, brokenCount: broken.length, results: checked }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'Broken links check failed' });
+  }
+});
+
+// ============================================
+// BIMI CHECKER
+// ============================================
+
+router.post('/bimi-checker', async (req, res) => {
+  try {
+    const { domain } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+
+    const { stdout } = await execAsync(`dig TXT default._bimi.${clean} +short`, { timeout: 10000 });
+    const record = stdout.trim().replace(/^"|"$/g, '').replace(/"\s*"/g, '');
+    const valid = record.includes('v=BIMI1');
+
+    const parseBimi = (tag) => {
+      const m = record.match(new RegExp(`${tag}=([^;]+)`));
+      return m ? m[1].trim() : null;
+    };
+
+    res.json({
+      success: true,
+      data: { domain: clean, record: valid ? record : null, valid, logoUrl: parseBimi('l'), certificateUrl: parseBimi('a') }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'BIMI check failed' });
+  }
+});
+
+// ============================================
+// DNS HEALTH CHECK
+// ============================================
+
+router.post('/dns-health', async (req, res) => {
+  try {
+    const { domain } = req.body;
+    if (!domain || typeof domain !== 'string') {
+      return res.status(400).json({ success: false, error: 'Domain is required' });
+    }
+    const clean = domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9\-\.]{0,251}[a-z0-9])?$/.test(clean)) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
+
+    const runDig = async (type, target) => {
+      try {
+        const { stdout } = await execAsync(`dig ${type} ${target || clean} +short`, { timeout: 8000 });
+        return stdout.trim().split('\n').filter(Boolean);
+      } catch { return []; }
+    };
+
+    const [aRecords, aaaaRecords, mxRecords, nsRecords, txtRecords, soaRecords, cnameRecords] = await Promise.all([
+      runDig('A'), runDig('AAAA'), runDig('MX'), runDig('NS'), runDig('TXT'), runDig('SOA'), runDig('CNAME'),
+    ]);
+
+    const spf = txtRecords.find(r => r.replace(/"/g, '').startsWith('v=spf1'));
+    const dmarcRecords = await runDig('TXT', `_dmarc.${clean}`);
+    const dmarc = dmarcRecords.find(r => r.replace(/"/g, '').startsWith('v=DMARC1'));
+
+    const issues = [];
+    if (aRecords.length === 0 && cnameRecords.length === 0) issues.push('No A or CNAME records found');
+    if (nsRecords.length === 0) issues.push('No NS records found');
+    if (mxRecords.length === 0) issues.push('No MX records found — email may not work');
+    if (!spf) issues.push('No SPF record found');
+    if (!dmarc) issues.push('No DMARC record found');
+
+    const score = Math.max(0, 100 - issues.length * 15);
+
+    res.json({
+      success: true,
+      data: {
+        domain: clean, score, issues,
+        records: { a: aRecords, aaaa: aaaaRecords, mx: mxRecords, ns: nsRecords, txt: txtRecords, soa: soaRecords, cname: cnameRecords },
+        spf: spf || null, dmarc: dmarc || null
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message || 'DNS health check failed' });
+  }
+});
 
 export default router;

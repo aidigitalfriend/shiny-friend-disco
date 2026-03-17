@@ -18,6 +18,8 @@ import {
   CANVAS_SYSTEM_PROMPT,
   getCanvasToolsForOpenAI,
   getCanvasToolsForAnthropic,
+  getCanvasToolsForPanel,
+  getCanvasToolsForPanelOpenAI,
 } from '../lib/canvas-tool-definitions.js';
 import {
   executeCanvasTool,
@@ -183,7 +185,12 @@ router.post(
         editorContext,
         history = [],
         agentMode,
+        panel = null,
       } = req.body;
+
+      // Resolve panel-scoped tools once; falls back to full set if panel unknown
+      const panelAnthropicTools = getCanvasToolsForPanel(panel || 'workspace');
+      const panelOpenAITools    = getCanvasToolsForPanelOpenAI(panel || 'workspace');
 
       const userId = req.userId;
       const projectId = req.body.projectId || null;
@@ -308,7 +315,8 @@ router.post(
                 currentModel,
                 systemPrompt,
                 conversationMessages,
-                send
+                send,
+                panelAnthropicTools
               );
             } else if (isGemini) {
               streamResult = await streamGeminiFallback(
@@ -324,7 +332,8 @@ router.post(
                 currentModel,
                 systemPrompt,
                 conversationMessages,
-                send
+                send,
+                panelOpenAITools
               );
             }
             // Success! Update active provider and break cascade
@@ -783,11 +792,11 @@ router.get('/workers', requireAuth, (req, res) => {
  * Streams text tokens to the frontend as they arrive.
  * Returns collected text and any tool calls.
  */
-async function streamAnthropicWithTools(modelId, systemPrompt, messages, send) {
+async function streamAnthropicWithTools(modelId, systemPrompt, messages, send, tools) {
   const client = getAnthropicClient();
   if (!client) throw new Error('Anthropic not configured');
 
-  const tools = getCanvasToolsForAnthropic();
+  if (!tools) tools = getCanvasToolsForAnthropic();
   let collectedText = '';
   const toolCalls = [];
   let currentToolId = '';
@@ -871,7 +880,8 @@ async function streamOpenAIWithTools(
   modelId,
   systemPrompt,
   messages,
-  send
+  send,
+  tools
 ) {
   let client;
   switch (providerName) {
@@ -895,9 +905,9 @@ async function streamOpenAIWithTools(
   }
   if (!client) throw new Error(`${providerName} not configured`);
 
-  let tools = getCanvasToolsForOpenAI();
+  if (!tools) tools = getCanvasToolsForOpenAI();
 
-  // Most providers have a 128-tool limit (OpenAI, Groq, Cerebras, etc.)
+  // Cap at 128 tools (strictest provider limit: Groq, Cerebras)
   if (tools.length > 128) {
     tools = tools.slice(0, 128);
   }

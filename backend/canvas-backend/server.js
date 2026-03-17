@@ -188,49 +188,74 @@ app.use(cookieParser());
 // ============================================================================
 
 const requireAuth = async (req, res, next) => {
-  try {
-    const sessionToken =
-        req.cookies?.canvas_studio_session ||
-        req.cookies?.auth_token ||
-        req.cookies?.neural_link_session ||
-        req.headers.authorization?.replace('Bearer ', '');
+  // Try each candidate cookie/header token until one verifies
+  const tokenCandidates = [
+    req.cookies?.neural_link_session,       // set by main shiny-backend (SSO)
+    req.cookies?.canvas_studio_session,     // set by canvas-backend OTP login
+    req.cookies?.auth_token,                // alias used by canvas-backend
+    req.headers.authorization?.replace('Bearer ', ''),
+  ].filter(Boolean);
 
-    if (!sessionToken) {
-        return res.status(401).json({ success: false, error: 'Authentication required' });
-    }
-
-    const secret = new TextEncoder().encode(JWT_SECRET);
-    const { payload } = await jose.jwtVerify(sessionToken, secret);
-
-    // Try local user first by ID, then by email, auto-create if needed
-    let user = await prisma.user.findUnique({ where: { id: payload.userId }, include: { credits: true } });
-
-    if (!user && payload.email) {
-        user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
-        if (!user) {
-            user = await prisma.user.create({
-                data: {
-                    email: payload.email,
-                    name: payload.name || payload.email.split('@')[0],
-                    passwordHash: 'cross-domain-sso',
-                    isVerified: true,
-                    credits: { create: { appId: 'canvas-studio', balance: 5, freeCreditsMax: 5 } },
-                },
-                include: { credits: true },
-            });
-            console.log(`[Auth] Auto-provisioned user ${payload.email} from cross-domain SSO`);
-        }
-    }
-
-    if (user) {
-        req.user = user;
-        return next();
-    }
+  if (tokenCandidates.length === 0) {
     return res.status(401).json({ success: false, error: 'Authentication required' });
-  } catch (e) {
-    console.log('[Auth] Token verification failed:', e.message);
+  }
+
+  const secret = new TextEncoder().encode(JWT_SECRET);
+  let payload = null;
+
+  for (const token of tokenCandidates) {
+    try {
+      const result = await jose.jwtVerify(token, secret);
+      payload = result.payload;
+      break; // first valid token wins
+    } catch {
+      // try next candidate
+    }
+  }
+
+  if (!payload) {
+    console.log('[Auth] All token candidates failed JWT verification');
     return res.status(401).json({ success: false, error: 'Authentication failed' });
   }
+
+  // Try DB lookup — if it fails (schema/connection issue), fall back to JWT payload
+  let user = null;
+  try {
+    if (payload.userId) {
+      user = await prisma.user.findUnique({ where: { id: payload.userId }, include: { credits: true } });
+    }
+    if (!user && payload.email) {
+      user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
+      if (!user) {
+        user = await prisma.user.create({
+          data: {
+            email: payload.email,
+            name: payload.name || payload.email.split('@')[0],
+            passwordHash: 'cross-domain-sso',
+            isVerified: true,
+            credits: { create: { appId: 'canvas-studio', balance: 5, freeCreditsMax: 5 } },
+          },
+          include: { credits: true },
+        });
+        console.log(`[Auth] Auto-provisioned user ${payload.email} from cross-domain SSO`);
+      }
+    }
+  } catch (dbErr) {
+    console.log('[Auth] DB lookup failed, using JWT payload as user identity:', dbErr.message);
+    // Construct a minimal user object from the trusted JWT payload
+    user = {
+      id: payload.userId || payload.sub || 'unknown',
+      email: payload.email || '',
+      name: payload.name || '',
+      credits: [],
+    };
+  }
+
+  if (user) {
+    req.user = user;
+    return next();
+  }
+  return res.status(401).json({ success: false, error: 'Authentication required' });
 };
 
 // ============================================================================

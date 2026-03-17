@@ -3,6 +3,7 @@ import { verifyRequestAsync } from '../lib/auth-middleware.js';
 import { TOOL_DEFINITIONS, executeToolCall, getToolsForOpenAI } from '../lib/agent-tools-service.js';
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
+import { buildEnhancedSystemPrompt, processConversation } from '../lib/agent-memory-service.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // CORE TOOLS — Curated subset sent to AI models (~81 tools ≈ 14-18K tokens)
@@ -611,6 +612,11 @@ You are a video creation assistant with access to the generate_video tool (Runwa
     console.log(
       `[chat-stream] Available providers: openai=${!!apiKeys.openai}, anthropic=${!!apiKeys.anthropic}, mistral=${!!apiKeys.mistral}, xai=${!!apiKeys.xai}, groq=${!!apiKeys.groq}, cerebras=${!!apiKeys.cerebras}`
     );
+
+    // Inject user memories into system prompt (only for authenticated users)
+    if (authenticatedUserId) {
+      systemPrompt = await buildEnhancedSystemPrompt(authenticatedUserId, agentId, systemPrompt || '');
+    }
 
     // Create streaming response
     res.setHeader('Content-Type', 'text/event-stream');
@@ -1502,6 +1508,17 @@ You are a video creation assistant with access to the generate_video tool (Runwa
 
         // Send done signal
         res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+
+        // Fire-and-forget: extract and store memory facts from this message
+        if (authenticatedUserId) {
+          processConversation(
+            authenticatedUserId,
+            agentId,
+            [{ role: 'user', content: message }],
+            resolvedUserId,
+          ).catch((err) => console.error('[memory] processConversation failed:', err.message));
+        }
+
         res.end();
       } catch (error) {
         console.error('Streaming error:', error);

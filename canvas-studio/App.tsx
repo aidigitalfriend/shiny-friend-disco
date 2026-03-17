@@ -3145,7 +3145,7 @@ const App: React.FC = () => {
                   {viewMode === 'split' && (
                     <div className="w-1/2 border-r border-white/[0.06]">
                       <SandpackPreview
-                        code={currentApp?.code || ''}
+                        code={typeof currentApp?.code === 'string' ? currentApp.code : ''}
                         language={
                           ['react', 'nextjs'].includes(currentLanguage)
                             ? 'react'
@@ -3226,7 +3226,7 @@ const App: React.FC = () => {
                 {/* Preview — full screen */}
                 <div className="flex-1 min-h-0 overflow-hidden bg-[#0d0d10]">
                     <SandpackPreview
-                      code={currentApp?.code || ''}
+                      code={typeof currentApp?.code === 'string' ? currentApp.code : ''}
                       language={
                         ['react', 'nextjs'].includes(currentLanguage)
                           ? 'react'

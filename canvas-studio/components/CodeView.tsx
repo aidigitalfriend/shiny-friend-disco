@@ -59,7 +59,8 @@ const getSyntaxRules = (lang: ProgrammingLanguage) => {
   return syntaxRules.javascript;
 };
 
-const CodeView: React.FC<CodeViewProps> = ({ code, language = 'html' }) => {
+const CodeView: React.FC<CodeViewProps> = ({ code: rawCode, language = 'html' }) => {
+  const code = typeof rawCode === 'string' ? rawCode : (rawCode ? JSON.stringify(rawCode, null, 2) : '');
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {

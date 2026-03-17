@@ -2875,6 +2875,7 @@ router.post('/agent-stream', requireAuth, requireCanvasPlan, async (req, res) =>
       projectFiles = {},
       history = [],
       appId = 'canvas-studio',
+      panel = null,
     } = req.body;
 
     if (!prompt) {
@@ -2901,41 +2902,57 @@ router.post('/agent-stream', requireAuth, requireCanvasPlan, async (req, res) =>
       try { res.write(`data: ${JSON.stringify(data)}\n\n`); } catch { }
     };
 
-    // Mutable project state — workers modify this during execution
+    // Mutable project state — tools modify this during execution
     const projectState = { ...projectFiles };
 
-    // Create orchestrator instance
-    const orchestrator = new AgentOrchestrator(
-      req.user?.id || 'anonymous',
-      (data) => {
-        // Intercept file_write events to update projectState
-        if (data.type === 'tool_side_effect' || data.type === 'file_write') {
-          if (data.path && data.content !== undefined) {
-            projectState[data.path] = data.content;
-          }
+    // Build ordered messages array (history + new user prompt)
+    const agentMessages = [
+      ...history.map(m => ({
+        role: m.role === 'user' ? 'user' : 'assistant',
+        content: m.content || m.text || '',
+      })),
+      { role: 'user', content: prompt },
+    ];
+
+    // Create orchestrator — pass full user object and panel for tool selection
+    const orchestrator = new AgentOrchestrator(req.user, {
+      panel,
+      sessionId: req.user?.id,
+      creditAppId: appId,
+    });
+
+    sseWrite({ type: 'status', message: 'Agent thinking...' });
+
+    const startTime = Date.now();
+    let totalInputTokens = 0;
+    let totalOutputTokens = 0;
+
+    // Consume the async generator — stream each chunk to the client
+    for await (const chunk of orchestrator.processUserMessage(agentMessages)) {
+      if (chunk.type === 'text') {
+        sseWrite({ type: 'text', content: chunk.content });
+      } else if (chunk.type === 'tool_use') {
+        sseWrite({ type: 'tool_start', tool: chunk.tool, input: chunk.input });
+      } else if (chunk.type === 'tool_side_effect') {
+        if (chunk.path && chunk.content !== undefined) {
+          projectState[chunk.path] = chunk.content;
         }
-        sseWrite(data);
-      },
-    );
+        sseWrite({ type: 'tool_side_effect', ...chunk });
+      } else if (chunk.type === 'file_artifact') {
+        if (chunk.filename && chunk.content !== undefined) {
+          projectState[chunk.filename] = chunk.content;
+        }
+        sseWrite(chunk);
+      } else if (chunk.type === 'done') {
+        totalInputTokens  = chunk.inputTokens  || 0;
+        totalOutputTokens = chunk.outputTokens || 0;
+      }
+    }
 
-    const conversationHistory = history.map(m => ({
-      role: m.role === 'user' ? 'user' : 'assistant',
-      text: m.content || m.text || '',
-      content: m.content || m.text || '',
-    }));
-
-    sseWrite({ type: 'status', message: 'Multi-agent system initializing...' });
-
-    const result = await orchestrator.processUserMessage(prompt, projectState, conversationHistory);
-
-    // Deduct credits for ALL tokens used across all providers
+    // Deduct credits based on actual token usage
     const aiService = new AIService(req.user);
-    // Use a blended cost — the orchestrator tracked total tokens from all providers
-    // We deduct based on the Anthropic rate for simplicity (Manager + Workers combined)
-    const totalInput = result.totalInputTokens || 0;
-    const totalOutput = result.totalOutputTokens || 0;
-    const cost = AIService.calculateCost('anthropic', 'claude-sonnet-4-20250514', totalInput, totalOutput);
-    await aiService.deductCredits(cost, 'anthropic', 'multi-agent', totalInput, totalOutput, null, 'canvas', appId);
+    const cost = AIService.calculateCost('mistral', 'codestral-latest', totalInputTokens, totalOutputTokens);
+    await aiService.deductCredits(cost, 'mistral', 'codestral-latest', totalInputTokens, totalOutputTokens, null, 'canvas', appId);
 
     // Get updated credit balance
     let updatedCredits = 0;
@@ -2953,21 +2970,17 @@ router.post('/agent-stream', requireAuth, requireCanvasPlan, async (req, res) =>
     sseWrite({
       type: 'done',
       projectFiles: projectState,
-      tokens: totalInput + totalOutput,
+      tokens: totalInputTokens + totalOutputTokens,
       credits: cost,
       balance: updatedCredits,
-      latencyMs: result.latencyMs || 0,
-      agents: {
-        tasksCompleted: result.tasksCompleted || 0,
-        tasksFailed: result.tasksFailed || 0,
-      },
+      latencyMs: Date.now() - startTime,
     });
 
     res.end();
   } catch (error) {
     console.error('[Canvas Agent-Stream] Error:', error);
     try {
-      res.write(`data: ${JSON.stringify({ type: 'error', error: error.message || 'Multi-agent generation failed' })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: 'error', error: error.message || 'Agent generation failed' })}\n\n`);
     } catch { }
     res.end();
   }

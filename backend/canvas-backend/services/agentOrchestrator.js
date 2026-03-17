@@ -5,7 +5,7 @@
  */
 
 import OpenAI from 'openai';
-import { executeTool, getToolsForMode } from './toolsHeadquarters.js';
+import { executeTool, getToolsForMode, getToolsForPanel } from './toolsHeadquarters.js';
 
 // ============================================================================
 // AGENT SYSTEM PROMPT
@@ -95,7 +95,9 @@ export class AgentOrchestrator {
    */
   async *_runLoop(messages, provider, streamCallback) {
     const maxRounds  = 50;
-    const modeTools  = getToolsForMode(this.options.chatMode || 'Agent');
+    const modeTools  = this.options.panel
+      ? getToolsForPanel(this.options.panel)
+      : getToolsForMode(this.options.chatMode || 'Agent');
     const openAIFns  = modeTools.map(t => ({
       type:     'function',
       function: { name: t.name, description: t.description, parameters: t.input_schema },

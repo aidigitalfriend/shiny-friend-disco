@@ -264,8 +264,6 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     setSpeakingIdx(null);
   };
 
-  const activeWorkers = workerStatuses.filter((w) => w.status === 'working' || w.status === 'tool');
-
   const fileOpIcon = (op: string) => {
     switch (op) {
       case 'create': return '📁';

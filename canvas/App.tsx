@@ -613,6 +613,12 @@ const App: React.FC = () => {
   const handleAgentMessage = useCallback(async (userPrompt: string) => {
     if (!userPrompt.trim() || genState.isGenerating) return;
 
+    // Require login before any API call
+    if (!isAuthenticated) {
+      window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(window.location.href)}`;
+      return;
+    }
+
     // Add user message
     const userMsg: ChatMessage = { role: 'user', text: userPrompt, timestamp: Date.now() };
     setConversationHistory(prev => [...prev, userMsg]);
@@ -642,6 +648,7 @@ const App: React.FC = () => {
           projectFiles: filesMap,
           history: conversationHistory.slice(-10).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
           appId: 'canvas',
+          panel: activePanel,
         }),
       });
 

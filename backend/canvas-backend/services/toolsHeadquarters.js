@@ -492,6 +492,127 @@ export function getToolsForMode(chatMode = 'Chat') {
 }
 
 /**
+ * Get tools for a specific canvas panel.
+ * Each panel only receives the tool subset it actually needs — keeps context
+ * windows small and prevents the model from hallucinating irrelevant tools.
+ *
+ * Panel names match the `ActivePanel` type in canvas/App.tsx.
+ */
+const _panelToolCache = new Map();
+
+export function getToolsForPanel(panel = 'assistant') {
+  if (_panelToolCache.has(panel)) return _panelToolCache.get(panel);
+
+  const MAX_TOOLS = 128;
+
+  // Core file/git/terminal/http tools always included as a base
+  const CORE = TOOL_DEFINITIONS;
+
+  const PANEL_CATEGORIES = {
+    // ── Media ──
+    'image-tools': [
+      ...CORE, ...IMAGE_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS, ...FILE_SYSTEM_TOOL_DEFINITIONS,
+    ],
+    'video': [
+      ...CORE, ...VIDEO_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS, ...FILE_SYSTEM_TOOL_DEFINITIONS,
+    ],
+    'video-processing': [
+      ...CORE, ...VIDEO_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS, ...FILE_SYSTEM_TOOL_DEFINITIONS,
+    ],
+    'assets': [
+      ...CORE, ...IMAGE_TOOL_DEFINITIONS, ...VIDEO_TOOL_DEFINITIONS, ...FILE_SYSTEM_TOOL_DEFINITIONS, ...ARCHIVE_TOOL_DEFINITIONS,
+    ],
+
+    // ── Code & Dev ──
+    'code-tools': [
+      ...CORE, ...CODE_TOOL_DEFINITIONS, ...DEV_TOOL_DEFINITIONS, ...EDITOR_TOOL_DEFINITIONS, ...FILE_SYSTEM_TOOL_DEFINITIONS,
+    ],
+    'dev-tools': [
+      ...CORE, ...DEV_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS, ...EDITOR_TOOL_DEFINITIONS, ...FILE_SYSTEM_TOOL_DEFINITIONS,
+    ],
+    'canvas-tools': [
+      ...CORE, ...CANVAS_TOOL_DEFINITIONS, ...EDITOR_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS,
+    ],
+
+    // ── Backend & Infra ──
+    'backend-tools': [
+      ...CORE, ...BACKEND_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS, ...DATABASE_TOOL_DEFINITIONS,
+      ...API_TOOL_DEFINITIONS, ...SECURITY_TOOL_DEFINITIONS, ...DEPLOYMENT_DOCKER_TOOL_DEFINITIONS,
+    ],
+    'database': [
+      ...CORE, ...DATABASE_TOOL_DEFINITIONS, ...BACKEND_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS,
+    ],
+    'docker': [
+      ...CORE, ...DEPLOYMENT_DOCKER_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS, ...BACKEND_TOOL_DEFINITIONS,
+    ],
+    'deploy': [
+      ...CORE, ...DEPLOYMENT_DOCKER_TOOL_DEFINITIONS, ...BACKEND_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS, ...SECURITY_TOOL_DEFINITIONS,
+    ],
+
+    // ── Web & API ──
+    'api-tools': [
+      ...CORE, ...API_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS, ...BACKEND_TOOL_DEFINITIONS,
+    ],
+    'web-tools': [
+      ...CORE, ...WEB_FRONTEND_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS, ...DEV_TOOL_DEFINITIONS,
+    ],
+
+    // ── Content & Docs ──
+    'content-markdown': [
+      ...CORE, ...CONTENT_MARKDOWN_TOOL_DEFINITIONS, ...DOCUMENT_PARSING_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+    'document-parsing': [
+      ...CORE, ...DOCUMENT_PARSING_TOOL_DEFINITIONS, ...CONTENT_MARKDOWN_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS, ...FILE_SYSTEM_TOOL_DEFINITIONS,
+    ],
+
+    // ── Security ──
+    'security': [
+      ...CORE, ...SECURITY_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+
+    // ── Communication & Analytics ──
+    'communication': [
+      ...CORE, ...COMMUNICATION_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+    'collaboration': [
+      ...CORE, ...COMMUNICATION_TOOL_DEFINITIONS, ...ANALYTICS_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+
+    // ── AI / ML ──
+    'ai': [
+      ...CORE, ...AI_ML_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS, ...API_TOOL_DEFINITIONS,
+    ],
+
+    // ── Files / Archive ──
+    'files': [
+      ...CORE, ...FILE_SYSTEM_TOOL_DEFINITIONS, ...ARCHIVE_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+
+    // ── Build / Workspace (full agent set) ──
+    'build':       null, // → full Agent set
+    'workspace':   null,
+    'assistant':   null,
+    'project':     null,
+    'dashboard':   null,
+  };
+
+  const raw = PANEL_CATEGORIES[panel];
+  let tools;
+
+  if (raw === null || raw === undefined) {
+    // Full agent set for general/build panels
+    tools = getToolsForMode('Agent');
+  } else {
+    const seen = new Map();
+    for (const t of raw) seen.set(t.name, t);
+    tools = [...seen.values()].slice(0, MAX_TOOLS);
+  }
+
+  _panelToolCache.set(panel, tools);
+  return tools;
+}
+
+/**
  * Format tools for AI provider (Anthropic/OpenAI format)
  */
 export function formatToolsForProvider(provider = 'openai') {
