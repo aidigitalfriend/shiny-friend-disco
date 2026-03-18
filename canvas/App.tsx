@@ -1746,7 +1746,7 @@ const App: React.FC = () => {
                   style={deviceMode !== 'desktop' ? { width: DEVICE_SIZES[deviceMode].width, height: DEVICE_SIZES[deviceMode].height } : { height: '100%', width: '100%' }}
                 >
                   {/* Preview Mode Toggle */}
-                  {viewMode === ViewMode.PREVIEW && (
+                  {(viewMode === ViewMode.PREVIEW || viewMode === ViewMode.SPLIT) && (
                     <div className="flex items-center justify-between px-3 py-1.5 bg-black/40 border-b border-gray-800/50 shrink-0">
                       <div className="flex items-center gap-2">
                         <button
@@ -2900,67 +2900,67 @@ const App: React.FC = () => {
 
                 {/* Code Tools Panel */}
                 {activePanel === 'code-tools' && (
-                  <CodeToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <CodeToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Backend Tools Panel */}
                 {activePanel === 'backend-tools' && (
-                  <BackendToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <BackendToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Communication Panel */}
                 {activePanel === 'communication' && (
-                  <CommunicationPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <CommunicationPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Docker & Deploy Panel */}
                 {activePanel === 'docker' && (
-                  <DockerPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <DockerPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Video Processing Panel */}
                 {activePanel === 'video-processing' && (
-                  <VideoProcessingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <VideoProcessingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Canvas Workspace Tools Panel */}
                 {activePanel === 'canvas-tools' && (
-                  <CanvasToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <CanvasToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Image Tools Panel */}
                 {activePanel === 'image-tools' && (
-                  <ImageToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <ImageToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Dev Tools Panel */}
                 {activePanel === 'dev-tools' && (
-                  <DevToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <DevToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Document Parsing Panel */}
                 {activePanel === 'document-parsing' && (
-                  <DocumentParsingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <DocumentParsingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* API Tools Panel */}
                 {activePanel === 'api-tools' && (
-                  <ApiToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <ApiToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Web Tools Panel */}
                 {activePanel === 'web-tools' && (
-                  <WebToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <WebToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Security Panel */}
                 {activePanel === 'security' && (
-                  <SecurityPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <SecurityPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
 
                 {/* Markdown & Content Panel */}
                 {activePanel === 'content-markdown' && (
-                  <ContentMarkdownPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { setPrompt(msg); }} />
+                  <ContentMarkdownPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
                 )}
                 </>
                 )}

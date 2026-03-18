@@ -684,7 +684,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="p-3 border-t border-gray-800 bg-[#0a0a0a] shrink-0">
+      <form onSubmit={handleSubmit} className="px-3 py-1.5 border-t border-gray-800 bg-[#0a0a0a] shrink-0">
         <div className="flex items-center gap-2">
           {/* Voice Recording Button */}
           <button
