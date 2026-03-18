@@ -250,7 +250,7 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
     const { start, end } = getCurrentPeriod();
 
     // Fetch everything in parallel
-    const [plan, projects, deployments, usageRecords, subscriptions] =
+    const [plan, projects, deployments, usageRecords, subscriptions, canvasSubscriptions] =
       await Promise.all([
         // Hosting plan (or create free)
         prisma.appHostingPlan.findFirst({
@@ -287,11 +287,19 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           },
           orderBy: { createdAt: 'desc' },
         }),
-        // GenCraft Pro subscriptions (canonical agentId only)
+        // GenCraft Pro subscriptions (Canvas Studio)
         prisma.agentSubscription.findMany({
           where: {
             userId,
             agentId: 'gencraft-pro',
+          },
+          orderBy: { createdAt: 'desc' },
+        }),
+        // Canvas Build subscriptions
+        prisma.agentSubscription.findMany({
+          where: {
+            userId,
+            agentId: 'canvas',
           },
           orderBy: { createdAt: 'desc' },
         }),
@@ -407,7 +415,11 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
     const activeGencraftSub = subscriptions.find(
       (s) => s.status === 'active' && new Date(s.expiryDate) > new Date()
     );
-    const totalSpent = subscriptions
+    const activeCanvasSub = canvasSubscriptions.find(
+      (s) => s.status === 'active' && new Date(s.expiryDate) > new Date()
+    );
+    const allSubs = [...subscriptions, ...canvasSubscriptions];
+    const totalSpent = allSubs
       .filter((s) => s.status === 'active' || s.status === 'expired')
       .reduce((sum, s) => sum + s.price, 0);
 
@@ -487,9 +499,11 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           monthlyPrice: hostingPlan.price,
           billingCycle: hostingPlan.billingCycle,
           gencraftSubscription: activeGencraftSub || null,
+          canvasSubscription: activeCanvasSub || null,
           totalSpent,
-          subscriptionHistory: subscriptions.map((s) => ({
+          subscriptionHistory: allSubs.map((s) => ({
             id: s.id,
+            agentId: s.agentId,
             plan: s.plan,
             price: s.price,
             status: s.status,

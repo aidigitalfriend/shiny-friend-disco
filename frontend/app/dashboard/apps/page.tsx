@@ -141,8 +141,15 @@ interface DashboardData {
       status: string;
       expiryDate: string;
     } | null;
+    canvasSubscription: {
+      plan: string;
+      price: number;
+      status: string;
+      expiryDate: string;
+    } | null;
     subscriptionHistory: {
       id: string;
+      agentId: string;
       plan: string;
       price: number;
       status: string;
@@ -199,14 +206,18 @@ const frameworkLabels: Record<string, string> = {
   fastapi: 'FastAPI',
 };
 
-// Status badge — active if hosting plan OR GenCraft Pro subscription is active
+// Status badge — active if hosting plan OR any subscription is active
 const getStatusBadge = (plan: HostingPlan, billing?: DashboardData['billing']) => {
   const hasHostingPlan = plan.status === 'active' && plan.tier !== 'none' && plan.tier !== 'free';
   const hasGencraft = billing?.gencraftSubscription?.status === 'active' &&
     billing.gencraftSubscription.expiryDate && new Date(billing.gencraftSubscription.expiryDate) > new Date();
-  if (hasHostingPlan || hasGencraft) {
+  const hasCanvas = billing?.canvasSubscription?.status === 'active' &&
+    billing.canvasSubscription.expiryDate && new Date(billing.canvasSubscription.expiryDate) > new Date();
+  if (hasHostingPlan || hasGencraft || hasCanvas) {
     const tierLabel = hasGencraft
       ? `GenCraft ${billing!.gencraftSubscription!.plan.charAt(0).toUpperCase() + billing!.gencraftSubscription!.plan.slice(1)}`
+      : hasCanvas
+      ? `Canvas ${billing!.canvasSubscription!.plan.charAt(0).toUpperCase() + billing!.canvasSubscription!.plan.slice(1)}`
       : plan.tier ? plan.tier.charAt(0).toUpperCase() + plan.tier.slice(1) : '';
     return {
       label: 'Active',
@@ -547,7 +558,10 @@ export default function AppsDashboardPage() {
                           const hasAnyPlan = (dashboard.plan.status === 'active' && dashboard.plan.tier !== 'none' && dashboard.plan.tier !== 'free') ||
                             (dashboard.billing?.gencraftSubscription?.status === 'active' &&
                              dashboard.billing.gencraftSubscription.expiryDate &&
-                             new Date(dashboard.billing.gencraftSubscription.expiryDate) > new Date());
+                             new Date(dashboard.billing.gencraftSubscription.expiryDate) > new Date()) ||
+                            (dashboard.billing?.canvasSubscription?.status === 'active' &&
+                             dashboard.billing.canvasSubscription.expiryDate &&
+                             new Date(dashboard.billing.canvasSubscription.expiryDate) > new Date());
                           if (!hasAnyPlan) {
                             return (
                               <Link

@@ -394,19 +394,21 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
       if (daysRemaining < 0) daysRemaining = 0;
     }
 
-    // Billing summary — prefer canvas sub, fall back to gencraft-pro
+    // Billing summary — separate canvas and gencraft-pro subscriptions
     const activeGencraftSub =
+      subscriptions.find(
+        (s) =>
+          s.agentId === 'gencraft-pro' &&
+          s.status === 'active' &&
+          new Date(s.expiryDate) > new Date()
+      ) || null;
+    const activeCanvasSub =
       subscriptions.find(
         (s) =>
           s.agentId === 'canvas' &&
           s.status === 'active' &&
           new Date(s.expiryDate) > new Date()
-      ) ||
-      subscriptions.find(
-        (s) =>
-          s.status === 'active' && new Date(s.expiryDate) > new Date()
-      ) ||
-      null;
+      ) || null;
     const totalSpent = subscriptions
       .filter((s) => s.status === 'active' || s.status === 'expired')
       .reduce((sum, s) => sum + s.price, 0);
@@ -484,10 +486,12 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           monthlyPrice: hostingPlan.price,
           billingCycle: hostingPlan.billingCycle,
           gencraftSubscription: activeGencraftSub || null,
-          hasActiveSubscription: !!activeGencraftSub,
+          canvasSubscription: activeCanvasSub || null,
+          hasActiveSubscription: !!(activeGencraftSub || activeCanvasSub),
           totalSpent,
           subscriptionHistory: subscriptions.map((s) => ({
             id: s.id,
+            agentId: s.agentId,
             plan: s.plan,
             price: s.price,
             status: s.status,

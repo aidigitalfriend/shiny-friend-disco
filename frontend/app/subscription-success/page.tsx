@@ -143,6 +143,12 @@ function SubscriptionSuccessContent() {
   const isCanvasBuild = agentSlug === 'canvas' || agentSlug === 'canvas-build';
   const isGenCraftExperience = agentSlug === 'gencraft-pro';
 
+  const dashboardHref = isCanvasBuild
+    ? '/dashboard/canvas-app'
+    : isGenCraftExperience
+    ? '/dashboard/apps'
+    : '/dashboard';
+
   // Loading state
   if (verificationStatus === 'loading') {
     return (
@@ -183,7 +189,7 @@ function SubscriptionSuccessContent() {
           <div className="max-w-xl mx-auto">
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
-                href={isCanvasBuild ? '/dashboard/canvas-app' : '/dashboard'}
+                href={dashboardHref}
                 className="flex-1 py-3 px-6 rounded-xl font-semibold text-white bg-gradient-to-r from-brand-600 to-accent-500 hover:from-brand-700 hover:to-accent-600 transition-all text-center shadow-lg shadow-brand-500/20"
               >
                 Go to Dashboard
@@ -366,7 +372,7 @@ function SubscriptionSuccessContent() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href={isCanvasBuild ? '/dashboard/canvas-app' : '/dashboard'}
+                href={dashboardHref}
                 className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold bg-white text-brand-600 hover:bg-neural-50 transition-all shadow-lg"
               >
                 <LayoutDashboard className="w-5 h-5" />

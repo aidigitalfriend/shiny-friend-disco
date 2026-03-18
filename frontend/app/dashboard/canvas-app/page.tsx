@@ -88,6 +88,15 @@ interface DashboardData {
       expiryDate: string;
       startDate: string;
     } | null;
+    canvasSubscription?: {
+      id: string;
+      agentId: string;
+      plan: string;
+      price: number;
+      status: string;
+      expiryDate: string;
+      startDate: string;
+    } | null;
   };
 }
 
@@ -182,9 +191,8 @@ export default function CanvasAppDashboard() {
   const handleRefresh = () => { setRefreshing(true); fetchDashboard(); };
 
   const plan = dashboard?.plan;
-  const activeSub = dashboard?.billing?.gencraftSubscription;
-  const hasActiveSub = dashboard?.billing?.hasActiveSubscription ||
-    (activeSub?.status === 'active' && activeSub?.expiryDate && new Date(activeSub.expiryDate) > new Date());
+  const activeSub = dashboard?.billing?.canvasSubscription;
+  const hasActiveSub = activeSub?.status === 'active' && activeSub?.expiryDate && new Date(activeSub.expiryDate) > new Date();
   const isActive = !!hasActiveSub;
 
   return (
