@@ -185,7 +185,7 @@ export default function CanvasAppDashboard() {
   const activeSub = dashboard?.billing?.gencraftSubscription;
   const hasActiveSub = dashboard?.billing?.hasActiveSubscription ||
     (activeSub?.status === 'active' && activeSub?.expiryDate && new Date(activeSub.expiryDate) > new Date());
-  const isActive = (plan?.status === 'active' && plan?.tier !== 'free' && plan?.tier !== 'none') || !!hasActiveSub;
+  const isActive = !!hasActiveSub;
 
   return (
     <ProtectedRoute>

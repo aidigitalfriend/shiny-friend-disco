@@ -1467,7 +1467,7 @@ router.get('/analytics', async (req, res) => {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
 
-    // Get user's agent subscriptions
+    // Get user's agent subscriptions (exclude GenCraft/canvas-app plans)
     let activeAgents = 0;
     let subscriptions = [];
     try {
@@ -1475,6 +1475,7 @@ router.get('/analytics', async (req, res) => {
         where: { 
           userId,
           status: 'active',
+          agentId: { not: 'gencraft-pro' },
         },
         include: {
           agent: true,

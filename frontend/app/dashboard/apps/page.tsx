@@ -199,23 +199,14 @@ const frameworkLabels: Record<string, string> = {
   fastapi: 'FastAPI',
 };
 
-// Status badge based on whether a plan is active or not
-const getStatusBadge = (plan: HostingPlan, billing?: DashboardData['billing']) => {
+// Status badge based on whether a hosting plan is active (not GenCraft/Canvas subscription)
+const getStatusBadge = (plan: HostingPlan) => {
   if (plan.status === 'active' && plan.tier !== 'none' && plan.tier !== 'free') {
     return {
       label: 'Active',
       cls: 'bg-emerald-100 text-emerald-700 border-emerald-200',
       icon: BadgeCheck,
       tierLabel: plan.tier ? plan.tier.charAt(0).toUpperCase() + plan.tier.slice(1) : '',
-    };
-  }
-  // Also check GenCraft Pro subscription from billing data
-  if (billing?.gencraftSubscription?.status === 'active') {
-    return {
-      label: 'Active',
-      cls: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-      icon: BadgeCheck,
-      tierLabel: billing.gencraftSubscription.plan ? billing.gencraftSubscription.plan.charAt(0).toUpperCase() + billing.gencraftSubscription.plan.slice(1) : 'Pro',
     };
   }
   return {
@@ -533,7 +524,7 @@ export default function AppsDashboardPage() {
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                       <div className="flex items-center gap-4">
                         {(() => {
-                          const badge = getStatusBadge(dashboard.plan, dashboard.billing);
+                          const badge = getStatusBadge(dashboard.plan);
                           const BadgeIcon = badge.icon;
                           return (
                             <div
