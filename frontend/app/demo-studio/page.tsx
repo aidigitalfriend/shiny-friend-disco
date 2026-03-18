@@ -1,4 +1,4 @@
-import App from '@/ai-studio-demo/App';
+import { redirect } from 'next/navigation';
 
 export const metadata = {
   title: 'AI Studio Demo — One Last AI',
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function DemoStudioPage() {
-  return <App />;
+  redirect('https://demo.onelastai.co');
 }
