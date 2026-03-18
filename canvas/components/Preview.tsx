@@ -469,7 +469,7 @@ body {
             }}
             theme="dark"
             options={{
-              externalResources: ['https://cdn.tailwindcss.com'],
+              externalResources: ['https://cdn.tailwindcss.com/3.4.16'],
               recompileMode: 'delayed', // Prevent rapid recompilation
               recompileDelay: 500, // 500ms delay before recompiling
               autorun: true,
