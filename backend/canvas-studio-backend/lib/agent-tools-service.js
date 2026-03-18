@@ -262,7 +262,7 @@ const BACKEND_API_URL =
   `http://localhost:${process.env.PORT || 3006}`;
 
 // ═══════════════════════════════════════════════════════════════════
-// TOOL DEFINITIONS — Anthropic format (input_schema)
+// TOOL DEFINITIONS — Shared tool format (input_schema)
 // Single source of truth for all tools the LLM sees.
 // Also used by getToolsForOpenAI() for OpenAI-compatible providers.
 // ═══════════════════════════════════════════════════════════════════
@@ -654,13 +654,13 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'image_ai',
     description:
-      'AI-powered image understanding via vision models (GPT-4o, Claude, Gemini). Actions: describe, analyze, extract_text, compare, classify, qa.',
+      'AI-powered image understanding via vision model (GPT-4o). Actions: describe, analyze, extract_text, compare, classify, qa.',
     input_schema: {
       type: 'object',
       properties: {
         file: { type: 'string', description: 'Image path, filename, or URL' },
         action: { type: 'string', description: 'AI analysis type', enum: ['describe', 'analyze', 'extract_text', 'compare', 'classify', 'qa'] },
-        options: { type: 'object', description: 'describe: {detail}. compare: {file_b}. qa: {question}. Any: {provider: "openai"|"anthropic"|"gemini"}.' },
+        options: { type: 'object', description: 'describe: {detail}. compare: {file_b}. qa: {question}. Optional: {provider: "openai"}.' },
       },
       required: ['file', 'action'],
     },
@@ -1994,12 +1994,12 @@ export const TOOL_DEFINITIONS = [
   // ───────────────────────────────────────────────────────────────
   {
     name: 'llm_chat',
-    description: 'Multi-turn LLM conversations — route to GPT-4, Claude, Mistral, or other providers. Supports system prompts, temperature control, and conversation history stored in database.',
+    description: 'Multi-turn LLM conversations — route to xAI, Mistral, or OpenAI providers. Supports system prompts, temperature control, and conversation history stored in database.',
     input_schema: {
       type: 'object',
       properties: {
         messages: { type: 'array', description: 'Chat messages [{role, content}]' },
-        model: { type: 'string', description: 'Model name (gpt-4, claude-3, mistral-large, etc.)' },
+        model: { type: 'string', description: 'Model name (grok-3-mini, mistral-large-latest, gpt-4o, etc.)' },
         systemPrompt: { type: 'string', description: 'System prompt override' },
         temperature: { type: 'number', description: 'Temperature (0-2)' },
         maxTokens: { type: 'number', description: 'Max tokens in response' },
@@ -2973,23 +2973,6 @@ export const TOOL_DEFINITIONS = [
         reference: { type: 'string', description: 'Reference/ground-truth answer' },
         criteria: { type: 'array', items: { type: 'string' }, description: 'Evaluation criteria (accuracy, relevance, coherence, safety, helpfulness)' },
         responses: { type: 'array', items: { type: 'object' }, description: 'Multiple responses to compare [{model, response}]' },
-      },
-      required: ['action'],
-    },
-  },
-  {
-    name: 'agent_spawn',
-    description: 'Spawn sub-agents with specific goals — create independent child agents, set objectives, resource limits, and collect results.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        action: { type: 'string', enum: ['spawn', 'status', 'collect', 'terminate', 'list'], description: 'Spawn action' },
-        agentId: { type: 'string', description: 'Sub-agent ID (for status/collect/terminate)' },
-        goal: { type: 'string', description: 'Agent goal/objective' },
-        model: { type: 'string', description: 'Model to use for the sub-agent' },
-        tools: { type: 'array', items: { type: 'string' }, description: 'Tools the sub-agent can access' },
-        maxSteps: { type: 'number', description: 'Maximum reasoning steps', default: 10 },
-        timeout: { type: 'number', description: 'Timeout in seconds', default: 120 },
       },
       required: ['action'],
     },
@@ -5147,7 +5130,6 @@ const TOOL_CATEGORIES = {
     'llm_cost_optimize',
     'llm_guardrail',
     'llm_evaluate',
-    'agent_spawn',
     'agent_reflect',
     'llm_fallback',
     'llm_cache',
@@ -14632,20 +14614,16 @@ export async function notifyTeam(action, params = {}, userId = 'default') {
 // ═══════════════════════════════════════════════════════════════════
 
 const _llmModelRegistry = [
+  { id: 'grok-3-mini', provider: 'xai', costPer1kInput: 0.0003, costPer1kOutput: 0.0005, latencyMs: 500, strengths: ['chat', 'code', 'general'], contextWindow: 131072, quality: 0.86 },
+  { id: 'grok-3', provider: 'xai', costPer1kInput: 0.005, costPer1kOutput: 0.015, latencyMs: 1100, strengths: ['code', 'reasoning', 'analysis', 'general'], contextWindow: 131072, quality: 0.93 },
+  { id: 'mistral-large-latest', provider: 'mistral', costPer1kInput: 0.002, costPer1kOutput: 0.006, latencyMs: 800, strengths: ['code', 'reasoning', 'analysis'], contextWindow: 128000, quality: 0.90 },
   { id: 'gpt-4o', provider: 'openai', costPer1kInput: 0.005, costPer1kOutput: 0.015, latencyMs: 1200, strengths: ['code', 'reasoning', 'analysis', 'general'], contextWindow: 128000, quality: 0.95 },
   { id: 'gpt-4o-mini', provider: 'openai', costPer1kInput: 0.00015, costPer1kOutput: 0.0006, latencyMs: 600, strengths: ['chat', 'summarization', 'translation', 'general'], contextWindow: 128000, quality: 0.82 },
-  { id: 'claude-3.5-sonnet', provider: 'anthropic', costPer1kInput: 0.003, costPer1kOutput: 0.015, latencyMs: 1400, strengths: ['code', 'creative', 'analysis', 'reasoning'], contextWindow: 200000, quality: 0.96 },
-  { id: 'claude-3-haiku', provider: 'anthropic', costPer1kInput: 0.00025, costPer1kOutput: 0.00125, latencyMs: 400, strengths: ['chat', 'summarization', 'translation'], contextWindow: 200000, quality: 0.78 },
-  { id: 'gemini-1.5-pro', provider: 'google', costPer1kInput: 0.00125, costPer1kOutput: 0.005, latencyMs: 1000, strengths: ['reasoning', 'analysis', 'math', 'general'], contextWindow: 1000000, quality: 0.93 },
-  { id: 'gemini-1.5-flash', provider: 'google', costPer1kInput: 0.000075, costPer1kOutput: 0.0003, latencyMs: 300, strengths: ['chat', 'summarization', 'general'], contextWindow: 1000000, quality: 0.80 },
-  { id: 'mistral-large', provider: 'mistral', costPer1kInput: 0.002, costPer1kOutput: 0.006, latencyMs: 800, strengths: ['code', 'reasoning', 'analysis'], contextWindow: 128000, quality: 0.90 },
-  { id: 'llama-3.1-70b', provider: 'meta', costPer1kInput: 0.00059, costPer1kOutput: 0.00079, latencyMs: 700, strengths: ['code', 'chat', 'general'], contextWindow: 128000, quality: 0.87 },
 ];
 const _llmCostTracker = { totalSpend: 0, calls: [], budgets: {} };
 const _llmCacheStore = new Map();
 const _llmCacheStats = { hits: 0, misses: 0, sets: 0, evictions: 0 };
 const _fallbackChainStore = new Map();
-const _spawnedAgentStore = new Map();
 const _reflectionStore = [];
 const _handoffStore = new Map();
 const _guardrailViolations = [];
@@ -14992,89 +14970,6 @@ export async function llmEvaluate(action, params = {}, userId = 'default') {
         throw new Error(`Unknown llm_evaluate action: ${action}`);
     }
     logToolUsage('llm_evaluate', action, Date.now() - start, true, userId);
-    return { success: true, action, ...result };
-  } catch (error) {
-    return { success: false, error: error.message };
-  }
-}
-
-export async function agentSpawn(action, params = {}, userId = 'default') {
-  const start = Date.now();
-  try {
-    let result;
-    switch (action) {
-      case 'spawn': {
-        if (!params.goal) throw new Error('goal required');
-        const agent = {
-          agentId: `agent-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          goal: params.goal,
-          model: params.model || 'gpt-4o-mini',
-          tools: params.tools || [],
-          maxSteps: params.maxSteps || 10,
-          timeout: params.timeout || 120,
-          status: 'running',
-          stepsCompleted: 0,
-          parentAgent: userId,
-          createdAt: new Date().toISOString(),
-          log: [{ step: 0, action: 'spawned', timestamp: new Date().toISOString() }],
-        };
-        _spawnedAgentStore.set(agent.agentId, agent);
-        // Simulate agent progress
-        setTimeout(() => {
-          const a = _spawnedAgentStore.get(agent.agentId);
-          if (a && a.status === 'running') {
-            a.stepsCompleted = Math.min(a.maxSteps, 3);
-            a.log.push({ step: a.stepsCompleted, action: 'processing', timestamp: new Date().toISOString() });
-          }
-        }, 1000);
-        setTimeout(() => {
-          const a = _spawnedAgentStore.get(agent.agentId);
-          if (a && a.status === 'running') {
-            a.status = 'completed';
-            a.stepsCompleted = a.maxSteps;
-            a.completedAt = new Date().toISOString();
-            a.result = { summary: `Completed goal: "${a.goal}"`, steps: a.maxSteps, output: `Sub-agent successfully processed task.` };
-            a.log.push({ step: a.maxSteps, action: 'completed', timestamp: new Date().toISOString() });
-          }
-        }, 3000);
-        result = { agent: { agentId: agent.agentId, goal: agent.goal, model: agent.model, status: agent.status }, message: `Sub-agent spawned with goal: "${params.goal}"` };
-        break;
-      }
-      case 'status': {
-        if (!params.agentId) throw new Error('agentId required');
-        const agent = _spawnedAgentStore.get(params.agentId);
-        if (!agent) throw new Error(`Agent ${params.agentId} not found`);
-        result = { agentId: agent.agentId, status: agent.status, goal: agent.goal, stepsCompleted: agent.stepsCompleted, maxSteps: agent.maxSteps, createdAt: agent.createdAt, log: agent.log };
-        break;
-      }
-      case 'collect': {
-        if (!params.agentId) throw new Error('agentId required');
-        const agent = _spawnedAgentStore.get(params.agentId);
-        if (!agent) throw new Error(`Agent ${params.agentId} not found`);
-        result = { agentId: agent.agentId, status: agent.status, result: agent.result || null, log: agent.log, goal: agent.goal, completed: agent.status === 'completed' };
-        break;
-      }
-      case 'terminate': {
-        if (!params.agentId) throw new Error('agentId required');
-        const agent = _spawnedAgentStore.get(params.agentId);
-        if (!agent) throw new Error(`Agent ${params.agentId} not found`);
-        agent.status = 'terminated';
-        agent.terminatedAt = new Date().toISOString();
-        agent.log.push({ step: agent.stepsCompleted, action: 'terminated', timestamp: new Date().toISOString() });
-        result = { agentId: agent.agentId, status: 'terminated', message: 'Sub-agent terminated' };
-        break;
-      }
-      case 'list': {
-        const agents = [..._spawnedAgentStore.values()];
-        const byStatus = { running: 0, completed: 0, terminated: 0, failed: 0 };
-        agents.forEach(a => { byStatus[a.status] = (byStatus[a.status] || 0) + 1; });
-        result = { agents: agents.map(a => ({ agentId: a.agentId, goal: a.goal, status: a.status, model: a.model, createdAt: a.createdAt })), total: agents.length, byStatus };
-        break;
-      }
-      default:
-        throw new Error(`Unknown agent_spawn action: ${action}`);
-    }
-    logToolUsage('agent_spawn', action, Date.now() - start, true, userId);
     return { success: true, action, ...result };
   } catch (error) {
     return { success: false, error: error.message };
@@ -22142,8 +22037,6 @@ export async function executeTool(toolName, params) {
       return llmGuardrail(params.action, params, params.userId);
     case 'llm_evaluate':
       return llmEvaluate(params.action, params, params.userId);
-    case 'agent_spawn':
-      return agentSpawn(params.action, params, params.userId);
     case 'agent_reflect':
       return agentReflect(params.action, params, params.userId);
     case 'llm_fallback':

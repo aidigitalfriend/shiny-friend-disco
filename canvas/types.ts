@@ -11,12 +11,11 @@ export interface ChatMessage {
 // ============================================================================
 
 export interface SSEEvent {
-  type: 'status' | 'text' | 'worker_text' | 'tool_start' | 'tool_result' | 'tool_side_effect' | 'file_write' | 'file_delete' |
+  type: 'status' | 'text' | 'tool_start' | 'tool_result' | 'tool_side_effect' | 'file_write' | 'file_delete' |
   'switch_file' | 'project_created' |
   'command_start' | 'command_output' | 'deploy_start' | 'deploy_complete' | 'image_result' | 'video_result' | 'archive_result' | 'backend_result' | 'code_result' | 'editor_command' |
   'agent_memory_result' | 'agent_approval_request' | 'agent_ui_message' | 'agent_ui_question' | 'agent_ui_progress' | 'agent_ui_toast' | 'agent_ui_close' |
   'agent_mode_change' | 'agent_status_change' | 'agent_task_started' | 'agent_task_completed' | 'agent_task_cancelled' |
-  'agent_event' |
   'done' | 'error';
   message?: string;
   content?: string;
@@ -82,13 +81,6 @@ export interface SSEEvent {
   taskId?: string;
   taskName?: string;
   reason?: string;
-  // Multi-agent orchestrator fields
-  agent?: string;
-  name?: string;
-  event?: string;
-  provider?: string;
-  model?: string;
-  agents?: { tasksCompleted: number; tasksFailed: number };
   // editor_command fields
   command?: string;
   line?: number;
@@ -100,7 +92,7 @@ export interface SSEEvent {
 }
 
 export interface ToolEvent {
-  type: 'tool_start' | 'tool_result' | 'file_write' | 'file_delete' | 'command_output' | 'image_result' | 'video_result' | 'archive_result' | 'backend_result' | 'code_result' | 'editor_command' | 'agent_memory' | 'agent_approval' | 'agent_ui' | 'agent_control' | 'agent_event' | 'worker_text';
+  type: 'tool_start' | 'tool_result' | 'file_write' | 'file_delete' | 'command_output' | 'image_result' | 'video_result' | 'archive_result' | 'backend_result' | 'code_result' | 'editor_command' | 'agent_memory' | 'agent_approval' | 'agent_ui' | 'agent_control';
   tool?: string;
   input?: any;
   success?: boolean;
@@ -119,14 +111,6 @@ export interface ToolEvent {
   thumbnailUrl?: string;
   duration?: number;
   timestamp: number;
-  // Multi-agent fields
-  agent?: string;
-  agentName?: string;
-  taskId?: string;
-  event?: string;
-  provider?: string;
-  model?: string;
-  latencyMs?: number;
 }
 
 export interface ConsoleLine {

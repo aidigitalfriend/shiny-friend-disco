@@ -1,7 +1,7 @@
 /**
  * CANVAS BUILD CANVAS ROUTES
  * Handles Canvas App AI generation endpoints - MULTI-LANGUAGE SUPPORT
- * MASTER AGENT SYSTEM - Trained to handle all code generation tasks
+ * Single-agent system with Mistral / xAI / OpenAI provider chain
  */
 
 import express from 'express';
@@ -1909,7 +1909,7 @@ Use when: user wants to see, preview, run, or test the current app
 
 ### 5. CHANGE_PROVIDER - Switch AI Provider
 Use when: user wants to change which AI model to use
-{"tool": "change_provider", "provider": "Anthropic|OpenAI|xAI|Groq", "model": "optional model name"}
+{"tool": "change_provider", "provider": "Mistral|xAI|OpenAI", "model": "optional model name"}
 
 ### 6. CHANGE_LANGUAGE - Switch Output Language
 Use when: user wants to change the coding language
@@ -2075,7 +2075,7 @@ User: "open in sandbox"
 {"tool": "sandbox", "message": "Opening in CodeSandbox..."}
 
 ## IMAGE PROCESSING TOOLS
-You also have powerful image processing tools available via the Anthropic tool-calling system:
+You also have powerful image processing tools available via the tool-calling system:
 - **image_create** — Create images from scratch (solid, gradient, pattern, placeholder, noise, sprite sheet from multiple images)
 - **image_transform** — Resize, crop, rotate, flip, extend, trim images
 - **image_optimize** — Format conversion, compression, responsive variants, thumbnails, target file size
@@ -2104,7 +2104,7 @@ When the user asks to process, edit, optimize, analyze, merge, convert, or creat
 When the user asks "what's in this image?", "describe this", "read the text", use image_analyze with AI actions like caption, tags, objects, or read/ocr.
 
 ## VIDEO PROCESSING TOOLS
-You have powerful AI video processing tools available via the Anthropic tool-calling system:
+You have powerful AI video processing tools available via the tool-calling system:
 - **video_trim** — Auto-trim: remove silence, detect scenes, cut dead frames, auto start/end detection
 - **video_highlights** — Extract viral clips, best moments, auto reels/shorts/TikToks. Energy-based or evenly spaced.
 - **video_resize** — Smart resize for platforms: 16:9 YouTube, 9:16 Reels/TikTok, 1:1 Instagram, 4:5, with smart crop or letterbox
@@ -2122,7 +2122,7 @@ When the user says "make this cinematic", "create shorts", "add subtitles", "rem
 For complex workflows like "podcast to shorts", use video_batch with a predefined pipeline.
 
 ## ARCHIVE PROCESSING TOOLS
-You have powerful archive/ZIP processing tools available via the Anthropic tool-calling system:
+You have powerful archive/ZIP processing tools available via the tool-calling system:
 - **archive_create** — Create ZIP, TAR, TAR.GZ archives from files or dirs. Split large files into parts. Merge multi-part archives.
 - **archive_extract** — Extract any format (ZIP, TAR, TAR.GZ, TAR.BZ2, 7z, RAR). Filter by pattern, flatten dirs, fix line endings, path traversal protection.
 - **archive_edit** — Edit files inside a ZIP without full extraction: add, remove, replace, patch text (find/replace in .env, .json, .yaml), rename entries.
@@ -2137,7 +2137,7 @@ Archive tools return file paths (or signed URLs when S3 is configured). When the
 For complex workflows like "Fix this ZIP and redeploy" or "Convert this upload to prod-ready archive", chain multiple archive tools.
 
 ## BACKEND & API TOOLS
-You have powerful backend development tools available via the Anthropic tool-calling system:
+You have powerful backend development tools available via the tool-calling system:
 - **backend_api** — Scaffold REST APIs with full CRUD, versioning, OpenAPI/Swagger specs, request validation (zod/joi/yup/ajv), DTOs.
 - **backend_upload** — File upload routes (multer), streaming uploads (zero-buffering), chunked upload flows (init→chunk→merge), S3 signed URLs, temp file storage with auto-cleanup.
 - **backend_auth** — JWT auth (issue/verify/refresh/middleware), OAuth flows (Google, GitHub), API key auth (generate/hash/verify), RBAC (roles + permissions middleware), sessions, CSRF protection.
@@ -2155,7 +2155,7 @@ When the user says "create an API", "add authentication", "set up Docker", "add 
 For complete setups like "build me a full backend", chain multiple backend tools: apiDesign → auth → rateLimit → health → docker.
 
 ## CODE INTELLIGENCE TOOLS (IDE-Level Capabilities)
-You have powerful IDE-level code intelligence tools available via the Anthropic tool-calling system:
+You have powerful IDE-level code intelligence tools available via the tool-calling system:
 - **code_edit** — Surgical file editing: patch (unified diff), find_replace (search/replace), insert_lines, delete_lines, update_range (replace line ranges).
 - **code_navigate** — Project navigation: project_tree (directory structure), find_file (glob/regex search), file_exists (existence check), detect_language (identify primary language).
 - **code_symbols** — Symbol operations: extract_symbols (get functions/classes/variables), find_references (all usages), go_to_definition (locate definition), get_outline (document structure).
@@ -2229,12 +2229,12 @@ router.post('/agent', requireAuth, requireCanvasPlan, async (req, res) => {
       message,
       currentCode,
       currentLanguage = 'html',
-      currentProvider = 'Anthropic',
-      currentModel = 'claude-sonnet-4',
+      currentProvider = 'Mistral',
+      currentModel = 'codestral-latest',
       conversationHistory = [],
       appState = {},
-      provider = 'Anthropic',
-      modelId = 'claude-sonnet-4',
+      provider = 'Mistral',
+      modelId = 'codestral-latest',
       editorContext = null, // 🔗 Editor Bridge Context
       appId, // Credit app identifier (neural-chat or canvas-studio)
     } = req.body;
@@ -2310,8 +2310,8 @@ router.post('/agent', requireAuth, requireCanvasPlan, async (req, res) => {
     // Use agent reasoning with auto-fallback
     const decisionResult = await aiService.chatWithFallback(
       decisionMessages,
-      'anthropic',
-      'claude-sonnet-4-20250514',
+      'mistral',
+      'codestral-latest',
       {
         systemPrompt: CANVAS_LEGACY_SYSTEM,
         maxTokens: 32768, // No limit — up to provider maximum
@@ -2864,8 +2864,8 @@ router.post('/stream', requireAuth, async (req, res) => {
 });
 
 // ============================================================================
-// MULTI-AGENT STREAM — Orchestrated multi-provider AI system
-// Manager (Claude) coordinates specialist workers across 7 providers
+// AGENT STREAM — Single-agent with tool calling and provider fallback
+// Mistral (primary) → xAI → OpenAI
 // ============================================================================
 
 router.post('/agent-stream', requireAuth, requireCanvasPlan, async (req, res) => {
@@ -2994,8 +2994,8 @@ router.post('/generate', requireAuth, requireCanvasPlan, async (req, res) => {
   try {
     const {
       prompt,
-      provider = 'Anthropic',
-      modelId = 'claude-sonnet-4',
+      provider = 'Mistral',
+      modelId = 'codestral-latest',
       isThinking = false,
       currentCode,
       history = [],
@@ -3405,11 +3405,11 @@ router.post('/chat', requireAuth, requireCanvasPlan, async (req, res) => {
     // Initialize AI service
     const aiService = new AIService(user);
 
-    // Use Claude for conversational chat, with auto-fallback
+    // Use provider chain for conversational chat, with auto-fallback
     const result = await aiService.chatWithFallback(
       messages,
-      'anthropic',
-      'claude-sonnet-4-20250514',
+      'mistral',
+      'codestral-latest',
       {
         systemPrompt: CONVERSATION_SYSTEM_PROMPT,
         maxTokens: 32768,

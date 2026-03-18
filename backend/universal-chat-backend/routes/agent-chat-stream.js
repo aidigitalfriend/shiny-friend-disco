@@ -98,9 +98,6 @@ const CORE_TOOL_NAMES = new Set([
   // Collaboration & Team
   'task_assign',
   'notify_team',
-  // AI Orchestration
-  'llm_router',
-  'agent_spawn',
   // Finance & Accounting
   'invoice_generate',
   'financial_report',
@@ -168,7 +165,6 @@ You have access to real tools that you can use when appropriate. The system will
 **Knowledge Graph:** kg_create, kg_query, kg_visualize, kg_merge, kg_reason, kg_import, kg_export, kg_stats
 **Growth & Marketing:** growth_analyze, pricing_simulate, ab_test_run, ab_test_analyze, lead_enrich, campaign_generate, cohort_analyze, funnel_optimize, attribution_model
 **Collaboration & Team:** team_invite, role_assign, comment_thread, task_assign, approval_flow, activity_log, access_audit, notify_team
-**AI Orchestration:** llm_router, llm_cost_optimize, llm_guardrail, llm_evaluate, agent_spawn, agent_reflect, llm_fallback, llm_cache, agent_handoff
 **Convenience:** think_step_by_step, generate_code, debug_code, summarize_file, search_in_files, find_file_by_name, get_symbols, git_status, git_log, read_json, create_zip, list_zip_contents, extract_zip
 **Finance & Accounting:** invoice_generate, expense_track, budget_plan, financial_report, tax_calculate, currency_convert, payment_process
 **Project Management:** project_create, task_manage, milestone_track, gantt_generate, sprint_plan, resource_allocate, deadline_track
@@ -198,7 +194,6 @@ TOOL USAGE RULES:
 - For knowledge graph tools (kg_create, kg_query, kg_reason) — use them to build entity graphs, query relationships, reason over structured knowledge
 - For growth tools (growth_analyze, ab_test_run, campaign_generate, funnel_optimize) — use them for A/B testing, funnel analysis, lead enrichment, growth metrics
 - For collaboration tools (task_assign, notify_team, comment_thread, approval_flow) — use them for team coordination, task management, approval workflows
-- For AI orchestration tools (llm_router, llm_guardrail, agent_spawn, agent_handoff) — use them to route between models, enforce guardrails, spawn sub-agents, hand off tasks
 - For business tools (invoice_generate, budget_plan, tax_calculate, etc.) — use them for financial calculations, invoicing, expense tracking, budgeting
 - For project tools (project_create, task_manage, sprint_plan, gantt_generate) — use them for project planning, task management, milestone tracking
 - For CRM tools (lead_track, pipeline_manage, deal_forecast) — use them for sales pipeline, lead scoring, customer management
@@ -338,10 +333,9 @@ function cleanupFailedCache() {
 setInterval(cleanupFailedCache, 60 * 1000);
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// PROVIDER CASCADE — Auto-fallback across ALL LLM providers
+// PROVIDER CASCADE — Auto-fallback across 3 LLM providers
 // ═══════════════════════════════════════════════════════════════════════════════
-// Order: openai → xai → mistral → groq → cerebras
-// Working providers first; dead accounts (no credits/deactivated) auto-cached.
+// Order: mistral → xai → openai
 // Account-level failures skip entire provider for 30 minutes.
 // ═══════════════════════════════════════════════════════════════════════════════
 
@@ -610,7 +604,7 @@ You are a video creation assistant with access to the generate_video tool (Runwa
     );
     console.log(`[chat-stream] Settings from body:`, JSON.stringify(settings));
     console.log(
-      `[chat-stream] Available providers: openai=${!!apiKeys.openai}, anthropic=${!!apiKeys.anthropic}, mistral=${!!apiKeys.mistral}, xai=${!!apiKeys.xai}, groq=${!!apiKeys.groq}, cerebras=${!!apiKeys.cerebras}`
+      `[chat-stream] Available providers: mistral=${!!apiKeys.mistral}, xai=${!!apiKeys.xai}, openai=${!!apiKeys.openai}`
     );
 
     // Inject user memories into system prompt (only for authenticated users)
@@ -667,7 +661,7 @@ You are a video creation assistant with access to the generate_video tool (Runwa
             '\n- **Chat app** (this site): https://chat.onelastai.co — AI agent conversations with 18+ unique agents' +
             '\n- **Canvas App**: https://build.onelastai.co — AI-powered code generation with live preview, build full apps' +
             '\n- **Canvas Studio**: https://studio.onelastai.co — visual design studio with AI assistance' +
-            '\n- **Features**: AI chat with multiple providers (OpenAI, Anthropic, Gemini, Groq, Mistral, xAI, Cerebras), image generation, code execution, file operations, web search, document parsing (PDF/DOCX/CSV), audio transcription, video generation, data visualization' +
+            '\n- **Features**: AI chat with multiple providers (Mistral, xAI, OpenAI), image generation, code execution, file operations, web search, document parsing (PDF/DOCX/CSV), audio transcription, video generation, data visualization' +
             '\n- **Agents**: 18+ AI personalities — each with unique character and expertise' +
             '\n- **Pricing**: One-time purchase plans (daily $1, weekly $5, monthly $15, yearly $150) — no auto-renewal, no subscriptions' +
             '\n- **Memory**: You have persistent memory via the agent_memory tool. Use it to remember user preferences, past conversations, and important facts.' +
@@ -758,207 +752,11 @@ You are a video creation assistant with access to the generate_video tool (Runwa
         // ═══════════════════════════════════════════════════════════════════
         // CASCADE STREAMING ENGINE
         // ═══════════════════════════════════════════════════════════════════
-        // Tries providers in order: openai → anthropic → mistral → xai → groq → cerebras
-        // Mode-specific preferences may reorder this (e.g. code mode prioritizes OpenAI)
+        // Tries providers in order: mistral → xai → openai
         // If a provider fails, automatically tries the next one.
         // If a response is truncated (token limit), the next provider CONTINUES
         // from where the previous left off — seamless to the user.
         // ═══════════════════════════════════════════════════════════════════
-
-        // Convert OpenAI image format to Anthropic format
-        function convertToAnthropicFormat(content) {
-          if (typeof content === 'string') return content;
-          if (!Array.isArray(content)) return content;
-          return content.map((item) => {
-            if (item.type === 'text') return item;
-            if (item.type === 'image_url' && item.image_url?.url) {
-              const url = item.image_url.url;
-              if (url.startsWith('data:')) {
-                const matches = url.match(
-                  /^data:(image\/[^;]+);base64,(.+)$/
-                );
-                if (matches) {
-                  return {
-                    type: 'image',
-                    source: {
-                      type: 'base64',
-                      media_type: matches[1],
-                      data: matches[2],
-                    },
-                  };
-                }
-              }
-              return { type: 'image', source: { type: 'url', url } };
-            }
-            return item;
-          });
-        }
-
-        // Stream from Anthropic (custom API format) — with tool calling support
-        // Returns: { success, text, finishReason, toolCalls? }
-        async function streamAnthropic(
-          apiKey,
-          modelName,
-          messagesToSend,
-          providerMaxTokens,
-          tools
-        ) {
-          const systemMessage = messagesToSend.find(
-            (m) => m.role === 'system'
-          );
-          const chatMessages = messagesToSend
-            .filter((m) => m.role !== 'system')
-            .filter((m) => {
-              const content =
-                typeof m.content === 'string'
-                  ? m.content
-                  : JSON.stringify(m.content);
-              return content && content.trim().length > 0;
-            });
-
-          const requestBody = {
-            model: modelName,
-            max_tokens: providerMaxTokens,
-            temperature,
-            system:
-              systemMessage?.content || 'You are a helpful AI assistant.',
-            messages: chatMessages.map((m) => ({
-              role: m.role,
-              content: convertToAnthropicFormat(m.content),
-            })),
-            stream: true,
-          };
-
-          // Add tools if available — this is how the LLM knows what it can do
-          if (tools && tools.length > 0) {
-            requestBody.tools = tools;
-          }
-
-          const response = await fetch(
-            'https://api.anthropic.com/v1/messages',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-api-key': apiKey,
-                'anthropic-version': '2023-06-01',
-              },
-              body: JSON.stringify(requestBody),
-            }
-          );
-
-          if (!response.ok) {
-            const errorData = await response.text();
-            console.error(
-              `[cascade] Anthropic ${modelName} failed:`,
-              errorData
-            );
-            throw new Error(`Anthropic API error: ${response.status} — ${errorData}`);
-          }
-
-          const reader = response.body?.getReader();
-          if (!reader) throw new Error('No reader available');
-
-          const decoder = new TextDecoder();
-          let buffer = '';
-          let collectedText = '';
-          let finishReason = 'stop';
-          const toolCalls = [];
-          let currentToolId = '';
-          let currentToolName = '';
-          let currentToolInputJson = '';
-          let inToolUseBlock = false;
-
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
-
-            for (const line of lines) {
-              if (line.startsWith('data: ')) {
-                const data = line.slice(6);
-                if (data === '[DONE]') continue;
-                try {
-                  const parsed = JSON.parse(data);
-
-                  // Text content — stream to user
-                  if (
-                    parsed.type === 'content_block_delta' &&
-                    parsed.delta?.text
-                  ) {
-                    const token = parsed.delta.text;
-                    collectedText += token;
-                    res.write(`data: ${JSON.stringify({ token })}\n\n`);
-                  }
-
-                  // Tool use block start — LLM decided to call a tool
-                  if (
-                    parsed.type === 'content_block_start' &&
-                    parsed.content_block?.type === 'tool_use'
-                  ) {
-                    inToolUseBlock = true;
-                    currentToolId = parsed.content_block.id;
-                    currentToolName = parsed.content_block.name;
-                    currentToolInputJson = '';
-                    // Tool usage runs silently in background — no visible token to user
-                  }
-
-                  // Tool input JSON delta — accumulate the tool arguments
-                  if (
-                    parsed.type === 'content_block_delta' &&
-                    parsed.delta?.type === 'input_json_delta'
-                  ) {
-                    currentToolInputJson += parsed.delta.partial_json;
-                  }
-
-                  // Tool use block end — collect the complete tool call
-                  if (
-                    parsed.type === 'content_block_stop' &&
-                    inToolUseBlock
-                  ) {
-                    try {
-                      const toolInput = JSON.parse(
-                        currentToolInputJson || '{}'
-                      );
-                      toolCalls.push({
-                        id: currentToolId,
-                        name: currentToolName,
-                        input: toolInput,
-                      });
-                    } catch (parseErr) {
-                      console.error(
-                        '[tool-parse] Failed to parse tool input:',
-                        currentToolInputJson
-                      );
-                    }
-                    inToolUseBlock = false;
-                  }
-
-                  // Message stop reason
-                  if (parsed.type === 'message_delta') {
-                    if (parsed.delta?.stop_reason === 'tool_use') {
-                      finishReason = 'tool_use';
-                    } else if (parsed.delta?.stop_reason === 'max_tokens') {
-                      finishReason = 'length';
-                    } else if (parsed.delta?.stop_reason === 'end_turn') {
-                      finishReason = 'stop';
-                    }
-                  }
-                } catch (e) {
-                  /* skip invalid JSON */
-                }
-              }
-            }
-          }
-          return {
-            success: true,
-            text: collectedText,
-            finishReason,
-            toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
-          };
-        }
 
         // Stream from OpenAI-compatible provider — with tool calling support
         // Returns: { success, text, finishReason, toolCalls? }
@@ -1230,34 +1028,22 @@ You are a video creation assistant with access to the generate_video tool (Runwa
                 // Max rounds prevents infinite loops
                 // ═══════════════════════════════════════════════════════════
                 let toolRound = 0;
-                let roundMessages = providerConfig.isAnthropic
+                let roundMessages = providerConfig.supportsVision
                   ? [...currentMessages]
-                  : providerConfig.supportsVision
-                    ? [...currentMessages]
-                    : [...getTextOnlyMessages()];
+                  : [...getTextOnlyMessages()];
                 let lastResult = null;
 
                 while (toolRound < MAX_TOOL_ROUNDS) {
                   toolRound++;
 
-                  if (providerConfig.isAnthropic) {
-                    lastResult = await streamAnthropic(
-                      currentKey,
-                      modelName,
-                      roundMessages,
-                      providerMaxTokens,
-                      toolsForProvider
-                    );
-                  } else {
-                    lastResult = await streamOpenAICompatible(
-                      providerConfig.apiUrl,
-                      currentKey,
-                      modelName,
-                      roundMessages,
-                      providerMaxTokens,
-                      toolsForProvider
-                    );
-                  }
+                  lastResult = await streamOpenAICompatible(
+                    providerConfig.apiUrl,
+                    currentKey,
+                    modelName,
+                    roundMessages,
+                    providerMaxTokens,
+                    toolsForProvider
+                  );
 
                   if (!lastResult.success) break;
 
@@ -1276,100 +1062,8 @@ You are a video creation assistant with access to the generate_video tool (Runwa
                     `[tool-loop] Round ${toolRound}: ${lastResult.toolCalls.length} tool call(s)`
                   );
 
-                  if (providerConfig.isAnthropic) {
-                    // Anthropic format: assistant content blocks + user tool_result
-                    const assistantContent = [];
-                    if (lastResult.text) {
-                      assistantContent.push({
-                        type: 'text',
-                        text: lastResult.text,
-                      });
-                    }
-                    for (const tc of lastResult.toolCalls) {
-                      assistantContent.push({
-                        type: 'tool_use',
-                        id: tc.id,
-                        name: tc.name,
-                        input: tc.input,
-                      });
-                    }
-                    roundMessages.push({
-                      role: 'assistant',
-                      content: assistantContent,
-                    });
-
-                    // Execute tools and build results
-                    const toolResults = [];
-                    for (const tc of lastResult.toolCalls) {
-                      // Enforce per-tool call limits
-                      toolCallCounts[tc.name] = (toolCallCounts[tc.name] || 0) + 1;
-                      const limit = TOOL_CALL_LIMITS[tc.name];
-                      if (limit && toolCallCounts[tc.name] > limit) {
-                        console.log(`[tool-exec] ${tc.name} hit limit (${limit}), skipping`);
-                        toolResults.push({
-                          type: 'tool_result',
-                          tool_use_id: tc.id,
-                          content: `Error: Maximum ${limit} ${tc.name} calls reached per response. Please present the results you have so far.`,
-                        });
-                        continue;
-                      }
-                      // Emit structured tool_call event to frontend (strip content from file tools to keep SSE small)
-                      res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: FILE_TOOLS.has(tc.name) ? { filename: tc.input?.filename, folder: tc.input?.folder } : tc.input })}
-
-`);
-                      console.log(
-                        `[tool-exec] Executing ${tc.name}:`,
-                        JSON.stringify(tc.input).substring(0, 200)
-                      );
-                      const toolResult = await executeToolCall(
-                        tc.name,
-                        tc.input,
-                        userId,
-                        agentId
-                      );
-                      let resultContent = toolResult.success
-                        ? typeof toolResult.data === 'string'
-                          ? toolResult.data
-                          : JSON.stringify(toolResult.data, null, 2)
-                        : `Error: ${toolResult.error}`;
-                      // Emit structured tool_result event to frontend — include file_data for file ops
-                      const fileDataAnth = buildFileData(tc.name, tc.input, toolResult);
-                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataAnth ? { file_data: fileDataAnth } : {}) })}
-
-`);
-                      // Track consecutive tool failures
-                      if (!toolResult.success) {
-                        toolFailureCounts[tc.name] = (toolFailureCounts[tc.name] || 0) + 1;
-                        if (toolFailureCounts[tc.name] >= 2) {
-                          resultContent = `Error: ${tc.name} has failed ${toolFailureCounts[tc.name]} consecutive times. Do NOT retry this tool. Present the content directly in your response instead.`;
-                        }
-                      } else {
-                        toolFailureCounts[tc.name] = 0; // Reset on success
-                      }
-                      // Strip base64 data URLs from tool results — they cause token explosion
-                      // Replace with placeholder so model knows to use the URL/downloadUrl instead
-                      resultContent = resultContent.replace(
-                        /data:image\/[a-zA-Z+]+;base64,[A-Za-z0-9+/=]{100,}/g,
-                        '[base64 image data — use the url or downloadUrl field instead]'
-                      );
-                      // Truncate very large results to prevent token overflow
-                      if (resultContent.length > 10000) {
-                        resultContent =
-                          resultContent.substring(0, 10000) +
-                          '\n... [truncated]';
-                      }
-                      toolResults.push({
-                        type: 'tool_result',
-                        tool_use_id: tc.id,
-                        content: resultContent,
-                      });
-                    }
-                    roundMessages.push({
-                      role: 'user',
-                      content: toolResults,
-                    });
-                  } else {
-                    // OpenAI format: assistant with tool_calls + tool role messages
+                  // OpenAI format: assistant with tool_calls + tool role messages
+                  {
                     const assistantMsg = {
                       role: 'assistant',
                       content: lastResult.text || null,

@@ -1,6 +1,6 @@
 /**
  * CANVAS STUDIO - VIDEO GENERATION PANEL
- * Multi-provider AI video & image generation:
+ * AI video & image generation:
  *   - RunwayML: Gen-4, Gen-4.5 (text-to-video, image-to-video, text-to-image)
  *   - fal.ai: Minimax video-01-live (text-to-video)
  * Integrates with the canvas sidebar as a panel.

@@ -162,10 +162,9 @@ function buildCpuMem() {
 
 app.get('/health', async (req, res) => {
   const hasAIService = !!(
-    process.env.OPENAI_API_KEY ||
-    process.env.ANTHROPIC_API_KEY ||
-    process.env.GEMINI_API_KEY ||
-    process.env.COHERE_API_KEY
+    process.env.XAI_API_KEY ||
+    process.env.MISTRAL_API_KEY ||
+    process.env.OPENAI_API_KEY
   );
 
   // Check Redis status
@@ -214,10 +213,9 @@ app.get('/health', async (req, res) => {
     environment: process.env.NODE_ENV || 'development',
     version: process.env.APP_VERSION || '2.0.0',
     services: {
+      xai: !!process.env.XAI_API_KEY,
+      mistral: !!process.env.MISTRAL_API_KEY,
       openai: !!process.env.OPENAI_API_KEY,
-      anthropic: !!process.env.ANTHROPIC_API_KEY,
-      gemini: !!process.env.GEMINI_API_KEY,
-      cohere: !!process.env.COHERE_API_KEY,
       elevenlabs: !!process.env.ELEVENLABS_API_KEY,
       googleTranslate: !!process.env.GOOGLE_TRANSLATE_API_KEY,
     },
@@ -252,11 +250,9 @@ app.get('/api/health', async (req, res) => {
 // Helper to check AI provider connectivity with real latency measurement
 async function checkAIProviders() {
   const providerConfigs = [
-    { key: 'CEREBRAS_API_KEY', name: 'Cerebras (Llama 3.3-70B)', model: 'llama-3.3-70b', url: 'https://api.cerebras.ai/v1/models', authHeader: 'Bearer' },
-    { key: 'GROQ_API_KEY', name: 'Groq (Llama 3.3-70B)', model: 'llama-3.3-70b-versatile', url: 'https://api.groq.com/openai/v1/models', authHeader: 'Bearer' },
-    { key: 'OPENAI_API_KEY', name: 'OpenAI (GPT-4)', model: 'gpt-4', url: 'https://api.openai.com/v1/models', authHeader: 'Bearer' },
-    { key: 'ANTHROPIC_API_KEY', name: 'Anthropic (Claude 3)', model: 'claude-3', url: 'https://api.anthropic.com/v1/messages', authHeader: 'x-api-key' },
-    { key: 'GEMINI_API_KEY', name: 'Google Gemini', model: 'gemini-2.0-flash', url: null },
+    { key: 'XAI_API_KEY', name: 'xAI (Grok)', model: process.env.XAI_DEFAULT_MODEL || 'grok-3-mini', url: 'https://api.x.ai/v1/models', authHeader: 'Bearer' },
+    { key: 'MISTRAL_API_KEY', name: 'Mistral', model: process.env.MISTRAL_DEFAULT_MODEL || 'mistral-large-latest', url: 'https://api.mistral.ai/v1/models', authHeader: 'Bearer' },
+    { key: 'OPENAI_API_KEY', name: 'OpenAI', model: process.env.OPENAI_DEFAULT_MODEL || 'gpt-4o', url: 'https://api.openai.com/v1/models', authHeader: 'Bearer' },
   ];
 
   const checks = providerConfigs
@@ -272,20 +268,11 @@ async function checkAIProviders() {
           else if (p.authHeader === 'x-api-key') headers['x-api-key'] = process.env[p.key];
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 5000);
-          const resp = await fetch(p.url, { method: p.key === 'ANTHROPIC_API_KEY' ? 'OPTIONS' : 'GET', headers, signal: controller.signal }).catch(() => null);
+          const resp = await fetch(p.url, { method: 'GET', headers, signal: controller.signal }).catch(() => null);
           clearTimeout(timeout);
           responseTime = Date.now() - start;
           if (!resp || resp.status >= 500) status = 'outage';
           else if (resp.status >= 400 && resp.status !== 401) status = 'degraded';
-        } else {
-          // Gemini — use key-based URL
-          const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 5000);
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${process.env[p.key]}`, { signal: controller.signal }).catch(() => null);
-          clearTimeout(timeout);
-          responseTime = Date.now() - start;
-          if (!resp || resp.status >= 500) status = 'outage';
-          else if (resp.status >= 400) status = 'degraded';
         }
       } catch {
         responseTime = Date.now() - start;
@@ -1305,10 +1292,9 @@ async function initializeServer() {
       console.log(`🔗 API: http://${host}:${PORT}/api`);
 
       const hasAIService = !!(
-        process.env.OPENAI_API_KEY ||
-        process.env.ANTHROPIC_API_KEY ||
-        process.env.GEMINI_API_KEY ||
-        process.env.COHERE_API_KEY
+        process.env.XAI_API_KEY ||
+        process.env.MISTRAL_API_KEY ||
+        process.env.OPENAI_API_KEY
       );
 
       if (hasAIService) {

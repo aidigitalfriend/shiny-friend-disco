@@ -346,7 +346,7 @@ const AGENT_PRODUCTS: Record<
       priceId: process.env['STRIPE_PRICE_ROOK-JOKEY_YEARLY']!,
     },
   },
-  // Canvas - Multi-Agent AI Builder
+  // Canvas - AI Builder
   'canvas': {
     weekly: {
       productId: process.env['STRIPE_PRODUCT_CANVAS-BUILD_WEEKLY']!,

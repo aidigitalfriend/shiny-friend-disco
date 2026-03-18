@@ -295,7 +295,7 @@ function SubscriptionSuccessContent() {
                   },
                   {
                     icon: MessageSquare,
-                    text: 'Use multi-agent orchestration and the visual canvas builder',
+                    text: 'Use the AI-powered visual canvas builder',
                     color: 'from-blue-500 to-cyan-500',
                   },
                   {

@@ -247,7 +247,7 @@ export default function RealtimeVoiceChat({
       const tokenResponse = await fetch('/api/realtime/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ systemPrompt, agentId: agentId || '' }),
+        body: JSON.stringify({ agentId: agentId || '' }),
       });
 
       if (!tokenResponse.ok) {
@@ -271,11 +271,13 @@ export default function RealtimeVoiceChat({
       ws.onopen = async () => {
         
         // Configure the session with agent-specific voice
+        // Note: The real personality prompt + English language enforcement
+        // is set server-side in the /api/realtime/token endpoint.
+        // The session.update here only overrides voice/VAD tuning.
         ws.send(JSON.stringify({
           type: 'session.update',
           session: {
             modalities: ['text', 'audio'],
-            instructions: systemPrompt,
             voice: selectedVoice,
             input_audio_format: 'pcm16',
             output_audio_format: 'pcm16',
@@ -333,7 +335,7 @@ export default function RealtimeVoiceChat({
             type: 'response.create',
             response: {
               modalities: ['text', 'audio'],
-              instructions: 'say one short natural greeting in character — one sentence only',
+              instructions: 'Say one short natural greeting in character in English — one sentence only.',
             },
           }));
         }

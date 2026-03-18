@@ -4,12 +4,12 @@
  * Backend defines tools → LLM decides which to use → Backend executes
  *
  * These are the tools available to the canvas IDE agent.
- * They use Anthropic's tool_use format (with input_schema).
+ * They use a shared tool format (input_schema).
  * OpenAI-compatible format is derived via getCanvasToolsForOpenAI().
  */
 
 // =============================================================================
-// TOOL DEFINITIONS (Anthropic format — the source of truth)
+// TOOL DEFINITIONS (shared format — the source of truth)
 // =============================================================================
 
 export const CANVAS_TOOLS = [
@@ -1041,22 +1041,6 @@ export const CANVAS_TOOLS = [
         prompt: { type: 'string', description: 'Original prompt for relevance check' },
         criteria: { type: 'array', items: { type: 'string' }, description: 'Criteria to evaluate' },
         responses: { type: 'array', items: { type: 'object' }, description: 'Multiple responses to compare' },
-      },
-      required: ['action'],
-    },
-  },
-  {
-    name: 'canvas_agent_spawn',
-    description: 'Agent spawning — create goal-based sub-agents, check status, collect results, terminate, and list all spawned agents.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        action: { type: 'string', enum: ['spawn', 'status', 'collect', 'terminate', 'list'], description: 'Spawn action' },
-        goal: { type: 'string', description: 'Goal for the sub-agent' },
-        model: { type: 'string', description: 'Model for the sub-agent' },
-        agentId: { type: 'string', description: 'Agent ID for status/collect/terminate' },
-        tools: { type: 'array', items: { type: 'string' }, description: 'Tools available to sub-agent' },
-        maxSteps: { type: 'number', description: 'Max execution steps' },
       },
       required: ['action'],
     },
@@ -2867,12 +2851,12 @@ export const CANVAS_TOOLS = [
   {
     name: 'canvas_llm_chat',
     description:
-      'Multi-turn LLM conversations — route to GPT-4, Claude, Mistral, or other providers with temperature control and history.',
+      'Multi-turn LLM conversations — route to xAI, Mistral, or OpenAI providers with temperature control and history.',
     input_schema: {
       type: 'object',
       properties: {
         messages: { type: 'array', description: 'Chat messages [{role, content}]' },
-        model: { type: 'string', description: 'Model name (gpt-4, claude-3, mistral-large, auto)' },
+        model: { type: 'string', description: 'Model name (grok-3-mini, mistral-large-latest, gpt-4o, auto)' },
         systemPrompt: { type: 'string', description: 'System prompt override' },
         temperature: { type: 'number', description: 'Temperature (0-2)' },
         maxTokens: { type: 'number', description: 'Max tokens in response' },
@@ -3466,13 +3450,13 @@ export const CANVAS_TOOLS = [
   {
     name: 'image_ai',
     description:
-      'AI-powered image understanding via vision models (GPT-4o, Claude, Gemini). Actions: describe, analyze, extract_text, compare, classify, qa.',
+      'AI-powered image understanding via vision model (GPT-4o). Actions: describe, analyze, extract_text, compare, classify, qa.',
     input_schema: {
       type: 'object',
       properties: {
         file: { type: 'string', description: 'Image path, filename, or URL' },
         action: { type: 'string', description: 'AI analysis type', enum: ['describe', 'analyze', 'extract_text', 'compare', 'classify', 'qa'] },
-        options: { type: 'object', description: 'describe: {detail}. compare: {file_b}. qa: {question}. Any: {provider: "openai"|"anthropic"|"gemini"}.' },
+        options: { type: 'object', description: 'describe: {detail}. compare: {file_b}. qa: {question}. Optional: {provider: "openai"}.' },
       },
       required: ['file', 'action'],
     },
@@ -3567,7 +3551,7 @@ You have access to tools that let you directly modify the user's project:
 - API validation: validate OpenAPI specs, JSON schemas, request/response payloads against contracts
 - API proxying: forward with header rewriting, inject latency, simulate rate limits, mirror to compare
 - API diffing: compare specs/responses for breaking changes, new/removed endpoints, schema drift
-- LLM chat: multi-turn conversations with GPT-4, Claude, Mistral, or auto-selected provider
+- LLM chat: multi-turn conversations with xAI, Mistral, OpenAI, or auto-selected provider
 - LLM embeddings: text embeddings for semantic search, similarity comparison, clustering, indexing
 - LLM fine-tuning: upload training data, start/monitor/cancel fine-tune jobs, manage custom models
 - ML training: train/evaluate models (classification, regression, clustering) with sklearn-style API
@@ -3656,7 +3640,6 @@ You have access to tools that let you directly modify the user's project:
 - LLM cost optimization: token cost estimation, cheapest model finder, spend tracking, budget limits, cost-saving suggestions
 - LLM guardrails: prompt injection detection, input validation, policy enforcement (strict/moderate/permissive), output sanitization, PII redaction
 - LLM evaluation: response grading on criteria (accuracy/relevance/coherence/safety), multi-model comparison, test suites, benchmarks, feedback
-- Agent spawning: create goal-based sub-agents, status monitoring, result collection, termination, agent orchestration
 - Agent self-reflection: output quality assessment, critique, improvement suggestions, scoring dimensions, reflection history
 - LLM fallback chains: ordered model sequences for reliability, automatic failover, retry logic, chain statistics
 - LLM response caching: prompt/response caching with TTL, cache hit/miss tracking, invalidation, savings estimation
@@ -3844,7 +3827,7 @@ const PANEL_EXTRA_TOOLS = {
 const _panelToolCache = new Map();
 
 /**
- * Return the Anthropic-format tool array for a specific canvas-studio panel.
+ * Return the tool array for a specific canvas-studio panel.
  * Falls back to workspace (full set) if panel is unknown.
  */
 export function getCanvasToolsForPanel(panel = 'workspace') {
@@ -3890,9 +3873,6 @@ export function getCanvasToolsForOpenAI() {
   }));
 }
 
-/**
- * Get the Anthropic-format tools array for use with the Anthropic API.
- */
-export function getCanvasToolsForAnthropic() {
+export function getCanvasTools() {
   return CANVAS_TOOLS;
 }

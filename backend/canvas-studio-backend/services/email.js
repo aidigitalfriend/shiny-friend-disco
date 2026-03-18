@@ -195,7 +195,7 @@ export async function sendWelcomeEmail(email, name) {
           <td width="50%" style="padding:20px;text-align:center;border-right:1px solid ${BRAND.border};">
             <div style="width:40px;height:40px;margin:0 auto 10px;background:linear-gradient(135deg,#3b82f6,#06b6d4);border-radius:10px;line-height:40px;font-size:20px;color:#fff;">&#x2728;</div>
             <div style="font-weight:600;color:${BRAND.primaryDark};font-size:15px;">AI Studio</div>
-            <div style="font-size:12px;color:${BRAND.textSecondary};margin-top:4px;">Chat with GPT-4, Claude, Gemini & more</div>
+            <div style="font-size:12px;color:${BRAND.textSecondary};margin-top:4px;">Chat with xAI, Mistral, OpenAI</div>
           </td>
           <td width="50%" style="padding:20px;text-align:center;">
             <div style="width:40px;height:40px;margin:0 auto 10px;background:linear-gradient(135deg,#8b5cf6,#ec4899);border-radius:10px;line-height:40px;font-size:20px;color:#fff;">&#x1F9EA;</div>

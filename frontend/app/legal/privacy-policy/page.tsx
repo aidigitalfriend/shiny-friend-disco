@@ -392,7 +392,7 @@ Enforcement & Penalties:
             </h2>
             <p className="text-neural-700 leading-relaxed mb-4">
               Welcome to One Last AI (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;). We operate a global
-              multi-agent AI platform that provides specialized AI personalities
+              AI platform that provides specialized AI personalities
               and services to users worldwide. This Privacy Policy explains how
               we collect, use, disclose, and safeguard your information when you
               use our platform at{' '}

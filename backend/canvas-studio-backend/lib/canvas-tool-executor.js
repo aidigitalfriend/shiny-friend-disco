@@ -138,7 +138,6 @@ import {
   llmCostOptimize,
   llmGuardrail,
   llmEvaluate,
-  agentSpawn,
   agentReflect,
   llmFallback,
   llmCache,
@@ -511,10 +510,6 @@ export async function executeCanvasTool(toolName, input, context) {
     }
     case 'canvas_llm_evaluate': {
       const r = await llmEvaluate(input.action, input, context.userId || 'default');
-      return { result: r, files: context.files || [] };
-    }
-    case 'canvas_agent_spawn': {
-      const r = await agentSpawn(input.action, input, context.userId || 'default');
       return { result: r, files: context.files || [] };
     }
     case 'canvas_agent_reflect': {

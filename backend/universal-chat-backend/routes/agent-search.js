@@ -60,8 +60,9 @@ router.post('/', async (req, res) => {
  * Generate an AI summary of search results using the best available provider.
  */
 async function generateSearchSummary(query, results) {
+  const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY;
+  const XAI_API_KEY = process.env.XAI_API_KEY;
   const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-  const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 
   const context = results.map((r, i) =>
     `[${i + 1}] ${r.title}: ${r.snippet} (${r.url})`
@@ -70,7 +71,65 @@ async function generateSearchSummary(query, results) {
   const systemPrompt = 'You are a helpful search assistant. Summarize the search results concisely in 2-4 sentences. Include key facts and reference the sources.';
   const userPrompt = `Query: "${query}"\n\nSearch Results:\n${context}\n\nProvide a concise summary of these results.`;
 
-  // Try OpenAI first (fast)
+  // Try Mistral first (default)
+  if (MISTRAL_API_KEY) {
+    try {
+      const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${MISTRAL_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: 'mistral-large-latest',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          max_tokens: 500,
+          temperature: 0.3,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        return data.choices?.[0]?.message?.content || null;
+      }
+    } catch (err) {
+      console.warn('[agent-search] Mistral summary failed:', err.message);
+    }
+  }
+
+  // Fallback to xAI
+  if (XAI_API_KEY) {
+    try {
+      const response = await fetch('https://api.x.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${XAI_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: 'grok-3-mini-fast',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          max_tokens: 500,
+          temperature: 0.3,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        return data.choices?.[0]?.message?.content || null;
+      }
+    } catch (err) {
+      console.warn('[agent-search] xAI summary failed:', err.message);
+    }
+  }
+
+  // Fallback to OpenAI
   if (OPENAI_API_KEY) {
     try {
       const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -96,33 +155,6 @@ async function generateSearchSummary(query, results) {
       }
     } catch (err) {
       console.warn('[agent-search] OpenAI summary failed:', err.message);
-    }
-  }
-
-  // Fallback to Anthropic
-  if (ANTHROPIC_API_KEY) {
-    try {
-      const response = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': ANTHROPIC_API_KEY,
-          'anthropic-version': '2023-06-01',
-        },
-        body: JSON.stringify({
-          model: 'claude-3-5-haiku-20241022',
-          max_tokens: 500,
-          system: systemPrompt,
-          messages: [{ role: 'user', content: userPrompt }],
-        }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        return data.content?.[0]?.text || null;
-      }
-    } catch (err) {
-      console.warn('[agent-search] Anthropic summary failed:', err.message);
     }
   }
 

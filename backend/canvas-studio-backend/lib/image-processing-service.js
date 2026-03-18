@@ -29,7 +29,6 @@ import {
   PutObjectCommand,
 } from '@aws-sdk/client-s3';
 import OpenAI from 'openai';
-import Anthropic from '@anthropic-ai/sdk';
 import {
   isAzureVisionAvailable,
   azureOCR,
@@ -2517,7 +2516,7 @@ async function _removeBackgroundFallback(sharp, buffer, options, userId) {
 /**
  * image_face — face detection, blurring, cropping, landmarks
  *
- * Uses AI vision models (GPT-4o / Claude) for detection — no local models needed.
+ * Uses AI vision model (GPT-4o) for detection — no local models needed.
  *
  * Actions:
  *   detect       — Find faces, return bounding boxes + confidence
@@ -2539,7 +2538,7 @@ export async function imageFace(params, userId = 'default') {
 }
 
 /**
- * Face detection — Azure Vision (primary) → GPT-4o / Claude / Gemini (fallback)
+ * Face detection — Azure Vision (primary) → GPT-4o (fallback)
  * Azure returns real pixel-level bounding boxes. AI models estimate.
  */
 async function _faceDetectViaAI(buffer, action, options, userId) {
@@ -2587,7 +2586,7 @@ async function _faceDetectViaAI(buffer, action, options, userId) {
     }
   }
 
-  // ── AI VISION FALLBACK (GPT-4o → Claude → Gemini) ─────────────
+  // ── AI VISION FALLBACK (GPT-4o) ─────────────
   const base64 = buffer.toString('base64');
   const dataUrl = `data:image/png;base64,${base64}`;
 
@@ -2622,69 +2621,10 @@ async function _faceDetectViaAI(buffer, action, options, userId) {
     }
   }
 
-  // Try Anthropic
-  if (process.env.ANTHROPIC_API_KEY) {
-    try {
-      const anthropic = new Anthropic({
-        apiKey: process.env.ANTHROPIC_API_KEY,
-      });
-      const response = await anthropic.messages.create({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1500,
-        messages: [
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'image',
-                source: {
-                  type: 'base64',
-                  media_type: 'image/png',
-                  data: base64,
-                },
-              },
-              { type: 'text', text: prompt },
-            ],
-          },
-        ],
-      });
-
-      const text = response.content[0].text;
-      const jsonMatch = text.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        const result = JSON.parse(jsonMatch[0]);
-        return _handleAIFaceResult(result, buffer, action, options, userId);
-      }
-    } catch (e) {
-      console.error('Anthropic face detection failed:', e.message);
-    }
-  }
-
-  // Try Gemini
-  if (process.env.GEMINI_API_KEY) {
-    try {
-      const { GoogleGenerativeAI } = await import('@google/generative-ai');
-      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-      const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
-      const result = await model.generateContent([
-        { text: prompt },
-        { inlineData: { mimeType: 'image/png', data: base64 } },
-      ]);
-      const text = result.response.text();
-      const jsonMatch = text.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
-        return _handleAIFaceResult(parsed, buffer, action, options, userId);
-      }
-    } catch (e) {
-      console.error('Gemini face detection failed:', e.message);
-    }
-  }
-
   return {
     success: false,
     error:
-      'Face detection requires a vision AI provider. Set OPENAI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY.',
+      'Face detection requires a vision AI provider. Set OPENAI_API_KEY.',
   };
 }
 
@@ -3077,20 +3017,10 @@ Return ONLY valid JSON.`;
 }
 
 /**
- * Call the best available vision model — tries OpenAI → Anthropic → Gemini
+ * Call the best available vision model — OpenAI only
  */
 async function _callVisionModel(base64, prompt, base64B = null, options = {}) {
-  const preferredProvider = options.provider || options.model;
-
-  // Build provider attempts in priority order
-  const providers = [];
-  if (preferredProvider === 'anthropic' || preferredProvider === 'claude') {
-    providers.push('anthropic', 'openai', 'gemini');
-  } else if (preferredProvider === 'gemini' || preferredProvider === 'google') {
-    providers.push('gemini', 'openai', 'anthropic');
-  } else {
-    providers.push('openai', 'anthropic', 'gemini');
-  }
+  const providers = ['openai'];
 
   for (const provider of providers) {
     try {
@@ -3129,63 +3059,6 @@ async function _callVisionModel(base64, prompt, base64B = null, options = {}) {
           };
         }
 
-        case 'anthropic': {
-          if (!process.env.ANTHROPIC_API_KEY) continue;
-          const anthropic = new Anthropic({
-            apiKey: process.env.ANTHROPIC_API_KEY,
-          });
-          const content = [
-            {
-              type: 'image',
-              source: { type: 'base64', media_type: 'image/png', data: base64 },
-            },
-          ];
-          if (base64B) {
-            content.push({
-              type: 'image',
-              source: {
-                type: 'base64',
-                media_type: 'image/png',
-                data: base64B,
-              },
-            });
-          }
-          content.push({ type: 'text', text: prompt });
-          const response = await anthropic.messages.create({
-            model: options.anthropic_model || 'claude-sonnet-4-20250514',
-            max_tokens: options.max_tokens || 2000,
-            messages: [{ role: 'user', content }],
-          });
-          return {
-            success: true,
-            text: response.content[0].text,
-            model: 'claude-sonnet-4',
-          };
-        }
-
-        case 'gemini': {
-          if (!process.env.GEMINI_API_KEY) continue;
-          const { GoogleGenerativeAI } = await import('@google/generative-ai');
-          const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-          const model = genAI.getGenerativeModel({
-            model: options.gemini_model || 'gemini-2.0-flash',
-          });
-          const parts = [
-            { text: prompt },
-            { inlineData: { mimeType: 'image/png', data: base64 } },
-          ];
-          if (base64B) {
-            parts.push({
-              inlineData: { mimeType: 'image/png', data: base64B },
-            });
-          }
-          const result = await model.generateContent(parts);
-          return {
-            success: true,
-            text: result.response.text(),
-            model: 'gemini-2.0-flash',
-          };
-        }
       }
     } catch (e) {
       console.error(`Vision model ${provider} failed:`, e.message);
@@ -3196,6 +3069,6 @@ async function _callVisionModel(base64, prompt, base64B = null, options = {}) {
   return {
     success: false,
     error:
-      'No vision-capable AI provider available. Set OPENAI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY.',
+      'No vision-capable AI provider available. Set OPENAI_API_KEY.',
   };
 }

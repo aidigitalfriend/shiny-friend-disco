@@ -63,7 +63,7 @@ const overviewCards = [
   {
     title: 'Canvas Build',
     description:
-      'AI-powered app builder embedded in chat. Build full-stack apps with multi-agent orchestration, real-time preview, and one-click deploy — all inside the chat interface.',
+      'AI-powered app builder embedded in chat. Build full-stack apps with AI code generation, real-time preview, and one-click deploy — all inside the chat interface.',
     href: '/overview/canvas-pricing',
     icon: Hammer,
     gradient: 'from-orange-500 to-red-600',
@@ -75,7 +75,7 @@ const overviewCards = [
       { label: 'Discount', value: '50% OFF' },
     ],
     features: [
-      'Multi-agent code orchestration',
+      'AI-powered code generation',
       'Live preview & deploy',
       'Build pipeline & validation',
       'No auto-renewal',
@@ -361,7 +361,7 @@ export default function OverviewPage() {
                     feature: 'AI Tools',
                     agent: 'Agent-specific',
                     gencraft: 'Code tools',
-                    canvas: 'Multi-agent',
+                    canvas: 'AI Canvas',
                     spaces: '268 tools',
                   },
                   {
@@ -379,7 +379,7 @@ export default function OverviewPage() {
                     spaces: '—',
                   },
                   {
-                    feature: 'Multi-Agent Orchestration',
+                    feature: 'AI Canvas Builder',
                     agent: '—',
                     gencraft: '—',
                     canvas: '✅',

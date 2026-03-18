@@ -15,7 +15,6 @@ import userMemoryRouter from './user-memory.js';
 import agentsRouter from './agents.js';
 import agentSubscriptionsRouter from './agentSubscriptions.js';
 import agentPerformanceRouter from './agent-performance.js';
-import agentSystemRouter from './agent-system-routes.js';
 
 // ── Agent Prompts (strict personality system) ──
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
@@ -138,8 +137,6 @@ router.use('/agent/subscriptions', apiLimiter);
 router.use('/agent/subscriptions', agentSubscriptionsRouter);
 router.use('/agent/performance', apiLimiter);
 router.use('/agent/performance', agentPerformanceRouter);
-router.use('/agent-system', apiLimiter);
-router.use('/agent-system', agentSystemRouter);
 
 // Agent strict prompts endpoint
 const TOOL_CAPABILITIES_BLOCK = `
@@ -233,8 +230,14 @@ router.post('/realtime/token', apiLimiter, async (req, res) => {
   if (!apiKey) return res.status(500).json({ error: 'OpenAI API key not configured' });
 
   try {
-    const { systemPrompt, agentId } = req.body || {};
+    const { agentId } = req.body || {};
     const voice = AGENT_VOICE_MAP[agentId || ''] || 'alloy';
+
+    // Build real personality instructions from agent-strict-prompts
+    const agentPrompt = STRICT_AGENT_PROMPTS[agentId || ''] || '';
+    const instructions = agentPrompt
+      ? `${agentPrompt}\n\nIMPORTANT: You MUST always speak and respond in English. Never switch to another language unless the user explicitly asks you to.`
+      : 'You are a helpful AI assistant. Be conversational, friendly, and concise. Always speak in English.';
 
     const response = await fetch('https://api.openai.com/v1/realtime/sessions', {
       method: 'POST',
@@ -242,7 +245,7 @@ router.post('/realtime/token', apiLimiter, async (req, res) => {
       body: JSON.stringify({
         model: 'gpt-4o-realtime-preview',
         voice,
-        instructions: systemPrompt || 'You are a helpful AI assistant. Be conversational, friendly, and concise.',
+        instructions,
         input_audio_format: 'pcm16',
         output_audio_format: 'pcm16',
         input_audio_transcription: { model: 'whisper-1' },

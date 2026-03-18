@@ -39,7 +39,7 @@ const CANVAS_BUILD_PLANS = [
     description: '7-day access to Canvas Build',
     savings: null,
     features: [
-      'Multi-agent AI orchestration',
+      'AI-powered code generation',
       'Canvas-based visual builder',
       'Real-time collaboration',
       'Live preview & sandbox',
@@ -63,7 +63,7 @@ const CANVAS_BUILD_PLANS = [
     description: '30-day access to Canvas Build',
     savings: 'Save 25% vs weekly',
     features: [
-      'Multi-agent AI orchestration',
+      'AI-powered code generation',
       'Canvas-based visual builder',
       'Real-time collaboration',
       'Live preview & sandbox',
@@ -87,7 +87,7 @@ const CANVAS_BUILD_PLANS = [
     description: '365-day access — just $25/month',
     savings: 'Save 42% vs weekly',
     features: [
-      'Multi-agent AI orchestration',
+      'AI-powered code generation',
       'Canvas-based visual builder',
       'Real-time collaboration',
       'Live preview & sandbox',
@@ -107,7 +107,7 @@ const CANVAS_BUILD_PLANS = [
 const BUILD_CAPABILITIES = [
   {
     icon: Workflow,
-    title: 'Multi-Agent Orchestration',
+    title: 'AI Canvas Builder',
     description:
       'Multiple specialized AI agents collaborate on your project — a planner, coder, reviewer, and deployer working together simultaneously.',
   },
@@ -249,7 +249,7 @@ function CanvasPricingContent() {
             Canvas Build
           </h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto mb-6">
-            Multi-agent AI builder with canvas-based visual interface. Orchestrate
+            AI-powered builder with canvas-based visual interface. Orchestrate
             multiple AI agents to plan, code, review, and deploy your projects — all
             from an intuitive drag-and-drop canvas.
           </p>
@@ -378,7 +378,7 @@ function CanvasPricingContent() {
                 {/* Key highlights */}
                 <div className="space-y-2.5 mb-8">
                   {[
-                    'Multi-agent orchestration',
+                    'AI canvas builder',
                     'Canvas visual builder',
                     'Live preview & sandbox',
                     'Build pipeline',
@@ -470,7 +470,7 @@ function CanvasPricingContent() {
               What You Can Build with Canvas Build
             </h2>
             <p className="text-neural-600 max-w-2xl mx-auto">
-              A multi-agent AI builder with a visual canvas interface. Here&apos;s
+              A AI-powered builder with a visual canvas interface. Here&apos;s
               everything included in every plan.
             </p>
           </div>
@@ -529,7 +529,7 @@ function CanvasPricingContent() {
                 </thead>
                 <tbody>
                   {[
-                    { feature: 'Multi-Agent Orchestration', w: true, m: true, y: true },
+                    { feature: 'AI Canvas Builder', w: true, m: true, y: true },
                     { feature: 'Canvas Visual Builder', w: true, m: true, y: true },
                     { feature: 'Live Preview & Sandbox', w: true, m: true, y: true },
                     { feature: 'Code & No-Code Modes', w: true, m: true, y: true },
@@ -644,7 +644,7 @@ function CanvasPricingContent() {
             {[
               {
                 q: 'What is Canvas Build?',
-                a: 'Canvas Build is a multi-agent AI builder with a visual canvas interface. Multiple specialized AI agents (planner, coder, reviewer, deployer) collaborate to build your projects from start to finish.',
+                a: 'Canvas Build is a AI-powered builder with a visual canvas interface. Specialized AI agents help build your projects from start to finish.',
               },
               {
                 q: 'How is Canvas Build different from GenCraft Pro?',
@@ -652,7 +652,7 @@ function CanvasPricingContent() {
               },
               {
                 q: 'Are all features the same on every plan?',
-                a: 'Yes. Weekly, Monthly, and Yearly plans all include identical features — multi-agent orchestration, canvas builder, deployment, and unlimited builds. The only difference is the access duration and price.',
+                a: 'Yes. Weekly, Monthly, and Yearly plans all include identical features — AI canvas builder, canvas builder, deployment, and unlimited builds. The only difference is the access duration and price.',
               },
               {
                 q: 'Is this a subscription or one-time purchase?',

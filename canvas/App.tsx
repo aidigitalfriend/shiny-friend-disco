@@ -609,7 +609,7 @@ const App: React.FC = () => {
     }
   };
 
-  // 🏗️ MULTI-AGENT SSE STREAMING — Manager orchestrates specialist workers across 7 providers
+  // SSE STREAMING — Single-agent tool calling with Mistral/xAI/OpenAI
   const handleAgentMessage = useCallback(async (userPrompt: string) => {
     if (!userPrompt.trim() || genState.isGenerating) return;
 
@@ -687,51 +687,6 @@ const App: React.FC = () => {
                 fullText += event.content || '';
                 setStreamingText(fullText);
                 break;
-              case 'worker_text': {
-                // Text from a specialist worker — show as tool event with agent attribution
-                const wte: ToolEvent = {
-                  type: 'worker_text',
-                  agent: event.agent,
-                  agentName: event.name,
-                  taskId: event.taskId,
-                  content: event.content,
-                  summary: `${event.name || event.agent}: ${(event.content || '').slice(0, 120)}`,
-                  timestamp: Date.now(),
-                };
-                toolEventsCollected.push(wte);
-                setLiveToolEvents([...toolEventsCollected]);
-                break;
-              }
-              case 'agent_event': {
-                // Multi-agent orchestration status events
-                const agentEvt: ToolEvent = {
-                  type: 'agent_event',
-                  agent: event.agent,
-                  agentName: event.name,
-                  event: event.event,
-                  taskId: event.taskId,
-                  provider: event.provider,
-                  model: event.model,
-                  latencyMs: event.latencyMs,
-                  summary: event.message || `${event.name || event.agent}: ${event.event}`,
-                  timestamp: Date.now(),
-                };
-                toolEventsCollected.push(agentEvt);
-                setLiveToolEvents([...toolEventsCollected]);
-                // Update progress message for key events
-                if (event.event === 'thinking') {
-                  setGenState(s => ({ ...s, progressMessage: `🧠 Team Manager analyzing...` }));
-                } else if (event.event === 'started') {
-                  setGenState(s => ({ ...s, progressMessage: `⚡ ${event.name} starting...` }));
-                } else if (event.event === 'working') {
-                  setGenState(s => ({ ...s, progressMessage: `🔧 ${event.name} working...` }));
-                } else if (event.event === 'completed') {
-                  setGenState(s => ({ ...s, progressMessage: `✅ ${event.name} done!` }));
-                } else if (event.event === 'summarizing') {
-                  setGenState(s => ({ ...s, progressMessage: `📋 Team Manager reviewing work...` }));
-                }
-                break;
-              }
               case 'tool_side_effect': {
                 // Forward as tool event for UI display (file/project effects arrive as their own event types)
                 const sete: ToolEvent = {

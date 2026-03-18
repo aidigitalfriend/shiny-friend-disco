@@ -2,54 +2,24 @@
  * AI Canvas Provider Service
  * Shared AI client initialization and generation functions
  * Used by both canvas-routes.js (Quick Mode) and canvas-builder-routes.js (Builder Mode)
+ * Providers: xAI (default), Mistral (fallback), OpenAI (fallback)
  */
 
 import OpenAI from 'openai';
-import Anthropic from '@anthropic-ai/sdk';
-import Groq from 'groq-sdk';
-import { GoogleGenAI } from '@google/genai';
 
 // ============================================
 // LAZY AI CLIENT INITIALIZATION
 // ============================================
 
 let openaiClient = null;
-let anthropicClient = null;
-let groqClient = null;
-let cerebrasClient = null;
 let mistralClient = null;
 let xaiClient = null;
-let geminiClient = null;
 
 export function getOpenAIClient() {
   if (!openaiClient && process.env.OPENAI_API_KEY) {
     openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   }
   return openaiClient;
-}
-
-export function getAnthropicClient() {
-  if (!anthropicClient && process.env.ANTHROPIC_API_KEY) {
-    anthropicClient = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  }
-  return anthropicClient;
-}
-
-export function getGroqClient() {
-  if (!groqClient && process.env.GROQ_API_KEY) {
-    groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
-  }
-  return groqClient;
-}
-
-export function getCerebrasClient() {
-  if (!cerebrasClient && process.env.CEREBRAS_API_KEY) {
-    cerebrasClient = new OpenAI({
-      apiKey: process.env.CEREBRAS_API_KEY,
-      baseURL: 'https://api.cerebras.ai/v1',
-    });
-  }
-  return cerebrasClient;
 }
 
 export function getMistralClient() {
@@ -72,20 +42,13 @@ export function getXAIClient() {
   return xaiClient;
 }
 
-export function getGeminiClient() {
-  if (!geminiClient && process.env.GEMINI_API_KEY) {
-    geminiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  }
-  return geminiClient;
-}
-
 // ============================================
 // GENERATE WITH ANY PROVIDER
 // ============================================
 
 /**
  * Generate code using any configured AI provider
- * @param {string} provider - Provider name (openai, anthropic, groq, cerebras, mistral, xai, gemini)
+ * @param {string} provider - Provider name (mistral, xai, openai)
  * @param {string} modelId - Model identifier
  * @param {string} prompt - User prompt
  * @param {string} systemPrompt - System prompt
@@ -95,67 +58,6 @@ export async function generateWithProvider(provider, modelId, prompt, systemProm
   let generatedCode = '';
 
   switch (provider) {
-    case 'openai': {
-      const client = getOpenAIClient();
-      if (!client) throw new Error('OpenAI not configured');
-      const completion = await client.chat.completions.create({
-        model: modelId,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: prompt },
-        ],
-        max_tokens: 16000,
-        temperature: 0.7,
-      });
-      generatedCode = completion.choices[0]?.message?.content || '';
-      break;
-    }
-
-    case 'anthropic': {
-      const client = getAnthropicClient();
-      if (!client) throw new Error('Anthropic not configured');
-      const message = await client.messages.create({
-        model: modelId,
-        max_tokens: 16000,
-        system: systemPrompt,
-        messages: [{ role: 'user', content: prompt }],
-      });
-      generatedCode = message.content[0]?.text || '';
-      break;
-    }
-
-    case 'groq': {
-      const client = getGroqClient();
-      if (!client) throw new Error('Groq not configured');
-      const completion = await client.chat.completions.create({
-        model: modelId,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: prompt },
-        ],
-        max_tokens: 16000,
-        temperature: 0.7,
-      });
-      generatedCode = completion.choices[0]?.message?.content || '';
-      break;
-    }
-
-    case 'cerebras': {
-      const client = getCerebrasClient();
-      if (!client) throw new Error('Cerebras not configured');
-      const completion = await client.chat.completions.create({
-        model: modelId,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: prompt },
-        ],
-        max_tokens: 16000,
-        temperature: 0.7,
-      });
-      generatedCode = completion.choices[0]?.message?.content || '';
-      break;
-    }
-
     case 'mistral': {
       const client = getMistralClient();
       if (!client) throw new Error('Mistral not configured');
@@ -188,14 +90,19 @@ export async function generateWithProvider(provider, modelId, prompt, systemProm
       break;
     }
 
-    case 'gemini': {
-      const client = getGeminiClient();
-      if (!client) throw new Error('Gemini not configured');
-      const result = await client.models.generateContent({
+    case 'openai': {
+      const client = getOpenAIClient();
+      if (!client) throw new Error('OpenAI not configured');
+      const completion = await client.chat.completions.create({
         model: modelId,
-        contents: `${systemPrompt}\n\nUser request: ${prompt}`,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: prompt },
+        ],
+        max_tokens: 16000,
+        temperature: 0.7,
       });
-      generatedCode = result.text || '';
+      generatedCode = completion.choices[0]?.message?.content || '';
       break;
     }
 
@@ -212,17 +119,13 @@ export async function generateWithProvider(provider, modelId, prompt, systemProm
 
 /**
  * Get the first available provider and its default model
- * Priority: Mistral (fast + cheap) > Groq > Cerebras > xAI > OpenAI > Anthropic > Gemini
+ * Priority: xAI (default) > Mistral (fallback) > OpenAI (fallback)
  */
 export function getDefaultProvider() {
   const providers = [
-    { name: 'mistral', key: 'MISTRAL_API_KEY', model: 'codestral-latest' },
-    { name: 'groq', key: 'GROQ_API_KEY', model: 'llama-3.3-70b-versatile' },
-    { name: 'cerebras', key: 'CEREBRAS_API_KEY', model: 'llama-3.3-70b' },
-    { name: 'xai', key: 'XAI_API_KEY', model: 'grok-3-mini-fast' },
-    { name: 'openai', key: 'OPENAI_API_KEY', model: 'gpt-4o-mini' },
-    { name: 'anthropic', key: 'ANTHROPIC_API_KEY', model: 'claude-sonnet-4-20250514' },
-    { name: 'gemini', key: 'GEMINI_API_KEY', model: 'gemini-2.0-flash' },
+    { name: 'xai', key: 'XAI_API_KEY', model: process.env.XAI_DEFAULT_MODEL || 'grok-3-mini' },
+    { name: 'mistral', key: 'MISTRAL_API_KEY', model: process.env.MISTRAL_DEFAULT_MODEL || 'mistral-large-latest' },
+    { name: 'openai', key: 'OPENAI_API_KEY', model: process.env.OPENAI_DEFAULT_MODEL || 'gpt-4o' },
   ];
 
   for (const p of providers) {

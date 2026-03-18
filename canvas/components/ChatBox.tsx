@@ -242,60 +242,6 @@ const ToolEventBubble: React.FC<{ event: ToolEvent }> = ({ event }) => {
     );
   }
 
-  // ── Multi-Agent Orchestration Events ──────────────────────
-  if (event.type === 'agent_event') {
-    const agentIcons: Record<string, string> = {
-      manager: '🧠', codeBuild: '🏗️', deepThink: '🔮', imageGen: '🎨',
-      research: '🔍', fastCode: '⚡', analysis: '📊',
-    };
-    const agentLabels: Record<string, string> = {
-      manager: 'Team Manager', codeBuild: 'Code Architect', deepThink: 'Deep Thinker',
-      imageGen: 'Visual Designer', research: 'Research Analyst', fastCode: 'Quick Builder',
-      analysis: 'Code Reviewer',
-    };
-    const eventColors: Record<string, string> = {
-      thinking: 'border-purple-500/30 bg-purple-500/5 text-purple-400/90',
-      responded: 'border-blue-500/30 bg-blue-500/5 text-blue-400/90',
-      started: 'border-cyan-500/30 bg-cyan-500/5 text-cyan-400/90',
-      working: 'border-amber-500/30 bg-amber-500/5 text-amber-400/90',
-      completed: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-400/90',
-      failed: 'border-red-500/30 bg-red-500/5 text-red-400/90',
-      fallback: 'border-orange-500/30 bg-orange-500/5 text-orange-400/90',
-      summarizing: 'border-blue-500/30 bg-blue-500/5 text-blue-400/90',
-    };
-    const colorClass = eventColors[event.event || ''] || 'border-gray-700/30 bg-gray-700/5 text-gray-400/90';
-    const icon = agentIcons[event.agent || ''] || '🤖';
-    const label = agentLabels[event.agent || ''] || event.agentName || event.agent;
-    const isActive = event.event === 'started' || event.event === 'working' || event.event === 'thinking';
-
-    return (
-      <div className={`flex items-center gap-2 px-3 py-1.5 border rounded-lg text-[11px] ${colorClass} ${isActive ? 'animate-pulse' : ''}`}>
-        <span className="text-sm">{icon}</span>
-        <span className="font-bold">{label}</span>
-        <span className="text-[10px] opacity-80">{event.summary || event.event}</span>
-        {event.latencyMs && <span className="text-[9px] opacity-50 ml-auto">{(event.latencyMs / 1000).toFixed(1)}s</span>}
-      </div>
-    );
-  }
-
-  // Worker text output
-  if (event.type === 'worker_text') {
-    const workerLabels: Record<string, string> = {
-      codeBuild: 'Code Architect', deepThink: 'Deep Thinker', imageGen: 'Visual Designer',
-      research: 'Research Analyst', fastCode: 'Quick Builder', analysis: 'Code Reviewer',
-    };
-    const workerLabel = workerLabels[event.agent || ''] || event.agentName || event.agent;
-    return (
-      <div className="px-3 py-2 bg-indigo-500/5 border border-indigo-500/20 rounded-lg text-[11px]">
-        <div className="flex items-center gap-2 text-indigo-400/80 mb-1">
-          <span>🤖</span>
-          <span className="font-bold uppercase tracking-wider text-[10px]">{workerLabel}</span>
-        </div>
-        <p className="text-gray-400 text-[11px] leading-relaxed">{event.content?.slice(0, 300)}</p>
-      </div>
-    );
-  }
-
   if (event.type === 'image_result') {
     const src = event.imageUrl || event.dataUrl || '';
     return (
@@ -586,8 +532,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </svg>
             </div>
             <div>
-              <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-widest">Multi-Agent AI</h3>
-              <p className="text-[9px] text-gray-600">7 Providers • Parallel Execution</p>
+              <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-widest">AI Canvas Agent</h3>
+              <p className="text-[9px] text-gray-600">Mistral • xAI • OpenAI</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
