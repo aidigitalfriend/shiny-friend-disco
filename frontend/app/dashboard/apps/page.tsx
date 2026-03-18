@@ -199,14 +199,20 @@ const frameworkLabels: Record<string, string> = {
   fastapi: 'FastAPI',
 };
 
-// Status badge based on whether a hosting plan is active (not GenCraft/Canvas subscription)
-const getStatusBadge = (plan: HostingPlan) => {
-  if (plan.status === 'active' && plan.tier !== 'none' && plan.tier !== 'free') {
+// Status badge — active if hosting plan OR GenCraft Pro subscription is active
+const getStatusBadge = (plan: HostingPlan, billing?: DashboardData['billing']) => {
+  const hasHostingPlan = plan.status === 'active' && plan.tier !== 'none' && plan.tier !== 'free';
+  const hasGencraft = billing?.gencraftSubscription?.status === 'active' &&
+    billing.gencraftSubscription.expiryDate && new Date(billing.gencraftSubscription.expiryDate) > new Date();
+  if (hasHostingPlan || hasGencraft) {
+    const tierLabel = hasGencraft
+      ? `GenCraft ${billing!.gencraftSubscription!.plan.charAt(0).toUpperCase() + billing!.gencraftSubscription!.plan.slice(1)}`
+      : plan.tier ? plan.tier.charAt(0).toUpperCase() + plan.tier.slice(1) : '';
     return {
       label: 'Active',
       cls: 'bg-emerald-100 text-emerald-700 border-emerald-200',
       icon: BadgeCheck,
-      tierLabel: plan.tier ? plan.tier.charAt(0).toUpperCase() + plan.tier.slice(1) : '',
+      tierLabel,
     };
   }
   return {
@@ -524,7 +530,7 @@ export default function AppsDashboardPage() {
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                       <div className="flex items-center gap-4">
                         {(() => {
-                          const badge = getStatusBadge(dashboard.plan);
+                          const badge = getStatusBadge(dashboard.plan, dashboard.billing);
                           const BadgeIcon = badge.icon;
                           return (
                             <div
@@ -537,33 +543,34 @@ export default function AppsDashboardPage() {
                         })()}
                       </div>
                       <div className="flex items-center gap-3">
-                        {dashboard.plan.status !== 'active' || dashboard.plan.tier === 'none' ? (
-                          <Link
-                            href="/overview/pricing"
-                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition"
-                          >
-                            <ArrowUpRight className="h-4 w-4" />
-                            Get a Plan
-                          </Link>
-                        ) : (
-                          <>
-                            <Link
-                              href="/dashboard/billing"
-                              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
-                            >
-                              <ArrowUpRight className="h-4 w-4" />
-                              Manage Plan
-                            </Link>
-                            {dashboard.plan.tier !== 'free' && (
-                              <button
-                                onClick={handleCancelPlan}
-                                className="text-sm text-slate-400 hover:text-red-500 transition"
+                        {(() => {
+                          const hasAnyPlan = (dashboard.plan.status === 'active' && dashboard.plan.tier !== 'none' && dashboard.plan.tier !== 'free') ||
+                            (dashboard.billing?.gencraftSubscription?.status === 'active' &&
+                             dashboard.billing.gencraftSubscription.expiryDate &&
+                             new Date(dashboard.billing.gencraftSubscription.expiryDate) > new Date());
+                          if (!hasAnyPlan) {
+                            return (
+                              <Link
+                                href="/overview/pricing"
+                                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition"
                               >
-                                Cancel Plan
-                              </button>
-                            )}
-                          </>
-                        )}
+                                <ArrowUpRight className="h-4 w-4" />
+                                Get a Plan
+                              </Link>
+                            );
+                          }
+                          return (
+                            <>
+                              <Link
+                                href="/dashboard/billing"
+                                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-brand-600 border border-brand-200 rounded-xl hover:bg-brand-50 transition"
+                              >
+                                <ArrowUpRight className="h-4 w-4" />
+                                Manage Plan
+                              </Link>
+                            </>
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>

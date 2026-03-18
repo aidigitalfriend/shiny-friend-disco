@@ -64,8 +64,11 @@ router.post('/subscribe', async (req, res) => {
       });
     }
 
+    // Normalize canvas-studio → gencraft-pro (same product, canonical ID)
+    const normalizedAgentId = (agentId === 'canvas-studio') ? 'gencraft-pro' : agentId;
+
     // Determine prices based on agent
-    const isGencraft = agentId === 'gencraft-pro';
+    const isGencraft = normalizedAgentId === 'gencraft-pro';
     const prices = isGencraft
       ? GENCRAFT_PRICES
       : { daily: 1, weekly: 5, monthly: 15, yearly: 150 };
@@ -81,7 +84,7 @@ router.post('/subscribe', async (req, res) => {
     const existingSubscription = await prisma.agentSubscription.findFirst({
       where: {
         userId,
-        agentId,
+        agentId: normalizedAgentId,
         status: 'active',
         expiryDate: { gt: new Date() },
       },
@@ -102,7 +105,7 @@ router.post('/subscribe', async (req, res) => {
         const stripeInstance = getStripe();
 
         // Look up Stripe price ID from env vars
-        const envPrefix = agentId.toUpperCase().replace(/-/g, '_');
+        const envPrefix = normalizedAgentId.toUpperCase().replace(/-/g, '_');
         const priceId = process.env[`STRIPE_PRICE_${envPrefix}_${plan.toUpperCase()}`]
           || process.env[`STRIPE_PRICE_${plan.toUpperCase()}`]
           || null;
@@ -115,7 +118,7 @@ router.post('/subscribe', async (req, res) => {
             line_items: [{ price: priceId, quantity: 1 }],
             customer_email: email || userEmail,
             client_reference_id: userId,
-            metadata: { userId, agentId, agentName: agentId, plan },
+            metadata: { userId, agentId: normalizedAgentId, agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId, plan },
             success_url: successUrl,
             cancel_url: cancelUrl,
             allow_promotion_codes: true,
@@ -145,7 +148,7 @@ router.post('/subscribe', async (req, res) => {
           }],
           customer_email: email || userEmail,
           client_reference_id: userId,
-          metadata: { userId, agentId, agentName: agentId, plan },
+          metadata: { userId, agentId: normalizedAgentId, agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId, plan },
           success_url: successUrl,
           cancel_url: cancelUrl,
           allow_promotion_codes: true,
@@ -169,7 +172,7 @@ router.post('/subscribe', async (req, res) => {
     const subscription = await prisma.agentSubscription.create({
       data: {
         userId,
-        agentId,
+        agentId: normalizedAgentId,
         plan,
         price: prices[plan],
         startDate,
@@ -183,7 +186,7 @@ router.post('/subscribe', async (req, res) => {
     if (userRecord?.email) {
       sendPlanPurchaseEmail(userRecord.email, userRecord.name, {
         planName: plan.charAt(0).toUpperCase() + plan.slice(1),
-        agentName: agentId === 'gencraft-pro' ? 'GenCraft Pro' : agentId,
+        agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId,
         price: prices[plan],
         currency: 'USD',
         expiryDate,
@@ -250,10 +253,13 @@ router.get('/check/:userId/:agentId', async (req, res) => {
   try {
     const { userId, agentId } = req.params;
 
+    // Normalize canvas-studio → gencraft-pro (canonical ID)
+    const normalizedId = (agentId === 'canvas-studio') ? 'gencraft-pro' : agentId;
+
     const subscription = await prisma.agentSubscription.findFirst({
       where: {
         userId,
-        agentId,
+        agentId: normalizedId,
         status: 'active',
         expiryDate: { gt: new Date() },
       },

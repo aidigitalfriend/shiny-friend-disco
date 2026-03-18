@@ -43,13 +43,8 @@ export async function POST(request: NextRequest) {
     }
 
     // ✅ CRITICAL: Check if user already has active subscription for this agent
-    // For gencraft-pro/canvas-studio (same product, two agentIds), check both so we
-    // don't charge the user twice if they already purchased under the alternate agentId.
-    const ALIAS_PAIRS: Record<string, string> = {
-      'gencraft-pro': 'canvas-studio',
-      'canvas-studio': 'gencraft-pro',
-    };
-    const agentIdAlias = ALIAS_PAIRS[agentId];
+    // Normalize canvas-studio → gencraft-pro (canonical ID for the same product)
+    const checkAgentId = agentId === 'canvas-studio' ? 'gencraft-pro' : agentId;
 
     const checkSubscription = async (id: string) => {
       const res = await fetch(
@@ -67,12 +62,9 @@ export async function POST(request: NextRequest) {
       return res.json();
     };
 
-    const checkData = await checkSubscription(agentId);
-    const aliasCheckData = agentIdAlias ? await checkSubscription(agentIdAlias) : null;
-
-    const primaryActive = checkData && (checkData.hasAccess || checkData.hasActiveSubscription);
-    const aliasActive = aliasCheckData && (aliasCheckData.hasAccess || aliasCheckData.hasActiveSubscription);
-    const activeSub = primaryActive ? checkData.subscription : aliasActive ? aliasCheckData.subscription : null;
+    const checkData = await checkSubscription(checkAgentId);
+    const activeSub = (checkData && (checkData.hasAccess || checkData.hasActiveSubscription))
+      ? checkData.subscription : null;
 
     if (activeSub) {
       return NextResponse.json(

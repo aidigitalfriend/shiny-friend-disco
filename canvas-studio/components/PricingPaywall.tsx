@@ -115,7 +115,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          agentId: 'canvas-studio',
+          agentId: 'gencraft-pro',
           plan: planId,
           userId,
           email: userEmail,

@@ -11,7 +11,7 @@ interface AgentSubscription {
   _id: string;
   agentId: string;
   agentName: string;
-  plan: 'daily' | 'weekly' | 'monthly';
+  plan: 'daily' | 'weekly' | 'monthly' | 'yearly';
   price: number;
   status: 'active' | 'expired' | 'cancelled';
   startDate: string;
@@ -119,9 +119,11 @@ export default function BillingPage() {
       case 'daily':
         return '$1/day';
       case 'weekly':
-        return '$5/week';
+        return '$7/week';
       case 'monthly':
-        return '$15/month';
+        return '$19/month';
+      case 'yearly':
+        return '$120/year';
       default:
         return plan;
     }
@@ -150,6 +152,12 @@ export default function BillingPage() {
     if (agentId === 'canvas') return 'https://build.onelastai.co/';
     if (agentId === 'gencraft-pro') return 'https://studio.onelastai.co/';
     return `https://chat.onelastai.co/agents/${agentId}`;
+  };
+
+  const getDisplayName = (sub: AgentSubscription) => {
+    if (sub.agentId === 'gencraft-pro') return 'GenCraft Pro';
+    if (sub.agentId === 'canvas' || sub.agentId === 'canvas-build') return 'Canvas Build';
+    return sub.agentName || sub.agentId;
   };
 
   if (!state.isAuthenticated) {
@@ -199,7 +207,7 @@ export default function BillingPage() {
               <p className="text-gray-600">
                 Are you sure you want to cancel access to{' '}
                 <span className="text-gray-900 font-semibold">
-                  {selectedSub.agentName || selectedSub.agentId}
+                  {getDisplayName(selectedSub)}
                 </span>
                 ?
               </p>
@@ -343,7 +351,7 @@ export default function BillingPage() {
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
                             <h3 className="font-bold text-lg text-gray-900">
-                              {sub.agentName || sub.agentId}
+                              {getDisplayName(sub)}
                             </h3>
                             <span
                               className={`text-xs font-medium px-3 py-1 rounded-full ${getPlanColor(sub.plan)}`}
@@ -406,7 +414,7 @@ export default function BillingPage() {
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
                           <h3 className="font-bold text-lg text-gray-600">
-                            {sub.agentName || sub.agentId}
+                            {getDisplayName(sub)}
                           </h3>
                           <span className="text-xs font-medium px-3 py-1 rounded-full bg-gray-100 text-gray-500">
                             {getPlanLabel(sub.plan)}

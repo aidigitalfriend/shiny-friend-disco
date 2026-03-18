@@ -287,7 +287,7 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           },
           orderBy: { createdAt: 'desc' },
         }),
-        // GenCraft subscriptions
+        // GenCraft Pro subscriptions (canonical agentId only)
         prisma.agentSubscription.findMany({
           where: {
             userId,

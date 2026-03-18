@@ -88,17 +88,13 @@ export function useAuth(): UseAuthReturn {
   const checkPlan = useCallback(async () => {
     if (!user) { setPlan(null); setIsPlanChecked(true); return; }
     try {
-      // Use strict per-agentId check endpoint — prevents cross-app plan bleed.
-      // 'canvas-studio' and 'gencraft-pro' are aliases for the same product;
-      // try canvas-studio first, then fall back to gencraft-pro.
-      const checkOne = async (agentId: string) => {
-        const res = await fetch(`/api/agent/subscriptions/check/${user.id}/${agentId}`, { credentials: 'include' });
-        if (!res.ok) return null;
+      // Check for active GenCraft Pro subscription (canonical agentId: 'gencraft-pro')
+      const res = await fetch(`/api/agent/subscriptions/check/${user.id}/gencraft-pro`, { credentials: 'include' });
+      let canvasSub = null;
+      if (res.ok) {
         const data = await res.json();
-        return (data.hasActiveSubscription || data.hasAccess) ? data.subscription : null;
-      };
-
-      const canvasSub = await checkOne('canvas-studio') ?? await checkOne('gencraft-pro');
+        canvasSub = (data.hasActiveSubscription || data.hasAccess) ? data.subscription : null;
+      }
 
       if (canvasSub) {
         const startDate = new Date(canvasSub.startDate || canvasSub.createdAt);
@@ -154,7 +150,7 @@ export function useAuth(): UseAuthReturn {
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          agentId: 'canvas-studio',
+          agentId: 'gencraft-pro',
           plan: planType,
           userId: user.id,
           email: user.email,
