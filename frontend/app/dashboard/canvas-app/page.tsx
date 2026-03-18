@@ -301,7 +301,7 @@ export default function CanvasAppDashboard() {
                   </div>
                   <div className="flex items-center gap-3">
                     {!isActive ? (
-                      <Link href="/overview/canvas-pricing" className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-xl hover:bg-teal-700 transition">
+                      <Link href="/overview/pricing" className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-xl hover:bg-teal-700 transition">
                         <ArrowUpRight className="h-4 w-4" />
                         Get a Plan
                       </Link>
@@ -311,7 +311,7 @@ export default function CanvasAppDashboard() {
                         Manage Plan
                       </Link>
                     )}
-                    <Link href="/overview/canvas-pricing" className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                    <Link href="/overview/pricing" className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
                       <Tag className="h-4 w-4" />
                       Pricing
                     </Link>

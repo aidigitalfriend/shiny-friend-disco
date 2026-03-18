@@ -142,7 +142,7 @@ export default function BillingPage() {
 
   const getPurchaseUrl = (agentId: string, agentName: string) => {
     if (agentId === 'canvas') return 'https://build.onelastai.co/overview/canvas-pricing';
-    if (agentId === 'gencraft-pro') return 'https://studio.onelastai.co/overview/pricing';
+    if (agentId === 'gencraft-pro') return '/overview/pricing';
     return `/subscribe?agent=${encodeURIComponent(agentName || agentId)}&slug=${agentId}`;
   };
 
