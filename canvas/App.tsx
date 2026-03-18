@@ -13,7 +13,6 @@ import CloudPreview from './components/CloudPreview';
 import CodeView from './components/CodeView';
 import ChatBox from './components/ChatBox';
 import AnalyticsDrawer from './components/AnalyticsDrawer';
-import Dashboard from './components/Dashboard';
 import Overlay from './components/Overlay';
 import DeployPanel from './components/DeployPanel';
 import CredentialsPanel from './components/CredentialsPanel';
@@ -67,7 +66,7 @@ import PlanLockOverlay from './components/PlanLockOverlay';
 type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 
 type ConversationPhase = 'initial' | 'gathering' | 'confirming' | 'building' | 'editing';
-type ActivePanel = 'workspace' | 'assistant' | 'dashboard' | 'files' | 'tools' | 'settings' | 'history' | 'templates' | 'deploy' | 'credentials' | 'video' | 'ai' | 'project' | 'build' | 'database' | 'assets' | 'collaboration' | 'code-tools' | 'backend-tools' | 'communication' | 'docker' | 'video-processing' | 'canvas-tools' | 'image-tools' | 'dev-tools' | 'document-parsing' | 'api-tools' | 'web-tools' | 'security' | 'content-markdown' | null;
+type ActivePanel = 'workspace' | 'assistant' | 'files' | 'tools' | 'settings' | 'history' | 'templates' | 'deploy' | 'credentials' | 'video' | 'ai' | 'project' | 'build' | 'database' | 'assets' | 'collaboration' | 'code-tools' | 'backend-tools' | 'communication' | 'docker' | 'video-processing' | 'canvas-tools' | 'image-tools' | 'dev-tools' | 'document-parsing' | 'api-tools' | 'web-tools' | 'security' | 'content-markdown' | null;
 
 const App: React.FC = () => {
   const [isOverlayActive, setIsOverlayActive] = useState(true);
@@ -1371,20 +1370,6 @@ const App: React.FC = () => {
                 </svg>
               </button>
 
-              {/* Dashboard */}
-              <button onClick={() => togglePanel('dashboard')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'dashboard' ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30 shadow-[0_0_10px_rgba(34,211,238,0.2)]' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`} title="Dashboard">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-              </button>
-
-              {/* Analytics */}
-              <button onClick={() => setShowAnalytics(true)} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20`} title="Analytics">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-              </button>
-
               {/* History */}
               <button onClick={() => togglePanel('history')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'history' ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30 shadow-[0_0_10px_rgba(34,211,238,0.2)]' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`} title="History">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -2035,15 +2020,6 @@ const App: React.FC = () => {
                         onLanguageChange={setSelectedLanguage}
                       />
                     </div>
-                  </div>
-                )}
-
-                {activePanel === 'dashboard' && (
-                  <div className="flex-1 flex flex-col min-h-0" style={{ height: '100%', overflow: 'hidden' }}>
-                    <Dashboard
-                      isDarkMode={isDarkMode}
-                      onClose={() => setActivePanel(null)}
-                    />
                   </div>
                 )}
 
@@ -3018,14 +2994,6 @@ const App: React.FC = () => {
               {genState.error}
             </p>
             <div className="mt-3 flex gap-4">
-              {genState.error?.toLowerCase().includes('credit') && (
-                <button
-                  onClick={() => { setGenState({ ...genState, error: null }); setActivePanel('dashboard'); }}
-                  className="text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-colors uppercase tracking-wider"
-                >
-                  Buy Credits →
-                </button>
-              )}
               <button
                 onClick={() => setGenState({ ...genState, error: null })}
                 className="text-xs font-bold text-red-400 hover:text-red-300 transition-colors uppercase tracking-wider"
