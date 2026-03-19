@@ -182,38 +182,44 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           Standby for Core Initialization
         </p>
 
-        <div className="mt-4 sm:mt-6 md:mt-8 relative">
-          <button
-            onClick={onActivate}
-            className="relative group overflow-hidden px-5 sm:px-8 md:px-10 py-2.5 sm:py-3 md:py-4 rounded-sm transition-all active:scale-95"
-            style={{
-              background: t.btnBg,
-              border: `1px solid ${t.btnBorder}`,
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = t.btnBorderHover;
-              e.currentTarget.style.boxShadow = t.btnShadow;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = t.btnBorder;
-              e.currentTarget.style.boxShadow = 'none';
-            }}
-          >
-            <div
-              className="absolute inset-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
-              style={{ background: t.btnFillHover }}
-            />
-            <span
-              className="relative font-bold tracking-[0.2em] sm:tracking-[0.3em] md:tracking-[0.4em] group-hover:text-white transition-colors text-xs sm:text-sm"
-              style={{ color: t.btnText }}
+        <div className="mt-4 sm:mt-6 md:mt-8 flex flex-wrap justify-center gap-2 sm:gap-3 md:gap-4">
+          {[
+            { label: 'AI LAB', href: 'https://onelastai.co/lab' },
+            { label: 'AGENTS', href: 'https://onelastai.co/dashboard/agent-management' },
+            { label: 'STUDIO', href: 'https://studio.onelastai.co/' },
+            { label: 'BUILD', href: 'https://build.onelastai.co/' },
+            { label: 'TOOLS', href: 'https://onelastai.co/tools' },
+          ].map(({ label, href }) => (
+            <a
+              key={label}
+              href={href}
+              onClick={onActivate}
+              className="relative group overflow-hidden px-3 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 rounded-sm transition-all active:scale-95"
+              style={{
+                background: t.btnBg,
+                border: `1px solid ${t.btnBorder}`,
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = t.btnBorderHover;
+                e.currentTarget.style.boxShadow = t.btnShadow;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = t.btnBorder;
+                e.currentTarget.style.boxShadow = 'none';
+              }}
             >
-              ACTIVATE SYSTEM
-            </span>
-          </button>
-
-          {/* Decorative brackets */}
-          <div className="absolute -top-2 -left-2 w-3 h-3 sm:w-4 sm:h-4 border-t-2 border-l-2" style={{ borderColor: t.bracketColor }} />
-          <div className="absolute -bottom-2 -right-2 w-3 h-3 sm:w-4 sm:h-4 border-b-2 border-r-2" style={{ borderColor: t.bracketColor }} />
+              <div
+                className="absolute inset-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+                style={{ background: t.btnFillHover }}
+              />
+              <span
+                className="relative font-bold tracking-[0.15em] sm:tracking-[0.2em] md:tracking-[0.3em] group-hover:text-white transition-colors text-[10px] sm:text-xs md:text-sm"
+                style={{ color: t.btnText }}
+              >
+                {label}
+              </span>
+            </a>
+          ))}
         </div>
 
         <div className="mt-6 sm:mt-8 md:mt-12 grid grid-cols-3 gap-4 sm:gap-8 md:gap-12 text-[8px] sm:text-[10px] md:text-xs font-mono uppercase tracking-wider sm:tracking-widest">
