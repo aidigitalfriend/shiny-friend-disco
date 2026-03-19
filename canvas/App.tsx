@@ -1918,7 +1918,7 @@ const App: React.FC = () => {
             <div
               className={`h-full max-h-full ${isDarkMode ? 'bg-[#111]/95 border-gray-800/50' : 'bg-white border-gray-200'} backdrop-blur-md border-l transition-all duration-300 ease-in-out flex shrink-0 shadow-2xl ${!activePanel ? 'w-0 border-l-0 opacity-0' : isFullscreenPanel ? 'flex-1' : 'w-80'
                 }`}
-              style={{ height: 'calc(100% - 32px)', maxHeight: 'calc(100vh - 32px)' }}
+              style={{ height: '100%', maxHeight: '100%' }}
             >
               <div className={`${isFullscreenPanel ? 'w-full' : 'w-80'} flex flex-col`} style={{ height: '100%', maxHeight: '100%', overflow: 'hidden', paddingBottom: '0' }}>
                 {/* Plan gate — redirect to central pricing page */}
