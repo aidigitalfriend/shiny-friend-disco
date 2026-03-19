@@ -17,6 +17,7 @@ import TemplatesPanel, { LANGUAGES, TEMPLATES } from './components/TemplatesPane
 import VoiceInput from './components/VoiceInput';
 import ImageToCode from './components/ImageToCode';
 import DeployPanel from './components/DeployPanel';
+import AppSettingsPanel from './components/AppSettings';
 import Overlay from './components/Overlay';
 import { useAuth } from './hooks/useAuth';
 import canvasAppsService from './services/canvasAppsService';
@@ -457,7 +458,6 @@ const App: React.FC = () => {
   // Sidebar collapse state
   const [leftToolbarOpen, setLeftToolbarOpen] = useState(false);
   const [devToolbarOpen, setDevToolbarOpen] = useState(false);
-  const [rightToolbarOpen, setRightToolbarOpen] = useState(false);
   const [canvasToolbarOpen, setCanvasToolbarOpen] = useState(false);
   const [leftPanelOpen, setLeftPanelOpen] = useState(false);
   const [rightPanelOpen, setRightPanelOpen] = useState(false);
@@ -505,6 +505,9 @@ const App: React.FC = () => {
   // ── Editor settings modal ──
   const [showEditorSettings, setShowEditorSettings] = useState(false);
 
+  // ── App-wide settings modal ──
+  const [showAppSettings, setShowAppSettings] = useState(false);
+
   // ── AI tools sub-tab ──
   const [aiSubTab, setAiSubTab] = useState<AiSubTab>('autofix');
   const [codeErrors, setCodeErrors] = useState<Array<{id: string; file: string; line: number; column: number; message: string; severity: 'error' | 'warning'; fixable: boolean; suggestedFix?: string}>>([]);
@@ -514,7 +517,6 @@ const App: React.FC = () => {
   const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
 
   // ── Preview panel controls ──
-  const [previewZoom, setPreviewZoom] = useState(100);
   const [showConsole, setShowConsole] = useState(false);
   const [showNetwork, setShowNetwork] = useState(false);
   const [consoleEntries, setConsoleEntries] = useState<Array<{id: string; level: 'log' | 'warn' | 'error' | 'info' | 'debug'; message: string; timestamp: number; source?: string; line?: number}>>([]);
@@ -1852,7 +1854,7 @@ const App: React.FC = () => {
       {/* RIGHT CORNER BUTTONS — 4 icons: Create, Dev, Editor, Canvas */}
       <div className="fixed top-2 right-3 z-[80] flex items-center gap-1.5">
         {/* Sparkle — Opens Create toolbar (Chat, Templates, Drafts, etc.) */}
-        <div className={`transition-all duration-300 overflow-hidden ${devToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
+        <div className={`transition-all duration-300 overflow-hidden ${devToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
           <button
             onClick={() => {
               const opening = !leftToolbarOpen;
@@ -1860,7 +1862,6 @@ const App: React.FC = () => {
               if (!opening) setLeftPanelOpen(false);
               if (opening) {
                 setDevToolbarOpen(false);
-                setRightToolbarOpen(false);
                 setCanvasToolbarOpen(false);
               }
             }}
@@ -1878,7 +1879,7 @@ const App: React.FC = () => {
         </div>
 
         {/* Code — Opens Dev Tools toolbar (Files, Build, DB, Git, etc.) */}
-        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
+        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
           <button
             onClick={() => {
               const opening = !devToolbarOpen;
@@ -1886,7 +1887,6 @@ const App: React.FC = () => {
               if (!opening) setLeftPanelOpen(false);
               if (opening) {
                 setLeftToolbarOpen(false);
-                setRightToolbarOpen(false);
                 setCanvasToolbarOpen(false);
               }
             }}
@@ -1903,34 +1903,8 @@ const App: React.FC = () => {
           </button>
         </div>
 
-        {/* Settings Gear — Opens Editor toolbar */}
-        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || devToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
-          <button
-            onClick={() => {
-              const opening = !rightToolbarOpen;
-              setRightToolbarOpen(opening);
-              if (opening) {
-                setLeftToolbarOpen(false);
-                setDevToolbarOpen(false);
-                setCanvasToolbarOpen(false);
-                setLeftPanelOpen(false);
-              }
-            }}
-            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300 shadow-md ${
-              rightToolbarOpen
-                ? 'bg-gradient-to-br from-cyan-500 to-violet-500 shadow-cyan-500/25 scale-95'
-                : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-cyan-500/30 hover:shadow-cyan-500/15 hover:scale-105'
-            }`}
-            title="Editor Settings"
-          >
-            <Settings
-              className={`w-[18px] h-[18px] transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`}
-            />
-          </button>
-        </div>
-
         {/* Canvas Icon — Opens Canvas/Deploy toolbar */}
-        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || devToolbarOpen || rightToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
+        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || devToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
           <button
             onClick={() => {
               const opening = !canvasToolbarOpen;
@@ -1938,7 +1912,6 @@ const App: React.FC = () => {
               if (opening) {
                 setLeftToolbarOpen(false);
                 setDevToolbarOpen(false);
-                setRightToolbarOpen(false);
                 setLeftPanelOpen(false);
               }
             }}
@@ -2107,112 +2080,6 @@ const App: React.FC = () => {
               <span className="hidden sm:inline">{tab.label}</span>
             </button>
           ))}
-        </div>
-      </div>
-
-      {/* ============================================================ */}
-      {/* RIGHT HEADER BAR — Settings toolbar (slides right to left) */}
-      {/* ============================================================ */}
-      <div
-        className={`fixed top-0 left-[52px] right-[52px] h-13 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
-          rightToolbarOpen
-            ? 'opacity-100 translate-x-0'
-            : 'opacity-0 translate-x-full pointer-events-none'
-        }`}
-      >
-        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-3 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
-          {/* Language Selector */}
-          <div className="relative group">
-            <button className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
-              <span className="text-sm">
-                {LANGUAGES.find((l) => l.id === currentLanguage)?.icon}
-              </span>
-              <span className="hidden sm:inline">
-                {LANGUAGES.find((l) => l.id === currentLanguage)?.name ||
-                  'HTML'}
-              </span>
-              <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
-            </button>
-            <div className="absolute top-full left-0 mt-1 w-56 bg-[#111] border border-white/[0.08] rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-[80] p-1.5 max-h-80 overflow-y-auto">
-              <p className="px-3 py-1.5 text-[10px] font-bold text-gray-500 uppercase tracking-widest">
-                Language
-              </p>
-              {LANGUAGES.map((lang) => (
-                <button
-                  key={lang.id}
-                  onClick={() => setCurrentLanguage(lang.id)}
-                  className={`w-full text-left p-2 rounded-lg hover:bg-violet-500/10 transition-colors flex items-center gap-3 ${currentLanguage === lang.id ? 'bg-violet-500/15 ring-1 ring-violet-500/20' : ''}`}
-                >
-                  <span
-                    className="w-6 h-6 rounded-md flex items-center justify-center text-white text-xs"
-                    style={{ backgroundColor: lang.color }}
-                  >
-                    {lang.icon}
-                  </span>
-                  <div>
-                    <p className="text-xs font-medium text-gray-200">
-                      {lang.name}
-                    </p>
-                    <p className="text-[10px] text-gray-500">
-                      {lang.description}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Divider */}
-          <div className="w-px h-6 bg-white/[0.06]" />
-
-          {/* View Modes */}
-          <div className="flex items-center gap-1 bg-white/[0.02] p-1 rounded-lg border border-white/[0.04]">
-            <button
-              onClick={() => setViewMode('desktop')}
-              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${viewMode === 'desktop' || viewMode === 'tablet' || viewMode === 'mobile' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
-              title="Preview"
-            >
-              <Eye className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => {
-                setViewMode('code');
-                setEditorMode('edit');
-              }}
-              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${viewMode === 'code' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
-              title="Code"
-            >
-              <Code className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => {
-                setViewMode('split');
-                setEditorMode('edit');
-              }}
-              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${viewMode === 'split' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
-              title="Split"
-            >
-              <Columns className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Terminal Toggle */}
-          <button
-            onClick={() => setBottomPanelOpen((prev) => !prev)}
-            className={`p-2 rounded-lg transition-all ${bottomPanelOpen ? 'bg-violet-500/20 text-violet-300' : 'text-gray-400 hover:text-violet-300 hover:bg-violet-500/10'}`}
-            title="Toggle Terminal"
-          >
-            <TerminalIcon className="w-4 h-4" />
-          </button>
-
-          {/* Editor Settings */}
-          <button
-            onClick={() => setShowEditorSettings(true)}
-            className="p-2 rounded-lg text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
-            title="Editor Settings"
-          >
-            <Settings className="w-4 h-4" />
-          </button>
         </div>
       </div>
 
@@ -3123,7 +2990,6 @@ const App: React.FC = () => {
           onClick={() => {
             if (leftToolbarOpen) setLeftToolbarOpen(false);
             if (devToolbarOpen) setDevToolbarOpen(false);
-            if (rightToolbarOpen) setRightToolbarOpen(false);
           }}
         >
           {genState.isGenerating && (
@@ -3231,10 +3097,15 @@ const App: React.FC = () => {
                   onToggleConsole={() => setShowConsole(!showConsole)}
                   showNetwork={showNetwork}
                   onToggleNetwork={() => setShowNetwork(!showNetwork)}
-                  zoom={previewZoom}
-                  onZoomChange={setPreviewZoom}
                   isLoading={genState.isGenerating}
-                  navOpen={leftToolbarOpen || devToolbarOpen || rightToolbarOpen || canvasToolbarOpen}
+                  navOpen={leftToolbarOpen || devToolbarOpen || canvasToolbarOpen}
+                  currentLanguage={currentLanguage}
+                  onLanguageChange={setCurrentLanguage}
+                  languages={LANGUAGES}
+                  viewMode={viewMode}
+                  onViewModeChange={setViewMode}
+                  onSetEditorMode={setEditorMode}
+                  onOpenSettings={() => setShowAppSettings(true)}
                 />}
 
                 {/* Preview — full screen */}
@@ -3464,6 +3335,14 @@ const App: React.FC = () => {
       <EditorSettings
         isOpen={showEditorSettings}
         onClose={() => setShowEditorSettings(false)}
+      />
+
+      {/* App-wide Settings Modal */}
+      <AppSettingsPanel
+        isOpen={showAppSettings}
+        onClose={() => setShowAppSettings(false)}
+        bottomPanelOpen={bottomPanelOpen}
+        onToggleTerminal={() => setBottomPanelOpen((prev) => !prev)}
       />
 
       {/* Plan Status Bar */}
