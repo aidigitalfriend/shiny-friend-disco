@@ -1828,17 +1828,17 @@ const App: React.FC = () => {
       {/* LEFT CORNER — Company logo (always visible) */}
       <div className="fixed top-2 left-3 z-[80] flex items-center">
         <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center bg-[#111]/90 backdrop-blur-md border border-white/[0.08] shadow-lg"
+          className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#111]/90 backdrop-blur-md border border-white/[0.08] shadow-lg"
           title="One Last AI"
         >
-          <img src="/icons/icon-96x96.png" alt="One Last AI" className="w-7 h-7 rounded-md" />
+          <img src="/icons/icon-96x96.png" alt="One Last AI" className="w-5 h-5 rounded-sm" />
         </div>
       </div>
 
       {/* RIGHT CORNER BUTTONS — 4 icons: Create, Dev, Editor, Canvas */}
-      <div className="fixed top-2 right-3 z-[80] flex items-center gap-2">
+      <div className="fixed top-2 right-3 z-[80] flex items-center gap-1.5">
         {/* Sparkle — Opens Create toolbar (Chat, Templates, Drafts, etc.) */}
-        <div className={`transition-all duration-300 overflow-hidden ${devToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-12 opacity-100'}`}>
+        <div className={`transition-all duration-300 overflow-hidden ${devToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
           <button
             onClick={() => {
               const opening = !leftToolbarOpen;
@@ -1850,7 +1850,7 @@ const App: React.FC = () => {
                 setCanvasToolbarOpen(false);
               }
             }}
-            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300 shadow-md ${
               leftToolbarOpen
                 ? 'bg-gradient-to-br from-violet-500 to-cyan-500 shadow-violet-500/25 scale-95'
                 : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
@@ -1858,13 +1858,13 @@ const App: React.FC = () => {
             title="Create"
           >
             <Sparkles
-              className={`w-6 h-6 transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`}
+              className={`w-[18px] h-[18px] transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`}
             />
           </button>
         </div>
 
         {/* Code — Opens Dev Tools toolbar (Files, Build, DB, Git, etc.) */}
-        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-12 opacity-100'}`}>
+        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
           <button
             onClick={() => {
               const opening = !devToolbarOpen;
@@ -1876,7 +1876,7 @@ const App: React.FC = () => {
                 setCanvasToolbarOpen(false);
               }
             }}
-            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300 shadow-md ${
               devToolbarOpen
                 ? 'bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-emerald-500/25 scale-95'
                 : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-emerald-500/30 hover:shadow-emerald-500/15 hover:scale-105'
@@ -1884,13 +1884,13 @@ const App: React.FC = () => {
             title="Dev Tools"
           >
             <Code2
-              className={`w-6 h-6 transition-all duration-300 ${devToolbarOpen ? 'text-white rotate-180' : 'text-emerald-400'}`}
+              className={`w-[18px] h-[18px] transition-all duration-300 ${devToolbarOpen ? 'text-white rotate-180' : 'text-emerald-400'}`}
             />
           </button>
         </div>
 
         {/* Settings Gear — Opens Editor toolbar */}
-        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || devToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-12 opacity-100'}`}>
+        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || devToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
           <button
             onClick={() => {
               const opening = !rightToolbarOpen;
@@ -1902,7 +1902,7 @@ const App: React.FC = () => {
                 setLeftPanelOpen(false);
               }
             }}
-            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300 shadow-md ${
               rightToolbarOpen
                 ? 'bg-gradient-to-br from-cyan-500 to-violet-500 shadow-cyan-500/25 scale-95'
                 : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-cyan-500/30 hover:shadow-cyan-500/15 hover:scale-105'
@@ -1910,13 +1910,13 @@ const App: React.FC = () => {
             title="Editor Settings"
           >
             <Settings
-              className={`w-6 h-6 transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`}
+              className={`w-[18px] h-[18px] transition-all duration-300 ${rightToolbarOpen ? 'text-white rotate-180' : 'text-cyan-400'}`}
             />
           </button>
         </div>
 
         {/* Canvas Icon — Opens Canvas/Deploy toolbar */}
-        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || devToolbarOpen || rightToolbarOpen ? 'w-0 opacity-0' : 'w-12 opacity-100'}`}>
+        <div className={`transition-all duration-300 overflow-hidden ${leftToolbarOpen || devToolbarOpen || rightToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
           <button
             onClick={() => {
               const opening = !canvasToolbarOpen;
@@ -1928,7 +1928,7 @@ const App: React.FC = () => {
                 setLeftPanelOpen(false);
               }
             }}
-            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300 shadow-md ${
               canvasToolbarOpen
                 ? 'bg-gradient-to-br from-violet-500 to-pink-500 shadow-violet-500/25 scale-95'
                 : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
@@ -1936,7 +1936,7 @@ const App: React.FC = () => {
             title="Canvas Tools"
           >
             <Paintbrush
-              className={`w-6 h-6 transition-all duration-300 ${canvasToolbarOpen ? 'text-white rotate-12' : 'text-violet-400'}`}
+              className={`w-[18px] h-[18px] transition-all duration-300 ${canvasToolbarOpen ? 'text-white rotate-12' : 'text-violet-400'}`}
             />
           </button>
         </div>
@@ -1946,7 +1946,7 @@ const App: React.FC = () => {
       {/* PANEL TOOLS HEADER BAR — Slides from right to left across the top */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-[68px] right-[60px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-[52px] right-[52px] h-13 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           leftToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -2039,7 +2039,7 @@ const App: React.FC = () => {
       {/* DEV TOOLS HEADER BAR — Files, Build, DB, Git, etc.         */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-[68px] right-[60px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-[52px] right-[52px] h-13 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           devToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -2100,7 +2100,7 @@ const App: React.FC = () => {
       {/* RIGHT HEADER BAR — Settings toolbar (slides right to left) */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-[68px] right-[60px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-[52px] right-[52px] h-13 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           rightToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -2206,7 +2206,7 @@ const App: React.FC = () => {
       {/* CANVAS HEADER BAR — Canvas toolbar (slides right to left)   */}
       {/* ============================================================ */}
       <div
-        className={`fixed top-0 left-[68px] right-[60px] h-14 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
+        className={`fixed top-0 left-[52px] right-[52px] h-13 z-[70] transition-all duration-400 ease-in-out overflow-hidden ${
           canvasToolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
@@ -2308,7 +2308,7 @@ const App: React.FC = () => {
       {/* ============================================================ */}
       {/* MAIN BODY — Full screen with optional side panels */}
       {/* ============================================================ */}
-      <div className={`flex-1 flex min-h-0 overflow-hidden transition-[padding] duration-300 ${leftToolbarOpen || devToolbarOpen || rightToolbarOpen || canvasToolbarOpen ? 'pt-14' : ''}`}>
+      <div className="flex-1 flex min-h-0 overflow-hidden pt-14">
         {/* LEFT PANEL — Opens when a tab is selected from left header bar */}
         <aside
           className={`shrink-0 flex flex-col bg-[#0d0d0d]/95 backdrop-blur-xl border-r border-white/[0.06] transition-all duration-300 ease-in-out overflow-hidden ${
