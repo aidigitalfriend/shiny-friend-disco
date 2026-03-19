@@ -209,11 +209,71 @@ const DELEGATED_AGENT_TOOLS = new Set([
 ]);
 
 // =============================================================================
+// TOOL TIMEOUTS
+// =============================================================================
+
+const DEFAULT_TIMEOUT_MS = 30_000;
+
+const TOOL_TIMEOUTS = {
+  canvas_terminal_run: 60_000,
+  canvas_build_validate: 60_000,
+  canvas_project_add_dependency: 60_000,
+  generate_image: 120_000,
+  image_create: 120_000,
+  image_transform: 60_000,
+  image_ai: 120_000,
+};
+
+function getTimeoutForTool(toolName) {
+  return TOOL_TIMEOUTS[toolName] || DEFAULT_TIMEOUT_MS;
+}
+
+function withTimeout(promise, ms, toolName) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`Tool "${toolName}" timed out after ${ms / 1000}s`)), ms)
+    ),
+  ]);
+}
+
+// =============================================================================
+// HOOKS SYSTEM (beforeRun / afterRun / onError)
+// =============================================================================
+
+const _hooks = { beforeRun: [], afterRun: [], onError: [] };
+
+export function registerHook(event, fn) {
+  if (!_hooks[event]) return () => {};
+  _hooks[event].push(fn);
+  return () => { _hooks[event] = _hooks[event].filter(h => h !== fn); };
+}
+
+async function runHooks(event, payload) {
+  for (const fn of _hooks[event]) {
+    try { await fn(payload); } catch (e) { console.error(`[CanvasToolExecutor] Hook ${event} error:`, e.message); }
+  }
+}
+
+// =============================================================================
+// DANGEROUS TOOLS
+// =============================================================================
+
+const DANGEROUS_TOOLS = new Set([
+  'canvas_file_delete', 'canvas_terminal_run', 'canvas_deploy',
+  'canvas_project_add_dependency', 'canvas_project_set_env',
+]);
+
+export function isDangerousTool(toolName) {
+  return DANGEROUS_TOOLS.has(toolName);
+}
+
+// =============================================================================
 // MAIN DISPATCHER
 // =============================================================================
 
 /**
- * Execute a single canvas tool call.
+ * Execute a single canvas tool call with timeout and hook lifecycle.
  *
  * @param {string} toolName - Name of the tool (e.g. "canvas_file_create")
  * @param {object} input - Tool input parameters from the LLM
@@ -226,6 +286,29 @@ const DELEGATED_AGENT_TOOLS = new Set([
  * @returns {Promise<{result: any, files: Array, sandboxDir?: string}>}
  */
 export async function executeCanvasTool(toolName, input, context) {
+  const { files = [], framework = 'html', projectId, userId } = context;
+  const startTime = Date.now();
+  const hookPayload = { toolName, input, context, startTime };
+  await runHooks('beforeRun', hookPayload);
+
+  try {
+    const timeoutMs = getTimeoutForTool(toolName);
+    const result = await withTimeout(
+      _dispatchTool(toolName, input, context),
+      timeoutMs,
+      toolName
+    );
+    await runHooks('afterRun', { ...hookPayload, result, durationMs: Date.now() - startTime });
+    return result;
+  } catch (error) {
+    console.error(`[CanvasToolExecutor] Error executing ${toolName}:`, error.message);
+    await runHooks('onError', { ...hookPayload, error, durationMs: Date.now() - startTime });
+    return { result: { error: error.message, tool: toolName }, files: context.files || [] };
+  }
+}
+
+/** Internal dispatch — routes toolName to the correct handler */
+async function _dispatchTool(toolName, input, context) {
   const { files = [], framework = 'html', projectId, userId } = context;
 
   switch (toolName) {
@@ -956,17 +1039,10 @@ export async function executeCanvasTool(toolName, input, context) {
     default: {
       // Delegate image/agent tools to agent-tools-service
       if (DELEGATED_AGENT_TOOLS.has(toolName)) {
-        try {
-          const agentResult = await executeToolCall(toolName, input, userId);
-          return { result: agentResult, files };
-        } catch (err) {
-          return { result: { success: false, error: err.message }, files };
-        }
+        const agentResult = await executeToolCall(toolName, input, userId);
+        return { result: agentResult, files };
       }
-      return {
-        result: { error: `Unknown tool: ${toolName}` },
-        files,
-      };
+      throw new Error(`Unknown tool: ${toolName}`);
     }
   }
 }

@@ -704,6 +704,20 @@ const App: React.FC = () => {
           },
         ]);
       }
+      // Preview error bridge — capture runtime errors from iframe
+      if (event.data?.type === 'preview-error' && event.data?.error) {
+        setConsoleEntries((prev) => [
+          ...prev,
+          {
+            id: `err-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            level: 'error',
+            message: String(event.data.error.message || 'Unknown error'),
+            timestamp: Date.now(),
+            source: event.data.error.source,
+            line: event.data.error.line,
+          },
+        ]);
+      }
       if (event.data?.type === 'network') {
         setNetworkRequests((prev) => [
           ...prev,

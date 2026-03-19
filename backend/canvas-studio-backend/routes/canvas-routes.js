@@ -333,12 +333,30 @@ router.post(
               JSON.stringify(tc.input).substring(0, 200)
             );
 
+            const toolStartTime = Date.now();
             const execResult = await executeCanvasTool(
               tc.name,
               tc.input,
               executionContext
             );
             totalToolCalls++;
+            const toolDurationMs = Date.now() - toolStartTime;
+
+            // Persist to ToolUsage (fire-and-forget)
+            prisma.toolUsage.create({
+              data: {
+                toolName: tc.name,
+                userId: userId || undefined,
+                command: tc.name,
+                arguments: tc.input || {},
+                inputPreview: JSON.stringify(tc.input || {}).slice(0, 2000),
+                outputPreview: JSON.stringify(execResult.result).slice(0, 4000),
+                latencyMs: toolDurationMs,
+                status: execResult.result?.error ? 'failed' : 'completed',
+                environment: 'canvas-studio',
+                tags: [],
+              },
+            }).catch(err => console.error('[agent-stream] ToolUsage persist error:', err.message));
 
             currentFiles = execResult.files || currentFiles;
             if (execResult.sandboxDir) sandboxDir = execResult.sandboxDir;

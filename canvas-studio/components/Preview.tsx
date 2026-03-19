@@ -11,8 +11,17 @@ const Preview: React.FC<PreviewProps> = ({ code }) => {
     if (iframeRef.current && code) {
       const doc = iframeRef.current.contentWindow?.document;
       if (doc) {
+        // Inject error bridge before writing code
+        const errorBridge = `<script>
+          window.onerror = function(msg, src, line, col, err) {
+            window.parent.postMessage({ type: 'preview-error', error: { message: String(msg), source: src, line: line, col: col, stack: err && err.stack } }, '*');
+          };
+          window.addEventListener('unhandledrejection', function(e) {
+            window.parent.postMessage({ type: 'preview-error', error: { message: 'Unhandled Promise: ' + (e.reason && e.reason.message || String(e.reason)) } }, '*');
+          });
+        <\/script>`;
         doc.open();
-        doc.write(code);
+        doc.write(errorBridge + code);
         doc.close();
       }
     }
