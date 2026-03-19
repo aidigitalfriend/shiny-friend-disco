@@ -161,7 +161,7 @@ const CodeView: React.FC<CodeViewProps> = ({ code: rawCode, language = 'html' })
         <div className="flex min-h-full">
           {/* Line numbers */}
           <div className="sticky left-0 bg-[#0a0a0a] text-gray-600 text-right pr-4 pl-4 py-4 font-mono text-sm select-none border-r border-cyan-900/30">
-            {code.split('\n').map((_, i) => (
+            {String(code ?? '').split('\n').map((_, i) => (
               <div key={i} className="leading-6">{i + 1}</div>
             ))}
           </div>

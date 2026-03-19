@@ -40,7 +40,7 @@ const renderInline = (line: string, kp: string): React.ReactNode => {
 // Full markdown renderer: headings, lists, code blocks, blockquotes, hr, inline formatting
 const renderMarkdown = (text: string): React.ReactNode[] => {
   const parts: React.ReactNode[] = [];
-  const lines = text.split('\n');
+  const lines = String(text ?? '').split('\n');
   let i = 0;
 
   while (i < lines.length) {
