@@ -78,6 +78,7 @@ const App: React.FC = () => {
   const [currentApp, setCurrentApp] = useState<GeneratedApp | null>(null);
   const [history, setHistory] = useState<GeneratedApp[]>([]);
   const [activePanel, setActivePanel] = useState<ActivePanel>('assistant');
+  const activePanelRef = useRef<ActivePanel>('assistant');
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('desktop');
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [showTemplatesModal, setShowTemplatesModal] = useState(false);
@@ -87,6 +88,9 @@ const App: React.FC = () => {
   const [templatePreviewMode, setTemplatePreviewMode] = useState<'list' | 'preview' | 'code'>('list');
   const [showCameraModal, setShowCameraModal] = useState(false);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
+
+  // Keep ref in sync for use inside useCallback
+  useEffect(() => { activePanelRef.current = activePanel; }, [activePanel]);
 
   // Camera/Voice State (restored for camera modal + TTS)
   const [isCameraActive, setIsCameraActive] = useState(false);
@@ -127,7 +131,8 @@ const App: React.FC = () => {
 
   // Panels that only need the drawer (no preview window) — they get full width
   const FULLSCREEN_PANELS = ['code-tools', 'backend-tools', 'communication', 'docker', 'video-processing', 'canvas-tools', 'image-tools', 'dev-tools', 'document-parsing', 'api-tools', 'web-tools', 'security', 'content-markdown', 'credentials'];
-  const isFullscreenPanel = activePanel ? FULLSCREEN_PANELS.includes(activePanel) : false;
+  // Fullscreen only when no preview content to show — once output arrives, split into panel+preview
+  const isFullscreenPanel = activePanel ? FULLSCREEN_PANELS.includes(activePanel) && !previewContent : false;
 
   // 💾 PROJECT PERSISTENCE STATE
   const [projectSlug, setProjectSlug] = useState<string | null>(null);
@@ -616,6 +621,48 @@ const App: React.FC = () => {
     }
   };
 
+  // Build live preview HTML from tool events + streaming text for tool panels
+  const buildToolPreviewHtml = (toolEvents: ToolEvent[], text: string, isDone = false): string => {
+    const parts: string[] = [];
+    parts.push('<div style="font-family:system-ui,-apple-system,sans-serif;padding:16px;color:#e2e8f0;max-width:100%;overflow-wrap:break-word;">');
+    
+    if (toolEvents.length > 0) {
+      parts.push('<div style="margin-bottom:16px;">');
+      parts.push('<div style="font-size:13px;font-weight:600;color:#94a3b8;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Tool Activity</div>');
+      for (const te of toolEvents) {
+        const icon = te.type === 'tool_start' ? '⚙️' : (te.success !== false ? '✅' : '❌');
+        const label = te.type === 'tool_start' ? `Running ${te.tool}...` : `${te.tool}: ${te.summary || (te.success !== false ? 'Done' : 'Failed')}`;
+        parts.push(`<div style="padding:6px 10px;margin:4px 0;border-radius:6px;background:${te.type==='tool_start'?'rgba(59,130,246,0.15)':'rgba(34,197,94,0.15)'};font-size:13px;">${icon} ${label}</div>`);
+      }
+      parts.push('</div>');
+    }
+    
+    if (text) {
+      parts.push('<div style="margin-top:12px;">');
+      if (!isDone) parts.push('<div style="font-size:13px;font-weight:600;color:#94a3b8;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Response</div>');
+      // Simple markdown-ish rendering: code blocks, bold, newlines
+      const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const formatted = escaped
+        .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre style="background:#1e293b;padding:12px;border-radius:8px;overflow-x:auto;font-size:13px;margin:8px 0;"><code>$2</code></pre>')
+        .replace(/`([^`]+)`/g, '<code style="background:#334155;padding:2px 6px;border-radius:4px;font-size:13px;">$1</code>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br/>');
+      parts.push(`<div style="font-size:14px;line-height:1.7;">${formatted}</div>`);
+      parts.push('</div>');
+    }
+    
+    if (!text && toolEvents.length === 0 && !isDone) {
+      parts.push('<div style="text-align:center;padding:40px 0;color:#64748b;"><div style="font-size:32px;margin-bottom:12px;">⏳</div><div>Processing request...</div></div>');
+    }
+    
+    if (isDone && !text && toolEvents.length === 0) {
+      parts.push('<div style="text-align:center;padding:40px 0;color:#64748b;"><div style="font-size:32px;margin-bottom:12px;">✅</div><div>Complete</div></div>');
+    }
+    
+    parts.push('</div>');
+    return parts.join('');
+  };
+
   // SSE STREAMING — Single-agent tool calling with Mistral/xAI/OpenAI
   const handleAgentMessage = useCallback(async (userPrompt: string) => {
     if (!userPrompt.trim() || genState.isGenerating) return;
@@ -693,6 +740,10 @@ const App: React.FC = () => {
               case 'text':
                 fullText += event.content || '';
                 setStreamingText(fullText);
+                // Live-update preview with streaming text
+                if (activePanelRef.current && FULLSCREEN_PANELS.includes(activePanelRef.current)) {
+                  setPreviewContent({ type: 'html', title: 'Agent Response', icon: '🤖', html: buildToolPreviewHtml(toolEventsCollected, fullText) });
+                }
                 break;
               case 'tool_side_effect': {
                 // Forward as tool event for UI display (file/project effects arrive as their own event types)
@@ -724,12 +775,20 @@ const App: React.FC = () => {
                 const te: ToolEvent = { type: 'tool_start', tool: event.tool, input: event.input, agent: event.agent, agentName: event.name, taskId: event.taskId, timestamp: Date.now() };
                 toolEventsCollected.push(te);
                 setLiveToolEvents([...toolEventsCollected]);
+                // Push live tool activity to preview for tool panels
+                if (activePanelRef.current && FULLSCREEN_PANELS.includes(activePanelRef.current)) {
+                  setPreviewContent({ type: 'html', title: 'Agent Working', icon: '🤖', html: buildToolPreviewHtml(toolEventsCollected, fullText) });
+                }
                 break;
               }
               case 'tool_result': {
                 const te: ToolEvent = { type: 'tool_result', tool: event.tool, success: event.success, summary: event.summary, agent: event.agent, agentName: event.name, taskId: event.taskId, timestamp: Date.now() };
                 toolEventsCollected.push(te);
                 setLiveToolEvents([...toolEventsCollected]);
+                // Update preview with tool result for tool panels
+                if (activePanelRef.current && FULLSCREEN_PANELS.includes(activePanelRef.current)) {
+                  setPreviewContent({ type: 'html', title: 'Agent Working', icon: '🤖', html: buildToolPreviewHtml(toolEventsCollected, fullText) });
+                }
                 break;
               }
               case 'file_write':
@@ -1001,6 +1060,11 @@ const App: React.FC = () => {
 
                 // Switch to preview if files were written
                 if (allFiles.length > 0) setViewMode(ViewMode.PREVIEW);
+
+                // Push final response to preview for tool panels
+                if (activePanelRef.current && FULLSCREEN_PANELS.includes(activePanelRef.current)) {
+                  setPreviewContent({ type: 'html', title: 'Complete', icon: '✅', html: buildToolPreviewHtml(toolEventsCollected, fullText, true) });
+                }
 
                 // Create project if needed
                 createProjectIfNeeded();
@@ -2940,67 +3004,67 @@ const App: React.FC = () => {
 
                 {/* Code Tools Panel */}
                 {activePanel === 'code-tools' && (
-                  <CodeToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <CodeToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Backend Tools Panel */}
                 {activePanel === 'backend-tools' && (
-                  <BackendToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <BackendToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Communication Panel */}
                 {activePanel === 'communication' && (
-                  <CommunicationPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <CommunicationPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Docker & Deploy Panel */}
                 {activePanel === 'docker' && (
-                  <DockerPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <DockerPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Video Processing Panel */}
                 {activePanel === 'video-processing' && (
-                  <VideoProcessingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <VideoProcessingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Canvas Workspace Tools Panel */}
                 {activePanel === 'canvas-tools' && (
-                  <CanvasToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <CanvasToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Image Tools Panel */}
                 {activePanel === 'image-tools' && (
-                  <ImageToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <ImageToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Dev Tools Panel */}
                 {activePanel === 'dev-tools' && (
-                  <DevToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <DevToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Document Parsing Panel */}
                 {activePanel === 'document-parsing' && (
-                  <DocumentParsingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <DocumentParsingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* API Tools Panel */}
                 {activePanel === 'api-tools' && (
-                  <ApiToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <ApiToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Web Tools Panel */}
                 {activePanel === 'web-tools' && (
-                  <WebToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <WebToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Security Panel */}
                 {activePanel === 'security' && (
-                  <SecurityPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <SecurityPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Markdown & Content Panel */}
                 {activePanel === 'content-markdown' && (
-                  <ContentMarkdownPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
+                  <ContentMarkdownPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
                 </>
                 )}
