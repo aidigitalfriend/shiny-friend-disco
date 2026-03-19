@@ -146,12 +146,15 @@ python-dotenv==1.0.0` },
     <h1 class="text-3xl font-bold text-cyan-400">Flask API Dashboard</h1>
     <div id="items" class="mt-8 grid grid-cols-3 gap-4"></div>
     <script>
-        fetchWithCredentials('/api/items')
+        fetch('/api/items')
             .then(r => r.json())
             .then(items => {
                 document.getElementById('items').innerHTML = items.map(i => 
                     \`<div class="bg-gray-800 p-4 rounded">\${i.name} - $\${i.price}</div>\`
                 ).join('');
+            })
+            .catch(() => {
+                document.getElementById('items').innerHTML = '<p class="text-gray-500">API preview — connect backend to load data</p>';
             });
     </script>
 </body>
@@ -205,7 +208,8 @@ python-dotenv==1.0.0` },
 </head>
 <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <!-- Entry point: src/main.tsx (requires Vite dev server) -->
+    <script>document.getElementById('root').innerHTML='<div style="padding:40px;text-align:center;color:#22d3ee;font-family:system-ui"><h2>React App Preview</h2><p style="color:#9ca3af;font-size:14px">Run with Vite to see live preview</p></div>';</script>
 </body>
 </html>` },
       {
@@ -907,7 +911,8 @@ export default defineConfig({
 </head>
 <body>
   <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
+  <!-- Entry point: src/main.tsx (requires Vite dev server) -->
+  <script>document.getElementById('root').innerHTML='<div style="padding:40px;text-align:center;color:#22d3ee;font-family:system-ui"><h2>MERN App Preview</h2><p style="color:#9ca3af;font-size:14px">Run with Vite to see live preview</p></div>';</script>
 </body>
 </html>` }
         ]
@@ -1263,7 +1268,8 @@ export default defineConfig({
 </head>
 <body class="bg-gray-900">
   <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
+  <!-- Entry point: src/main.tsx (requires Vite dev server) -->
+  <script>document.getElementById('root').innerHTML='<div style="padding:40px;text-align:center;color:#22d3ee;font-family:system-ui"><h2>Flask + React Preview</h2><p style="color:#9ca3af;font-size:14px">Run with Vite to see live preview</p></div>';</script>
 </body>
 </html>` }
         ]
@@ -1283,7 +1289,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           {
             name: 'App.tsx', type: 'file' as const, language: 'typescript', content: `import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { fetchWithCredentials } from './fetchUtil';
+// import { fetchWithCredentials } from './fetchUtil';
 
 interface Item {
   id: number;
