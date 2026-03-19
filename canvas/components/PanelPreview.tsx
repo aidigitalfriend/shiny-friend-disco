@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 export interface PreviewContent {
   type: 'html' | 'video' | 'image' | 'table' | 'logs' | 'json' | 'markdown' | 'url' | 'empty';
@@ -80,6 +80,26 @@ const PanelPreview: React.FC<PanelPreviewProps> = ({ activePanel, previewContent
   const colorClass = meta ? (COLOR_MAP[meta.color] || COLOR_MAP.cyan) : COLOR_MAP.cyan;
   const titleColor = meta ? (TITLE_COLOR[meta.color] || TITLE_COLOR.cyan) : TITLE_COLOR.cyan;
 
+  // Preview error bridge: listen for runtime errors from iframe
+  const [previewErrors, setPreviewErrors] = useState<Array<{ message: string; line?: number; timestamp: number }>>([]);
+
+  useEffect(() => {
+    const handler = (e: MessageEvent) => {
+      if (e.data?.type === 'preview-error' && e.data?.error) {
+        setPreviewErrors(prev => [...prev.slice(-19), {
+          message: String(e.data.error.message || 'Unknown error'),
+          line: e.data.error.line,
+          timestamp: Date.now(),
+        }]);
+      }
+    };
+    window.addEventListener('message', handler);
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  // Clear errors when content changes
+  useEffect(() => { setPreviewErrors([]); }, [previewContent]);
+
   // Render actual content if provided
   if (previewContent && previewContent.type !== 'empty') {
     return (
@@ -119,7 +139,7 @@ const PanelPreview: React.FC<PanelPreviewProps> = ({ activePanel, previewContent
         )}
 
         {/* Content body */}
-        <div className="flex-1 overflow-auto" style={{ minHeight: 0 }}>
+        <div className="flex-1 overflow-auto relative" style={{ minHeight: 0 }}>
           {previewContent.type === 'html' && previewContent.html && (
             <iframe
               srcDoc={previewContent.html}
@@ -127,6 +147,21 @@ const PanelPreview: React.FC<PanelPreviewProps> = ({ activePanel, previewContent
               sandbox="allow-scripts allow-same-origin"
               title="Panel Preview"
             />
+          )}
+
+          {/* Runtime error overlay */}
+          {previewErrors.length > 0 && (
+            <div className="absolute bottom-0 left-0 right-0 max-h-32 overflow-auto bg-red-950/95 border-t border-red-500/40 px-3 py-2 space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] font-bold text-red-400 uppercase tracking-wider">Runtime Errors ({previewErrors.length})</span>
+                <button onClick={() => setPreviewErrors([])} className="text-[9px] text-red-500 hover:text-red-300">Clear</button>
+              </div>
+              {previewErrors.map((err, i) => (
+                <div key={i} className="text-[10px] text-red-300 font-mono truncate">
+                  {err.line ? `L${err.line}: ` : ''}{err.message}
+                </div>
+              ))}
+            </div>
           )}
 
           {previewContent.type === 'video' && previewContent.src && (

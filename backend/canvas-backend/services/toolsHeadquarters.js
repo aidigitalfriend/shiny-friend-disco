@@ -161,11 +161,85 @@ const CANVAS_TOOL_NAMES = new Set(CANVAS_TOOL_DEFINITIONS.map(t => t.name));
 
 
 // ============================================================================
+// TOOL TIMEOUTS
+// ============================================================================
+
+const DEFAULT_TIMEOUT_MS = 30_000; // 30 seconds
+
+// Per-tool timeout overrides (tool name → ms). Long-running tools get more time.
+const TOOL_TIMEOUTS = {
+  'generate_image': 120_000,
+  'generate_video': 180_000,
+  'deploy_static': 60_000,
+  'docker_build': 120_000,
+  'docker_compose_up': 120_000,
+  'run_code': 60_000,
+  'ml_train': 180_000,
+  'llm_chat': 60_000,
+  'finetune_model': 300_000,
+  'send_email': 30_000,
+  'database_query': 60_000,
+  'api_request': 30_000,
+  'bundle_code': 60_000,
+};
+
+function getTimeoutForTool(toolName) {
+  return TOOL_TIMEOUTS[toolName] || DEFAULT_TIMEOUT_MS;
+}
+
+function withTimeout(promise, ms, toolName) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`Tool "${toolName}" timed out after ${ms / 1000}s`)), ms)
+    ),
+  ]);
+}
+
+// ============================================================================
+// HOOKS SYSTEM (beforeRun / afterRun / onError)
+// ============================================================================
+
+const _hooks = { beforeRun: [], afterRun: [], onError: [] };
+
+/**
+ * Register a hook. Returns unregister function.
+ * @param {'beforeRun'|'afterRun'|'onError'} event
+ * @param {Function} fn
+ */
+export function registerHook(event, fn) {
+  if (!_hooks[event]) return () => {};
+  _hooks[event].push(fn);
+  return () => { _hooks[event] = _hooks[event].filter(h => h !== fn); };
+}
+
+async function runHooks(event, payload) {
+  for (const fn of _hooks[event]) {
+    try { await fn(payload); } catch (e) { console.error(`[ToolsHQ] Hook ${event} error:`, e.message); }
+  }
+}
+
+// ============================================================================
+// DANGEROUS / CONFIRMATION TOOLS
+// ============================================================================
+
+const DANGEROUS_TOOLS = new Set([
+  'deploy_static', 'docker_build', 'docker_compose_up', 'docker_run',
+  'delete_file', 'rm_directory', 'git_push', 'git_reset',
+  'database_query', 'send_email', 'send_sms', 'send_push_notification',
+]);
+
+export function isDangerousTool(toolName) {
+  return DANGEROUS_TOOLS.has(toolName);
+}
+
+// ============================================================================
 // UNIFIED EXECUTE FUNCTION
 // ============================================================================
 
 /**
- * Execute any tool by name - routes to correct executor automatically
+ * Execute any tool by name - routes to correct executor automatically.
+ * Includes timeout protection and hook lifecycle.
  * @param {string} toolName - Name of the tool to execute
  * @param {object} input - Input parameters for the tool
  * @param {object} ctx - Context (userId, sessionId, deps, etc.)
@@ -174,81 +248,109 @@ const CANVAS_TOOL_NAMES = new Set(CANVAS_TOOL_DEFINITIONS.map(t => t.name));
 export async function executeTool(toolName, input, ctx = {}) {
   console.log(`[ToolsHQ] Executing: ${toolName}`);
 
-  // Route to correct executor based on tool type
-  try {
-    let rawResult;
+  const hookPayload = { toolName, input, ctx, startTime: Date.now() };
+  await runHooks('beforeRun', hookPayload);
 
-    // Agent tools first (highest priority)
-    if (isAgentControlTool(toolName)) {
-      rawResult = await executeAgentControlTool(toolName, input, ctx);
-    }
-    // Media tools
-    else if (isImageTool(toolName)) {
-      rawResult = await executeImageTool(toolName, input, ctx);
-    } else if (isVideoTool(toolName)) {
-      rawResult = await executeVideoTool(toolName, input, ctx);
-    }
-    // Project tools
-    else if (isArchiveTool(toolName)) {
-      rawResult = await executeArchiveTool(toolName, input, ctx);
-    } else if (isBackendTool(toolName)) {
-      rawResult = await executeBackendTool(toolName, input, ctx);
-    } else if (isCodeTool(toolName)) {
-      rawResult = await executeCodeTool(toolName, input, ctx);
-    } else if (isEditorTool(toolName)) {
-      rawResult = await executeEditorTool(toolName, input, ctx.editorContext || {}, ctx.sseWrite || (() => { }));
-    }
-    // ── NEW V2 TOOL MODULES ──
-    else if (isCoreUtilityTool(toolName)) {
-      rawResult = await executeCoreUtilityTool(toolName, input, ctx);
-    } else if (isDocumentParsingTool(toolName)) {
-      rawResult = await executeDocumentParsingTool(toolName, input, ctx);
-    } else if (isDevTool(toolName)) {
-      rawResult = await executeDevTool(toolName, input, ctx);
-    } else if (isWebFrontendTool(toolName)) {
-      rawResult = await executeWebFrontendTool(toolName, input, ctx);
-    } else if (isDatabaseTool(toolName)) {
-      rawResult = await executeDatabaseTool(toolName, input, ctx);
-    } else if (isApiTool(toolName)) {
-      rawResult = await executeApiTool(toolName, input, ctx);
-    } else if (isAiMlTool(toolName)) {
-      rawResult = await executeAiMlTool(toolName, input, ctx);
-    } else if (isSecurityTool(toolName)) {
-      rawResult = await executeSecurityTool(toolName, input, ctx);
-    } else if (isContentMarkdownTool(toolName)) {
-      rawResult = await executeContentMarkdownTool(toolName, input, ctx);
-    } else if (isAnalyticsTool(toolName)) {
-      rawResult = await executeAnalyticsTool(toolName, input, ctx);
-    } else if (isFileSystemTool(toolName)) {
-      rawResult = await executeFileSystemTool(toolName, input, ctx);
-    }
-    // ── NEW V3 TOOL MODULES (AK 47) ──
-    else if (isDeploymentDockerTool(toolName)) {
-      rawResult = await executeDeploymentDockerTool(toolName, input, ctx);
-    } else if (isCommunicationTool(toolName)) {
-      rawResult = await executeCommunicationTool(toolName, input, ctx);
-    }
-    // Canvas tools
-    else if (CANVAS_TOOL_NAMES.has(toolName)) {
-      rawResult = await executeCanvasTool(toolName, input, ctx);
-    }
-    // Core tools (file system, git, terminal, http, etc.)
-    else if (CORE_TOOL_NAMES.has(toolName)) {
-      rawResult = await executeCoreTool(toolName, input, ctx.deps || ctx);
-    } else {
-      throw new Error(`Unknown tool: ${toolName}`);
-    }
+  try {
+    const timeoutMs = getTimeoutForTool(toolName);
+    const rawResult = await withTimeout(
+      _routeToolExecution(toolName, input, ctx),
+      timeoutMs,
+      toolName
+    );
 
     // ── Normalize return to { result: string, sideEffects?: object } ──
-    return normalizeToolResult(toolName, rawResult);
+    const normalized = normalizeToolResult(toolName, rawResult);
+    await runHooks('afterRun', { ...hookPayload, result: normalized, durationMs: Date.now() - hookPayload.startTime });
+    return normalized;
 
   } catch (error) {
     console.error(`[ToolsHQ] Error executing ${toolName}:`, error);
-    return {
+    const errorResult = {
       result: JSON.stringify({ status: 'error', error: error.message, tool: toolName }),
       sideEffects: null
     };
+    await runHooks('onError', { ...hookPayload, error, durationMs: Date.now() - hookPayload.startTime });
+    return errorResult;
   }
+}
+
+/** Internal: route toolName to the correct executor */
+async function _routeToolExecution(toolName, input, ctx) {
+    // Agent tools first (highest priority)
+    if (isAgentControlTool(toolName)) {
+      return executeAgentControlTool(toolName, input, ctx);
+    }
+    // Media tools
+    if (isImageTool(toolName)) {
+      return executeImageTool(toolName, input, ctx);
+    }
+    if (isVideoTool(toolName)) {
+      return executeVideoTool(toolName, input, ctx);
+    }
+    // Project tools
+    if (isArchiveTool(toolName)) {
+      return executeArchiveTool(toolName, input, ctx);
+    }
+    if (isBackendTool(toolName)) {
+      return executeBackendTool(toolName, input, ctx);
+    }
+    if (isCodeTool(toolName)) {
+      return executeCodeTool(toolName, input, ctx);
+    }
+    if (isEditorTool(toolName)) {
+      return executeEditorTool(toolName, input, ctx.editorContext || {}, ctx.sseWrite || (() => { }));
+    }
+    // ── V2 TOOL MODULES ──
+    if (isCoreUtilityTool(toolName)) {
+      return executeCoreUtilityTool(toolName, input, ctx);
+    }
+    if (isDocumentParsingTool(toolName)) {
+      return executeDocumentParsingTool(toolName, input, ctx);
+    }
+    if (isDevTool(toolName)) {
+      return executeDevTool(toolName, input, ctx);
+    }
+    if (isWebFrontendTool(toolName)) {
+      return executeWebFrontendTool(toolName, input, ctx);
+    }
+    if (isDatabaseTool(toolName)) {
+      return executeDatabaseTool(toolName, input, ctx);
+    }
+    if (isApiTool(toolName)) {
+      return executeApiTool(toolName, input, ctx);
+    }
+    if (isAiMlTool(toolName)) {
+      return executeAiMlTool(toolName, input, ctx);
+    }
+    if (isSecurityTool(toolName)) {
+      return executeSecurityTool(toolName, input, ctx);
+    }
+    if (isContentMarkdownTool(toolName)) {
+      return executeContentMarkdownTool(toolName, input, ctx);
+    }
+    if (isAnalyticsTool(toolName)) {
+      return executeAnalyticsTool(toolName, input, ctx);
+    }
+    if (isFileSystemTool(toolName)) {
+      return executeFileSystemTool(toolName, input, ctx);
+    }
+    // ── V3 TOOL MODULES (AK 47) ──
+    if (isDeploymentDockerTool(toolName)) {
+      return executeDeploymentDockerTool(toolName, input, ctx);
+    }
+    if (isCommunicationTool(toolName)) {
+      return executeCommunicationTool(toolName, input, ctx);
+    }
+    // Canvas tools
+    if (CANVAS_TOOL_NAMES.has(toolName)) {
+      return executeCanvasTool(toolName, input, ctx);
+    }
+    // Core tools (file system, git, terminal, http, etc.)
+    if (CORE_TOOL_NAMES.has(toolName)) {
+      return executeCoreTool(toolName, input, ctx.deps || ctx);
+    }
+    throw new Error(`Unknown tool: ${toolName}`);
 }
 
 /**

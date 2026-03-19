@@ -42,6 +42,8 @@ export interface ToolDefinition {
   buildInput: (values: Record<string, any>) => Record<string, any>;
   /** Optional: custom output renderer */
   renderOutput?: (result: any) => React.ReactNode;
+  /** Mark as dangerous — shows confirmation before executing */
+  dangerous?: boolean;
 }
 
 export interface ExecutionRecord {
@@ -141,6 +143,7 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
   const [history, setHistory] = useState<ExecutionRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
+  const [showConfirm, setShowConfirm] = useState(false);
   const outputRef = useRef<HTMLDivElement>(null);
 
   const activeTool = tools.find(t => t.id === activeToolId);
@@ -192,8 +195,15 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
   }, [tools]);
 
   // Execute tool
-  const executeTool = useCallback(async () => {
+  const executeTool = useCallback(async (confirmed = false) => {
     if (!activeTool || isExecuting) return;
+
+    // Client-side confirmation gate for dangerous tools
+    if (activeTool.dangerous && !confirmed && !showConfirm) {
+      setShowConfirm(true);
+      return;
+    }
+    setShowConfirm(false);
     setIsExecuting(true);
 
     try {
@@ -201,10 +211,17 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
       const res = await fetchWithCredentials('/api/agent/run-tool', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tool: activeTool.id, input }),
+        body: JSON.stringify({ tool: activeTool.id, input, confirmed: confirmed || !activeTool.dangerous }),
       });
 
       const data = await res.json();
+
+      // Backend may also gate with requiresConfirmation
+      if (data.requiresConfirmation && !confirmed) {
+        setShowConfirm(true);
+        setIsExecuting(false);
+        return;
+      }
 
       const record: ExecutionRecord = {
         id: data.id || `local_${Date.now()}`,
@@ -253,7 +270,7 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
     } finally {
       setIsExecuting(false);
     }
-  }, [activeTool, values, isExecuting, onPreviewContent]);
+  }, [activeTool, values, isExecuting, showConfirm, onPreviewContent]);
 
   // Re-run from history
   const rerunFromHistory = useCallback((record: ExecutionRecord) => {
@@ -545,9 +562,33 @@ const ToolExecutionPanel: React.FC<ToolExecutionPanelProps> = ({
               </div>
             ))}
 
+            {/* Confirmation dialog for dangerous tools */}
+            {showConfirm && (
+              <div className="border border-red-500/40 bg-red-500/10 rounded-lg p-3 space-y-2">
+                <p className="text-xs text-red-400 font-bold">⚠️ Confirm Execution</p>
+                <p className="text-[10px] text-gray-400">
+                  <span className="text-red-300 font-semibold">{activeTool.label}</span> is a destructive/sensitive operation. Are you sure?
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => executeTool(true)}
+                    className="flex-1 py-2 bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold rounded-lg uppercase tracking-wider"
+                  >
+                    Confirm & Execute
+                  </button>
+                  <button
+                    onClick={() => setShowConfirm(false)}
+                    className="flex-1 py-2 bg-gray-700 hover:bg-gray-600 text-gray-300 text-[10px] font-bold rounded-lg uppercase tracking-wider"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Execute button */}
             <button
-              onClick={executeTool}
+              onClick={() => executeTool()}
               disabled={isExecuting}
               className={`w-full py-3 ${solidBg} disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2`}
             >
@@ -892,9 +933,19 @@ function buildPreviewHtml(tool: ToolDefinition, record: ExecutionRecord): string
   const isHtml = typeof record.result === 'string' && record.result.trim().startsWith('<');
   const isError = !record.success;
 
+  // Error bridge: captures runtime errors and sends to parent
+  const errorBridgeScript = `<script>
+    window.onerror = function(msg, src, line, col, err) {
+      window.parent.postMessage({ type: 'preview-error', error: { message: String(msg), source: src, line: line, col: col, stack: err && err.stack } }, '*');
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+      window.parent.postMessage({ type: 'preview-error', error: { message: 'Unhandled Promise: ' + (e.reason && e.reason.message || String(e.reason)) } }, '*');
+    });
+  </script>`;
+
   // For HTML results, render directly
   if (isHtml && record.success) {
-    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8">${errorBridgeScript}<style>
       body { background: #0a0a0a; color: #e5e7eb; font-family: system-ui, -apple-system, sans-serif; padding: 24px; margin: 0; }
       * { box-sizing: border-box; }
       .header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
@@ -924,7 +975,7 @@ function buildPreviewHtml(tool: ToolDefinition, record: ExecutionRecord): string
   const statusColor = isError ? '#ef4444' : '#10b981';
   const statusText = isError ? 'FAILED' : 'COMPLETED';
 
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8">${errorBridgeScript}<style>
     body { background: #0a0a0a; color: #e5e7eb; font-family: system-ui, -apple-system, sans-serif; padding: 24px; margin: 0; }
     .header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; }
     .header .icon { font-size: 28px; }

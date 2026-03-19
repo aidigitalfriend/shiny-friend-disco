@@ -18,7 +18,7 @@ import multer from 'multer';
 import path from 'path';
 import { ECSClient, RunTaskCommand, StopTaskCommand, DescribeTasksCommand, ListTasksCommand } from '@aws-sdk/client-ecs';
 import { uploadImage, resignUrl, deleteImage, isConfigured as isS3Configured } from '../services/imageStorage.js';
-import { ALL_TOOLS, executeTool, hasTool, getTool, getToolsByCategory } from '../services/toolsHeadquarters.js';
+import { ALL_TOOLS, executeTool, hasTool, getTool, getToolsByCategory, isDangerousTool } from '../services/toolsHeadquarters.js';
 
 // ── Multer: memory storage (buffer handed to S3, never written to disk) ──────
 const ASSET_MIME_WHITELIST = new Set([
@@ -1162,16 +1162,8 @@ router.post('/ai/analyze-refactoring', requireAuth, async (req, res) => {
 // ============================================================================
 // AGENT TOOLS — /api/agent/*
 // Direct tool execution + history for panel-based tool UI
+// Persisted to ToolUsage table via Prisma
 // ============================================================================
-
-// In-memory execution history (per-user, capped at 200 per user)
-const _toolHistory = new Map();
-const MAX_HISTORY_PER_USER = 200;
-
-function getUserHistory(userId) {
-    if (!_toolHistory.has(userId)) _toolHistory.set(userId, []);
-    return _toolHistory.get(userId);
-}
 
 router.get('/agent/tools', requireAuth, (req, res) => {
     const { category } = req.query;
@@ -1185,6 +1177,7 @@ router.get('/agent/tools', requireAuth, (req, res) => {
             name: t.name,
             description: t.description,
             parameters: t.input_schema || t.parameters,
+            dangerous: isDangerousTool(t.name),
         })),
     });
 });
@@ -1192,12 +1185,22 @@ router.get('/agent/tools', requireAuth, (req, res) => {
 router.post('/agent/run-tool', requireAuth, async (req, res) => {
     const startTime = Date.now();
     try {
-        const { tool, input } = req.body;
+        const { tool, input, confirmed } = req.body;
         if (!tool || typeof tool !== 'string') {
             return res.status(400).json({ success: false, error: 'Missing required field: tool' });
         }
         if (!hasTool(tool)) {
             return res.status(400).json({ success: false, error: `Unknown tool: ${tool}` });
+        }
+
+        // Confirmation gate for dangerous tools
+        if (isDangerousTool(tool) && !confirmed) {
+            return res.status(200).json({
+                success: false,
+                requiresConfirmation: true,
+                tool,
+                message: `"${tool}" is a destructive/sensitive operation. Send confirmed: true to proceed.`,
+            });
         }
 
         const ctx = { userId: req.user.id, sessionId: req.sessionID };
@@ -1207,30 +1210,33 @@ router.post('/agent/run-tool', requireAuth, async (req, res) => {
         // Parse result
         let parsedResult;
         try { parsedResult = JSON.parse(result.result); } catch { parsedResult = result.result; }
+        const success = !(typeof parsedResult === 'object' && parsedResult?.status === 'error');
 
-        // Save to history
-        const entry = {
-            id: `exec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-            tool,
-            input: input || {},
-            result: parsedResult,
-            sideEffects: result.sideEffects,
-            success: !(typeof parsedResult === 'object' && parsedResult?.status === 'error'),
-            executionMs,
-            timestamp: Date.now(),
-        };
-        const history = getUserHistory(req.user.id);
-        history.unshift(entry);
-        if (history.length > MAX_HISTORY_PER_USER) history.length = MAX_HISTORY_PER_USER;
+        // Persist to database (fire-and-forget, don't block response)
+        const inputPreview = JSON.stringify(input || {}).slice(0, 2000);
+        const outputPreview = (typeof result.result === 'string' ? result.result : JSON.stringify(result.result)).slice(0, 4000);
+        prisma.toolUsage.create({
+            data: {
+                toolName: tool,
+                userId: req.user.id,
+                command: tool,
+                arguments: input || {},
+                inputPreview,
+                outputPreview,
+                latencyMs: executionMs,
+                status: success ? 'completed' : 'failed',
+                environment: 'canvas',
+                tags: [],
+            },
+        }).catch(err => console.error('[agent/run-tool] DB persist error:', err.message));
 
         res.json({
-            success: entry.success,
-            id: entry.id,
+            success,
             tool,
             result: parsedResult,
             sideEffects: result.sideEffects,
             executionMs,
-            timestamp: entry.timestamp,
+            timestamp: Date.now(),
         });
     } catch (error) {
         console.error('[agent/run-tool] Error:', error.message);
@@ -1238,26 +1244,59 @@ router.post('/agent/run-tool', requireAuth, async (req, res) => {
     }
 });
 
-router.get('/agent/tool-history', requireAuth, (req, res) => {
-    const { tool, limit = 50, offset = 0 } = req.query;
-    let history = getUserHistory(req.user.id);
-    if (tool) history = history.filter(h => h.tool === tool);
-    const total = history.length;
-    const items = history.slice(Number(offset), Number(offset) + Number(limit));
-    res.json({ success: true, total, items });
+router.get('/agent/tool-history', requireAuth, async (req, res) => {
+    try {
+        const { tool, limit = 50, offset = 0 } = req.query;
+        const where = { userId: req.user.id };
+        if (tool) where.toolName = tool;
+
+        const [items, total] = await Promise.all([
+            prisma.toolUsage.findMany({
+                where,
+                orderBy: { createdAt: 'desc' },
+                skip: Number(offset),
+                take: Number(limit),
+            }),
+            prisma.toolUsage.count({ where }),
+        ]);
+
+        res.json({
+            success: true,
+            total,
+            items: items.map(h => ({
+                id: h.id,
+                tool: h.toolName,
+                input: h.arguments,
+                result: h.outputPreview ? (() => { try { return JSON.parse(h.outputPreview); } catch { return h.outputPreview; } })() : null,
+                success: h.status === 'completed',
+                executionMs: h.latencyMs,
+                timestamp: h.createdAt.getTime(),
+            })),
+        });
+    } catch (error) {
+        console.error('[agent/tool-history] Error:', error.message);
+        res.status(500).json({ success: false, error: error.message });
+    }
 });
 
-router.delete('/agent/tool-history/:id', requireAuth, (req, res) => {
-    const history = getUserHistory(req.user.id);
-    const idx = history.findIndex(h => h.id === req.params.id);
-    if (idx === -1) return res.status(404).json({ success: false, error: 'Not found' });
-    history.splice(idx, 1);
-    res.json({ success: true });
+router.delete('/agent/tool-history/:id', requireAuth, async (req, res) => {
+    try {
+        await prisma.toolUsage.deleteMany({
+            where: { id: req.params.id, userId: req.user.id },
+        });
+        res.json({ success: true });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
 });
 
-router.delete('/agent/tool-history', requireAuth, (req, res) => {
-    _toolHistory.set(req.user.id, []);
-    res.json({ success: true });
+router.delete('/agent/tool-history', requireAuth, async (req, res) => {
+    try {
+        await prisma.toolUsage.deleteMany({ where: { userId: req.user.id } });
+        res.json({ success: true });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
 });
 
 // ============================================================================
