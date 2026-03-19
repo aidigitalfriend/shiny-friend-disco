@@ -36,6 +36,7 @@ import ApiToolsPanel from './components/ApiToolsPanel';
 import WebToolsPanel from './components/WebToolsPanel';
 import SecurityPanel from './components/SecurityPanel';
 import ContentMarkdownPanel from './components/ContentMarkdownPanel';
+import PanelPreview, { PreviewContent } from './components/PanelPreview';
 import AutoSaveIndicator from './components/AutoSaveIndicator';
 import CollaboratorsBar from './components/CollaboratorsBar';
 import { useEditorBridge } from './hooks/useEditorBridge';
@@ -120,6 +121,9 @@ const App: React.FC = () => {
 
   // ☁️ Preview Mode: 'browser' (Sandpack) or 'cloud' (ECS Sandbox)
   const [previewMode, setPreviewMode] = useState<'browser' | 'cloud'>('browser');
+
+  // 🖥️ Panel Preview Content — what the preview area shows when a panel is active
+  const [previewContent, setPreviewContent] = useState<PreviewContent | null>(null);
 
   // 💾 PROJECT PERSISTENCE STATE
   const [projectSlug, setProjectSlug] = useState<string | null>(null);
@@ -1025,7 +1029,13 @@ const App: React.FC = () => {
   };
 
   const togglePanel = (panel: ActivePanel) => {
-    setActivePanel(activePanel === panel ? null : panel);
+    if (activePanel === panel) {
+      setActivePanel(null);
+      setPreviewContent(null);
+    } else {
+      setActivePanel(panel);
+      setPreviewContent(null);
+    }
   };
 
   // Camera functions - selfie style with front/back camera
@@ -1775,7 +1785,10 @@ const App: React.FC = () => {
                   )}
                   {viewMode === ViewMode.PREVIEW ? (
                     <div className="w-full h-full flex-1" style={{ minHeight: 0 }}>
-                      {previewMode === 'browser' ? (
+                      {/* Show PanelPreview when a feature panel is active and has content or no app loaded */}
+                      {activePanel && !['workspace', 'assistant', 'files', 'tools', 'settings', 'history'].includes(activePanel) && (previewContent || !currentApp?.code) ? (
+                        <PanelPreview activePanel={activePanel} previewContent={previewContent} />
+                      ) : previewMode === 'browser' ? (
                         <Preview code={currentApp?.code || ''} language={currentApp?.language?.toLowerCase() || 'html'} projectFiles={projectFiles} onFilesGenerated={handlePreviewFilesGenerated} />
                       ) : (
                         <CloudPreview
@@ -2597,9 +2610,25 @@ const App: React.FC = () => {
                                 <div className="flex gap-2">
                                   <button
                                     onClick={() => {
-                                      setSelectedTemplate(template);
-                                      setTemplatePreviewMode('preview');
-                                    }}
+                                        setSelectedTemplate(template);
+                                        setTemplatePreviewMode('preview');
+                                        // Push template preview to main preview window
+                                        const findHtml = (files: ProjectFile[]): string => {
+                                          for (const f of files) {
+                                            if (f.type === 'file' && f.name.endsWith('.html') && f.content) return f.content;
+                                            if (f.children) { const r = findHtml(f.children); if (r) return r; }
+                                          }
+                                          return '';
+                                        };
+                                        let tplHtml = findHtml(template.files);
+                                        if (!tplHtml) {
+                                          const mainFileName = template.mainFile.split('/').pop() || '';
+                                          const findCode = (files: ProjectFile[]): string => { for (const f of files) { if (f.type === 'file' && f.name === mainFileName && f.content) return f.content; if (f.children) { const r = findCode(f.children); if (r) return r; } } return ''; };
+                                          const code = findCode(template.files);
+                                          tplHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><script src="https://cdn.tailwindcss.com"></script><style>body{background:#0a0a0f;color:#fff;font-family:system-ui;padding:20px;}</style></head><body><div class="p-6 bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl border border-cyan-500/20"><div class="flex items-center gap-3 mb-4"><span class="text-4xl">${template.icon}</span><div><h1 class="text-2xl font-bold text-cyan-400">${template.name}</h1><p class="text-gray-400 text-sm">${template.description}</p></div></div><div class="bg-black/50 rounded-lg p-4 mt-4"><pre class="text-xs text-gray-300 overflow-auto"><code>${code.slice(0,500)}${code.length>500?'...':''}</code></pre></div></div></body></html>`;
+                                        }
+                                        setPreviewContent({ type: 'html', title: template.name, icon: template.icon, html: tplHtml });
+                                      }}
                                     className="flex-1 py-2 text-[10px] font-bold text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded-lg transition-all uppercase tracking-wider"
                                   >
                                     View
@@ -2847,6 +2876,7 @@ const App: React.FC = () => {
                       setShowDeployModal(true);
                     }}
                     onClose={() => setActivePanel(null)}
+                    onPreviewContent={setPreviewContent}
                   />
                 )}
 
@@ -2854,6 +2884,7 @@ const App: React.FC = () => {
                 {activePanel === 'credentials' && (
                   <CredentialsPanel
                     onClose={() => setActivePanel(null)}
+                    onPreviewContent={setPreviewContent}
                   />
                 )}
 
@@ -2861,6 +2892,7 @@ const App: React.FC = () => {
                 {activePanel === 'video' && (
                   <VideoPanel
                     onClose={() => setActivePanel(null)}
+                    onPreviewContent={setPreviewContent}
                   />
                 )}
 
@@ -2868,6 +2900,7 @@ const App: React.FC = () => {
                 {activePanel === 'ai' && (
                   <AIPanel
                     onClose={() => setActivePanel(null)}
+                    onPreviewContent={setPreviewContent}
                   />
                 )}
 
@@ -2875,92 +2908,93 @@ const App: React.FC = () => {
                 {activePanel === 'project' && (
                   <ProjectPanel
                     onClose={() => setActivePanel(null)}
+                    onPreviewContent={setPreviewContent}
                   />
                 )}
 
                 {/* Build Panel */}
                 {activePanel === 'build' && (
-                  <BuildPanel onClose={() => setActivePanel(null)} />
+                  <BuildPanel onClose={() => setActivePanel(null)} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Database Panel */}
                 {activePanel === 'database' && (
-                  <DatabasePanel onClose={() => setActivePanel(null)} />
+                  <DatabasePanel onClose={() => setActivePanel(null)} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Assets Panel */}
                 {activePanel === 'assets' && (
-                  <AssetsPanel onClose={() => setActivePanel(null)} />
+                  <AssetsPanel onClose={() => setActivePanel(null)} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Collaboration Panel */}
                 {activePanel === 'collaboration' && (
-                  <CollaborationPanel onClose={() => setActivePanel(null)} projectSlug={currentApp?.slug} />
+                  <CollaborationPanel onClose={() => setActivePanel(null)} projectSlug={currentApp?.slug} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Code Tools Panel */}
                 {activePanel === 'code-tools' && (
-                  <CodeToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <CodeToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Backend Tools Panel */}
                 {activePanel === 'backend-tools' && (
-                  <BackendToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <BackendToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Communication Panel */}
                 {activePanel === 'communication' && (
-                  <CommunicationPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <CommunicationPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Docker & Deploy Panel */}
                 {activePanel === 'docker' && (
-                  <DockerPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <DockerPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Video Processing Panel */}
                 {activePanel === 'video-processing' && (
-                  <VideoProcessingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <VideoProcessingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Canvas Workspace Tools Panel */}
                 {activePanel === 'canvas-tools' && (
-                  <CanvasToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <CanvasToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Image Tools Panel */}
                 {activePanel === 'image-tools' && (
-                  <ImageToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <ImageToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Dev Tools Panel */}
                 {activePanel === 'dev-tools' && (
-                  <DevToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <DevToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Document Parsing Panel */}
                 {activePanel === 'document-parsing' && (
-                  <DocumentParsingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <DocumentParsingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* API Tools Panel */}
                 {activePanel === 'api-tools' && (
-                  <ApiToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <ApiToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Web Tools Panel */}
                 {activePanel === 'web-tools' && (
-                  <WebToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <WebToolsPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Security Panel */}
                 {activePanel === 'security' && (
-                  <SecurityPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <SecurityPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
 
                 {/* Markdown & Content Panel */}
                 {activePanel === 'content-markdown' && (
-                  <ContentMarkdownPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} />
+                  <ContentMarkdownPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); setActivePanel('assistant'); }} onPreviewContent={setPreviewContent} />
                 )}
                 </>
                 )}

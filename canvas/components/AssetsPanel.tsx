@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
+import { PreviewContent } from './PanelPreview';
 
 interface Asset {
   id: string;
@@ -13,7 +14,7 @@ interface Asset {
 
 const FILTERS = ['all', 'image', 'video', 'audio', 'font', 'document'] as const;
 
-const AssetsPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
+const AssetsPanel: React.FC<{ onClose?: () => void; onPreviewContent?: (c: PreviewContent) => void }> = ({ onClose, onPreviewContent }) => {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [filter, setFilter] = useState<typeof FILTERS[number]>('all');
   const [selected, setSelected] = useState<Asset | null>(null);
@@ -184,7 +185,7 @@ const AssetsPanel: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
             {filtered.map(asset => (
               <div
                 key={asset.id}
-                onClick={() => setSelected(asset)}
+                onClick={() => { setSelected(asset); if (onPreviewContent) { if (asset.type === 'image') onPreviewContent({ type: 'image', src: asset.url, title: asset.name, icon: '🖼️' }); else if (asset.type === 'video') onPreviewContent({ type: 'video', src: asset.url, title: asset.name, icon: '🎬' }); else onPreviewContent({ type: 'html', title: 'ASSETS_LIBRARY', icon: '📦', html: '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;padding:32px}.card{background:#111;border:1px solid #1f2937;border-radius:12px;padding:24px;max-width:480px}h2{font-size:13px;font-weight:700;color:#22d3ee;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1f2937;font-size:12px}.label{color:#4b5563}.value{color:#e5e7eb;font-weight:600}.url{word-break:break-all;color:#22d3ee;font-size:11px;margin-top:12px}</style></head><body><div class="card"><h2>' + typeIcon(asset.type) + ' ' + asset.name + '</h2><div class="row"><span class="label">Type</span><span class="value">' + asset.type + '</span></div><div class="row"><span class="label">Size</span><span class="value">' + formatSize(asset.size) + '</span></div><div class="row"><span class="label">Uploaded</span><span class="value">' + (asset.createdAt ? new Date(asset.createdAt).toLocaleDateString() : 'Unknown') + '</span></div>' + (asset.mimeType ? '<div class="row"><span class="label">MIME</span><span class="value">' + asset.mimeType + '</span></div>' : '') + '<div class="url">' + asset.url + '</div></div></body></html>' }); } }}
                 className={`p-2 bg-black/30 rounded-lg cursor-pointer transition-all ${selected?.id === asset.id
                   ? 'border border-cyan-500/50 shadow-[0_0_8px_rgba(34,211,238,0.15)]'
                   : 'border border-gray-800 hover:border-gray-600'

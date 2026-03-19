@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
+import { PreviewContent } from './PanelPreview';
 
 // ============================================================================
 // TYPES
@@ -36,6 +37,7 @@ interface ProviderInfo {
 
 interface CredentialsPanelProps {
   onClose?: () => void;
+  onPreviewContent?: (content: PreviewContent) => void;
 }
 
 // ============================================================================
@@ -92,7 +94,7 @@ const PROVIDERS: ProviderInfo[] = [
 // COMPONENT
 // ============================================================================
 
-const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose }) => {
+const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewContent }) => {
   const [credentials, setCredentials] = useState<Credential[]>([]);
   const [loading, setLoading] = useState(true);
   const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
@@ -120,6 +122,17 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose }) => {
   useEffect(() => {
     fetchCredentials();
   }, [fetchCredentials]);
+
+  // Show credentials overview in preview after initial load
+  useEffect(() => {
+    if (loading || !onPreviewContent) return;
+    const connected = PROVIDERS.filter(p => credentials.some(c => c.provider === p.id));
+    const missing = PROVIDERS.filter(p => !credentials.some(c => c.provider === p.id));
+    const connCards = connected.map(p => { const c = credentials.find(cr => cr.provider === p.id)!; return '<div class="card"><span class="icon">' + p.icon + '</span><div><div class="name">' + p.name + '</div><div class="status ok">' + (c.isValid ? 'Valid' : 'Saved') + (c.username ? ' · ' + c.username : '') + '</div></div></div>'; }).join('');
+    const missCards = missing.map(p => '<div class="card" style="opacity:.5"><span class="icon">' + p.icon + '</span><div><div class="name">' + p.name + '</div><div class="status miss">Not connected</div></div></div>').join('');
+    const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;padding:24px}h2{font-size:12px;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.card{background:#111;border:1px solid #1f2937;border-radius:10px;padding:14px;display:flex;align-items:center;gap:10px}.icon{font-size:18px;width:32px;text-align:center}.name{font-size:12px;font-weight:700;color:#e5e7eb}.status{font-size:10px;margin-top:2px}.ok{color:#10b981}.miss{color:#4b5563}.section{font-size:10px;font-weight:700;color:#4b5563;text-transform:uppercase;letter-spacing:.1em;margin:16px 0 8px}</style></head><body><h2>\uD83D\uDD10 Deploy Credentials</h2>' + (connected.length ? '<div class="section">Connected (' + connected.length + ')</div><div class="grid">' + connCards + '</div>' : '') + '<div class="section">Not connected (' + missing.length + ')</div><div class="grid">' + missCards + '</div></body></html>';
+    onPreviewContent({ type: 'html', title: 'CREDENTIALS_OVERVIEW', icon: '🔐', html });
+  }, [loading]);
 
   // Connect a provider
   const handleConnect = async (providerId: string) => {
@@ -153,6 +166,13 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose }) => {
         setExtrasInput('');
         setConnectingProvider(null);
         fetchCredentials();
+        const providerInfo = PROVIDERS.find(p => p.id === providerId);
+        if (onPreviewContent && providerInfo) {
+          onPreviewContent({
+            type: 'html', title: 'CREDENTIALS_OVERVIEW', icon: '🔐',
+            html: '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;padding:40px;display:flex;align-items:center;justify-content:center;min-height:100vh}.card{background:#111;border:1px solid #1f2937;border-radius:16px;padding:32px;max-width:400px;width:100%;text-align:center}.icon{font-size:48px;margin-bottom:16px}.title{font-size:20px;font-weight:800;color:#10b981;margin-bottom:8px}.sub{font-size:13px;color:#6b7280}.badge{display:inline-block;background:#10b981/10;color:#10b981;border:1px solid #10b981/30;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;margin-top:16px}</style></head><body><div class="card"><div class="icon">' + providerInfo.icon + '</div><div class="title">' + providerInfo.name + ' Connected</div><div class="sub">Your token has been saved and encrypted.</div><div class="badge">✅ Ready to Deploy</div></div></body></html>',
+          });
+        }
       } else {
         setError(data.error || 'Failed to connect');
       }

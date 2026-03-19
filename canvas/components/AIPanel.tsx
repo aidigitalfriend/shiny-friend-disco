@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { analyzeErrors, generateTests, analyzeForRefactoring } from '@shared/api';
+import { PreviewContent } from './PanelPreview';
 
 interface AIPanelProps {
   onClose?: () => void;
+  onPreviewContent?: (content: PreviewContent) => void;
 }
 
-const AIPanel: React.FC<AIPanelProps> = ({ onClose }) => {
+const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [language, setLanguage] = useState('javascript');
@@ -23,6 +25,12 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose }) => {
     try {
       const res = await analyzeErrors(code, error);
       setResult(res);
+      if (onPreviewContent) {
+        const json = JSON.stringify(res, null, 2);
+        onPreviewContent({ type: 'html', title: 'AI_CODE_ANALYSIS', icon: '🤖',
+          html: '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;padding:24px}h2{font-size:12px;font-weight:700;color:#22d3ee;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px}pre{background:#0d0d0d;border:1px solid #1f2937;border-radius:8px;padding:16px;font-size:11px;font-family:"SF Mono",monospace;color:#86efac;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.6}</style></head><body><h2>🐛 Error Analysis</h2><pre>' + json.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</pre></body></html>',
+        });
+      }
     } catch (err: any) {
       alert('Error: ' + err.message);
     }
@@ -38,6 +46,12 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose }) => {
     try {
       const res = await generateTests(code, language);
       setResult(res);
+      if (onPreviewContent) {
+        const json = JSON.stringify(res, null, 2);
+        onPreviewContent({ type: 'html', title: 'AI_CODE_ANALYSIS', icon: '🤖',
+          html: '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;padding:24px}h2{font-size:12px;font-weight:700;color:#22d3ee;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px}pre{background:#0d0d0d;border:1px solid #1f2937;border-radius:8px;padding:16px;font-size:11px;font-family:"SF Mono",monospace;color:#c4b5fd;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.6}</style></head><body><h2>✓ Generated Tests</h2><pre>' + json.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</pre></body></html>',
+        });
+      }
     } catch (err: any) {
       alert('Error: ' + err.message);
     }
@@ -53,6 +67,12 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose }) => {
     try {
       const res = await analyzeForRefactoring(code);
       setResult(res);
+      if (onPreviewContent) {
+        const json = JSON.stringify(res, null, 2);
+        onPreviewContent({ type: 'html', title: 'AI_CODE_ANALYSIS', icon: '🤖',
+          html: '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;padding:24px}h2{font-size:12px;font-weight:700;color:#22d3ee;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px}pre{background:#0d0d0d;border:1px solid #1f2937;border-radius:8px;padding:16px;font-size:11px;font-family:"SF Mono",monospace;color:#fde68a;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.6}</style></head><body><h2>↻ Refactoring Suggestions</h2><pre>' + json.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</pre></body></html>',
+        });
+      }
     } catch (err: any) {
       alert('Error: ' + err.message);
     }

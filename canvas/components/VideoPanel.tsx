@@ -8,6 +8,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
+import { PreviewContent } from './PanelPreview';
 
 type VideoMode = 'text-to-video' | 'image-to-video' | 'text-to-image' | 'video-to-video';
 type Provider = 'runwayml' | 'fal';
@@ -38,6 +39,7 @@ interface ProviderInfo {
 
 interface VideoPanelProps {
   onClose?: () => void;
+  onPreviewContent?: (content: PreviewContent) => void;
 }
 
 const MODES: { id: VideoMode; label: string; icon: string; desc: string }[] = [
@@ -46,7 +48,7 @@ const MODES: { id: VideoMode; label: string; icon: string; desc: string }[] = [
   { id: 'text-to-image', label: 'Text → Image', icon: '🎨', desc: 'Generate an image' },
 ];
 
-const VideoPanel: React.FC<VideoPanelProps> = ({ onClose }) => {
+const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) => {
   const [prompt, setPrompt] = useState('');
   const [mode, setMode] = useState<VideoMode>('text-to-video');
   const [provider, setProvider] = useState<Provider>('runwayml');
@@ -62,6 +64,8 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose }) => {
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const lastGenerateRef = useRef<number>(0);
+  const onPreviewContentRef = useRef(onPreviewContent);
+  onPreviewContentRef.current = onPreviewContent;
   const GENERATE_COOLDOWN_MS = 3000;
 
   // Load available providers
@@ -116,6 +120,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose }) => {
         setVideos(prev => prev.map(v =>
           v.id === videoId ? { ...v, status: 'completed', videoUrl: outputUrl, imageUrl: outputUrl } : v
         ));
+        onPreviewContentRef.current?.({ type: 'video', src: outputUrl, title: 'Generated Video', icon: '🎬' });
         // Persist to DB
         fetchWithCredentials(`/api/video/history/${videoId}`, {
           method: 'PATCH', credentials: 'include',
@@ -162,6 +167,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose }) => {
         setVideos(prev => prev.map(v =>
           v.id === videoId ? { ...v, status: 'completed', videoUrl: data.videoUrl } : v
         ));
+        onPreviewContentRef.current?.({ type: 'video', src: data.videoUrl, title: 'Generated Video', icon: '🎬' });
         fetchWithCredentials(`/api/video/history/${videoId}`, {
           method: 'PATCH', credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
@@ -267,6 +273,10 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose }) => {
 
     setVideos(prev => [newVideo, ...prev]);
     setPrompt('');
+    onPreviewContentRef.current?.({
+      type: 'html', title: 'VIDEO_GENERATION', icon: '🎬',
+      html: '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;min-height:100vh;display:flex;align-items:center;justify-content:center}.card{text-align:center;max-width:400px;padding:32px}.spinner{width:48px;height:48px;border:3px solid #1f2937;border-top-color:#a855f7;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 20px}@keyframes spin{to{transform:rotate(360deg)}}.title{font-size:16px;font-weight:700;color:#a855f7;margin-bottom:8px}.prompt{font-size:12px;color:#6b7280;margin-bottom:16px;font-style:italic;max-width:300px;line-height:1.5}.badge{background:#1f2937;border:1px solid #374151;border-radius:20px;padding:4px 16px;font-size:10px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:.1em}</style></head><body><div class="card"><div class="spinner"></div><div class="title">Generating ' + (mode === 'text-to-image' ? 'Image' : 'Video') + '...</div><div class="prompt">"' + currentPrompt.slice(0, 120) + (currentPrompt.length > 120 ? '...' : '') + '"</div><div class="badge">' + provider + ' · ' + (mode === 'text-to-image' ? 'image' : currentModel) + '</div></div></body></html>',
+    });
 
     try {
       if (provider === 'runwayml') {
@@ -327,6 +337,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose }) => {
             setVideos(prev => prev.map(v =>
               v.id === dbId ? { ...v, status: 'completed', videoUrl: data.videoUrl } : v
             ));
+            onPreviewContentRef.current?.({ type: 'video', src: data.videoUrl, title: 'Generated Video', icon: '🎬' });
             fetchWithCredentials(`/api/video/history/${dbId}`, {
               method: 'PATCH', credentials: 'include',
               headers: { 'Content-Type': 'application/json' },

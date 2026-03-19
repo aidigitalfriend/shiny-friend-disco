@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PreviewContent } from './PanelPreview';
 
 const TOOLS = [
   {
@@ -74,9 +75,10 @@ const COLOR: Record<string, string> = {
 interface CodeToolsPanelProps {
   onClose?: () => void;
   onRunTool: (message: string) => void;
+  onPreviewContent?: (c: PreviewContent) => void;
 }
 
-const CodeToolsPanel: React.FC<CodeToolsPanelProps> = ({ onClose, onRunTool }) => {
+const CodeToolsPanel: React.FC<CodeToolsPanelProps> = ({ onClose, onRunTool, onPreviewContent }) => {
   const [activeToolId, setActiveToolId] = useState<string | null>(null);
   const [values, setValues] = useState<Record<string, any>>({});
   const [checks, setChecks] = useState<Record<string, string[]>>({
@@ -89,6 +91,8 @@ const CodeToolsPanel: React.FC<CodeToolsPanelProps> = ({ onClose, onRunTool }) =
     if (!activeTool) return;
     const v = { ...values, checks: checks[activeTool.id] };
     onRunTool(activeTool.prompt(v));
+    onPreviewContent?.({ type: "html", title: "TOOL_RUN", icon: "🔧", html: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;display:flex;min-height:100vh;align-items:center;justify-content:center}</style></head><body><div style="text-align:center;max-width:380px;padding:32px"><div style="font-size:40px;margin-bottom:16px">&#x1F916;</div><div style="font-size:15px;font-weight:700;color:#22d3ee;margin-bottom:8px">Sent to AI Agent</div><div style="font-size:12px;color:#6b7280">Your tool request is being processed. The response will appear in the chat.</div></div></body></html>` });
+    onPreviewContent?.({ type: "html", title: "TOOL_RUN", icon: "🔧", html: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;display:flex;min-height:100vh;align-items:center;justify-content:center}</style></head><body><div style="text-align:center;max-width:380px;padding:32px"><div style="font-size:40px;margin-bottom:16px">&#x1F916;</div><div style="font-size:15px;font-weight:700;color:#22d3ee;margin-bottom:8px">Sent to AI Agent</div><div style="font-size:12px;color:#6b7280">Your tool request is being processed. The response will appear in the chat.</div></div></body></html>` });
     setActiveToolId(null);
     setValues({});
   };

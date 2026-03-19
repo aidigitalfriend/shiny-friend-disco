@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { PreviewContent } from './PanelPreview';
 import {
   Rocket,
   Globe,
@@ -161,6 +162,7 @@ interface DeployPanelProps {
   originalPrompt?: string;
   onDeploySuccess?: (app: DeployedApp) => void;
   onClose?: () => void;
+  onPreviewContent?: (content: PreviewContent) => void;
 }
 
 type DeployTab = 'deploy' | 'history' | 'logs' | 'env' | 'tasks';
@@ -177,6 +179,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   originalPrompt,
   onDeploySuccess,
   onClose,
+  onPreviewContent,
 }) => {
   // Provider selection
   const [selectedProvider, setSelectedProvider] = useState<CloudProvider | null>(null);
@@ -266,6 +269,10 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
     addLog(`🚀 Starting deployment to ${providerInfo?.name}...`);
     addLog(`📦 Project: ${projectName}`);
     addLog(`🔤 Language: ${language}`);
+    onPreviewContent?.({
+      type: 'html', title: 'DEPLOY_PROGRESS', icon: '🚀',
+      html: '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;min-height:100vh;display:flex;align-items:center;justify-content:center}.card{text-align:center;max-width:400px;padding:32px}.spinner{width:48px;height:48px;border:3px solid #1f2937;border-top-color:#22c55e;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 20px}@keyframes spin{to{transform:rotate(360deg)}}.title{font-size:16px;font-weight:700;color:#22c55e;margin-bottom:8px}.sub{font-size:12px;color:#6b7280}.badge{background:#1f2937;border:1px solid #374151;border-radius:20px;padding:4px 16px;font-size:10px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-top:16px;display:inline-block}</style></head><body><div class="card"><div class="spinner"></div><div class="title">Deploying to ' + (providerInfo?.name || selectedProvider) + '...</div><div class="sub">Project: ' + projectName + '</div><div class="badge">🚀 In Progress</div></div></body></html>',
+    });
 
     try {
       const envVarsObj = envVars.reduce((acc, { key, value }) => {
@@ -287,6 +294,9 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
           addLog(`✅ Deployment successful!`);
           addLog(`🌐 URL: ${result.url}`);
           setDeployResult(result);
+          if (onPreviewContent && result.url) {
+            onPreviewContent({ type: 'url', src: result.url, title: 'Deployed App', icon: '🚀' });
+          }
           if (onDeploySuccess && result.url) {
             onDeploySuccess({
               id: result.deploymentId || Date.now().toString(),
@@ -365,6 +375,9 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
           if (data.url) addLog(`🌐 URL: ${data.url}`);
           if (data.message) addLog(`💬 ${data.message}`);
           setDeployResult({ success: true, url: data.url, deploymentId: data.deploymentId, logs: deployLogs });
+          if (onPreviewContent && data.url) {
+            onPreviewContent({ type: 'url', src: data.url, title: 'Deployed App', icon: '🚀' });
+          }
           if (onDeploySuccess && data.url) {
             onDeploySuccess({
               id: data.deploymentId || Date.now().toString(),

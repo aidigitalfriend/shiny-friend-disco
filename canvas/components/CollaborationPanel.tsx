@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchWithCredentials } from '../fetchUtil';
+import { PreviewContent } from './PanelPreview';
 
 interface Collaborator {
   id: string;
@@ -18,7 +19,7 @@ interface PendingInvite {
 
 const COLORS = ['#22d3ee', '#a78bfa', '#f472b6', '#fb923c', '#34d399', '#fbbf24'];
 
-const CollaborationPanel: React.FC<{ onClose?: () => void; projectSlug?: string }> = ({ onClose, projectSlug }) => {
+const CollaborationPanel: React.FC<{ onClose?: () => void; projectSlug?: string; onPreviewContent?: (c: PreviewContent) => void }> = ({ onClose, projectSlug, onPreviewContent }) => {
   const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
   const [pendingInvites, setPendingInvites] = useState<PendingInvite[]>([]);
   const [showInvite, setShowInvite] = useState(false);
@@ -74,6 +75,12 @@ const CollaborationPanel: React.FC<{ onClose?: () => void; projectSlug?: string 
           setCollaborators(list.length > 0 ? list : [
             { id: 'self', name: 'You', email: 'you@example.com', role: 'owner', status: 'online', color: '#22d3ee' }
           ]);
+          // Show overview in preview
+          const finalList = list.length > 0 ? list : [{ id: 'self', name: 'You', email: 'you@example.com', role: 'owner', status: 'online', color: '#22d3ee' }];
+          onPreviewContent?.({
+            type: 'html', title: 'COLLABORATION', icon: '👥',
+            html: '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;padding:24px}h2{font-size:12px;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px}.list{display:flex;flex-direction:column;gap:8px}.item{background:#111;border:1px solid #1f2937;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px}.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}.name{font-size:13px;font-weight:700;color:#e5e7eb}.email{font-size:11px;color:#6b7280}.badge{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:2px 8px;border-radius:10px}.owner{background:#a78bfa18;color:#a78bfa}.editor{background:#22d3ee18;color:#22d3ee}.viewer{background:#4b556318;color:#6b7280}</style></head><body><h2>👥 Collaborators (' + finalList.length + ')</h2><div class="list">' + finalList.map(c => '<div class="item"><div class="dot" style="background:' + c.color + ';box-shadow:0 0 6px ' + c.color + '"></div><div style="flex:1"><div class="name">' + c.name + '</div><div class="email">' + c.email + '</div></div><span class="badge ' + c.role + '">' + c.role + '</span></div>').join('') + '</div></body></html>',
+          });
         }
       })
       .catch(() => {
@@ -104,6 +111,10 @@ const CollaborationPanel: React.FC<{ onClose?: () => void; projectSlug?: string 
           role: data.collaborator.role,
         }]);
         if (data.shareLink) setShareLink(data.shareLink);
+        onPreviewContent?.({
+          type: 'html', title: 'COLLABORATION', icon: '👥',
+          html: '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;min-height:100vh;display:flex;align-items:center;justify-content:center}.card{background:#111;border:1px solid #1f2937;border-radius:16px;padding:32px;max-width:400px;text-align:center}.icon{font-size:48px;margin-bottom:16px}.title{font-size:16px;font-weight:700;color:#10b981;margin-bottom:8px}.email{font-size:14px;color:#22d3ee;font-weight:600;margin-bottom:4px}.role{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.1em}</style></head><body><div class="card"><div class="icon">📧</div><div class="title">Invitation Sent!</div><div class="email">' + inviteEmail.trim() + '</div><div class="role">Invited as ' + inviteRole + '</div></div></body></html>',
+        });
       }
     } catch (err) {
       console.error('Invite failed:', err);
