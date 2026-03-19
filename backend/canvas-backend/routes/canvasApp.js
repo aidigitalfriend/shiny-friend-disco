@@ -18,6 +18,7 @@ import multer from 'multer';
 import path from 'path';
 import { ECSClient, RunTaskCommand, StopTaskCommand, DescribeTasksCommand, ListTasksCommand } from '@aws-sdk/client-ecs';
 import { uploadImage, resignUrl, deleteImage, isConfigured as isS3Configured } from '../services/imageStorage.js';
+import { ALL_TOOLS, executeTool, hasTool, getTool, getToolsByCategory } from '../services/toolsHeadquarters.js';
 
 // ── Multer: memory storage (buffer handed to S3, never written to disk) ──────
 const ASSET_MIME_WHITELIST = new Set([
@@ -1160,33 +1161,103 @@ router.post('/ai/analyze-refactoring', requireAuth, async (req, res) => {
 
 // ============================================================================
 // AGENT TOOLS — /api/agent/*
-// Used by shared/api.ts getAvailableTools() and runTool()
+// Direct tool execution + history for panel-based tool UI
 // ============================================================================
 
+// In-memory execution history (per-user, capped at 200 per user)
+const _toolHistory = new Map();
+const MAX_HISTORY_PER_USER = 200;
+
+function getUserHistory(userId) {
+    if (!_toolHistory.has(userId)) _toolHistory.set(userId, []);
+    return _toolHistory.get(userId);
+}
+
 router.get('/agent/tools', requireAuth, (req, res) => {
+    const { category } = req.query;
+    const tools = category
+        ? getToolsByCategory(category)
+        : ALL_TOOLS;
     res.json({
         success: true,
-        tools: [
-            { name: 'web_search', description: 'Search the web for information', category: 'research' },
-            { name: 'write_file', description: 'Write content to a file', category: 'filesystem' },
-            { name: 'read_file', description: 'Read a file\'s content', category: 'filesystem' },
-            { name: 'exec_command', description: 'Execute a shell command', category: 'system' },
-            { name: 'image_generate', description: 'Generate an image with DALL-E 3', category: 'image' },
-            { name: 'image_create', description: 'Create image with Sharp', category: 'image' },
-            { name: 'image_transform', description: 'Transform/resize images', category: 'image' },
-            { name: 'deploy', description: 'Deploy to hosting', category: 'deploy' },
-        ],
+        count: tools.length,
+        tools: tools.map(t => ({
+            name: t.name,
+            description: t.description,
+            parameters: t.input_schema || t.parameters,
+        })),
     });
 });
 
 router.post('/agent/run-tool', requireAuth, async (req, res) => {
+    const startTime = Date.now();
     try {
         const { tool, input } = req.body;
-        // Stub — actual tool execution is done through the canvas streaming endpoint
-        res.json({ success: true, result: `Tool "${tool}" execution would happen via the streaming agent endpoint.` });
+        if (!tool || typeof tool !== 'string') {
+            return res.status(400).json({ success: false, error: 'Missing required field: tool' });
+        }
+        if (!hasTool(tool)) {
+            return res.status(400).json({ success: false, error: `Unknown tool: ${tool}` });
+        }
+
+        const ctx = { userId: req.user.id, sessionId: req.sessionID };
+        const result = await executeTool(tool, input || {}, ctx);
+        const executionMs = Date.now() - startTime;
+
+        // Parse result
+        let parsedResult;
+        try { parsedResult = JSON.parse(result.result); } catch { parsedResult = result.result; }
+
+        // Save to history
+        const entry = {
+            id: `exec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            tool,
+            input: input || {},
+            result: parsedResult,
+            sideEffects: result.sideEffects,
+            success: !(typeof parsedResult === 'object' && parsedResult?.status === 'error'),
+            executionMs,
+            timestamp: Date.now(),
+        };
+        const history = getUserHistory(req.user.id);
+        history.unshift(entry);
+        if (history.length > MAX_HISTORY_PER_USER) history.length = MAX_HISTORY_PER_USER;
+
+        res.json({
+            success: entry.success,
+            id: entry.id,
+            tool,
+            result: parsedResult,
+            sideEffects: result.sideEffects,
+            executionMs,
+            timestamp: entry.timestamp,
+        });
     } catch (error) {
-        res.status(500).json({ success: false, error: 'Tool execution failed' });
+        console.error('[agent/run-tool] Error:', error.message);
+        res.status(500).json({ success: false, error: error.message, executionMs: Date.now() - startTime });
     }
+});
+
+router.get('/agent/tool-history', requireAuth, (req, res) => {
+    const { tool, limit = 50, offset = 0 } = req.query;
+    let history = getUserHistory(req.user.id);
+    if (tool) history = history.filter(h => h.tool === tool);
+    const total = history.length;
+    const items = history.slice(Number(offset), Number(offset) + Number(limit));
+    res.json({ success: true, total, items });
+});
+
+router.delete('/agent/tool-history/:id', requireAuth, (req, res) => {
+    const history = getUserHistory(req.user.id);
+    const idx = history.findIndex(h => h.id === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, error: 'Not found' });
+    history.splice(idx, 1);
+    res.json({ success: true });
+});
+
+router.delete('/agent/tool-history', requireAuth, (req, res) => {
+    _toolHistory.set(req.user.id, []);
+    res.json({ success: true });
 });
 
 // ============================================================================

@@ -1,185 +1,106 @@
-import React, { useState } from 'react';
+import React from 'react';
+import ToolExecutionPanel, { ToolDefinition } from './ToolExecutionPanel';
 import { PreviewContent } from './PanelPreview';
 
-const TOOLS = [
+const TOOLS: ToolDefinition[] = [
   {
     id: 'deploy_generate',
     icon: '📄',
     label: 'Generate Config',
-    desc: 'Generate Dockerfile, docker-compose.yml, GitHub Actions CI, Nginx config, PM2 ecosystem, or systemd service file.',
+    desc: 'Generate Dockerfile, docker-compose.yml, nginx.conf, CI/CD pipelines, or Kubernetes manifests.',
     color: 'cyan',
     fields: [
-      { key: 'type', type: 'select', label: 'Config Type', options: ['dockerfile','docker-compose','github-actions','nginx','pm2','systemd'], default: 'dockerfile' },
-      { key: 'app_type', type: 'select', label: 'App Type', options: ['node','nextjs','react','python','static'], default: 'node' },
-      { key: 'port', type: 'number', label: 'Port', placeholder: '3000' },
-      { key: 'name', type: 'text', label: 'App/Service Name', placeholder: 'my-app' },
+      { key: 'type', type: 'select', label: 'Config Type', options: ['dockerfile','docker-compose','nginx','github-actions','gitlab-ci','kubernetes','terraform','vercel','cloudflare'], default: 'dockerfile' },
+      { key: 'app_type', type: 'select', label: 'Application Type', options: ['node','python','go','java','rust','php','ruby','static','fullstack'], default: 'node' },
+      { key: 'port', type: 'number', label: 'Application Port', default: 3000, min: 80, max: 65535 },
+      { key: 'name', type: 'text', label: 'Service Name', placeholder: 'my-api', required: true },
+      { key: 'features', type: 'text', label: 'Features (optional)', placeholder: 'ssl, redis, postgres, monitoring' },
     ],
-    prompt: (v: any) => `Generate a ${v.type} config for a ${v.app_type} app named "${v.name || 'app'}" on port ${v.port || 3000}. Use the deploy_generate tool.`,
+    buildInput: (v) => ({ type: v.type, app_type: v.app_type, port: Number(v.port), name: v.name, features: v.features }),
   },
   {
     id: 'docker_build',
     icon: '🔨',
     label: 'Build Image',
-    desc: 'Run docker build on a Dockerfile. Optionally pass build args and disable cache.',
+    desc: 'Build a Docker image from a Dockerfile with multi-stage builds, build args, and caching.',
     color: 'blue',
     fields: [
-      { key: 'tag', type: 'text', label: 'Image Tag', placeholder: 'myapp:latest' },
-      { key: 'path', type: 'text', label: 'Build Path', placeholder: '. (current dir)' },
+      { key: 'tag', type: 'text', label: 'Image Tag', placeholder: 'myapp:latest', required: true },
+      { key: 'path', type: 'text', label: 'Build Context Path', default: '.', placeholder: '.' },
+      { key: 'dockerfile', type: 'text', label: 'Dockerfile Path', default: 'Dockerfile', placeholder: 'Dockerfile' },
+      { key: 'build_args', type: 'json', label: 'Build Args (JSON)', rows: 3, placeholder: '{"NODE_ENV":"production","VERSION":"1.0.0"}' },
+      { key: 'no_cache', type: 'checkbox', label: 'No Cache', placeholder: 'Disable build cache' },
     ],
-    prompt: (v: any) => `Build a Docker image tagged "${v.tag}" from path "${v.path || '.'}". Use the docker_build tool.`,
+    buildInput: (v) => {
+      let build_args;
+      try { build_args = v.build_args ? JSON.parse(v.build_args) : undefined; } catch { build_args = undefined; }
+      return { tag: v.tag, path: v.path, dockerfile: v.dockerfile, build_args, no_cache: !!v.no_cache };
+    },
   },
   {
     id: 'docker_run',
     icon: '▶️',
     label: 'Run Container',
-    desc: 'Start a Docker container from an image with port mappings, env vars, and volume mounts.',
+    desc: 'Start a Docker container with port mapping, volumes, environment variables, and networking.',
     color: 'emerald',
     fields: [
-      { key: 'image', type: 'text', label: 'Image', placeholder: 'myapp:latest or nginx:alpine' },
+      { key: 'image', type: 'text', label: 'Image', placeholder: 'myapp:latest or nginx:alpine', required: true },
       { key: 'name', type: 'text', label: 'Container Name', placeholder: 'my-container' },
-      { key: 'ports', type: 'text', label: 'Port Mapping', placeholder: '8080:80 (host:container)' },
+      { key: 'ports', type: 'text', label: 'Port Mapping', placeholder: '3000:3000, 5432:5432' },
+      { key: 'env', type: 'json', label: 'Environment Variables (JSON)', rows: 3, placeholder: '{"NODE_ENV":"production","DATABASE_URL":"postgres://..."}' },
+      { key: 'detach', type: 'checkbox', label: 'Run in Background', placeholder: 'Detach mode (-d)' },
     ],
-    prompt: (v: any) => `Run Docker container from image "${v.image}"${v.name ? ` named "${v.name}"` : ''}${v.ports ? ` with port mapping ${v.ports}` : ''}. Use the docker_run tool.`,
+    buildInput: (v) => {
+      let env;
+      try { env = v.env ? JSON.parse(v.env) : undefined; } catch { env = undefined; }
+      return { image: v.image, name: v.name, ports: v.ports, env, detach: !!v.detach };
+    },
   },
   {
     id: 'docker_compose',
     icon: '🎼',
     label: 'Docker Compose',
-    desc: 'Run docker compose up/down/restart/logs/ps on a project directory.',
+    desc: 'Manage multi-container applications with docker-compose up/down/build/logs.',
     color: 'violet',
     fields: [
-      { key: 'operation', type: 'select', label: 'Operation', options: ['up','down','restart','logs','ps','pull'], default: 'up' },
-      { key: 'path', type: 'text', label: 'Project Path', placeholder: '. (current dir)' },
-      { key: 'service', type: 'text', label: 'Service (optional)', placeholder: 'web, db, redis...' },
+      { key: 'operation', type: 'select', label: 'Operation', options: ['up','down','build','logs','ps','restart','exec','pull'], default: 'up' },
+      { key: 'path', type: 'text', label: 'Compose File', default: 'docker-compose.yml', placeholder: 'docker-compose.yml' },
+      { key: 'service', type: 'text', label: 'Service Name (optional)', placeholder: 'Leave empty for all services' },
+      { key: 'detach', type: 'checkbox', label: 'Detached Mode', placeholder: 'Run in background' },
     ],
-    prompt: (v: any) => `Run "docker compose ${v.operation}"${v.path ? ` in "${v.path}"` : ''}${v.service ? ` for service "${v.service}"` : ''}. Use the docker_compose tool.`,
+    buildInput: (v) => ({ operation: v.operation, path: v.path, service: v.service, detach: !!v.detach }),
   },
   {
     id: 'docker_manage',
     icon: '🗂️',
     label: 'Manage Docker',
-    desc: 'List containers/images, stop, remove, view logs, inspect, or prune system.',
+    desc: 'List, stop, remove containers, images, volumes, and networks. System prune and stats.',
     color: 'rose',
     fields: [
-      { key: 'operation', type: 'select', label: 'Operation', options: ['ps','images','stop','rm','logs','inspect','prune'], default: 'ps' },
-      { key: 'target', type: 'text', label: 'Container/Image (optional)', placeholder: 'container-name or image-id' },
+      { key: 'operation', type: 'select', label: 'Operation', options: ['ps','stop','rm','images','volumes','networks','stats','prune','inspect','logs'], default: 'ps' },
+      { key: 'target', type: 'text', label: 'Target (container/image ID)', placeholder: 'Container ID, image name, or leave empty for all' },
+      { key: 'force', type: 'checkbox', label: 'Force', placeholder: 'Force operation (no confirmation)' },
     ],
-    prompt: (v: any) => `Docker ${v.operation}${v.target ? ` on "${v.target}"` : ''}. Use the docker_manage tool.`,
+    buildInput: (v) => ({ operation: v.operation, target: v.target, force: !!v.force }),
   },
 ];
 
-const COLOR: Record<string, string> = {
-  cyan:    'text-cyan-400 border-cyan-500/30 bg-cyan-500/10',
-  blue:    'text-blue-400 border-blue-500/30 bg-blue-500/10',
-  emerald: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
-  violet:  'text-violet-400 border-violet-500/30 bg-violet-500/10',
-  rose:    'text-rose-400 border-rose-500/30 bg-rose-500/10',
-};
-
-interface DockerPanelProps {
+interface Props {
   onClose?: () => void;
   onRunTool: (message: string) => void;
   onPreviewContent?: (c: PreviewContent) => void;
 }
 
-const DockerPanel: React.FC<DockerPanelProps> = ({ onClose, onRunTool, onPreviewContent }) => {
-  const [activeToolId, setActiveToolId] = useState<string | null>(null);
-  const [values, setValues] = useState<Record<string, any>>({});
-
-  const activeTool = TOOLS.find(t => t.id === activeToolId);
-
-  const handleRun = () => {
-    if (!activeTool) return;
-    onRunTool(activeTool.prompt(values));
-    onPreviewContent?.({ type: "html", title: "TOOL_RUN", icon: "🔧", html: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;display:flex;min-height:100vh;align-items:center;justify-content:center}</style></head><body><div style="text-align:center;max-width:380px;padding:32px"><div style="font-size:40px;margin-bottom:16px">&#x1F916;</div><div style="font-size:15px;font-weight:700;color:#22d3ee;margin-bottom:8px">Sent to AI Agent</div><div style="font-size:12px;color:#6b7280">Your tool request is being processed. The response will appear in the chat.</div></div></body></html>` });
-    onPreviewContent?.({ type: "html", title: "TOOL_RUN", icon: "🔧", html: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui;display:flex;min-height:100vh;align-items:center;justify-content:center}</style></head><body><div style="text-align:center;max-width:380px;padding:32px"><div style="font-size:40px;margin-bottom:16px">&#x1F916;</div><div style="font-size:15px;font-weight:700;color:#22d3ee;margin-bottom:8px">Sent to AI Agent</div><div style="font-size:12px;color:#6b7280">Your tool request is being processed. The response will appear in the chat.</div></div></body></html>` });
-    setActiveToolId(null);
-    setValues({});
-  };
-
-  return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#111]/95">
-      <div className="px-6 py-4 flex items-center justify-between shrink-0 border-b border-gray-800/50">
-        <div>
-          <h3 className="text-xs font-bold text-cyan-400/80 uppercase tracking-widest">Docker & Deploy</h3>
-          <p className="text-[10px] text-gray-600 mt-0.5">Containers, compose & config generation</p>
-        </div>
-        {onClose && (
-          <button onClick={onClose} className="text-gray-600 hover:text-cyan-400 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        )}
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-4 pb-6 pt-4 space-y-3">
-        {!activeToolId ? (
-          TOOLS.map(tool => (
-            <button key={tool.id} onClick={() => {
-              setActiveToolId(tool.id);
-              const d: Record<string, any> = {};
-              tool.fields.forEach(f => { if ('default' in f) d[f.key] = (f as any).default; });
-              setValues(d);
-            }} className="w-full text-left p-4 bg-black/30 hover:bg-black/50 border border-gray-800 hover:border-gray-700 rounded-lg transition-all group">
-              <div className="flex items-start gap-3">
-                <span className="text-xl mt-0.5 shrink-0">{tool.icon}</span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-bold text-gray-200 group-hover:text-white transition-colors">{tool.label}</span>
-                    <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${COLOR[tool.color]}`}>{tool.id}</span>
-                  </div>
-                  <p className="text-[10px] text-gray-500 mt-1 leading-relaxed">{tool.desc}</p>
-                </div>
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-700 group-hover:text-cyan-400 transition-colors shrink-0 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-            </button>
-          ))
-        ) : (
-          <div className="space-y-4">
-            <button onClick={() => setActiveToolId(null)} className="flex items-center gap-1.5 text-[10px] text-gray-500 hover:text-cyan-400 transition-colors uppercase tracking-wider font-bold">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-              Back
-            </button>
-
-            <div className="p-4 bg-black/30 border border-gray-800 rounded-lg">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-lg">{activeTool?.icon}</span>
-                <span className="text-sm font-bold text-white">{activeTool?.label}</span>
-              </div>
-              <p className="text-[10px] text-gray-500 leading-relaxed">{activeTool?.desc}</p>
-            </div>
-
-            {activeTool?.fields.map(field => (
-              <div key={field.key}>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">{field.label}</label>
-                {(field.type === 'text' || field.type === 'number') && (
-                  <input type={field.type === 'number' ? 'number' : 'text'} placeholder={(field as any).placeholder || ''} value={values[field.key] || ''}
-                    onChange={e => setValues(p => ({ ...p, [field.key]: e.target.value }))}
-                    className="w-full bg-black/50 border border-gray-700 text-gray-300 text-xs rounded-lg px-3 py-2 focus:border-cyan-500/50 focus:outline-none" />
-                )}
-                {field.type === 'select' && (
-                  <select value={values[field.key] || ''} onChange={e => setValues(p => ({ ...p, [field.key]: e.target.value }))}
-                    className="w-full bg-black/50 border border-gray-700 text-gray-300 text-xs rounded-lg px-3 py-2 focus:border-cyan-500/50 focus:outline-none">
-                    {(field as any).options.map((o: string) => <option key={o} value={o}>{o}</option>)}
-                  </select>
-                )}
-              </div>
-            ))}
-
-            <button onClick={handleRun}
-              className="w-full py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-[10px] font-bold rounded-lg uppercase tracking-widest transition-all shadow-lg shadow-cyan-900/20">
-              🐳 Run via AI Agent
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
+const DockerPanel: React.FC<Props> = ({ onClose, onRunTool, onPreviewContent }) => (
+  <ToolExecutionPanel
+    categoryTitle="Docker & Deploy"
+    categorySubtitle="Containers, Compose & Config Generation"
+    categoryColor="sky"
+    tools={TOOLS}
+    onClose={onClose}
+    onRunTool={onRunTool}
+    onPreviewContent={onPreviewContent}
+  />
+);
 
 export default DockerPanel;
