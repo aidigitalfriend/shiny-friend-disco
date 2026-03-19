@@ -125,6 +125,10 @@ const App: React.FC = () => {
   // 🖥️ Panel Preview Content — what the preview area shows when a panel is active
   const [previewContent, setPreviewContent] = useState<PreviewContent | null>(null);
 
+  // Panels that only need the drawer (no preview window) — they get full width
+  const FULLSCREEN_PANELS = ['code-tools', 'backend-tools', 'communication', 'docker', 'video-processing', 'canvas-tools', 'image-tools', 'dev-tools', 'document-parsing', 'api-tools', 'web-tools', 'security', 'content-markdown', 'credentials'];
+  const isFullscreenPanel = activePanel ? FULLSCREEN_PANELS.includes(activePanel) : false;
+
   // 💾 PROJECT PERSISTENCE STATE
   const [projectSlug, setProjectSlug] = useState<string | null>(null);
   const [projectName, setProjectName] = useState<string>('Untitled Project');
@@ -1705,6 +1709,7 @@ const App: React.FC = () => {
         <div className={`flex-1 flex flex-col relative overflow-hidden ${isDarkMode ? 'bg-[#0a0a0a]' : 'bg-gray-50'}`} style={{ minHeight: 0 }}>
           {/* Workspace Content (Preview/Code) - Full Height */}
           <main className="flex-1 relative flex" style={{ minHeight: 0 }}>
+            {!isFullscreenPanel && (
             <div className={`flex-1 relative overflow-hidden flex flex-col ${isDarkMode ? 'bg-black/20 border-gray-800/50' : 'bg-gray-100 border-gray-200'} m-2 rounded-lg border shadow-[0_0_40px_rgba(0,0,0,0.3)]`} style={{ minHeight: 0 }}>
               {genState.isGenerating && (
                 <div className={`absolute inset-0 z-40 ${isDarkMode ? 'bg-black/90' : 'bg-white/90'} backdrop-blur-md flex flex-col items-center justify-center animate-fade-in`}>
@@ -1786,7 +1791,7 @@ const App: React.FC = () => {
                   {viewMode === ViewMode.PREVIEW ? (
                     <div className="w-full h-full flex-1" style={{ minHeight: 0 }}>
                       {/* Show PanelPreview when a feature panel is active and has content or no app loaded */}
-                      {activePanel && !['workspace', 'assistant', 'files', 'tools', 'settings', 'history'].includes(activePanel) && (previewContent || !currentApp?.code) ? (
+                      {activePanel && !isFullscreenPanel && !['workspace', 'assistant', 'files', 'tools', 'settings', 'history'].includes(activePanel) && (previewContent || !currentApp?.code) ? (
                         <PanelPreview activePanel={activePanel} previewContent={previewContent} />
                       ) : previewMode === 'browser' ? (
                         <Preview code={currentApp?.code || ''} language={currentApp?.language?.toLowerCase() || 'html'} projectFiles={projectFiles} onFilesGenerated={handlePreviewFilesGenerated} />
@@ -1843,14 +1848,15 @@ const App: React.FC = () => {
                 </div>
               </div>
             </div>
+            )}
 
             {/* 3. Right Toggleable Panels (Drawer-style) - Neural Style */}
             <div
-              className={`h-full max-h-full ${isDarkMode ? 'bg-[#111]/95 border-gray-800/50' : 'bg-white border-gray-200'} backdrop-blur-md border-l transition-all duration-300 ease-in-out flex shrink-0 shadow-2xl ${activePanel ? 'w-80' : 'w-0 border-l-0 opacity-0'
+              className={`h-full max-h-full ${isDarkMode ? 'bg-[#111]/95 border-gray-800/50' : 'bg-white border-gray-200'} backdrop-blur-md border-l transition-all duration-300 ease-in-out flex shrink-0 shadow-2xl ${!activePanel ? 'w-0 border-l-0 opacity-0' : isFullscreenPanel ? 'flex-1' : 'w-80'
                 }`}
               style={{ height: 'calc(100% - 32px)', maxHeight: 'calc(100vh - 32px)' }}
             >
-              <div className="w-80 flex flex-col" style={{ height: '100%', maxHeight: '100%', overflow: 'hidden', paddingBottom: '0' }}>
+              <div className={`${isFullscreenPanel ? 'w-full' : 'w-80'} flex flex-col`} style={{ height: '100%', maxHeight: '100%', overflow: 'hidden', paddingBottom: '0' }}>
                 {/* Plan gate — redirect to central pricing page */}
                 {!hasPlan ? (
                   <div className="h-full flex flex-col items-center justify-center px-6 py-8 text-center bg-[#111]/98 backdrop-blur-xl">
