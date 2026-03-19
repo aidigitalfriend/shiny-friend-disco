@@ -18,6 +18,9 @@ import {
   Columns,
   ChevronDown,
   Settings,
+  Copy,
+  Check,
+  Download,
 } from 'lucide-react';
 import { Tooltip } from '../shared/Tooltip';
 
@@ -43,6 +46,8 @@ interface PreviewToolbarProps {
   showNetwork: boolean;
   onToggleNetwork: () => void;
   onFullscreen?: () => void;
+  onCopy?: () => void;
+  onDownload?: () => void;
   isLoading?: boolean;
   navOpen?: boolean;
   // Language selector
@@ -74,6 +79,8 @@ const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   showNetwork,
   onToggleNetwork,
   onFullscreen,
+  onCopy,
+  onDownload,
   isLoading = false,
   navOpen = false,
   currentLanguage,
@@ -84,8 +91,15 @@ const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
   onSetEditorMode,
   onOpenSettings,
 }) => {
+  const [copied, setCopied] = React.useState(false);
   const isPreviewMode = viewMode === 'desktop' || viewMode === 'tablet' || viewMode === 'mobile';
   const currentLang = languages.find((l) => l.id === currentLanguage);
+
+  const handleCopy = () => {
+    onCopy?.();
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <div
@@ -246,6 +260,28 @@ const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
             <Wifi className="w-3.5 h-3.5" />
           </button>
         </Tooltip>
+
+        {onCopy && (
+          <Tooltip content={copied ? 'Copied!' : 'Copy Code'}>
+            <button
+              onClick={handleCopy}
+              className="p-1.5 text-gray-500 hover:text-gray-300 transition-colors"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          </Tooltip>
+        )}
+
+        {onDownload && (
+          <Tooltip content="Download">
+            <button
+              onClick={onDownload}
+              className="p-1.5 text-gray-500 hover:text-gray-300 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+            </button>
+          </Tooltip>
+        )}
 
         {onOpenExternal && (
           <Tooltip content="Open in New Tab">

@@ -3,27 +3,15 @@
  * Supports multiple view modes: Desktop, Tablet, Mobile, Split
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import {
   SandpackProvider,
   SandpackPreview as SandpackPreviewPane,
   SandpackCodeEditor,
   SandpackLayout,
-  useSandpack,
 } from '@codesandbox/sandpack-react';
 import { atomDark } from '@codesandbox/sandpack-themes';
 import {
-  Monitor,
-  Tablet,
-  Smartphone,
-  Code,
-  Columns,
-  RefreshCw,
-  ExternalLink,
-  Download,
-  Copy,
-  Check,
-  Maximize2,
   Sparkles,
 } from 'lucide-react';
 
@@ -44,20 +32,7 @@ const DEVICE_SIZES = {
   mobile: { width: '375px', height: '812px' },
 };
 
-// Refresh button component that uses Sandpack context
-const RefreshButton: React.FC = () => {
-  const { dispatch } = useSandpack();
-  
-  return (
-    <button
-      onClick={() => dispatch({ type: 'refresh' })}
-      className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-      title="Refresh preview"
-    >
-      <RefreshCw className="w-4 h-4" />
-    </button>
-  );
-};
+
 
 // Convert HTML to Sandpack-compatible format
 function htmlToSandpackFiles(code: string) {
@@ -102,8 +77,6 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   onViewModeChange,
   onCodeChange,
 }) => {
-  const [copied, setCopied] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Determine template and files based on language
   const getTemplateConfig = useCallback(() => {
@@ -129,28 +102,6 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   }, [code, language]);
 
   const { template, files } = getTemplateConfig();
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleExport = () => {
-    // Export to CodeSandbox
-    const parameters = btoa(JSON.stringify({ files }));
-    window.open(`https://codesandbox.io/api/v1/sandboxes/define?parameters=${parameters}`, '_blank');
-  };
-
-  const handleDownload = () => {
-    const blob = new Blob([code], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = language === 'html' ? 'index.html' : 'App.tsx';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   // Empty state — animated welcome with guidance
   if (!code) {
@@ -247,67 +198,7 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
         ],
       }}
     >
-      <div className={`flex flex-col h-full bg-canvas-darker ${isFullscreen ? 'fixed inset-0 z-50' : ''}`}>
-        {/* Toolbar */}
-        <div className="flex items-center justify-between px-4 py-2 bg-canvas-card border-b border-canvas-border">
-          {/* View Mode Buttons */}
-          <div className="flex items-center gap-1 p-1 bg-canvas-darker rounded-lg">
-            {[
-              { mode: 'desktop' as ViewMode, icon: Monitor, label: 'Desktop' },
-              { mode: 'tablet' as ViewMode, icon: Tablet, label: 'Tablet' },
-              { mode: 'mobile' as ViewMode, icon: Smartphone, label: 'Mobile' },
-              { mode: 'code' as ViewMode, icon: Code, label: 'Code' },
-              { mode: 'split' as ViewMode, icon: Columns, label: 'Split' },
-            ].map(({ mode, icon: Icon, label }) => (
-              <button
-                key={mode}
-                onClick={() => onViewModeChange?.(mode)}
-                className={`p-2 rounded-md transition-all ${
-                  viewMode === mode
-                    ? 'bg-canvas-accent text-white'
-                    : 'text-gray-400 hover:text-white hover:bg-white/5'
-                }`}
-                title={label}
-              >
-                <Icon className="w-4 h-4" />
-              </button>
-            ))}
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center gap-2 text-gray-400">
-            <RefreshButton />
-            <button
-              onClick={handleCopy}
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-              title="Copy code"
-            >
-              {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
-            </button>
-            <button
-              onClick={handleDownload}
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-              title="Download"
-            >
-              <Download className="w-4 h-4" />
-            </button>
-            <button
-              onClick={handleExport}
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-              title="Open in CodeSandbox"
-            >
-              <ExternalLink className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-              title="Fullscreen"
-            >
-              <Maximize2 className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
+      <div className="flex flex-col h-full bg-canvas-darker">
         {/* Preview Area */}
         <div className="flex-1 overflow-hidden">
           {viewMode === 'code' ? (

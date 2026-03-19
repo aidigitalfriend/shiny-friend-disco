@@ -3106,6 +3106,20 @@ const App: React.FC = () => {
                   onViewModeChange={setViewMode}
                   onSetEditorMode={setEditorMode}
                   onOpenSettings={() => setShowAppSettings(true)}
+                  onCopy={() => {
+                    if (currentApp?.code) navigator.clipboard.writeText(currentApp.code);
+                  }}
+                  onDownload={() => {
+                    if (currentApp?.code) {
+                      const blob = new Blob([currentApp.code], { type: 'text/html' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = ['react', 'nextjs'].includes(currentLanguage) ? 'App.tsx' : 'index.html';
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }
+                  }}
                 />}
 
                 {/* Preview — full screen */}
