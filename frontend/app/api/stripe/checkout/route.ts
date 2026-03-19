@@ -1,15 +1,17 @@
 export const dynamic = 'force-dynamic';
 
 import { NextRequest, NextResponse } from 'next/server';
-import { createCheckoutSession } from '../../../../lib/stripe-client';
 import {
   verifyRequest,
   unauthorizedResponse,
 } from '../../../../lib/validateAuth';
 
-// Use chat backend for subscription routes (port 3008 in production)
-const BACKEND_BASE = process.env.CHAT_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+// All checkout sessions are created by universal-chat-backend (port 3008)
+const BACKEND_URL = process.env.CHAT_BACKEND_URL || 'http://127.0.0.1:3008';
 
+/**
+ * Proxy to universal-chat-backend for Stripe checkout session creation
+ */
 export async function POST(request: NextRequest) {
   try {
     // Require authentication
@@ -17,117 +19,29 @@ export async function POST(request: NextRequest) {
     if (!authResult.ok) return unauthorizedResponse(authResult.error);
 
     const body = await request.json();
-    const { agentId, agentName, plan, userId, userEmail } = body;
 
-    // Validate required fields
-    if (!agentId || !agentName || !plan || !userId || !userEmail) {
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            'Missing required fields: agentId, agentName, plan, userId, userEmail',
+    const backendResponse = await fetch(
+      `${BACKEND_URL}/api/stripe/checkout`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          cookie: request.headers.get('cookie') || '',
         },
-        { status: 400 }
-      );
-    }
+        body: JSON.stringify(body),
+        cache: 'no-store',
+      }
+    );
 
-    // Validate plan type
-    if (!['daily', 'weekly', 'monthly', 'yearly'].includes(plan)) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Invalid plan. Must be daily, weekly, monthly, or yearly',
-        },
-        { status: 400 }
-      );
-    }
+    const data = await backendResponse.json();
 
-    // ✅ CRITICAL: Check if user already has active subscription for this agent
-    // Normalize canvas-studio → gencraft-pro (canonical ID for the same product)
-    const checkAgentId = agentId === 'canvas-studio' ? 'gencraft-pro' : agentId;
-
-    const checkSubscription = async (id: string) => {
-      const res = await fetch(
-        `${BACKEND_BASE}/api/agent/subscriptions/check/${userId}/${id}`,
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            cookie: request.headers.get('cookie') || '',
-          },
-          cache: 'no-store',
-        }
-      );
-      if (!res.ok) return null;
-      return res.json();
-    };
-
-    const checkData = await checkSubscription(checkAgentId);
-    const activeSub = (checkData && (checkData.hasAccess || checkData.hasActiveSubscription))
-      ? checkData.subscription : null;
-
-    if (activeSub) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `You already have an active ${activeSub.plan} subscription for ${agentName}`,
-          alreadySubscribed: true,
-          existingSubscription: {
-            plan: activeSub.plan,
-            expiryDate: activeSub.expiryDate,
-            daysRemaining: activeSub.daysRemaining,
-          },
-        },
-        { status: 400 }
-      );
-    }
-
-    // Build success and cancel URLs
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://onelastai.co';
-
-    let successUrl: string;
-    let cancelUrl: string;
-
-    if (agentId === 'gencraft-pro') {
-      // GenCraft Pro redirects to pricing success page
-      successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
-      cancelUrl = `${baseUrl}/overview/pricing?cancelled=true`;
-    } else if (agentId === 'canvas') {
-      // Canvas redirects to canvas pricing page on cancel
-      successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
-      cancelUrl = `${baseUrl}/overview/canvas-pricing?cancelled=true`;
-    } else {
-      // Standard agent subscription redirects
-      successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
-      cancelUrl = `${baseUrl}/subscribe?agent=${encodeURIComponent(agentName)}&slug=${agentId}&plan=${plan}&cancelled=true`;
-    }
-
-    // Create Stripe checkout session
-    console.log('[Stripe Checkout] Creating session:', { agentId, agentName, plan, userId, userEmail });
-    const session = await createCheckoutSession({
-      agentId,
-      agentName,
-      plan,
-      userId,
-      userEmail,
-      successUrl,
-      cancelUrl,
-    });
-
-    return NextResponse.json({
-      success: true,
-      url: session.url,
-      sessionId: session.id,
-    });
+    return NextResponse.json(data, { status: backendResponse.status });
   } catch (error) {
-    console.error('Checkout session creation error:', error);
+    console.error('❌ Checkout proxy error:', error);
     return NextResponse.json(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : 'Failed to create checkout session',
+        error: error instanceof Error ? error.message : 'fetch failed',
       },
       { status: 500 }
     );
