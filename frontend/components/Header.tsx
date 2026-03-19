@@ -69,14 +69,14 @@ export default function Header() {
       <div className="fixed top-3 left-3 z-[80]">
         <Link
           href="/"
-          className="w-12 h-12 rounded-xl flex items-center justify-center bg-[#111]/90 backdrop-blur-md border border-white/[0.08] shadow-lg shadow-black/20 hover:scale-105 transition-all duration-300 group"
+          className="w-11 h-11 rounded-xl flex items-center justify-center hover:scale-110 transition-all duration-300"
         >
           <Image
             src="/images/logos/company-logo.png"
             alt="One Last AI"
-            width={28}
-            height={28}
-            className="w-7 h-7 object-contain rounded-md"
+            width={36}
+            height={36}
+            className="w-9 h-9 object-contain rounded-lg"
           />
         </Link>
       </div>
@@ -86,11 +86,7 @@ export default function Header() {
         {/* Theme Toggle */}
         <button
           onClick={toggleTheme}
-          className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 ${
-            isDark
-              ? 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:scale-105 shadow-lg shadow-black/20'
-              : 'bg-white/90 backdrop-blur-md border border-neural-200 hover:scale-105 shadow-lg'
-          }`}
+          className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 hover:scale-105 transition-all duration-300 shadow-sm"
           title={isDark ? 'Light Mode' : 'Dark Mode'}
           aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
@@ -102,7 +98,7 @@ export default function Header() {
           state.isAuthenticated ? (
             <Link
               href="/dashboard/overview"
-              className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:scale-105 transition-all duration-300 shadow-lg shadow-black/20"
+              className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 hover:scale-105 transition-all duration-300 shadow-sm"
               title="Dashboard"
             >
               <span className="text-base">📋</span>
@@ -110,7 +106,7 @@ export default function Header() {
           ) : (
             <Link
               href="/auth/signup"
-              className="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-violet-500 to-cyan-500 hover:scale-105 transition-all duration-300 shadow-lg shadow-violet-500/25"
+              className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/15 backdrop-blur-md border border-white/25 hover:bg-white/25 hover:scale-105 transition-all duration-300 shadow-sm"
               title="Sign Up"
             >
               <span className="text-base">✨</span>
@@ -121,16 +117,16 @@ export default function Header() {
         {/* Menu Toggle Button */}
         <button
           onClick={() => setToolbarOpen(!toolbarOpen)}
-          className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg ${
+          className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 shadow-sm ${
             toolbarOpen
-              ? 'bg-gradient-to-br from-violet-500 to-cyan-500 shadow-violet-500/25 scale-95'
-              : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] shadow-black/20 hover:scale-105'
+              ? 'bg-white/25 backdrop-blur-md border border-white/30 scale-95'
+              : 'bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 hover:scale-105'
           }`}
           aria-label="Toggle navigation menu"
         >
           <svg
-            className={`w-[18px] h-[18px] transition-all duration-300 ${
-              toolbarOpen ? 'text-white rotate-180' : isDark ? 'text-cyan-400' : 'text-violet-500'
+            className={`w-[18px] h-[18px] transition-all duration-300 text-white ${
+              toolbarOpen ? 'rotate-90' : ''
             }`}
             fill="none"
             stroke="currentColor"
@@ -148,19 +144,19 @@ export default function Header() {
 
       {/* Toolbar Drawer — slides right-to-left across the top */}
       <div
-        className={`fixed top-3 left-[68px] right-[180px] h-12 z-[70] transition-all duration-400 ease-in-out ${
+        className={`fixed top-3 left-[56px] right-[148px] h-12 z-[70] transition-all duration-400 ease-in-out ${
           toolbarOpen
             ? 'opacity-100 translate-x-0'
             : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
-        <div className="h-full rounded-xl bg-[#111]/90 backdrop-blur-xl border border-white/[0.08] shadow-2xl shadow-black/30 flex items-center px-2 gap-1 overflow-x-auto scrollbar-hide">
+        <div className="h-full rounded-xl bg-gradient-to-r from-[#1a1a2e]/90 via-[#16213e]/90 to-[#0f3460]/90 backdrop-blur-xl border border-white/15 shadow-xl shadow-blue-900/20 flex items-center px-2 gap-1 overflow-x-auto scrollbar-hide">
           {navigation.map((item) => {
             const isActive = pathname === item.href || pathname?.startsWith(item.href + '/');
-            const cls = `shrink-0 px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-all duration-200 ${
+            const cls = `shrink-0 px-3 py-1.5 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-all duration-200 ${
               isActive
-                ? 'bg-gradient-to-r from-violet-500/20 to-cyan-500/15 text-cyan-400 ring-1 ring-cyan-500/20'
-                : 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
+                ? 'bg-cyan-400/20 text-cyan-300 ring-1 ring-cyan-400/30'
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
             }`;
 
             return item.external ? (
@@ -187,14 +183,14 @@ export default function Header() {
           })}
 
           {/* Separator */}
-          <div className="shrink-0 w-px h-5 bg-white/[0.08] mx-1" />
+          <div className="shrink-0 w-px h-5 bg-white/15 mx-1" />
 
           {/* Auth items in toolbar */}
           {!state.isLoading && (
             state.isAuthenticated ? (
               <button
                 onClick={handleLogout}
-                className="shrink-0 px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap text-red-400/80 hover:text-red-400 hover:bg-red-500/10 transition-all duration-200"
+                className="shrink-0 px-3 py-1.5 rounded-lg text-[13px] font-semibold whitespace-nowrap text-red-300 hover:text-red-200 hover:bg-red-400/15 transition-all duration-200"
               >
                 Logout
               </button>
