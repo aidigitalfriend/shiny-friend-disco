@@ -212,20 +212,12 @@ export default function Header() {
                   </button>
                 </>
               ) : (
-                <>
-                  <Link
-                    href="/auth/login"
-                    className="px-3 py-1.5 text-[13px] font-medium text-white/60 hover:text-white rounded-lg hover:bg-white/[0.06] transition-all duration-200"
-                  >
-                    Login
-                  </Link>
                   <Link
                     href="/auth/signup"
                     className="px-3.5 py-1.5 text-[13px] font-semibold text-white bg-gradient-to-r from-violet-500 to-cyan-500 rounded-lg hover:shadow-lg hover:shadow-violet-500/25 hover:scale-[1.02] transition-all duration-300"
                   >
                     Sign Up
                   </Link>
-                </>
               )
             )}
           </div>
@@ -305,22 +297,13 @@ export default function Header() {
                     </button>
                   </>
                 ) : (
-                  <div className="flex gap-2 pt-1">
-                    <Link
-                      href="/auth/login"
-                      className="flex-1 text-center px-4 py-2.5 rounded-xl text-sm font-medium text-white/70 border border-white/[0.08] hover:bg-white/[0.05] transition-all"
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      Login
-                    </Link>
-                    <Link
-                      href="/auth/signup"
-                      className="flex-1 text-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-500 to-cyan-500 hover:shadow-lg hover:shadow-violet-500/25 transition-all"
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      Sign Up
-                    </Link>
-                  </div>
+                  <Link
+                    href="/auth/signup"
+                    className="block text-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-500 to-cyan-500 hover:shadow-lg hover:shadow-violet-500/25 transition-all mt-1"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Sign Up
+                  </Link>
                 )
               )}
             </div>
