@@ -946,6 +946,113 @@ You are a video creation assistant with access to the generate_video tool (Runwa
           }
         }
 
+        // ═══════════════════════════════════════════════════════════════════
+        // Helper: Build geo_data for Map Panel on frontend (separate from web_data)
+        const GEO_TOOLS = new Set(['geo_geocode', 'geo_route', 'geo_distance', 'geo_search', 'geo_fence', 'geo_timezone', 'geo_elevation', 'geo_ip', 'geo_cluster', 'geo_transform']);
+        function buildGeoData(toolName, toolArgs, toolResult) {
+          if (!GEO_TOOLS.has(toolName) || !toolResult.success) return undefined;
+          try {
+            const d = toolResult.data;
+            const locations = [];
+            let route = undefined;
+            let type = 'location';
+            let title = toolName;
+
+            // geo_geocode — single or batch locations
+            if (toolName === 'geo_geocode') {
+              title = toolArgs?.address || 'Geocode';
+              if (d.lat !== undefined && d.lng !== undefined) {
+                locations.push({ lat: d.lat, lng: d.lng, name: d.address || toolArgs?.address, address: d.formattedAddress || d.address || toolArgs?.address, placeId: d.placeId });
+              }
+              if (d.results && Array.isArray(d.results)) {
+                for (const r of d.results) {
+                  if (r.lat !== undefined && r.lng !== undefined) {
+                    locations.push({ lat: r.lat, lng: r.lng, name: r.address || r.formattedAddress, address: r.formattedAddress || r.address, placeId: r.placeId });
+                  }
+                }
+              }
+            }
+
+            // geo_route — directions with origin/destination
+            if (toolName === 'geo_route') {
+              type = 'route';
+              title = 'Route';
+              const orig = toolArgs?.origin || {};
+              const dest = toolArgs?.destination || {};
+              if (orig.lat && orig.lng) locations.push({ lat: orig.lat, lng: orig.lng, name: orig.address || 'Origin' });
+              if (dest.lat && dest.lng) locations.push({ lat: dest.lat, lng: dest.lng, name: dest.address || 'Destination' });
+              route = {
+                distance: d.distance || 'N/A',
+                duration: d.duration || 'N/A',
+                steps: d.steps || [],
+                origin: { lat: orig.lat, lng: orig.lng, name: orig.address || 'Origin', address: orig.address },
+                destination: { lat: dest.lat, lng: dest.lng, name: dest.address || 'Destination', address: dest.address },
+                waypoints: (toolArgs?.waypoints || []).filter(w => w.lat && w.lng),
+                mode: toolArgs?.mode || 'driving',
+              };
+            }
+
+            // geo_search — nearby places
+            if (toolName === 'geo_search') {
+              type = 'places';
+              title = toolArgs?.query || toolArgs?.category || 'Places';
+              if (d.places && Array.isArray(d.places)) {
+                for (const p of d.places) {
+                  if (p.lat !== undefined && p.lng !== undefined) {
+                    locations.push({ lat: p.lat, lng: p.lng, name: p.name, type: p.type || toolArgs?.category, placeId: p.placeId });
+                  }
+                }
+              }
+              // Also add the search center if provided
+              if (toolArgs?.location?.lat && toolArgs?.location?.lng && locations.length === 0) {
+                locations.push({ lat: toolArgs.location.lat, lng: toolArgs.location.lng, name: 'Search center' });
+              }
+            }
+
+            // geo_distance — show the two points
+            if (toolName === 'geo_distance') {
+              title = `Distance: ${d.distance || 'N/A'} ${d.unit || 'km'}`;
+              if (toolArgs?.point1?.lat && toolArgs?.point1?.lng) locations.push({ lat: toolArgs.point1.lat, lng: toolArgs.point1.lng, name: 'Point A' });
+              if (toolArgs?.point2?.lat && toolArgs?.point2?.lng) locations.push({ lat: toolArgs.point2.lat, lng: toolArgs.point2.lng, name: 'Point B' });
+            }
+
+            // geo_fence — show the fence center/vertices
+            if (toolName === 'geo_fence') {
+              title = d.name || toolArgs?.name || 'Geofence';
+              if (d.center?.lat && d.center?.lng) locations.push({ lat: d.center.lat, lng: d.center.lng, name: d.name || 'Fence center' });
+              if (toolArgs?.center?.lat && toolArgs?.center?.lng && locations.length === 0) {
+                locations.push({ lat: toolArgs.center.lat, lng: toolArgs.center.lng, name: toolArgs.name || 'Fence' });
+              }
+            }
+
+            // geo_ip — show IP location
+            if (toolName === 'geo_ip') {
+              title = toolArgs?.ip || 'IP Location';
+              if (d.lat !== undefined && d.lng !== undefined) {
+                locations.push({ lat: d.lat, lng: d.lng, name: d.city || d.region || toolArgs?.ip, address: [d.city, d.region, d.country].filter(Boolean).join(', ') });
+              }
+            }
+
+            // geo_elevation — show the point
+            if (toolName === 'geo_elevation') {
+              title = `Elevation: ${d.elevation || 'N/A'}m`;
+              if (toolArgs?.lat !== undefined && toolArgs?.lng !== undefined) {
+                locations.push({ lat: toolArgs.lat, lng: toolArgs.lng, name: `Elevation: ${d.elevation || '?'}m` });
+              }
+            }
+
+            // If no locations extracted, skip
+            if (locations.length === 0) return undefined;
+
+            const rawData = typeof d === 'string' ? d : JSON.stringify(d, null, 2);
+
+            return { type, title, locations, route, rawData: rawData.substring(0, 15000), tool: toolName };
+          } catch (e) {
+            console.warn('[buildGeoData] Failed to extract geo data:', e.message);
+            return undefined;
+          }
+        }
+
         // CASCADE EXECUTION — Never fail, exhaust ALL providers
         // With tool calling loop: model calls tools → backend executes → results fed back
         // ═══════════════════════════════════════════════════════════════════
@@ -1128,10 +1235,11 @@ You are a video creation assistant with access to the generate_video tool (Runwa
                           ? toolResult.data
                           : JSON.stringify(toolResult.data, null, 2)
                         : `Error: ${toolResult.error}`;
-                      // Emit structured tool_result event to frontend — include file_data for file ops + web_data for research panel
+                      // Emit structured tool_result event to frontend — include file_data for file ops + web_data for research panel + geo_data for map panel
                       const fileDataOAI = buildFileData(tc.name, tc.input, toolResult);
                       const webDataOAI = buildWebData(tc.name, tc.input, toolResult);
-                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}), ...(webDataOAI ? { web_data: webDataOAI } : {}) })}
+                      const geoDataOAI = buildGeoData(tc.name, tc.input, toolResult);
+                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}), ...(webDataOAI ? { web_data: webDataOAI } : {}), ...(geoDataOAI ? { geo_data: geoDataOAI } : {}) })}
 
 `);
                       // Track consecutive tool failures

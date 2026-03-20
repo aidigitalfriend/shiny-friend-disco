@@ -55,6 +55,7 @@ import { FormattedTime } from '@/components/FormattedDateTime';
 import { FileOperationsPanel, detectLanguage } from './FilePreviewPanel';
 import type { FileOperation } from './FilePreviewPanel';
 import type { ResearchTab } from './ResearchPanel';
+import type { MapTab } from './MapPanel';
 
 interface MessageAttachment {
   name: string;
@@ -677,6 +678,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [researchPanelOpen, setResearchPanelOpen] = useState(false);
   const [researchTabs, setResearchTabs] = useState<ResearchTab[]>([]);
   const [activeResearchTabId, setActiveResearchTabId] = useState<string | null>(null);
+
+  // Map Panel — agent-controlled (auto-opens when agent uses geo tools)
+  const [mapPanelOpen, setMapPanelOpen] = useState(false);
+  const [mapTabs, setMapTabs] = useState<MapTab[]>([]);
+  const [activeMapTabId, setActiveMapTabId] = useState<string | null>(null);
 
   // Memory settings — loaded from DB only (no localStorage)
   const [memorySettings, setMemorySettings] = useState<MemorySettings>({
@@ -1495,6 +1501,45 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       return updated;
     });
   }, [activeResearchTabId]);
+
+  // ─── Map Panel Handlers ────────────────────────────────────────
+  const handleGeoData = useCallback((geoData: { type: string; title: string; locations: any[]; route?: any; rawData?: string; tool: string }) => {
+    const tabId = `map-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newTab: MapTab = {
+      id: tabId,
+      type: geoData.type as MapTab['type'],
+      title: geoData.title || 'Map',
+      locations: geoData.locations || [],
+      route: geoData.route,
+      rawData: geoData.rawData,
+      toolName: geoData.tool,
+      timestamp: new Date(),
+    };
+    setMapTabs(prev => [...prev, newTab]);
+    setActiveMapTabId(tabId);
+    setMapPanelOpen(true);
+  }, []);
+
+  const handleCloseMapPanel = useCallback(() => {
+    setMapPanelOpen(false);
+  }, []);
+
+  const handleSelectMapTab = useCallback((id: string) => {
+    setActiveMapTabId(id);
+  }, []);
+
+  const handleCloseMapTab = useCallback((id: string) => {
+    setMapTabs(prev => {
+      const updated = prev.filter(t => t.id !== id);
+      if (updated.length === 0) {
+        setMapPanelOpen(false);
+        setActiveMapTabId(null);
+      } else if (activeMapTabId === id) {
+        setActiveMapTabId(updated[updated.length - 1].id);
+      }
+      return updated;
+    });
+  }, [activeMapTabId]);
 
   // Handlers
   const handleNewSession = useCallback(async () => {
@@ -3026,6 +3071,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     handleWebData(data.web_data);
                   }
 
+                  // Auto-open Map Panel for geo tools
+                  if (data.geo_data && data.success) {
+                    handleGeoData(data.geo_data);
+                  }
+
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === sessionIdToUse
@@ -3095,6 +3145,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             // Also handle web_data in remaining buffer
             if (data.event === 'tool_result' && data.web_data && data.success) {
               handleWebData(data.web_data);
+            }
+            // Also handle geo_data in remaining buffer
+            if (data.event === 'tool_result' && data.geo_data && data.success) {
+              handleGeoData(data.geo_data);
             }
           } catch {
             // Skip invalid remaining buffer
@@ -3338,6 +3392,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       onCloseResearchPanel={handleCloseResearchPanel}
       onSelectResearchTab={handleSelectResearchTab}
       onCloseResearchTab={handleCloseResearchTab}
+      mapPanelOpen={mapPanelOpen}
+      mapTabs={mapTabs}
+      activeMapTabId={activeMapTabId}
+      onCloseMapPanel={handleCloseMapPanel}
+      onSelectMapTab={handleSelectMapTab}
+      onCloseMapTab={handleCloseMapTab}
     >
       <div className="flex flex-col h-full">
         {/* Pinned & Saved Messages Panel */}

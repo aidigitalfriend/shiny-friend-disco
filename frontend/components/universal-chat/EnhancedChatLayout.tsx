@@ -15,6 +15,8 @@ import ChatSettingsPanel, { AgentSettings } from './ChatSettingsPanel';
 import ChatRightPanel from './ChatRightPanel';
 import ResearchPanel from './ResearchPanel';
 import type { ResearchTab } from './ResearchPanel';
+import MapPanel from './MapPanel';
+import type { MapTab } from './MapPanel';
 
 import { ThemeProvider, useChatTheme, ChatTheme } from './ThemeContext';
 
@@ -55,6 +57,13 @@ interface EnhancedChatLayoutProps {
   onCloseResearchPanel?: () => void;
   onSelectResearchTab?: (id: string) => void;
   onCloseResearchTab?: (id: string) => void;
+  // Map Panel (agent-controlled — separate from Research Panel)
+  mapPanelOpen?: boolean;
+  mapTabs?: MapTab[];
+  activeMapTabId?: string | null;
+  onCloseMapPanel?: () => void;
+  onSelectMapTab?: (id: string) => void;
+  onCloseMapTab?: (id: string) => void;
 }
 
 // Inner component that uses the theme context
@@ -82,6 +91,12 @@ function EnhancedChatLayoutContent({
   onCloseResearchPanel,
   onSelectResearchTab,
   onCloseResearchTab,
+  mapPanelOpen = false,
+  mapTabs = [],
+  activeMapTabId = null,
+  onCloseMapPanel,
+  onSelectMapTab,
+  onCloseMapTab,
 }: EnhancedChatLayoutProps) {
   // Use theme from context
   const { theme, toggleTheme, themeContainerRef } = useChatTheme();
@@ -317,6 +332,18 @@ function EnhancedChatLayoutContent({
             onClose={onCloseResearchPanel ?? (() => {})}
             onSelectTab={onSelectResearchTab ?? (() => {})}
             onCloseTab={onCloseResearchTab ?? (() => {})}
+          />
+        )}
+
+        {/* Map Panel — Agent-controlled, slides in from right (separate from Research Panel) */}
+        {mapPanelOpen && mapTabs.length > 0 && !isMobile && (
+          <MapPanel
+            isOpen={mapPanelOpen}
+            tabs={mapTabs}
+            activeTabId={activeMapTabId ?? mapTabs[0]?.id ?? null}
+            onClose={onCloseMapPanel ?? (() => {})}
+            onSelectTab={onSelectMapTab ?? (() => {})}
+            onCloseTab={onCloseMapTab ?? (() => {})}
           />
         )}
 
