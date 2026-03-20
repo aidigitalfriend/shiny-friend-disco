@@ -13,6 +13,8 @@ import Image from 'next/image';
 import ChatSessionSidebar from './ChatSessionSidebar';
 import ChatSettingsPanel, { AgentSettings } from './ChatSettingsPanel';
 import ChatRightPanel from './ChatRightPanel';
+import ResearchPanel from './ResearchPanel';
+import type { ResearchTab } from './ResearchPanel';
 
 import { ThemeProvider, useChatTheme, ChatTheme } from './ThemeContext';
 
@@ -46,6 +48,13 @@ interface EnhancedChatLayoutProps {
   showSidebar?: boolean;
   showThemeToggle?: boolean;
   externalUrl?: string;
+  // Research Panel (agent-controlled)
+  researchPanelOpen?: boolean;
+  researchTabs?: ResearchTab[];
+  activeResearchTabId?: string | null;
+  onCloseResearchPanel?: () => void;
+  onSelectResearchTab?: (id: string) => void;
+  onCloseResearchTab?: (id: string) => void;
 }
 
 // Inner component that uses the theme context
@@ -67,6 +76,12 @@ function EnhancedChatLayoutContent({
   showSidebar = true,
   showThemeToggle = true,
   externalUrl,
+  researchPanelOpen = false,
+  researchTabs = [],
+  activeResearchTabId = null,
+  onCloseResearchPanel,
+  onSelectResearchTab,
+  onCloseResearchTab,
 }: EnhancedChatLayoutProps) {
   // Use theme from context
   const { theme, toggleTheme, themeContainerRef } = useChatTheme();
@@ -292,6 +307,18 @@ function EnhancedChatLayoutContent({
             {children}
           </div>
         </div>
+
+        {/* Research Panel — Agent-controlled, slides in from right */}
+        {researchPanelOpen && researchTabs.length > 0 && !isMobile && (
+          <ResearchPanel
+            isOpen={researchPanelOpen}
+            tabs={researchTabs}
+            activeTabId={activeResearchTabId ?? researchTabs[0]?.id ?? null}
+            onClose={onCloseResearchPanel ?? (() => {})}
+            onSelectTab={onSelectResearchTab ?? (() => {})}
+            onCloseTab={onCloseResearchTab ?? (() => {})}
+          />
+        )}
 
         {/* Right Sidebar Panel - mirrors left panel */}
         <div className="hidden md:block">

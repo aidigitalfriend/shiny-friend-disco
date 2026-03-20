@@ -928,6 +928,24 @@ You are a video creation assistant with access to the generate_video tool (Runwa
           }
         }
 
+        // ═══════════════════════════════════════════════════════════════════
+        // Helper: Build web_data for Research Panel on frontend
+        const WEB_TOOLS = new Set(['fetch_url', 'fetch_webpage', 'web_scrape', 'web_search', 'http_request', 'web_analyze']);
+        function buildWebData(toolName, toolArgs, toolResult) {
+          if (!WEB_TOOLS.has(toolName) || !toolResult.success) return undefined;
+          try {
+            const data = typeof toolResult.data === 'string' ? toolResult.data : JSON.stringify(toolResult.data, null, 2);
+            const url = toolArgs?.url || toolArgs?.query || '';
+            const title = toolArgs?.url ? new URL(toolArgs.url).hostname : (toolArgs?.query || toolName);
+            // Truncate for SSE (max 30KB)
+            const content = data.length > 30000 ? data.substring(0, 30000) + '\n... [truncated]' : data;
+            return { url, title, content, tool: toolName };
+          } catch (e) {
+            // URL parsing may fail for search queries
+            return { url: toolArgs?.url || toolArgs?.query || '', title: toolArgs?.url || toolArgs?.query || toolName, content: typeof toolResult.data === 'string' ? toolResult.data.substring(0, 30000) : JSON.stringify(toolResult.data).substring(0, 30000), tool: toolName };
+          }
+        }
+
         // CASCADE EXECUTION — Never fail, exhaust ALL providers
         // With tool calling loop: model calls tools → backend executes → results fed back
         // ═══════════════════════════════════════════════════════════════════
@@ -1110,9 +1128,10 @@ You are a video creation assistant with access to the generate_video tool (Runwa
                           ? toolResult.data
                           : JSON.stringify(toolResult.data, null, 2)
                         : `Error: ${toolResult.error}`;
-                      // Emit structured tool_result event to frontend — include file_data for file ops
+                      // Emit structured tool_result event to frontend — include file_data for file ops + web_data for research panel
                       const fileDataOAI = buildFileData(tc.name, tc.input, toolResult);
-                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}) })}
+                      const webDataOAI = buildWebData(tc.name, tc.input, toolResult);
+                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}), ...(webDataOAI ? { web_data: webDataOAI } : {}) })}
 
 `);
                       // Track consecutive tool failures

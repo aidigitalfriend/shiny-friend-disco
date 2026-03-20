@@ -54,6 +54,7 @@ import { useSubscriptions } from '@/contexts/SubscriptionContext';
 import { FormattedTime } from '@/components/FormattedDateTime';
 import { FileOperationsPanel, detectLanguage } from './FilePreviewPanel';
 import type { FileOperation } from './FilePreviewPanel';
+import type { ResearchTab } from './ResearchPanel';
 
 interface MessageAttachment {
   name: string;
@@ -671,6 +672,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   // Which panel is open above input: 'quick-actions' | 'stats' | 'memory' | null (collapsed)
   const [activePanel, setActivePanel] = useState<'quick-actions' | 'stats' | 'memory' | 'export' | 'shortcuts' | 'emoji' | null>(null);
+
+  // Research Panel — agent-controlled (auto-opens when agent fetches URLs)
+  const [researchPanelOpen, setResearchPanelOpen] = useState(false);
+  const [researchTabs, setResearchTabs] = useState<ResearchTab[]>([]);
+  const [activeResearchTabId, setActiveResearchTabId] = useState<string | null>(null);
 
   // Memory settings — loaded from DB only (no localStorage)
   const [memorySettings, setMemorySettings] = useState<MemorySettings>({
@@ -1452,6 +1458,44 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeSession?.messages]);
 
+  // ─── Research Panel Handlers ───────────────────────────────────
+  const handleWebData = useCallback((webData: { url: string; title: string; content: string; tool: string }) => {
+    const tabId = `research-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newTab: ResearchTab = {
+      id: tabId,
+      url: webData.url,
+      title: webData.title || webData.url,
+      content: webData.content,
+      summary: webData.content?.substring(0, 200),
+      toolName: webData.tool,
+      timestamp: new Date(),
+    };
+    setResearchTabs(prev => [...prev, newTab]);
+    setActiveResearchTabId(tabId);
+    setResearchPanelOpen(true);
+  }, []);
+
+  const handleCloseResearchPanel = useCallback(() => {
+    setResearchPanelOpen(false);
+  }, []);
+
+  const handleSelectResearchTab = useCallback((id: string) => {
+    setActiveResearchTabId(id);
+  }, []);
+
+  const handleCloseResearchTab = useCallback((id: string) => {
+    setResearchTabs(prev => {
+      const updated = prev.filter(t => t.id !== id);
+      if (updated.length === 0) {
+        setResearchPanelOpen(false);
+        setActiveResearchTabId(null);
+      } else if (activeResearchTabId === id) {
+        setActiveResearchTabId(updated[updated.length - 1].id);
+      }
+      return updated;
+    });
+  }, [activeResearchTabId]);
+
   // Handlers
   const handleNewSession = useCallback(async () => {
     try {
@@ -1803,6 +1847,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     });
                   }
 
+                  // Auto-open Research Panel for web tools
+                  if (parsed.web_data && parsed.success) {
+                    handleWebData(parsed.web_data);
+                  }
+
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === activeSessionId
@@ -2104,6 +2153,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       success: true,
                       timestamp: new Date(),
                     });
+                  }
+
+                  // Auto-open Research Panel for web tools
+                  if (parsed.web_data && parsed.success) {
+                    handleWebData(parsed.web_data);
                   }
 
                   setSessions((prev) =>
@@ -2967,6 +3021,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     });
                   }
 
+                  // Auto-open Research Panel for web tools
+                  if (data.web_data && data.success) {
+                    handleWebData(data.web_data);
+                  }
+
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === sessionIdToUse
@@ -3032,6 +3091,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 success: true,
                 timestamp: new Date(),
               });
+            }
+            // Also handle web_data in remaining buffer
+            if (data.event === 'tool_result' && data.web_data && data.success) {
+              handleWebData(data.web_data);
             }
           } catch {
             // Skip invalid remaining buffer
@@ -3269,6 +3332,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       onUpdateSettings={handleUpdateSettings}
       onResetSettings={handleResetSettings}
       externalUrl="https://onelastai.co/dashboard/overview"
+      researchPanelOpen={researchPanelOpen}
+      researchTabs={researchTabs}
+      activeResearchTabId={activeResearchTabId}
+      onCloseResearchPanel={handleCloseResearchPanel}
+      onSelectResearchTab={handleSelectResearchTab}
+      onCloseResearchTab={handleCloseResearchTab}
     >
       <div className="flex flex-col h-full">
         {/* Pinned & Saved Messages Panel */}
