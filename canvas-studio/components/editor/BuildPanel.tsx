@@ -603,13 +603,6 @@ const BuildPanel: React.FC<BuildPanelProps> = ({ projectId, onDeployReady, class
       </div>
     </div>
   );
-              )}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
 
   // ── Tab: Artifacts ──────────────────────────────────────────────
 
