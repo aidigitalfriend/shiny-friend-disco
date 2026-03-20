@@ -326,7 +326,6 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
               );
             })}
           </div>
-        </div>
 
         {/* Storage Usage */}
         <div className="p-3 border-t border-white/[0.06] shrink-0">
