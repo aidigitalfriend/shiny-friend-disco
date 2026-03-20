@@ -13,19 +13,39 @@ export default function Header() {
   const { isDark, toggleTheme } = useGlobalTheme();
 
   const [scrolled, setScrolled] = useState(false);
+  const [visible, setVisible] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLDivElement>(null);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => setMounted(true), []);
 
-  // Track scroll for glass effect
+  // Ghost navbar: fade out while scrolling, reappear when stopped
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 20);
+
+      // Only ghost-hide if past the hero area and actually moving
+      if (y > 60 && Math.abs(y - lastY) > 2) {
+        setVisible(false);
+      }
+      lastY = y;
+
+      // Clear previous timer
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+      // Reappear after scrolling stops
+      scrollTimerRef.current = setTimeout(() => setVisible(true), 300);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    };
   }, []);
 
   // Close mobile menu on route change
@@ -130,9 +150,14 @@ export default function Header() {
     <>
       {/* ━━━ MAIN NAV BAR ━━━ Centered floating pill */}
       <header
-        className={`fixed top-4 left-1/2 -translate-x-1/2 z-[90] transition-all duration-500 ease-out ${
+        className={`fixed left-1/2 -translate-x-1/2 z-[90] transition-all duration-500 ease-out ${
           scrolled ? 'top-3' : 'top-4'
+        } ${
+          visible
+            ? 'opacity-100 translate-y-0 scale-100'
+            : 'opacity-0 -translate-y-3 scale-[0.97] pointer-events-none'
         }`}
+        style={{ willChange: 'opacity, transform' }}
       >
         <nav
           className={`flex items-center gap-1 px-2 py-1.5 rounded-2xl transition-all duration-500 ${
