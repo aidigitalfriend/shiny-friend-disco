@@ -146,6 +146,11 @@ type BottomPanelTab = 'terminal' | 'problems' | 'console' | 'network';
 type AiSubTab = 'autofix' | 'explain' | 'refactor' | 'tests';
 type BillingSubTab = 'usage' | 'invoices';
 
+// Tabs that expand to full screen (no preview needed)
+const FULLSCREEN_TABS = new Set<SidebarTab>([
+  'build', 'assets', 'database', 'monitor', 'agent', 'video', 'ai', 'git', 'deps', 'env', 'images', 'billing',
+]);
+
 // Backend handles model selection and fallback automatically via PROVIDER_CASCADE
 const DEFAULT_MODEL: ModelOption = {
   id: 'mistral-large-latest',
@@ -2207,10 +2212,14 @@ const App: React.FC = () => {
         {/* LEFT PANEL — Opens when a tab is selected from left header bar */}
         <aside
           className={`shrink-0 flex flex-col bg-[#0d0d0d]/95 backdrop-blur-xl border-r border-white/[0.06] transition-all duration-300 ease-in-out overflow-hidden ${
-            leftPanelOpen ? 'w-[320px]' : 'w-0 border-r-0'
+            leftPanelOpen
+              ? FULLSCREEN_TABS.has(sidebarTab)
+                ? 'flex-1'
+                : 'w-[320px]'
+              : 'w-0 border-r-0'
           }`}
         >
-          <div className="w-[320px] h-full flex flex-col">
+          <div className={`${FULLSCREEN_TABS.has(sidebarTab) ? 'w-full' : 'w-[320px]'} h-full flex flex-col`}>
             {/* Panel Header */}
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.06] shrink-0">
               <div className="flex items-center gap-2">
@@ -2997,10 +3006,12 @@ const App: React.FC = () => {
         </aside>
 
         {/* ============================================================ */}
-        {/* CENTER — Full-screen Preview / Code Area */}
+        {/* CENTER — Full-screen Preview / Code Area (hidden when full-screen tab is open) */}
         {/* ============================================================ */}
         <main
-          className="flex-1 relative overflow-hidden bg-[#0a0a0a] min-w-0"
+          className={`flex-1 relative overflow-hidden bg-[#0a0a0a] min-w-0 ${
+            leftPanelOpen && FULLSCREEN_TABS.has(sidebarTab) ? 'hidden' : ''
+          }`}
           onClick={() => {
             if (leftToolbarOpen) setLeftToolbarOpen(false);
             if (devToolbarOpen) setDevToolbarOpen(false);
