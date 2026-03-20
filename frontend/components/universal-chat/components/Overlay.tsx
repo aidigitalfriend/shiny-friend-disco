@@ -182,7 +182,35 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           Standby for Core Initialization
         </p>
 
-        <div className="mt-4 sm:mt-6 md:mt-8 flex flex-wrap justify-center gap-2 sm:gap-3 md:gap-4">
+        {/* Open Chat button */}
+        <button
+          onClick={onActivate}
+          className="mt-4 sm:mt-5 md:mt-6 relative group overflow-hidden px-6 sm:px-8 md:px-10 py-2 sm:py-2.5 rounded-sm transition-all active:scale-95"
+          style={{
+            background: 'linear-gradient(135deg, rgba(139,92,246,0.15), rgba(6,182,212,0.15))',
+            border: `1px solid ${t.btnBorderHover}`,
+            boxShadow: t.btnShadow,
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.boxShadow = '0 0 40px rgba(34,211,238,0.4), 0 0 80px rgba(139,92,246,0.2)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.boxShadow = t.btnShadow;
+          }}
+        >
+          <div
+            className="absolute inset-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+            style={{ background: 'linear-gradient(135deg, rgba(139,92,246,0.25), rgba(6,182,212,0.25))' }}
+          />
+          <span
+            className="relative font-bold tracking-[0.2em] sm:tracking-[0.3em] group-hover:text-white transition-colors text-xs sm:text-sm"
+            style={{ color: t.statusAccent }}
+          >
+            OPEN CHAT
+          </span>
+        </button>
+
+        <div className="mt-3 sm:mt-4 md:mt-5 flex flex-wrap justify-center gap-1.5 sm:gap-2">
           {[
             { label: 'AI LAB', href: 'https://onelastai.co/lab' },
             { label: 'AGENTS', href: 'https://onelastai.co/dashboard/agent-management' },
@@ -193,8 +221,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
             <a
               key={label}
               href={href}
-              onClick={onActivate}
-              className="relative group overflow-hidden px-3 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 rounded-sm transition-all active:scale-95"
+              className="relative group overflow-hidden px-2.5 sm:px-3.5 md:px-4 py-1 sm:py-1.5 rounded-sm transition-all active:scale-95"
               style={{
                 background: t.btnBg,
                 border: `1px solid ${t.btnBorder}`,
@@ -213,7 +240,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 style={{ background: t.btnFillHover }}
               />
               <span
-                className="relative font-bold tracking-[0.15em] sm:tracking-[0.2em] md:tracking-[0.3em] group-hover:text-white transition-colors text-[10px] sm:text-xs md:text-sm"
+                className="relative font-semibold tracking-[0.1em] sm:tracking-[0.15em] group-hover:text-white transition-colors text-[8px] sm:text-[10px] md:text-xs"
                 style={{ color: t.btnText }}
               >
                 {label}
