@@ -1841,8 +1841,8 @@ const App: React.FC = () => {
       {/* CORNER LOGO BUTTONS — Only visible when a project is active */}
       {/* ============================================================ */}
 
-      {/* LEFT CORNER — Company logo (always visible) */}
-      <div className="fixed top-2 left-3 z-[80] flex items-center">
+      {/* LEFT CORNER — Company logo (hidden when no project) */}
+      <div className={`fixed top-2 left-3 z-[80] flex items-center transition-opacity duration-300 ${currentApp ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
         <div
           className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#111]/90 backdrop-blur-md border border-white/[0.08] shadow-lg"
           title="One Last AI"
@@ -1852,7 +1852,7 @@ const App: React.FC = () => {
       </div>
 
       {/* RIGHT CORNER BUTTONS — 4 icons: Create, Dev, Editor, Canvas */}
-      <div className="fixed top-2 right-3 z-[80] flex items-center gap-1.5">
+      <div className={`fixed top-2 right-3 z-[80] flex items-center gap-1.5 transition-opacity duration-300 ${currentApp ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
         {/* Sparkle — Opens Create toolbar (Chat, Templates, Drafts, etc.) */}
         <div className={`transition-all duration-300 overflow-hidden ${devToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
           <button
@@ -2189,7 +2189,7 @@ const App: React.FC = () => {
       {/* ============================================================ */}
       {/* MAIN BODY — Full screen with optional side panels */}
       {/* ============================================================ */}
-      <div className="flex-1 flex min-h-0 overflow-hidden pt-14">
+      <div className={`flex-1 flex min-h-0 overflow-hidden ${currentApp ? 'pt-14' : 'pt-0'}`}>
         {/* LEFT PANEL — Opens when a tab is selected from left header bar */}
         <aside
           className={`shrink-0 flex flex-col bg-[#0d0d0d]/95 backdrop-blur-xl border-r border-white/[0.06] transition-all duration-300 ease-in-out overflow-hidden ${
