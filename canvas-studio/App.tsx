@@ -1841,8 +1841,8 @@ const App: React.FC = () => {
       {/* CORNER LOGO BUTTONS — Only visible when a project is active */}
       {/* ============================================================ */}
 
-      {/* LEFT CORNER — Company logo (hidden when no project) */}
-      <div className={`fixed top-2 left-3 z-[80] flex items-center transition-opacity duration-300 ${currentApp ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+      {/* LEFT CORNER — Company logo */}
+      <div className="fixed top-2 left-3 z-[80] flex items-center transition-opacity duration-300">
         <div
           className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#111]/90 backdrop-blur-md border border-white/[0.08] shadow-lg"
           title="One Last AI"
@@ -1852,7 +1852,7 @@ const App: React.FC = () => {
       </div>
 
       {/* RIGHT CORNER BUTTONS — 4 icons: Create, Dev, Editor, Canvas */}
-      <div className={`fixed top-2 right-3 z-[80] flex items-center gap-1.5 transition-opacity duration-300 ${currentApp ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+      <div className="fixed top-2 right-3 z-[80] flex items-center gap-1.5 transition-opacity duration-300">
         {/* Sparkle — Opens Create toolbar (Chat, Templates, Drafts, etc.) */}
         <div className={`transition-all duration-300 overflow-hidden ${devToolbarOpen || canvasToolbarOpen ? 'w-0 opacity-0' : 'w-9 opacity-100'}`}>
           <button
