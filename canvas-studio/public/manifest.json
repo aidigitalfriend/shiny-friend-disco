@@ -1,6 +1,6 @@
 {
-  "name": "GenCraft - AI Design Studio",
-  "short_name": "GenCraft",
+  "name": "One Last AI Studio",
+  "short_name": "OLA Studio",
   "description": "AI-powered design and app building studio. Create, preview, and deploy full-stack applications with natural language prompts.",
   "start_url": "/?utm_source=pwa&utm_medium=homescreen",
   "scope": "/",
@@ -78,7 +78,7 @@
     {
       "name": "New Design",
       "short_name": "New",
-      "description": "Start a new GenCraft project",
+      "description": "Start a new project",
       "url": "/?action=new&utm_source=pwa_shortcut",
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     }

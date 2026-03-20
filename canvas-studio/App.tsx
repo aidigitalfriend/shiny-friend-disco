@@ -1819,7 +1819,7 @@ const App: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-white font-bold text-sm mb-1">
-                  🎉 Welcome to GenCraft!
+                  🎉 Welcome to One Last AI Studio!
                 </h3>
                 <p className="text-gray-400 text-xs leading-relaxed">
                   Your plan is now active. Start building amazing apps with AI —
@@ -2976,7 +2976,7 @@ const App: React.FC = () => {
             {/* Panel Footer */}
             <div className="px-3 py-2 border-t border-white/[0.06] text-center shrink-0">
               <span className="text-[9px] text-gray-600">
-                GenCraft &middot; Powered by One Last AI
+                One Last AI Studio
               </span>
             </div>
           </div>
@@ -3266,7 +3266,7 @@ const App: React.FC = () => {
             </div>
             <h2 className="text-xl font-bold text-white mb-2">Subscription Required</h2>
             <p className="text-gray-400 text-sm leading-relaxed mb-6">
-              You need an active GenCraft plan to use AI features. Choose a plan to get started.
+              You need an active plan to use AI features. Choose a plan to get started.
             </p>
             <a
               href="https://onelastai.co/overview/pricing"
