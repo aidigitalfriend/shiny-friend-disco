@@ -214,7 +214,7 @@ export default function Header() {
               ) : (
                   <Link
                     href="/auth/signup"
-                    className="px-3.5 py-1.5 text-[13px] font-semibold text-white bg-gradient-to-r from-violet-500 to-cyan-500 rounded-lg hover:shadow-lg hover:shadow-violet-500/25 hover:scale-[1.02] transition-all duration-300"
+                    className="px-3.5 py-1.5 text-[13px] font-semibold text-white whitespace-nowrap bg-gradient-to-r from-violet-500 to-cyan-500 rounded-lg hover:shadow-lg hover:shadow-violet-500/25 hover:scale-[1.02] transition-all duration-300"
                   >
                     Sign Up
                   </Link>
