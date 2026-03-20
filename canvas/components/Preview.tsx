@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import {
   SandpackProvider,
   SandpackPreview,
@@ -184,6 +184,85 @@ const buildSandpackFiles = (projectFiles: ProjectFile[], basePath: string = ''):
   return files;
 };
 
+// Live commentary messages shown while building
+const BUILD_COMMENTARY = [
+  '🔧 Polishing pixels to perfection...',
+  '🎨 Teaching colors to cooperate...',
+  '⚡ Convincing electrons to move faster...',
+  '🧙 Casting component spells...',
+  '🍕 Ordering pizza for the build server...',
+  '🎸 The code is learning to play guitar...',
+  '🦄 Summoning unicorn-grade components...',
+  '🏗️ Stacking divs like a pro architect...',
+  '🎪 The CSS circus is setting up...',
+  '🚀 Fueling the render rocket...',
+  '🧊 Keeping state cool under pressure...',
+  '🎯 Aligning divs... center... center... GOT IT!',
+  '🌮 Wrapping components in tortillas of logic...',
+  '🎵 Composing a symphony of semicolons...',
+  '🏄 Surfing the virtual DOM waves...',
+  '🤖 Teaching the AI to appreciate good UI...',
+  '🎭 React is rehearsing its performance...',
+  '🧪 Mixing state potions in the lab...',
+  '📦 Unboxing fresh dependencies...',
+  '🎮 Loading level: Your Awesome App...',
+  '🌈 Painting the interface with rainbows...',
+  '🦊 The fox says: "Almost ready!"',
+  '🧁 Baking components at 350° React...',
+  '🎬 Lights, camera, render()!',
+  '🏰 Building your digital castle...',
+  '🐙 Octopus deploying 8 features at once...',
+  '🎪 Juggling props and state like a circus pro...',
+  '☕ The code is having its morning coffee...',
+  '🦸 Your app is putting on its superhero cape...',
+  '🎲 Rolling for critical render success...',
+];
+
+// Hook for rotating commentary
+const useCommentary = () => {
+  const [index, setIndex] = useState(() => Math.floor(Math.random() * BUILD_COMMENTARY.length));
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex(prev => (prev + 1) % BUILD_COMMENTARY.length);
+    }, 2500);
+    return () => clearInterval(interval);
+  }, []);
+  return BUILD_COMMENTARY[index];
+};
+
+// Building commentary component shown during loading
+const BuildingCommentary: React.FC<{ title: string }> = ({ title }) => {
+  const commentary = useCommentary();
+  return (
+    <div className="flex flex-col items-center justify-center h-full bg-black/60 gap-6 p-8">
+      <style>{`
+        @keyframes spin-glow {
+          0% { box-shadow: 0 0 20px #06b6d4, 0 0 40px transparent; }
+          50% { box-shadow: 0 0 20px #8b5cf6, 0 0 60px #8b5cf640; }
+          100% { box-shadow: 0 0 20px #06b6d4, 0 0 40px transparent; }
+        }
+        @keyframes commentary-fade {
+          0% { opacity: 0; transform: translateY(8px); }
+          15% { opacity: 1; transform: translateY(0); }
+          85% { opacity: 1; transform: translateY(0); }
+          100% { opacity: 0; transform: translateY(-8px); }
+        }
+        .commentary-text {
+          animation: commentary-fade 2.5s ease-in-out;
+        }
+        .build-spinner {
+          animation: spin 1s linear infinite, spin-glow 3s ease-in-out infinite;
+        }
+      `}</style>
+      <div className="build-spinner rounded-full h-12 w-12 border-2 border-cyan-500 border-t-transparent" />
+      <div className="text-center space-y-3">
+        <p className="text-xs font-bold text-cyan-400 uppercase tracking-[0.2em]">{title}</p>
+        <p key={commentary} className="commentary-text text-sm text-gray-400 max-w-xs mx-auto">{commentary}</p>
+      </div>
+    </div>
+  );
+};
+
 const Preview: React.FC<PreviewProps> = ({ code, language = 'html', onCodeChange, projectFiles, onFilesGenerated, onConsoleMessage }) => {
   const [showEditor, setShowEditor] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -232,8 +311,24 @@ const Preview: React.FC<PreviewProps> = ({ code, language = 'html', onCodeChange
 
   if (!code) {
     return (
-      <div className="flex flex-col items-center justify-center h-full bg-black/40 border-2 border-dashed border-gray-800 rounded-lg m-4 overflow-auto">
-        <pre className="text-[6px] sm:text-[7px] md:text-[8px] leading-[1.15] text-cyan-500/40 select-none font-mono">{`.==========================================================================================================.
+      <div className="flex items-center justify-center h-full w-full bg-black/40 overflow-hidden p-2">
+        <style>{`
+          @keyframes rainbow-ascii {
+            0% { filter: hue-rotate(0deg); color: #06b6d4; }
+            15% { color: #8b5cf6; }
+            30% { color: #ec4899; }
+            45% { color: #f97316; }
+            60% { color: #eab308; }
+            75% { color: #22c55e; }
+            90% { color: #3b82f6; }
+            100% { filter: hue-rotate(360deg); color: #06b6d4; }
+          }
+          .ascii-rainbow {
+            animation: rainbow-ascii 8s ease-in-out infinite;
+            opacity: 0.5;
+          }
+        `}</style>
+        <pre className="ascii-rainbow select-none font-mono whitespace-pre leading-[1.1]" style={{ fontSize: 'min(0.85vw, 0.7vh)', maxWidth: '100%', maxHeight: '100%' }}>{`.==========================================================================================================.
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
@@ -300,13 +395,7 @@ const Preview: React.FC<PreviewProps> = ({ code, language = 'html', onCodeChange
   if (projectType === 'react') {
     // Show loading state while debouncing
     if (isLoading) {
-      return (
-        <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-black/60">
-          <div className="animate-spin rounded-full h-10 w-10 border-2 border-cyan-500 border-t-transparent mb-4"></div>
-          <p className="text-xs font-bold text-cyan-400 uppercase tracking-widest">Preparing React Preview...</p>
-          <p className="text-[10px] text-gray-600 mt-2">Bundling dependencies</p>
-        </div>
-      );
+      return <BuildingCommentary title="Preparing React Preview" />;
     }
 
     // Check if we have multi-file project
@@ -663,12 +752,7 @@ body {
   if (projectType === 'html') {
     // Show loading state while debouncing
     if (isLoading) {
-      return (
-        <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-black/60">
-          <div className="animate-spin rounded-full h-10 w-10 border-2 border-cyan-500 border-t-transparent mb-4"></div>
-          <p className="text-xs font-bold text-cyan-400 uppercase tracking-widest">Preparing Preview...</p>
-        </div>
-      );
+      return <BuildingCommentary title="Preparing Preview" />;
     }
 
     const files: Record<string, string> = {

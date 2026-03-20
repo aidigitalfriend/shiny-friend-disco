@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface PreviewProps {
   code: string;
@@ -29,8 +29,24 @@ const Preview: React.FC<PreviewProps> = ({ code }) => {
 
   if (!code) {
     return (
-      <div className="flex flex-col items-center justify-center h-full bg-[#0a0a0a] border-2 border-dashed border-cyan-900/30 rounded-xl m-4 overflow-auto">
-        <pre className="text-[6px] sm:text-[7px] md:text-[8px] leading-[1.15] text-cyan-500/40 select-none font-mono">{`.==========================================================================================================.
+      <div className="flex items-center justify-center h-full w-full bg-[#0a0a0a] overflow-hidden p-2">
+        <style>{`
+          @keyframes rainbow-ascii {
+            0% { filter: hue-rotate(0deg); color: #06b6d4; }
+            15% { color: #8b5cf6; }
+            30% { color: #ec4899; }
+            45% { color: #f97316; }
+            60% { color: #eab308; }
+            75% { color: #22c55e; }
+            90% { color: #3b82f6; }
+            100% { filter: hue-rotate(360deg); color: #06b6d4; }
+          }
+          .ascii-rainbow {
+            animation: rainbow-ascii 8s ease-in-out infinite;
+            opacity: 0.5;
+          }
+        `}</style>
+        <pre className="ascii-rainbow select-none font-mono whitespace-pre leading-[1.1]" style={{ fontSize: 'min(0.85vw, 0.7vh)', maxWidth: '100%', maxHeight: '100%' }}>{`.==========================================================================================================.
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
