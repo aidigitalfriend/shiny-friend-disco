@@ -1,6 +1,6 @@
 /**
  * AssetBrowser — Full-screen asset management dashboard
- * Upload, organize, preview, optimize, and manage project assets
+ * Production-wired: fetches from /api/assets, uploads to S3 via backend, real CRUD
  */
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
@@ -19,41 +19,25 @@ import {
   Search,
   RefreshCw,
   X,
-  Download,
   ExternalLink,
   FolderOpen,
-  FolderPlus,
-  Folder,
-  ChevronRight,
   LayoutGrid,
   SortAsc,
   SortDesc,
-  Filter,
-  Tag,
   Eye,
   Info,
   HardDrive,
   BarChart3,
   Zap,
   Shield,
-  Clock,
-  ChevronDown,
-  FileCode,
   Archive,
-  Share2,
   Link,
   Globe,
-  Star,
-  StarOff,
-  Move,
-  MoreHorizontal,
-  Maximize2,
-  ZoomIn,
 } from 'lucide-react';
 
-// ── Types ──────────────────────────────────────────────────────────
+// ── Types (matching backend CanvasAsset model) ─────────────────────
 
-type AssetType = 'image' | 'video' | 'audio' | 'font' | 'document' | 'code' | 'other';
+type AssetType = 'image' | 'video' | 'audio' | 'font' | 'document' | 'archive' | 'other';
 type AssetTab = 'browse' | 'upload' | 'optimize' | 'cdn';
 type SortField = 'name' | 'size' | 'date' | 'type';
 type SortDir = 'asc' | 'desc';
@@ -64,21 +48,11 @@ interface Asset {
   originalName: string;
   originalSize: number;
   optimizedSize?: number;
+  storagePath?: string;
   cdnUrl: string;
   thumbnailUrl?: string;
-  createdAt: string;
-  folder?: string;
-  tags?: string[];
-  starred?: boolean;
-  dimensions?: { width: number; height: number };
   mimeType?: string;
-}
-
-interface AssetFolder {
-  id: string;
-  name: string;
-  count: number;
-  icon?: string;
+  createdAt: string;
 }
 
 interface AssetBrowserProps {
@@ -103,68 +77,29 @@ const timeAgo = (date: string): string => {
   return `${Math.floor(diff / 86400000)}d ago`;
 };
 
-const TYPE_CONFIG: Record<AssetType, { icon: React.ReactNode; color: string; bg: string; label: string }> = {
+const TYPE_CONFIG: Record<string, { icon: React.ReactNode; color: string; bg: string; label: string }> = {
   image: { icon: <ImageIcon size={16} />, color: 'text-violet-400', bg: 'bg-violet-500/15', label: 'Images' },
   video: { icon: <Film size={16} />, color: 'text-blue-400', bg: 'bg-blue-500/15', label: 'Videos' },
   audio: { icon: <Music size={16} />, color: 'text-pink-400', bg: 'bg-pink-500/15', label: 'Audio' },
   font: { icon: <Type size={16} />, color: 'text-orange-400', bg: 'bg-orange-500/15', label: 'Fonts' },
   document: { icon: <File size={16} />, color: 'text-cyan-400', bg: 'bg-cyan-500/15', label: 'Documents' },
-  code: { icon: <FileCode size={16} />, color: 'text-emerald-400', bg: 'bg-emerald-500/15', label: 'Code' },
+  archive: { icon: <Archive size={16} />, color: 'text-amber-400', bg: 'bg-amber-500/15', label: 'Archives' },
   other: { icon: <File size={16} />, color: 'text-zinc-400', bg: 'bg-zinc-500/15', label: 'Other' },
 };
 
-const MIME_TO_TYPE: Record<string, AssetType> = {
-  'image/': 'image', 'video/': 'video', 'audio/': 'audio',
-  'font/': 'font', 'application/pdf': 'document',
-  'text/css': 'code', 'text/javascript': 'code', 'application/json': 'code',
-};
-
-const getAssetType = (name: string): AssetType => {
-  const ext = name.split('.').pop()?.toLowerCase() || '';
-  if (['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'ico', 'bmp', 'avif'].includes(ext)) return 'image';
-  if (['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext)) return 'video';
-  if (['mp3', 'wav', 'ogg', 'flac', 'aac'].includes(ext)) return 'audio';
-  if (['woff', 'woff2', 'ttf', 'otf', 'eot'].includes(ext)) return 'font';
-  if (['pdf', 'doc', 'docx', 'txt', 'md'].includes(ext)) return 'document';
-  if (['js', 'ts', 'jsx', 'tsx', 'css', 'scss', 'json', 'html'].includes(ext)) return 'code';
-  return 'other';
-};
-
-// ── Demo data ──────────────────────────────────────────────────────
-
-const DEMO_ASSETS: Asset[] = [
-  { id: 'a1', type: 'image', originalName: 'hero-banner.png', originalSize: 245000, optimizedSize: 182000, cdnUrl: '/assets/hero-banner.png', createdAt: new Date(Date.now() - 3600000).toISOString(), folder: 'images', tags: ['hero', 'homepage'], starred: true, dimensions: { width: 1920, height: 1080 } },
-  { id: 'a2', type: 'image', originalName: 'logo-dark.svg', originalSize: 4500, cdnUrl: '/assets/logo-dark.svg', createdAt: new Date(Date.now() - 86400000).toISOString(), folder: 'brand', tags: ['logo', 'brand'], starred: true, dimensions: { width: 200, height: 60 } },
-  { id: 'a3', type: 'image', originalName: 'avatar-placeholder.webp', originalSize: 12000, optimizedSize: 8200, cdnUrl: '/assets/avatar-placeholder.webp', createdAt: new Date(Date.now() - 172800000).toISOString(), folder: 'images', tags: ['avatar'], dimensions: { width: 128, height: 128 } },
-  { id: 'a4', type: 'font', originalName: 'Inter-Variable.woff2', originalSize: 98000, cdnUrl: '/assets/Inter-Variable.woff2', createdAt: new Date(Date.now() - 259200000).toISOString(), folder: 'fonts', tags: ['typography'] },
-  { id: 'a5', type: 'font', originalName: 'JetBrainsMono.woff2', originalSize: 74000, cdnUrl: '/assets/JetBrainsMono.woff2', createdAt: new Date(Date.now() - 345600000).toISOString(), folder: 'fonts', tags: ['code', 'mono'] },
-  { id: 'a6', type: 'video', originalName: 'onboarding-intro.mp4', originalSize: 5200000, cdnUrl: '/assets/onboarding-intro.mp4', createdAt: new Date(Date.now() - 432000000).toISOString(), folder: 'videos', tags: ['tutorial'], dimensions: { width: 1280, height: 720 } },
-  { id: 'a7', type: 'document', originalName: 'privacy-policy.pdf', originalSize: 156000, cdnUrl: '/assets/privacy-policy.pdf', createdAt: new Date(Date.now() - 604800000).toISOString(), folder: 'docs', tags: ['legal'] },
-  { id: 'a8', type: 'image', originalName: 'og-image.png', originalSize: 380000, optimizedSize: 210000, cdnUrl: '/assets/og-image.png', createdAt: new Date(Date.now() - 50000000).toISOString(), folder: 'brand', tags: ['social', 'og'], dimensions: { width: 1200, height: 630 } },
-  { id: 'a9', type: 'audio', originalName: 'notification.mp3', originalSize: 23000, cdnUrl: '/assets/notification.mp3', createdAt: new Date(Date.now() - 700000000).toISOString(), folder: 'audio', tags: ['sound', 'ui'] },
-  { id: 'a10', type: 'code', originalName: 'theme.json', originalSize: 2800, cdnUrl: '/assets/theme.json', createdAt: new Date(Date.now() - 100000000).toISOString(), folder: 'config', tags: ['theme'] },
-];
-
-const DEMO_FOLDERS: AssetFolder[] = [
-  { id: 'all', name: 'All Assets', count: 10 },
-  { id: 'images', name: 'Images', count: 4 },
-  { id: 'brand', name: 'Brand', count: 2 },
-  { id: 'fonts', name: 'Fonts', count: 2 },
-  { id: 'videos', name: 'Videos', count: 1 },
-  { id: 'docs', name: 'Documents', count: 1 },
-  { id: 'audio', name: 'Audio', count: 1 },
-  { id: 'config', name: 'Config', count: 1 },
-];
+const getTypeConfig = (type: string) => TYPE_CONFIG[type] || TYPE_CONFIG.other;
 
 // ── Component ──────────────────────────────────────────────────────
 
 const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, className = '' }) => {
-  const [assets, setAssets] = useState<Asset[]>(DEMO_ASSETS);
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<AssetTab>('browse');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeFolder, setActiveFolder] = useState('all');
-  const [activeTypeFilter, setActiveTypeFilter] = useState<AssetType | 'all'>('all');
+  const [activeTypeFilter, setActiveTypeFilter] = useState<string>('all');
   const [sortField, setSortField] = useState<SortField>('date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [selectedAssets, setSelectedAssets] = useState<Set<string>>(new Set());
@@ -172,13 +107,42 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
   const [detailAsset, setDetailAsset] = useState<Asset | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploadQueue, setUploadQueue] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [showNewFolder, setShowNewFolder] = useState(false);
-  const [newFolderName, setNewFolderName] = useState('');
-  const [folders, setFolders] = useState<AssetFolder[]>(DEMO_FOLDERS);
+  const [isDeleting, setIsDeleting] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // ── Load assets from API ─────────────────────────────────
+
+  const loadAssets = useCallback(async () => {
+    if (!projectId || projectId === 'default') {
+      setAssets([]);
+      setIsLoading(false);
+      return;
+    }
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const res = await fetch(`/api/assets/${projectId}`, { credentials: 'include' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Failed to load assets (${res.status})`);
+      }
+      const data = await res.json();
+      if (data.success) {
+        setAssets(data.assets || []);
+      } else {
+        throw new Error(data.message || 'Failed to load assets');
+      }
+    } catch (err: any) {
+      setLoadError(err.message || 'Failed to load assets');
+      setAssets([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [projectId]);
+
+  useEffect(() => { loadAssets(); }, [loadAssets]);
 
   // ── Computed ──────────────────────────────────────────────
 
@@ -186,30 +150,20 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
   const optimizedSize = useMemo(() => assets.reduce((sum, a) => sum + (a.optimizedSize || a.originalSize), 0), [assets]);
 
   const typeStats = useMemo(() => {
-    const counts: Partial<Record<AssetType, number>> = {};
+    const counts: Record<string, number> = {};
     assets.forEach(a => { counts[a.type] = (counts[a.type] || 0) + 1; });
     return counts;
   }, [assets]);
 
   const filtered = useMemo(() => {
     let result = [...assets];
-    // Folder filter
-    if (activeFolder !== 'all') {
-      result = result.filter(a => a.folder === activeFolder);
-    }
-    // Type filter
     if (activeTypeFilter !== 'all') {
       result = result.filter(a => a.type === activeTypeFilter);
     }
-    // Search
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      result = result.filter(a =>
-        a.originalName.toLowerCase().includes(q) ||
-        a.tags?.some(t => t.toLowerCase().includes(q))
-      );
+      result = result.filter(a => a.originalName.toLowerCase().includes(q));
     }
-    // Sort
     result.sort((a, b) => {
       let cmp = 0;
       switch (sortField) {
@@ -221,13 +175,14 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
       return sortDir === 'desc' ? -cmp : cmp;
     });
     return result;
-  }, [assets, activeFolder, activeTypeFilter, searchQuery, sortField, sortDir]);
+  }, [assets, activeTypeFilter, searchQuery, sortField, sortDir]);
 
   // ── Actions ──────────────────────────────────────────────
 
   const uploadFile = async (file: File) => {
     setIsUploading(true);
     setUploadProgress(0);
+    setUploadError(null);
 
     try {
       const formData = new FormData();
@@ -249,43 +204,31 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
           if (xhr.status >= 200 && xhr.status < 300) {
             try {
               const resp = JSON.parse(xhr.responseText);
-              if (resp.asset) {
+              if (resp.success && resp.asset) {
                 setAssets(prev => [resp.asset, ...prev]);
+              } else {
+                setUploadError(resp.message || 'Upload failed');
               }
-            } catch { /* Fallback: add local placeholder */ }
+            } catch {
+              setUploadError('Invalid response from server');
+            }
             resolve();
           } else {
-            // Fallback: add demo asset locally
-            const newAsset: Asset = {
-              id: `upload-${Math.random().toString(36).slice(2, 8)}`,
-              type: getAssetType(file.name),
-              originalName: file.name,
-              originalSize: file.size,
-              cdnUrl: URL.createObjectURL(file),
-              createdAt: new Date().toISOString(),
-              folder: activeFolder === 'all' ? undefined : activeFolder,
-            };
-            setAssets(prev => [newAsset, ...prev]);
+            let msg = `Upload failed (${xhr.status})`;
+            try { msg = JSON.parse(xhr.responseText).message || msg; } catch {}
+            setUploadError(msg);
             resolve();
           }
         };
         xhr.onerror = () => {
-          // Offline fallback: add locally
-          const newAsset: Asset = {
-            id: `local-${Math.random().toString(36).slice(2, 8)}`,
-            type: getAssetType(file.name),
-            originalName: file.name,
-            originalSize: file.size,
-            cdnUrl: URL.createObjectURL(file),
-            createdAt: new Date().toISOString(),
-            folder: activeFolder === 'all' ? undefined : activeFolder,
-          };
-          setAssets(prev => [newAsset, ...prev]);
+          setUploadError('Network error — unable to upload');
           resolve();
         };
         xhr.send(formData);
       });
-    } catch {} finally {
+    } catch (err: any) {
+      setUploadError(err.message || 'Upload failed');
+    } finally {
       setIsUploading(false);
       setUploadProgress(0);
     }
@@ -297,22 +240,27 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
     }
   };
 
-  const deleteAsset = useCallback((assetId: string) => {
-    setAssets(prev => prev.filter(a => a.id !== assetId));
-    setSelectedAssets(prev => { const next = new Set(prev); next.delete(assetId); return next; });
-    if (detailAsset?.id === assetId) setDetailAsset(null);
-    // Also try server-side delete
-    fetch(`/api/assets/${assetId}`, { method: 'DELETE', credentials: 'include' }).catch(() => {});
+  const deleteAsset = useCallback(async (assetId: string) => {
+    setIsDeleting(assetId);
+    try {
+      const res = await fetch(`/api/assets/${assetId}`, { method: 'DELETE', credentials: 'include' });
+      if (res.ok) {
+        setAssets(prev => prev.filter(a => a.id !== assetId));
+        setSelectedAssets(prev => { const next = new Set(prev); next.delete(assetId); return next; });
+        if (detailAsset?.id === assetId) setDetailAsset(null);
+      }
+    } catch {} finally {
+      setIsDeleting(null);
+    }
   }, [detailAsset]);
 
-  const deleteSelected = useCallback(() => {
-    selectedAssets.forEach(id => deleteAsset(id));
+  const deleteSelected = useCallback(async () => {
+    const ids = Array.from(selectedAssets);
+    for (const id of ids) {
+      await deleteAsset(id);
+    }
     setSelectedAssets(new Set());
   }, [selectedAssets, deleteAsset]);
-
-  const toggleStar = useCallback((assetId: string) => {
-    setAssets(prev => prev.map(a => a.id === assetId ? { ...a, starred: !a.starred } : a));
-  }, []);
 
   const copyUrl = useCallback((asset: Asset) => {
     navigator.clipboard.writeText(asset.cdnUrl);
@@ -328,14 +276,6 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
     });
   }, []);
 
-  const createFolder = useCallback(() => {
-    if (!newFolderName.trim()) return;
-    const id = newFolderName.trim().toLowerCase().replace(/\s+/g, '-');
-    setFolders(prev => [...prev, { id, name: newFolderName.trim(), count: 0 }]);
-    setNewFolderName('');
-    setShowNewFolder(false);
-  }, [newFolderName]);
-
   // Drag & Drop
   const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); setIsDragging(true); };
   const handleDragLeave = () => setIsDragging(false);
@@ -350,49 +290,16 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
 
   const renderBrowse = () => (
     <div className="flex-1 flex overflow-hidden">
-      {/* Sidebar — Folders + Filters */}
+      {/* Sidebar — Type Filters */}
       <div className="w-56 shrink-0 border-r border-white/[0.06] flex flex-col overflow-hidden">
-        {/* Folder list */}
         <div className="flex-1 overflow-y-auto p-3 space-y-1">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Folders</span>
-            <button onClick={() => setShowNewFolder(true)} className="p-1 rounded hover:bg-white/[0.06] text-zinc-500 hover:text-white transition-colors">
-              <FolderPlus size={12} />
+            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">Filter</span>
+            <button onClick={loadAssets} className="p-1 rounded hover:bg-white/[0.06] text-zinc-500 hover:text-white transition-colors" title="Refresh">
+              <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
             </button>
           </div>
-          {showNewFolder && (
-            <div className="flex items-center gap-1 mb-1">
-              <input
-                value={newFolderName}
-                onChange={e => setNewFolderName(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && createFolder()}
-                placeholder="Folder name..."
-                autoFocus
-                className="flex-1 px-2 py-1 bg-white/[0.04] border border-white/[0.08] rounded text-[11px] text-white outline-none focus:border-violet-500/40"
-              />
-              <button onClick={createFolder} className="p-1 text-emerald-400 hover:text-emerald-300"><Check size={12} /></button>
-              <button onClick={() => { setShowNewFolder(false); setNewFolderName(''); }} className="p-1 text-zinc-500 hover:text-zinc-300"><X size={12} /></button>
-            </div>
-          )}
-          {folders.map(folder => (
-            <button
-              key={folder.id}
-              onClick={() => setActiveFolder(folder.id)}
-              className={`flex items-center gap-2 w-full px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
-                activeFolder === folder.id
-                  ? 'bg-violet-500/15 text-violet-300 font-medium'
-                  : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white'
-              }`}
-            >
-              {folder.id === 'all' ? <FolderOpen size={13} /> : <Folder size={13} />}
-              <span className="flex-1 text-left truncate">{folder.name}</span>
-              <span className="text-[10px] opacity-50">{folder.count}</span>
-            </button>
-          ))}
-
-          {/* Type filters */}
-          <div className="pt-3 mt-3 border-t border-white/[0.06]">
-            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Type</span>
+          <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Type</span>
             <button
               onClick={() => setActiveTypeFilter('all')}
               className={`flex items-center gap-2 w-full px-2.5 py-1.5 rounded-lg text-xs transition-colors mb-1 ${
@@ -451,7 +358,7 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
             <input
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search files, tags..."
+              placeholder="Search files..."
               className="bg-transparent text-xs text-white w-full py-1.5 outline-none placeholder:text-zinc-600"
             />
             {searchQuery && (
@@ -585,22 +492,10 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
                       {isSelected && <Check size={10} />}
                     </button>
 
-                    {/* Star */}
-                    <button
-                      onClick={e => { e.stopPropagation(); toggleStar(asset.id); }}
-                      className={`absolute top-2 right-2 z-[2] transition-all ${
-                        asset.starred ? 'text-amber-400 opacity-100' : 'text-zinc-400 opacity-0 group-hover:opacity-60 hover:!opacity-100'
-                      }`}
-                    >
-                      {asset.starred ? <Star size={14} fill="currentColor" /> : <StarOff size={14} />}
-                    </button>
-
                     {/* Thumbnail */}
                     <div className="aspect-square flex items-center justify-center bg-black/20 relative">
                       {asset.type === 'image' && asset.cdnUrl ? (
-                        <div className={`w-full h-full ${cfg.bg} flex items-center justify-center`}>
-                          <span className={`${cfg.color}`}>{cfg.icon}</span>
-                        </div>
+                        <img src={asset.cdnUrl} alt={asset.originalName} className="w-full h-full object-cover" loading="lazy" />
                       ) : (
                         <div className={`w-full h-full ${cfg.bg} flex items-center justify-center`}>
                           <span className={`${cfg.color} scale-150`}>{cfg.icon}</span>
@@ -630,7 +525,6 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
                       <p className="text-[11px] text-white truncate font-medium" title={asset.originalName}>{asset.originalName}</p>
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className="text-[9px] text-zinc-500">{formatSize(asset.originalSize)}</span>
-                        {asset.dimensions && <span className="text-[9px] text-zinc-600">{asset.dimensions.width}×{asset.dimensions.height}</span>}
                       </div>
                     </div>
                   </div>
@@ -675,17 +569,7 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
                     </div>
                     {/* Name */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <p className="text-xs text-white truncate">{asset.originalName}</p>
-                        {asset.starred && <Star size={10} className="text-amber-400 shrink-0" fill="currentColor" />}
-                      </div>
-                      {asset.tags && asset.tags.length > 0 && (
-                        <div className="flex items-center gap-1 mt-0.5">
-                          {asset.tags.slice(0, 3).map(t => (
-                            <span key={t} className="px-1.5 py-0.5 bg-white/[0.04] rounded text-[8px] text-zinc-500">{t}</span>
-                          ))}
-                        </div>
-                      )}
+                      <p className="text-xs text-white truncate">{asset.originalName}</p>
                     </div>
                     {/* Size */}
                     <span className="w-16 text-right text-[10px] text-zinc-400 font-mono shrink-0">{formatSize(asset.originalSize)}</span>
@@ -700,9 +584,6 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
                       </button>
                       <button onClick={e => { e.stopPropagation(); setPreviewAsset(asset); }} className="p-1 rounded hover:bg-white/[0.06]" title="Preview">
                         <Eye size={12} className="text-zinc-400" />
-                      </button>
-                      <button onClick={e => { e.stopPropagation(); toggleStar(asset.id); }} className="p-1 rounded hover:bg-white/[0.06]" title="Star">
-                        {asset.starred ? <Star size={12} className="text-amber-400" fill="currentColor" /> : <Star size={12} className="text-zinc-500" />}
                       </button>
                       <button onClick={e => { e.stopPropagation(); deleteAsset(asset.id); }} className="p-1 rounded hover:bg-red-500/15" title="Delete">
                         <Trash2 size={12} className="text-zinc-400 hover:text-red-400" />
@@ -725,8 +606,14 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
           </div>
 
           {/* Preview */}
-          <div className={`aspect-video flex items-center justify-center mx-4 mt-4 rounded-xl overflow-hidden ${TYPE_CONFIG[detailAsset.type].bg}`}>
-            <span className={`${TYPE_CONFIG[detailAsset.type].color} scale-[2]`}>{TYPE_CONFIG[detailAsset.type].icon}</span>
+          <div className="aspect-video flex items-center justify-center mx-4 mt-4 rounded-xl overflow-hidden bg-black/20">
+            {detailAsset.type === 'image' && detailAsset.cdnUrl ? (
+              <img src={detailAsset.cdnUrl} alt={detailAsset.originalName} className="w-full h-full object-contain" />
+            ) : (
+              <div className={`w-full h-full ${TYPE_CONFIG[detailAsset.type].bg} flex items-center justify-center`}>
+                <span className={`${TYPE_CONFIG[detailAsset.type].color} scale-[2]`}>{TYPE_CONFIG[detailAsset.type].icon}</span>
+              </div>
+            )}
           </div>
 
           {/* Info */}
@@ -737,9 +624,8 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
                 ['Type', TYPE_CONFIG[detailAsset.type].label, TYPE_CONFIG[detailAsset.type].color],
                 ['Size', formatSize(detailAsset.originalSize), 'text-white'],
                 ...(detailAsset.optimizedSize ? [['Optimized', formatSize(detailAsset.optimizedSize), 'text-emerald-400']] : []),
-                ...(detailAsset.dimensions ? [['Dimensions', `${detailAsset.dimensions.width} × ${detailAsset.dimensions.height}`, 'text-white']] : []),
+                ...(detailAsset.mimeType ? [['MIME Type', detailAsset.mimeType, 'text-zinc-300']] : []),
                 ['Uploaded', timeAgo(detailAsset.createdAt), 'text-zinc-400'],
-                ...(detailAsset.folder ? [['Folder', detailAsset.folder, 'text-violet-400']] : []),
               ] as [string, string, string][]).map(([label, value, color]) => (
                 <div key={label} className="flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500">{label}</span>
@@ -747,18 +633,6 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
                 </div>
               ))}
             </div>
-
-            {/* Tags */}
-            {detailAsset.tags && detailAsset.tags.length > 0 && (
-              <div>
-                <span className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider mb-1.5 block">Tags</span>
-                <div className="flex flex-wrap gap-1">
-                  {detailAsset.tags.map(t => (
-                    <span key={t} className="px-2 py-0.5 bg-violet-500/10 text-violet-300 rounded-md text-[10px]">{t}</span>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* CDN URL */}
             <div>
@@ -824,7 +698,7 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
           <Upload size={40} className="mx-auto text-zinc-500 mb-3" />
           <p className="text-sm text-zinc-300 font-medium">Drop files or click to upload</p>
           <p className="text-xs text-zinc-500 mt-1">Images, videos, fonts, documents, code files</p>
-          <p className="text-[10px] text-zinc-600 mt-2">Max 10MB per file · Multiple files supported</p>
+          <p className="text-[10px] text-zinc-600 mt-2">Max 50MB per file · Multiple files supported</p>
         </div>
 
         {/* Supported formats */}
@@ -1105,15 +979,16 @@ const AssetBrowser: React.FC<AssetBrowserProps> = ({ projectId, onInsertUrl, cla
               </div>
             </div>
             <div className="flex items-center justify-center p-6 min-h-[300px]">
-              <div className={`w-48 h-48 rounded-2xl flex items-center justify-center ${TYPE_CONFIG[previewAsset.type].bg}`}>
-                <span className={`${TYPE_CONFIG[previewAsset.type].color} scale-[3]`}>{TYPE_CONFIG[previewAsset.type].icon}</span>
-              </div>
+              {previewAsset.type === 'image' && previewAsset.cdnUrl ? (
+                <img src={previewAsset.cdnUrl} alt={previewAsset.originalName} className="max-w-full max-h-[60vh] rounded-xl object-contain" />
+              ) : (
+                <div className={`w-48 h-48 rounded-2xl flex items-center justify-center ${TYPE_CONFIG[previewAsset.type].bg}`}>
+                  <span className={`${TYPE_CONFIG[previewAsset.type].color} scale-[3]`}>{TYPE_CONFIG[previewAsset.type].icon}</span>
+                </div>
+              )}
             </div>
             <div className="flex items-center gap-3 px-4 py-3 border-t border-white/10">
               <span className="text-[10px] text-zinc-500">{formatSize(previewAsset.originalSize)}</span>
-              {previewAsset.dimensions && (
-                <span className="text-[10px] text-zinc-500">{previewAsset.dimensions.width}×{previewAsset.dimensions.height}</span>
-              )}
               <div className="flex-1" />
               <button onClick={() => copyUrl(previewAsset)}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-600 hover:bg-violet-500 rounded-lg text-xs font-bold text-white transition-colors">
