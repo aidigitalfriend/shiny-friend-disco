@@ -1755,6 +1755,20 @@ const App: React.FC = () => {
     <div className="flex flex-col h-screen bg-[#0a0a0a] text-gray-300 overflow-hidden">
       <Overlay active={showOverlay} onActivate={() => setShowOverlay(false)} />
 
+      {/* ============================================================ */}
+      {/* APP FRAME — 4 border strips that define the viewport boundary */}
+      {/* ============================================================ */}
+      {/* Top border — same height as toolbar header (h-13 = 52px) */}
+      <div className="fixed top-0 left-0 right-0 h-13 z-[65] bg-[#0a0a0a] border-b border-white/[0.06]" />
+      {/* Bottom border — slim footer strip */}
+      <div className="fixed bottom-0 left-0 right-0 h-7 z-[65] bg-[#0a0a0a] border-t border-white/[0.06] flex items-center px-3">
+        {activePlan && <PlanStatusBar plan={activePlan} />}
+      </div>
+      {/* Left border — slim vertical strip */}
+      <div className="fixed top-0 bottom-0 left-0 w-[3px] z-[65] bg-[#0a0a0a]" />
+      {/* Right border — slim vertical strip */}
+      <div className="fixed top-0 bottom-0 right-0 w-[3px] z-[65] bg-[#0a0a0a]" />
+
       {/* ===== AUTH PROMPT POPUP — shown when unauthenticated user tries to use a feature ===== */}
       {showAuthPrompt && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" onClick={() => setShowAuthPrompt(false)}>
@@ -2189,7 +2203,7 @@ const App: React.FC = () => {
       {/* ============================================================ */}
       {/* MAIN BODY — Full screen with optional side panels */}
       {/* ============================================================ */}
-      <div className={`flex-1 flex min-h-0 overflow-hidden ${currentApp ? 'pt-14' : 'pt-0'}`}>
+      <div className="flex-1 flex min-h-0 overflow-hidden pt-[52px] pb-7 px-[3px]">
         {/* LEFT PANEL — Opens when a tab is selected from left header bar */}
         <aside
           className={`shrink-0 flex flex-col bg-[#0d0d0d]/95 backdrop-blur-xl border-r border-white/[0.06] transition-all duration-300 ease-in-out overflow-hidden ${
@@ -3358,13 +3372,6 @@ const App: React.FC = () => {
         bottomPanelOpen={bottomPanelOpen}
         onToggleTerminal={() => setBottomPanelOpen((prev) => !prev)}
       />
-
-      {/* Plan Status Bar */}
-      {activePlan && (
-        <div className="fixed bottom-0 left-0 z-[60]">
-          <PlanStatusBar plan={activePlan} />
-        </div>
-      )}
 
       {/* Toast Notifications */}
       <ToastContainer />

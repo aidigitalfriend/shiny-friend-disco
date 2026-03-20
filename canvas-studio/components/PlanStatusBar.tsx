@@ -25,12 +25,12 @@ const PlanStatusBar: React.FC<PlanStatusBarProps> = ({ plan }) => {
 
   if (plan.isLifetime) {
     return (
-      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
-        <Crown className="w-3.5 h-3.5 text-amber-400" />
-        <span className="text-amber-300 text-xs font-medium">Yearly Plan</span>
-        <span className="text-white/30 text-xs">•</span>
-        <Clock className="w-3 h-3 text-white/40" />
-        <span className="text-white/40 text-xs">{plan.daysRemaining}d left</span>
+      <div className="flex items-center gap-1.5">
+        <Crown className="w-3 h-3 text-amber-400" />
+        <span className="text-amber-300 text-[10px] font-medium">Yearly Plan</span>
+        <span className="text-white/20 text-[10px]">•</span>
+        <Clock className="w-2.5 h-2.5 text-white/40" />
+        <span className="text-white/40 text-[10px]">{plan.daysRemaining}d left</span>
       </div>
     );
   }
@@ -38,9 +38,9 @@ const PlanStatusBar: React.FC<PlanStatusBarProps> = ({ plan }) => {
   if (isExpiringSoon) {
     const hrs = plan.hoursRemaining || 0;
     return (
-      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20">
-        <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
-        <span className="text-red-300 text-xs font-medium">
+      <div className="flex items-center gap-1.5">
+        <AlertTriangle className="w-3 h-3 text-red-400" />
+        <span className="text-red-300 text-[10px] font-medium">
           {hrs > 0 ? `${hrs}h remaining` : 'Expiring soon'}
         </span>
       </div>
@@ -48,14 +48,14 @@ const PlanStatusBar: React.FC<PlanStatusBarProps> = ({ plan }) => {
   }
 
   return (
-    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-violet-500/10 border border-violet-500/20">
-      <Crown className="w-3.5 h-3.5 text-violet-400" />
-      <span className="text-violet-300 text-xs font-medium">
+    <div className="flex items-center gap-1.5">
+      <Crown className="w-3 h-3 text-violet-400" />
+      <span className="text-violet-300 text-[10px] font-medium">
         {plan.type.charAt(0).toUpperCase() + plan.type.slice(1)} Plan
       </span>
-      <span className="text-white/30 text-xs">•</span>
-      <Clock className="w-3 h-3 text-white/40" />
-      <span className="text-white/40 text-xs">
+      <span className="text-white/20 text-[10px]">•</span>
+      <Clock className="w-2.5 h-2.5 text-white/40" />
+      <span className="text-white/40 text-[10px]">
         {plan.daysRemaining}d left
       </span>
     </div>
