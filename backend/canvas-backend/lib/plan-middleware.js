@@ -29,7 +29,7 @@ export const requireCanvasPlan = async (req, res, next) => {
     const subs = await prisma.$queryRaw`
       SELECT s.id, s."userId", s."agentId", s.status, s."expiryDate"
       FROM public.subscriptions s
-      JOIN public.users u ON u.id = s."userId"
+      JOIN public."User" u ON u.id = s."userId"
       WHERE u.email = ${email}
         AND s."agentId" IN ('canvas', 'gencraft-pro')
         AND s.status = 'active'
