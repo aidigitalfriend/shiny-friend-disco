@@ -1780,6 +1780,7 @@ const requireAuth = async (req, res, next) => {
     const sessionToken =
       req.cookies?.canvas_studio_session ||
       req.cookies?.auth_token ||
+      req.cookies?.neural_link_session ||
       req.headers.authorization?.replace('Bearer ', '');
 
     if (sessionToken) {
@@ -1795,11 +1796,19 @@ const requireAuth = async (req, res, next) => {
       if (!user && payload.email) {
         user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
         if (!user) {
-          user = await prisma.user.create({
-            data: { id: payload.userId, email: payload.email, name: payload.name || payload.email.split('@')[0], password: 'sso-cross-domain', emailVerified: true },
-            include: { credits: true },
-          }).catch(() => null);
-          if (user) console.log('[Auth] Cross-domain auto-provisioned user:', user.email);
+          try {
+            user = await prisma.user.create({
+              data: { id: payload.userId, email: payload.email, name: payload.name || payload.email.split('@')[0], password: 'sso-cross-domain', emailVerified: true },
+              include: { credits: true },
+            });
+            console.log('[Auth] Cross-domain auto-provisioned user:', user.email);
+          } catch (createErr) {
+            if (createErr.code === 'P2002') {
+              user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
+            } else {
+              throw createErr;
+            }
+          }
         }
       }
 

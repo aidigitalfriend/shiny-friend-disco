@@ -110,16 +110,24 @@ async function requireAuth(req, res, next) {
         if (!user && payload.email) {
             user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
             if (!user) {
-                user = await prisma.user.create({
-                    data: {
-                        email: payload.email,
-                        name: payload.name || payload.email.split('@')[0],
-                        passwordHash: 'cross-domain-sso',
-                        isVerified: true,
-                    },
-                    include: { credits: true },
-                });
-                console.log(`[Auth] Auto-provisioned user ${payload.email} from cross-domain SSO`);
+                try {
+                    user = await prisma.user.create({
+                        data: {
+                            email: payload.email,
+                            name: payload.name || payload.email.split('@')[0],
+                            passwordHash: 'cross-domain-sso',
+                            isVerified: true,
+                        },
+                        include: { credits: true },
+                    });
+                    console.log(`[Auth] Auto-provisioned user ${payload.email} from cross-domain SSO`);
+                } catch (createErr) {
+                    if (createErr.code === 'P2002') {
+                        user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
+                    } else {
+                        throw createErr;
+                    }
+                }
             }
         }
 
