@@ -1,8 +1,8 @@
 /**
  * DependenciesPanel — NPM dependencies management
- * Add, remove, update packages with version info
+ * Self-contained: fetches from /api/canvas-deps/:projectId
  */
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Package,
@@ -22,7 +22,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
-export interface Dependency {
+interface Dependency {
   name: string;
   version: string;
   latestVersion?: string;
@@ -31,7 +31,7 @@ export interface Dependency {
   hasUpdate?: boolean;
 }
 
-export interface VulnerabilitySummary {
+interface VulnerabilitySummary {
   critical: number;
   high: number;
   moderate: number;
@@ -39,18 +39,10 @@ export interface VulnerabilitySummary {
   info: number;
 }
 
-export type VulnerabilityMap = Record<string, VulnerabilitySummary>;
+type VulnerabilityMap = Record<string, VulnerabilitySummary>;
 
 interface DependenciesPanelProps {
-  dependencies: Dependency[];
-  onAdd: (name: string, isDev: boolean) => void;
-  onRemove: (name: string) => void;
-  onUpdate: (name: string) => void;
-  onUpdateAll: () => void;
-  isInstalling?: boolean;
-  onSecurityScan?: () => void;
-  isScanning?: boolean;
-  vulnerabilities?: VulnerabilityMap;
+  projectId: string;
   className?: string;
 }
 
@@ -63,23 +55,42 @@ const SEVERITY_COLORS: Record<string, string> = {
 };
 
 const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
-  dependencies,
-  onAdd,
-  onRemove,
-  onUpdate,
-  onUpdateAll,
-  isInstalling = false,
-  onSecurityScan,
-  isScanning = false,
-  vulnerabilities,
+  projectId,
   className = '',
 }) => {
+  const [dependencies, setDependencies] = useState<Dependency[]>([]);
+  const [vulnerabilities, setVulnerabilities] = useState<VulnerabilityMap | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
+  const [isInstalling, setIsInstalling] = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [newPackage, setNewPackage] = useState('');
   const [isDev, setIsDev] = useState(false);
   const [showDeps, setShowDeps] = useState(true);
   const [showDevDeps, setShowDevDeps] = useState(true);
+
+  const api = useCallback(async (path: string, opts?: RequestInit) => {
+    const res = await fetch(`/api/canvas-deps/${projectId}${path}`, {
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      ...opts,
+    });
+    return res.json();
+  }, [projectId]);
+
+  // Load deps
+  const loadDeps = useCallback(async () => {
+    if (!projectId || projectId === 'default') { setLoading(false); return; }
+    setLoading(true);
+    try {
+      const data = await api('');
+      if (data.success) setDependencies(data.dependencies || []);
+    } catch {}
+    finally { setLoading(false); }
+  }, [projectId, api]);
+
+  useEffect(() => { loadDeps(); }, [loadDeps]);
 
   const prodDeps = useMemo(() => dependencies.filter((d) => !d.isDev), [dependencies]);
   const devDeps = useMemo(() => dependencies.filter((d) => d.isDev), [dependencies]);
@@ -92,11 +103,63 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
     d.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!newPackage.trim()) return;
-    onAdd(newPackage.trim(), isDev);
-    setNewPackage('');
-    setShowAddForm(false);
+    setIsInstalling(true);
+    try {
+      const data = await api('/add', {
+        method: 'POST',
+        body: JSON.stringify({ name: newPackage.trim(), isDev }),
+      });
+      if (data.success) {
+        setDependencies(data.dependencies || []);
+        setNewPackage('');
+        setShowAddForm(false);
+      }
+    } catch {}
+    finally { setIsInstalling(false); }
+  };
+
+  const handleRemove = async (name: string) => {
+    setIsInstalling(true);
+    try {
+      const data = await api('/remove', {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      });
+      if (data.success) setDependencies(data.dependencies || []);
+    } catch {}
+    finally { setIsInstalling(false); }
+  };
+
+  const handleUpdate = async (name: string) => {
+    setIsInstalling(true);
+    try {
+      const data = await api('/update', {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      });
+      if (data.success) setDependencies(data.dependencies || []);
+    } catch {}
+    finally { setIsInstalling(false); }
+  };
+
+  const handleUpdateAll = async () => {
+    setIsInstalling(true);
+    try {
+      const data = await api('/update-all', { method: 'POST' });
+      if (data.success) setDependencies(data.dependencies || []);
+    } catch {}
+    finally { setIsInstalling(false); }
+  };
+
+  const handleSecurityScan = async () => {
+    setIsScanning(true);
+    try {
+      const data = await api('/audit', { method: 'POST' });
+      if (data.success) setVulnerabilities(data.vulnerabilities || {});
+    } catch {}
+    finally { setIsScanning(false); }
   };
 
   const DepRow: React.FC<{ dep: Dependency }> = ({ dep }) => {
@@ -139,7 +202,7 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
           <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
             {dep.hasUpdate && (
               <button
-                onClick={() => onUpdate(dep.name)}
+                onClick={() => handleUpdate(dep.name)}
                 className="p-0.5 text-cyan-400/60 hover:text-cyan-400 transition-colors"
                 title="Update"
               >
@@ -147,7 +210,7 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
               </button>
             )}
             <a
-              href={`https://npmjs.com/package/${dep.name}`}
+              href={`https://npmjs.com/package/${encodeURIComponent(dep.name)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-0.5 text-gray-500 hover:text-gray-300 transition-colors"
@@ -156,7 +219,7 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
               <ExternalLink className="w-3 h-3" />
             </a>
             <button
-              onClick={() => onRemove(dep.name)}
+              onClick={() => handleRemove(dep.name)}
               className="p-0.5 text-gray-500 hover:text-red-400 transition-colors"
               title="Remove"
             >
@@ -192,7 +255,7 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
 
         {updatable.length > 0 && (
           <button
-            onClick={onUpdateAll}
+            onClick={handleUpdateAll}
             className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 transition-colors"
           >
             <ArrowUp className="w-2.5 h-2.5" />
@@ -200,17 +263,15 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
           </button>
         )}
 
-        {onSecurityScan && (
-          <button
-            onClick={onSecurityScan}
-            disabled={isScanning}
-            className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 transition-colors disabled:opacity-50"
-            title="Run security audit"
-          >
-            {isScanning ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <ShieldAlert className="w-2.5 h-2.5" />}
-            Audit
-          </button>
-        )}
+        <button
+          onClick={handleSecurityScan}
+          disabled={isScanning}
+          className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 transition-colors disabled:opacity-50"
+          title="Run security audit"
+        >
+          {isScanning ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <ShieldAlert className="w-2.5 h-2.5" />}
+          Audit
+        </button>
 
         <button
           onClick={() => setShowAddForm(!showAddForm)}

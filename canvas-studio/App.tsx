@@ -528,21 +528,7 @@ const App: React.FC = () => {
   const [networkRequests, setNetworkRequests] = useState<NetworkRequest[]>([]);
   const previewIframeRef = useRef<HTMLIFrameElement | null>(null);
 
-  // ── Git panel state ──
-  const [gitBranch] = useState('main');
-  const [gitFiles, setGitFiles] = useState<Array<{path: string; status: 'modified' | 'added' | 'deleted' | 'renamed' | 'untracked'; staged: boolean; additions?: number; deletions?: number}>>([]);
-  const [gitCommits, setGitCommits] = useState<Array<{id: string; message: string; author: string; date: string; hash: string}>>([]);
-  const [gitLoading, setGitLoading] = useState(false);
-
-  // ── Dependencies state ──
-  const [dependencies, setDependencies] = useState<Array<{name: string; version: string; latestVersion?: string; isDev: boolean; description?: string; hasUpdate?: boolean}>>([]);
-  const [isInstallingDep, setIsInstallingDep] = useState(false);
-  const [depVulnerabilities, setDepVulnerabilities] = useState<Record<string, {critical: number; high: number; moderate: number; low: number; info: number}> | undefined>(undefined);
-  const [isScanningDeps, setIsScanningDeps] = useState(false);
-
-  // ── Environment variables ──
-  const [envVars, setEnvVars] = useState<Array<{key: string; value: string; isSecret: boolean; description?: string}>>([]);
-  const [envVarsLoaded, setEnvVarsLoaded] = useState<string | null>(null);
+  // ── Git, Deps, Env are now self-contained components (no parent state needed) ──
 
   // ── Billing sub-tab ──
   const [billingSubTab, setBillingSubTab] = useState<BillingSubTab>('usage');
@@ -637,55 +623,7 @@ const App: React.FC = () => {
     );
   }, [history]);
 
-  // Sync files → git panel (track modified files)
-  useEffect(() => {
-    if (currentApp) {
-      const paths = editorBridge.getAllFilePaths();
-      setGitFiles(
-        paths.map((p) => ({
-          path: p,
-          status: 'modified' as const,
-          staged: false,
-          additions: 0,
-          deletions: 0,
-        }))
-      );
-    }
-  }, [projectFiles, currentApp]);
-
-  // Load git status + log when git tab opens or project changes
-  useEffect(() => {
-    if (sidebarTab !== 'git' || !currentApp?.id) return;
-    let cancelled = false;
-    setGitLoading(true);
-    Promise.all([
-      fetch(`/api/canvas-git/${currentApp.id}/status`, { credentials: 'include' }).then((r) => r.json()),
-      fetch(`/api/canvas-git/${currentApp.id}/log`, { credentials: 'include' }).then((r) => r.json()),
-    ])
-      .then(([statusData, logData]) => {
-        if (cancelled) return;
-        if (statusData.success) setGitFiles(statusData.files || []);
-        if (logData.success) setGitCommits(logData.commits || []);
-      })
-      .catch(() => {})
-      .finally(() => { if (!cancelled) setGitLoading(false); });
-    return () => { cancelled = true; };
-  }, [sidebarTab, currentApp?.id]);
-
-  // Load env vars from backend when env tab opens or project changes
-  useEffect(() => {
-    if (sidebarTab !== 'env' || !currentApp?.id) return;
-    if (envVarsLoaded === currentApp.id) return; // already loaded for this project
-    fetch(`/api/canvas-env/${currentApp.id}`, { credentials: 'include' })
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.variables)) {
-          setEnvVars(data.variables);
-          setEnvVarsLoaded(currentApp.id);
-        }
-      })
-      .catch(() => {});
-  }, [sidebarTab, currentApp?.id, envVarsLoaded]);
+  // Git, Deps, Env panels now load their own data — no parent effects needed
 
   // Sync active file to editor tabs
   useEffect(() => {
@@ -1396,43 +1334,6 @@ const App: React.FC = () => {
     setCurrentLanguage(template.language);
     setSidebarTab('quickstart');
     setLeftPanelOpen(true);
-  };
-
-  // Handle dependency security scan
-  const handleSecurityScan = async () => {
-    if (!currentApp?.id || currentApp.id === 'default') {
-      // Simulate scan against the listed dependencies
-      if (dependencies.length === 0) return;
-      setIsScanningDeps(true);
-      try {
-        const res = await fetch(`/api/canvas/deps/security-scan`, {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ projectId: currentApp?.id || 'default', packages: dependencies.map((d) => ({ name: d.name, version: d.version })) }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.vulnerabilities) setDepVulnerabilities(data.vulnerabilities);
-        }
-      } catch { /* best effort */ }
-      finally { setIsScanningDeps(false); }
-      return;
-    }
-    setIsScanningDeps(true);
-    try {
-      const res = await fetch(`/api/canvas-studio/deps/security-scan`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId: currentApp.id }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.vulnerabilities) setDepVulnerabilities(data.vulnerabilities);
-      }
-    } catch { /* best effort */ }
-    finally { setIsScanningDeps(false); }
   };
 
   // Handle rollback to a previous deploy version
@@ -2801,104 +2702,21 @@ const App: React.FC = () => {
               {/* ── Git Panel ── */}
               {sidebarTab === 'git' && (
                 <div className="flex-1 overflow-hidden">
-                  <GitPanel
-                    branch={gitBranch}
-                    files={gitFiles}
-                    commits={gitCommits}
-                    onStage={(path) => setGitFiles((prev) => prev.map((f) => f.path === path ? { ...f, staged: true } : f))}
-                    onUnstage={(path) => setGitFiles((prev) => prev.map((f) => f.path === path ? { ...f, staged: false } : f))}
-                    onStageAll={() => setGitFiles((prev) => prev.map((f) => ({ ...f, staged: true })))}
-                    onUnstageAll={() => setGitFiles((prev) => prev.map((f) => ({ ...f, staged: false })))}
-                    onCommit={async (message) => {
-                      const staged = gitFiles.filter((f) => f.staged);
-                      if (staged.length === 0) { toast.warning('No staged files'); return; }
-                      const projectId = currentApp?.id || 'default';
-                      try {
-                        const res = await fetch(`/api/canvas-git/${projectId}/commit`, {
-                          method: 'POST', credentials: 'include',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ message, author: authUser?.name || 'You' }),
-                        });
-                        const data = await res.json();
-                        if (data.success) {
-                          setGitCommits((prev) => [{ id: data.snapshot.id, message: data.snapshot.message, author: data.snapshot.author || authUser?.name || 'You', date: data.snapshot.createdAt, hash: data.snapshot.hash.slice(0, 7) }, ...prev]);
-                          setGitFiles((prev) => prev.filter((f) => !f.staged));
-                          toast.success(`Committed ${staged.length} file(s)`);
-                        } else { toast.error(data.error || 'Commit failed'); }
-                      } catch { toast.error('Commit failed — check connection'); }
-                    }}
-                    onDiscard={(path) => setGitFiles((prev) => prev.filter((f) => f.path !== path))}
-                    onPush={async () => {
-                      const projectId = currentApp?.id || 'default';
-                      try {
-                        const res = await fetch(`/api/canvas-git/${projectId}/push`, { method: 'POST', credentials: 'include' });
-                        const data = await res.json();
-                        toast.info(data.message || 'Connect GitHub in Project Settings');
-                      } catch { toast.error('Push failed'); }
-                    }}
-                    onPull={async () => {
-                      if (!currentApp?.id) { toast.info('Save your project first'); return; }
-                      setGitLoading(true);
-                      try {
-                        const [statusRes, logRes] = await Promise.all([
-                          fetch(`/api/canvas-git/${currentApp.id}/status`, { credentials: 'include' }).then((r) => r.json()),
-                          fetch(`/api/canvas-git/${currentApp.id}/log`, { credentials: 'include' }).then((r) => r.json()),
-                        ]);
-                        if (statusRes.success) setGitFiles(statusRes.files || []);
-                        if (logRes.success) setGitCommits(logRes.commits || []);
-                        toast.success('Git status refreshed');
-                      } catch { toast.error('Failed to fetch git status'); } finally { setGitLoading(false); }
-                    }}
-                  />
+                  <GitPanel projectId={currentApp?.id || 'default'} />
                 </div>
               )}
 
               {/* ── Dependencies Panel ── */}
               {sidebarTab === 'deps' && (
                 <div className="flex-1 overflow-hidden">
-                  <DependenciesPanel
-                    dependencies={dependencies}
-                    onAdd={(name, isDev) => {
-                      setDependencies((prev) => [...prev, { name, version: 'latest', isDev, description: '' }]);
-                      toast.success(`Added ${name}`);
-                    }}
-                    onRemove={(name) => {
-                      setDependencies((prev) => prev.filter((d) => d.name !== name));
-                      toast.success(`Removed ${name}`);
-                    }}
-                    onUpdate={(name) => {
-                      setDependencies((prev) => prev.map((d) => d.name === name ? { ...d, hasUpdate: false, version: d.latestVersion || d.version } : d));
-                      toast.success(`Updated ${name}`);
-                    }}
-                    onUpdateAll={() => {
-                      setDependencies((prev) => prev.map((d) => ({ ...d, hasUpdate: false, version: d.latestVersion || d.version })));
-                      toast.success('All dependencies updated');
-                    }}
-                    isInstalling={isInstallingDep}
-                    onSecurityScan={handleSecurityScan}
-                    isScanning={isScanningDeps}
-                    vulnerabilities={depVulnerabilities}
-                  />
+                  <DependenciesPanel projectId={currentApp?.id || 'default'} />
                 </div>
               )}
 
               {/* ── Environment Variables ── */}
               {sidebarTab === 'env' && (
                 <div className="flex-1 overflow-hidden">
-                  <EnvironmentVars
-                    variables={envVars}
-                    onChange={async (vars) => {
-                      setEnvVars(vars);
-                      const projectId = currentApp?.id || 'default';
-                      try {
-                        await fetch(`/api/canvas-env/${projectId}`, {
-                          method: 'PUT', credentials: 'include',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ variables: vars }),
-                        });
-                      } catch { /* silent — UI already updated */ }
-                    }}
-                  />
+                  <EnvironmentVars projectId={currentApp?.id || 'default'} />
                 </div>
               )}
 
@@ -3091,8 +2909,8 @@ const App: React.FC = () => {
                 <EditorStatusBar
                   language={currentLanguage}
                   encoding="UTF-8"
-                  gitBranch={gitBranch}
-                  gitStatus={gitFiles.length > 0 ? 'dirty' : 'clean'}
+                  gitBranch="main"
+                  gitStatus="clean"
                   isConnected={true}
                   isSaving={false}
                 />

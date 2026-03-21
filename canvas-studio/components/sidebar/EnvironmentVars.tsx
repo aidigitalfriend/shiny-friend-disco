@@ -1,8 +1,8 @@
 /**
  * EnvironmentVars — Environment variable management panel
- * Secure env vars editor with masking, add/edit/delete
+ * Self-contained: fetches from /api/canvas-env/:projectId
  */
-import React, { useState, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Key,
@@ -19,9 +19,10 @@ import {
   Upload,
   Download,
   FileText,
+  Loader2,
 } from 'lucide-react';
 
-export interface EnvVariable {
+interface EnvVariable {
   key: string;
   value: string;
   isSecret: boolean;
@@ -29,12 +30,14 @@ export interface EnvVariable {
 }
 
 interface EnvironmentVarsProps {
-  variables: EnvVariable[];
-  onChange: (vars: EnvVariable[]) => void;
+  projectId: string;
   className?: string;
 }
 
-const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ variables, onChange, className = '' }) => {
+const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className = '' }) => {
+  const [variables, setVariables] = useState<EnvVariable[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [revealedKeys, setRevealedKeys] = useState<Set<string>>(new Set());
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -44,6 +47,30 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ variables, onChange, 
   const [newValue, setNewValue] = useState('');
   const [newIsSecret, setNewIsSecret] = useState(true);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const api = useCallback(async (path: string, opts?: RequestInit) => {
+    const res = await fetch(`/api/canvas-env/${projectId}${path}`, {
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      ...opts,
+    });
+    return res.json();
+  }, [projectId]);
+
+  // Load env vars
+  const loadVars = useCallback(async () => {
+    if (!projectId || projectId === 'default') { setLoading(false); return; }
+    setLoading(true);
+    try {
+      const data = await api('');
+      if (data.success && Array.isArray(data.variables)) {
+        setVariables(data.variables);
+      }
+    } catch {}
+    finally { setLoading(false); }
+  }, [projectId, api]);
+
+  useEffect(() => { loadVars(); }, [loadVars]);
 
   const filtered = variables.filter((v) =>
     v.key.toLowerCase().includes(searchQuery.toLowerCase())
@@ -66,43 +93,70 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ variables, onChange, 
     } catch {}
   }, []);
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!newKey.trim()) return;
     if (variables.some((v) => v.key === newKey.trim())) return;
-
-    onChange([...variables, { key: newKey.trim(), value: newValue, isSecret: newIsSecret }]);
-    setNewKey('');
-    setNewValue('');
-    setNewIsSecret(true);
-    setShowAddForm(false);
+    setActionLoading(true);
+    try {
+      const data = await api('', {
+        method: 'PATCH',
+        body: JSON.stringify({ key: newKey.trim(), value: newValue, isSecret: newIsSecret }),
+      });
+      if (data.success) {
+        await loadVars();
+        setNewKey('');
+        setNewValue('');
+        setNewIsSecret(true);
+        setShowAddForm(false);
+      }
+    } catch {}
+    finally { setActionLoading(false); }
   };
 
-  const handleDelete = (key: string) => {
-    onChange(variables.filter((v) => v.key !== key));
+  const handleDelete = async (key: string) => {
+    setActionLoading(true);
+    try {
+      const data = await api(`/${encodeURIComponent(key)}`, { method: 'DELETE' });
+      if (data.success) {
+        setVariables((prev) => prev.filter((v) => v.key !== key));
+      }
+    } catch {}
+    finally { setActionLoading(false); }
   };
 
-  const handleUpdate = (key: string, field: 'key' | 'value', value: string) => {
-    onChange(
-      variables.map((v) => (v.key === key ? { ...v, [field]: value } : v))
-    );
+  const handleUpdate = async (key: string, field: 'key' | 'value', value: string) => {
+    if (field === 'value') {
+      const variable = variables.find((v) => v.key === key);
+      if (!variable) return;
+      try {
+        await api('', {
+          method: 'PATCH',
+          body: JSON.stringify({ key, value, isSecret: variable.isSecret }),
+        });
+        setVariables((prev) => prev.map((v) => v.key === key ? { ...v, value } : v));
+      } catch {}
+    }
   };
 
   const maskValue = (val: string) => '•'.repeat(Math.min(val.length, 20));
 
-  const exportEnv = () => {
-    const content = variables
-      .map((v) => `${v.key}=${v.isSecret ? `"${v.value}"` : v.value}`)
-      .join('\n');
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = '.env';
-    a.click();
-    URL.revokeObjectURL(url);
+  const exportEnv = async () => {
+    try {
+      const res = await fetch(`/api/canvas-env/${projectId}/export`, { credentials: 'include' });
+      if (res.ok) {
+        const text = await res.text();
+        const blob = new Blob([text], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '.env';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    } catch {}
   };
 
-  const importEnv = (text: string) => {
+  const importEnv = async (text: string) => {
     const newVars: EnvVariable[] = [];
     text.split('\n').forEach((line) => {
       const trimmed = line.trim();
@@ -119,7 +173,21 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ variables, onChange, 
         newVars.push({ key, value, isSecret: false });
       }
     });
-    if (newVars.length > 0) onChange([...variables, ...newVars]);
+    if (newVars.length > 0) {
+      // Bulk import by pushing all new vars via PUT
+      setActionLoading(true);
+      try {
+        const allVars = [...variables, ...newVars];
+        const data = await api('', {
+          method: 'PUT',
+          body: JSON.stringify({ variables: allVars }),
+        });
+        if (data.success) {
+          await loadVars();
+        }
+      } catch {}
+      finally { setActionLoading(false); }
+    }
   };
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {

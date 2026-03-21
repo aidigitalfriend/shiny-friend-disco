@@ -1,8 +1,8 @@
 /**
  * GitPanel — Git status, staging, commits, diff viewer
- * Beautiful git management UI with file status indicators
+ * Self-contained: fetches from /api/canvas-git/:projectId
  */
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   GitBranch,
@@ -21,11 +21,12 @@ import {
   Download,
   Clock,
   X,
+  Loader2,
 } from 'lucide-react';
 
 type FileStatus = 'modified' | 'added' | 'deleted' | 'renamed' | 'untracked';
 
-export interface GitFile {
+interface GitFile {
   path: string;
   status: FileStatus;
   staged: boolean;
@@ -33,7 +34,7 @@ export interface GitFile {
   deletions?: number;
 }
 
-export interface GitCommitEntry {
+interface GitCommitEntry {
   id: string;
   message: string;
   author: string;
@@ -42,17 +43,7 @@ export interface GitCommitEntry {
 }
 
 interface GitPanelProps {
-  branch: string;
-  files: GitFile[];
-  commits: GitCommitEntry[];
-  onStage: (path: string) => void;
-  onUnstage: (path: string) => void;
-  onStageAll: () => void;
-  onUnstageAll: () => void;
-  onCommit: (message: string) => void;
-  onDiscard: (path: string) => void;
-  onPush?: () => void;
-  onPull?: () => void;
+  projectId: string;
   className?: string;
 }
 
@@ -65,32 +56,92 @@ const statusConfig: Record<FileStatus, { label: string; color: string; bg: strin
 };
 
 const GitPanel: React.FC<GitPanelProps> = ({
-  branch,
-  files,
-  commits,
-  onStage,
-  onUnstage,
-  onStageAll,
-  onUnstageAll,
-  onCommit,
-  onDiscard,
-  onPush,
-  onPull,
+  projectId,
   className = '',
 }) => {
   const [commitMessage, setCommitMessage] = useState('');
   const [showStaged, setShowStaged] = useState(true);
   const [showChanges, setShowChanges] = useState(true);
-  const [showHistory, setShowHistory] = useState(false);
   const [view, setView] = useState<'changes' | 'history'>('changes');
+  const [branch, setBranch] = useState('main');
+  const [files, setFiles] = useState<GitFile[]>([]);
+  const [commits, setCommits] = useState<GitCommitEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  const api = useCallback(async (path: string, opts?: RequestInit) => {
+    const res = await fetch(`/api/canvas-git/${projectId}${path}`, {
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      ...opts,
+    });
+    return res.json();
+  }, [projectId]);
+
+  // Load status + log
+  const loadData = useCallback(async () => {
+    if (!projectId || projectId === 'default') { setLoading(false); return; }
+    setLoading(true);
+    try {
+      const [statusData, logData] = await Promise.all([
+        api('/status'),
+        api('/log'),
+      ]);
+      if (statusData.success) {
+        setFiles(statusData.files || []);
+        setBranch(statusData.branch || 'main');
+      }
+      if (logData.success) {
+        setCommits(logData.commits || []);
+      }
+    } catch {}
+    finally { setLoading(false); }
+  }, [projectId, api]);
+
+  useEffect(() => { loadData(); }, [loadData]);
+
+  // Local staging helpers (client-side only — staging is a UI concept before commit)
+  const onStage = (path: string) => setFiles((prev) => prev.map((f) => f.path === path ? { ...f, staged: true } : f));
+  const onUnstage = (path: string) => setFiles((prev) => prev.map((f) => f.path === path ? { ...f, staged: false } : f));
+  const onStageAll = () => setFiles((prev) => prev.map((f) => ({ ...f, staged: true })));
+  const onUnstageAll = () => setFiles((prev) => prev.map((f) => ({ ...f, staged: false })));
+  const onDiscard = (path: string) => setFiles((prev) => prev.filter((f) => f.path !== path));
 
   const staged = useMemo(() => files.filter((f) => f.staged), [files]);
   const unstaged = useMemo(() => files.filter((f) => !f.staged), [files]);
 
-  const handleCommit = () => {
+  const handleCommit = async () => {
     if (!commitMessage.trim() || staged.length === 0) return;
-    onCommit(commitMessage.trim());
-    setCommitMessage('');
+    setActionLoading('commit');
+    try {
+      const data = await api('/commit', {
+        method: 'POST',
+        body: JSON.stringify({ message: commitMessage.trim(), author: 'You' }),
+      });
+      if (data.success && data.commit) {
+        setCommits((prev) => [
+          { id: data.commit.id, message: data.commit.message, author: data.commit.author || 'You', date: data.commit.date, hash: data.commit.hash },
+          ...prev,
+        ]);
+        setFiles((prev) => prev.filter((f) => !f.staged));
+        setCommitMessage('');
+      }
+    } catch {}
+    finally { setActionLoading(null); }
+  };
+
+  const handlePush = async () => {
+    setActionLoading('push');
+    try {
+      await api('/push', { method: 'POST' });
+    } catch {}
+    finally { setActionLoading(null); }
+  };
+
+  const handlePull = async () => {
+    setActionLoading('pull');
+    await loadData();
+    setActionLoading(null);
   };
 
   const FileRow: React.FC<{
@@ -164,24 +215,23 @@ const GitPanel: React.FC<GitPanelProps> = ({
         <GitBranch className="w-3.5 h-3.5 text-violet-400" />
         <span className="text-xs text-gray-300 font-medium">{branch}</span>
         <div className="flex-1" />
-        {onPull && (
-          <button
-            onClick={onPull}
-            className="p-1 text-gray-500 hover:text-gray-300 transition-colors"
-            title="Pull"
-          >
-            <Download className="w-3 h-3" />
-          </button>
-        )}
-        {onPush && (
-          <button
-            onClick={onPush}
-            className="p-1 text-gray-500 hover:text-gray-300 transition-colors"
-            title="Push"
-          >
-            <Upload className="w-3 h-3" />
-          </button>
-        )}
+        {loading && <Loader2 className="w-3 h-3 text-violet-400 animate-spin" />}
+        <button
+          onClick={handlePull}
+          disabled={actionLoading === 'pull'}
+          className="p-1 text-gray-500 hover:text-gray-300 transition-colors disabled:opacity-40"
+          title="Refresh"
+        >
+          {actionLoading === 'pull' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+        </button>
+        <button
+          onClick={handlePush}
+          disabled={actionLoading === 'push'}
+          className="p-1 text-gray-500 hover:text-gray-300 transition-colors disabled:opacity-40"
+          title="Push"
+        >
+          {actionLoading === 'push' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+        </button>
       </div>
 
       {/* View toggle */}
@@ -217,10 +267,10 @@ const GitPanel: React.FC<GitPanelProps> = ({
             </div>
             <button
               onClick={handleCommit}
-              disabled={!commitMessage.trim() || staged.length === 0}
+              disabled={!commitMessage.trim() || staged.length === 0 || actionLoading === 'commit'}
               className="mt-1.5 w-full py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-cyan-500 text-white disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-90 transition-all"
             >
-              <Check className="w-3 h-3 inline mr-1 -mt-px" />
+              {actionLoading === 'commit' ? <Loader2 className="w-3 h-3 inline mr-1 -mt-px animate-spin" /> : <Check className="w-3 h-3 inline mr-1 -mt-px" />}
               Commit ({staged.length} file{staged.length !== 1 ? 's' : ''})
             </button>
           </div>

@@ -55,6 +55,9 @@ import canvasEnvRouter from './canvas-env-routes.js';
 // ── Image processing tools ──
 import canvasImageRouter from './canvas-image-routes.js';
 
+// ── Dependencies management (per-project package.json) ──
+import canvasDepsRouter from './canvas-deps-routes.js';
+
 const router = express.Router();
 
 // ============================================
@@ -206,6 +209,12 @@ router.use('/canvas-env', canvasEnvRouter);
 // ============================================
 router.use('/canvas-images', apiLimiter);
 router.use('/canvas-images', canvasImageRouter);
+
+// ============================================
+// DEPENDENCIES — per-project package management
+// ============================================
+router.use('/canvas-deps', apiLimiter);
+router.use('/canvas-deps', canvasDepsRouter);
 
 // ============================================
 // ANALYTICS (error reporting)
