@@ -14,7 +14,7 @@ import { prisma } from './prisma.js';
  * Returns 403 if the user has no active Canvas Build plan.
  */
 export const requireCanvasPlan = async (req, res, next) => {
-  if (!req.userId) {
+  if (!req.userId || !req.user) {
     return res.status(401).json({
       success: false,
       error: 'Authentication required',
@@ -23,17 +23,19 @@ export const requireCanvasPlan = async (req, res, next) => {
   }
 
   try {
+    // User IDs differ between canvas_studio and public schemas.
+    // Look up by email (consistent across schemas) via a join.
+    const email = req.user.email;
     const subs = await prisma.$queryRaw`
-      SELECT id, "userId", "agentId", status, "expiryDate"
-      FROM public.subscriptions
-      WHERE "userId" = ${req.userId}
-        AND "agentId" IN ('canvas', 'gencraft-pro')
-        AND status = 'active'
-        AND "expiryDate" > NOW()
+      SELECT s.id, s."userId", s."agentId", s.status, s."expiryDate"
+      FROM public.subscriptions s
+      JOIN public.users u ON u.id = s."userId"
+      WHERE u.email = ${email}
+        AND s."agentId" IN ('canvas', 'gencraft-pro')
+        AND s.status = 'active'
+        AND s."expiryDate" > NOW()
       LIMIT 1
     `;
-
-    console.log(`[PlanMiddleware] userId=${req.userId}, found ${subs?.length || 0} active subs`);
 
     if (!subs || subs.length === 0) {
       return res.status(403).json({
