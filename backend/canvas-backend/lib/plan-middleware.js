@@ -27,11 +27,13 @@ export const requireCanvasPlan = async (req, res, next) => {
       SELECT id, "userId", "agentId", status, "expiryDate"
       FROM public.subscriptions
       WHERE "userId" = ${req.userId}
-        AND "agentId" = 'canvas'
+        AND "agentId" IN ('canvas', 'gencraft-pro')
         AND status = 'active'
         AND "expiryDate" > NOW()
       LIMIT 1
     `;
+
+    console.log(`[PlanMiddleware] userId=${req.userId}, found ${subs?.length || 0} active subs`);
 
     if (!subs || subs.length === 0) {
       return res.status(403).json({
