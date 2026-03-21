@@ -3,7 +3,8 @@
  * Supports multiple view modes: Desktop, Tablet, Mobile, Split
  */
 
-import React, { useCallback, useRef, useEffect, useState } from 'react';
+import React, { Component, useCallback, useRef, useEffect, useState } from 'react';
+import type { ErrorInfo, ReactNode } from 'react';
 import {
   SandpackProvider,
   SandpackPreview as SandpackPreviewPane,
@@ -11,6 +12,63 @@ import {
   SandpackLayout,
 } from '@codesandbox/sandpack-react';
 import { atomDark } from '@codesandbox/sandpack-themes';
+
+// ─── Sandpack Error Boundary ─────────────────────────────────────
+// Catches Sandpack internal crashes (e.g. r.split is not a function)
+// and falls back to a raw iframe-based preview.
+interface SandpackErrorBoundaryProps {
+  children: ReactNode;
+  code: string;
+}
+interface SandpackErrorBoundaryState {
+  hasError: boolean;
+}
+class SandpackErrorBoundary extends Component<SandpackErrorBoundaryProps, SandpackErrorBoundaryState> {
+  state: SandpackErrorBoundaryState = { hasError: false };
+  static getDerivedStateFromError(): Partial<SandpackErrorBoundaryState> {
+    return { hasError: true };
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.warn('[SandpackPreview] Sandpack crashed, falling back to iframe preview:', error.message);
+  }
+  componentDidUpdate(prevProps: SandpackErrorBoundaryProps) {
+    // Reset error state when code changes so Sandpack can retry
+    if (prevProps.code !== this.props.code && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+  render() {
+    if (this.state.hasError) {
+      return <IframeFallbackPreview code={this.props.code} />;
+    }
+    return this.props.children;
+  }
+}
+
+// Simple iframe fallback when Sandpack fails
+const IframeFallbackPreview: React.FC<{ code: string }> = ({ code }) => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    if (iframeRef.current && code) {
+      const doc = iframeRef.current.contentWindow?.document;
+      if (doc) {
+        doc.open();
+        doc.write(code);
+        doc.close();
+      }
+    }
+  }, [code]);
+  return (
+    <div className="w-full h-full bg-[#0a0a0a] flex flex-col">
+      <iframe
+        ref={iframeRef}
+        title="Preview (fallback)"
+        className="w-full h-full border-none"
+        sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads"
+      />
+    </div>
+  );
+};
 
 // ─── ASCII Art Idle Screen ───────────────────────────────────────
 const ASCII_ART = `.==========================================================================================================.
@@ -218,6 +276,7 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   const deviceStyle = DEVICE_SIZES[viewMode as keyof typeof DEVICE_SIZES] || DEVICE_SIZES.desktop;
 
   return (
+    <SandpackErrorBoundary code={code}>
     <SandpackProvider
       template={template}
       files={files}
@@ -281,6 +340,7 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
         </div>
       </div>
     </SandpackProvider>
+    </SandpackErrorBoundary>
   );
 };
 
