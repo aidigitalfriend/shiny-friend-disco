@@ -2,6 +2,9 @@
  * PLAN / SUBSCRIPTION MIDDLEWARE — Canvas Build (build.onelastai.co)
  * Server-side enforcement of canvas subscription requirement.
  * Must run AFTER requireAuth so req.userId is set.
+ *
+ * The subscriptions table lives in the public schema (shiny-backend),
+ * not in the canvas_studio schema, so we use a raw cross-schema query.
  */
 
 import { prisma } from './prisma.js';
@@ -20,16 +23,17 @@ export const requireCanvasPlan = async (req, res, next) => {
   }
 
   try {
-    const sub = await prisma.agentSubscription.findFirst({
-      where: {
-        userId: req.userId,
-        agentId: 'canvas',
-        status: 'active',
-        expiryDate: { gt: new Date() },
-      },
-    });
+    const subs = await prisma.$queryRaw`
+      SELECT id, "userId", "agentId", status, "expiryDate"
+      FROM public.subscriptions
+      WHERE "userId" = ${req.userId}
+        AND "agentId" = 'canvas'
+        AND status = 'active'
+        AND "expiryDate" > NOW()
+      LIMIT 1
+    `;
 
-    if (!sub) {
+    if (!subs || subs.length === 0) {
       return res.status(403).json({
         success: false,
         error: 'Canvas Build subscription required. Purchase a plan to access this feature.',
@@ -38,7 +42,7 @@ export const requireCanvasPlan = async (req, res, next) => {
       });
     }
 
-    req.canvasPlan = sub;
+    req.canvasPlan = subs[0];
     next();
   } catch (err) {
     console.error('[PlanMiddleware] requireCanvasPlan error:', err.message);
