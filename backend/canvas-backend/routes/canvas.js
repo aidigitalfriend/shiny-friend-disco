@@ -1814,6 +1814,7 @@ const requireAuth = async (req, res, next) => {
 
       if (user) {
         req.user = user;
+        req.userId = user.id;
         return next();
       }
     }
