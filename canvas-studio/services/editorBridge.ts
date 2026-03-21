@@ -62,6 +62,7 @@ function notifyCursorChange(cursor: EditorCursor) {
 // ═══════════════════════════════════════════════════════════════════
 
 function detectLanguage(path: string): string {
+  if (typeof path !== 'string') return 'plaintext';
   const ext = path.split('.').pop()?.toLowerCase();
   const map: Record<string, string> = {
     html: 'html', htm: 'html',
@@ -103,6 +104,7 @@ function buildFileTree(paths: string[]): FileNode[] {
   const sorted = [...paths].sort();
 
   for (const filePath of sorted) {
+    if (typeof filePath !== 'string' || !filePath) continue;
     const parts = filePath.replace(/^\//, '').split('/');
     let currentLevel = root;
     let currentPath = '';
