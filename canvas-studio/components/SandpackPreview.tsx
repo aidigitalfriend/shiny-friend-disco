@@ -12,6 +12,7 @@ import {
   SandpackLayout,
 } from '@codesandbox/sandpack-react';
 import { atomDark } from '@codesandbox/sandpack-themes';
+import CodeRunner from './CodeRunner';
 
 // ─── Sandpack Error Boundary ─────────────────────────────────────
 // Catches Sandpack internal crashes (e.g. r.split is not a function)
@@ -182,12 +183,24 @@ const AsciiIdleScreen: React.FC = () => {
 
 export type ViewMode = 'desktop' | 'tablet' | 'mobile' | 'code' | 'split';
 
+// Languages that can run in Sandpack browser preview
+const BROWSER_LANGUAGES = new Set(['html', 'react', 'nextjs', 'vanilla', 'css', 'tailwind', 'sass', 'vue', 'svelte', 'angular']);
+
+// Languages that need server-side execution
+const SERVER_LANGUAGES = new Set([
+  'python', 'java', 'go', 'rust', 'c', 'cpp', 'c++', 'php', 'ruby', 'swift',
+  'kotlin', 'csharp', 'c#', 'javascript', 'typescript', 'sql', 'bash', 'shell',
+  'nodejs', 'express', 'fastapi', 'django', 'flask', 'spring', 'dotnet', 'laravel', 'rails',
+  'r', 'jupyter', 'perl', 'lua', 'powershell',
+]);
+
 interface SandpackPreviewProps {
   code: string;
-  language?: 'html' | 'react' | 'nextjs' | 'vanilla';
+  language?: string;
   viewMode?: ViewMode;
   onViewModeChange?: (mode: ViewMode) => void;
   onCodeChange?: (code: string) => void;
+  files?: Record<string, string>;
 }
 
 // Device dimensions
@@ -241,7 +254,28 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   viewMode = 'desktop',
   onViewModeChange,
   onCodeChange,
+  files: externalFiles,
 }) => {
+
+  // Map language to execution language key for server-side runner
+  const getExecutionLanguage = (lang: string): string => {
+    const map: Record<string, string> = {
+      nodejs: 'javascript', express: 'javascript',
+      fastapi: 'python', django: 'python', flask: 'python',
+      spring: 'java',
+      dotnet: 'csharp', 'c#': 'csharp',
+      laravel: 'php',
+      rails: 'ruby',
+      'c++': 'cpp',
+      shell: 'bash',
+      jupyter: 'python',
+      r: 'r',
+    };
+    return map[lang] || lang;
+  };
+
+  // Check if this is a server-side language
+  const isServerLanguage = SERVER_LANGUAGES.has(language) && !BROWSER_LANGUAGES.has(language);
 
   // Determine template and files based on language
   const getTemplateConfig = useCallback(() => {
@@ -271,6 +305,17 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   // Empty state — ASCII art idle screen (fills entire container)
   if (!code) {
     return <AsciiIdleScreen />;
+  }
+
+  // Server-side language — show CodeRunner instead of Sandpack
+  if (isServerLanguage) {
+    return (
+      <CodeRunner
+        code={code}
+        language={getExecutionLanguage(language)}
+        files={externalFiles}
+      />
+    );
   }
 
   const deviceStyle = DEVICE_SIZES[viewMode as keyof typeof DEVICE_SIZES] || DEVICE_SIZES.desktop;

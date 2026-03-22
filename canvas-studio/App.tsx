@@ -2988,11 +2988,7 @@ const App: React.FC = () => {
                     <div className="w-1/2 border-r border-white/[0.06]">
                       <SandpackPreview
                         code={typeof currentApp?.code === 'string' ? currentApp.code : ''}
-                        language={
-                          ['react', 'nextjs'].includes(currentLanguage)
-                            ? 'react'
-                            : 'html'
-                        }
+                        language={currentLanguage}
                         viewMode="desktop"
                         onViewModeChange={setViewMode}
                         onCodeChange={(newCode) => {
@@ -3136,11 +3132,7 @@ const App: React.FC = () => {
                   <div className="flex-1 min-h-0 overflow-hidden">
                     <SandpackPreview
                       code={typeof currentApp?.code === 'string' ? currentApp.code : ''}
-                      language={
-                        ['react', 'nextjs'].includes(currentLanguage)
-                          ? 'react'
-                          : 'html'
-                      }
+                      language={currentLanguage}
                       viewMode={viewMode}
                       onViewModeChange={setViewMode}
                       onCodeChange={(newCode) => {

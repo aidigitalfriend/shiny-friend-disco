@@ -8,6 +8,7 @@ import {
 
 // Language definitions with icons and colors
 export const LANGUAGES: LanguageOption[] = [
+  // ── Frontend / Web ──
   {
     id: 'html',
     name: 'HTML',
@@ -15,6 +16,14 @@ export const LANGUAGES: LanguageOption[] = [
     color: '#e34c26',
     fileExtension: 'html',
     description: 'Web pages & layouts',
+  },
+  {
+    id: 'css',
+    name: 'CSS',
+    icon: '🎨',
+    color: '#264de4',
+    fileExtension: 'css',
+    description: 'Stylesheets',
   },
   {
     id: 'javascript',
@@ -31,14 +40,6 @@ export const LANGUAGES: LanguageOption[] = [
     color: '#3178c6',
     fileExtension: 'ts',
     description: 'Type-safe JavaScript',
-  },
-  {
-    id: 'python',
-    name: 'Python',
-    icon: '🐍',
-    color: '#3776ab',
-    fileExtension: 'py',
-    description: 'AI, Data, Automation',
   },
   {
     id: 'react',
@@ -65,6 +66,47 @@ export const LANGUAGES: LanguageOption[] = [
     description: 'Progressive framework',
   },
   {
+    id: 'svelte',
+    name: 'Svelte',
+    icon: '🔥',
+    color: '#ff3e00',
+    fileExtension: 'svelte',
+    description: 'Compiler framework',
+  },
+  {
+    id: 'angular',
+    name: 'Angular',
+    icon: '🅰️',
+    color: '#dd0031',
+    fileExtension: 'ts',
+    description: 'Enterprise framework',
+  },
+  {
+    id: 'tailwind',
+    name: 'Tailwind',
+    icon: '💨',
+    color: '#38bdf8',
+    fileExtension: 'html',
+    description: 'Utility-first CSS',
+  },
+  {
+    id: 'sass',
+    name: 'Sass',
+    icon: '💅',
+    color: '#cc6699',
+    fileExtension: 'scss',
+    description: 'CSS preprocessor',
+  },
+  // ── Backend / Server ──
+  {
+    id: 'python',
+    name: 'Python',
+    icon: '🐍',
+    color: '#3776ab',
+    fileExtension: 'py',
+    description: 'AI, Data, Automation',
+  },
+  {
     id: 'nodejs',
     name: 'Node.js',
     icon: '🟢',
@@ -81,36 +123,44 @@ export const LANGUAGES: LanguageOption[] = [
     description: 'REST APIs',
   },
   {
-    id: 'sql',
-    name: 'SQL',
-    icon: '🗄️',
-    color: '#336791',
-    fileExtension: 'sql',
-    description: 'Database queries',
+    id: 'fastapi',
+    name: 'FastAPI',
+    icon: '⚡',
+    color: '#009688',
+    fileExtension: 'py',
+    description: 'Modern Python API',
   },
   {
-    id: 'tailwind',
-    name: 'Tailwind',
-    icon: '🎨',
-    color: '#38bdf8',
-    fileExtension: 'html',
-    description: 'Utility-first CSS',
+    id: 'django',
+    name: 'Django',
+    icon: '🎸',
+    color: '#092e20',
+    fileExtension: 'py',
+    description: 'Python web framework',
   },
   {
-    id: 'bash',
-    name: 'Bash',
-    icon: '💻',
-    color: '#4eaa25',
-    fileExtension: 'sh',
-    description: 'Shell scripts',
+    id: 'flask',
+    name: 'Flask',
+    icon: '🧪',
+    color: '#000000',
+    fileExtension: 'py',
+    description: 'Lightweight Python web',
   },
   {
-    id: 'php',
-    name: 'PHP',
-    icon: '🐘',
-    color: '#777bb4',
-    fileExtension: 'php',
-    description: 'Web & server-side',
+    id: 'java',
+    name: 'Java',
+    icon: '☕',
+    color: '#ed8b00',
+    fileExtension: 'java',
+    description: 'Enterprise & Android',
+  },
+  {
+    id: 'spring',
+    name: 'Spring',
+    icon: '🌱',
+    color: '#6db33f',
+    fileExtension: 'java',
+    description: 'Java framework',
   },
   {
     id: 'go',
@@ -121,13 +171,136 @@ export const LANGUAGES: LanguageOption[] = [
     description: 'Fast, concurrent apps',
   },
   {
-    id: 'java',
-    name: 'Java',
-    icon: '☕',
-    color: '#ed8b00',
-    fileExtension: 'java',
-    description: 'Enterprise & Android',
+    id: 'rust',
+    name: 'Rust',
+    icon: '🦀',
+    color: '#dea584',
+    fileExtension: 'rs',
+    description: 'Memory-safe systems',
   },
+  {
+    id: 'csharp',
+    name: 'C#',
+    icon: '🟣',
+    color: '#239120',
+    fileExtension: 'cs',
+    description: '.NET development',
+  },
+  {
+    id: 'dotnet',
+    name: '.NET',
+    icon: '🔮',
+    color: '#512bd4',
+    fileExtension: 'cs',
+    description: '.NET framework',
+  },
+  {
+    id: 'php',
+    name: 'PHP',
+    icon: '🐘',
+    color: '#777bb4',
+    fileExtension: 'php',
+    description: 'Web & server-side',
+  },
+  {
+    id: 'laravel',
+    name: 'Laravel',
+    icon: '🏗️',
+    color: '#ff2d20',
+    fileExtension: 'php',
+    description: 'PHP framework',
+  },
+  {
+    id: 'ruby',
+    name: 'Ruby',
+    icon: '💎',
+    color: '#cc342d',
+    fileExtension: 'rb',
+    description: 'Elegant scripting',
+  },
+  {
+    id: 'rails',
+    name: 'Rails',
+    icon: '🛤️',
+    color: '#cc0000',
+    fileExtension: 'rb',
+    description: 'Ruby framework',
+  },
+  // ── Database ──
+  {
+    id: 'sql',
+    name: 'SQL',
+    icon: '🗄️',
+    color: '#336791',
+    fileExtension: 'sql',
+    description: 'Database queries',
+  },
+  {
+    id: 'postgresql',
+    name: 'PostgreSQL',
+    icon: '🐘',
+    color: '#336791',
+    fileExtension: 'sql',
+    description: 'Advanced SQL database',
+  },
+  {
+    id: 'mongodb',
+    name: 'MongoDB',
+    icon: '🍃',
+    color: '#47a248',
+    fileExtension: 'json',
+    description: 'NoSQL document DB',
+  },
+  {
+    id: 'prisma',
+    name: 'Prisma',
+    icon: '🔺',
+    color: '#2d3748',
+    fileExtension: 'prisma',
+    description: 'Type-safe ORM',
+  },
+  {
+    id: 'graphql',
+    name: 'GraphQL',
+    icon: '◈',
+    color: '#e10098',
+    fileExtension: 'graphql',
+    description: 'API query language',
+  },
+  // ── Mobile ──
+  {
+    id: 'reactnative',
+    name: 'React Native',
+    icon: '📱',
+    color: '#61dafb',
+    fileExtension: 'tsx',
+    description: 'Cross-platform mobile',
+  },
+  {
+    id: 'flutter',
+    name: 'Flutter',
+    icon: '🦋',
+    color: '#02569b',
+    fileExtension: 'dart',
+    description: 'Dart mobile/desktop',
+  },
+  {
+    id: 'swift',
+    name: 'Swift',
+    icon: '🍎',
+    color: '#fa7343',
+    fileExtension: 'swift',
+    description: 'iOS & macOS apps',
+  },
+  {
+    id: 'kotlin',
+    name: 'Kotlin',
+    icon: '🟠',
+    color: '#7f52ff',
+    fileExtension: 'kt',
+    description: 'Android & JVM',
+  },
+  // ── Systems ──
   {
     id: 'c',
     name: 'C',
@@ -143,6 +316,97 @@ export const LANGUAGES: LanguageOption[] = [
     color: '#00599c',
     fileExtension: 'cpp',
     description: 'Performance-critical apps',
+  },
+  // ── DevOps & Tools ──
+  {
+    id: 'docker',
+    name: 'Docker',
+    icon: '🐳',
+    color: '#2496ed',
+    fileExtension: 'dockerfile',
+    description: 'Containerization',
+  },
+  {
+    id: 'kubernetes',
+    name: 'Kubernetes',
+    icon: '☸️',
+    color: '#326ce5',
+    fileExtension: 'yaml',
+    description: 'Container orchestration',
+  },
+  {
+    id: 'terraform',
+    name: 'Terraform',
+    icon: '🏗️',
+    color: '#7b42bc',
+    fileExtension: 'tf',
+    description: 'Infrastructure as code',
+  },
+  {
+    id: 'bash',
+    name: 'Bash',
+    icon: '💻',
+    color: '#4eaa25',
+    fileExtension: 'sh',
+    description: 'Shell scripts',
+  },
+  {
+    id: 'powershell',
+    name: 'PowerShell',
+    icon: '🖥️',
+    color: '#012456',
+    fileExtension: 'ps1',
+    description: 'Windows automation',
+  },
+  // ── Data & Config ──
+  {
+    id: 'json',
+    name: 'JSON',
+    icon: '📋',
+    color: '#292929',
+    fileExtension: 'json',
+    description: 'Data interchange',
+  },
+  {
+    id: 'yaml',
+    name: 'YAML',
+    icon: '📄',
+    color: '#cb171e',
+    fileExtension: 'yaml',
+    description: 'Config files',
+  },
+  {
+    id: 'markdown',
+    name: 'Markdown',
+    icon: '📝',
+    color: '#000000',
+    fileExtension: 'md',
+    description: 'Documentation',
+  },
+  {
+    id: 'xml',
+    name: 'XML',
+    icon: '📦',
+    color: '#f16529',
+    fileExtension: 'xml',
+    description: 'Structured data',
+  },
+  // ── AI & Data Science ──
+  {
+    id: 'jupyter',
+    name: 'Jupyter',
+    icon: '📓',
+    color: '#f37726',
+    fileExtension: 'ipynb',
+    description: 'Notebooks & data',
+  },
+  {
+    id: 'r',
+    name: 'R',
+    icon: '📊',
+    color: '#276dc3',
+    fileExtension: 'r',
+    description: 'Statistics & analytics',
   },
 ];
 
@@ -531,6 +795,254 @@ export const TEMPLATES: Template[] = [
     language: 'cpp',
     category: 'component',
     tags: ['oop', 'raii', 'polymorphism'],
+  },
+
+  // Rust Templates
+  {
+    id: 'rust-cli',
+    name: 'Rust CLI App',
+    description: 'Command-line tool with clap and error handling',
+    prompt:
+      'Create a Rust CLI application with: argument parsing with clap derive macros, file reading and processing, custom error types with thiserror, Result-based error handling, colored terminal output, and a main function demonstrating usage. Include Cargo.toml with dependencies.',
+    language: 'rust',
+    category: 'automation',
+    tags: ['cli', 'systems', 'tool'],
+  },
+  {
+    id: 'rust-web',
+    name: 'Rust Web Server',
+    description: 'Actix-web REST API with handlers',
+    prompt:
+      'Build a Rust REST API with actix-web: define routes for CRUD operations on a "tasks" resource, use serde for JSON serialization, implement middleware for logging, structured error responses, an in-memory store using Arc<Mutex<Vec<Task>>>, and health check endpoint. Include Cargo.toml.',
+    language: 'rust',
+    category: 'api',
+    tags: ['web', 'actix', 'rest'],
+  },
+
+  // Swift Templates
+  {
+    id: 'swift-ios',
+    name: 'Swift iOS View',
+    description: 'SwiftUI view with state management',
+    prompt:
+      'Create a SwiftUI iOS app with: a main ContentView using NavigationStack, a list view with search, a detail view, @State and @ObservedObject for state management, a ViewModel class with async data fetching, custom modifiers, and dark mode support. Include model structs with Codable.',
+    language: 'swift',
+    category: 'component',
+    tags: ['ios', 'swiftui', 'mobile'],
+  },
+
+  // Kotlin Templates
+  {
+    id: 'kotlin-android',
+    name: 'Kotlin Android Activity',
+    description: 'Android Compose UI with ViewModel',
+    prompt:
+      'Create a Kotlin Android app with Jetpack Compose: a main screen composable with top bar and FAB, a list/detail navigation pattern, a ViewModel with StateFlow, data class models, a repository pattern for data access, and Material3 theming. Include preview composables.',
+    language: 'kotlin',
+    category: 'component',
+    tags: ['android', 'compose', 'mobile'],
+  },
+
+  // C# Templates
+  {
+    id: 'csharp-api',
+    name: 'C# Web API',
+    description: 'ASP.NET Core minimal API',
+    prompt:
+      'Create a C# ASP.NET Core minimal API with: builder.Services and app.Map* pattern, CRUD endpoints for a "Products" resource, Entity Framework Core model and DbContext, DTOs with record types, input validation, error handling middleware, and Swagger/OpenAPI configuration. Include Program.cs with dependency injection setup.',
+    language: 'csharp',
+    category: 'api',
+    tags: ['dotnet', 'backend', 'rest'],
+  },
+  {
+    id: 'csharp-patterns',
+    name: 'C# Design Patterns',
+    description: 'SOLID patterns with modern C#',
+    prompt:
+      'Implement design patterns in modern C# 12: Repository pattern with generics, Mediator pattern, Options pattern for configuration, Result<T> pattern for error handling, extension methods, async/await best practices, nullable reference types, and primary constructors. Include a Program.cs with demo usage.',
+    language: 'csharp',
+    category: 'component',
+    tags: ['patterns', 'solid', 'architecture'],
+  },
+
+  // Ruby Templates
+  {
+    id: 'ruby-script',
+    name: 'Ruby Automation Script',
+    description: 'Task automation with file processing',
+    prompt:
+      'Create a Ruby script for file automation: parse command-line arguments with OptionParser, read and process CSV/JSON files, transform data with map/select/reduce, generate reports, write output files, colorized logging with proper error handling, and a class-based architecture. Include Gemfile.',
+    language: 'ruby',
+    category: 'automation',
+    tags: ['scripting', 'automation', 'utility'],
+  },
+
+  // Docker Templates
+  {
+    id: 'docker-node',
+    name: 'Node.js Dockerfile',
+    description: 'Production-ready multi-stage Docker build',
+    prompt:
+      'Create a production-ready Dockerfile for a Node.js application: multi-stage build (deps, builder, runner stages), node:20-alpine base, non-root user, health check, .dockerignore file, docker-compose.yml with the app service plus PostgreSQL and Redis, environment variables, volume mounts, and network configuration.',
+    language: 'docker',
+    category: 'automation',
+    tags: ['container', 'deployment', 'devops'],
+  },
+
+  // Terraform Templates
+  {
+    id: 'terraform-aws',
+    name: 'AWS Infrastructure',
+    description: 'Terraform AWS VPC, EC2, RDS setup',
+    prompt:
+      'Create a Terraform configuration for AWS: VPC with public/private subnets, security groups, an EC2 instance with user data, an RDS PostgreSQL instance, S3 bucket with policy, IAM roles, variables.tf for configuration, outputs.tf for exported values, and terraform.tfvars example. Use terraform block with required_providers.',
+    language: 'terraform',
+    category: 'automation',
+    tags: ['aws', 'iac', 'cloud'],
+  },
+
+  // GraphQL Templates
+  {
+    id: 'graphql-schema',
+    name: 'GraphQL API Schema',
+    description: 'Complete schema with resolvers',
+    prompt:
+      'Create a GraphQL API with Apollo Server: type definitions for User, Post, Comment with relationships, queries (getUser, listPosts, searchPosts), mutations (createUser, createPost, addComment), input types, enums, custom scalars (DateTime), and resolvers for each operation. Include server setup with playground enabled.',
+    language: 'graphql',
+    category: 'api',
+    tags: ['api', 'schema', 'apollo'],
+  },
+
+  // Vue Templates
+  {
+    id: 'vue-dashboard',
+    name: 'Vue Dashboard',
+    description: 'Vue 3 Composition API dashboard',
+    prompt:
+      'Create a Vue 3 dashboard using Composition API (script setup): a responsive layout with sidebar navigation, stat cards with reactive data, a filterable data table component, dark/light theme toggle with provide/inject, Pinia store for state, and chart placeholder components. Use Tailwind for styling.',
+    language: 'vue',
+    category: 'dashboard',
+    tags: ['vue3', 'composition', 'admin'],
+  },
+
+  // React Native Templates
+  {
+    id: 'reactnative-app',
+    name: 'React Native App',
+    description: 'Mobile app with navigation and screens',
+    prompt:
+      'Create a React Native app with: React Navigation stack and tab navigators, a home screen with FlatList, a detail screen with ScrollView, a settings screen with switches, custom theme context, AsyncStorage for persistence, and reusable components (Button, Card, Avatar). Include TypeScript types.',
+    language: 'reactnative',
+    category: 'component',
+    tags: ['mobile', 'navigation', 'cross-platform'],
+  },
+
+  // R Templates
+  {
+    id: 'r-analysis',
+    name: 'R Data Analysis',
+    description: 'Statistical analysis with ggplot2 visualization',
+    prompt:
+      'Create an R script for data analysis: load a dataset (mtcars or iris), clean and transform data with dplyr (filter, mutate, group_by, summarize), compute descriptive statistics, perform a linear regression, create ggplot2 visualizations (scatter, box, histogram, faceted plots), and output a summary report. Include library() calls.',
+    language: 'r',
+    category: 'automation',
+    tags: ['statistics', 'visualization', 'data-science'],
+  },
+
+  // FastAPI Templates
+  {
+    id: 'fastapi-crud',
+    name: 'FastAPI CRUD',
+    description: 'Full CRUD API with Pydantic models',
+    prompt:
+      'Create a FastAPI application with: Pydantic models for request/response schemas, CRUD endpoints for a "products" resource, async SQLAlchemy database operations, dependency injection for DB sessions, built-in validation with error details, OAuth2 password bearer auth, and auto-generated OpenAPI docs. Include requirements.txt.',
+    language: 'fastapi',
+    category: 'api',
+    tags: ['python', 'async', 'rest'],
+  },
+
+  // Django Templates
+  {
+    id: 'django-app',
+    name: 'Django Web App',
+    description: 'Django project with models and views',
+    prompt:
+      'Create a Django application with: models.py with Blog and Comment models, views.py with class-based views (ListView, DetailView, CreateView), urls.py with path routing, serializers.py for DRF API, admin.py with model registration, settings.py essentials, and templates/ with a base layout. Include requirements.txt.',
+    language: 'django',
+    category: 'fullstack',
+    tags: ['python', 'web', 'orm'],
+  },
+
+  // Laravel Templates
+  {
+    id: 'laravel-crud',
+    name: 'Laravel CRUD',
+    description: 'Eloquent models with controllers and routes',
+    prompt:
+      'Create a Laravel application structure: an Article model with migration, a ResourceController with index/show/store/update/destroy, Form Request validation classes, API resource transformers, web.php and api.php routes, Blade view for the index page, and Factory/Seeder for test data. Include artisan command examples.',
+    language: 'laravel',
+    category: 'fullstack',
+    tags: ['php', 'eloquent', 'mvc'],
+  },
+
+  // Spring Boot Templates
+  {
+    id: 'spring-microservice',
+    name: 'Spring Microservice',
+    description: 'Spring Boot microservice with REST and JPA',
+    prompt:
+      'Create a Spring Boot microservice with: @SpringBootApplication main class, @Entity Order model with JPA annotations, @Repository interface, @Service with business logic, @RestController with CRUD endpoints, global @ExceptionHandler, application.yml configuration, and Dockerfile. Include pom.xml dependencies.',
+    language: 'spring',
+    category: 'api',
+    tags: ['java', 'microservice', 'enterprise'],
+  },
+
+  // Rails Templates
+  {
+    id: 'rails-api',
+    name: 'Rails API',
+    description: 'Rails API-only with serializers',
+    prompt:
+      'Create a Rails API-only application with: a User model with validations and has_many associations, a controller with jbuilder responses, routes with namespace and versioning, ActiveModel::Serializer, JWT authentication concern, rate limiting with Rack::Attack, and database migration. Include Gemfile.',
+    language: 'rails',
+    category: 'api',
+    tags: ['ruby', 'rest', 'backend'],
+  },
+
+  // Svelte Templates
+  {
+    id: 'svelte-app',
+    name: 'Svelte Dashboard',
+    description: 'Reactive dashboard with stores',
+    prompt:
+      'Create a Svelte application with: a main App.svelte with routing, a Dashboard component with reactive stores, a DataTable component with sorting and filtering, a ThemeStore for dark/light mode, fetch-based API integration, transitions and animations, and CSS scoped styles. Include package.json scripts.',
+    language: 'svelte',
+    category: 'dashboard',
+    tags: ['reactive', 'compile', 'fast'],
+  },
+
+  // Angular Templates
+  {
+    id: 'angular-app',
+    name: 'Angular App',
+    description: 'Angular component with services and routing',
+    prompt:
+      'Create an Angular application with: AppComponent with router-outlet, a ProductListComponent with input/output, a ProductService with HttpClient and Observable, a routing module with lazy loading, a shared module with pipes and directives, reactive forms with validation, and Angular Material integration. Include app.module.ts.',
+    language: 'angular',
+    category: 'fullstack',
+    tags: ['enterprise', 'typescript', 'rxjs'],
+  },
+
+  // Flutter Templates
+  {
+    id: 'flutter-app',
+    name: 'Flutter App',
+    description: 'Dart mobile app with state management',
+    prompt:
+      'Create a Flutter application with: main.dart with MaterialApp and theme, a HomeScreen with BottomNavigationBar, a ListView with pull-to-refresh, a DetailScreen with Hero animation, a Provider-based state management, a model class with JSON serialization, and an API service with http package. Include pubspec.yaml.',
+    language: 'flutter',
+    category: 'component',
+    tags: ['dart', 'mobile', 'cross-platform'],
   },
 ];
 

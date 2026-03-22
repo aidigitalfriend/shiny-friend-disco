@@ -3468,6 +3468,127 @@ const LANGUAGE_RUNNERS = {
     ext: '.tsx',
     run: () => null, // handled by Sandpack
   },
+  nextjs: {
+    ext: '.tsx',
+    run: () => null, // handled by Sandpack
+  },
+  vue: {
+    ext: '.vue',
+    run: () => null, // handled by Sandpack
+  },
+  svelte: {
+    ext: '.svelte',
+    run: () => null, // handled by Sandpack
+  },
+  angular: {
+    ext: '.ts',
+    run: () => null, // handled by Sandpack
+  },
+  css: {
+    ext: '.css',
+    run: () => null, // handled by Sandpack
+  },
+  tailwind: {
+    ext: '.html',
+    run: () => null, // handled by Sandpack
+  },
+  sass: {
+    ext: '.scss',
+    run: () => null, // handled by Sandpack
+  },
+  // Scripting / data languages
+  r: {
+    ext: '.r',
+    run: (f) => `Rscript "${f}"`,
+  },
+  perl: {
+    ext: '.pl',
+    run: (f) => `perl "${f}"`,
+  },
+  lua: {
+    ext: '.lua',
+    run: (f) => `lua "${f}"`,
+  },
+  // Framework aliases — map to their base language
+  nodejs: {
+    ext: '.js',
+    run: (f) => `node "${f}"`,
+  },
+  express: {
+    ext: '.js',
+    run: (f) => `node "${f}"`,
+  },
+  fastapi: {
+    ext: '.py',
+    run: (f) => `python3 "${f}"`,
+  },
+  django: {
+    ext: '.py',
+    run: (f) => `python3 "${f}"`,
+  },
+  flask: {
+    ext: '.py',
+    run: (f) => `python3 "${f}"`,
+  },
+  spring: {
+    ext: '.java',
+    run: (f, dir) => {
+      return `cd "${dir}" && javac "${basename(f)}" && java -cp "${dir}" "${basename(f, '.java')}"`;
+    },
+  },
+  dotnet: {
+    ext: '.csx',
+    run: (f) => `dotnet script "${f}"`,
+  },
+  laravel: {
+    ext: '.php',
+    run: (f) => `php "${f}"`,
+  },
+  rails: {
+    ext: '.rb',
+    run: (f) => `ruby "${f}"`,
+  },
+  // Data / Config — no execution
+  json: {
+    ext: '.json',
+    run: () => null,
+  },
+  yaml: {
+    ext: '.yaml',
+    run: () => null,
+  },
+  xml: {
+    ext: '.xml',
+    run: () => null,
+  },
+  markdown: {
+    ext: '.md',
+    run: () => null,
+  },
+  graphql: {
+    ext: '.graphql',
+    run: () => null,
+  },
+  prisma: {
+    ext: '.prisma',
+    run: () => null,
+  },
+  docker: {
+    ext: '',
+    run: () => null,
+  },
+  terraform: {
+    ext: '.tf',
+    run: () => null,
+  },
+  kubernetes: {
+    ext: '.yaml',
+    run: () => null,
+  },
+  powershell: {
+    ext: '.ps1',
+    run: (f) => `pwsh "${f}"`,
+  },
 };
 
 /**
