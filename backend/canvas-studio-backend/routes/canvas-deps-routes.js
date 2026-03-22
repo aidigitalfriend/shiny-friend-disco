@@ -229,8 +229,8 @@ router.post('/:projectId/update-all', requireAuth, async (req, res) => {
 });
 
 // ── POST /:projectId/audit ──────────────────────────────────────
-// Basic vulnerability check — returns per-package vulnerability counts.
-// In production this would call npm audit or a vulnerability API.
+// Checks each dependency against npm registry for latest version
+// and flags outdated packages. Returns per-package audit results.
 router.post('/:projectId/audit', requireAuth, async (req, res) => {
   try {
     const { projectId } = req.params;
@@ -239,18 +239,63 @@ router.post('/:projectId/audit', requireAuth, async (req, res) => {
 
     const { dependencies, devDependencies } = extractDeps(project);
     const allPkgs = { ...dependencies, ...devDependencies };
+    const pkgNames = Object.keys(allPkgs);
 
-    // Return clean results — no vulnerabilities detected for stored versions
-    // A production implementation would check against a vulnerability database
-    const vulnerabilities = {};
-    for (const name of Object.keys(allPkgs)) {
-      vulnerabilities[name] = { critical: 0, high: 0, moderate: 0, low: 0, info: 0 };
+    if (pkgNames.length === 0) {
+      return res.json({
+        success: true,
+        vulnerabilities: {},
+        totalPackages: 0,
+        outdatedCount: 0,
+        scannedAt: new Date().toISOString(),
+      });
     }
+
+    // Check each package against npm registry (with timeout)
+    const vulnerabilities = {};
+    const outdated = [];
+
+    await Promise.all(
+      pkgNames.map(async (name) => {
+        const currentVersion = allPkgs[name]?.replace(/^[\^~>=<]*/g, '') || 'unknown';
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 3000);
+          const registryRes = await fetch(
+            `https://registry.npmjs.org/${encodeURIComponent(name)}/latest`,
+            { signal: controller.signal }
+          );
+          clearTimeout(timeout);
+
+          if (registryRes.ok) {
+            const data = await registryRes.json();
+            const latestVersion = data.version || 'unknown';
+            const isOutdated = currentVersion !== 'latest' && currentVersion !== latestVersion;
+
+            vulnerabilities[name] = {
+              critical: 0, high: 0, moderate: 0, low: isOutdated ? 1 : 0, info: 0,
+              currentVersion,
+              latestVersion,
+              outdated: isOutdated,
+            };
+
+            if (isOutdated) outdated.push({ name, currentVersion, latestVersion });
+          } else {
+            vulnerabilities[name] = { critical: 0, high: 0, moderate: 0, low: 0, info: 0, currentVersion, latestVersion: 'unknown', outdated: false };
+          }
+        } catch {
+          // Registry check failed — report as unknown
+          vulnerabilities[name] = { critical: 0, high: 0, moderate: 0, low: 0, info: 0, currentVersion, latestVersion: 'unknown', outdated: false };
+        }
+      })
+    );
 
     res.json({
       success: true,
       vulnerabilities,
-      totalPackages: Object.keys(allPkgs).length,
+      totalPackages: pkgNames.length,
+      outdatedCount: outdated.length,
+      outdated,
       scannedAt: new Date().toISOString(),
     });
   } catch (err) {

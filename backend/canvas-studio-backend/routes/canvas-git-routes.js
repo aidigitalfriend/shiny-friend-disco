@@ -232,27 +232,55 @@ router.post('/:projectId/checkout/:snapshotId', requireAuth, async (req, res) =>
 });
 
 // ── POST /:projectId/push ────────────────────────────────────────
-// Placeholder — future: push committed files to a linked GitHub repo
+// Push: requires GitHub integration (OAuth). Returns actionable status.
 router.post('/:projectId/push', requireAuth, async (req, res) => {
   const project = await getOwnedProject(req.params.projectId, req.userId);
   if (!project) return res.status(404).json({ success: false, error: 'Project not found' });
 
-  // Future: use req.body.githubToken + req.body.repo to push via GitHub API
+  // Check if project has a linked remote
+  const metadata = typeof project.files === 'object' && !Array.isArray(project.files)
+    ? project.files : {};
+  const hasRemote = !!metadata?.gitRemote;
+
+  if (!hasRemote) {
+    return res.status(422).json({
+      success: false,
+      status: 'not_configured',
+      message: 'No remote repository linked. Connect your GitHub account in Project Settings to push code.',
+      action: 'connect_github',
+    });
+  }
+
+  // Future: push via GitHub API
   res.json({
     success: true,
-    message: 'Push to remote: connect GitHub in Project Settings to enable remote push.',
+    message: 'Push to remote: GitHub integration coming soon.',
     status: 'not_configured',
   });
 });
 
 // ── POST /:projectId/pull ────────────────────────────────────────
+// Pull: requires GitHub integration (OAuth). Returns actionable status.
 router.post('/:projectId/pull', requireAuth, async (req, res) => {
   const project = await getOwnedProject(req.params.projectId, req.userId);
   if (!project) return res.status(404).json({ success: false, error: 'Project not found' });
 
+  const metadata = typeof project.files === 'object' && !Array.isArray(project.files)
+    ? project.files : {};
+  const hasRemote = !!metadata?.gitRemote;
+
+  if (!hasRemote) {
+    return res.status(422).json({
+      success: false,
+      status: 'not_configured',
+      message: 'No remote repository linked. Connect your GitHub account in Project Settings to pull code.',
+      action: 'connect_github',
+    });
+  }
+
   res.json({
     success: true,
-    message: 'Pull from remote: connect GitHub in Project Settings to enable remote pull.',
+    message: 'Pull from remote: GitHub integration coming soon.',
     status: 'not_configured',
   });
 });

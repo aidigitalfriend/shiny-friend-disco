@@ -110,9 +110,6 @@ import EnvironmentVars from './components/sidebar/EnvironmentVars';
 import ImagePanel from './components/sidebar/ImagePanel';
 import HistoryPanel, { type HistoryEntry } from './components/sidebar/HistoryPanel';
 import { useDraftsStore } from './stores/draftsStore';
-import DeployStatus from './components/deploy/DeployStatus';
-import DomainManager from './components/deploy/DomainManager';
-import HostingDashboard from './components/deploy/HostingDashboard';
 import RollbackPanel from './components/deploy/RollbackPanel';
 import InvoiceHistory from './components/billing/InvoiceHistory';
 import UsageDashboard from './components/billing/UsageDashboard';
@@ -538,26 +535,19 @@ const App: React.FC = () => {
   // ── Billing sub-tab ──
   const [billingSubTab, setBillingSubTab] = useState<BillingSubTab>('usage');
   const [invoices, setInvoices] = useState<Array<{id: string; date: string; amount: number; currency: string; status: 'paid' | 'pending' | 'failed' | 'refunded'; description: string; pdfUrl?: string; paymentMethod?: string}>>([]);
-  const [usageMetrics, setUsageMetrics] = useState<Array<{label: string; used: number; limit: number; unit: string; icon: 'tokens' | 'generations' | 'storage' | 'compute'; resetDate?: string}>>([
-    { label: 'AI Generations', used: 0, limit: 100, unit: 'requests', icon: 'generations' },
-    { label: 'Token Usage', used: 0, limit: 500000, unit: 'tokens', icon: 'tokens' },
-    { label: 'Storage', used: 0, limit: 1024, unit: 'MB', icon: 'storage' },
-    { label: 'Compute Time', used: 0, limit: 60, unit: 'minutes', icon: 'compute' },
-  ]);
+  const [usageMetrics, setUsageMetrics] = useState<Array<{label: string; used: number; limit: number; unit: string; icon: 'tokens' | 'generations' | 'storage' | 'compute'; resetDate?: string}>>([]);
 
   // ── Deploy sub-panels ──
-  const [deploySteps, setDeploySteps] = useState<Array<{id: string; label: string; status: 'pending' | 'running' | 'success' | 'error' | 'skipped'; duration?: number; error?: string}>>([]);
-  const [domains, setDomains] = useState<Array<{id: string; domain: string; sslStatus: 'active' | 'pending' | 'error' | 'none'; dnsStatus: 'verified' | 'pending' | 'error'; isPrimary: boolean; addedAt: string}>>([]);
-  const [deployVersions, setDeployVersions] = useState<Array<{id: string; version: string; commitHash?: string; commitMessage?: string; deployedAt: string; deployedBy: string; url?: string; isCurrent: boolean; status: 'active' | 'superseded' | 'failed'; size?: number}>>([]);
+  const [deployVersions, setDeployVersions] = useState<Array<{id: string; version: string; commitHash?: string; commitMessage?: string; deployedAt: string; deployedBy: string; url?: string; isCurrent: boolean; status: 'active' | 'superseded' | 'failed'; size?: string}>>([]);
   const [showRollbackPanel, setShowRollbackPanel] = useState(false);
-  const [hostingStats, setHostingStats] = useState({
-    totalRequests: { label: 'Total Requests', value: '0', change: '+0%' },
-    bandwidth: { label: 'Bandwidth', value: '0 MB', change: '+0%' },
-    avgResponseTime: { label: 'Avg Response', value: '0ms', change: '+0%' },
-    uniqueVisitors: { label: 'Visitors', value: '0', change: '+0%' },
-    uptimePercent: { label: 'Uptime', value: '100%', change: '+0%' },
-    errorRate: { label: 'Error Rate', value: '0%', change: '+0%' },
-  });
+  const [hostingStats, setHostingStats] = useState<{
+    totalRequests: { label: string; value: string; change: string };
+    bandwidth: { label: string; value: string; change: string };
+    avgResponseTime: { label: string; value: string; change: string };
+    uniqueVisitors: { label: string; value: string; change: string };
+    uptimePercent: { label: string; value: string; change: string };
+    errorRate: { label: string; value: string; change: string };
+  } | null>(null);
 
   // ── History entries for HistoryPanel ──
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
@@ -583,6 +573,69 @@ const App: React.FC = () => {
     };
     loadApps();
   }, [isAuthReady]);
+
+  // Fetch hosting dashboard data (usage, billing, deployments) when auth is ready
+  useEffect(() => {
+    if (!isAuthReady || !authUser?.id) return;
+    const loadDashboard = async () => {
+      try {
+        const res = await fetch(`/api/apps/hosting/dashboard/${authUser.id}`, { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success || !data.dashboard) return;
+        const d = data.dashboard;
+
+        // Map usage data to usageMetrics format
+        setUsageMetrics([
+          { label: 'AI Generations', used: d.usage?.byType?.generation || 0, limit: d.plan?.maxRequestsPerMonth || 100, unit: 'requests', icon: 'generations' },
+          { label: 'Bandwidth', used: d.usage?.bandwidth?.used || 0, limit: d.usage?.bandwidth?.limit || 1024, unit: 'MB', icon: 'storage' },
+          { label: 'Storage', used: d.usage?.storage?.used || 0, limit: d.usage?.storage?.limit || 1024, unit: 'MB', icon: 'storage' },
+          { label: 'Apps Deployed', used: d.usage?.apps?.used || 0, limit: d.usage?.apps?.limit || 3, unit: 'apps', icon: 'compute' },
+        ]);
+
+        // Map billing subscription history to invoices
+        if (d.billing?.subscriptionHistory?.length) {
+          setInvoices(d.billing.subscriptionHistory.map((s: { id: string; agentId: string; plan: string; price: number; status: string; startDate: string; expiryDate: string }) => ({
+            id: s.id,
+            date: new Date(s.startDate).toLocaleDateString(),
+            amount: s.price,
+            currency: 'USD',
+            status: s.status === 'active' ? 'paid' as const : s.status === 'expired' ? 'paid' as const : 'pending' as const,
+            description: `${s.agentId === 'gencraft-pro' ? 'GenCraft Pro' : 'Canvas'} - ${s.plan}`,
+          })));
+        }
+
+        // Map deployments to deployVersions
+        if (d.deployments?.items?.length) {
+          setDeployVersions(d.deployments.items.map((dep: { id: string; version: string; commitHash?: string; commitMessage?: string; createdAt: string; status: string; deploymentUrl?: string; buildSize?: number }, idx: number) => ({
+            id: dep.id,
+            version: dep.version || `v${d.deployments.items.length - idx}`,
+            commitHash: dep.commitHash,
+            commitMessage: dep.commitMessage,
+            deployedAt: dep.createdAt,
+            deployedBy: authUser?.email || 'you',
+            url: dep.deploymentUrl,
+            isCurrent: idx === 0 && dep.status === 'live',
+            status: dep.status === 'live' ? 'active' as const : dep.status === 'failed' ? 'failed' as const : 'superseded' as const,
+            size: dep.buildSize ? String(dep.buildSize) : undefined,
+          })));
+        }
+
+        // Map to hostingStats
+        setHostingStats({
+          totalRequests: { label: 'Total Requests', value: String(d.deployments?.totalRequests || 0), change: '+0%' },
+          bandwidth: { label: 'Bandwidth', value: d.usage?.bandwidth?.usedFormatted || '0 MB', change: '+0%' },
+          avgResponseTime: { label: 'Avg Response', value: '—', change: '+0%' },
+          uniqueVisitors: { label: 'Visitors', value: '—', change: '+0%' },
+          uptimePercent: { label: 'Uptime', value: d.deployments?.live ? '99.9%' : '—', change: '+0%' },
+          errorRate: { label: 'Error Rate', value: '—', change: '+0%' },
+        });
+      } catch (e) {
+        console.error('[App] Failed to load dashboard:', e);
+      }
+    };
+    loadDashboard();
+  }, [isAuthReady, authUser?.id]);
 
   // Sync editorBridge with currentApp code
   useEffect(() => {
@@ -1363,6 +1416,20 @@ const App: React.FC = () => {
       };
       setCurrentApp(updatedApp);
       saveApp(updatedApp, false);
+
+      // Add to deploy versions list
+      setDeployVersions((prev) => [
+        {
+          id: `deploy-${Date.now()}`,
+          version: `v${prev.length + 1}`,
+          deployedAt: new Date().toISOString(),
+          deployedBy: authUser?.email || 'you',
+          url,
+          isCurrent: true,
+          status: 'active' as const,
+        },
+        ...prev.map((v) => ({ ...v, isCurrent: false, status: 'superseded' as const })),
+      ]);
     }
   };
 

@@ -19,6 +19,9 @@ import crypto from 'crypto';
 
 const router = express.Router();
 
+// Track active executions for cancellation
+const activeExecutions = new Map(); // executionId -> AbortController
+
 // ── Intent detection ──────────────────────────────────────────────
 
 const INTENT_KEYWORDS = {
@@ -231,9 +234,22 @@ router.post('/:projectId/execute', requireAuth, async (req, res) => {
     }
 
     const executionId = crypto.randomUUID();
+    const abortController = new AbortController();
+    activeExecutions.set(executionId, abortController);
+
     const intent = detectIntent(command);
     const plan = generatePlan(intent, project.name || 'Untitled');
+
+    // Check if aborted before AI call
+    if (abortController.signal.aborted) {
+      activeExecutions.delete(executionId);
+      return res.json({ success: true, executionId, cancelled: true, message: 'Execution cancelled before start.' });
+    }
+
     const { results, summary } = await executeWithAI(plan, intent, project.name || 'Untitled', command);
+
+    // Clean up tracking
+    activeExecutions.delete(executionId);
 
     // Mark all plan steps as completed for the response
     const completedPlan = plan.map(step => ({ ...step, status: 'completed' }));
@@ -261,9 +277,30 @@ router.post('/:projectId/execute', requireAuth, async (req, res) => {
 // ============================================
 router.post('/:projectId/cancel', requireAuth, async (req, res) => {
   try {
+    const { executionId } = req.body || {};
+
+    if (executionId && activeExecutions.has(executionId)) {
+      const controller = activeExecutions.get(executionId);
+      controller.abort();
+      activeExecutions.delete(executionId);
+      return res.json({
+        success: true,
+        message: `Execution ${executionId} cancelled.`,
+        cancelled: true,
+      });
+    }
+
+    // Cancel all active executions for safety
+    const cancelled = activeExecutions.size;
+    for (const [id, controller] of activeExecutions) {
+      controller.abort();
+      activeExecutions.delete(id);
+    }
+
     return res.json({
       success: true,
-      message: 'Execution cancelled',
+      message: cancelled > 0 ? `Cancelled ${cancelled} active execution(s).` : 'No active executions to cancel.',
+      cancelledCount: cancelled,
     });
   } catch (error) {
     console.error('[Canvas AgentOps] Cancel error:', error.message);
