@@ -305,10 +305,10 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
         }),
       ]);
 
-    // Use the fetched plan or build a "no plan" placeholder
+    // Use the fetched plan or build an inactive default
     let hostingPlan = plan;
     if (!hostingPlan) {
-      // No purchased plan — return inactive placeholder (no free tier)
+      // No purchased plan — return inactive state (no free tier)
       hostingPlan = {
         id: null,
         userId,

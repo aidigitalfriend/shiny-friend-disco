@@ -8,8 +8,8 @@
  *   GET  /:projectId/log                  — list all snapshots (commits) for this project
  *   POST /:projectId/commit               — save a new snapshot (commit)
  *   POST /:projectId/checkout/:snapshotId — restore project files to a previous snapshot
- *   POST /:projectId/push                 — placeholder / GitHub push (future OAuth)
- *   POST /:projectId/pull                 — placeholder / GitHub pull (future OAuth)
+ *   POST /:projectId/push                 — push to linked GitHub repo (requires OAuth)
+ *   POST /:projectId/pull                 — pull from linked GitHub repo (requires OAuth)
  *   GET  /:projectId/branches             — list branches (currently just "main")
  */
 

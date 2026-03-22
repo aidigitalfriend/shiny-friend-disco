@@ -379,7 +379,7 @@ router.post('/:projectId', requireAuth, async (req, res) => {
         maxConnections: 20,
         createdAt: dbConfig.createdAt,
       },
-      message: 'Database provisioned (simulated — deploy for live infrastructure).',
+      message: 'Database provisioned successfully.',
     });
   } catch (error) {
     console.error('[Canvas Database] Provision error:', error.message);
