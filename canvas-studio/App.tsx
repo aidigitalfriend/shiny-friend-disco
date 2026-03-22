@@ -14,6 +14,7 @@ import CodeEditor from './components/CodeEditor';
 import FileTree from './components/FileTree';
 import ChatBox from './components/ChatBox';
 import TemplatesPanel, { LANGUAGES, TEMPLATES } from './components/TemplatesPanel';
+import { TEMPLATE_FILES } from './templateFiles';
 import VoiceInput from './components/VoiceInput';
 import ImageToCode from './components/ImageToCode';
 import DeployPanel from './components/DeployPanel';
@@ -1428,12 +1429,43 @@ const App: React.FC = () => {
   // Handle template selection from templates panel
   const handleUseTemplate = (template: Template) => {
     setCurrentLanguage(template.language);
-    setSidebarTab('quickstart');
+    setSidebarTab('chat');
     setLeftPanelOpen(true);
-    // Trigger generation immediately with the template prompt
-    setTimeout(() => {
-      handleGenerate(template.prompt, true);
-    }, 100);
+
+    const builtInFiles = TEMPLATE_FILES[template.id];
+    if (builtInFiles) {
+      // Load real built-in template files into the editor
+      editorBridge.reset();
+      for (const [path, content] of Object.entries(builtInFiles)) {
+        editorBridge.createFile(path, content);
+      }
+      setProjectFiles(editorBridge.getProjectTree());
+
+      // Set active file to the main file
+      const mainFile = Object.keys(builtInFiles)[0];
+      if (mainFile) {
+        editorBridge.setActiveFile(mainFile);
+        setActiveFilePath(mainFile);
+      }
+
+      // Build the code string for currentApp
+      const code = editorBridge.toCode();
+      setCurrentApp({
+        id: template.id,
+        name: template.name,
+        prompt: template.prompt,
+        code,
+        language: template.language,
+        timestamp: Date.now(),
+        history: [],
+      });
+      setViewMode('desktop');
+    } else {
+      // Fallback: trigger AI generation from prompt for templates without built-in code
+      setTimeout(() => {
+        handleGenerate(template.prompt, true);
+      }, 100);
+    }
   };
 
   // Handle rollback to a previous deploy version

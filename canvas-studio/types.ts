@@ -293,6 +293,7 @@ export interface Template {
   icon?: string;
   tags?: string[];
   previewCode?: string;
+  files?: Record<string, string>;
 }
 
 export type TemplateCategory =
