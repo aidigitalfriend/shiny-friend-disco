@@ -141,6 +141,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [isListening, setIsListening] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
@@ -148,6 +149,17 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, streamingText]);
+
+  // Auto-resize textarea up to 5 lines
+  useEffect(() => {
+    const ta = textareaRef.current;
+    if (ta) {
+      ta.style.height = 'auto';
+      const lineHeight = 18;
+      const maxHeight = lineHeight * 5 + 24; // 5 lines + padding
+      ta.style.height = Math.min(ta.scrollHeight, maxHeight) + 'px';
+    }
+  }, [input]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -413,7 +425,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="px-3 pt-2 pb-0 border-t border-cyan-900/30 bg-[#0a0a0a]">
+      <form onSubmit={handleSubmit} className="px-3 pt-2 pb-2 border-t border-cyan-900/30 bg-[#0a0a0a]">
         {/* Attachment previews */}
         {attachments.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-2">
@@ -483,19 +495,27 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         </div>
 
         <div className="relative">
-          <input
-            type="text"
+          <textarea
+            ref={textareaRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSubmit(e);
+              }
+            }}
+            rows={1}
             disabled={isGenerating}
             placeholder="Describe changes..."
-            className="w-full pl-4 pr-12 py-3 text-xs bg-[#111] border border-cyan-900/30 rounded-2xl focus:ring-2 focus:ring-cyan-500 outline-none transition-all placeholder:text-gray-600 text-gray-300"
+            className="w-full pl-4 pr-12 py-3 text-xs bg-[#111] border border-cyan-900/30 rounded-2xl focus:ring-2 focus:ring-cyan-500 outline-none transition-all placeholder:text-gray-600 text-gray-300 resize-none overflow-y-auto leading-[18px]"
+            style={{ maxHeight: '114px' }}
           />
           {isGenerating && onStopGeneration ? (
             <button
               type="button"
               onClick={onStopGeneration}
-              className="absolute right-2 top-2 p-2 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-colors shadow-sm active:scale-95"
+              className="absolute right-2 bottom-2 p-2 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-colors shadow-sm active:scale-95"
               title="Stop generation"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
@@ -503,7 +523,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </svg>
             </button>
           ) : (
-            <button type="submit" disabled={(!input.trim() && attachments.length === 0) || isGenerating} className="absolute right-2 top-2 p-2 bg-gradient-to-r from-cyan-500 to-emerald-500 text-white rounded-xl disabled:opacity-50 transition-colors shadow-sm active:scale-95">
+            <button type="submit" disabled={(!input.trim() && attachments.length === 0) || isGenerating} className="absolute right-2 bottom-2 p-2 bg-gradient-to-r from-cyan-500 to-emerald-500 text-white rounded-xl disabled:opacity-50 transition-colors shadow-sm active:scale-95">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
               </svg>
