@@ -413,7 +413,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="p-4 border-t border-cyan-900/30 bg-[#0a0a0a]">
+      <form onSubmit={handleSubmit} className="px-3 pt-2 pb-0 border-t border-cyan-900/30 bg-[#0a0a0a]">
         {/* Attachment previews */}
         {attachments.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-2">
