@@ -387,7 +387,7 @@ const HistoryCard: React.FC<{
         <div className="relative">
           <button
             onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
-            className="p-1 rounded-md text-gray-600 hover:text-gray-300 hover:bg-white/[0.08] transition-all opacity-0 group-hover:opacity-100"
+            className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-white/[0.08] transition-all"
           >
             <MoreVertical className="w-3.5 h-3.5" />
           </button>
