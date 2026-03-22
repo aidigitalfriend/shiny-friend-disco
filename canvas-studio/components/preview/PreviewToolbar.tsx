@@ -105,34 +105,10 @@ const PreviewToolbar: React.FC<PreviewToolbarProps> = ({
     <div
       className="sticky top-0 left-0 right-0 h-10 bg-[#111113]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center px-2 gap-1.5 z-[60] shadow-[0_2px_12px_rgba(0,0,0,0.5)] shrink-0"
     >
-      {/* Language Selector */}
-      <div className="relative group shrink-0">
-        <button className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white hover:bg-white/[0.06] transition-all">
-          <span className="text-sm leading-none">{currentLang?.icon || '📄'}</span>
-          <span className="hidden lg:inline text-[11px]">{currentLang?.name || 'HTML'}</span>
-          <ChevronDown className="w-3 h-3 text-gray-500" />
-        </button>
-        <div className="absolute top-full left-0 mt-1 w-52 bg-[#111] border border-white/[0.08] rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-[80] p-1.5 max-h-72 overflow-y-auto">
-          <p className="px-2.5 py-1 text-[10px] font-bold text-gray-500 uppercase tracking-widest">Language</p>
-          {languages.map((lang) => (
-            <button
-              key={lang.id}
-              onClick={() => onLanguageChange(lang.id)}
-              className={`w-full text-left p-2 rounded-lg hover:bg-violet-500/10 transition-colors flex items-center gap-2.5 ${currentLanguage === lang.id ? 'bg-violet-500/15 ring-1 ring-violet-500/20' : ''}`}
-            >
-              <span
-                className="w-5 h-5 rounded flex items-center justify-center text-white text-[10px]"
-                style={{ backgroundColor: lang.color }}
-              >
-                {lang.icon}
-              </span>
-              <div>
-                <p className="text-xs font-medium text-gray-200">{lang.name}</p>
-                <p className="text-[10px] text-gray-500">{lang.description}</p>
-              </div>
-            </button>
-          ))}
-        </div>
+      {/* Language Indicator (read-only) */}
+      <div className="shrink-0 flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-gray-400">
+        <span className="text-sm leading-none">{currentLang?.icon || '📄'}</span>
+        <span className="hidden lg:inline text-[11px]">{currentLang?.name || 'HTML'}</span>
       </div>
 
       {/* Divider */}

@@ -2124,7 +2124,7 @@ const App: React.FC = () => {
               : 'w-0 border-r-0'
           }`}
         >
-          <div className={`${FULLSCREEN_TABS.has(sidebarTab) ? 'w-full' : 'w-[380px]'} h-full flex flex-col`}>
+          <div className={`${FULLSCREEN_TABS.has(sidebarTab) ? 'w-full' : 'w-[320px]'} h-full flex flex-col`}>
             {/* Panel Header */}
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.06] shrink-0">
               <div className="flex items-center gap-2">
