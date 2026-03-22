@@ -461,6 +461,9 @@ const App: React.FC = () => {
   const [projectFiles, setProjectFiles] = useState<FileNode[]>([]);
   const [activeFilePath, setActiveFilePath] = useState<string | null>(null);
 
+  // Chat mode — Agent (full tool calling, code gen) vs Chat (conversational only)
+  const [chatMode, setChatMode] = useState<'agent' | 'chat'>('agent');
+
   // Sidebar collapse state
   const [leftToolbarOpen, setLeftToolbarOpen] = useState(false);
   const [devToolbarOpen, setDevToolbarOpen] = useState(false);
@@ -1244,6 +1247,96 @@ const App: React.FC = () => {
     }
   };
 
+  // Handle messages in Chat mode — conversational only, no code editing
+  // Uses /api/canvas/chat (non-streaming JSON endpoint)
+  const handlePureChatMessage = async (text: string, attachments?: ChatAttachment[]) => {
+    if (!text.trim() || genState.isGenerating) return;
+
+    if (!authUser) {
+      setShowAuthPrompt(true);
+      return;
+    }
+
+    setGenState({ isGenerating: true, error: null, progressMessage: 'Thinking...' });
+    setChatStreamingText('');
+
+    const userMsg: ChatMessage = {
+      role: 'user',
+      text,
+      timestamp: Date.now(),
+      attachments,
+    };
+
+    // Optimistically add user message
+    const prevHistory = currentApp?.history || [];
+    const updatedHistory = [...prevHistory, userMsg];
+
+    try {
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
+      const response = await fetch('/api/canvas/chat', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          message: text,
+          conversationHistory: prevHistory.slice(-10).map((m) => ({
+            role: m.role === 'user' ? 'user' : 'assistant',
+            text: m.text,
+          })),
+        }),
+      });
+
+      if (response.status === 401) {
+        setGenState({ isGenerating: false, error: null, progressMessage: '' });
+        clearAuthUser();
+        setShowAuthPrompt(true);
+        return;
+      }
+      if (response.status === 403) {
+        setGenState({ isGenerating: false, error: null, progressMessage: '' });
+        setShowPricingPaywall(true);
+        return;
+      }
+
+      const data = await response.json();
+      if (!data.success) throw new Error(data.error || 'Chat failed');
+
+      const modelMsg: ChatMessage = {
+        role: 'model',
+        text: data.message,
+        timestamp: Date.now(),
+      };
+
+      if (currentApp) {
+        const updatedApp = {
+          ...currentApp,
+          history: [...updatedHistory, modelMsg],
+        };
+        setCurrentApp(updatedApp);
+        saveApp(updatedApp, false);
+      } else {
+        const newApp: GeneratedApp = {
+          id: Date.now().toString(),
+          name: text.substring(0, 30) + '...',
+          code: '',
+          prompt: text,
+          timestamp: Date.now(),
+          history: [userMsg, modelMsg],
+          language: currentLanguage,
+        };
+        setCurrentApp(newApp);
+        saveApp(newApp, true);
+      }
+
+      setGenState({ isGenerating: false, error: null, progressMessage: '' });
+    } catch (err: any) {
+      setGenState({ isGenerating: false, error: err.message, progressMessage: '' });
+    }
+  };
+
   // Stop generation in progress
   const handleStopGeneration = () => {
     if (abortControllerRef.current) {
@@ -1878,9 +1971,10 @@ const App: React.FC = () => {
             </div>
           </div>
 
-          {/* Create Tab Buttons — Chat, Quick Start, Templates, Drafts, History, Search */}
+          {/* Create Tab Buttons — Agent, Chat, Quick Start, Templates, Drafts, History, Search */}
           {[
-            { id: 'chat' as SidebarTab, label: 'Chat', icon: MessageSquare },
+            { id: 'chat' as SidebarTab, label: 'Agent', icon: Bot, mode: 'agent' as const },
+            { id: 'chat' as SidebarTab, label: 'Chat', icon: MessageSquare, mode: 'chat' as const },
             {
               id: 'quickstart' as SidebarTab,
               label: 'Quick Start',
@@ -1896,9 +1990,12 @@ const App: React.FC = () => {
             { id: 'search' as SidebarTab, label: 'Search', icon: Search },
           ].map((tab) => (
             <button
-              key={tab.id}
+              key={tab.mode ? `${tab.id}-${tab.mode}` : tab.id}
               onClick={() => {
-                if (sidebarTab === tab.id && leftPanelOpen) {
+                if (tab.mode) {
+                  setChatMode(tab.mode);
+                }
+                if (sidebarTab === tab.id && leftPanelOpen && (!tab.mode || chatMode === tab.mode)) {
                   setLeftPanelOpen(false);
                 } else {
                   setSidebarTab(tab.id);
@@ -1906,7 +2003,7 @@ const App: React.FC = () => {
                 }
               }}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
-                sidebarTab === tab.id && leftPanelOpen
+                sidebarTab === tab.id && leftPanelOpen && (!tab.mode || chatMode === tab.mode)
                   ? 'bg-violet-500/20 text-violet-300 ring-1 ring-violet-500/25'
                   : 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
               }`}
@@ -2129,7 +2226,10 @@ const App: React.FC = () => {
             {/* Panel Header */}
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.06] shrink-0">
               <div className="flex items-center gap-2">
-                {sidebarTab === 'chat' && (
+                {sidebarTab === 'chat' && chatMode === 'agent' && (
+                  <Bot className="w-3.5 h-3.5 text-violet-400" />
+                )}
+                {sidebarTab === 'chat' && chatMode === 'chat' && (
                   <MessageSquare className="w-3.5 h-3.5 text-violet-400" />
                 )}
                 {sidebarTab === 'files' && (
@@ -2184,8 +2284,24 @@ const App: React.FC = () => {
                   <Receipt className="w-3.5 h-3.5 text-violet-400" />
                 )}
                 <span className="text-xs font-semibold text-gray-200 capitalize">
-                  {sidebarTab === 'quickstart' ? 'Quick Start' : sidebarTab === 'database' ? 'Database' : sidebarTab === 'deps' ? 'Dependencies' : sidebarTab === 'env' ? 'Environment' : sidebarTab === 'ai' ? 'AI Tools' : sidebarTab}
+                  {sidebarTab === 'chat' ? (chatMode === 'agent' ? 'Agent' : 'Chat') : sidebarTab === 'quickstart' ? 'Quick Start' : sidebarTab === 'database' ? 'Database' : sidebarTab === 'deps' ? 'Dependencies' : sidebarTab === 'env' ? 'Environment' : sidebarTab === 'ai' ? 'AI Tools' : sidebarTab}
                 </span>
+                {sidebarTab === 'chat' && (
+                  <div className="flex items-center ml-2 bg-white/[0.04] rounded-md p-0.5">
+                    <button
+                      onClick={() => setChatMode('agent')}
+                      className={`px-2 py-0.5 rounded text-[10px] font-medium transition-all ${chatMode === 'agent' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
+                    >
+                      Agent
+                    </button>
+                    <button
+                      onClick={() => setChatMode('chat')}
+                      className={`px-2 py-0.5 rounded text-[10px] font-medium transition-all ${chatMode === 'chat' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
+                    >
+                      Chat
+                    </button>
+                  </div>
+                )}
               </div>
               <div className="flex items-center gap-1">
                 <button
@@ -2204,10 +2320,14 @@ const App: React.FC = () => {
                 <div className="flex-1 flex flex-col h-full overflow-hidden">
                   <ChatBox
                     messages={currentApp?.history || []}
-                    onSendMessage={(text, attachments) => handleChatMessage(text, attachments)}
+                    onSendMessage={(text, attachments) =>
+                      chatMode === 'agent'
+                        ? handleChatMessage(text, attachments)
+                        : handlePureChatMessage(text, attachments)
+                    }
                     isGenerating={genState.isGenerating}
-                    streamingText={chatStreamingText}
-                    fileOperations={streamingFileOps}
+                    streamingText={chatMode === 'agent' ? chatStreamingText : undefined}
+                    fileOperations={chatMode === 'agent' ? streamingFileOps : undefined}
                     onNewChat={handleNewChat}
                     onStopGeneration={handleStopGeneration}
                   />
@@ -2946,7 +3066,10 @@ const App: React.FC = () => {
                   languages={LANGUAGES}
                   viewMode={viewMode}
                   onViewModeChange={setViewMode}
-                  onSetEditorMode={setEditorMode}
+                  onSetEditorMode={(mode: string) => {
+                    if (chatMode === 'chat' && mode === 'edit') return;
+                    setEditorMode(mode as EditorMode);
+                  }}
                   onOpenSettings={() => setShowAppSettings(true)}
                   onCopy={() => {
                     if (currentApp?.code) navigator.clipboard.writeText(currentApp.code);
@@ -2979,29 +3102,31 @@ const App: React.FC = () => {
                           activeFile={activeFilePath}
                           onFileSelect={(path) => {
                             setActiveFilePath(path);
-                            setEditorMode('edit');
-                            setViewMode('code');
+                            if (chatMode === 'agent') {
+                              setEditorMode('edit');
+                              setViewMode('code');
+                            }
                           }}
-                          onFileCreate={(path) => {
+                          onFileCreate={chatMode === 'agent' ? (path: string) => {
                             editorBridge.createFile(path, '');
                             setProjectFiles(editorBridge.getProjectTree());
                             setActiveFilePath(path);
                             setEditorMode('edit');
                             setViewMode('code');
-                          }}
-                          onFileDelete={(path) => {
+                          } : undefined}
+                          onFileDelete={chatMode === 'agent' ? (path: string) => {
                             editorBridge.deleteFile(path);
                             setProjectFiles(editorBridge.getProjectTree());
                             if (activeFilePath === path) {
                               const paths = editorBridge.getAllFilePaths();
                               setActiveFilePath(paths[0] || null);
                             }
-                          }}
-                          onFileRename={(oldPath, newPath) => {
+                          } : undefined}
+                          onFileRename={chatMode === 'agent' ? (oldPath: string, newPath: string) => {
                             editorBridge.renameFile(oldPath, newPath);
                             setProjectFiles(editorBridge.getProjectTree());
                             if (activeFilePath === oldPath) setActiveFilePath(newPath);
-                          }}
+                          } : undefined}
                           darkMode={true}
                         />
                       </div>
@@ -3069,7 +3194,7 @@ const App: React.FC = () => {
             )}
 
             {/* Bottom Panel — Terminal / Problems */}
-            {bottomPanelOpen && (
+            {bottomPanelOpen && chatMode === 'agent' && (
               <div className="h-56 border-t border-white/[0.06] flex flex-col shrink-0 bg-[#0a0a0a]">
                 <div className="flex items-center border-b border-white/[0.06] shrink-0 px-2">
                   <button
@@ -3242,7 +3367,7 @@ const App: React.FC = () => {
         isOpen={showAppSettings}
         onClose={() => setShowAppSettings(false)}
         bottomPanelOpen={bottomPanelOpen}
-        onToggleTerminal={() => setBottomPanelOpen((prev) => !prev)}
+        onToggleTerminal={() => { if (chatMode === 'agent') setBottomPanelOpen((prev) => !prev); }}
       />
 
       {/* Toast Notifications */}
