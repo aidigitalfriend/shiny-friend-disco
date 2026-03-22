@@ -1789,22 +1789,20 @@ const requireAuth = async (req, res, next) => {
 
       let user = await prisma.user.findUnique({
         where: { id: payload.userId },
-        include: { credits: true },
       });
 
       // Cross-domain SSO: auto-provision user if JWT valid but user not in this schema
       if (!user && payload.email) {
-        user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
+        user = await prisma.user.findUnique({ where: { email: payload.email } });
         if (!user) {
           try {
             user = await prisma.user.create({
               data: { id: payload.userId, email: payload.email, name: payload.name || payload.email.split('@')[0], password: 'sso-cross-domain', emailVerified: true },
-              include: { credits: true },
             });
             console.log('[Auth] Cross-domain auto-provisioned user:', user.email);
           } catch (createErr) {
             if (createErr.code === 'P2002') {
-              user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
+              user = await prisma.user.findUnique({ where: { email: payload.email } });
             } else {
               throw createErr;
             }
@@ -2739,14 +2737,6 @@ router.post('/stream', requireAuth, async (req, res) => {
       return res.status(400).json({ success: false, error: 'Prompt is required' });
     }
 
-    // Check credits — per-app only (no cross-app)
-    const userAppBalance = Array.isArray(req.user?.credits)
-      ? parseFloat((req.user.credits.find(c => c.appId === appId) || {}).balance || 0)
-      : parseFloat(req.user?.credits?.balance || 0);
-    if (req.user && userAppBalance <= 0) {
-      return res.status(402).json({ success: false, error: `Insufficient credits for ${appId}` });
-    }
-
     // SSE headers
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
@@ -2833,33 +2823,13 @@ router.post('/stream', requireAuth, async (req, res) => {
       }
     }
 
-    // Deduct credits
-    const cost = AIService.calculateCost('mistral', 'mistral-large-2501', totalInputTokens, totalOutputTokens);
-    await aiService.deductCredits(cost, 'mistral', 'mistral-large-2501', totalInputTokens, totalOutputTokens, null, 'canvas', appId);
-
     const latency = Date.now() - startTime;
-
-    // Get updated credit balance — per-app only
-    let updatedCredits = 0;
-    if (req.user?.id) {
-      const freshUser = await prisma.user.findUnique({
-        where: { id: req.user.id },
-        include: { credits: true },
-      });
-      // Return only the calling app's balance
-      const freshAppCred = Array.isArray(freshUser?.credits)
-        ? freshUser.credits.find(c => c.appId === appId)
-        : null;
-      updatedCredits = parseFloat(freshAppCred?.balance || 0);
-    }
 
     sseWrite({
       type: 'done',
       content: fullContent,
       projectFiles: projectState,
       tokens: totalInputTokens + totalOutputTokens,
-      credits: cost,
-      balance: updatedCredits,
       latencyMs: latency,
     });
 
@@ -2890,14 +2860,6 @@ router.post('/agent-stream', requireAuth, requireCanvasPlan, async (req, res) =>
 
     if (!prompt) {
       return res.status(400).json({ success: false, error: 'Prompt is required' });
-    }
-
-    // Check credits — per-app only
-    const userAppBalance = Array.isArray(req.user?.credits)
-      ? parseFloat((req.user.credits.find(c => c.appId === appId) || {}).balance || 0)
-      : parseFloat(req.user?.credits?.balance || 0);
-    if (req.user && userAppBalance <= 0) {
-      return res.status(402).json({ success: false, error: `Insufficient credits for ${appId}` });
     }
 
     // SSE headers
@@ -2959,30 +2921,10 @@ router.post('/agent-stream', requireAuth, requireCanvasPlan, async (req, res) =>
       }
     }
 
-    // Deduct credits based on actual token usage
-    const aiService = new AIService(req.user);
-    const cost = AIService.calculateCost('mistral', 'codestral-latest', totalInputTokens, totalOutputTokens);
-    await aiService.deductCredits(cost, 'mistral', 'codestral-latest', totalInputTokens, totalOutputTokens, null, 'canvas', appId);
-
-    // Get updated credit balance
-    let updatedCredits = 0;
-    if (req.user?.id) {
-      const freshUser = await prisma.user.findUnique({
-        where: { id: req.user.id },
-        include: { credits: true },
-      });
-      const freshAppCred = Array.isArray(freshUser?.credits)
-        ? freshUser.credits.find(c => c.appId === appId)
-        : null;
-      updatedCredits = parseFloat(freshAppCred?.balance || 0);
-    }
-
     sseWrite({
       type: 'done',
       projectFiles: projectState,
       tokens: totalInputTokens + totalOutputTokens,
-      credits: cost,
-      balance: updatedCredits,
       latencyMs: Date.now() - startTime,
     });
 
@@ -3106,18 +3048,6 @@ ${prompt}
     }
     const user = req.user;
 
-    // Check credits — per-app only (no cross-app)
-    const genAppId = appId || 'canvas-studio';
-    const userAppBal = Array.isArray(req.user?.credits)
-      ? parseFloat((req.user.credits.find(c => c.appId === genAppId) || {}).balance || 0)
-      : parseFloat(req.user?.credits?.balance || 0);
-    if (req.user && userAppBal <= 0) {
-      return res.status(402).json({
-        success: false,
-        error: `Insufficient credits for ${genAppId}. Please purchase more credits to continue.`
-      });
-    }
-
     // Initialize AI service
     const aiService = new AIService(user);
 
@@ -3148,20 +3078,6 @@ ${prompt}
       code = fixReactImports(code);
     }
 
-    // Update user credits in response — per-app only
-    let updatedCredits = 0;
-    if (req.user) {
-      const updatedUser = await prisma.user.findUnique({
-        where: { id: req.user.id },
-        include: { credits: true },
-      });
-      // Return only the calling app's balance
-      const genAppCred = Array.isArray(updatedUser?.credits)
-        ? updatedUser.credits.find(c => c.appId === genAppId)
-        : null;
-      updatedCredits = parseFloat(genAppCred?.balance || 0);
-    }
-
     res.json({
       success: true,
       code,
@@ -3171,23 +3087,14 @@ ${prompt}
         model: result.model,
         inputTokens: result.inputTokens,
         outputTokens: result.outputTokens,
-        creditsCost: result.creditsCost,
         latencyMs: result.latencyMs,
       },
-      credits: updatedCredits,
     });
 
   } catch (error) {
     console.error('[Canvas] Generate error:', error);
 
     // Handle specific error types
-    if (error.message === 'INSUFFICIENT_CREDITS') {
-      return res.status(402).json({
-        success: false,
-        error: 'Insufficient credits. Please purchase more credits to continue.'
-      });
-    }
-
     res.status(500).json({
       success: false,
       error: error.message || 'Failed to generate code',

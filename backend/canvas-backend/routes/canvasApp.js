@@ -537,7 +537,7 @@ router.get('/hosting/my-apps', requireAuth, async (req, res) => {
 
         const mapped = apps.map(a => ({
             ...a,
-            url: a.productionUrl || a.previewUrl || `https://build.onelastai.co/hosted/${a.slug}/`,
+            url: a.productionUrl || a.previewUrl || `https://${a.slug}.onelastai.co`,
             embedUrl: a.previewUrl,
         }));
 
@@ -551,7 +551,7 @@ router.post('/hosting/deploy', requireAuth, async (req, res) => {
     try {
         const { name, html, code, slug, sourceApp } = req.body;
         const deploySlug = slug || `app-${Date.now()}`;
-        const url = `https://build.onelastai.co/hosted/${deploySlug}/`;
+        const url = `https://${deploySlug}.onelastai.co`;
 
         try {
             await prisma.hostedApp.upsert({
@@ -1315,7 +1315,7 @@ router.post('/deploy', requireAuth, async (req, res) => {
     try {
         const { name, html, code, slug, sourceApp } = req.body;
         const deploySlug = slug || `deploy-${Date.now()}`;
-        const url = `https://build.onelastai.co/hosted/${deploySlug}/`;
+        const url = `https://${deploySlug}.onelastai.co`;
 
         try {
             await prisma.hostedApp.upsert({

@@ -162,17 +162,12 @@ export class AIService {
 
   async generateImage(prompt, options = {}) {
     if (!openaiClient) throw new Error('OpenAI not configured for image generation');
-    const hasCredits = await this.checkCredits(MIN_COST, options.endpoint || 'image', options.creditAppId);
-    if (!hasCredits) throw new Error('INSUFFICIENT_CREDITS');
     const response = await openaiClient.images.generate({
       model: 'dall-e-3', prompt, n: 1,
       size: options.size || '1024x1024', quality: options.quality || 'hd', response_format: 'url',
     });
     const imageUrl = response.data[0].url;
-    const cost = Math.max(0.08 * CREDIT_MULTIPLIER, MIN_COST);
-    await this.deductCredits(cost, 'openai', 'dall-e-3', 0, 0,
-      options.sessionId, options.endpoint || 'image', options.creditAppId);
-    return { imageUrl, revisedPrompt: response.data[0].revised_prompt, creditsCost: cost };
+    return { imageUrl, revisedPrompt: response.data[0].revised_prompt };
   }
 
   static isVoiceRequest(msg) {
@@ -181,8 +176,6 @@ export class AIService {
 
   async generateSpeech(text, options = {}) {
     if (!openaiClient) throw new Error('OpenAI not configured for TTS');
-    const hasCredits = await this.checkCredits(MIN_COST, options.endpoint || 'audio', options.creditAppId);
-    if (!hasCredits) throw new Error('INSUFFICIENT_CREDITS');
     const response = await openaiClient.audio.speech.create({
       model: 'tts-1', voice: options.voice || 'alloy', input: text, response_format: 'mp3',
     });
@@ -194,10 +187,7 @@ export class AIService {
     } else {
       audioData = `data:audio/mp3;base64,${buffer.toString('base64')}`;
     }
-    const cost = Math.max((text.length / 1000) * 0.015 * CREDIT_MULTIPLIER, MIN_COST);
-    await this.deductCredits(cost, 'openai', 'tts-1', 0, 0,
-      options.sessionId, options.endpoint || 'audio', options.creditAppId);
-    return { audioData, creditsCost: cost };
+    return { audioData };
   }
 
   static convertToolsToOpenAI(tools) {
@@ -218,8 +208,6 @@ export class AIService {
   }
 
   async chatWithFallback(messages, _provider, _model, options = {}) {
-    const hasCredits = await this.checkCredits(MIN_COST, options.endpoint || 'chat', options.creditAppId);
-    if (!hasCredits) throw new Error('INSUFFICIENT_CREDITS');
     const chain = getProviderChain();
     if (!chain.length) throw new Error('No AI providers configured');
     for (const p of chain) {
@@ -234,8 +222,6 @@ export class AIService {
         const inp = resp.usage?.prompt_tokens     || 0;
         const out = resp.usage?.completion_tokens || 0;
         const cost = AIService.calculateCost(p.name, p.model, inp, out);
-        await this.deductCredits(cost, p.name, p.model, inp, out,
-          options.sessionId, options.endpoint || 'chat', options.creditAppId);
         return {
           content: resp.choices[0].message.content,
           provider: p.name, model: p.model,
@@ -243,7 +229,6 @@ export class AIService {
           totalTokens: inp + out, creditsCost: cost,
         };
       } catch (err) {
-        if (err.message === 'INSUFFICIENT_CREDITS') throw err;
         console.warn(`[AI] ${p.name} failed: ${err.message}`);
       }
     }
@@ -251,8 +236,6 @@ export class AIService {
   }
 
   async *streamChatWithTools(messages, options = {}) {
-    const hasCredits = await this.checkCredits(MIN_COST, options.endpoint || 'chat', options.creditAppId);
-    if (!hasCredits) throw new Error('INSUFFICIENT_CREDITS');
     const chain = getProviderChain();
     if (!chain.length) throw new Error('No AI providers configured');
     const systemPrompt = options.systemPrompt || SYSTEM_PROMPT_DEFAULT;
@@ -380,14 +363,12 @@ export class AIService {
     }
 
     const cost = AIService.calculateCost(p.name, p.model, totalIn, totalOut);
-    await this.deductCredits(cost, p.name, p.model, totalIn, totalOut,
-      options.sessionId, options.endpoint || 'chat', options.creditAppId);
     yield {
       type: 'done', content: fullContent,
       provider: p.name, model: p.model,
       inputTokens: totalIn,  outputTokens: totalOut,
       totalTokens: totalIn + totalOut,
-      creditsCost: cost, latencyMs: Date.now() - startTime, toolsUsed,
+      latencyMs: Date.now() - startTime, toolsUsed,
     };
   }
 }
