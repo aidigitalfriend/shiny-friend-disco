@@ -978,6 +978,7 @@ const App: React.FC = () => {
       setStreamingFileOps([]);
       setGenState({ isGenerating: false, error: null, progressMessage: '' });
       setViewMode('desktop');
+      setEditorMode('view');
     } catch (err: any) {
       setStreamingFileOps([]);
       setGenState({
@@ -1229,6 +1230,8 @@ const App: React.FC = () => {
       setChatStreamingText('');
       setStreamingFileOps([]);
       setGenState({ isGenerating: false, error: null, progressMessage: '' });
+      setViewMode('desktop');
+      setEditorMode('view');
     } catch (err: any) {
       setChatStreamingText('');
       setStreamingFileOps([]);
@@ -2960,8 +2963,51 @@ const App: React.FC = () => {
                   }}
                 />}
 
-                {/* Preview — full screen */}
-                <div className="flex-1 min-h-0 overflow-hidden bg-[#0d0d10]">
+                {/* Preview area with optional file explorer */}
+                <div className="flex-1 flex min-h-0 overflow-hidden bg-[#0d0d10]">
+                  {/* Inline File Explorer — visible when app exists */}
+                  {currentApp && projectFiles.length > 0 && (
+                    <div className="w-[200px] shrink-0 bg-[#0d0d0d] border-r border-white/[0.06] flex flex-col overflow-hidden">
+                      <div className="px-3 py-2 border-b border-white/[0.06] flex items-center gap-1.5">
+                        <FolderTree className="w-3 h-3 text-violet-400" />
+                        <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Files</span>
+                      </div>
+                      <div className="flex-1 overflow-y-auto">
+                        <FileTree
+                          files={projectFiles}
+                          activeFile={activeFilePath}
+                          onFileSelect={(path) => {
+                            setActiveFilePath(path);
+                            setEditorMode('edit');
+                            setViewMode('code');
+                          }}
+                          onFileCreate={(path) => {
+                            editorBridge.createFile(path, '');
+                            setProjectFiles(editorBridge.getProjectTree());
+                            setActiveFilePath(path);
+                            setEditorMode('edit');
+                            setViewMode('code');
+                          }}
+                          onFileDelete={(path) => {
+                            editorBridge.deleteFile(path);
+                            setProjectFiles(editorBridge.getProjectTree());
+                            if (activeFilePath === path) {
+                              const paths = editorBridge.getAllFilePaths();
+                              setActiveFilePath(paths[0] || null);
+                            }
+                          }}
+                          onFileRename={(oldPath, newPath) => {
+                            editorBridge.renameFile(oldPath, newPath);
+                            setProjectFiles(editorBridge.getProjectTree());
+                            if (activeFilePath === oldPath) setActiveFilePath(newPath);
+                          }}
+                          darkMode={true}
+                        />
+                      </div>
+                    </div>
+                  )}
+                  {/* Preview */}
+                  <div className="flex-1 min-h-0 overflow-hidden">
                     <SandpackPreview
                       code={typeof currentApp?.code === 'string' ? currentApp.code : ''}
                       language={
@@ -2979,6 +3025,7 @@ const App: React.FC = () => {
                         }
                       }}
                     />
+                  </div>
                 </div>
                 {/* Console / Network Panels below preview */}
                 {(showConsole || showNetwork) && (
