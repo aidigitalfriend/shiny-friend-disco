@@ -1427,10 +1427,13 @@ const App: React.FC = () => {
 
   // Handle template selection from templates panel
   const handleUseTemplate = (template: Template) => {
-    setPrompt(template.prompt);
     setCurrentLanguage(template.language);
     setSidebarTab('quickstart');
     setLeftPanelOpen(true);
+    // Trigger generation immediately with the template prompt
+    setTimeout(() => {
+      handleGenerate(template.prompt, true);
+    }, 100);
   };
 
   // Handle rollback to a previous deploy version

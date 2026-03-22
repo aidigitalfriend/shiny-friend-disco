@@ -1098,13 +1098,11 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<TemplateCategory | 'all'>('all');
   const [hoveredTemplate, setHoveredTemplate] = useState<string | null>(null);
   const [viewingTemplate, setViewingTemplate] = useState<Template | null>(null);
-  const [viewTab, setViewTab] = useState<'preview' | 'code'>('preview');
   const [selectedFile, setSelectedFile] = useState<{ name: string; content: string } | null>(null);
 
   useEffect(() => {
     if (openOnTemplate) {
       setViewingTemplate(openOnTemplate);
-      setViewTab('preview');
       setSelectedFile(null);
     } else {
       setViewingTemplate(null);
@@ -1136,7 +1134,6 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
 
   const openView = (template: Template) => {
     setViewingTemplate(template);
-    setViewTab('preview');
     setSelectedFile(null);
   };
 
@@ -1186,7 +1183,7 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                 >
                   {getLanguageIcon(viewingTemplate.language)}
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <h2 className="text-base font-bold text-gray-200 truncate">{viewingTemplate.name}</h2>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-xs text-gray-500">{LANGUAGES.find((l) => l.id === viewingTemplate.language)?.name}</span>
@@ -1203,141 +1200,42 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
               </div>
             </div>
 
-            {/* Tabs */}
-            <div className="flex border-b border-cyan-900/30 shrink-0">
-              <button
-                onClick={() => setViewTab('preview')}
-                className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${
-                  viewTab === 'preview'
-                    ? 'text-cyan-400 border-b-2 border-cyan-500'
-                    : 'text-gray-500 hover:text-gray-300'
-                }`}
-              >
-                Preview
-              </button>
-              <button
-                onClick={() => { setViewTab('code'); setSelectedFile(null); }}
-                className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${
-                  viewTab === 'code'
-                    ? 'text-cyan-400 border-b-2 border-cyan-500'
-                    : 'text-gray-500 hover:text-gray-300'
-                }`}
-              >
-                Code
-              </button>
+            {/* Description + Tags compact bar */}
+            <div className="px-4 py-3 border-b border-cyan-900/20 shrink-0">
+              <p className="text-xs text-gray-400 leading-relaxed">{viewingTemplate.description}</p>
+              {viewingTemplate.tags && viewingTemplate.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {viewingTemplate.tags.map((tag) => (
+                    <span key={tag} className="px-2 py-0.5 bg-cyan-900/20 text-cyan-400 rounded text-[10px] font-medium">
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Tab Content — scrollable */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar">
-              {viewTab === 'preview' && (
-                <div className="p-4 space-y-4">
-                  {/* Description */}
-                  <div className="bg-[#111] border border-cyan-900/20 rounded-xl p-4">
-                    <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2">About</h3>
-                    <p className="text-sm text-gray-300 leading-relaxed">{viewingTemplate.description}</p>
-                  </div>
+            {/* File tabs */}
+            <div className="flex border-b border-cyan-900/30 shrink-0 overflow-x-auto">
+              {getTemplateFiles(viewingTemplate).map((file, idx) => (
+                <button
+                  key={file.name}
+                  onClick={() => setSelectedFile(file)}
+                  className={`px-3 py-2 text-[11px] font-mono whitespace-nowrap transition-colors border-b-2 ${
+                    (selectedFile?.name === file.name || (!selectedFile && idx === 0))
+                      ? 'text-cyan-400 border-cyan-500 bg-cyan-500/5'
+                      : 'text-gray-500 border-transparent hover:text-gray-300 hover:bg-white/[0.02]'
+                  }`}
+                >
+                  {file.name}
+                </button>
+              ))}
+            </div>
 
-                  {/* Tags */}
-                  {viewingTemplate.tags && viewingTemplate.tags.length > 0 && (
-                    <div className="bg-[#111] border border-cyan-900/20 rounded-xl p-4">
-                      <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2">Tags</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {viewingTemplate.tags.map((tag) => (
-                          <span key={tag} className="px-2.5 py-1 bg-cyan-900/20 text-cyan-400 rounded-lg text-xs font-medium">
-                            #{tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* What's Included — parsed from prompt */}
-                  <div className="bg-[#111] border border-cyan-900/20 rounded-xl p-4">
-                    <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-3">What will be generated</h3>
-                    <ul className="space-y-2">
-                      {(viewingTemplate.prompt || '')
-                        .split(/[,.]/)
-                        .filter((s) => s.trim().length > 10)
-                        .slice(0, 8)
-                        .map((feature, i) => (
-                          <li key={i} className="flex items-start gap-2 text-xs text-gray-400">
-                            <span className="text-cyan-500 mt-0.5 shrink-0">✓</span>
-                            <span>{feature.trim().replace(/^(with|include|includes|and|a|an|the)\s+/i, '')}</span>
-                          </li>
-                        ))}
-                    </ul>
-                  </div>
-
-                  {/* Language info */}
-                  <div className="bg-[#111] border border-cyan-900/20 rounded-xl p-4">
-                    <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2">Language</h3>
-                    <div className="flex items-center gap-3">
-                      <span
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm"
-                        style={{ backgroundColor: getLanguageColor(viewingTemplate.language) }}
-                      >
-                        {getLanguageIcon(viewingTemplate.language)}
-                      </span>
-                      <div>
-                        <p className="text-sm font-semibold text-gray-200">{LANGUAGES.find((l) => l.id === viewingTemplate.language)?.name}</p>
-                        <p className="text-xs text-gray-500">{LANGUAGES.find((l) => l.id === viewingTemplate.language)?.description}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {viewTab === 'code' && (
-                <div className="flex flex-col h-full">
-                  {/* File Tree */}
-                  <div className="p-3 border-b border-cyan-900/20 shrink-0">
-                    <p className="text-[10px] text-gray-600 uppercase tracking-wider mb-2 px-1">Expected Files</p>
-                    <div className="space-y-0.5">
-                      {getTemplateFiles(viewingTemplate).map((file) => (
-                        <button
-                          key={file.name}
-                          onClick={() => setSelectedFile(selectedFile?.name === file.name ? null : file)}
-                          className={`w-full text-left flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${
-                            selectedFile?.name === file.name
-                              ? 'bg-cyan-500/15 text-cyan-300'
-                              : 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-200'
-                          }`}
-                        >
-                          <span className="text-sm">
-                            {file.name.endsWith('.md') ? '📄' :
-                             file.name.endsWith('.json') ? '📋' :
-                             file.name.endsWith('.css') ? '🎨' :
-                             file.name.endsWith('.txt') ? '📝' :
-                             '📄'}
-                          </span>
-                          <span className="font-mono">{file.name}</span>
-                          {selectedFile?.name === file.name && (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 ml-auto text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                            </svg>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* File Content */}
-                  {selectedFile ? (
-                    <div className="flex-1 overflow-y-auto custom-scrollbar">
-                      <div className="px-3 py-2 border-b border-cyan-900/20 flex items-center gap-2 bg-[#0d0d0d] sticky top-0">
-                        <span className="text-xs font-mono text-cyan-400">{selectedFile.name}</span>
-                      </div>
-                      <pre className="p-4 text-xs text-gray-300 font-mono whitespace-pre-wrap leading-relaxed">
-                        {selectedFile.content}
-                      </pre>
-                    </div>
-                  ) : (
-                    <div className="flex-1 flex items-center justify-center text-gray-600 text-xs">
-                      Click a file to see its content
-                    </div>
-                  )}
-                </div>
-              )}
+            {/* Code preview — scrollable */}
+            <div className="flex-1 overflow-y-auto custom-scrollbar bg-[#0d0d0d]">
+              <pre className="p-4 text-xs text-gray-300 font-mono whitespace-pre-wrap leading-relaxed">
+                {(selectedFile || getTemplateFiles(viewingTemplate)[0])?.content || ''}
+              </pre>
             </div>
           </div>
         ) : (
