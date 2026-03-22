@@ -1667,7 +1667,9 @@ const App: React.FC = () => {
       {/* Top border — same height as toolbar header (h-13 = 52px) */}
       <div className="fixed top-0 left-0 right-0 h-13 z-[65] bg-[#0a0a0a] border-b border-white/[0.06]" />
       {/* Bottom border — slim footer strip */}
-      <div className="fixed bottom-0 left-0 right-0 h-7 z-[65] bg-[#0a0a0a] border-t border-white/[0.06] flex items-center px-3">
+      <div className="fixed bottom-0 left-0 right-0 h-7 z-[65] bg-[#0a0a0a] border-t border-white/[0.06] flex items-center justify-between px-4">
+        <span className="text-[10px] text-gray-500 tracking-wide">Canvas Studio <span className="text-white/20 mx-1">·</span> Powered by One Last AI</span>
+        {activePlan && <PlanStatusBar plan={activePlan} />}
       </div>
       {/* Left border — slim vertical strip */}
       <div className="fixed top-0 bottom-0 left-0 w-[3px] z-[65] bg-[#0a0a0a]" />
@@ -2813,13 +2815,6 @@ const App: React.FC = () => {
               )}
             </div>
 
-            {/* Panel Footer */}
-            <div className="px-3 py-1.5 border-t border-white/[0.06] flex items-center justify-end gap-2 shrink-0">
-              {activePlan && <PlanStatusBar plan={activePlan} />}
-              <span className="text-[9px] text-gray-600">
-                One Last AI Studio
-              </span>
-            </div>
           </div>
         </aside>
 
