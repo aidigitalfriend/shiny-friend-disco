@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Template,
   ProgrammingLanguage,
@@ -1086,6 +1086,68 @@ function getTemplateFiles(template: Template): { name: string; content: string }
   return base;
 }
 
+// Generate a live preview HTML for any template
+function generatePreviewHtml(template: Template): string {
+  const lang = LANGUAGES.find((l) => l.id === template.language);
+  const langName = lang?.name || template.language;
+  const langColor = lang?.color || '#6366f1';
+  const langIcon = lang?.icon || '📄';
+  const features = (template.prompt || '')
+    .split(/[,.]/)
+    .filter((s) => s.trim().length > 10)
+    .slice(0, 8)
+    .map((s) => s.trim().replace(/^(with|include|includes|and|a|an|the|Build|Create|Implement)\s+/i, ''));
+
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0a0a;color:#e5e7eb;min-height:100vh;display:flex;flex-direction:column}
+.header{background:linear-gradient(135deg,${langColor}22,${langColor}08);border-bottom:1px solid ${langColor}33;padding:24px 32px;display:flex;align-items:center;gap:16px}
+.icon{width:48px;height:48px;border-radius:12px;background:${langColor};display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0}
+.title{font-size:22px;font-weight:700;color:#f3f4f6}
+.subtitle{font-size:13px;color:#9ca3af;margin-top:2px}
+.badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;background:${langColor}33;color:${langColor};margin-top:6px}
+.content{flex:1;padding:32px;display:flex;flex-direction:column;gap:20px}
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:${langColor};margin-bottom:8px}
+.desc{font-size:14px;color:#d1d5db;line-height:1.6}
+.features{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.feature{display:flex;align-items:start;gap:10px;padding:12px 16px;background:#111;border:1px solid #1f2937;border-radius:10px}
+.check{color:${langColor};font-size:16px;margin-top:1px;flex-shrink:0}
+.feature-text{font-size:13px;color:#d1d5db}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tag{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;background:${langColor}15;color:${langColor};border:1px solid ${langColor}33}
+.meta{display:flex;gap:24px;margin-top:auto;padding-top:20px;border-top:1px solid #1f2937}
+.meta-item{font-size:12px;color:#6b7280}
+.meta-item strong{color:#d1d5db}
+</style></head><body>
+<div class="header">
+<div class="icon">${langIcon}</div>
+<div>
+<div class="title">${template.name}</div>
+<div class="subtitle">${template.description}</div>
+<span class="badge">${langName}</span>
+</div>
+</div>
+<div class="content">
+<div>
+<div class="section-title">What will be generated</div>
+<div class="features">
+${features.map((f) => `<div class="feature"><span class="check">✓</span><span class="feature-text">${f}</span></div>`).join('\n')}
+</div>
+</div>
+${template.tags && template.tags.length > 0 ? `<div>
+<div class="section-title">Tags</div>
+<div class="tags">${template.tags.map((t) => `<span class="tag">#${t}</span>`).join('')}</div>
+</div>` : ''}
+<div class="meta">
+<div class="meta-item">Language: <strong>${langName}</strong></div>
+<div class="meta-item">Category: <strong>${CATEGORIES.find((c) => c.id === template.category)?.name || template.category}</strong></div>
+<div class="meta-item">Type: <strong>AI Generated</strong></div>
+</div>
+</div>
+</body></html>`;
+}
+
 const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
   isOpen,
   onClose,
@@ -1096,18 +1158,76 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<TemplateCategory | 'all'>('all');
-  const [hoveredTemplate, setHoveredTemplate] = useState<string | null>(null);
   const [viewingTemplate, setViewingTemplate] = useState<Template | null>(null);
+  const [viewTab, setViewTab] = useState<'preview' | 'code'>('preview');
   const [selectedFile, setSelectedFile] = useState<{ name: string; content: string } | null>(null);
+  const [previewHtml, setPreviewHtml] = useState<string>('');
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   useEffect(() => {
     if (openOnTemplate) {
-      setViewingTemplate(openOnTemplate);
-      setSelectedFile(null);
+      openView(openOnTemplate);
     } else {
       setViewingTemplate(null);
     }
   }, [openOnTemplate]);
+
+  // Generate preview when template changes
+  const generatePreview = useCallback(async (template: Template) => {
+    setPreviewLoading(true);
+    try {
+      // For web-renderable languages, try to generate actual code via API
+      const webLanguages = ['html', 'tailwind', 'css', 'react', 'nextjs', 'vue', 'svelte', 'angular', 'javascript'];
+      if (webLanguages.includes(template.language)) {
+        try {
+          const response = await fetch('/api/canvas/agent-stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              prompt: `Generate a COMPLETE single-file HTML preview for: ${template.prompt}. Return ONLY the full HTML code with inline CSS and JavaScript. Make it visually impressive with a dark theme. No explanations, just code.`,
+              language: template.language === 'html' || template.language === 'tailwind' ? 'html' : template.language,
+              model: 'claude-sonnet',
+            }),
+          });
+
+          if (response.ok && response.body) {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let fullCode = '';
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              const chunk = decoder.decode(value, { stream: true });
+              const lines = chunk.split('\n');
+              for (const line of lines) {
+                if (line.startsWith('data: ')) {
+                  try {
+                    const data = JSON.parse(line.slice(6));
+                    if (data.code) fullCode = data.code;
+                  } catch { /* skip */ }
+                }
+              }
+            }
+
+            if (fullCode && fullCode.includes('<')) {
+              setPreviewHtml(fullCode);
+              setPreviewLoading(false);
+              return;
+            }
+          }
+        } catch {
+          // Fall through to static preview
+        }
+      }
+
+      // Fallback: styled static preview
+      setPreviewHtml(generatePreviewHtml(template));
+    } finally {
+      setPreviewLoading(false);
+    }
+  }, []);
 
   const filteredTemplates = TEMPLATES.filter((template) => {
     const matchesLanguage =
@@ -1134,129 +1254,185 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
 
   const openView = (template: Template) => {
     setViewingTemplate(template);
+    setViewTab('preview');
     setSelectedFile(null);
+    setPreviewHtml('');
+    generatePreview(template);
   };
 
   const closeView = () => {
     setViewingTemplate(null);
     setSelectedFile(null);
+    setPreviewHtml('');
   };
+
+  if (!isOpen) return null;
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className={`fixed inset-0 bg-black/20 backdrop-blur-sm z-50 transition-opacity duration-300 ${
-          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={onClose}
-      />
+      {/* Fullscreen backdrop */}
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" onClick={onClose} />
 
-      {/* Panel */}
-      <div
-        className={`fixed top-0 right-0 h-full w-[480px] bg-[#0a0a0a] shadow-2xl z-50 transform transition-transform duration-300 ease-out flex flex-col ${
-          isOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
-      >
+      {/* Fullscreen panel */}
+      <div className="fixed inset-4 bg-[#0a0a0a] rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden border border-cyan-900/20">
+
         {/* ─────────────────────────────────────────────
-            DETAIL VIEW — shown when viewingTemplate set
+            DETAIL VIEW — with live preview
         ───────────────────────────────────────────── */}
         {viewingTemplate ? (
           <div className="flex flex-col h-full">
-            {/* Detail Header */}
-            <div className="p-4 border-b border-cyan-900/30 bg-gradient-to-r from-cyan-900/20 to-emerald-900/20 shrink-0">
-              <div className="flex items-center gap-2 mb-3">
-                <button
-                  onClick={closeView}
-                  className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-cyan-400 transition-colors"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                  </svg>
-                  Back to Templates
-                </button>
-              </div>
+            {/* Top bar */}
+            <div className="flex items-center justify-between px-5 py-3 border-b border-cyan-900/30 bg-gradient-to-r from-[#0d0d0d] to-[#0a0a0a] shrink-0">
               <div className="flex items-center gap-3">
-                <span
-                  className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg shrink-0"
-                  style={{ backgroundColor: getLanguageColor(viewingTemplate.language) }}
-                >
-                  {getLanguageIcon(viewingTemplate.language)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-base font-bold text-gray-200 truncate">{viewingTemplate.name}</h2>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-xs text-gray-500">{LANGUAGES.find((l) => l.id === viewingTemplate.language)?.name}</span>
-                    <span className="text-gray-700">•</span>
-                    <span className="text-xs text-gray-500">{CATEGORIES.find((c) => c.id === viewingTemplate.category)?.name}</span>
-                  </div>
-                </div>
+                <span className="text-sm">🔲</span>
+                <span className="text-sm font-semibold text-gray-300">Browse</span>
+              </div>
+              <button onClick={onClose} className="p-1.5 hover:bg-white/[0.06] rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Sub-bar with Back + Preview/Code toggle */}
+            <div className="flex items-center justify-between px-5 py-2.5 border-b border-cyan-900/20 shrink-0">
+              <button
+                onClick={closeView}
+                className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-cyan-400 transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                Back
+              </button>
+              <div className="flex bg-[#111] rounded-lg border border-cyan-900/30 overflow-hidden">
                 <button
-                  onClick={() => { onUseTemplate(viewingTemplate); onClose(); }}
-                  className="ml-auto shrink-0 px-4 py-2 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-600 hover:to-emerald-600 text-white text-xs font-bold rounded-xl transition-all shadow-md active:scale-95"
+                  onClick={() => setViewTab('preview')}
+                  className={`px-4 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                    viewTab === 'preview'
+                      ? 'bg-cyan-500/20 text-cyan-400'
+                      : 'text-gray-500 hover:text-gray-300'
+                  }`}
                 >
-                  Use
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  Preview
+                </button>
+                <button
+                  onClick={() => { setViewTab('code'); setSelectedFile(null); }}
+                  className={`px-4 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                    viewTab === 'code'
+                      ? 'bg-cyan-500/20 text-cyan-400'
+                      : 'text-gray-500 hover:text-gray-300'
+                  }`}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                  </svg>
+                  Code
                 </button>
               </div>
             </div>
 
-            {/* Description + Tags compact bar */}
-            <div className="px-4 py-3 border-b border-cyan-900/20 shrink-0">
-              <p className="text-xs text-gray-400 leading-relaxed">{viewingTemplate.description}</p>
-              {viewingTemplate.tags && viewingTemplate.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {viewingTemplate.tags.map((tag) => (
-                    <span key={tag} className="px-2 py-0.5 bg-cyan-900/20 text-cyan-400 rounded text-[10px] font-medium">
-                      #{tag}
-                    </span>
-                  ))}
+            {/* Main content area */}
+            <div className="flex-1 overflow-hidden">
+              {viewTab === 'preview' ? (
+                /* Live Preview iframe */
+                <div className="h-full w-full bg-[#111] relative">
+                  {previewLoading ? (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                      <div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
+                      <p className="text-xs text-gray-500">Generating preview...</p>
+                    </div>
+                  ) : previewHtml ? (
+                    <iframe
+                      srcDoc={previewHtml}
+                      className="w-full h-full border-0"
+                      sandbox="allow-scripts allow-same-origin"
+                      title={`Preview: ${viewingTemplate.name}`}
+                    />
+                  ) : (
+                    <div className="flex items-center justify-center h-full text-gray-600 text-sm">
+                      No preview available
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* Code view */
+                <div className="flex flex-col h-full">
+                  {/* File tabs */}
+                  <div className="flex border-b border-cyan-900/30 shrink-0 overflow-x-auto bg-[#0d0d0d]">
+                    {getTemplateFiles(viewingTemplate).map((file, idx) => (
+                      <button
+                        key={file.name}
+                        onClick={() => setSelectedFile(file)}
+                        className={`px-4 py-2.5 text-xs font-mono whitespace-nowrap transition-colors border-b-2 ${
+                          (selectedFile?.name === file.name || (!selectedFile && idx === 0))
+                            ? 'text-cyan-400 border-cyan-500 bg-cyan-500/5'
+                            : 'text-gray-500 border-transparent hover:text-gray-300 hover:bg-white/[0.02]'
+                        }`}
+                      >
+                        {file.name}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex-1 overflow-y-auto custom-scrollbar bg-[#0d0d0d]">
+                    <pre className="p-6 text-sm text-gray-300 font-mono whitespace-pre-wrap leading-relaxed">
+                      {(selectedFile || getTemplateFiles(viewingTemplate)[0])?.content || ''}
+                    </pre>
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* File tabs */}
-            <div className="flex border-b border-cyan-900/30 shrink-0 overflow-x-auto">
-              {getTemplateFiles(viewingTemplate).map((file, idx) => (
-                <button
-                  key={file.name}
-                  onClick={() => setSelectedFile(file)}
-                  className={`px-3 py-2 text-[11px] font-mono whitespace-nowrap transition-colors border-b-2 ${
-                    (selectedFile?.name === file.name || (!selectedFile && idx === 0))
-                      ? 'text-cyan-400 border-cyan-500 bg-cyan-500/5'
-                      : 'text-gray-500 border-transparent hover:text-gray-300 hover:bg-white/[0.02]'
-                  }`}
-                >
-                  {file.name}
-                </button>
-              ))}
-            </div>
-
-            {/* Code preview — scrollable */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar bg-[#0d0d0d]">
-              <pre className="p-4 text-xs text-gray-300 font-mono whitespace-pre-wrap leading-relaxed">
-                {(selectedFile || getTemplateFiles(viewingTemplate)[0])?.content || ''}
-              </pre>
+            {/* Bottom bar with template info + Use button */}
+            <div className="px-5 py-3 border-t border-cyan-900/30 bg-[#0d0d0d] flex items-center gap-4 shrink-0">
+              <span
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm shrink-0"
+                style={{ backgroundColor: getLanguageColor(viewingTemplate.language) }}
+              >
+                {getLanguageIcon(viewingTemplate.language)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-bold text-gray-200 truncate">{viewingTemplate.name}</h3>
+                <p className="text-xs text-gray-500 truncate">{viewingTemplate.description}</p>
+              </div>
+              <button
+                onClick={() => { onUseTemplate(viewingTemplate); onClose(); }}
+                className="shrink-0 px-6 py-2.5 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-600 hover:to-emerald-600 text-white text-sm font-bold rounded-xl transition-all shadow-lg hover:shadow-xl active:scale-95 flex items-center gap-2"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                </svg>
+                Use Template
+              </button>
             </div>
           </div>
         ) : (
           /* ─────────────────────────────────────────────
-              LIST VIEW — default templates browser
+              BROWSE VIEW — fullscreen grid
           ───────────────────────────────────────────── */
-          <>
-            {/* Header */}
-            <div className="p-6 border-b border-cyan-900/30 bg-gradient-to-r from-cyan-900/20 to-emerald-900/20">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h2 className="text-xl font-bold text-gray-200">Templates</h2>
-                  <p className="text-sm text-gray-500 mt-1">Choose a template to get started</p>
-                </div>
-                <button onClick={onClose} className="p-2 hover:bg-cyan-500/10 rounded-xl transition-colors">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+          <div className="flex flex-col h-full">
+            {/* Top bar */}
+            <div className="flex items-center justify-between px-5 py-3 border-b border-cyan-900/30 bg-gradient-to-r from-[#0d0d0d] to-[#0a0a0a] shrink-0">
+              <div className="flex items-center gap-3">
+                <span className="text-sm">🔲</span>
+                <span className="text-sm font-semibold text-gray-300">Browse</span>
               </div>
-              {/* Search */}
+              <button onClick={onClose} className="p-1.5 hover:bg-white/[0.06] rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Stats + Search */}
+            <div className="px-5 pt-4 pb-3 shrink-0">
+              <p className="text-xs text-gray-500 mb-3">
+                {filteredTemplates.length} template{filteredTemplates.length !== 1 ? 's' : ''} available
+              </p>
               <div className="relative">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -1271,44 +1447,15 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
               </div>
             </div>
 
-            {/* Language Filter */}
-            <div className="px-6 py-4 border-b border-cyan-900/30 overflow-x-auto shrink-0">
-              <div className="flex gap-2 pb-1">
-                <button
-                  onClick={() => onLanguageChange('all')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-                    selectedLanguage === 'all'
-                      ? 'bg-gradient-to-r from-cyan-500 to-emerald-500 text-white shadow-md'
-                      : 'bg-[#111] text-gray-400 hover:bg-cyan-500/10 border border-cyan-900/30'
-                  }`}
-                >
-                  All Languages
-                </button>
-                {LANGUAGES.map((lang) => (
-                  <button
-                    key={lang.id}
-                    onClick={() => onLanguageChange(lang.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                      selectedLanguage === lang.id
-                        ? 'text-white shadow-md'
-                        : 'bg-[#111] text-gray-400 hover:bg-cyan-500/10 border border-cyan-900/30'
-                    }`}
-                    style={selectedLanguage === lang.id ? { backgroundColor: lang.color } : {}}
-                  >
-                    <span>{lang.icon}</span>
-                    {lang.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Category Filter */}
-            <div className="px-6 py-3 border-b border-cyan-900/30 shrink-0">
+            <div className="px-5 pb-2 shrink-0">
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setSelectedCategory('all')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
-                    selectedCategory === 'all' ? 'bg-cyan-500 text-white' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10'
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                    selectedCategory === 'all'
+                      ? 'bg-cyan-500 text-white'
+                      : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border border-cyan-900/30'
                   }`}
                 >
                   All
@@ -1317,110 +1464,120 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1 ${
-                      selectedCategory === cat.id ? 'bg-cyan-500 text-white' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10'
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
+                      selectedCategory === cat.id
+                        ? 'bg-cyan-500 text-white'
+                        : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border border-cyan-900/30'
                     }`}
                   >
-                    <span>{cat.icon}</span>
                     {cat.name}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Templates List */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
+            {/* Language Filter */}
+            <div className="px-5 pb-3 shrink-0 overflow-x-auto">
+              <div className="flex gap-2 pb-1">
+                <button
+                  onClick={() => onLanguageChange('all')}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+                    selectedLanguage === 'all'
+                      ? 'bg-cyan-500 text-white'
+                      : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border border-cyan-900/30'
+                  }`}
+                >
+                  All
+                </button>
+                {LANGUAGES.filter((lang) =>
+                  TEMPLATES.some((t) => t.language === lang.id)
+                ).map((lang) => (
+                  <button
+                    key={lang.id}
+                    onClick={() => onLanguageChange(lang.id)}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+                      selectedLanguage === lang.id
+                        ? 'text-white'
+                        : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border border-cyan-900/30'
+                    }`}
+                    style={selectedLanguage === lang.id ? { backgroundColor: lang.color } : {}}
+                  >
+                    {lang.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Templates Grid */}
+            <div className="flex-1 overflow-y-auto px-5 pb-5 custom-scrollbar">
               {filteredTemplates.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto mb-3 opacity-50 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M12 12h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+                <div className="text-center py-16 text-gray-500">
                   <p className="text-sm">No templates found</p>
                   <p className="text-xs mt-1">Try a different filter or search</p>
                 </div>
               ) : (
-                filteredTemplates.map((template) => (
-                  <div
-                    key={template.id}
-                    className={`group relative bg-[#111] border border-cyan-900/30 rounded-2xl p-4 hover:border-cyan-500/30 hover:shadow-lg transition-all duration-200 ${
-                      hoveredTemplate === template.id ? 'ring-2 ring-cyan-500 ring-opacity-50' : ''
-                    }`}
-                    onMouseEnter={() => setHoveredTemplate(template.id)}
-                    onMouseLeave={() => setHoveredTemplate(null)}
-                  >
-                    {/* Template Header */}
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm shrink-0"
-                          style={{ backgroundColor: getLanguageColor(template.language) }}
-                        >
-                          {getLanguageIcon(template.language)}
-                        </span>
-                        <div>
-                          <h3 className="font-semibold text-gray-200 text-sm">{template.name}</h3>
-                          <p className="text-xs text-gray-500">{LANGUAGES.find((l) => l.id === template.language)?.name}</p>
-                        </div>
-                      </div>
-                      <span
-                        className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase"
-                        style={{
-                          backgroundColor: `${getLanguageColor(template.language)}15`,
-                          color: getLanguageColor(template.language),
-                        }}
-                      >
-                        {CATEGORIES.find((c) => c.id === template.category)?.name}
-                      </span>
-                    </div>
-
-                    {/* Description */}
-                    <p className="text-xs text-gray-400 mb-3 line-clamp-2">{template.description}</p>
-
-                    {/* Tags */}
-                    {template.tags && (
-                      <div className="flex flex-wrap gap-1 mb-3">
-                        {template.tags.map((tag) => (
-                          <span key={tag} className="px-2 py-0.5 bg-cyan-900/20 text-gray-400 rounded text-[10px]">
-                            #{tag}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {filteredTemplates.map((template) => (
+                    <div
+                      key={template.id}
+                      className="bg-[#111] border border-cyan-900/30 rounded-xl overflow-hidden hover:border-cyan-500/30 hover:shadow-lg transition-all duration-200 flex flex-col"
+                    >
+                      {/* Card header */}
+                      <div className="p-4 flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span
+                            className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs shrink-0"
+                            style={{ backgroundColor: getLanguageColor(template.language) }}
+                          >
+                            {getLanguageIcon(template.language)}
                           </span>
-                        ))}
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-semibold text-gray-200 text-sm truncate">{template.name}</h3>
+                          </div>
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase text-emerald-400 bg-emerald-500/15 shrink-0">
+                            Ready
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-500 mb-2 line-clamp-2">{template.description}</p>
+                        <span
+                          className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold"
+                          style={{
+                            backgroundColor: `${getLanguageColor(template.language)}20`,
+                            color: getLanguageColor(template.language),
+                          }}
+                        >
+                          {LANGUAGES.find((l) => l.id === template.language)?.name}
+                        </span>
                       </div>
-                    )}
 
-                    {/* Use + View Buttons */}
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => { onUseTemplate(template); onClose(); }}
-                        className="flex-1 py-2 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-600 hover:to-emerald-600 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-md hover:shadow-lg active:scale-[0.98]"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                        Use
-                      </button>
-                      <button
-                        onClick={() => openView(template)}
-                        className="flex-1 py-2 bg-white/[0.04] hover:bg-cyan-500/10 border border-cyan-900/30 hover:border-cyan-500/40 text-gray-300 hover:text-cyan-300 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                        </svg>
-                        View
-                      </button>
+                      {/* Card buttons */}
+                      <div className="flex border-t border-cyan-900/20">
+                        <button
+                          onClick={() => openView(template)}
+                          className="flex-1 py-2.5 text-xs font-semibold text-gray-400 hover:text-cyan-400 hover:bg-cyan-500/5 transition-colors flex items-center justify-center gap-1.5 border-r border-cyan-900/20"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                          View
+                        </button>
+                        <button
+                          onClick={() => { onUseTemplate(template); onClose(); }}
+                          className="flex-1 py-2.5 text-xs font-bold bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-600 hover:to-emerald-600 text-white transition-all flex items-center justify-center gap-1.5"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                          </svg>
+                          Use
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </div>
-
-            {/* Footer */}
-            <div className="p-4 border-t border-cyan-900/30 bg-[#111] shrink-0">
-              <p className="text-xs text-gray-500 text-center">
-                {filteredTemplates.length} template{filteredTemplates.length !== 1 ? 's' : ''} available
-              </p>
-            </div>
-          </>
+          </div>
         )}
       </div>
     </>
