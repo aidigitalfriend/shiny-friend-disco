@@ -148,6 +148,7 @@ type BillingSubTab = 'usage' | 'invoices';
 
 // Tabs that expand to full screen (no preview needed)
 const FULLSCREEN_TABS = new Set<SidebarTab>([
+  'quickstart', 'templates', 'history', 'drafts', 'search',
   'build', 'assets', 'database', 'monitor', 'agent', 'video', 'ai', 'git', 'deps', 'env', 'images', 'billing',
 ]);
 
