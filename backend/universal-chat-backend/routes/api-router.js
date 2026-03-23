@@ -41,6 +41,7 @@ import marketplaceRouter from './marketplace-routes.js';
 import analyticsRouter from './analytics.js';
 import billingRouter from './billing.js';
 import gamificationRouter from './gamification.js';
+import rewardsRouter from './rewards.js';
 import favoritesRouter from './favorites.js';
 import newsletterRouter from './newsletter.js';
 import careersRouter from './careers.js';
@@ -50,6 +51,10 @@ import jobsRouter from './jobs.js';
 // ── Chat Extras (universal-chat specific) ──
 import agentChatStreamRouter from './agent-chat-stream.js';
 import agentSearchRouter from './agent-search.js';
+
+// ── Auth & Plan enforcement ──
+import { requireAuth } from '../lib/auth-middleware.js';
+import { requireAgentPlan } from '../lib/plan-middleware.js';
 
 // ── Admin ──
 import adminDashboardRouter from './admin-dashboard.js';
@@ -310,6 +315,8 @@ router.use('/stripe', apiLimiter);
 router.use('/stripe', stripeRouter);
 router.use('/gamification', apiLimiter);
 router.use('/gamification', gamificationRouter);
+router.use('/rewards', apiLimiter);
+router.use('/rewards', rewardsRouter);
 router.use('/favorites', apiLimiter);
 router.use('/favorites', favoritesRouter);
 router.use('/newsletter', apiLimiter);
@@ -327,6 +334,8 @@ router.use('/subscriptions', agentSubscriptionsRouter);
 // AGENT CHAT STREAM & SEARCH (universal-chat specific)
 // ============================================
 router.use('/agent/chat-stream', apiLimiter);
+router.use('/agent/chat-stream', requireAuth);
+router.use('/agent/chat-stream', requireAgentPlan);
 router.use('/agent/chat-stream', agentChatStreamRouter);
 router.use('/agent/search', apiLimiter);
 router.use('/agent/search', agentSearchRouter);

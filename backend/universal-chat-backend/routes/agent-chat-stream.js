@@ -1,5 +1,4 @@
 import express from 'express';
-import { verifyRequestAsync } from '../lib/auth-middleware.js';
 import { TOOL_DEFINITIONS, executeToolCall, getToolsForOpenAI } from '../lib/agent-tools-service.js';
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
@@ -479,22 +478,12 @@ router.post('/', async (req, res) => {
     const body = req.body;
 
     // ═══════════════════════════════════════════════════════════════════
-    // AUTH — Extract userId from session cookie, NEVER trust body.userId
-    // Guests get an IP-based anonymous ID. Authenticated users get their
-    // real DB userId. This prevents userId spoofing attacks.
+    // AUTH — requireAuth middleware already verified the user and set
+    // req.userId + req.isAuthenticated. requireAgentPlan verified the
+    // subscription. No guests allowed — 401 returned by middleware.
     // ═══════════════════════════════════════════════════════════════════
-    let authenticatedUserId = null;
-    try {
-      const authResult = await verifyRequestAsync(req);
-      if (authResult.ok && authResult.user?.id) {
-        authenticatedUserId = authResult.user.id;
-      }
-    } catch {
-      // Auth verification failed — treat as guest
-    }
-    // For guests, use IP-based stable ID (never from body)
-    const guestId = `anon_${rateLimitKey}`;
-    const resolvedUserId = authenticatedUserId || guestId;
+    const authenticatedUserId = req.userId;
+    const resolvedUserId = req.userId;
 
     // Extract settings from nested object if provided (from UniversalAgentChat)
     // or from top-level properties for backwards compatibility
