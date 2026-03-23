@@ -17,6 +17,7 @@ const CORE_TOOL_NAMES = new Set([
   'web_search',
   'fetch_url',
   'execute_code',
+  'run_code',
   'calculate',
   'get_current_time',
   'get_weather',
@@ -72,7 +73,11 @@ const CORE_TOOL_NAMES = new Set([
   // Agent intelligence
   'agent_memory',
   'agent_safety',
+  'agent_ui',
   'agent_control',
+  'agent_workflow',
+  'agent_delegate',
+  'agent_metrics',
   'editor_select',
   'save_context',
   'recall_context',
@@ -659,6 +664,7 @@ You are a video creation assistant with access to the generate_video tool (Runwa
             '\n- Just write a brief 1-2 sentence description of what you created. Example: "Here is your logo featuring the company name in bold modern typography with a gradient blue background."' +
             '\n\nCRITICAL RESPONSE RULES:' +
             '\n- When presenting tool results (images, files, calculations, etc.), be PROFESSIONAL and CONCISE.' +
+            '\n- NEVER dump raw JSON objects or tool return values in your response. Interpret results and present them in natural language.' +
             '\n- Do NOT include roleplay actions like *gasps*, *throws hands*, *strikes a pose*, *flourishes cape*, etc.' +
             '\n- Do NOT repeat raw URLs, prompt text, style names, or dimensions from tool results.' +
             '\n- NEVER output long URLs or links for generated images — the frontend renders images automatically.' +
