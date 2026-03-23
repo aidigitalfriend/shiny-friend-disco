@@ -130,9 +130,9 @@ const App: React.FC = () => {
   const [previewContent, setPreviewContent] = useState<PreviewContent | null>(null);
 
   // Panels that only need the drawer (no preview window) — they get full width
-  const FULLSCREEN_PANELS = ['code-tools', 'backend-tools', 'communication', 'docker', 'video-processing', 'canvas-tools', 'image-tools', 'dev-tools', 'document-parsing', 'api-tools', 'web-tools', 'security', 'content-markdown', 'credentials'];
+  const FULLSCREEN_PANELS = ['templates', 'deploy', 'credentials', 'video', 'ai', 'project', 'build', 'database', 'assets', 'collaboration', 'code-tools', 'backend-tools', 'communication', 'docker', 'video-processing', 'canvas-tools', 'image-tools', 'dev-tools', 'document-parsing', 'api-tools', 'web-tools', 'security', 'content-markdown'];
   // Fullscreen only when no preview content to show — once output arrives, split into panel+preview
-  const isFullscreenPanel = activePanel ? FULLSCREEN_PANELS.includes(activePanel) && !previewContent : false;
+  const isFullscreenPanel = activePanel ? FULLSCREEN_PANELS.includes(activePanel) : false;
 
   // 💾 PROJECT PERSISTENCE STATE
   const [projectSlug, setProjectSlug] = useState<string | null>(null);
