@@ -23,15 +23,11 @@ export interface EditorBridge {
 }
 
 export function useEditorBridge(_options: Record<string, any> = {}): EditorBridge {
-  const filesRef = useRef<Map<string, string>>(new Map([
-    ['index.html', '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Canvas Studio App</title>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n  <div id="app"></div>\n  <script src="index.js"></script>\n</body>\n</html>'],
-    ['styles.css', '* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, -apple-system, sans-serif; }'],
-    ['index.js', '// Your app code here\nconsole.log("Hello from Canvas Studio!");'],
-  ]));
+  const filesRef = useRef<Map<string, string>>(new Map());
 
-  const [fileList, setFileList] = useState<string[]>(() => [...filesRef.current.keys()]);
-  const [activeFile, setActiveFileState] = useState<string>('index.html');
-  const [openFiles, setOpenFiles] = useState<string[]>(['index.html']);
+  const [fileList, setFileList] = useState<string[]>([]);
+  const [activeFile, setActiveFileState] = useState<string>('');
+  const [openFiles, setOpenFiles] = useState<string[]>([]);
   const [cursor, setCursor] = useState<CursorPosition>({ line: 1, column: 1 });
   // Counter to force re-render when files Map changes
   const [, setVersion] = useState(0);

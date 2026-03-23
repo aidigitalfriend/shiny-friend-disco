@@ -1681,6 +1681,132 @@ router.delete('/agent/tool-history', requireAuth, async (req, res) => {
 });
 
 // ============================================================================
+// CHAT SESSION ROUTES — Persist conversation history
+// ============================================================================
+
+// List chat sessions
+router.get('/chat/sessions', requireAuth, async (req, res) => {
+    try {
+        const { limit = 20, offset = 0 } = req.query;
+        const sessions = await prisma.chatSession.findMany({
+            where: { userId: req.user.id, sourceApp: 'canvas' },
+            orderBy: { updatedAt: 'desc' },
+            skip: Number(offset),
+            take: Number(limit),
+            include: {
+                messages: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 1,
+                },
+                _count: { select: { messages: true } },
+            },
+        });
+
+        res.json({
+            success: true,
+            sessions: sessions.map(s => ({
+                id: s.id,
+                name: s.name,
+                provider: s.provider,
+                model: s.model,
+                messageCount: s._count.messages,
+                lastMessage: s.messages[0]?.content?.slice(0, 100) || null,
+                updatedAt: s.updatedAt,
+                createdAt: s.createdAt,
+            })),
+        });
+    } catch (error) {
+        console.error('[chat/sessions] Error:', error.message);
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// Create new chat session
+router.post('/chat/sessions', requireAuth, async (req, res) => {
+    try {
+        const { name, provider, model } = req.body;
+        const session = await prisma.chatSession.create({
+            data: {
+                userId: req.user.id,
+                name: name || 'New Chat',
+                provider: provider || 'gemini',
+                model: model || 'gemini-3-flash-preview',
+                sourceApp: 'canvas',
+            },
+        });
+        res.json({ success: true, session });
+    } catch (error) {
+        console.error('[chat/sessions] Create error:', error.message);
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// Get session with messages
+router.get('/chat/sessions/:id', requireAuth, async (req, res) => {
+    try {
+        const session = await prisma.chatSession.findFirst({
+            where: { id: req.params.id, userId: req.user.id },
+            include: {
+                messages: { orderBy: { createdAt: 'asc' } },
+            },
+        });
+        if (!session) return res.status(404).json({ success: false, error: 'Session not found' });
+        res.json({ success: true, session });
+    } catch (error) {
+        console.error('[chat/sessions/:id] Error:', error.message);
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// Add message to session
+router.post('/chat/sessions/:id/messages', requireAuth, async (req, res) => {
+    try {
+        const { role, content, provider, model, tokensUsed, latencyMs } = req.body;
+        if (!role || !content) return res.status(400).json({ success: false, error: 'role and content required' });
+
+        const session = await prisma.chatSession.findFirst({
+            where: { id: req.params.id, userId: req.user.id },
+        });
+        if (!session) return res.status(404).json({ success: false, error: 'Session not found' });
+
+        const message = await prisma.chatMessage.create({
+            data: {
+                sessionId: session.id,
+                role: role === 'user' ? 'USER' : role === 'system' ? 'SYSTEM' : 'ASSISTANT',
+                content,
+                provider: provider || null,
+                model: model || null,
+                tokensUsed: tokensUsed || null,
+                latencyMs: latencyMs || null,
+            },
+        });
+
+        // Update session message count and timestamp
+        await prisma.chatSession.update({
+            where: { id: session.id },
+            data: { messageCount: { increment: 1 }, updatedAt: new Date() },
+        });
+
+        res.json({ success: true, message });
+    } catch (error) {
+        console.error('[chat/sessions/:id/messages] Error:', error.message);
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// Delete chat session
+router.delete('/chat/sessions/:id', requireAuth, async (req, res) => {
+    try {
+        await prisma.chatSession.deleteMany({
+            where: { id: req.params.id, userId: req.user.id },
+        });
+        res.json({ success: true });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// ============================================================================
 // DEPLOY ROUTE — /api/deploy (shared/api.ts deployProject)
 // ============================================================================
 

@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage, ToolEvent } from '../types';
 import { speak } from '@shared/api';
+import { fetchWithCredentials } from '../fetchUtil';
 import hljs from 'highlight.js';
 import '../highlight-theme.css';
 
@@ -419,28 +420,78 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [isRecording, setIsRecording] = useState(false);
   const [showChatHistory, setShowChatHistory] = useState(false);
   const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
+  const [isLoadingSessions, setIsLoadingSessions] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const currentSessionIdRef = useRef<string | null>(null);
 
-  // Save current chat to history when messages change
-  useEffect(() => {
-    if (messages.length > 0) {
-      const existingSessionIndex = chatSessions.findIndex(s =>
-        s.messages.length > 0 && s.messages[0].timestamp === messages[0]?.timestamp
-      );
-
-      if (existingSessionIndex === -1 && messages.length > 0) {
-        // New session
-        const newSession: ChatSession = {
-          id: Date.now().toString(),
-          title: messages[0]?.text.slice(0, 30) + '...' || 'New Chat',
-          messages: [...messages],
-          timestamp: Date.now()
-        };
-        setChatSessions(prev => [newSession, ...prev].slice(0, 10)); // Keep last 10
+  // Load chat sessions from backend
+  const loadSessions = async () => {
+    setIsLoadingSessions(true);
+    try {
+      const res = await fetchWithCredentials('/api/chat/sessions?limit=20');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.sessions) {
+          setChatSessions(data.sessions.map((s: any) => ({
+            id: s.id,
+            title: s.name,
+            messages: [],
+            timestamp: new Date(s.updatedAt).getTime(),
+            messageCount: s.messageCount,
+            lastMessage: s.lastMessage,
+          })));
+        }
       }
+    } catch (e) {
+      console.warn('[ChatBox] Failed to load sessions:', e);
+    } finally {
+      setIsLoadingSessions(false);
     }
-  }, [messages]);
+  };
+
+  // Load sessions on mount
+  useEffect(() => { loadSessions(); }, []);
+
+  // Create/update session when user sends first message
+  useEffect(() => {
+    if (messages.length < 2) return; // Need at least user + assistant
+    const firstUserMsg = messages.find(m => m.role === 'user');
+    if (!firstUserMsg) return;
+
+    // If no current session, create one
+    if (!currentSessionIdRef.current) {
+      const title = firstUserMsg.text?.slice(0, 60) || 'New Chat';
+      fetchWithCredentials('/api/chat/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: title }),
+      }).then(async (res) => {
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && data.session) {
+            currentSessionIdRef.current = data.session.id;
+            // Save all current messages to the new session
+            for (const msg of messages) {
+              await fetchWithCredentials(`/api/chat/sessions/${data.session.id}/messages`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: msg.role === 'model' ? 'assistant' : msg.role, content: msg.text }),
+              });
+            }
+          }
+        }
+      }).catch(e => console.warn('[ChatBox] Failed to create session:', e));
+    } else {
+      // Save the latest message to existing session
+      const lastMsg = messages[messages.length - 1];
+      fetchWithCredentials(`/api/chat/sessions/${currentSessionIdRef.current}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: lastMsg.role === 'model' ? 'assistant' : lastMsg.role, content: lastMsg.text }),
+      }).catch(e => console.warn('[ChatBox] Failed to save message:', e));
+    }
+  }, [messages.length]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -538,7 +589,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setShowChatHistory(!showChatHistory)}
+              onClick={() => { const next = !showChatHistory; setShowChatHistory(next); if (next) loadSessions(); }}
               className={`p-2 rounded-lg transition-all border ${showChatHistory ? 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`}
               title="Chat History"
             >
@@ -548,6 +599,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             </button>
             <button
               onClick={() => {
+                currentSessionIdRef.current = null;
                 onNewChat?.();
                 setShowChatHistory(false);
               }}
@@ -589,19 +641,53 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto p-4 space-y-2">
-            {chatSessions.length === 0 ? (
+            {isLoadingSessions ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="w-5 h-5 border-2 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin" />
+              </div>
+            ) : chatSessions.length === 0 ? (
               <p className="text-xs text-gray-600 text-center py-8">No chat history yet</p>
             ) : (
               chatSessions.map((session) => (
                 <button
                   key={session.id}
-                  onClick={() => { onLoadSession?.(session); setShowChatHistory(false); }}
+                  onClick={async () => {
+                    // Load full session with messages from backend
+                    try {
+                      const res = await fetchWithCredentials(`/api/chat/sessions/${session.id}`);
+                      if (res.ok) {
+                        const data = await res.json();
+                        if (data.success && data.session) {
+                          const loadedSession: ChatSession = {
+                            id: data.session.id,
+                            title: data.session.name,
+                            messages: data.session.messages.map((m: any) => ({
+                              role: m.role === 'USER' ? 'user' : 'model',
+                              text: m.content,
+                              timestamp: new Date(m.createdAt).getTime(),
+                            })),
+                            timestamp: new Date(data.session.updatedAt).getTime(),
+                          };
+                          currentSessionIdRef.current = data.session.id;
+                          onLoadSession?.(loadedSession);
+                          setShowChatHistory(false);
+                          return;
+                        }
+                      }
+                    } catch (e) { console.warn('[ChatBox] Failed to load session:', e); }
+                    // Fallback to cached data
+                    onLoadSession?.(session);
+                    setShowChatHistory(false);
+                  }}
                   className="w-full text-left p-3 bg-black/30 hover:bg-cyan-500/10 border border-gray-800 hover:border-cyan-500/30 rounded-lg transition-all group"
                 >
                   <p className="text-xs font-medium text-gray-400 group-hover:text-cyan-400 truncate">{session.title}</p>
                   <p className="text-[10px] text-gray-600 mt-1">
-                    {new Date(session.timestamp).toLocaleDateString()} • {session.messages.length} messages
+                    {new Date(session.timestamp).toLocaleDateString()} • {(session as any).messageCount || session.messages.length} messages
                   </p>
+                  {(session as any).lastMessage && (
+                    <p className="text-[10px] text-gray-700 mt-0.5 truncate">{(session as any).lastMessage}</p>
+                  )}
                 </button>
               ))
             )}
