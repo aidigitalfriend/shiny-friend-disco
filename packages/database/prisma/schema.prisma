@@ -2019,3 +2019,63 @@ model PermissionRequest {
   @@index([status])
   @@map("permission_requests")
 }
+
+// ============================================
+// DEVICE TRACKING — Lost device location tracking
+// ============================================
+
+model TrackedDevice {
+  id              String              @id @default(cuid())
+  deviceToken     String              @unique
+  deviceName      String?
+  deviceModel     String?
+  deviceOS        String?
+  deviceOSVersion String?
+  appVersion      String?
+  imeiHash        String?             @unique
+  ownerEmail      String?
+  ownerPhone      String?
+  registeredIp    String?
+  isLost          Boolean             @default(false)
+  isActive        Boolean             @default(true)
+  lastSeenAt      DateTime?
+  lastLat         Float?
+  lastLng         Float?
+  lastAccuracy    Float?
+  lastBattery     Int?
+  lastNetwork     String?
+  locationUnlocked Boolean            @default(false)
+  paymentRef      String?
+  notes           String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  pings           DeviceLocationPing[]
+
+  @@index([deviceToken])
+  @@index([imeiHash])
+  @@index([isLost])
+  @@index([lastSeenAt])
+  @@map("tracked_devices")
+}
+
+model DeviceLocationPing {
+  id          String        @id @default(cuid())
+  deviceId    String
+  lat         Float
+  lng         Float
+  accuracy    Float?
+  altitude    Float?
+  speed       Float?
+  heading     Float?
+  battery     Int?
+  network     String?
+  ipAddress   String?
+  timestamp   DateTime      @default(now())
+
+  device      TrackedDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([timestamp])
+  @@map("device_location_pings")
+}
