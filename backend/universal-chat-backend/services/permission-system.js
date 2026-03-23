@@ -4,6 +4,7 @@
  */
 
 import crypto from 'crypto';
+import { prisma } from '../lib/prisma.js';
 
 // Permission categories and their scopes
 const PERMISSION_CATEGORIES = {
@@ -105,7 +106,7 @@ const ROLES = {
 
 class PermissionSystem {
   constructor() {
-    // In production, this would be database-backed
+    // Runtime permission cache (DB-backed requests via createPermissionRequest/approveRequest)
     this.grants = new Map();      // entityId -> Set of permissions
     this.revocations = new Map(); // entityId -> Set of revoked permissions
     this.auditLog = [];           // Audit trail
@@ -309,9 +310,7 @@ class PermissionSystem {
   /**
    * Request permissions (for user approval flow)
    */
-  createPermissionRequest(entityId, entityType, permissions, reason = '') {
-    const requestId = `req_${crypto.randomBytes(8).toString('hex')}`;
-    
+  async createPermissionRequest(entityId, entityType, permissions, reason = '') {
     const validations = permissions.map(p => ({
       permission: p,
       ...this.parsePermission(p),
@@ -327,53 +326,107 @@ class PermissionSystem {
 
     const overallRisk = this.calculateOverallRisk(validations.map(v => v.risk));
 
-    // In production, this would be stored in database
-    const request = {
-      requestId,
+    const request = await prisma.permissionRequest.create({
+      data: {
+        entityId,
+        entityType,
+        permissions,
+        reason,
+        risk: overallRisk,
+        status: 'pending',
+      },
+    });
+
+    this.logAudit({
+      action: 'permission_request',
       entityId,
       entityType,
       permissions,
       reason,
       risk: overallRisk,
-      status: 'pending',
-      createdAt: new Date(),
-    };
-
-    this.logAudit({
-      action: 'permission_request',
-      ...request,
+      requestId: request.id,
     });
 
     return {
       success: true,
-      request,
+      request: {
+        requestId: request.id,
+        entityId: request.entityId,
+        entityType: request.entityType,
+        permissions: request.permissions,
+        reason: request.reason,
+        risk: request.risk,
+        status: request.status,
+        createdAt: request.createdAt,
+      },
     };
   }
 
   /**
    * Approve permission request
    */
-  approveRequest(requestId, approvedBy, _selectedPermissions = null) {
-    // In production, would look up request from database
-    // For now, this is a placeholder
+  async approveRequest(requestId, approvedBy, selectedPermissions = null) {
+    const request = await prisma.permissionRequest.findUnique({ where: { id: requestId } });
+    if (!request) {
+      return { success: false, error: 'Permission request not found' };
+    }
+    if (request.status !== 'pending') {
+      return { success: false, error: `Request already ${request.status}` };
+    }
+
+    const permsToGrant = selectedPermissions || request.permissions;
+
+    // Grant each permission in the runtime cache
+    for (const perm of permsToGrant) {
+      this.grantPermission(request.entityId, request.entityType, perm, approvedBy, {});
+    }
+
+    const updated = await prisma.permissionRequest.update({
+      where: { id: requestId },
+      data: {
+        status: 'approved',
+        approvedBy,
+        approvedAt: new Date(),
+      },
+    });
+
     return {
       success: true,
-      requestId,
+      requestId: updated.id,
       approvedBy,
-      approvedAt: new Date(),
+      approvedAt: updated.approvedAt,
+      permissions: permsToGrant,
     };
   }
 
   /**
    * Deny permission request
    */
-  denyRequest(requestId, deniedBy, reason = '') {
+  async denyRequest(requestId, deniedBy, reason = '') {
+    const request = await prisma.permissionRequest.findUnique({ where: { id: requestId } });
+    if (!request) {
+      return { success: false, error: 'Permission request not found' };
+    }
+    if (request.status !== 'pending') {
+      return { success: false, error: `Request already ${request.status}` };
+    }
+
+    const updated = await prisma.permissionRequest.update({
+      where: { id: requestId },
+      data: {
+        status: 'denied',
+        deniedBy,
+        denyReason: reason,
+        deniedAt: new Date(),
+      },
+    });
+
     return {
       success: true,
-      requestId,
+      requestId: updated.id,
       deniedBy,
       reason,
-      deniedAt: new Date(),
+      deniedAt: updated.deniedAt,
     };
   }
 

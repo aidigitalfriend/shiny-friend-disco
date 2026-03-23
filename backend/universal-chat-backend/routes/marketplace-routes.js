@@ -4,25 +4,26 @@
  */
 
 import express from 'express';
-import crypto from 'crypto';
+import { prisma } from '../lib/prisma.js';
 import pluginSDK from '../services/plugin-sdk.js';
 import sandboxLoader from '../services/sandbox-loader.js';
 import permissionSystem from '../services/permission-system.js';
 
 const router = express.Router();
 
-// In-memory stores (in production, use database)
-const tools = new Map();
-const reviews = new Map();
-const transactions = new Map();
-const developers = new Map();
-
 // ============================================================================
 // MARKETPLACE STATUS
 // ============================================================================
 
-router.get('/status', (req, res) => {
+router.get('/status', async (req, res) => {
   try {
+    const [toolCount, reviewCount, transactionCount, developerCount] = await Promise.all([
+      prisma.marketplaceTool.count(),
+      prisma.marketplaceReview.count(),
+      prisma.marketplaceTransaction.count(),
+      prisma.marketplaceDeveloper.count(),
+    ]);
+
     res.json({
       success: true,
       status: 'operational',
@@ -33,10 +34,10 @@ router.get('/status', (req, res) => {
         permissionSystem: permissionSystem.getStatus(),
       },
       stats: {
-        tools: tools.size,
-        reviews: reviews.size,
-        transactions: transactions.size,
-        developers: developers.size,
+        tools: toolCount,
+        reviews: reviewCount,
+        transactions: transactionCount,
+        developers: developerCount,
       },
     });
   } catch (error) {
@@ -473,47 +474,48 @@ router.get('/permissions/audit', (req, res) => {
 // ============================================================================
 
 // List tools
-router.get('/tools', (req, res) => {
+router.get('/tools', async (req, res) => {
   try {
     const { category, search, sort = 'downloads', limit = 20, offset = 0 } = req.query;
-    
-    let toolList = Array.from(tools.values());
-    
-    // Filter by category
+
+    const where = {};
     if (category) {
-      toolList = toolList.filter(t => t.category === category);
+      where.category = category;
     }
-    
-    // Search
     if (search) {
-      const searchLower = search.toLowerCase();
-      toolList = toolList.filter(t => 
-        t.name.toLowerCase().includes(searchLower) ||
-        t.description.toLowerCase().includes(searchLower) ||
-        t.tags.some(tag => tag.toLowerCase().includes(searchLower)),
-      );
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ];
     }
-    
-    // Sort
-    toolList.sort((a, b) => {
-      if (sort === 'downloads') return b.downloads - a.downloads;
-      if (sort === 'rating') return b.averageRating - a.averageRating;
-      if (sort === 'newest') return new Date(b.createdAt) - new Date(a.createdAt);
-      return 0;
-    });
-    
-    // Paginate
-    const total = toolList.length;
-    toolList = toolList.slice(parseInt(offset), parseInt(offset) + parseInt(limit));
-    
+
+    const orderByMap = {
+      downloads: { downloads: 'desc' },
+      rating: { averageRating: 'desc' },
+      newest: { createdAt: 'desc' },
+    };
+
+    const take = parseInt(limit);
+    const skip = parseInt(offset);
+
+    const [toolList, total] = await Promise.all([
+      prisma.marketplaceTool.findMany({
+        where,
+        orderBy: orderByMap[sort] || { downloads: 'desc' },
+        skip,
+        take,
+      }),
+      prisma.marketplaceTool.count({ where }),
+    ]);
+
     res.json({
       success: true,
       tools: toolList,
       pagination: {
         total,
-        limit: parseInt(limit),
-        offset: parseInt(offset),
-        hasMore: parseInt(offset) + toolList.length < total,
+        limit: take,
+        offset: skip,
+        hasMore: skip + toolList.length < total,
       },
     });
   } catch (error) {
@@ -522,14 +524,14 @@ router.get('/tools', (req, res) => {
 });
 
 // Create tool
-router.post('/tools', (req, res) => {
+router.post('/tools', async (req, res) => {
   try {
     const {
       name, description, category, tags = [],
       icon, code, permissions = [], pricing = { type: 'free' },
       developerId,
     } = req.body;
-    
+
     if (!name || !description || !code) {
       return res.status(400).json({ 
         success: false, 
@@ -537,34 +539,21 @@ router.post('/tools', (req, res) => {
       });
     }
 
-    const toolId = `tool_${crypto.randomBytes(8).toString('hex')}`;
-    
-    const tool = {
-      id: toolId,
-      name,
-      slug: name.toLowerCase().replace(/\s+/g, '-'),
-      description,
-      category: category || 'utility',
-      tags,
-      icon: icon || '🔧',
-      code,
-      permissions,
-      pricing,
-      developerId: developerId || 'anonymous',
-      version: '1.0.0',
-      downloads: 0,
-      uses: 0,
-      averageRating: 0,
-      reviewCount: 0,
-      published: false,
-      verified: false,
-      featured: false,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    
-    tools.set(toolId, tool);
-    
+    const tool = await prisma.marketplaceTool.create({
+      data: {
+        name,
+        slug: name.toLowerCase().replace(/\s+/g, '-'),
+        description,
+        category: category || 'utility',
+        tags,
+        icon: icon || '🔧',
+        code,
+        permissions,
+        pricing,
+        developerId: developerId || 'anonymous',
+      },
+    });
+
     res.status(201).json({
       success: true,
       tool,
@@ -575,19 +564,21 @@ router.post('/tools', (req, res) => {
 });
 
 // Get tool
-router.get('/tools/:toolId', (req, res) => {
+router.get('/tools/:toolId', async (req, res) => {
   try {
-    const tool = tools.get(req.params.toolId);
-    
+    const [tool, toolReviews] = await Promise.all([
+      prisma.marketplaceTool.findUnique({ where: { id: req.params.toolId } }),
+      prisma.marketplaceReview.findMany({
+        where: { toolId: req.params.toolId },
+        take: 10,
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
     if (!tool) {
       return res.status(404).json({ success: false, error: 'Tool not found' });
     }
-    
-    // Get reviews for this tool
-    const toolReviews = Array.from(reviews.values())
-      .filter(r => r.toolId === req.params.toolId)
-      .slice(0, 10);
-    
+
     res.json({
       success: true,
       tool,
@@ -599,25 +590,27 @@ router.get('/tools/:toolId', (req, res) => {
 });
 
 // Update tool
-router.patch('/tools/:toolId', (req, res) => {
+router.patch('/tools/:toolId', async (req, res) => {
   try {
-    const tool = tools.get(req.params.toolId);
-    
-    if (!tool) {
+    const existing = await prisma.marketplaceTool.findUnique({ where: { id: req.params.toolId } });
+
+    if (!existing) {
       return res.status(404).json({ success: false, error: 'Tool not found' });
     }
-    
+
     const allowedUpdates = ['name', 'description', 'category', 'tags', 'icon', 'code', 'permissions', 'pricing', 'published'];
-    
+    const data = {};
     for (const [key, value] of Object.entries(req.body)) {
       if (allowedUpdates.includes(key)) {
-        tool[key] = value;
+        data[key] = value;
       }
     }
-    
-    tool.updatedAt = new Date();
-    tools.set(req.params.toolId, tool);
-    
+
+    const tool = await prisma.marketplaceTool.update({
+      where: { id: req.params.toolId },
+      data,
+    });
+
     res.json({
       success: true,
       tool,
@@ -628,14 +621,16 @@ router.patch('/tools/:toolId', (req, res) => {
 });
 
 // Delete tool
-router.delete('/tools/:toolId', (req, res) => {
+router.delete('/tools/:toolId', async (req, res) => {
   try {
-    if (!tools.has(req.params.toolId)) {
+    const existing = await prisma.marketplaceTool.findUnique({ where: { id: req.params.toolId } });
+
+    if (!existing) {
       return res.status(404).json({ success: false, error: 'Tool not found' });
     }
-    
-    tools.delete(req.params.toolId);
-    
+
+    await prisma.marketplaceTool.delete({ where: { id: req.params.toolId } });
+
     res.json({ success: true });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -643,17 +638,19 @@ router.delete('/tools/:toolId', (req, res) => {
 });
 
 // Install tool (increment downloads)
-router.post('/tools/:toolId/install', (req, res) => {
+router.post('/tools/:toolId/install', async (req, res) => {
   try {
-    const tool = tools.get(req.params.toolId);
-    
-    if (!tool) {
+    const existing = await prisma.marketplaceTool.findUnique({ where: { id: req.params.toolId } });
+
+    if (!existing) {
       return res.status(404).json({ success: false, error: 'Tool not found' });
     }
-    
-    tool.downloads++;
-    tools.set(req.params.toolId, tool);
-    
+
+    const tool = await prisma.marketplaceTool.update({
+      where: { id: req.params.toolId },
+      data: { downloads: { increment: 1 } },
+    });
+
     res.json({
       success: true,
       downloads: tool.downloads,
@@ -666,20 +663,22 @@ router.post('/tools/:toolId/install', (req, res) => {
 // Execute tool
 router.post('/tools/:toolId/execute', async (req, res) => {
   try {
-    const tool = tools.get(req.params.toolId);
-    
+    const tool = await prisma.marketplaceTool.findUnique({ where: { id: req.params.toolId } });
+
     if (!tool) {
       return res.status(404).json({ success: false, error: 'Tool not found' });
     }
-    
+
     // Load into sandbox and execute
     await sandboxLoader.loadPlugin(tool.id, tool.code, tool.permissions, {});
     const result = await sandboxLoader.executePlugin(tool.id, 'execute', req.body.input || {});
-    
+
     // Increment uses
-    tool.uses++;
-    tools.set(req.params.toolId, tool);
-    
+    await prisma.marketplaceTool.update({
+      where: { id: req.params.toolId },
+      data: { uses: { increment: 1 } },
+    });
+
     res.json({
       success: result.success,
       result: result.result,
@@ -696,34 +695,37 @@ router.post('/tools/:toolId/execute', async (req, res) => {
 // ============================================================================
 
 // Get reviews for tool
-router.get('/reviews', (req, res) => {
+router.get('/reviews', async (req, res) => {
   try {
     const { toolId, userId, sort = 'newest', limit = 20, offset = 0 } = req.query;
-    
-    let reviewList = Array.from(reviews.values());
-    
-    if (toolId) {
-      reviewList = reviewList.filter(r => r.toolId === toolId);
-    }
-    if (userId) {
-      reviewList = reviewList.filter(r => r.userId === userId);
-    }
-    
-    // Sort
-    reviewList.sort((a, b) => {
-      if (sort === 'newest') return new Date(b.createdAt) - new Date(a.createdAt);
-      if (sort === 'rating') return b.rating - a.rating;
-      if (sort === 'helpful') return b.helpfulCount - a.helpfulCount;
-      return 0;
-    });
-    
-    const total = reviewList.length;
-    reviewList = reviewList.slice(parseInt(offset), parseInt(offset) + parseInt(limit));
-    
+
+    const where = {};
+    if (toolId) where.toolId = toolId;
+    if (userId) where.userId = userId;
+
+    const orderByMap = {
+      newest: { createdAt: 'desc' },
+      rating: { rating: 'desc' },
+      helpful: { helpfulCount: 'desc' },
+    };
+
+    const take = parseInt(limit);
+    const skip = parseInt(offset);
+
+    const [reviewList, total] = await Promise.all([
+      prisma.marketplaceReview.findMany({
+        where,
+        orderBy: orderByMap[sort] || { createdAt: 'desc' },
+        skip,
+        take,
+      }),
+      prisma.marketplaceReview.count({ where }),
+    ]);
+
     res.json({
       success: true,
       reviews: reviewList,
-      pagination: { total, limit: parseInt(limit), offset: parseInt(offset) },
+      pagination: { total, limit: take, offset: skip },
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -731,47 +733,51 @@ router.get('/reviews', (req, res) => {
 });
 
 // Create review
-router.post('/reviews', (req, res) => {
+router.post('/reviews', async (req, res) => {
   try {
     const { toolId, userId, title, content, rating } = req.body;
-    
+
     if (!toolId || !userId || !rating) {
       return res.status(400).json({ 
         success: false, 
         error: 'Tool ID, user ID, and rating are required', 
       });
     }
-    
+
     if (rating < 1 || rating > 5) {
       return res.status(400).json({ success: false, error: 'Rating must be 1-5' });
     }
-    
-    const reviewId = `review_${crypto.randomBytes(8).toString('hex')}`;
-    
-    const review = {
-      id: reviewId,
-      toolId,
-      userId,
-      title: title || '',
-      content: content || '',
-      rating,
-      verified: false,
-      helpfulCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    
-    reviews.set(reviewId, review);
-    
-    // Update tool average rating
-    const tool = tools.get(toolId);
-    if (tool) {
-      const toolReviews = Array.from(reviews.values()).filter(r => r.toolId === toolId);
-      tool.averageRating = toolReviews.reduce((sum, r) => sum + r.rating, 0) / toolReviews.length;
-      tool.reviewCount = toolReviews.length;
-      tools.set(toolId, tool);
+
+    const tool = await prisma.marketplaceTool.findUnique({ where: { id: toolId } });
+    if (!tool) {
+      return res.status(404).json({ success: false, error: 'Tool not found' });
     }
-    
+
+    const review = await prisma.marketplaceReview.create({
+      data: {
+        toolId,
+        userId,
+        title: title || '',
+        content: content || '',
+        rating,
+      },
+    });
+
+    // Recalculate tool average rating
+    const agg = await prisma.marketplaceReview.aggregate({
+      where: { toolId },
+      _avg: { rating: true },
+      _count: { rating: true },
+    });
+
+    await prisma.marketplaceTool.update({
+      where: { id: toolId },
+      data: {
+        averageRating: agg._avg.rating || 0,
+        reviewCount: agg._count.rating,
+      },
+    });
+
     res.status(201).json({
       success: true,
       review,
@@ -782,17 +788,19 @@ router.post('/reviews', (req, res) => {
 });
 
 // Mark review helpful
-router.post('/reviews/:reviewId/helpful', (req, res) => {
+router.post('/reviews/:reviewId/helpful', async (req, res) => {
   try {
-    const review = reviews.get(req.params.reviewId);
-    
-    if (!review) {
+    const existing = await prisma.marketplaceReview.findUnique({ where: { id: req.params.reviewId } });
+
+    if (!existing) {
       return res.status(404).json({ success: false, error: 'Review not found' });
     }
-    
-    review.helpfulCount++;
-    reviews.set(req.params.reviewId, review);
-    
+
+    const review = await prisma.marketplaceReview.update({
+      where: { id: req.params.reviewId },
+      data: { helpfulCount: { increment: 1 } },
+    });
+
     res.json({
       success: true,
       helpfulCount: review.helpfulCount,
@@ -807,40 +815,38 @@ router.post('/reviews/:reviewId/helpful', (req, res) => {
 // ============================================================================
 
 // Get developer profile
-router.get('/developers/:developerId', (req, res) => {
+router.get('/developers/:developerId', async (req, res) => {
   try {
-    let developer = developers.get(req.params.developerId);
-    
-    if (!developer) {
-      // Create default profile
-      developer = {
+    const developer = await prisma.marketplaceDeveloper.upsert({
+      where: { id: req.params.developerId },
+      update: {},
+      create: {
         id: req.params.developerId,
         name: 'Developer',
-        verified: false,
-        tools: [],
-        totalDownloads: 0,
-        totalEarnings: 0,
-        joinedAt: new Date(),
-      };
-      developers.set(req.params.developerId, developer);
-    }
-    
-    // Get developer's tools
-    const devTools = Array.from(tools.values())
-      .filter(t => t.developerId === req.params.developerId);
-    
-    developer.tools = devTools.map(t => ({
+      },
+      include: {
+        tools: {
+          select: { id: true, name: true, downloads: true, averageRating: true },
+        },
+      },
+    });
+
+    const toolsSummary = developer.tools.map(t => ({
       id: t.id,
       name: t.name,
       downloads: t.downloads,
       rating: t.averageRating,
     }));
-    
-    developer.totalDownloads = devTools.reduce((sum, t) => sum + t.downloads, 0);
-    
+
+    const totalDownloads = developer.tools.reduce((sum, t) => sum + t.downloads, 0);
+
     res.json({
       success: true,
-      developer,
+      developer: {
+        ...developer,
+        tools: toolsSummary,
+        totalDownloads,
+      },
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -848,16 +854,27 @@ router.get('/developers/:developerId', (req, res) => {
 });
 
 // Get developer earnings
-router.get('/developers/:developerId/earnings', (req, res) => {
+router.get('/developers/:developerId/earnings', async (req, res) => {
   try {
-    const devTransactions = Array.from(transactions.values())
-      .filter(t => t.developerId === req.params.developerId);
-    
-    const totalEarnings = devTransactions.reduce((sum, t) => sum + (t.developerShare || 0), 0);
-    const pendingEarnings = devTransactions
-      .filter(t => t.status === 'pending')
-      .reduce((sum, t) => sum + (t.developerShare || 0), 0);
-    
+    const [totalResult, pendingResult, recentTransactions] = await Promise.all([
+      prisma.marketplaceTransaction.aggregate({
+        where: { developerId: req.params.developerId },
+        _sum: { developerShare: true },
+      }),
+      prisma.marketplaceTransaction.aggregate({
+        where: { developerId: req.params.developerId, status: 'pending' },
+        _sum: { developerShare: true },
+      }),
+      prisma.marketplaceTransaction.findMany({
+        where: { developerId: req.params.developerId },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+      }),
+    ]);
+
+    const totalEarnings = totalResult._sum.developerShare || 0;
+    const pendingEarnings = pendingResult._sum.developerShare || 0;
+
     res.json({
       success: true,
       earnings: {
@@ -865,7 +882,7 @@ router.get('/developers/:developerId/earnings', (req, res) => {
         pending: pendingEarnings,
         paid: totalEarnings - pendingEarnings,
       },
-      transactions: devTransactions.slice(-20),
+      transactions: recentTransactions,
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -873,35 +890,32 @@ router.get('/developers/:developerId/earnings', (req, res) => {
 });
 
 // Create transaction
-router.post('/transactions', (req, res) => {
+router.post('/transactions', async (req, res) => {
   try {
     const { toolId, userId, amount, type = 'purchase' } = req.body;
-    
-    const tool = tools.get(toolId);
+
+    const tool = await prisma.marketplaceTool.findUnique({ where: { id: toolId } });
     if (!tool) {
       return res.status(404).json({ success: false, error: 'Tool not found' });
     }
-    
-    const transactionId = `txn_${crypto.randomBytes(8).toString('hex')}`;
-    const platformFee = amount * 0.2; // 20% platform fee
+
+    const platformFee = amount * 0.2;
     const developerShare = amount * 0.8;
-    
-    const transaction = {
-      id: transactionId,
-      toolId,
-      toolName: tool.name,
-      userId,
-      developerId: tool.developerId,
-      amount,
-      platformFee,
-      developerShare,
-      type,
-      status: 'completed',
-      createdAt: new Date(),
-    };
-    
-    transactions.set(transactionId, transaction);
-    
+
+    const transaction = await prisma.marketplaceTransaction.create({
+      data: {
+        toolId,
+        toolName: tool.name,
+        userId,
+        developerId: tool.developerId,
+        amount,
+        platformFee,
+        developerShare,
+        type,
+        status: 'completed',
+      },
+    });
+
     res.status(201).json({
       success: true,
       transaction,

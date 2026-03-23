@@ -195,15 +195,47 @@ export async function waitForVideo({ taskId, userId, timeout = 300000 }) {
 }
 
 /**
- * Return usage / quota information for a user.
- * RunwayML does not expose per-user quotas via public API —
- * return a placeholder so the route doesn't error.
+ * Return video generation availability info.
+ * RunwayML does not expose per-user quota via public API.
+ * Returns real API availability status.
  */
-export async function getUsageInfo(userId) {
-  return {
-    success: true,
-    userId,
-    available: !!RUNWAY_API_KEY,
-    message: RUNWAY_API_KEY ? 'Video generation available' : 'Video generation not configured',
-  };
+export async function getUsageInfo() {
+  if (!RUNWAY_API_KEY) {
+    return {
+      success: true,
+      available: false,
+      message: 'Video generation not configured — RUNWAY_API_KEY missing',
+      credits: { remaining: 0, used: 0, total: 0 },
+      organization: null,
+    };
+  }
+
+  // Ping RunwayML to verify the key is valid
+  try {
+    const response = await fetch(`${RUNWAY_API_BASE}/tasks`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${RUNWAY_API_KEY}`,
+        'X-Runway-Version': '2024-11-06',
+      },
+    });
+
+    return {
+      success: true,
+      available: response.ok,
+      message: response.ok
+        ? 'Video generation available — check RunwayML dashboard for quota details'
+        : `RunwayML API returned ${response.status}`,
+      credits: { remaining: null, used: null, total: null },
+      organization: null,
+    };
+  } catch (error) {
+    return {
+      success: true,
+      available: false,
+      message: `RunwayML API unreachable: ${error.message}`,
+      credits: { remaining: 0, used: 0, total: 0 },
+      organization: null,
+    };
+  }
 }

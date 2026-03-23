@@ -1869,3 +1869,153 @@ model AuthLockout {
 
   @@map("auth_lockouts")
 }
+
+// ============================================
+// GAMIFICATION — User engagement metrics
+// ============================================
+
+model GamificationMetrics {
+  id                      String   @id @default(cuid())
+  userId                  String   @unique
+  username                String   @default("User")
+  totalMessagesEarned     Int      @default(0)
+  perfectResponseCount    Int      @default(0)
+  highScoreCount          Int      @default(0)
+  agentsUsed              Json     @default("[]")
+  agentUsageCount         Json     @default("{}")
+  longestConversation     Int      @default(0)
+  totalConversationLength Int      @default(0)
+  conversationSessions    Json     @default("[]")
+  usageByHour             Json     @default("{}")
+  usageByDay              Json     @default("{}")
+  firstUsageToday         DateTime?
+  lastActivityTime        DateTime @default(now())
+  currentStreak           Int      @default(0)
+  longestStreak           Int      @default(0)
+  lastChallengeTime       DateTime?
+  completedChallengesCount Int     @default(0)
+  averageResponseTime     Float    @default(0)
+  averageConversationLength Float  @default(0)
+  accountCreatedAt        DateTime @default(now())
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@map("gamification_metrics")
+}
+
+// ============================================
+// MARKETPLACE — Tools, reviews, transactions, developers
+// ============================================
+
+model MarketplaceTool {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  description  String   @default("")
+  category     String   @default("utility")
+  tags         Json     @default("[]")
+  icon         String   @default("🔧")
+  code         String   @default("")
+  permissions  Json     @default("[]")
+  pricing      Json     @default("{\"type\":\"free\"}")
+  developerId  String
+  version      String   @default("1.0.0")
+  downloads    Int      @default(0)
+  uses         Int      @default(0)
+  averageRating Float   @default(0)
+  reviewCount  Int      @default(0)
+  published    Boolean  @default(false)
+  verified     Boolean  @default(false)
+  featured     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  reviews      MarketplaceReview[]
+  transactions MarketplaceTransaction[]
+  developer    MarketplaceDeveloper? @relation(fields: [developerId], references: [id])
+
+  @@index([developerId])
+  @@index([category])
+  @@index([slug])
+  @@map("marketplace_tools")
+}
+
+model MarketplaceReview {
+  id           String   @id @default(cuid())
+  toolId       String
+  userId       String
+  title        String   @default("")
+  content      String   @default("")
+  rating       Int      @default(5)
+  verified     Boolean  @default(false)
+  helpfulCount Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tool         MarketplaceTool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([toolId])
+  @@index([userId])
+  @@map("marketplace_reviews")
+}
+
+model MarketplaceTransaction {
+  id             String   @id @default(cuid())
+  toolId         String
+  toolName       String   @default("")
+  userId         String
+  developerId    String
+  amount         Float    @default(0)
+  platformFee    Float    @default(0)
+  developerShare Float    @default(0)
+  type           String   @default("purchase")
+  status         String   @default("completed")
+  createdAt      DateTime @default(now())
+
+  tool           MarketplaceTool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([developerId])
+  @@index([toolId])
+  @@map("marketplace_transactions")
+}
+
+model MarketplaceDeveloper {
+  id              String   @id @default(cuid())
+  name            String
+  verified        Boolean  @default(false)
+  totalDownloads  Int      @default(0)
+  totalEarnings   Float    @default(0)
+  joinedAt        DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tools           MarketplaceTool[]
+
+  @@map("marketplace_developers")
+}
+
+// ============================================
+// PERMISSION REQUESTS — Plugin/role permission tracking
+// ============================================
+
+model PermissionRequest {
+  id          String   @id @default(cuid())
+  entityId    String
+  entityType  String   @default("plugin")
+  permissions Json     @default("[]")
+  reason      String   @default("")
+  risk        String   @default("low")
+  status      String   @default("pending")
+  approvedBy  String?
+  approvedAt  DateTime?
+  deniedBy    String?
+  deniedAt    DateTime?
+  denyReason  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([entityId])
+  @@index([status])
+  @@map("permission_requests")
+}
