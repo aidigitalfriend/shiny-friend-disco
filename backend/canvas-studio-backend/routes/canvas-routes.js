@@ -491,6 +491,73 @@ router.post(
 );
 
 // ═══════════════════════════════════════════════════════════════════
+// CHAT MODE — Conversational only, NO tool calling
+// Like VS Code Chat mode: answers questions, explains code, discusses
+// architecture, but does NOT create/modify files or run commands.
+// ═══════════════════════════════════════════════════════════════════
+router.post('/chat', requireAuth, requireAnyCanvasPlan, async (req, res) => {
+  try {
+    const { message, conversationHistory = [] } = req.body;
+
+    if (!message || typeof message !== 'string' || !message.trim()) {
+      return res.status(400).json({ success: false, error: 'Message is required' });
+    }
+
+    const CHAT_SYSTEM_PROMPT = `You are a helpful AI coding assistant in the Canvas Studio IDE. You are in CHAT mode — you can discuss code, explain concepts, debug issues, suggest architecture, and answer questions. You do NOT have access to tools, file operations, or terminal commands in this mode. If the user needs you to create or edit files, suggest they switch to Agent mode.
+
+Be concise, direct, and helpful. Use markdown formatting for code blocks and structure.`;
+
+    const messages = [
+      { role: 'system', content: CHAT_SYSTEM_PROMPT },
+      ...conversationHistory.slice(-10).map((m) => ({
+        role: m.role === 'user' ? 'user' : 'assistant',
+        content: m.text || m.content || '',
+      })),
+      { role: 'user', content: message },
+    ];
+
+    // Provider cascade: xAI → Mistral → OpenAI
+    const providers = [
+      { name: 'xai', client: getXAIClient(), model: process.env.XAI_DEFAULT_MODEL || 'grok-3-mini' },
+      { name: 'mistral', client: getMistralClient(), model: process.env.MISTRAL_DEFAULT_MODEL || 'mistral-large-latest' },
+      { name: 'openai', client: getOpenAIClient(), model: process.env.OPENAI_DEFAULT_MODEL || 'gpt-4o' },
+    ];
+
+    let response = null;
+    let lastError = null;
+
+    for (const p of providers) {
+      if (!p.client) continue;
+      try {
+        const completion = await p.client.chat.completions.create({
+          model: p.model,
+          messages,
+          max_tokens: 4096,
+          temperature: 0.7,
+        });
+        response = completion.choices?.[0]?.message?.content || '';
+        break;
+      } catch (err) {
+        console.warn(`[ChatMode] ${p.name} failed:`, err.message);
+        lastError = err;
+      }
+    }
+
+    if (response === null) {
+      return res.status(502).json({
+        success: false,
+        error: `All providers failed: ${lastError?.message || 'No AI providers configured'}`,
+      });
+    }
+
+    res.json({ success: true, message: response });
+  } catch (error) {
+    console.error('[ChatMode] Error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
 // STREAMING HELPERS — OpenAI-compatible tool calling streams
 // ═══════════════════════════════════════════════════════════════════
 
