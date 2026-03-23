@@ -424,6 +424,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const currentSessionIdRef = useRef<string | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const preRecordingInputRef = useRef<string>('');
 
   // Load chat sessions from backend
   const loadSessions = async () => {
@@ -516,28 +518,48 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   // Voice recording using Web Speech API
   const toggleVoiceRecording = () => {
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      // Voice not supported — fail silently (button will remain unresponsive)
       return;
     }
 
-    if (isRecording) {
+    if (isRecording && recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
       setIsRecording(false);
       return;
     }
 
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = false;
+    recognition.continuous = true;
+    recognition.interimResults = true;
     recognition.lang = 'en-US';
+    recognitionRef.current = recognition;
+    preRecordingInputRef.current = input;
 
     recognition.onstart = () => setIsRecording(true);
-    recognition.onend = () => setIsRecording(false);
-    recognition.onerror = () => setIsRecording(false);
+    recognition.onend = () => {
+      setIsRecording(false);
+      recognitionRef.current = null;
+    };
+    recognition.onerror = () => {
+      setIsRecording(false);
+      recognitionRef.current = null;
+    };
 
     recognition.onresult = (event: any) => {
-      const transcript = event.results[0][0].transcript;
-      setInput(prev => prev + ' ' + transcript);
+      let finalTranscript = '';
+      let interimTranscript = '';
+      for (let i = 0; i < event.results.length; i++) {
+        const result = event.results[i];
+        if (result.isFinal) {
+          finalTranscript += result[0].transcript;
+        } else {
+          interimTranscript += result[0].transcript;
+        }
+      }
+      const fullTranscript = (finalTranscript + ' ' + interimTranscript).trim();
+      const base = preRecordingInputRef.current;
+      setInput(base ? base + ' ' + fullTranscript : fullTranscript);
     };
 
     recognition.start();
