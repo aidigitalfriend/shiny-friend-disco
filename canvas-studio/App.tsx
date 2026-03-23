@@ -2432,6 +2432,8 @@ const App: React.FC = () => {
                     fileOperations={chatMode === 'agent' ? streamingFileOps : undefined}
                     onNewChat={handleNewChat}
                     onStopGeneration={handleStopGeneration}
+                    chatMode={chatMode}
+                    onChatModeChange={setChatMode}
                   />
                 </div>
               )}

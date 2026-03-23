@@ -12,6 +12,8 @@ interface ChatBoxProps {
   fileOperations?: FileOperation[];
   onNewChat?: () => void;
   onStopGeneration?: () => void;
+  chatMode?: 'agent' | 'chat';
+  onChatModeChange?: (mode: 'agent' | 'chat') => void;
 }
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -134,6 +136,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   fileOperations = [],
   onNewChat,
   onStopGeneration,
+  chatMode = 'agent',
+  onChatModeChange,
 }) => {
   const [input, setInput] = useState('');
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
@@ -322,7 +326,36 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
   return (
     <div className="flex flex-col h-full bg-[#0a0a0a] w-full overflow-hidden">
-      <div className="flex items-center justify-end px-4 py-2 border-b border-cyan-900/20 bg-[#0a0a0a]">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-cyan-900/20 bg-[#0a0a0a]">
+        {/* Mode toggle */}
+        {onChatModeChange ? (
+          <div className="flex items-center gap-1 bg-white/[0.04] rounded-lg p-0.5">
+            <button
+              onClick={() => onChatModeChange('agent')}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold tracking-wide transition-all ${
+                chatMode === 'agent'
+                  ? 'bg-cyan-500/20 text-cyan-300 shadow-sm shadow-cyan-500/10'
+                  : 'text-gray-500 hover:text-gray-300'
+              }`}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+              Agent
+            </button>
+            <button
+              onClick={() => onChatModeChange('chat')}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-semibold tracking-wide transition-all ${
+                chatMode === 'chat'
+                  ? 'bg-cyan-500/20 text-cyan-300 shadow-sm shadow-cyan-500/10'
+                  : 'text-gray-500 hover:text-gray-300'
+              }`}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+              Chat
+            </button>
+          </div>
+        ) : (
+          <div />
+        )}
         <div className="flex items-center gap-2">
           {onNewChat && (
             <button
@@ -341,11 +374,23 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center p-4">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4 bg-cyan-500/20 text-cyan-400">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${
+              chatMode === 'agent' ? 'bg-cyan-500/20 text-cyan-400' : 'bg-violet-500/20 text-violet-400'
+            }`}>
+              {chatMode === 'agent' ? (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+              )}
             </div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">How can I help?</p>
-            <p className="text-xs text-gray-500 leading-relaxed">Ask me to add animations, change colors, or add complex functionality to your app.</p>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
+              {chatMode === 'agent' ? 'Agent Mode' : 'Chat Mode'}
+            </p>
+            <p className="text-xs text-gray-500 leading-relaxed">
+              {chatMode === 'agent'
+                ? 'Create files, edit code, run commands, install packages — full IDE access.'
+                : 'Ask questions, discuss architecture, explain code — no file changes.'}
+            </p>
           </div>
         )}
 
