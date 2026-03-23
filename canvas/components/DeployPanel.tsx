@@ -23,12 +23,16 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import {
-  deployProject,
-  DeployRequest,
-  DeployResponse,
-} from '@shared/api';
 import { fetchWithCredentials } from '../fetchUtil';
+
+interface DeploymentResult {
+  success: boolean;
+  url?: string;
+  previewUrl?: string;
+  error?: string;
+  deploymentId?: string;
+  logs?: string[];
+}
 
 // ============================================================================
 // CLOUD PROVIDER TYPES AND CONFIG
@@ -214,6 +218,50 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   // Clipboard
   const [copied, setCopied] = useState(false);
 
+  // Fetch deployment history
+  const fetchDeployments = useCallback(async () => {
+    setLoadingApps(true);
+    try {
+      const res = await fetchWithCredentials('/api/hosting/deployments?sourceApp=canvas-studio', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        setMyApps((data.deployments || []).map((d: any) => ({
+          id: d.id,
+          slug: d.slug,
+          name: d.name,
+          url: d.url || d.productionUrl || d.previewUrl,
+          previewUrl: d.previewUrl,
+          status: d.status,
+          language: d.language || 'html',
+          framework: d.framework,
+          viewCount: d.viewCount || 0,
+          lastDeployedAt: d.lastDeployedAt,
+          createdAt: d.createdAt,
+          sslEnabled: true,
+        })));
+      }
+    } catch (err) {
+      console.error('[DeployPanel] Deployment fetch error:', err);
+    } finally {
+      setLoadingApps(false);
+    }
+  }, []);
+
+  // Delete a deployed app
+  const deleteDeployment = async (appId: string) => {
+    try {
+      const res = await fetchWithCredentials(`/api/hosting/apps/${appId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (res.ok) {
+        setMyApps(prev => prev.filter(a => a.id !== appId));
+      }
+    } catch (err) {
+      console.error('[DeployPanel] Delete error:', err);
+    }
+  };
+
   // Fetch server-side credentials on mount
   const fetchCredentials = useCallback(async () => {
     try {
@@ -235,7 +283,8 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
 
   useEffect(() => {
     fetchCredentials();
-  }, [fetchCredentials]);
+    fetchDeployments();
+  }, [fetchCredentials, fetchDeployments]);
 
   // Check if a cloud provider has a valid credential
   const hasCredential = (provider: CloudProvider): boolean => {
@@ -280,30 +329,55 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
         return acc;
       }, {} as Record<string, string>);
 
-      // For OneLast AI built-in, use the old flow
-      if (selectedProvider === 'onelastai') {
-        const result = await deployToProvider(code, files || null, language, {
-          provider: selectedProvider,
-          projectName,
-          buildCommand,
-          outputDir,
-          envVars: envVarsObj,
+      // Build files map from props
+      const deployFiles: Record<string, string> = {};
+      if (files && Object.keys(files).length > 0) {
+        Object.entries(files).forEach(([filePath, content]) => {
+          deployFiles[filePath.replace(/^\//, '')] = content;
         });
-        if (result.logs) result.logs.forEach(log => addLog(log));
-        if (result.success) {
-          addLog(`✅ Deployment successful!`);
-          addLog(`🌐 URL: ${result.url}`);
-          setDeployResult(result);
-          if (onPreviewContent && result.url) {
-            onPreviewContent({ type: 'url', src: result.url, title: 'Deployed App', icon: '🚀' });
+      } else if (code) {
+        const isHtml = code.includes('<!DOCTYPE') || code.includes('<html');
+        deployFiles[isHtml ? 'index.html' : 'index.tsx'] = code;
+      }
+
+      addLog(`📦 Preparing ${Object.keys(deployFiles).length} files...`);
+
+      if (selectedProvider === 'onelastai') {
+        // OneLastAI built-in hosting — upload files to S3 via backend
+        addLog('☁️ Uploading to OneLastAI Hosting...');
+
+        const res = await fetchWithCredentials('/api/hosting/deploy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            name: projectName,
+            code,
+            files: deployFiles,
+            slug: projectName,
+            language,
+            originalPrompt,
+            sourceApp: 'canvas-studio',
+            buildCommand,
+            envVars: envVarsObj,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          addLog('✅ Deployment successful!');
+          addLog(`🌐 URL: ${data.url}`);
+          setDeployResult({ success: true, url: data.url, deploymentId: data.deploymentId });
+          if (onPreviewContent && data.url) {
+            onPreviewContent({ type: 'url', src: data.url, title: 'Deployed App', icon: '🚀' });
           }
-          if (onDeploySuccess && result.url) {
+          if (onDeploySuccess && data.url) {
             onDeploySuccess({
-              id: result.deploymentId || Date.now().toString(),
-              slug: projectName,
+              id: data.deploymentId || Date.now().toString(),
+              slug: data.slug || projectName,
               name: projectName,
-              url: result.url,
-              previewUrl: result.previewUrl,
+              url: data.url,
               status: 'ACTIVE',
               language,
               viewCount: 0,
@@ -311,9 +385,11 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
               sslEnabled: true,
             });
           }
+          // Refresh deployment history
+          fetchDeployments();
         } else {
-          addLog(`❌ Deployment failed: ${result.error}`);
-          setDeployResult(result);
+          addLog(`❌ Deployment failed: ${data.error}`);
+          setDeployResult({ success: false, error: data.error });
         }
       } else {
         // Use server-side credentials for external providers
@@ -323,34 +399,6 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
         }
 
         addLog('🔐 Using server-encrypted credentials...');
-
-        // Build files map
-        const deployFiles: Record<string, string> = {};
-        if (files && Object.keys(files).length > 0) {
-          Object.entries(files).forEach(([path, content]) => {
-            deployFiles[path.replace(/^\//, '')] = content;
-          });
-        } else {
-          const isHtml = code.includes('<!DOCTYPE') || code.includes('<html');
-          const filename = isHtml ? 'index.html' : 'index.tsx';
-          deployFiles[filename] = code;
-          if (!isHtml) {
-            deployFiles['package.json'] = JSON.stringify({
-              name: projectName || 'canvas-app',
-              version: '1.0.0',
-              private: true,
-              scripts: { dev: 'vite', build: 'vite build', preview: 'vite preview' },
-              dependencies: { react: '^18.2.0', 'react-dom': '^18.2.0' },
-              devDependencies: {
-                '@types/react': '^18.2.0', '@types/react-dom': '^18.2.0',
-                '@vitejs/plugin-react': '^4.0.0', typescript: '^5.0.0', vite: '^5.0.0',
-              },
-            }, null, 2);
-            deployFiles['vite.config.ts'] = `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nexport default defineConfig({ plugins: [react()] });`;
-            deployFiles['index.html'] = `<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>${projectName}</title></head>\n<body><div id="root"></div><script type="module" src="/index.tsx"></script></body>\n</html>`;
-          }
-        }
-
         addLog(`📦 Preparing ${Object.keys(deployFiles).length} files...`);
 
         const res = await fetchWithCredentials('/api/credentials/deploy', {
@@ -374,7 +422,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
           addLog('✅ Deployment successful!');
           if (data.url) addLog(`🌐 URL: ${data.url}`);
           if (data.message) addLog(`💬 ${data.message}`);
-          setDeployResult({ success: true, url: data.url, deploymentId: data.deploymentId, logs: deployLogs });
+          setDeployResult({ success: true, url: data.url, deploymentId: data.deploymentId });
           if (onPreviewContent && data.url) {
             onPreviewContent({ type: 'url', src: data.url, title: 'Deployed App', icon: '🚀' });
           }
@@ -391,6 +439,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
               sslEnabled: true,
             });
           }
+          fetchDeployments();
         } else {
           addLog(`❌ Deployment failed: ${data.error}`);
           setDeployResult({ success: false, error: data.error });
@@ -826,10 +875,72 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
 
         {/* History Tab */}
         {activeTab === 'history' && (
-          <div className="p-4 rounded-lg border border-[#1c1c1c] bg-[#0d0d0d]">
-            <p className="text-xs text-gray-500 text-center py-8">
-              Deployment history will appear here after your first deployment.
-            </p>
+          <div className="space-y-3">
+            {loadingApps ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
+                <span className="ml-2 text-xs text-gray-400">Loading deployments...</span>
+              </div>
+            ) : myApps.length === 0 ? (
+              <div className="p-4 rounded-lg border border-[#1c1c1c] bg-[#0d0d0d]">
+                <p className="text-xs text-gray-500 text-center py-8">
+                  No deployments yet. Deploy your first app to see it here.
+                </p>
+              </div>
+            ) : (
+              myApps.map(app => (
+                <div key={app.id} className="p-4 rounded-lg border border-[#1c1c1c] bg-[#0d0d0d] hover:border-cyan-500/30 transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <div className={`w-2 h-2 rounded-full ${app.status === 'ACTIVE' ? 'bg-green-400' : app.status === 'FAILED' ? 'bg-red-400' : 'bg-yellow-400'}`} />
+                      <h4 className="text-sm font-medium text-white">{app.name || app.slug}</h4>
+                    </div>
+                    <span className={`text-[10px] px-2 py-0.5 rounded ${
+                      app.status === 'ACTIVE' ? 'bg-green-500/20 text-green-400' :
+                      app.status === 'FAILED' ? 'bg-red-500/20 text-red-400' :
+                      'bg-yellow-500/20 text-yellow-400'
+                    }`}>{app.status}</span>
+                  </div>
+                  {app.url && (
+                    <a
+                      href={app.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-cyan-400 hover:underline flex items-center gap-1 mb-2"
+                    >
+                      <Globe className="w-3 h-3" />
+                      {app.url}
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] text-gray-500">
+                      {app.lastDeployedAt ? new Date(app.lastDeployedAt).toLocaleDateString() : new Date(app.createdAt).toLocaleDateString()}
+                      {' · '}{app.language}
+                      {app.viewCount > 0 && ` · ${app.viewCount} views`}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {app.url && (
+                        <button
+                          onClick={() => copyToClipboard(app.url)}
+                          className="p-1.5 rounded hover:bg-cyan-500/10 text-gray-500 hover:text-cyan-400 transition-colors"
+                          title="Copy URL"
+                        >
+                          <Copy className="w-3 h-3" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => deleteDeployment(app.id)}
+                        className="p-1.5 rounded hover:bg-red-500/10 text-gray-500 hover:text-red-400 transition-colors"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         )}
 

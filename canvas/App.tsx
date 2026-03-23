@@ -2947,6 +2947,7 @@ const App: React.FC = () => {
                     code={currentApp?.code || ''}
                     language={currentApp?.language || 'html'}
                     appName={currentApp?.name || 'My App'}
+                    files={Object.fromEntries(editorBridge.files)}
                     originalPrompt={currentApp?.prompt}
                     onDeploySuccess={(app) => {
                       setDeployedUrl(app.url);

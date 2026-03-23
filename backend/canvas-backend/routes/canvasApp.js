@@ -17,7 +17,22 @@ import https from 'https';
 import multer from 'multer';
 import path from 'path';
 import { ECSClient, RunTaskCommand, StopTaskCommand, DescribeTasksCommand, ListTasksCommand } from '@aws-sdk/client-ecs';
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { uploadImage, resignUrl, deleteImage, isConfigured as isS3Configured } from '../services/imageStorage.js';
+
+// ── S3 client for app hosting (uses the hosting bucket, not the image bucket) ──
+const HOSTING_BUCKET = process.env.APP_HOSTING_S3_BUCKET || 'one-last-ai-bucket';
+const HOSTING_REGION = process.env.APP_HOSTING_S3_REGION || 'ap-southeast-1';
+const S3_APPS_PREFIX = 'hosted-apps';
+const APP_DOMAIN = process.env.APP_DOMAIN || 'onelastai.co';
+
+const hostingS3 = new S3Client({
+    region: HOSTING_REGION,
+    credentials: {
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+    },
+});
 import { ALL_TOOLS, executeTool, hasTool, getTool, getToolsByCategory, isDangerousTool } from '../services/toolsHeadquarters.js';
 
 // ── Multer: memory storage (buffer handed to S3, never written to disk) ──────
@@ -549,29 +564,160 @@ router.get('/hosting/my-apps', requireAuth, async (req, res) => {
 
 router.post('/hosting/deploy', requireAuth, async (req, res) => {
     try {
-        const { name, html, code, slug, sourceApp } = req.body;
-        const deploySlug = slug || `app-${Date.now()}`;
-        const url = `https://${deploySlug}.onelastai.co`;
+        const { name, html, code, slug, files, language, framework, originalPrompt, sourceApp, buildCommand, envVars } = req.body;
+        const appCode = html || code || '';
+        if (!appCode && (!files || Object.keys(files).length === 0)) {
+            return res.status(400).json({ success: false, error: 'No code or files to deploy' });
+        }
 
+        // Generate or sanitize slug
+        const baseSlug = (slug || name || 'app').toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').substring(0, 50);
+        const deploySlug = `${baseSlug}-${Date.now().toString(36)}`;
+        const url = `https://${deploySlug}.${APP_DOMAIN}`;
+
+        // Build the HTML to host
+        let htmlContent = appCode;
+        if (files && Object.keys(files).length > 0) {
+            // If files include index.html, use it; otherwise wrap the main code
+            if (files['index.html']) {
+                htmlContent = files['index.html'];
+            } else {
+                // Find the main file to serve
+                const mainFile = Object.keys(files).find(f => f.endsWith('.html')) || Object.keys(files)[0];
+                htmlContent = files[mainFile] || appCode;
+            }
+        }
+
+        // Upload to S3 for subdomain hosting
+        const source = sourceApp || APP_ID;
+        const metadata = {
+            subdomain: deploySlug,
+            name: name || 'Untitled App',
+            userId: req.user.id,
+            language: language || 'html',
+            framework: framework || null,
+            source,
+            deployedAt: new Date().toISOString(),
+            fileCount: files ? Object.keys(files).length : 1,
+        };
+
+        await Promise.all([
+            hostingS3.send(new PutObjectCommand({
+                Bucket: HOSTING_BUCKET,
+                Key: `${S3_APPS_PREFIX}/${source}/${deploySlug}/index.html`,
+                Body: Buffer.from(htmlContent, 'utf-8'),
+                ContentType: 'text/html; charset=utf-8',
+                CacheControl: 'public, max-age=300',
+            })),
+            hostingS3.send(new PutObjectCommand({
+                Bucket: HOSTING_BUCKET,
+                Key: `${S3_APPS_PREFIX}/${source}/${deploySlug}/metadata.json`,
+                Body: Buffer.from(JSON.stringify(metadata, null, 2), 'utf-8'),
+                ContentType: 'application/json',
+            })),
+        ]);
+
+        // Save to DB
+        const hostedApp = await prisma.hostedApp.upsert({
+            where: { slug: deploySlug },
+            update: {
+                code: appCode,
+                files: files || null,
+                name: name || 'Untitled App',
+                language: language || 'html',
+                framework,
+                productionUrl: url,
+                previewUrl: url,
+                lastDeployedAt: new Date(),
+                status: 'ACTIVE',
+                updatedAt: new Date(),
+            },
+            create: {
+                slug: deploySlug,
+                name: name || 'Untitled App',
+                code: appCode,
+                files: files || null,
+                language: language || 'html',
+                framework,
+                previewUrl: url,
+                productionUrl: url,
+                sourceApp: source,
+                userId: req.user.id,
+                originalPrompt: originalPrompt || null,
+                buildCommand: buildCommand || null,
+                envVars: envVars || null,
+                lastDeployedAt: new Date(),
+                status: 'ACTIVE',
+            },
+        });
+
+        // Create deployment record
         try {
-            await prisma.hostedApp.upsert({
-                where: { slug: deploySlug },
-                update: { code: html || code || '', name, updatedAt: new Date() },
-                create: {
-                    slug: deploySlug,
-                    name: name || 'Untitled App',
-                    code: html || code || '',
-                    previewUrl: url,
-                    sourceApp: sourceApp || APP_ID,
-                    userId: req.user.id,
+            await prisma.deployment.create({
+                data: {
+                    appId: hostedApp.id,
+                    version: 1,
+                    environment: 'production',
+                    status: 'LIVE',
+                    url,
+                    startedAt: new Date(),
+                    completedAt: new Date(),
+                    buildDuration: 1,
                 },
             });
-        } catch { /* OK if hostedApp table unavailable */ }
+        } catch (e) { console.warn('[Hosting] Deployment record failed:', e.message); }
 
-        res.json({ success: true, url, slug: deploySlug });
+        console.log(`[Hosting] Deployed ${deploySlug} → ${url}`);
+        res.json({ success: true, url, slug: deploySlug, deploymentId: hostedApp.id });
     } catch (error) {
         console.error('[Hosting] Deploy error:', error.message);
-        res.status(500).json({ success: false, error: 'Deploy failed' });
+        res.status(500).json({ success: false, error: 'Deploy failed: ' + error.message });
+    }
+});
+
+// GET /hosting/deployments — deployment history for the user
+router.get('/hosting/deployments', requireAuth, async (req, res) => {
+    try {
+        const apps = await prisma.hostedApp.findMany({
+            where: { userId: req.user.id, sourceApp: req.query.sourceApp || APP_ID },
+            orderBy: { createdAt: 'desc' },
+            select: {
+                id: true, slug: true, name: true, previewUrl: true, productionUrl: true,
+                language: true, framework: true, status: true, viewCount: true,
+                lastDeployedAt: true, createdAt: true, updatedAt: true,
+            },
+        });
+
+        const mapped = apps.map(a => ({
+            ...a,
+            url: a.productionUrl || a.previewUrl || `https://${a.slug}.${APP_DOMAIN}`,
+        }));
+
+        res.json({ success: true, deployments: mapped });
+    } catch (error) {
+        console.error('[Hosting] List deployments error:', error.message);
+        res.json({ success: true, deployments: [] });
+    }
+});
+
+// DELETE /hosting/apps/:id — delete a hosted app
+router.delete('/hosting/apps/:id', requireAuth, async (req, res) => {
+    try {
+        const app = await prisma.hostedApp.findFirst({
+            where: { id: req.params.id, userId: req.user.id },
+        });
+        if (!app) return res.status(404).json({ success: false, error: 'App not found' });
+
+        // Update status in DB (soft delete)
+        await prisma.hostedApp.update({
+            where: { id: app.id },
+            data: { status: 'DELETED' },
+        });
+
+        res.json({ success: true, message: 'App deleted' });
+    } catch (error) {
+        console.error('[Hosting] Delete app error:', error.message);
+        res.status(500).json({ success: false, error: 'Failed to delete app' });
     }
 });
 
