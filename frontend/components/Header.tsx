@@ -99,13 +99,19 @@ export default function Header() {
     const className = mobile
       ? `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
           isActive
-            ? 'bg-white/[0.08] text-white'
-            : 'text-gray-400 hover:text-white hover:bg-white/[0.05]'
+            ? isDark
+              ? 'bg-gradient-to-r from-violet-500/15 to-cyan-500/15 text-white'
+              : 'bg-gradient-to-r from-violet-500/10 to-cyan-500/10 text-gray-900'
+            : isDark
+              ? 'text-gray-400 hover:text-white hover:bg-white/[0.05]'
+              : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100/80'
         }`
       : `relative px-3 py-1.5 text-[13px] font-medium tracking-wide transition-all duration-200 rounded-lg whitespace-nowrap ${
           isActive
-            ? 'text-white'
-            : 'text-white/60 hover:text-white'
+            ? isDark ? 'text-white' : 'text-gray-900'
+            : isDark
+              ? 'text-gray-400 hover:text-white'
+              : 'text-gray-500 hover:text-gray-900'
         }`;
 
     const content = mobile ? (
@@ -122,7 +128,7 @@ export default function Header() {
       <>
         {item.name}
         {isActive && (
-          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-gradient-to-r from-cyan-400 to-violet-400" />
+          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-gradient-to-r from-violet-400 via-cyan-400 to-sky-400" />
         )}
       </>
     );
@@ -148,7 +154,7 @@ export default function Header() {
 
   return (
     <>
-      {/* ━━━ MAIN NAV BAR ━━━ Centered floating pill */}
+      {/* ━━━ MAIN NAV BAR ━━━ Centered floating pill with brand gradient accent */}
       <header
         className={`fixed left-1/2 -translate-x-1/2 z-[90] transition-all duration-500 ease-out ${
           scrolled ? 'top-3' : 'top-4'
@@ -159,17 +165,33 @@ export default function Header() {
         }`}
         style={{ willChange: 'opacity, transform' }}
       >
+        {/* Gradient glow behind navbar */}
+        <div className={`absolute -inset-[1px] rounded-2xl bg-gradient-to-r from-violet-500/30 via-cyan-500/20 to-sky-500/30 blur-sm transition-opacity duration-500 ${
+          scrolled ? 'opacity-60' : 'opacity-30'
+        }`} />
+
+        {/* Thin gradient border on top edge */}
+        <div className="absolute top-0 left-4 right-4 h-[1px] bg-gradient-to-r from-transparent via-violet-400/50 to-transparent rounded-full" />
+
         <nav
-          className={`flex items-center gap-1 px-2 py-1.5 rounded-2xl transition-all duration-500 ${
-            scrolled
-              ? 'bg-black/60 backdrop-blur-2xl border border-white/[0.08] shadow-2xl shadow-black/40'
-              : 'bg-white/[0.04] backdrop-blur-xl border border-white/[0.06] shadow-lg shadow-black/20'
+          className={`relative flex items-center gap-1 px-2 py-1.5 rounded-2xl transition-all duration-500 ${
+            isDark
+              ? scrolled
+                ? 'bg-gray-950/80 backdrop-blur-2xl border border-white/[0.08] shadow-2xl shadow-violet-950/30'
+                : 'bg-gray-950/50 backdrop-blur-xl border border-white/[0.06] shadow-lg shadow-purple-950/20'
+              : scrolled
+                ? 'bg-white/80 backdrop-blur-2xl border border-gray-200/60 shadow-xl shadow-gray-300/30'
+                : 'bg-white/60 backdrop-blur-xl border border-gray-200/40 shadow-lg shadow-gray-200/20'
           }`}
         >
-          {/* Logo */}
+          {/* Logo — gradient accent ring */}
           <Link
             href="/"
-            className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500/20 to-cyan-500/20 hover:from-violet-500/30 hover:to-cyan-500/30 transition-all duration-300 mr-1 group"
+            className={`relative flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-300 mr-1 group overflow-hidden ${
+              isDark
+                ? 'bg-gradient-to-br from-violet-500/20 via-purple-500/15 to-cyan-500/20 hover:from-violet-500/30 hover:to-cyan-500/30'
+                : 'bg-gradient-to-br from-violet-100 via-purple-50 to-cyan-100 hover:from-violet-200 hover:to-cyan-200'
+            }`}
           >
             <Image
               src="/images/logos/company-logo.png"
@@ -180,8 +202,12 @@ export default function Header() {
             />
           </Link>
 
-          {/* Divider */}
-          <div className="w-px h-5 bg-white/[0.08] mx-0.5" />
+          {/* Divider — gradient accent */}
+          <div className={`w-px h-5 mx-0.5 ${
+            isDark
+              ? 'bg-gradient-to-b from-transparent via-violet-400/20 to-transparent'
+              : 'bg-gradient-to-b from-transparent via-violet-300/30 to-transparent'
+          }`} />
 
           {/* Nav Links — hidden on mobile */}
           <div ref={navRef} className="hidden md:flex items-center gap-0.5 relative">
@@ -190,8 +216,12 @@ export default function Header() {
             ))}
           </div>
 
-          {/* Divider */}
-          <div className="hidden md:block w-px h-5 bg-white/[0.08] mx-0.5" />
+          {/* Divider — gradient accent */}
+          <div className={`hidden md:block w-px h-5 mx-0.5 ${
+            isDark
+              ? 'bg-gradient-to-b from-transparent via-cyan-400/20 to-transparent'
+              : 'bg-gradient-to-b from-transparent via-cyan-300/30 to-transparent'
+          }`} />
 
           {/* Auth — inline */}
           <div className="hidden md:flex items-center gap-1">
@@ -200,7 +230,11 @@ export default function Header() {
                 <>
                   <Link
                     href="/dashboard/overview"
-                    className="px-3 py-1.5 text-[13px] font-medium text-white/60 hover:text-white rounded-lg hover:bg-white/[0.06] transition-all duration-200"
+                    className={`px-3 py-1.5 text-[13px] font-medium rounded-lg transition-all duration-200 ${
+                      isDark
+                        ? 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
+                        : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
+                    }`}
                   >
                     Dashboard
                   </Link>
@@ -214,7 +248,7 @@ export default function Header() {
               ) : (
                   <Link
                     href="/auth/signup"
-                    className="px-3.5 py-1.5 text-[13px] font-semibold text-white whitespace-nowrap bg-gradient-to-r from-violet-500 to-cyan-500 rounded-lg hover:shadow-lg hover:shadow-violet-500/25 hover:scale-[1.02] transition-all duration-300"
+                    className="px-3.5 py-1.5 text-[13px] font-semibold text-white whitespace-nowrap bg-gradient-to-r from-violet-600 via-purple-500 to-cyan-500 rounded-lg hover:shadow-lg hover:shadow-violet-500/25 hover:scale-[1.02] transition-all duration-300"
                   >
                     Sign Up
                   </Link>
@@ -222,10 +256,14 @@ export default function Header() {
             )}
           </div>
 
-          {/* Theme Toggle */}
+          {/* Theme Toggle — branded */}
           <button
             onClick={toggleTheme}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/[0.08] transition-all duration-200 ml-0.5"
+            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300 ml-0.5 ${
+              isDark
+                ? 'text-violet-300/60 hover:text-cyan-300 hover:bg-violet-500/10'
+                : 'text-violet-400/60 hover:text-violet-600 hover:bg-violet-50'
+            }`}
             title={isDark ? 'Light Mode' : 'Dark Mode'}
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
@@ -243,7 +281,11 @@ export default function Header() {
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08] transition-all duration-200"
+            className={`md:hidden w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 ${
+              isDark
+                ? 'text-white/60 hover:text-white hover:bg-white/[0.08]'
+                : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
+            }`}
             aria-label="Toggle menu"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -262,19 +304,33 @@ export default function Header() {
         <>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[85] md:hidden"
+            className={`fixed inset-0 backdrop-blur-sm z-[85] md:hidden ${
+              isDark ? 'bg-black/60' : 'bg-gray-900/30'
+            }`}
             onClick={() => setMobileOpen(false)}
           />
 
           {/* Menu panel */}
           <div className="fixed top-20 left-4 right-4 z-[95] md:hidden">
-            <div className="bg-[#0d0d12]/95 backdrop-blur-2xl border border-white/[0.08] rounded-2xl shadow-2xl shadow-black/50 p-3 space-y-1">
+            {/* Gradient glow behind mobile menu */}
+            <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-br from-violet-500/20 via-purple-500/10 to-cyan-500/20 blur-sm" />
+
+            <div className={`relative backdrop-blur-2xl border rounded-2xl shadow-2xl p-3 space-y-1 ${
+              isDark
+                ? 'bg-gray-950/95 border-white/[0.08] shadow-purple-950/30'
+                : 'bg-white/95 border-gray-200/60 shadow-gray-300/30'
+            }`}>
+              {/* Top accent line */}
+              <div className="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-violet-400/40 to-transparent" />
+
               {navigation.map((item, idx) => (
                 <NavLink key={item.name} item={item} idx={idx} mobile />
               ))}
 
               {/* Divider */}
-              <div className="h-px bg-white/[0.06] my-2" />
+              <div className={`h-px my-2 ${
+                isDark ? 'bg-white/[0.06]' : 'bg-gray-200/80'
+              }`} />
 
               {/* Auth in mobile */}
               {!state.isLoading && (
@@ -282,7 +338,11 @@ export default function Header() {
                   <>
                     <Link
                       href="/dashboard/overview"
-                      className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/[0.05] transition-all"
+                      className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                        isDark
+                          ? 'text-gray-400 hover:text-white hover:bg-white/[0.05]'
+                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
+                      }`}
                       onClick={() => setMobileOpen(false)}
                     >
                       <span className="text-base">📋</span>
@@ -299,7 +359,7 @@ export default function Header() {
                 ) : (
                   <Link
                     href="/auth/signup"
-                    className="block text-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-500 to-cyan-500 hover:shadow-lg hover:shadow-violet-500/25 transition-all mt-1"
+                    className="block text-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 via-purple-500 to-cyan-500 hover:shadow-lg hover:shadow-violet-500/25 transition-all mt-1"
                     onClick={() => setMobileOpen(false)}
                   >
                     Sign Up
