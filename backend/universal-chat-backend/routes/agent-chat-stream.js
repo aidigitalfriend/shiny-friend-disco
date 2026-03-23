@@ -50,6 +50,10 @@ const CORE_TOOL_NAMES = new Set([
   'dev_docker',
   'dev_test',
   'dev_npm',
+  'dev_intelligence',
+  'dev_filesystem',
+  'dev_search',
+  'dev_debug',
   // Web & Frontend
   'web_scrape',
   'web_screenshot',
