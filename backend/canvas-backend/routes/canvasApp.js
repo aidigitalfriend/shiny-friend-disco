@@ -526,10 +526,85 @@ router.post('/workspace/databases', requireAuth, async (req, res) => {
 
 router.delete('/workspace/databases/:id', requireAuth, async (req, res) => {
     try {
-        await prisma.projectDatabase.deleteMany({ where: { id: req.params.id, userId: req.user.id } });
+        const db = await prisma.projectDatabase.findFirst({ where: { id: req.params.id, userId: req.user.id } });
+        if (db) {
+            // Drop the user's database schema
+            const schemaName = `canvas_db_${db.id.replace(/[^a-zA-Z0-9_]/g, '')}`;
+            try { await prisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schemaName}" CASCADE`); } catch { /* ignore */ }
+            await prisma.projectDatabase.deleteMany({ where: { id: req.params.id, userId: req.user.id } });
+        }
         res.json({ success: true });
     } catch {
         res.json({ success: true });
+    }
+});
+
+// Execute SQL query on a user's database
+router.post('/workspace/databases/query', requireAuth, async (req, res) => {
+    try {
+        const { databaseId, sql } = req.body;
+        if (!sql?.trim() || !databaseId) {
+            return res.status(400).json({ success: false, error: 'databaseId and sql are required' });
+        }
+
+        // Verify database belongs to user
+        const db = await prisma.projectDatabase.findFirst({
+            where: { id: databaseId, userId: req.user.id }
+        });
+        if (!db) return res.status(404).json({ success: false, error: 'Database not found' });
+
+        // Use a dedicated PostgreSQL schema per user database
+        const schemaName = `canvas_db_${databaseId.replace(/[^a-zA-Z0-9_]/g, '')}`;
+
+        // Ensure schema exists
+        await prisma.$executeRawUnsafe(`CREATE SCHEMA IF NOT EXISTS "${schemaName}"`);
+
+        const startTime = Date.now();
+        const trimmedSql = sql.trim();
+        const upperSql = trimmedSql.toUpperCase();
+
+        // Determine if it's a read or write query
+        const isReadQuery = upperSql.startsWith('SELECT') || upperSql.startsWith('WITH') ||
+            upperSql.startsWith('SHOW') || upperSql.startsWith('EXPLAIN') ||
+            upperSql.startsWith('TABLE');
+
+        let rows = [];
+        let columns = [];
+        let affectedRows = 0;
+
+        if (isReadQuery) {
+            rows = await prisma.$queryRawUnsafe(
+                `SET LOCAL search_path TO "${schemaName}", public; ${trimmedSql}`
+            );
+            // Prisma returns BigInt for some fields, convert to numbers
+            rows = JSON.parse(JSON.stringify(rows, (_, v) => typeof v === 'bigint' ? Number(v) : v));
+            columns = rows.length > 0 ? Object.keys(rows[0]) : [];
+        } else {
+            // For DDL/DML, use $executeRawUnsafe within search_path
+            await prisma.$executeRawUnsafe(`SET LOCAL search_path TO "${schemaName}", public`);
+            const result = await prisma.$executeRawUnsafe(trimmedSql);
+            affectedRows = typeof result === 'number' ? result : 0;
+
+            // Update table count after DDL changes
+            if (upperSql.startsWith('CREATE') || upperSql.startsWith('DROP') || upperSql.startsWith('ALTER')) {
+                try {
+                    const tables = await prisma.$queryRawUnsafe(
+                        `SELECT count(*)::int as cnt FROM information_schema.tables WHERE table_schema = '${schemaName}'`
+                    );
+                    const count = tables[0]?.cnt || 0;
+                    await prisma.projectDatabase.update({
+                        where: { id: databaseId },
+                        data: { tables: count },
+                    });
+                } catch { /* ignore */ }
+            }
+        }
+
+        const executionTime = `${Date.now() - startTime}ms`;
+        res.json({ success: true, rows, columns, executionTime, rowCount: rows.length, affectedRows });
+    } catch (error) {
+        console.error('[Database] Query error:', error.message);
+        res.json({ success: false, error: error.message, rows: [] });
     }
 });
 
@@ -1565,6 +1640,32 @@ router.get('/project/list', requireAuth, async (req, res) => {
         res.json({ success: true, projects });
     } catch {
         res.json({ success: true, projects: [] });
+    }
+});
+
+router.post('/project/create', requireAuth, async (req, res) => {
+    try {
+        const { name, description, sourceApp: sa, language, framework } = req.body;
+        if (!name?.trim()) return res.status(400).json({ success: false, error: 'Project name is required' });
+
+        const baseSlug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const slug = `${baseSlug}-${Date.now().toString(36)}`;
+
+        const project = await prisma.project.create({
+            data: {
+                name: name.trim(),
+                slug,
+                description: description?.trim() || null,
+                sourceApp: sa || APP_ID,
+                language: language || 'html',
+                framework: framework || null,
+                userId: req.user.id,
+            },
+        });
+        res.json({ success: true, project });
+    } catch (error) {
+        console.error('[Project] Create error:', error.message);
+        res.status(500).json({ success: false, error: 'Failed to create project' });
     }
 });
 

@@ -2977,6 +2977,8 @@ const App: React.FC = () => {
                 {/* AI Analysis Panel */}
                 {activePanel === 'ai' && (
                   <AIPanel
+                    code={editorBridge.activeFile ? (editorBridge.files.get(editorBridge.activeFile) || '') : (currentApp?.code || '')}
+                    language={currentApp?.language || editorBridge.activeFile?.split('.').pop() || 'html'}
                     onClose={() => setActivePanel(null)}
                     onPreviewContent={setPreviewContent}
                   />
@@ -2992,7 +2994,14 @@ const App: React.FC = () => {
 
                 {/* Build Panel */}
                 {activePanel === 'build' && (
-                  <BuildPanel onClose={() => setActivePanel(null)} onPreviewContent={setPreviewContent} />
+                  <BuildPanel
+                    code={currentApp?.code || ''}
+                    language={currentApp?.language || 'html'}
+                    files={Object.fromEntries(editorBridge.files)}
+                    appName={currentApp?.name || 'App'}
+                    onClose={() => setActivePanel(null)}
+                    onPreviewContent={setPreviewContent}
+                  />
                 )}
 
                 {/* Database Panel */}
