@@ -2092,3 +2092,84 @@ model DeviceLocationPing {
   @@index([timestamp])
   @@map("device_location_pings")
 }
+
+// ============================================
+// REWARDS & POINTS SYSTEM
+// ============================================
+
+model UserPoints {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  totalPoints     Int      @default(0)
+  availablePoints Int      @default(0)
+  lifetimePoints  Int      @default(0)
+  level           Int      @default(1)
+  levelName       String   @default("Bronze")
+  referralCode    String   @unique
+  referredBy      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  transactions    PointTransaction[]
+  redemptions     RewardRedemption[]
+  referralsMade   Referral[] @relation("ReferrerReferrals")
+  referralReceived Referral? @relation("ReferredReferral")
+
+  @@index([userId])
+  @@index([referralCode])
+  @@map("user_points")
+}
+
+model PointTransaction {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String   // earned, spent, bonus, referral, refund
+  category    String   // signup, subscription, tool_usage, lab_experiment, referral, daily_login, streak, message, redemption
+  points      Int      // positive = earned, negative = spent
+  description String
+  metadata    Json?    @default("{}")
+  createdAt   DateTime @default(now())
+
+  userPoints  UserPoints @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([category])
+  @@index([createdAt])
+  @@map("point_transactions")
+}
+
+model Referral {
+  id              String   @id @default(cuid())
+  referrerId      String
+  referredUserId  String   @unique
+  status          String   @default("pending") // pending, completed, rewarded
+  referrerPoints  Int      @default(0)
+  referredPoints  Int      @default(0)
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+
+  referrer        UserPoints @relation("ReferrerReferrals", fields: [referrerId], references: [userId], onDelete: Cascade)
+  referred        UserPoints @relation("ReferredReferral", fields: [referredUserId], references: [userId], onDelete: Cascade)
+
+  @@index([referrerId])
+  @@index([referredUserId])
+  @@map("referrals")
+}
+
+model RewardRedemption {
+  id          String   @id @default(cuid())
+  userId      String
+  rewardId    String
+  rewardName  String
+  pointsCost  Int
+  status      String   @default("completed") // completed, pending, cancelled
+  code        String   @unique
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+
+  userPoints  UserPoints @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([code])
+  @@map("reward_redemptions")
+}
