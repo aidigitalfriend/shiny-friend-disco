@@ -2325,15 +2325,10 @@ const App: React.FC = () => {
           }`}
         >
           <div className={`${FULLSCREEN_TABS.has(sidebarTab) ? 'w-full' : 'w-[320px]'} h-full flex flex-col`}>
-            {/* Panel Header */}
+            {/* Panel Header — hidden for chat tab (ChatBox has its own) */}
+            {sidebarTab !== 'chat' && (
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.06] shrink-0">
               <div className="flex items-center gap-2">
-                {sidebarTab === 'chat' && chatMode === 'agent' && (
-                  <Bot className="w-3.5 h-3.5 text-violet-400" />
-                )}
-                {sidebarTab === 'chat' && chatMode === 'chat' && (
-                  <MessageSquare className="w-3.5 h-3.5 text-violet-400" />
-                )}
                 {sidebarTab === 'files' && (
                   <FolderTree className="w-3.5 h-3.5 text-violet-400" />
                 )}
@@ -2386,24 +2381,8 @@ const App: React.FC = () => {
                   <Receipt className="w-3.5 h-3.5 text-violet-400" />
                 )}
                 <span className="text-xs font-semibold text-gray-200 capitalize">
-                  {sidebarTab === 'chat' ? (chatMode === 'agent' ? 'Agent' : 'Chat') : sidebarTab === 'quickstart' ? 'Quick Start' : sidebarTab === 'database' ? 'Database' : sidebarTab === 'deps' ? 'Dependencies' : sidebarTab === 'env' ? 'Environment' : sidebarTab === 'ai' ? 'AI Tools' : sidebarTab}
+                  {sidebarTab === 'quickstart' ? 'Quick Start' : sidebarTab === 'database' ? 'Database' : sidebarTab === 'deps' ? 'Dependencies' : sidebarTab === 'env' ? 'Environment' : sidebarTab === 'ai' ? 'AI Tools' : sidebarTab}
                 </span>
-                {sidebarTab === 'chat' && (
-                  <div className="flex items-center ml-2 bg-white/[0.04] rounded-md p-0.5">
-                    <button
-                      onClick={() => setChatMode('agent')}
-                      className={`px-2 py-0.5 rounded text-[10px] font-medium transition-all ${chatMode === 'agent' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
-                    >
-                      Agent
-                    </button>
-                    <button
-                      onClick={() => setChatMode('chat')}
-                      className={`px-2 py-0.5 rounded text-[10px] font-medium transition-all ${chatMode === 'chat' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
-                    >
-                      Chat
-                    </button>
-                  </div>
-                )}
               </div>
               <div className="flex items-center gap-1">
                 <button
@@ -2415,6 +2394,7 @@ const App: React.FC = () => {
                 </button>
               </div>
             </div>
+            )}
 
             {/* Panel Content */}
             <div className="flex-1 overflow-hidden flex flex-col">
@@ -2431,6 +2411,7 @@ const App: React.FC = () => {
                     streamingText={chatMode === 'agent' ? chatStreamingText : undefined}
                     fileOperations={chatMode === 'agent' ? streamingFileOps : undefined}
                     onNewChat={handleNewChat}
+                    onShowHistory={() => { setSidebarTab('history'); }}
                     onStopGeneration={handleStopGeneration}
                     chatMode={chatMode}
                     onChatModeChange={setChatMode}
