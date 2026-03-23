@@ -4,7 +4,8 @@
  * Falls back gracefully when E2B_API_KEY is not configured.
  */
 
-import { CodeInterpreter } from '@e2b/code-interpreter';
+import e2bPkg from '@e2b/code-interpreter';
+const { CodeInterpreter } = e2bPkg;
 
 const E2B_API_KEY = process.env.E2B_API_KEY;
 const activeSandboxes = new Map(); // pluginId -> { sandbox, executionCount, loadedAt }
