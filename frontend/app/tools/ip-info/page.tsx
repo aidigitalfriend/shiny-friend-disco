@@ -233,11 +233,11 @@ export default function IPInfoPage() {
       
       setError(null);
       
-      const url = targetIP 
-        ? `/api/ipinfo?ip=${encodeURIComponent(targetIP)}`
-        : `/api/ipinfo`;
-      
-      const response = await fetch(url);
+      const response = await fetch('/api/tools/ip-info', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ip: targetIP || '' }),
+      });
       
       if (!response.ok) {
         const errorText = await response.text();

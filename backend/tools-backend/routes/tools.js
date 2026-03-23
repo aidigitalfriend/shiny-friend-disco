@@ -2196,4 +2196,98 @@ router.post('/dns-health', async (req, res) => {
   }
 });
 
+// ============================================
+// IP INFO / GEOLOCATION (was previously a Next.js API route)
+// ============================================
+
+router.post('/ip-info', async (req, res) => {
+  try {
+    const { ip } = req.body;
+
+    // Use provided IP or detect from request headers
+    const forwardedFor = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || '';
+    const realIP = req.headers['x-real-ip'] || '';
+    const targetIP = (ip && typeof ip === 'string' ? ip.trim() : '') || forwardedFor || realIP || '';
+
+    // Primary: ip-api.com (free, no key needed)
+    const ipApiFields = 'status,message,query,reverse,country,regionName,city,zip,lat,lon,timezone,isp,org,as,asname,mobile,proxy,hosting';
+    const ipApiUrl = `http://ip-api.com/json/${encodeURIComponent(targetIP || '')}?fields=${ipApiFields}`;
+
+    let raw = null;
+    let source = 'ip-api.com';
+
+    try {
+      const response = await fetch(ipApiUrl, { headers: { Accept: 'application/json' } });
+      raw = await response.json();
+      if (!response.ok || raw?.status === 'fail') {
+        throw new Error(raw?.message || 'ip-api.com lookup failed');
+      }
+    } catch (err) {
+      // Fallback: ipapi.co
+      const ipapiUrl = `https://ipapi.co/${encodeURIComponent(targetIP || '')}/json/`;
+      const response2 = await fetch(ipapiUrl, { headers: { Accept: 'application/json' } });
+      const json2 = await response2.json();
+      if (!response2.ok || json2?.error) {
+        return res.status(502).json({ success: false, error: json2?.reason || 'IP lookup failed' });
+      }
+      raw = json2;
+      source = 'ipapi.co';
+    }
+
+    const isIpApi = source === 'ip-api.com';
+    const detectedIP = isIpApi ? raw.query || '' : raw.ip || '';
+    const city = isIpApi ? raw.city : raw.city;
+    const region = isIpApi ? raw.regionName : raw.region || raw.region_code;
+    const country = isIpApi ? raw.country : raw.country_name || raw.country;
+    const postal = isIpApi ? raw.zip : raw.postal;
+    const timezone = isIpApi ? raw.timezone : raw.timezone;
+    const lat = isIpApi ? raw.lat : raw.latitude;
+    const lon = isIpApi ? raw.lon : raw.longitude;
+    const isp = isIpApi ? raw.isp : raw.org;
+    const org = isIpApi ? raw.org : raw.org;
+    const asFull = isIpApi ? raw.as : raw.asn || '';
+    const asName = isIpApi ? raw.asname : raw.asn_name || '';
+    const reverse = isIpApi ? raw.reverse : raw.hostname || '';
+    const proxy = isIpApi ? !!raw.proxy : !!raw.proxy;
+    const hosting = isIpApi ? !!raw.hosting : raw.hosting === true || /cloud|hosting|datacenter/i.test(org || isp || '');
+
+    let asn = '';
+    if (asFull) {
+      const m = String(asFull).match(/AS\d+/i);
+      asn = m ? m[0].toUpperCase() : String(asFull);
+    }
+
+    const data = {
+      ip: detectedIP,
+      location: {
+        city, region, country,
+        coordinates: lat && lon ? { lat, lng: lon } : undefined,
+        postal, timezone,
+      },
+      network: {
+        isp, organization: org, asn, asnName: asName,
+        domain: reverse ? reverse.split('.').slice(-2).join('.') : undefined,
+        type: hosting ? 'hosting' : proxy ? 'proxy' : 'residential',
+      },
+      security: {
+        isVPN: proxy && !hosting,
+        isProxy: proxy,
+        isTor: false,
+        isHosting: hosting,
+        threat: proxy || hosting ? 'medium' : 'low',
+      },
+      metadata: {
+        hostname: reverse || undefined,
+        lastUpdated: new Date().toISOString(),
+        source,
+      },
+    };
+
+    res.json({ success: true, data, raw });
+  } catch (error) {
+    console.error('IP info error:', error);
+    res.status(500).json({ success: false, error: error.message || 'IP lookup failed' });
+  }
+});
+
 export default router;
