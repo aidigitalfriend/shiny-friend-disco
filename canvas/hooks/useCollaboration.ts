@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_URL || '';
+
 export interface Collaborator {
   id: string;
   name: string;
@@ -29,22 +31,83 @@ export function useCollaboration(options: CollaborationOptions): CollaborationRe
   const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
   const [isConnected, setIsConnected] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
+  const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Connect to collaboration WebSocket when enabled
   useEffect(() => {
     if (!options.enabled || !options.projectSlug) {
       setIsConnected(false);
       return;
     }
 
-    // Collaboration is a premium feature - stub for now
-    // In production, this would connect to a WebSocket server
-    const connectTimeout = setTimeout(() => {
-      setIsConnected(false); // No server yet, stay disconnected gracefully
-    }, 100);
+    const connect = () => {
+      // Build WebSocket URL from API base
+      const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      let wsHost: string;
+      if (API_BASE && API_BASE.startsWith('http')) {
+        wsHost = API_BASE.replace(/^https?:\/\//, '');
+      } else {
+        wsHost = window.location.host;
+      }
+      const wsUrl = `${wsProtocol}//${wsHost}/ws/collab`;
+
+      const ws = new WebSocket(wsUrl);
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        setIsConnected(true);
+        // Join the room
+        ws.send(JSON.stringify({
+          type: 'join',
+          projectSlug: options.projectSlug,
+          userId: crypto.randomUUID(),
+          userName: options.userName,
+        }));
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+
+          if (msg.type === 'collaborators') {
+            setCollaborators(msg.collaborators.map((c: any) => ({
+              id: c.id, name: c.name, color: c.color, cursor: c.cursor,
+            })));
+          } else if (msg.type === 'join') {
+            const newCollab: Collaborator = { id: msg.id, name: msg.name, color: msg.color };
+            setCollaborators(prev => [...prev.filter(c => c.id !== msg.id), newCollab]);
+            options.onCollaboratorJoin?.(newCollab);
+          } else if (msg.type === 'leave') {
+            setCollaborators(prev => {
+              const leaving = prev.find(c => c.id === msg.id);
+              if (leaving) options.onCollaboratorLeave?.(leaving);
+              return prev.filter(c => c.id !== msg.id);
+            });
+          } else if (msg.type === 'cursor') {
+            setCollaborators(prev => prev.map(c =>
+              c.id === msg.id ? { ...c, cursor: { file: msg.file, line: msg.line, column: msg.column } } : c
+            ));
+          } else if (msg.type === 'file-change') {
+            options.onSync?.();
+          }
+        } catch { /* ignore parse errors */ }
+      };
+
+      ws.onclose = () => {
+        setIsConnected(false);
+        setCollaborators([]);
+        // Reconnect after 3s
+        reconnectTimer.current = setTimeout(connect, 3000);
+      };
+
+      ws.onerror = () => {
+        ws.close();
+      };
+    };
+
+    connect();
 
     return () => {
-      clearTimeout(connectTimeout);
+      if (reconnectTimer.current) clearTimeout(reconnectTimer.current);
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
@@ -54,12 +117,16 @@ export function useCollaboration(options: CollaborationOptions): CollaborationRe
     };
   }, [options.enabled, options.projectSlug]);
 
-  const sendCursorUpdate = useCallback((_file: string, _line: number, _column: number) => {
-    // Stub - send cursor position to collaborators
+  const sendCursorUpdate = useCallback((file: string, line: number, column: number) => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'cursor', file, line, column }));
+    }
   }, []);
 
-  const sendFileChange = useCallback((_path: string, _content: string) => {
-    // Stub - broadcast file changes to collaborators
+  const sendFileChange = useCallback((path: string, content: string) => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'file-change', path, content }));
+    }
   }, []);
 
   return {

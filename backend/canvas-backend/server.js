@@ -538,9 +538,87 @@ app.get('/api/status', (req, res) => {
 });
 
 // ============================================================================
-// START SERVER
+// START SERVER + COLLABORATION WEBSOCKET
 // ============================================================================
 
-app.listen(PORT, () => {
+import { WebSocketServer } from 'ws';
+
+const server = app.listen(PORT, () => {
   console.log(`🚀 Canvas Build Backend running on port ${PORT}`);
 });
+
+// Collaboration WebSocket server on /ws/collab
+const wss = new WebSocketServer({ server, path: '/ws/collab' });
+
+// Room management: projectSlug -> Set<{ ws, userId, userName, color, cursor }>
+const collabRooms = new Map();
+const COLORS = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9'];
+
+wss.on('connection', (ws, req) => {
+  let currentRoom = null;
+  let userInfo = null;
+
+  ws.on('message', (raw) => {
+    try {
+      const msg = JSON.parse(raw);
+
+      if (msg.type === 'join') {
+        const { projectSlug, userId, userName } = msg;
+        if (!projectSlug || !userId) return;
+
+        currentRoom = projectSlug;
+        if (!collabRooms.has(currentRoom)) collabRooms.set(currentRoom, new Set());
+        const room = collabRooms.get(currentRoom);
+
+        userInfo = {
+          ws, userId, userName: userName || 'Anonymous',
+          color: COLORS[room.size % COLORS.length],
+          cursor: null,
+        };
+        room.add(userInfo);
+
+        // Send current collaborators list to the new joiner
+        const collaborators = [...room].filter(u => u !== userInfo).map(u => ({
+          id: u.userId, name: u.userName, color: u.color, cursor: u.cursor,
+        }));
+        ws.send(JSON.stringify({ type: 'collaborators', collaborators }));
+
+        // Broadcast join to others
+        broadcast(currentRoom, { type: 'join', id: userId, name: userName, color: userInfo.color }, ws);
+      }
+
+      else if (msg.type === 'cursor' && currentRoom && userInfo) {
+        userInfo.cursor = { file: msg.file, line: msg.line, column: msg.column };
+        broadcast(currentRoom, { type: 'cursor', id: userInfo.userId, name: userInfo.userName, color: userInfo.color, file: msg.file, line: msg.line, column: msg.column }, ws);
+      }
+
+      else if (msg.type === 'file-change' && currentRoom && userInfo) {
+        broadcast(currentRoom, { type: 'file-change', id: userInfo.userId, path: msg.path, content: msg.content }, ws);
+      }
+    } catch (err) {
+      console.error('[Collab WS] Message parse error:', err.message);
+    }
+  });
+
+  ws.on('close', () => {
+    if (currentRoom && userInfo) {
+      const room = collabRooms.get(currentRoom);
+      if (room) {
+        room.delete(userInfo);
+        if (room.size === 0) collabRooms.delete(currentRoom);
+        else broadcast(currentRoom, { type: 'leave', id: userInfo.userId }, null);
+      }
+    }
+  });
+});
+
+function broadcast(roomSlug, message, excludeWs) {
+  const room = collabRooms.get(roomSlug);
+  if (!room) return;
+  const data = JSON.stringify(message);
+  for (const member of room) {
+    if (member.ws !== excludeWs && member.ws.readyState === 1) {
+      member.ws.send(data);
+    }
+  }
+}

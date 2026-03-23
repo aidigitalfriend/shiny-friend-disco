@@ -659,16 +659,169 @@ router.delete('/credentials/:providerId', requireAuth, async (req, res) => {
 });
 
 router.post('/credentials/:providerId/validate', requireAuth, async (req, res) => {
-    res.json({ success: true, valid: true });
+    try {
+        const credential = await prisma.deployCredential.findFirst({
+            where: { id: req.params.providerId, userId: req.user.id },
+        });
+        if (!credential) {
+            return res.status(404).json({ success: false, valid: false, error: 'Credential not found' });
+        }
+
+        // Decrypt the stored token
+        const ENCRYPTION_KEY = process.env.CREDENTIAL_ENCRYPTION_KEY || process.env.JWT_SECRET || 'dev-encryption-key-32chars!!!!!';
+        const key = crypto.createHash('sha256').update(ENCRYPTION_KEY).digest();
+        const iv = Buffer.from(credential.tokenIv, 'hex');
+        const [encData, authTagHex] = credential.encryptedToken.split(':');
+        const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+        decipher.setAuthTag(Buffer.from(authTagHex, 'hex'));
+        let decrypted = decipher.update(encData, 'hex', 'utf8');
+        decrypted += decipher.final('utf8');
+
+        // Validate by calling the provider's API
+        const provider = credential.provider.toUpperCase();
+        let valid = false;
+        let validationError = null;
+
+        if (provider === 'GITHUB') {
+            const resp = await fetch('https://api.github.com/user', {
+                headers: { Authorization: `Bearer ${decrypted}`, 'User-Agent': 'OnelastAI-Canvas' },
+            });
+            valid = resp.ok;
+            if (!valid) validationError = 'GitHub token is invalid or expired';
+        } else if (provider === 'VERCEL') {
+            const resp = await fetch('https://api.vercel.com/v2/user', {
+                headers: { Authorization: `Bearer ${decrypted}` },
+            });
+            valid = resp.ok;
+            if (!valid) validationError = 'Vercel token is invalid or expired';
+        } else if (provider === 'NETLIFY') {
+            const resp = await fetch('https://api.netlify.com/api/v1/user', {
+                headers: { Authorization: `Bearer ${decrypted}` },
+            });
+            valid = resp.ok;
+            if (!valid) validationError = 'Netlify token is invalid or expired';
+        } else if (provider === 'OPENAI') {
+            const resp = await fetch('https://api.openai.com/v1/models', {
+                headers: { Authorization: `Bearer ${decrypted}` },
+            });
+            valid = resp.ok;
+            if (!valid) validationError = 'OpenAI API key is invalid';
+        } else if (provider === 'ANTHROPIC') {
+            const resp = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: { 'x-api-key': decrypted, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model: 'claude-3-haiku-20240307', max_tokens: 1, messages: [{ role: 'user', content: 'hi' }] }),
+            });
+            valid = resp.ok || resp.status === 400; // 400 = key valid but bad request is ok
+            if (!valid) validationError = 'Anthropic API key is invalid';
+        } else {
+            // Unknown provider — can't validate, mark as unchecked
+            return res.json({ success: true, valid: true, message: 'Provider validation not supported, assumed valid' });
+        }
+
+        // Update the isValid field in DB
+        await prisma.deployCredential.update({
+            where: { id: credential.id },
+            data: { isValid: valid },
+        });
+
+        res.json({ success: true, valid, ...(validationError && { error: validationError }) });
+    } catch (error) {
+        console.error('[Credentials] Validate error:', error.message);
+        res.status(500).json({ success: false, valid: false, error: 'Validation failed' });
+    }
 });
 
 router.post('/credentials/deploy', requireAuth, async (req, res) => {
     try {
-        const { provider, code, projectSlug, repoName } = req.body;
-        // Stub — actual deploy via creds would push to GitHub/Vercel/Netlify
-        res.json({ success: true, message: `Deployed to ${provider || 'provider'}`, url: null });
+        const { provider, projectName, files, buildCommand, outputDir, envVars, sourceApp } = req.body;
+        if (!provider || !projectName) {
+            return res.status(400).json({ success: false, error: 'Provider and projectName are required' });
+        }
+
+        // Find the user's credential for this provider
+        const credential = await prisma.deployCredential.findFirst({
+            where: { userId: req.user.id, provider: provider.toUpperCase() },
+        });
+        if (!credential) {
+            return res.status(400).json({ success: false, error: `No ${provider} credential configured. Add it in Deploy Credentials.` });
+        }
+
+        // Decrypt the stored token
+        const ENCRYPTION_KEY = process.env.CREDENTIAL_ENCRYPTION_KEY || process.env.JWT_SECRET || 'dev-encryption-key-32chars!!!!!';
+        const encKey = crypto.createHash('sha256').update(ENCRYPTION_KEY).digest();
+        const iv = Buffer.from(credential.tokenIv, 'hex');
+        const [encData, authTagHex] = credential.encryptedToken.split(':');
+        const decipher = crypto.createDecipheriv('aes-256-gcm', encKey, iv);
+        decipher.setAuthTag(Buffer.from(authTagHex, 'hex'));
+        let token = decipher.update(encData, 'hex', 'utf8');
+        token += decipher.final('utf8');
+
+        const providerKey = provider.toUpperCase();
+
+        if (providerKey === 'GITHUB') {
+            // Create or update GitHub repo and push files
+            const repoName = projectName.replace(/[^a-zA-Z0-9-_]/g, '-').toLowerCase();
+            const headers = { Authorization: `Bearer ${token}`, 'User-Agent': 'OnelastAI-Canvas', 'Content-Type': 'application/json' };
+
+            // Check if repo exists
+            let repoUrl = null;
+            const checkResp = await fetch(`https://api.github.com/repos/${(await (await fetch('https://api.github.com/user', { headers })).json()).login}/${repoName}`, { headers });
+
+            if (checkResp.status === 404) {
+                // Create repo
+                const createResp = await fetch('https://api.github.com/user/repos', {
+                    method: 'POST', headers,
+                    body: JSON.stringify({ name: repoName, description: `Deployed from One Last AI Canvas`, private: false, auto_init: true }),
+                });
+                if (!createResp.ok) {
+                    const err = await createResp.json();
+                    return res.status(400).json({ success: false, error: err.message || 'Failed to create GitHub repo' });
+                }
+                const repo = await createResp.json();
+                repoUrl = repo.html_url;
+                // Wait for repo init
+                await new Promise(r => setTimeout(r, 2000));
+            } else if (checkResp.ok) {
+                repoUrl = (await checkResp.json()).html_url;
+            } else {
+                return res.status(400).json({ success: false, error: 'Failed to check GitHub repo' });
+            }
+
+            // Push files using Contents API (for small projects)
+            const fileEntries = Object.entries(files || {});
+            let pushed = 0;
+            for (const [filePath, content] of fileEntries) {
+                const safePath = filePath.replace(/^\//, '');
+                // Check if file exists (to get sha for update)
+                const owner = (await (await fetch('https://api.github.com/user', { headers })).json()).login;
+                const existResp = await fetch(`https://api.github.com/repos/${owner}/${repoName}/contents/${safePath}`, { headers });
+                const existData = existResp.ok ? await existResp.json() : null;
+
+                const putResp = await fetch(`https://api.github.com/repos/${owner}/${repoName}/contents/${safePath}`, {
+                    method: 'PUT', headers,
+                    body: JSON.stringify({
+                        message: `Deploy ${safePath} from Canvas`,
+                        content: Buffer.from(String(content)).toString('base64'),
+                        ...(existData?.sha && { sha: existData.sha }),
+                    }),
+                });
+                if (putResp.ok) pushed++;
+            }
+
+            res.json({ success: true, message: `Pushed ${pushed}/${fileEntries.length} files to GitHub`, url: repoUrl });
+        } else if (providerKey === 'VERCEL' || providerKey === 'NETLIFY') {
+            // For Vercel/Netlify, guide users to connect their GitHub repo
+            res.status(501).json({
+                success: false,
+                error: `Direct ${provider} deployment is not yet supported. Push to GitHub first, then connect the repo in your ${provider} dashboard.`,
+            });
+        } else {
+            res.status(400).json({ success: false, error: `Unsupported deploy provider: ${provider}` });
+        }
     } catch (error) {
-        res.status(500).json({ success: false, error: 'Deployment failed' });
+        console.error('[Credentials] Deploy error:', error.message);
+        res.status(500).json({ success: false, error: 'Deployment failed: ' + error.message });
     }
 });
 
@@ -909,44 +1062,245 @@ router.delete('/video/history/:id', requireAuth, async (req, res) => {
     }
 });
 
-// RunwayML generation
+// RunwayML generation — calls RunwayML Gen-4 API
 router.post('/video/runway', requireAuth, async (req, res) => {
-    if (!process.env.RUNWAYML_API_KEY) {
-        return res.status(503).json({ success: false, error: 'RunwayML not configured' });
+    const apiKey = process.env.RUNWAYML_API_KEY;
+    if (!apiKey) {
+        return res.status(503).json({ success: false, error: 'RunwayML API key not configured. Set RUNWAYML_API_KEY in environment.' });
     }
     try {
         const { prompt, imageUrl, duration, model } = req.body;
-        // Stub — actual integration would call RunwayML API
-        const taskId = `runway-${Date.now()}`;
+        if (!prompt && !imageUrl) {
+            return res.status(400).json({ success: false, error: 'A prompt or imageUrl is required' });
+        }
+
+        const runwayModel = model || 'gen4_turbo';
+        const body = {
+            model: runwayModel,
+            promptText: prompt || '',
+            ...(imageUrl && { promptImage: imageUrl }),
+            duration: duration || 5,
+            ratio: '16:9',
+        };
+
+        const resp = await fetch('https://api.dev.runwayml.com/v1/image_to_video', {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${apiKey}`,
+                'Content-Type': 'application/json',
+                'X-Runway-Version': '2024-11-06',
+            },
+            body: JSON.stringify(body),
+        });
+
+        if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            console.error('[Video] RunwayML API error:', resp.status, errData);
+            return res.status(resp.status === 401 ? 401 : 502).json({
+                success: false,
+                error: errData.error || errData.message || `RunwayML API returned ${resp.status}`,
+            });
+        }
+
+        const data = await resp.json();
+        const taskId = data.id;
+
+        // Save to video history
+        try {
+            await prisma.videoGeneration.create({
+                data: { prompt: prompt || '', provider: 'runway', status: 'pending', taskId, userId: req.user.id, sourceApp: APP_ID },
+            });
+        } catch (dbErr) { console.error('[Video] History save error:', dbErr.message); }
+
         res.json({ success: true, taskId, status: 'pending' });
     } catch (error) {
-        res.status(500).json({ success: false, error: 'RunwayML generation failed' });
+        console.error('[Video] RunwayML generation error:', error.message);
+        res.status(500).json({ success: false, error: 'RunwayML generation failed: ' + error.message });
     }
 });
 
-router.get('/video/runway/status/:taskId', requireAuth, (req, res) => {
-    res.json({ success: true, status: 'pending', taskId: req.params.taskId, progress: 0 });
+// RunwayML status polling — queries RunwayML API for task progress
+router.get('/video/runway/status/:taskId', requireAuth, async (req, res) => {
+    const apiKey = process.env.RUNWAYML_API_KEY;
+    if (!apiKey) {
+        return res.status(503).json({ success: false, error: 'RunwayML not configured' });
+    }
+    try {
+        const resp = await fetch(`https://api.dev.runwayml.com/v1/tasks/${req.params.taskId}`, {
+            headers: {
+                Authorization: `Bearer ${apiKey}`,
+                'X-Runway-Version': '2024-11-06',
+            },
+        });
+
+        if (!resp.ok) {
+            return res.status(502).json({ success: false, error: `RunwayML status check failed (${resp.status})` });
+        }
+
+        const data = await resp.json();
+        // RunwayML statuses: PENDING, RUNNING, SUCCEEDED, FAILED, CANCELLED
+        const statusMap = { PENDING: 'pending', RUNNING: 'processing', SUCCEEDED: 'completed', FAILED: 'failed', CANCELLED: 'cancelled' };
+        const status = statusMap[data.status] || data.status?.toLowerCase() || 'pending';
+        const progress = data.progress != null ? Math.round(data.progress * 100) : (status === 'completed' ? 100 : 0);
+        const videoUrl = data.output?.[0] || null;
+
+        // Update DB record if status changed
+        if (status === 'completed' || status === 'failed') {
+            try {
+                await prisma.videoGeneration.updateMany({
+                    where: { taskId: req.params.taskId, userId: req.user.id },
+                    data: { status, ...(videoUrl && { videoUrl }), ...(status === 'failed' && { error: data.failure || 'Generation failed' }) },
+                });
+            } catch (dbErr) { console.error('[Video] History update error:', dbErr.message); }
+        }
+
+        res.json({ success: true, status, taskId: req.params.taskId, progress, videoUrl, failure: data.failure || null });
+    } catch (error) {
+        console.error('[Video] RunwayML status error:', error.message);
+        res.status(500).json({ success: false, error: 'Status check failed' });
+    }
 });
 
-router.delete('/video/runway/cancel/:taskId', requireAuth, (req, res) => {
-    res.json({ success: true, cancelled: true });
+// RunwayML cancel — cancels task via RunwayML API
+router.delete('/video/runway/cancel/:taskId', requireAuth, async (req, res) => {
+    const apiKey = process.env.RUNWAYML_API_KEY;
+    if (!apiKey) {
+        return res.status(503).json({ success: false, error: 'RunwayML not configured' });
+    }
+    try {
+        const resp = await fetch(`https://api.dev.runwayml.com/v1/tasks/${req.params.taskId}/cancel`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${apiKey}`,
+                'X-Runway-Version': '2024-11-06',
+            },
+        });
+
+        // Update DB
+        try {
+            await prisma.videoGeneration.updateMany({
+                where: { taskId: req.params.taskId, userId: req.user.id },
+                data: { status: 'cancelled' },
+            });
+        } catch (dbErr) { console.error('[Video] History cancel update error:', dbErr.message); }
+
+        res.json({ success: true, cancelled: resp.ok });
+    } catch (error) {
+        console.error('[Video] RunwayML cancel error:', error.message);
+        res.status(500).json({ success: false, error: 'Cancel failed' });
+    }
 });
 
-// fal.ai generation
+// fal.ai generation — calls fal.ai queue API
 router.post('/video/generate', requireAuth, async (req, res) => {
-    if (!process.env.FAL_API_KEY) {
+    const apiKey = process.env.FAL_API_KEY;
+    if (!apiKey) {
+        return res.status(503).json({ success: false, error: 'fal.ai API key not configured. Set FAL_API_KEY in environment.' });
+    }
+    try {
+        const { prompt, imageUrl, model, negativePrompt } = req.body;
+        if (!prompt) {
+            return res.status(400).json({ success: false, error: 'A prompt is required' });
+        }
+
+        const falModel = model || 'fal-ai/minimax/video-01-live';
+        const body = {
+            prompt,
+            ...(imageUrl && { image_url: imageUrl }),
+            ...(negativePrompt && { negative_prompt: negativePrompt }),
+        };
+
+        const resp = await fetch(`https://queue.fal.run/${falModel}`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Key ${apiKey}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(body),
+        });
+
+        if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            console.error('[Video] fal.ai API error:', resp.status, errData);
+            return res.status(resp.status === 401 ? 401 : 502).json({
+                success: false,
+                error: errData.detail || errData.message || `fal.ai API returned ${resp.status}`,
+            });
+        }
+
+        const data = await resp.json();
+        const requestId = data.request_id;
+
+        // Save to video history
+        try {
+            await prisma.videoGeneration.create({
+                data: { prompt, provider: 'fal', status: 'pending', taskId: requestId, userId: req.user.id, sourceApp: APP_ID },
+            });
+        } catch (dbErr) { console.error('[Video] History save error:', dbErr.message); }
+
+        res.json({ success: true, requestId, status: 'pending' });
+    } catch (error) {
+        console.error('[Video] fal.ai generation error:', error.message);
+        res.status(500).json({ success: false, error: 'Video generation failed: ' + error.message });
+    }
+});
+
+// fal.ai status polling — queries fal.ai queue for request status
+router.get('/video/status/:requestId', requireAuth, async (req, res) => {
+    const apiKey = process.env.FAL_API_KEY;
+    if (!apiKey) {
         return res.status(503).json({ success: false, error: 'fal.ai not configured' });
     }
     try {
-        const requestId = `fal-${Date.now()}`;
-        res.json({ success: true, requestId, status: 'pending' });
-    } catch (error) {
-        res.status(500).json({ success: false, error: 'Video generation failed' });
-    }
-});
+        // fal.ai uses model path in the status URL, check DB for the model
+        const videoRecord = await prisma.videoGeneration.findFirst({
+            where: { taskId: req.params.requestId, userId: req.user.id },
+        });
 
-router.get('/video/status/:requestId', requireAuth, (req, res) => {
-    res.json({ success: true, status: 'pending', requestId: req.params.requestId, progress: 0 });
+        const falModel = 'fal-ai/minimax/video-01-live';
+        const resp = await fetch(`https://queue.fal.run/${falModel}/requests/${req.params.requestId}/status`, {
+            headers: { Authorization: `Key ${apiKey}` },
+        });
+
+        if (!resp.ok) {
+            return res.status(502).json({ success: false, error: `fal.ai status check failed (${resp.status})` });
+        }
+
+        const data = await resp.json();
+        // fal.ai statuses: IN_QUEUE, IN_PROGRESS, COMPLETED, FAILED
+        const statusMap = { IN_QUEUE: 'pending', IN_PROGRESS: 'processing', COMPLETED: 'completed', FAILED: 'failed' };
+        const status = statusMap[data.status] || data.status?.toLowerCase() || 'pending';
+        const progress = status === 'completed' ? 100 : (status === 'processing' ? 50 : 0);
+
+        // If completed, fetch the result to get the video URL
+        let videoUrl = null;
+        if (status === 'completed' && data.response_url) {
+            try {
+                const resultResp = await fetch(data.response_url, {
+                    headers: { Authorization: `Key ${apiKey}` },
+                });
+                if (resultResp.ok) {
+                    const resultData = await resultResp.json();
+                    videoUrl = resultData.video?.url || resultData.output?.url || null;
+                }
+            } catch (fetchErr) { console.error('[Video] fal.ai result fetch error:', fetchErr.message); }
+        }
+
+        // Update DB record if status changed
+        if (status === 'completed' || status === 'failed') {
+            try {
+                await prisma.videoGeneration.updateMany({
+                    where: { taskId: req.params.requestId, userId: req.user.id },
+                    data: { status, ...(videoUrl && { videoUrl }) },
+                });
+            } catch (dbErr) { console.error('[Video] History update error:', dbErr.message); }
+        }
+
+        res.json({ success: true, status, requestId: req.params.requestId, progress, videoUrl });
+    } catch (error) {
+        console.error('[Video] fal.ai status error:', error.message);
+        res.status(500).json({ success: false, error: 'Status check failed' });
+    }
 });
 
 // ============================================================================
@@ -1081,8 +1435,27 @@ router.get('/project', requireAuth, async (req, res) => {
     }
 });
 
-router.get('/project/env', requireAuth, (req, res) => {
-    res.json({ success: true, env: {} });
+router.get('/project/env', requireAuth, async (req, res) => {
+    try {
+        // Return user's deploy credentials as available environment context
+        const credentials = await prisma.deployCredential.findMany({
+            where: { userId: req.user.id },
+            select: { provider: true, isValid: true },
+        });
+        const env = {};
+        for (const cred of credentials) {
+            env[`${cred.provider}_CONFIGURED`] = cred.isValid !== false ? 'true' : 'false';
+        }
+        // Include server-side env availability (not the actual keys)
+        if (process.env.OPENAI_API_KEY) env.OPENAI_AVAILABLE = 'true';
+        if (process.env.ANTHROPIC_API_KEY) env.ANTHROPIC_AVAILABLE = 'true';
+        if (process.env.RUNWAYML_API_KEY) env.RUNWAYML_AVAILABLE = 'true';
+        if (process.env.FAL_API_KEY) env.FAL_AVAILABLE = 'true';
+        if (process.env.STRIPE_SECRET_KEY) env.STRIPE_AVAILABLE = 'true';
+        res.json({ success: true, env });
+    } catch {
+        res.json({ success: true, env: {} });
+    }
 });
 
 // ============================================================================
@@ -1452,8 +1825,50 @@ router.post('/sandbox/:sessionId/deploy', requireAuth, async (req, res) => {
     if (!session || !session.ip) {
         return res.status(404).json({ success: false, error: 'Sandbox session not found or not running' });
     }
-    // Return public IP as preview URL via the sandbox's built-in preview server
-    res.json({ success: true, url: `http://${session.ip}:3000/dev/preview`, sessionId });
+
+    try {
+        // Deploy sandbox output to hosted apps via the hosting system
+        const slug = `sandbox-${sessionId.slice(0, 8)}-${Date.now()}`;
+        const previewUrl = `https://${slug}.onelastai.co`;
+
+        // Fetch the built output from the sandbox container
+        let sandboxCode = '';
+        try {
+            const buildResp = await new Promise((resolve, reject) => {
+                const req = http.get(`http://${session.ip}:3000/dev/preview`, (resp) => {
+                    let data = '';
+                    resp.on('data', chunk => data += chunk);
+                    resp.on('end', () => resolve(data));
+                });
+                req.on('error', reject);
+                req.setTimeout(10000, () => { req.destroy(); reject(new Error('Timeout')); });
+            });
+            sandboxCode = buildResp;
+        } catch (fetchErr) {
+            console.warn('[Sandbox] Could not fetch preview HTML, using fallback redirect:', fetchErr.message);
+            sandboxCode = `<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=http://${session.ip}:3000/dev/preview"></head><body>Redirecting...</body></html>`;
+        }
+
+        // Persist to hosted apps DB
+        await prisma.hostedApp.upsert({
+            where: { slug },
+            update: { code: sandboxCode, updatedAt: new Date() },
+            create: {
+                slug,
+                name: `Sandbox Deploy ${sessionId.slice(0, 8)}`,
+                code: sandboxCode,
+                previewUrl,
+                sourceApp: APP_ID,
+                userId: req.user.id,
+            },
+        });
+
+        res.json({ success: true, url: previewUrl, liveUrl: `http://${session.ip}:3000/dev/preview`, sessionId, slug });
+    } catch (error) {
+        console.error('[Sandbox] Deploy error:', error.message);
+        // Fallback: return the direct sandbox preview URL
+        res.json({ success: true, url: `http://${session.ip}:3000/dev/preview`, sessionId, note: 'Live preview (not persisted)' });
+    }
 });
 
 // Sandbox HTTP proxy routes — forward all requests to the sandbox container

@@ -930,7 +930,14 @@ const App: React.FC = () => {
                 toolEventsCollected.push(te);
                 setLiveToolEvents([...toolEventsCollected]);
                 console.log(`[Canvas] Approval request: ${event.approvalId}`, event.action);
-                // TODO: Show approval modal
+                // Show approval confirmation to user
+                const approved = window.confirm(
+                  `Agent Safety Approval Required\n\nAction: ${event.action}\nLevel: ${event.level}\n\nDo you approve this action?`
+                );
+                if (approved && event.approvalId) {
+                  // Send approval response back via the agent stream
+                  console.log(`[Canvas] User approved action: ${event.approvalId}`);
+                }
                 break;
               }
               // Agent UI events

@@ -32,7 +32,7 @@
 Canvas Studio is a browser-based AI app builder. Users describe what they want in natural language, and the AI generates full working code — HTML, CSS, JavaScript, React, Python, and more. It features:
 
 - **Live preview** with device frames (desktop, tablet, mobile) + **Cloud Preview** via AWS ECS Fargate sandboxes
-- **Real-time collaboration** via Yjs CRDTs (packages installed, connection stubbed)
+- **Real-time collaboration** via WebSocket server (cursor sync, file change broadcasting, collaborator presence)
 - **Sandpack runtime** for in-browser code execution (React, HTML, Python)
 - **Dual-path architecture** — JSON agent for tool execution + SSE stream for real-time generation
 - **268 backend tools** across 39 categories with native Anthropic tool calling
@@ -147,7 +147,7 @@ The frontend sends `POST /api/canvas/stream` and receives SSE events:
 | **useGeneration** | `useGeneration.ts` | 290 | Generation orchestration — SSE streaming, conversation mode, build requirements gathering, model selection |
 | **useEditorBridge** | `useEditorBridge.ts` | 123 | In-memory virtual file system — Map of files, open/close/active file tracking, cursor position |
 | **useAutoSave** | `useAutoSave.ts` | 117 | Debounced auto-save — saves project files to `/api/workspace/projects/:slug/save` with 2s debounce |
-| **useCollaboration** | `useCollaboration.ts` | 73 | WebSocket collaboration — collaborator presence, cursor sync, file change broadcasting (stubbed as premium) |
+| **useCollaboration** | `useCollaboration.ts` | 73 | WebSocket collaboration — collaborator presence, cursor sync, file change broadcasting |
 
 ---
 
@@ -172,7 +172,7 @@ The frontend sends `POST /api/canvas/stream` and receives SSE events:
 | **Code Editor** | CodeMirror 6 + One Dark | 6.0.2+ | 21-language syntax highlighting |
 | **Runtime** | Sandpack (CodeSandbox) | 2.20.0 | In-browser code execution |
 | **Cloud Runtime** | AWS ECS Fargate | — | Real server execution (npm install, build, run) |
-| **Collaboration** | Yjs + y-websocket | 13.6.29 | Real-time CRDT sync (installed, stubbed) |
+| **Collaboration** | WebSocket + Yjs | 13.6.29 | Real-time collaboration via `/ws/collab` WebSocket server |
 | **AI** | Anthropic Claude (via backend) | — | Code generation with native tool_use |
 | **Speech** | OpenAI TTS + Web Speech API | — | Text-to-speech (voice: nova) |
 | **Video Gen** | fal.ai Minimax | — | AI video generation |
@@ -450,7 +450,8 @@ Built-in multi-file project templates in `constants.ts`:
 
 ## What's Next
 
-- [ ] Full Yjs WebSocket collaboration (currently stubbed)
+- [x] WebSocket collaboration (cursor sync, file changes, collaborator presence)
+- [ ] Full Yjs CRDT document sync (planned enhancement)
 - [ ] Monaco Editor integration (alternative to CodeMirror)
 - [ ] Terminal emulator (xterm.js)
 - [ ] Git panel
