@@ -43,8 +43,10 @@ router.use('/support', apiLimiter);
 router.use('/support', supportRouter);
 
 // ── Live Support (AI chat + ticket management) ─────────────────
+// Requires login — Luna needs real user context to help effectively
 
 router.use('/live-support', apiLimiter);
+router.use('/live-support', requireAuth);
 router.use('/live-support', liveSupportRouter);
 
 // ── 404 ─────────────────────────────────────────────────────────

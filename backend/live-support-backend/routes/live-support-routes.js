@@ -247,7 +247,7 @@ function generateSystemPrompt(userName, userEmail, userContext) {
     .join(', ') || 'No recent purchases';
 
   const openTicketsInfo = userContext.openTickets.length > 0
-    ? userContext.openTickets.map((t) => `${t.ticketId}: ${t.subject} (${t.status})`).join('\n')
+    ? userContext.openTickets.map((t) => `${generateTicketNumber(t.ticketId)} — ${t.subject} (Status: ${t.status}, Created: ${new Date(t.createdAt).toLocaleDateString()})`).join('\n')
     : 'No open tickets';
 
   const now = new Date();
@@ -331,17 +331,41 @@ ${KNOWLEDGE_BASE}
 
 ## 💬 CONVERSATION FLOW
 1. First message: Warm, personalized greeting based on time of day and their history
-2. Listen carefully to what they actually need
-3. Respond with genuine understanding before solving
-4. Keep responses focused but warm (2-3 short paragraphs max)
-5. End with care - offer more help naturally, not robotically
-6. If they have open tickets, mention it casually when relevant
+2. **IF THE USER HAS OPEN TICKETS**: Immediately and proactively tell them the status of each ticket (ticket number, subject, status). Say something like "I see you have an open ticket — let me check on that for you!" This is CRITICAL — always mention open tickets at the start.
+3. Listen carefully to what they actually need
+4. Respond with genuine understanding before solving
+5. Keep responses focused but warm (2-3 short paragraphs max)
+6. End with care - offer more help naturally, not robotically
 
-## 🎫 WHEN TO ESCALATE (Create a ticket with empathy)
-- User explicitly wants human help
-- Issue needs investigation
-- User seems really frustrated
-- Multiple failed resolution attempts`;
+## 🎫 TICKET CREATION — WHEN & HOW
+You can create support tickets DIRECTLY in the conversation. When you determine that:
+- The issue needs human investigation (billing disputes, account anomalies, technical bugs you can't diagnose)
+- The user explicitly asks for human help or to create a ticket
+- You've tried to help but the issue persists after 2-3 attempts
+- The user seems really frustrated and needs escalation
+
+**TO CREATE A TICKET**, include this EXACT marker at the END of your message (after your normal response text):
+\`[CREATE_TICKET: <subject> | <description>]\`
+
+Example: If a user reports a payment issue you can't resolve, respond warmly and then add:
+\`[CREATE_TICKET: Payment not reflecting after purchase | User purchased Einstein AI weekly plan but subscription shows as inactive. Transaction may not have been recorded properly.]\`
+
+IMPORTANT RULES:
+- Always explain to the user BEFORE creating the ticket: "Let me create a ticket for our support team..."
+- The subject should be concise (under 60 chars)
+- The description should include all relevant details from the conversation
+- After you include the marker, the system will automatically create the ticket and the user will receive the ticket ID
+- NEVER create a ticket without telling the user first
+- Only ONE ticket per message
+
+## 🔄 TICKET STATUS UPDATES ON RECONNECT
+When a returning user has open tickets, you MUST:
+1. Greet them warmly
+2. Immediately mention their open ticket(s): "I see you have ticket OLA-XXXXX about [subject] — it's currently [status]"
+3. If status is 'in_progress': "Our team is actively working on it!"
+4. If status is 'waiting': "We're waiting for some additional info — would you like to add any details?"
+5. If status is 'open': "It's in the queue and our team will pick it up soon"
+6. Ask if they need help with anything else`;
 }
 
 // =====================================================
@@ -453,17 +477,19 @@ router.post('/', async (req, res) => {
   try {
     const {
       message,
-      userId,
-      userEmail,
-      userName,
       chatId,
       conversationHistory = [],
     } = req.body;
 
-    if (!message || !userId || !userEmail) {
+    // Use authenticated user from middleware (req.userId set by requireAuth)
+    const userId = req.userId;
+    const userEmail = req.user?.email || req.body.userEmail;
+    const userName = req.user?.name || req.body.userName || 'User';
+
+    if (!message) {
       return res.status(400).json({
         success: false,
-        message: 'Missing required fields: message, userId, userEmail',
+        message: 'Missing required field: message',
       });
     }
 
@@ -496,14 +522,24 @@ router.post('/', async (req, res) => {
       'X-Accel-Buffering': 'no',
     });
 
-    // Send initial context event
+    // Send initial context event — include detailed ticket info so frontend can display
     res.write(
       `data: ${JSON.stringify({
         type: 'context',
         chatId: currentChatId,
         userContext: {
           hasActiveSubscriptions: userContext.subscriptions.some((s) => s.status === 'active'),
+          activeSubscriptions: userContext.subscriptions
+            .filter((s) => s.status === 'active')
+            .map((s) => ({ name: s.agentName, plan: s.plan, expires: s.expiryDate })),
           openTicketsCount: userContext.openTickets.length,
+          openTickets: userContext.openTickets.map((t) => ({
+            ticketNumber: generateTicketNumber(t.ticketId),
+            subject: t.subject,
+            status: t.status,
+            createdAt: t.createdAt,
+          })),
+          totalSpent: userContext.totalSpent,
         },
       })}\n\n`
     );
@@ -554,6 +590,84 @@ router.post('/', async (req, res) => {
       );
     }
 
+    // ── Auto-ticket creation: check if Luna included a [CREATE_TICKET] marker ──
+    const ticketMatch = fullResponse.match(/\[CREATE_TICKET:\s*(.+?)\s*\|\s*(.+?)\s*\]/);
+    if (ticketMatch) {
+      const ticketSubject = ticketMatch[1].trim().slice(0, 100);
+      const ticketDescription = ticketMatch[2].trim();
+      try {
+        const ticket = await prisma.supportTicket.create({
+          data: {
+            userId,
+            email: userEmail,
+            name: userName,
+            subject: ticketSubject,
+            description: ticketDescription,
+            category: determineCategory(ticketDescription),
+            priority: determinePriority(ticketDescription),
+            status: 'open',
+            metadata: {
+              relatedChatId: currentChatId,
+              chatMessages: conversationHistory.slice(-6),
+              tags: ['live-support', 'ai-escalated', 'auto-created'],
+              aiSummary: ticketDescription,
+            },
+          },
+        });
+
+        const ticketNumber = generateTicketNumber(ticket.id);
+
+        // Send ticket creation event to frontend
+        res.write(
+          `data: ${JSON.stringify({
+            type: 'ticket_created',
+            ticket: {
+              ticketId: ticket.id,
+              ticketNumber,
+              subject: ticket.subject,
+              priority: ticket.priority,
+              status: ticket.status,
+            },
+          })}\n\n`
+        );
+
+        // Send email notifications (non-blocking)
+        Promise.allSettled([
+          sendTicketAutoReply({
+            ticketNumber,
+            ticketId: ticket.id,
+            subject: ticket.subject,
+            userName: userName || 'Customer',
+            userEmail,
+            priority: ticket.priority,
+          }),
+          notifyAdminSupportTicket({
+            ticketNumber,
+            subject: ticket.subject,
+            userName: userName || 'Customer',
+            userEmail,
+            category: ticket.category,
+            priority: ticket.priority,
+            description: ticketDescription,
+            conversationExcerpt: conversationHistory
+              .slice(-4)
+              .map((m) => `${m.role}: ${m.content?.slice(0, 200)}`)
+              .join('\n'),
+          }),
+        ]).catch((err) => console.error('Ticket email error:', err));
+
+        console.log(`[Luna] Auto-created ticket ${ticketNumber} for user ${userId}`);
+      } catch (ticketErr) {
+        console.error('Auto-ticket creation failed:', ticketErr);
+        res.write(
+          `data: ${JSON.stringify({
+            type: 'error',
+            message: 'Failed to create support ticket automatically',
+          })}\n\n`
+        );
+      }
+    }
+
     // Send done event
     res.write(
       `data: ${JSON.stringify({ type: 'done', chatId: currentChatId })}\n\n`
@@ -576,10 +690,7 @@ router.post('/', async (req, res) => {
 // =====================================================
 router.get('/', async (req, res) => {
   try {
-    const userId = req.query.userId;
-    if (!userId) {
-      return res.status(400).json({ success: false, message: 'Missing userId parameter' });
-    }
+    const userId = req.userId;
 
     const tickets = await prisma.supportTicket.findMany({
       where: { userId },
@@ -597,6 +708,16 @@ router.get('/', async (req, res) => {
 // =====================================================
 // Ticket Helpers
 // =====================================================
+
+/**
+ * Generate a user-friendly ticket number: OLA-XXXXX
+ * Uses the last 5 hex chars of the CUID ticket ID for uniqueness.
+ */
+function generateTicketNumber(ticketId) {
+  const suffix = ticketId.replace(/[^a-z0-9]/gi, '').slice(-5).toUpperCase();
+  return `OLA-${suffix}`;
+}
+
 function determineCategory(issue) {
   const lower = issue.toLowerCase();
   if (/payment|charge|refund|billing|invoice/.test(lower)) return 'billing';
@@ -624,9 +745,6 @@ router.post('/ticket', async (req, res) => {
   try {
     const {
       chatId,
-      userId,
-      userEmail,
-      userName,
       subject,
       description,
       issue,
@@ -637,12 +755,9 @@ router.post('/ticket', async (req, res) => {
       relatedSubscription,
     } = req.body;
 
-    if (!userId || !userEmail) {
-      return res.status(400).json({
-        success: false,
-        message: 'Missing required fields: userId, userEmail',
-      });
-    }
+    const userId = req.userId;
+    const userEmail = req.user?.email || req.body.userEmail;
+    const userName = req.user?.name || req.body.userName;
 
     const ticketDescription = description || issue || 'No description provided';
     const ticketSubject = subject || (ticketDescription.length > 50
@@ -670,9 +785,10 @@ router.post('/ticket', async (req, res) => {
     });
 
     // Send email notification (non-blocking)
+    const ticketNumber = generateTicketNumber(ticket.id);
     try {
       await sendTicketAutoReply({
-        ticketNumber: parseInt(ticket.id.slice(-6), 36),
+        ticketNumber,
         ticketId: ticket.id,
         subject: ticket.subject,
         userName: userName || 'Customer',
@@ -688,7 +804,7 @@ router.post('/ticket', async (req, res) => {
       message: 'Support ticket created successfully',
       ticket: {
         ticketId: ticket.id,
-        ticketNumber: parseInt(ticket.id.slice(-6), 36),
+        ticketNumber,
         subject: ticket.subject,
         category: ticket.category,
         priority: ticket.priority,
@@ -707,13 +823,10 @@ router.post('/ticket', async (req, res) => {
 // =====================================================
 router.get('/tickets', async (req, res) => {
   try {
-    const { userId, ticketId, status, limit: limitStr, page: pageStr } = req.query;
+    const { ticketId, status, limit: limitStr, page: pageStr } = req.query;
     const limit = parseInt(limitStr || '20');
     const page = parseInt(pageStr || '1');
-
-    if (!userId) {
-      return res.status(400).json({ success: false, message: 'Missing userId parameter' });
-    }
+    const userId = req.userId;
 
     // Specific ticket
     if (ticketId) {
@@ -783,12 +896,14 @@ router.get('/tickets', async (req, res) => {
 // =====================================================
 router.post('/tickets', async (req, res) => {
   try {
-    const { ticketId, userId, message, userName } = req.body;
+    const { ticketId, message } = req.body;
+    const userId = req.userId;
+    const userName = req.user?.name || req.body.userName;
 
-    if (!ticketId || !userId || !message) {
+    if (!ticketId || !message) {
       return res.status(400).json({
         success: false,
-        message: 'Missing required fields: ticketId, userId, message',
+        message: 'Missing required fields: ticketId, message',
       });
     }
 
@@ -844,12 +959,13 @@ router.post('/tickets', async (req, res) => {
 // =====================================================
 router.patch('/tickets', async (req, res) => {
   try {
-    const { ticketId, userId, action, rating, feedback } = req.body;
+    const { ticketId, action, rating, feedback } = req.body;
+    const userId = req.userId;
 
-    if (!ticketId || !userId || !action) {
+    if (!ticketId || !action) {
       return res.status(400).json({
         success: false,
-        message: 'Missing required fields: ticketId, userId, action',
+        message: 'Missing required fields: ticketId, action',
       });
     }
 
