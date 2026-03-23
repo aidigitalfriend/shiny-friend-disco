@@ -20,9 +20,9 @@ import { ECSClient, RunTaskCommand, StopTaskCommand, DescribeTasksCommand, ListT
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { uploadImage, resignUrl, deleteImage, isConfigured as isS3Configured } from '../services/imageStorage.js';
 
-// ── S3 client for app hosting (uses the hosting bucket, not the image bucket) ──
-const HOSTING_BUCKET = process.env.APP_HOSTING_S3_BUCKET || 'one-last-ai-bucket';
-const HOSTING_REGION = process.env.APP_HOSTING_S3_REGION || 'ap-southeast-1';
+// ── S3 client for app hosting (shares bucket with other services) ──
+const HOSTING_BUCKET = process.env.APP_HOSTING_S3_BUCKET || process.env.AWS_S3_BUCKET || 'amzn-us-east-1-bucket';
+const HOSTING_REGION = process.env.AWS_REGION || 'us-east-1';
 const S3_APPS_PREFIX = 'hosted-apps';
 const APP_DOMAIN = process.env.APP_DOMAIN || 'onelastai.co';
 
