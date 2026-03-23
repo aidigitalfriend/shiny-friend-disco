@@ -1806,6 +1806,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             agentId: agent.id,
             agentName: agent.name,
             conversationHistory,
+            editorState: textareaRef.current ? { activeFile: 'chat-input', cursorLine: 1, cursorCol: 0 } : undefined,
             settings: {
               temperature: settings.temperature,
               maxTokens: settings.maxTokens,
@@ -2118,6 +2119,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             agentId: agent.id,
             agentName: agent.name,
             conversationHistory,
+            editorState: textareaRef.current ? { activeFile: 'chat-input', cursorLine: 1, cursorCol: 0 } : undefined,
             settings: {
               temperature: settings.temperature,
               maxTokens: settings.maxTokens,
@@ -2968,6 +2970,30 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         // Build the message to send — for images/search modes, append the pre-fetched context
         const messageToSend = modeContext ? `${userInput}\n\n${modeContext}` : userInput;
 
+        // Capture textarea editor state for editor_select tool
+        const currentEditorState = (() => {
+          const ta = textareaRef.current;
+          if (!ta) return undefined;
+          const text = ta.value;
+          const start = ta.selectionStart ?? 0;
+          const end = ta.selectionEnd ?? 0;
+          const beforeCursor = text.substring(0, start);
+          const cursorLine = (beforeCursor.match(/\n/g) || []).length + 1;
+          const lastNewline = beforeCursor.lastIndexOf('\n');
+          const cursorCol = start - lastNewline - 1;
+          const selectedText = start !== end ? text.substring(start, end) : '';
+          const beforeSelStart = text.substring(0, start);
+          const beforeSelEnd = text.substring(0, end);
+          const startLine = (beforeSelStart.match(/\n/g) || []).length + 1;
+          const endLine = (beforeSelEnd.match(/\n/g) || []).length + 1;
+          return {
+            activeFile: 'chat-input',
+            cursorLine,
+            cursorCol,
+            selection: selectedText ? { text: selectedText, startLine, endLine, startCol: 0, endCol: 0 } : undefined,
+          };
+        })();
+
         const response = await fetch('/api/agent/chat-stream', {
           method: 'POST',
           headers: {
@@ -2979,6 +3005,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             agentId: agent.id,
             agentName: agent.name,
             mode: mode !== 'chat' ? mode : undefined,
+            editorState: currentEditorState,
             settings: {
               temperature: mode === 'code' ? 0.3 : settings.temperature,
               maxTokens: mode === 'code' ? 8192 : settings.maxTokens,
@@ -3074,6 +3101,42 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   // Auto-open Map Panel for geo tools
                   if (data.geo_data && data.success) {
                     handleGeoData(data.geo_data);
+                  }
+
+                  // Handle editor_data — apply insert/replace operations to the textarea
+                  if (data.editor_data && data.success) {
+                    const ed = data.editor_data;
+                    const ta = textareaRef.current;
+                    if (ta && ed.action === 'insert_at_cursor' && ed.text) {
+                      const pos = ta.selectionStart ?? ta.value.length;
+                      const before = ta.value.substring(0, pos);
+                      const after = ta.value.substring(pos);
+                      const newVal = before + ed.text + after;
+                      setInputValue(newVal);
+                      requestAnimationFrame(() => {
+                        if (textareaRef.current) {
+                          const newPos = pos + ed.text.length;
+                          textareaRef.current.selectionStart = newPos;
+                          textareaRef.current.selectionEnd = newPos;
+                          textareaRef.current.focus();
+                        }
+                      });
+                    }
+                    if (ta && ed.action === 'replace_selection' && ed.oldText && ed.text !== undefined) {
+                      const idx = ta.value.indexOf(ed.oldText);
+                      if (idx !== -1) {
+                        const newVal = ta.value.substring(0, idx) + ed.text + ta.value.substring(idx + ed.oldText.length);
+                        setInputValue(newVal);
+                        requestAnimationFrame(() => {
+                          if (textareaRef.current) {
+                            const newPos = idx + (ed.text?.length || 0);
+                            textareaRef.current.selectionStart = newPos;
+                            textareaRef.current.selectionEnd = newPos;
+                            textareaRef.current.focus();
+                          }
+                        });
+                      }
+                    }
                   }
 
                   setSessions((prev) =>

@@ -4,6 +4,7 @@ import { TOOL_DEFINITIONS, executeToolCall, getToolsForOpenAI } from '../lib/age
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
 import { buildEnhancedSystemPrompt, processConversation } from '../lib/agent-memory-service.js';
+import { updateEditorState } from '../lib/agent-intelligence-service.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // CORE TOOLS — Curated subset sent to AI models (~81 tools ≈ 14-18K tokens)
@@ -67,6 +68,8 @@ const CORE_TOOL_NAMES = new Set([
   // Agent intelligence
   'agent_memory',
   'agent_safety',
+  'agent_control',
+  'editor_select',
   'save_context',
   'recall_context',
   // Content & Markdown
@@ -498,7 +501,16 @@ router.post('/', async (req, res) => {
       attachments = [],
       agentId,
       mode, // 'chat' (default) | 'code' | etc.
+      editorState, // { activeFile, cursorLine, cursorCol, selection: { text, startLine, endLine, startCol, endCol } }
     } = body;
+
+    // ═══════════════════════════════════════════════════════════════════
+    // EDITOR STATE — Push textarea cursor/selection state from frontend
+    // so editor_select tool can read/manipulate it in real-time
+    // ═══════════════════════════════════════════════════════════════════
+    if (editorState && typeof editorState === 'object') {
+      updateEditorState(resolvedUserId, editorState);
+    }
 
     // ═══════════════════════════════════════════════════════════════════
     // STRICT PROMPTS - Backend agent-strict-prompts.js is the ONLY source
@@ -947,6 +959,32 @@ You are a video creation assistant with access to the generate_video tool (Runwa
         }
 
         // ═══════════════════════════════════════════════════════════════════
+        // Helper: Build editor_data for editor tool actions on frontend
+        function buildEditorData(toolName, toolArgs, toolResult) {
+          if (toolName !== 'editor_select' || !toolResult.success) return undefined;
+          try {
+            const d = typeof toolResult.data === 'string' ? JSON.parse(toolResult.data) : (toolResult.data || toolResult);
+            return {
+              action: d.action || toolArgs?.action,
+              type: d.type || 'editor_action',
+              file: d.file,
+              text: d.text || d.newText || d.selectedText,
+              oldText: d.oldText,
+              position: d.position,
+              line: d.line,
+              column: d.column,
+              selectedText: d.selectedText,
+              isEmpty: d.isEmpty,
+              hasSelection: d.hasSelection,
+              message: d.message,
+              tool: toolName,
+            };
+          } catch {
+            return undefined;
+          }
+        }
+
+        // ═══════════════════════════════════════════════════════════════════
         // Helper: Build geo_data for Map Panel on frontend (separate from web_data)
         const GEO_TOOLS = new Set(['geo_geocode', 'geo_route', 'geo_distance', 'geo_search', 'geo_fence', 'geo_timezone', 'geo_elevation', 'geo_ip', 'geo_cluster', 'geo_transform']);
         function buildGeoData(toolName, toolArgs, toolResult) {
@@ -1239,7 +1277,8 @@ You are a video creation assistant with access to the generate_video tool (Runwa
                       const fileDataOAI = buildFileData(tc.name, tc.input, toolResult);
                       const webDataOAI = buildWebData(tc.name, tc.input, toolResult);
                       const geoDataOAI = buildGeoData(tc.name, tc.input, toolResult);
-                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}), ...(webDataOAI ? { web_data: webDataOAI } : {}), ...(geoDataOAI ? { geo_data: geoDataOAI } : {}) })}
+                      const editorDataOAI = buildEditorData(tc.name, tc.input, toolResult);
+                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}), ...(webDataOAI ? { web_data: webDataOAI } : {}), ...(geoDataOAI ? { geo_data: geoDataOAI } : {}), ...(editorDataOAI ? { editor_data: editorDataOAI } : {}) })}
 
 `);
                       // Track consecutive tool failures
