@@ -234,8 +234,8 @@ function htmlToSandpackFiles(code: string) {
 
   return {
     '/index.html': code,
-    '/styles.css': styles || '/* No embedded styles */',
-    '/index.js': scripts || '// No embedded scripts',
+    '/styles.css': String(styles || '/* No embedded styles */'),
+    '/index.js': String(scripts || '// No embedded scripts'),
   };
 }
 
@@ -252,6 +252,29 @@ const root = createRoot(document.getElementById('root')!);
 root.render(<App />);
     `.trim(),
   };
+}
+
+// Ensure files object values are strings; coerce and log any unexpected types
+function sanitizeFilesObj(files: Record<string, any>) {
+  const sanitized: Record<string, string> = {};
+  Object.keys(files || {}).forEach((k) => {
+    const v = files[k];
+    if (typeof v !== 'string') {
+      try {
+        sanitized[k] = typeof v === 'object' ? JSON.stringify(v) : String(v);
+        // Keep a dev console warning so we can trace what produced a bad payload
+        // eslint-disable-next-line no-console
+        console.warn(`[SandpackPreview] Coerced non-string file content for ${k}`, v);
+      } catch (e) {
+        sanitized[k] = String(v);
+        // eslint-disable-next-line no-console
+        console.warn(`[SandpackPreview] Failed to stringify file ${k}, coerced with String()`, v, e);
+      }
+    } else {
+      sanitized[k] = v;
+    }
+  });
+  return sanitized;
 }
 
 const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
@@ -307,6 +330,9 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   }, [code, language]);
 
   const { template, files } = getTemplateConfig();
+  // Sanitize inputs: ensure code and files are strings to avoid Sandpack internal errors
+  const safeCode = typeof code === 'string' ? code : String(code || '');
+  const safeFiles = sanitizeFilesObj(files || {});
 
   // Empty state — ASCII art idle screen (fills entire container)
   if (!code) {
@@ -327,10 +353,10 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   const deviceStyle = DEVICE_SIZES[viewMode as keyof typeof DEVICE_SIZES] || DEVICE_SIZES.desktop;
 
   return (
-    <SandpackErrorBoundary code={code}>
-    <SandpackProvider
-      template={template}
-      files={files}
+    <SandpackErrorBoundary code={safeCode}>
+      <SandpackProvider
+        template={template}
+        files={safeFiles}
       theme={atomDark}
       options={{
         externalResources: [
@@ -343,12 +369,12 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
         {/* Preview Area */}
         <div className="flex-1 overflow-hidden">
           {viewMode === 'code' ? (
-            <SandpackCodeEditor
-              style={{ height: '100%' }}
-              showLineNumbers
-              showInlineErrors
-              wrapContent
-            />
+                  <SandpackCodeEditor
+                    style={{ height: '100%' }}
+                    showLineNumbers
+                    showInlineErrors
+                    wrapContent
+                  />
           ) : viewMode === 'split' ? (
             <SandpackLayout>
               <SandpackCodeEditor
