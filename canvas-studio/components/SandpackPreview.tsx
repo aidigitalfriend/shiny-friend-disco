@@ -265,10 +265,37 @@ function sanitizeFilesObj(files: Record<string, any>) {
         // Keep a dev console warning so we can trace what produced a bad payload
         // eslint-disable-next-line no-console
         console.warn(`[SandpackPreview] Coerced non-string file content for ${k}`, v);
+        // Send a non-blocking telemetry event so production issues can be investigated
+        try {
+          fetch('/api/analytics/error', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              source: 'canvas-studio-sandpack',
+              message: `Coerced non-string file content for ${k}`,
+              details: { key: k, valueType: typeof v, sample: typeof v === 'object' ? JSON.stringify(Object.keys(v).slice(0,5)) : String(v).slice(0,200) },
+              timestamp: Date.now(),
+            }),
+          }).catch(() => {});
+        } catch {}
       } catch (e) {
         sanitized[k] = String(v);
         // eslint-disable-next-line no-console
         console.warn(`[SandpackPreview] Failed to stringify file ${k}, coerced with String()`, v, e);
+        try {
+          fetch('/api/analytics/error', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              source: 'canvas-studio-sandpack',
+              message: `Failed to stringify file ${k}`,
+              details: { key: k, valueType: typeof v, error: String(e) },
+              timestamp: Date.now(),
+            }),
+          }).catch(() => {});
+        } catch {}
       }
     } else {
       sanitized[k] = v;
