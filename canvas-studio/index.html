@@ -91,6 +91,33 @@
 </head>
 <body class="bg-[#0A0A0A] text-gray-300 matrix-bg antialiased">
   <div id="root"></div>
+  <script>
+    // Recovery: catch stale-cache dynamic import failures after deploys
+    (function() {
+      var KEY = '__studio_cache_reload';
+      function recover() {
+        if (sessionStorage.getItem(KEY)) return;
+        sessionStorage.setItem(KEY, '1');
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function(regs) {
+            Promise.all(regs.map(function(r) { return r.unregister(); })).then(function() {
+              window.location.reload();
+            });
+          });
+        } else {
+          window.location.reload();
+        }
+      }
+      window.addEventListener('load', function() { sessionStorage.removeItem(KEY); });
+      window.addEventListener('error', function(e) {
+        if (e.message && e.message.includes('dynamically imported module')) recover();
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        var m = e.reason && (e.reason.message || String(e.reason));
+        if (m && m.includes('dynamically imported module')) recover();
+      });
+    })();
+  </script>
   <script type="module" src="/index.tsx"></script>
 </body>
 </html>
