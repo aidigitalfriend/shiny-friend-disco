@@ -65,7 +65,7 @@ const ASCII_ART = `.============================================================
 .==========================================================================================================.`;
 
 const ART_COLS = 108;
-const ART_ROWS = 57;
+const ART_ROWS = 26;
 
 const AsciiIdleScreen: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -102,7 +102,7 @@ const AsciiIdleScreen: React.FC = () => {
         }
         .ascii-rainbow {
           animation: rainbow-ascii 8s ease-in-out infinite;
-          opacity: 0.5;
+          opacity: 0.7;
         }
       `}</style>
       <pre
