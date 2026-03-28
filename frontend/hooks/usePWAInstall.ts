@@ -47,11 +47,19 @@ export function usePWAInstall(): UsePWAInstallReturn {
     const isiOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     setIsIOS(isiOS);
 
-    // Check if recently dismissed
-    const dismissedAt = localStorage.getItem(DISMISS_KEY);
-    if (dismissedAt && Date.now() - parseInt(dismissedAt, 10) < DISMISS_DURATION) {
-      setIsDismissed(true);
-    }
+    // Check if recently dismissed (from DB)
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/user/preferences', { credentials: 'include' });
+        if (!res.ok || cancelled) return;
+        const json = await res.json();
+        const dismissedAt = json?.data?.uiFlags?.pwa_install_dismissed;
+        if (!cancelled && dismissedAt && Date.now() - parseInt(dismissedAt, 10) < DISMISS_DURATION) {
+          setIsDismissed(true);
+        }
+      } catch { /* unauthenticated — show banner */ }
+    })();
 
     // Listen for install prompt (Chrome/Edge/Samsung)
     const handleBeforeInstall = (e: Event) => {
@@ -71,6 +79,7 @@ export function usePWAInstall(): UsePWAInstallReturn {
     window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
+      cancelled = true;
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
@@ -96,7 +105,12 @@ export function usePWAInstall(): UsePWAInstallReturn {
 
   const dismissBanner = useCallback(() => {
     setIsDismissed(true);
-    localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    fetch('/api/user/preferences/ui-flags', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ pwa_install_dismissed: String(Date.now()) }),
+    }).catch(() => {});
   }, []);
 
   return {

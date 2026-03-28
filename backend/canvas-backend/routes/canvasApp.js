@@ -36,10 +36,46 @@ const assetUpload = multer({
     },
 });
 
+// ── Magic-byte validation: verify actual file content matches claimed MIME ────
+// Maps MIME types to their expected file signature (magic bytes) at offset 0.
+const MAGIC_BYTES = {
+    'image/jpeg':  [Buffer.from([0xFF, 0xD8, 0xFF])],
+    'image/png':   [Buffer.from([0x89, 0x50, 0x4E, 0x47])],
+    'image/gif':   [Buffer.from('GIF87a'), Buffer.from('GIF89a')],
+    'image/webp':  [Buffer.from('RIFF')],           // RIFF....WEBP
+    'image/avif':  [Buffer.from([0x00, 0x00, 0x00])], // ftyp box (offset 4 = 'ftyp')
+    'video/mp4':   [Buffer.from([0x00, 0x00, 0x00])], // ftyp box
+    'video/webm':  [Buffer.from([0x1A, 0x45, 0xDF, 0xA3])], // EBML header
+    'video/ogg':   [Buffer.from('OggS')],
+    'application/pdf': [Buffer.from('%PDF')],
+    'font/woff':   [Buffer.from('wOFF')],
+    'font/woff2':  [Buffer.from('wOF2')],
+    'application/font-woff':  [Buffer.from('wOFF')],
+    'application/font-woff2': [Buffer.from('wOF2')],
+};
+
+/**
+ * Validate that a file buffer's leading bytes match expected signatures
+ * for the claimed MIME type. Text-based types (json, css, txt, svg, ttf/otf)
+ * are allowed through since they have no reliable magic bytes.
+ */
+function validateMagicBytes(buffer, mimetype) {
+    const signatures = MAGIC_BYTES[mimetype];
+    if (!signatures) return true; // text-based or no signature defined — allow
+    if (!buffer || buffer.length < 4) return false;
+    return signatures.some(sig => buffer.subarray(0, sig.length).equals(sig));
+}
+
 const router = Router();
 
 const JWT_SECRET = process.env.CANVAS_STUDIO_JWT_SECRET || process.env.JWT_SECRET || 'dev-secret';
 const APP_ID = 'canvas-studio';
+
+// ── SSO email domain whitelist — only auto-provision users from these domains ─
+const SSO_ALLOWED_DOMAINS = (process.env.SSO_ALLOWED_DOMAINS || 'onelastai.co')
+    .split(',')
+    .map(d => d.trim().toLowerCase())
+    .filter(Boolean);
 
 // ============================================================================
 // ECS SANDBOX CLIENT
@@ -110,6 +146,12 @@ async function requireAuth(req, res, next) {
         if (!user && payload.email) {
             user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
             if (!user) {
+                // Only auto-provision from allowed email domains
+                const emailDomain = payload.email.split('@')[1]?.toLowerCase();
+                if (!emailDomain || !SSO_ALLOWED_DOMAINS.includes(emailDomain)) {
+                    console.log(`[Auth] SSO auto-provision blocked for domain: ${emailDomain}`);
+                    return res.status(403).json({ success: false, error: 'Email domain not authorized for auto-provisioning' });
+                }
                 try {
                     user = await prisma.user.create({
                         data: {
@@ -1337,6 +1379,11 @@ router.post('/assets/upload', requireAuth, assetUpload.single('file'), async (re
     try {
         if (!req.file) {
             return res.status(400).json({ success: false, error: 'No file provided or file type not allowed.' });
+        }
+
+        // Verify actual file content matches claimed MIME (magic bytes check)
+        if (!validateMagicBytes(req.file.buffer, req.file.mimetype)) {
+            return res.status(400).json({ success: false, error: 'File content does not match its declared type.' });
         }
 
         if (!isS3Configured()) {

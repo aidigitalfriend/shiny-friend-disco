@@ -1,111 +1,27 @@
 /**
- * SandpackPreview - Live Code Preview with Sandpack
+ * SandpackPreview - Live Code Preview (iframe-based)
  * Supports multiple view modes: Desktop, Tablet, Mobile, Split
+ *
+ * Uses pure iframe srcDoc previews instead of @codesandbox/sandpack-react
+ * to avoid the recurring "r.split is not a function" crash in Sandpack's
+ * bundler worker. HTML templates render directly; React templates use
+ * CDN-loaded React + Babel standalone for in-browser transpilation.
  */
 
-import React, { Component, useCallback, useRef, useEffect, useState } from 'react';
-import type { ErrorInfo, ReactNode } from 'react';
-import {
-  SandpackProvider,
-  SandpackPreview as SandpackPreviewPane,
-  SandpackCodeEditor,
-  SandpackLayout,
-} from '@codesandbox/sandpack-react';
-import { atomDark } from '@codesandbox/sandpack-themes';
+import React, { useRef, useEffect, useState } from 'react';
 import CodeRunner from './CodeRunner';
 
-// ─── Sandpack Error Boundary ─────────────────────────────────────
-// Catches Sandpack internal crashes (e.g. r.split is not a function)
-// and falls back to a raw iframe-based preview.
-interface SandpackErrorBoundaryProps {
-  children: ReactNode;
-  code: string;
-}
-interface SandpackErrorBoundaryState {
-  hasError: boolean;
-}
-class SandpackErrorBoundary extends Component<SandpackErrorBoundaryProps, SandpackErrorBoundaryState> {
-  state: SandpackErrorBoundaryState = { hasError: false };
-  static getDerivedStateFromError(): Partial<SandpackErrorBoundaryState> {
-    return { hasError: true };
-  }
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    console.warn('[SandpackPreview] Sandpack crashed, falling back to iframe preview:', error.message);
-  }
-  componentDidUpdate(prevProps: SandpackErrorBoundaryProps) {
-    // Reset error state when code changes so Sandpack can retry
-    if (prevProps.code !== this.props.code && this.state.hasError) {
-      this.setState({ hasError: false });
-    }
-  }
-  render() {
-    if (this.state.hasError) {
-      return <IframeFallbackPreview code={this.props.code} />;
-    }
-    return this.props.children;
-  }
-}
-
-// Simple iframe fallback when Sandpack fails
-const IframeFallbackPreview: React.FC<{ code: string }> = ({ code }) => {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  useEffect(() => {
-    if (iframeRef.current && code) {
-      const doc = iframeRef.current.contentWindow?.document;
-      if (doc) {
-        doc.open();
-        doc.write(code);
-        doc.close();
-      }
-    }
-  }, [code]);
+const LocalCodePane: React.FC<{ code: string }> = ({ code }) => {
   return (
-    <div className="w-full h-full bg-[#0a0a0a] flex flex-col">
-      <iframe
-        ref={iframeRef}
-        title="Preview (fallback)"
-        className="w-full h-full border-none"
-        sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads"
-      />
+    <div className="h-full w-full overflow-auto bg-[#0f172a] text-slate-100">
+      <pre className="min-h-full whitespace-pre-wrap break-words p-4 font-mono text-xs leading-6">
+        {code}
+      </pre>
     </div>
   );
 };
 
-// ─── ASCII Art Idle Screen ───────────────────────────────────────
-const ASCII_ART = `.==========================================================================================================.
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%#@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@#*@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@#*@%%%%%@@@@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@%@@%%%%%%%%%@@@@@%@@@%*@@@@%@@@@@%%%%%%%%@@@%@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%@#==#@@%%%%@@@*=++@@*-@##@@#@@@   @@@@%%%@@@==+@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%@%#@@=@@@@@%=@@#+++@@@@@   @@@#%#@@**@@@@@+%@@#@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%@%++=#@*%#%@+==@++*@@@@     @   @#+=@@#%#%@==+*@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%@%%@#++%@++=++@%+%%@@@   @=@   @@@#+=++#@+++%@%@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%@@=%@+*++++*@-#@@@@@@   %%#   @@@@=@@+++++++@=+@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%@%*%@+*+++@*%@@@%@@@   ###   @ @@@@@=@%++*++@+#@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@%+@+++@%*@@%%%@@@   #@@   %-  @@@@@%#@++++@=@@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%%%%%%%%%@@@@@@@#@++@%@@@@%%@@@   #@@  -@%%*  @@@@@@*@+++@#@@@@@@%%%%%%%%%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%##%%%%%@#===@+=++***++==#%%@#   #@#           @@+=+++*#++==@%===@%%%%%%*%%%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%%%%%%%%%%%%=
-=%%%%%%%%%%@@@       -@@= @@@@@@ -@@ :      +@@@@@@. @@@@@@@@@@@@=+@@@@@@@..      @+   .:    %@%%%%%%%%%%%%=
-=%%%%%%%%%%@@  -   -  #@    @@@@  @@  @@@@@=@@%%%@@  @@%%%%%%@@=    @@@%@  #@@@@*-@+  -      %@%%%%%%%%%%%%=
-=%%%%%%%%%%@@  @@@@@+ @@: @   @@  @@        -@%%%@@  @@%%%%%@@%  @@  @@@@        +@@@@@  @@@@@@%%%%%%%%%%%%=
-=%%%%%%%%%%@@  @@@@@@ @@. @@@     @@ @@@@@@@@@%%%@@  @@@@@@@@=  @     %@@@@@@@@@  @@%%@  #@%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%@@         #@  :@@@@   @@         @%%%%@        @   @@@@@@   @         @@%%@   @%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%%%@@@@@%%%%%%%%%%%%%%%%=
-=%%%%%%%%%%%%%%%%++%%%%%%#+=*@#+***********+++**#++####+=****+++************@%=++@%%%%%#=#%%%%%%%%%%%%%%%%%=
+const ASCII_ART = `
 =%%%%%%%%%%%%%%%%@@%%%%%%@@=@@%%@@@@@@@@%#@@@@%=@@%**=@=@@%+@@@@@*@@@@@@@@@#@@*#@%%%%%%@@@%%%%%%%%%%%%%%%%%=
 =%%%%%%%%%%%%%%%%%%%%%%%%%@@@%%@#=+%=##+@@@%%@%==#@%**+@@=++@%%%@@%*@=++=+@@%%@@%%%%%%%%%%%%%%%%%%%%%%%%%%%=
 =%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@@%=+@+%@+#@@@%@@@@@@@@@@@@@@@%@@@=@@+*%=+@@%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%=
@@ -212,40 +128,79 @@ const DEVICE_SIZES = {
 
 
 
-// Convert HTML to Sandpack-compatible format
-function htmlToSandpackFiles(code: string) {
-  // Extract CSS from style tags
-  const styleMatch = code.match(/<style[^>]*>([\s\S]*?)<\/style>/gi);
-  const styles = styleMatch 
-    ? styleMatch.map(s => s.replace(/<\/?style[^>]*>/gi, '')).join('\n')
-    : '';
+// CDN scripts to inject into HTML previews (Tailwind CSS + Lucide icons)
+const CDN_INJECTIONS = [
+  '<script src="https://cdn.tailwindcss.com/3.4.16"><\/script>',
+  '<script src="https://unpkg.com/lucide@latest"><\/script>',
+];
 
-  // Extract JS from script tags (excluding CDN scripts)
-  const scriptMatch = code.match(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/gi);
-  const scripts = scriptMatch
-    ? scriptMatch.map(s => s.replace(/<\/?script[^>]*>/gi, '')).join('\n')
-    : '';
+// Build a complete HTML document for iframe srcDoc
+function buildPreviewHtml(code: string, language: string): string {
+  const safeCode = typeof code === 'string' ? code : String(code || '');
 
-  return {
-    '/index.html': code,
-    '/styles.css': styles || '/* No embedded styles */',
-    '/index.js': scripts || '// No embedded scripts',
-  };
+  if (language === 'react' || language === 'nextjs') {
+    return buildReactPreviewHtml(safeCode);
+  }
+
+  // For HTML / vanilla / css / tailwind — inject CDNs if needed and render directly
+  let html = safeCode;
+  const lower = html.toLowerCase();
+
+  // Only inject CDN tags that aren't already present
+  const toInject = CDN_INJECTIONS.filter(tag => {
+    const srcMatch = tag.match(/src="([^"]+)"/);
+    if (!srcMatch) return false;
+    const domain = srcMatch[1].split('/')[2];
+    return !lower.includes(domain);
+  });
+
+  if (toInject.length > 0) {
+    const injection = toInject.join('\n    ');
+    if (/<head[^>]*>/i.test(html)) {
+      html = html.replace(/<head[^>]*>/i, (m) => `${m}\n    ${injection}`);
+    } else if (/<html[^>]*>/i.test(html)) {
+      html = html.replace(/<html[^>]*>/i, (m) => `${m}\n<head>\n    ${injection}\n</head>`);
+    } else {
+      html = `<!DOCTYPE html><html><head>${injection}</head><body>${html}</body></html>`;
+    }
+  }
+
+  return html;
 }
 
-// Convert React code to Sandpack format
-function reactToSandpackFiles(code: string) {
-  return {
-    '/App.tsx': code,
-    '/index.tsx': `
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import App from './App';
+// Build an HTML wrapper that loads React + Babel from CDN for JSX transpilation
+function buildReactPreviewHtml(reactCode: string): string {
+  // Escape the code for embedding inside a script tag
+  const escaped = reactCode
+    .replace(/\\/g, '\\\\')
+    .replace(/`/g, '\\`')
+    .replace(/\$/g, '\\$');
 
-const root = createRoot(document.getElementById('root')!);
-root.render(<App />);
-    `.trim(),
-  };
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com/3.4.16"><\/script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin><\/script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin><\/script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"><\/script>
+  <style>body{margin:0;font-family:system-ui,-apple-system,sans-serif;}</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" data-type="module">
+${reactCode}
+
+// Auto-mount: look for default export
+const _mod = typeof App !== 'undefined' ? App : (typeof default_1 !== 'undefined' ? default_1 : null);
+if (_mod) {
+  const _root = ReactDOM.createRoot(document.getElementById('root'));
+  _root.render(React.createElement(_mod));
+}
+  <\/script>
+</body>
+</html>`;
 }
 
 const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
@@ -277,37 +232,14 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   // Check if this is a server-side language
   const isServerLanguage = SERVER_LANGUAGES.has(language) && !BROWSER_LANGUAGES.has(language);
 
-  // Determine template and files based on language
-  const getTemplateConfig = useCallback(() => {
-    switch (language) {
-      case 'react':
-      case 'nextjs':
-        return {
-          template: 'react-ts' as const,
-          files: reactToSandpackFiles(code),
-        };
-      case 'vanilla':
-        return {
-          template: 'vanilla' as const,
-          files: { '/index.js': code, '/index.html': '<div id="app"></div>' },
-        };
-      case 'html':
-      default:
-        return {
-          template: 'static' as const,
-          files: htmlToSandpackFiles(code),
-        };
-    }
-  }, [code, language]);
-
-  const { template, files } = getTemplateConfig();
+  const safeCode = typeof code === 'string' ? code : String(code || '');
 
   // Empty state — ASCII art idle screen (fills entire container)
   if (!code) {
     return <AsciiIdleScreen />;
   }
 
-  // Server-side language — show CodeRunner instead of Sandpack
+  // Server-side language — show CodeRunner instead of iframe preview
   if (isServerLanguage) {
     return (
       <CodeRunner
@@ -319,73 +251,57 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   }
 
   const deviceStyle = DEVICE_SIZES[viewMode as keyof typeof DEVICE_SIZES] || DEVICE_SIZES.desktop;
+  const previewHtml = buildPreviewHtml(safeCode, language);
+
+  const IframePreview: React.FC<{ style?: React.CSSProperties }> = ({ style }) => (
+    <iframe
+      title="Canvas Studio Preview"
+      className="w-full border-0 bg-white"
+      style={{ height: '100%', ...style }}
+      sandbox="allow-scripts allow-modals allow-forms allow-same-origin allow-popups"
+      srcDoc={previewHtml}
+    />
+  );
 
   return (
-    <SandpackErrorBoundary code={code}>
-    <SandpackProvider
-      template={template}
-      files={files}
-      theme={atomDark}
-      options={{
-        externalResources: [
-          'https://cdn.tailwindcss.com',
-          'https://unpkg.com/lucide@latest',
-        ],
-      }}
-    >
-      <div className="flex flex-col h-full bg-canvas-darker">
-        {/* Preview Area */}
-        <div className="flex-1 overflow-hidden">
-          {viewMode === 'code' ? (
-            <SandpackCodeEditor
-              style={{ height: '100%' }}
-              showLineNumbers
-              showInlineErrors
-              wrapContent
-            />
-          ) : viewMode === 'split' ? (
-            <SandpackLayout>
-              <SandpackCodeEditor
-                style={{ height: '100%', minWidth: '50%' }}
-                showLineNumbers
-                showInlineErrors
-              />
-              <SandpackPreviewPane
-                style={{ height: '100%' }}
-                showOpenInCodeSandbox={false}
-                showRefreshButton={false}
-              />
-            </SandpackLayout>
-          ) : (
-            <div className="h-full flex items-center justify-center p-4 bg-[#1a1a2e]">
-              <div
-                className={`bg-canvas-dark rounded-lg overflow-hidden shadow-2xl transition-all duration-300 ${
-                  viewMode === 'mobile' ? 'rounded-[2rem] border-8 border-gray-800' : ''
-                } ${viewMode === 'tablet' ? 'rounded-2xl border-4 border-gray-700' : ''}`}
-                style={{
-                  width: deviceStyle.width,
-                  height: deviceStyle.height,
-                  maxWidth: '100%',
-                  maxHeight: '100%',
-                }}
-              >
-                {viewMode === 'mobile' && (
-                  <div className="h-6 bg-gray-800 flex items-center justify-center">
-                    <div className="w-20 h-4 bg-black rounded-full" />
-                  </div>
-                )}
-                <SandpackPreviewPane
-                  style={{ height: viewMode === 'mobile' ? 'calc(100% - 24px)' : '100%' }}
-                  showOpenInCodeSandbox={false}
-                  showRefreshButton={false}
-                />
-              </div>
+    <div className="flex flex-col h-full bg-canvas-darker">
+      {/* Preview Area */}
+      <div className="flex-1 overflow-hidden">
+        {viewMode === 'code' ? (
+          <LocalCodePane code={safeCode} />
+        ) : viewMode === 'split' ? (
+          <div className="flex h-full min-h-0">
+            <div className="w-1/2 min-h-0 border-r border-white/[0.06]">
+              <LocalCodePane code={safeCode} />
             </div>
-          )}
-        </div>
+            <div className="w-1/2 min-h-0">
+              <IframePreview />
+            </div>
+          </div>
+        ) : (
+          <div className="h-full flex items-center justify-center p-4 bg-[#1a1a2e]">
+            <div
+              className={`bg-canvas-dark rounded-lg overflow-hidden shadow-2xl transition-all duration-300 ${
+                viewMode === 'mobile' ? 'rounded-[2rem] border-8 border-gray-800' : ''
+              } ${viewMode === 'tablet' ? 'rounded-2xl border-4 border-gray-700' : ''}`}
+              style={{
+                width: deviceStyle.width,
+                height: deviceStyle.height,
+                maxWidth: '100%',
+                maxHeight: '100%',
+              }}
+            >
+              {viewMode === 'mobile' && (
+                <div className="h-6 bg-gray-800 flex items-center justify-center">
+                  <div className="w-20 h-4 bg-black rounded-full" />
+                </div>
+              )}
+              <IframePreview style={{ height: viewMode === 'mobile' ? 'calc(100% - 24px)' : '100%' }} />
+            </div>
+          </div>
+        )}
       </div>
-    </SandpackProvider>
-    </SandpackErrorBoundary>
+    </div>
   );
 };
 

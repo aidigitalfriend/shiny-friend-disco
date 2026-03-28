@@ -12,6 +12,7 @@ export interface Collaborator {
 
 export interface CollaborationOptions {
   projectSlug: string | null;
+  userId: string | null;
   userName: string;
   userAvatar?: string;
   enabled?: boolean;
@@ -55,11 +56,12 @@ export function useCollaboration(options: CollaborationOptions): CollaborationRe
 
       ws.onopen = () => {
         setIsConnected(true);
-        // Join the room
+        // Join the room — userId comes from authenticated session,
+        // server also verifies identity from JWT cookie
         ws.send(JSON.stringify({
           type: 'join',
           projectSlug: options.projectSlug,
-          userId: crypto.randomUUID(),
+          userId: options.userId || 'anonymous',
           userName: options.userName,
         }));
       };
@@ -115,7 +117,7 @@ export function useCollaboration(options: CollaborationOptions): CollaborationRe
       setIsConnected(false);
       setCollaborators([]);
     };
-  }, [options.enabled, options.projectSlug]);
+  }, [options.enabled, options.projectSlug, options.userId]);
 
   const sendCursorUpdate = useCallback((file: string, line: number, column: number) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {

@@ -27,6 +27,12 @@ const PORT = process.env.CANVAS_STUDIO_PORT || 3202;
 const JWT_SECRET = process.env.CANVAS_STUDIO_JWT_SECRET || process.env.JWT_SECRET;
 if (!JWT_SECRET) { console.error('FATAL: JWT_SECRET environment variable is not set. Exiting.'); process.exit(1); }
 
+// SSO email domain whitelist — only auto-provision users from these domains
+const SSO_ALLOWED_DOMAINS = (process.env.SSO_ALLOWED_DOMAINS || 'onelastai.co')
+    .split(',')
+    .map(d => d.trim().toLowerCase())
+    .filter(Boolean);
+
 // ============================================================================
 // MIDDLEWARE
 // ============================================================================
@@ -34,6 +40,20 @@ if (!JWT_SECRET) { console.error('FATAL: JWT_SECRET environment variable is not 
 // Security headers
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://js.stripe.com'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      connectSrc: ["'self'", 'wss:', 'https://api.stripe.com', 'https://*.onelastai.co'],
+      frameSrc: ["'self'", 'https://js.stripe.com'],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+    },
+  },
 }));
 
 // CORS — origins from env or sensible defaults
@@ -227,6 +247,12 @@ const requireAuth = async (req, res, next) => {
     if (!user && payload.email) {
       user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
       if (!user) {
+        // Only auto-provision from allowed email domains
+        const emailDomain = payload.email.split('@')[1]?.toLowerCase();
+        if (!emailDomain || !SSO_ALLOWED_DOMAINS.includes(emailDomain)) {
+          console.log(`[Auth] SSO auto-provision blocked for domain: ${emailDomain}`);
+          return res.status(403).json({ success: false, error: 'Email domain not authorized for auto-provisioning' });
+        }
         user = await prisma.user.create({
           data: {
             email: payload.email,
@@ -543,6 +569,11 @@ app.get('/api/status', (req, res) => {
 
 import { WebSocketServer } from 'ws';
 
+// Warn if Stripe test keys are used (should be live in production)
+if (process.env.STRIPE_SECRET_KEY?.startsWith('sk_test_')) {
+  console.warn('⚠️  WARNING: Stripe is using TEST keys. Switch to live keys for production.');
+}
+
 const server = app.listen(PORT, () => {
   console.log(`🚀 Canvas Build Backend running on port ${PORT}`);
 });
@@ -550,11 +581,50 @@ const server = app.listen(PORT, () => {
 // Collaboration WebSocket server on /ws/collab
 const wss = new WebSocketServer({ server, path: '/ws/collab' });
 
+// Helper: parse raw cookie header into object
+function parseCookies(cookieHeader) {
+  const cookies = {};
+  if (!cookieHeader) return cookies;
+  for (const pair of cookieHeader.split(';')) {
+    const idx = pair.indexOf('=');
+    if (idx < 0) continue;
+    cookies[pair.substring(0, idx).trim()] = pair.substring(idx + 1).trim();
+  }
+  return cookies;
+}
+
+// Helper: verify JWT from WS upgrade request cookies
+async function authenticateWsRequest(req) {
+  const cookies = parseCookies(req.headers.cookie);
+  const candidates = [
+    cookies.neural_link_session,
+    cookies.canvas_studio_session,
+    cookies.auth_token,
+  ].filter(Boolean);
+  const secret = new TextEncoder().encode(JWT_SECRET);
+  for (const token of candidates) {
+    try {
+      const { payload } = await jose.jwtVerify(token, secret);
+      return payload; // { userId, email, name, ... }
+    } catch { /* try next */ }
+  }
+  return null;
+}
+
 // Room management: projectSlug -> Set<{ ws, userId, userName, color, cursor }>
 const collabRooms = new Map();
 const COLORS = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9'];
 
-wss.on('connection', (ws, req) => {
+wss.on('connection', async (ws, req) => {
+  // Authenticate via session cookies — reject if no valid JWT
+  const jwtPayload = await authenticateWsRequest(req);
+  if (!jwtPayload) {
+    ws.close(4401, 'Authentication required');
+    return;
+  }
+  const verifiedUserId = jwtPayload.userId || jwtPayload.sub || jwtPayload.email;
+  const verifiedUserName = jwtPayload.name || jwtPayload.email?.split('@')[0] || 'Anonymous';
+
   let currentRoom = null;
   let userInfo = null;
 
@@ -563,7 +633,10 @@ wss.on('connection', (ws, req) => {
       const msg = JSON.parse(raw);
 
       if (msg.type === 'join') {
-        const { projectSlug, userId, userName } = msg;
+        const { projectSlug } = msg;
+        // Use verified identity from JWT, not client-supplied values
+        const userId = verifiedUserId;
+        const userName = verifiedUserName;
         if (!projectSlug || !userId) return;
 
         currentRoom = projectSlug;

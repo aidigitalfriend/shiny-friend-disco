@@ -197,9 +197,10 @@ const App: React.FC = () => {
   // 🤝 COLLABORATION HOOK - Real-time multiplayer editing
   const collaboration = useCollaboration({
     projectSlug,
+    userId: authUser?.id || null,
     userName: currentUserName || `Guest ${Math.random().toString(36).slice(2, 6)}`,
     userAvatar: undefined,
-    enabled: !!projectSlug, // Only enable when we have a project
+    enabled: !!projectSlug && isAuthenticated, // Only when authenticated and have a project
     onSync: () => {
       console.log('[Canvas] Collaboration synced');
     },

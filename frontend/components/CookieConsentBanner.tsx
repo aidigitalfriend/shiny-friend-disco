@@ -26,11 +26,10 @@ const ACCEPT_ALL: CookiePreferences = {
 };
 
 /* ───────────────────────────────────────────────────────────────
-   Persistence helpers — client-side first, API backup
-   Cookie + localStorage ensures consent persists across refreshes.
+   Persistence helpers — client-side cookie + API backup
+   Cookie ensures consent persists across refreshes.
    ─────────────────────────────────────────────────────────────── */
 const CONSENT_COOKIE = 'cookie_consent';
-const CONSENT_LS_KEY = 'cookie_consent_prefs';
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://api.onelastai.co';
 
 function setClientCookie(name: string, value: string, days: number) {
@@ -69,10 +68,7 @@ async function saveConsent(prefs: CookiePreferences): Promise<void> {
   // 1. Client-side cookie (365 days) — immediate, no network needed
   setClientCookie(CONSENT_COOKIE, value, 365);
 
-  // 2. localStorage — survives cookie clearing
-  try { localStorage.setItem(CONSENT_LS_KEY, value); } catch { /* private browsing */ }
-
-  // 3. API backup (fire-and-forget) — sets httpOnly cookie server-side
+  // 2. API backup (fire-and-forget) — sets httpOnly cookie server-side
   try {
     fetch(`${API_BASE}/api/cookie-consent`, {
       method: 'POST',
@@ -84,21 +80,10 @@ async function saveConsent(prefs: CookiePreferences): Promise<void> {
 }
 
 function loadConsent(): CookiePreferences | null {
-  // 1. Check client cookie first (fastest, no async)
+  // 1. Check client cookie (fastest, no async)
   const cookieVal = getClientCookie(CONSENT_COOKIE);
   const fromCookie = parseConsentValue(cookieVal);
   if (fromCookie) return fromCookie;
-
-  // 2. Check localStorage fallback
-  try {
-    const lsVal = localStorage.getItem(CONSENT_LS_KEY);
-    const fromLS = parseConsentValue(lsVal);
-    if (fromLS) {
-      // Re-set the cookie since it was missing
-      setClientCookie(CONSENT_COOKIE, JSON.stringify(fromLS), 365);
-      return fromLS;
-    }
-  } catch { /* private browsing */ }
 
   return null;
 }

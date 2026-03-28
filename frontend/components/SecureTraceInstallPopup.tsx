@@ -3,8 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { Shield, MapPin, AlertTriangle, CheckCircle, X, ChevronRight } from 'lucide-react';
 
-const OPTED_KEY = 'sct_opted';
-const TOKEN_KEY = 'st_device_token';
 const API_BASE  = process.env.NEXT_PUBLIC_SECURETRACE_API || 'https://track.onelastai.co';
 
 interface Props {
@@ -17,10 +15,15 @@ export default function SecureTraceInstallPopup({ onClose }: Props) {
   const [step, setStep]       = useState<Step>('prompt');
   const [errMsg, setErrMsg]   = useState('');
 
-  function dismiss(opted: boolean) {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(OPTED_KEY, opted ? 'yes' : 'no');
-    }
+  async function dismiss(opted: boolean) {
+    try {
+      await fetch('/api/user/preferences/ui-flags', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ sct_opted: opted ? 'yes' : 'no' }),
+      });
+    } catch { /* fire-and-forget */ }
     onClose();
   }
 
@@ -57,7 +60,15 @@ export default function SecureTraceInstallPopup({ onClose }: Props) {
       const data = await resp.json();
 
       if (resp.ok && data.success && data.deviceToken) {
-        localStorage.setItem(TOKEN_KEY, data.deviceToken);
+        // Store device token in DB
+        try {
+          await fetch('/api/user/preferences/ui-flags', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ st_device_token: data.deviceToken }),
+          });
+        } catch { /* fire-and-forget */ }
         setStep('success');
         return;
       }
@@ -250,8 +261,17 @@ export function useSecureTracePopup(): { shouldShow: boolean; markSeen: () => vo
   const [shouldShow, setShouldShow] = useState(false);
 
   useEffect(() => {
-    const opted = localStorage.getItem(OPTED_KEY);
-    if (!opted) setShouldShow(true);
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/user/preferences', { credentials: 'include' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const opted = json?.data?.uiFlags?.sct_opted;
+        if (!cancelled && !opted) setShouldShow(true);
+      } catch { /* unauthenticated — don't show */ }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   return {

@@ -32,24 +32,33 @@ export default function NotepadOnlinePage() {
 
   const activeTab = tabs.find(t => t.id === activeTabId) || tabs[0]
 
-  // Load from localStorage
+  // Load from DB
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('notepad-tabs')
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setTabs(parsed)
-          setActiveTabId(parsed[0].id)
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/user/preferences/tool-state/notepad', { credentials: 'include' });
+        if (!res.ok || cancelled) return;
+        const json = await res.json();
+        const saved = json?.data?.tabs;
+        if (!cancelled && Array.isArray(saved) && saved.length > 0) {
+          setTabs(saved);
+          setActiveTabId(saved[0].id);
         }
-      }
-    } catch { /* ignore */ }
+      } catch { /* not logged in or no data */ }
+    })();
+    return () => { cancelled = true; };
   }, [])
 
-  // Auto-save every 30 seconds
+  // Auto-save every 30 seconds to DB
   useEffect(() => {
     const timer = setInterval(() => {
-      localStorage.setItem('notepad-tabs', JSON.stringify(tabs))
+      fetch('/api/user/preferences/tool-state/notepad', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ tabs }),
+      }).catch(() => {})
     }, 30000)
     return () => clearInterval(timer)
   }, [tabs])
@@ -87,7 +96,12 @@ export default function NotepadOnlinePage() {
   }
 
   const saveAll = () => {
-    localStorage.setItem('notepad-tabs', JSON.stringify(tabs))
+    fetch('/api/user/preferences/tool-state/notepad', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ tabs }),
+    }).catch(() => {})
     setTabs(prev => prev.map(t => ({ ...t, saved: true })))
     setSaveMsg('Saved!')
     setTimeout(() => setSaveMsg(''), 1200)

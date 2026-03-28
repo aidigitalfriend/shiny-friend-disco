@@ -58,20 +58,25 @@ const App: React.FC = () => {
     }
   ];
 
-  // App Data State - SSR safe (check for window before using localStorage)
+  // App Data State - SSR safe
   const [sessions, setSessions] = useState<ChatSession[]>(defaultSessions);
 
-  // Load from localStorage on client-side mount, and fix initial timestamp
+  // Load from DB on client-side mount, and fix initial timestamp
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('neural_sessions');
-      if (saved) {
+      (async () => {
         try {
-          setSessions(JSON.parse(saved));
-        } catch (e) {
-          console.error('Failed to parse saved sessions:', e);
+          const res = await fetch('/api/user/preferences', { credentials: 'include' });
+          if (res.ok) {
+            const json = await res.json();
+            if (json.success && json.data?.chatHistory?.neural_sessions) {
+              setSessions(json.data.chatHistory.neural_sessions);
+              return;
+            }
+          }
+        } catch {
+          // Keep defaults
         }
-      } else {
         // No saved sessions - update the default session with real timestamp
         setSessions(prev => prev.map(s => ({
           ...s,
@@ -80,15 +85,25 @@ const App: React.FC = () => {
             timestamp: m.timestamp === '--:--:-- --' ? new Date().toLocaleTimeString() : m.timestamp
           }))
         })));
-      }
+      })();
     }
   }, []);
 
-  // Save to localStorage when sessions change
+  // Save to DB when sessions change (debounced)
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('neural_sessions', JSON.stringify(sessions));
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = setTimeout(() => {
+        fetch('/api/user/preferences', {
+          method: 'PUT',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chatHistory: { neural_sessions: sessions } }),
+        }).catch(() => {});
+      }, 2000);
     }
+    return () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); };
   }, [sessions]);
 
   const activeSession = sessions.find(s => s.active) || sessions[0];

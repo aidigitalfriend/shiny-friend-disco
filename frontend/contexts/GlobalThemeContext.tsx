@@ -6,6 +6,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useRef,
   ReactNode,
 } from 'react';
 
@@ -22,25 +23,30 @@ const GlobalThemeContext = createContext<GlobalThemeContextType | undefined>(
   undefined
 );
 
-const STORAGE_KEY = 'onelastai-global-theme';
-
 export function GlobalThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<GlobalTheme>('light');
   const [mounted, setMounted] = useState(false);
+  const loadedRef = useRef(false);
 
-  // Load from localStorage on mount
+  // Load from DB on mount
   useEffect(() => {
     setMounted(true);
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || loadedRef.current) return;
+    loadedRef.current = true;
 
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === 'dark' || stored === 'light') {
-        setThemeState(stored);
+    (async () => {
+      try {
+        const res = await fetch('/api/user/preferences', { credentials: 'include' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && (json.data?.siteTheme === 'dark' || json.data?.siteTheme === 'light')) {
+            setThemeState(json.data.siteTheme);
+          }
+        }
+      } catch {
+        // Keep default
       }
-    } catch {
-      // localStorage not available (private browsing, etc.)
-    }
+    })();
   }, []);
 
   // Sync .dark-theme class on <html> whenever global theme changes
@@ -54,14 +60,15 @@ export function GlobalThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [theme, mounted]);
 
-  // Set theme and persist to localStorage
+  // Set theme and persist to DB
   const setTheme = useCallback((newTheme: GlobalTheme) => {
     setThemeState(newTheme);
-    try {
-      localStorage.setItem(STORAGE_KEY, newTheme);
-    } catch {
-      // Ignore storage errors
-    }
+    fetch('/api/user/preferences/site-theme', {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ theme: newTheme }),
+    }).catch(() => {});
   }, []);
 
   // Toggle between light and dark

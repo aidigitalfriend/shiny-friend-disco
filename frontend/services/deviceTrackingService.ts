@@ -7,12 +7,12 @@
  *   deviceTracker.stop();    // call on unmount if needed
  *
  * The service:
- *  1. On first run: generates a stable fingerprint and registers with backend → stores deviceToken
+ *  1. On first run: generates a stable fingerprint and registers with backend → stores deviceToken in DB
  *  2. Every X minutes (dynamic, set by server): sends a GPS ping
  *  3. Runs silently — no UI, no console output in production
+ *  ZERO localStorage — all state stored in DB via /api/user/preferences/ui-flags
  */
 
-const STORAGE_KEY = 'sct_device';   // device token storage key
 const API_BASE = '/api/tracking';
 
 interface StoredDevice {
@@ -82,22 +82,34 @@ function getDeviceModel(): string {
   return m?.[1]?.slice(0, 100) || 'Unknown';
 }
 
-function loadStoredDevice(): StoredDevice | null {
+/** In-memory cache so sync callers can read without await */
+let cachedDevice: StoredDevice | null = null;
+
+async function loadStoredDevice(): Promise<StoredDevice | null> {
+  if (cachedDevice) return cachedDevice;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as StoredDevice;
-  } catch {
-    return null;
-  }
+    const res = await fetch('/api/user/preferences', { credentials: 'include' });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const stored = json?.data?.uiFlags?.sct_device as StoredDevice | undefined;
+    if (stored?.deviceToken && stored?.deviceId) {
+      cachedDevice = stored;
+      return stored;
+    }
+  } catch { /* offline or unauthenticated */ }
+  return null;
 }
 
-function saveDevice(d: StoredDevice): void {
+async function saveDevice(d: StoredDevice): Promise<void> {
+  cachedDevice = d;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
-  } catch {
-    // storage blocked — session only
-  }
+    await fetch('/api/user/preferences/ui-flags', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ sct_device: d }),
+    });
+  } catch { /* fire-and-forget */ }
 }
 
 async function register(): Promise<StoredDevice | null> {
@@ -126,7 +138,7 @@ async function register(): Promise<StoredDevice | null> {
     }
 
     const stored: StoredDevice = { deviceToken: data.deviceToken, deviceId: data.deviceId };
-    saveDevice(stored);
+    await saveDevice(stored);
     return stored;
   } catch {
     return null;
@@ -221,7 +233,7 @@ class DeviceTracker {
     this.running = true;
 
     // Load or register device
-    let stored = loadStoredDevice();
+    let stored = await loadStoredDevice();
     if (!stored) {
       stored = await register();
     }
