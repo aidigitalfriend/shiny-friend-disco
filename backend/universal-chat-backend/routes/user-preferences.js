@@ -15,9 +15,20 @@
 
 import express from 'express';
 import { prisma } from '../lib/prisma.js';
-import { requireAuth } from '../lib/auth-middleware.js';
+import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
+
+// Default preferences returned for unauthenticated users
+const DEFAULT_PREFERENCES = {
+  agentSettings: {},
+  agentThemes: {},
+  siteTheme: 'light',
+  chatHistory: {},
+  canvasMessages: {},
+  uiFlags: {},
+  messageFeedback: {},
+};
 
 // ── Cookie helper — sets functional preference cookies ───────────
 function setPreferenceCookie(res, req, name, value, maxAgeDays = 365) {
@@ -37,9 +48,6 @@ function setPreferenceCookie(res, req, name, value, maxAgeDays = 365) {
   });
 }
 
-// ── Use shared auth middleware (checks neural_link_session JWT first, no DB lookup needed) ──
-router.use(requireAuth);
-
 // Helper to safely parse JSON fields from DB
 function safeJsonParse(val, fallback = {}) {
   if (!val) return fallback;
@@ -48,8 +56,14 @@ function safeJsonParse(val, fallback = {}) {
 }
 
 // ── GET /api/user/preferences ───────────────────────────────────
-router.get('/', async (req, res) => {
+// Uses optionalAuth: authenticated users get stored prefs, guests get defaults
+router.get('/', optionalAuth, async (req, res) => {
   try {
+    // Unauthenticated users get sensible defaults (no DB lookup needed)
+    if (!req.isAuthenticated || !req.userId || String(req.userId).startsWith('guest_') || String(req.userId).startsWith('anon_')) {
+      return res.json({ success: true, data: DEFAULT_PREFERENCES });
+    }
+
     const prefs = await prisma.userPreferences.findUnique({
       where: { userId: req.userId },
     });
@@ -97,7 +111,7 @@ router.get('/', async (req, res) => {
 
 // ── PUT /api/user/preferences ───────────────────────────────────
 // Full save — replaces everything
-router.put('/', async (req, res) => {
+router.put('/', requireAuth, async (req, res) => {
   try {
     const { agentSettings, agentThemes, siteTheme, chatHistory } = req.body;
 
@@ -123,7 +137,7 @@ router.put('/', async (req, res) => {
 
 // ── PUT /api/user/preferences/agent-settings/:agentId ───────────
 // Partial update — merge settings for a single agent
-router.put('/agent-settings/:agentId', async (req, res) => {
+router.put('/agent-settings/:agentId', requireAuth, async (req, res) => {
   try {
     const { agentId } = req.params;
     const settings = req.body; // { temperature, maxTokens, mode, systemPrompt, provider, model }
@@ -153,7 +167,7 @@ router.put('/agent-settings/:agentId', async (req, res) => {
 });
 
 // ── PUT /api/user/preferences/agent-theme/:agentId ──────────────
-router.put('/agent-theme/:agentId', async (req, res) => {
+router.put('/agent-theme/:agentId', requireAuth, async (req, res) => {
   try {
     const { agentId } = req.params;
     const { theme } = req.body; // "default" | "neural"
@@ -182,7 +196,7 @@ router.put('/agent-theme/:agentId', async (req, res) => {
 });
 
 // ── PUT /api/user/preferences/site-theme ────────────────────────
-router.put('/site-theme', async (req, res) => {
+router.put('/site-theme', requireAuth, async (req, res) => {
   try {
     const { theme } = req.body; // "light" | "dark"
 
@@ -204,7 +218,7 @@ router.put('/site-theme', async (req, res) => {
 
 // ── PUT /api/user/preferences/language ──────────────────────────
 // Save preferred language and set language cookie (1 year)
-router.put('/language', async (req, res) => {
+router.put('/language', requireAuth, async (req, res) => {
   try {
     const { language } = req.body; // e.g. "en", "th", "ar", "zh"
 
@@ -233,7 +247,7 @@ router.put('/language', async (req, res) => {
 
 // ── PUT /api/user/preferences/agent-preferences ─────────────────
 // Save favorite agents list and set agent_preferences cookie (6 months)
-router.put('/agent-preferences', async (req, res) => {
+router.put('/agent-preferences', requireAuth, async (req, res) => {
   try {
     const { favorites } = req.body; // array of agent IDs, e.g. ["comedy-king", "tech-wizard"]
 
@@ -262,7 +276,7 @@ router.put('/agent-preferences', async (req, res) => {
 
 // ── PUT /api/user/preferences/voice-settings ────────────────────
 // Save voice interaction preferences and set voice_settings cookie (6 months)
-router.put('/voice-settings', async (req, res) => {
+router.put('/voice-settings', requireAuth, async (req, res) => {
   try {
     const { voiceEnabled, voiceSpeed, voicePitch, voiceId, autoPlay } = req.body;
 
@@ -299,7 +313,7 @@ router.put('/voice-settings', async (req, res) => {
 
 // ── GET /api/user/preferences/canvas-messages/:agentId ──────────
 // Load canvas chat messages for a specific agent
-router.get('/canvas-messages/:agentId', async (req, res) => {
+router.get('/canvas-messages/:agentId', requireAuth, async (req, res) => {
   try {
     const { agentId } = req.params;
     const prefs = await prisma.userPreferences.findUnique({
@@ -316,7 +330,7 @@ router.get('/canvas-messages/:agentId', async (req, res) => {
 
 // ── PUT /api/user/preferences/canvas-messages/:agentId ──────────
 // Save canvas chat messages for a specific agent
-router.put('/canvas-messages/:agentId', async (req, res) => {
+router.put('/canvas-messages/:agentId', requireAuth, async (req, res) => {
   try {
     const { agentId } = req.params;
     const { messages } = req.body;
@@ -347,7 +361,7 @@ router.put('/canvas-messages/:agentId', async (req, res) => {
 
 // ── PUT /api/user/preferences/ui-flags ──────────────────────────
 // Merge UI state flags (sidebar animation, migration markers, etc.)
-router.put('/ui-flags', async (req, res) => {
+router.put('/ui-flags', requireAuth, async (req, res) => {
   try {
     const flags = req.body; // { key: value, ... }
 
@@ -377,7 +391,7 @@ router.put('/ui-flags', async (req, res) => {
 
 // ── GET /api/user/preferences/tool-state/:toolName ──────────────
 // Load all saved state for a specific tool (history, favorites, settings, etc.)
-router.get('/tool-state/:toolName', async (req, res) => {
+router.get('/tool-state/:toolName', requireAuth, async (req, res) => {
   try {
     const { toolName } = req.params;
     if (!toolName || typeof toolName !== 'string') {
@@ -401,7 +415,7 @@ router.get('/tool-state/:toolName', async (req, res) => {
 
 // ── PUT /api/user/preferences/tool-state/:toolName ──────────────
 // Save / merge state for a specific tool. Body: { key: value, ... }
-router.put('/tool-state/:toolName', async (req, res) => {
+router.put('/tool-state/:toolName', requireAuth, async (req, res) => {
   try {
     const { toolName } = req.params;
     const updates = req.body; // { history: [...], settings: {...}, etc. }
@@ -437,7 +451,7 @@ router.put('/tool-state/:toolName', async (req, res) => {
 
 // ── PUT /api/user/preferences/message-feedback ──────────────────
 // Save thumbs up/down feedback per message: { messageId: 'up' | 'down' | null }
-router.put('/message-feedback', async (req, res) => {
+router.put('/message-feedback', requireAuth, async (req, res) => {
   try {
     const { messageId, feedback } = req.body; // feedback: 'up' | 'down' | null
 
@@ -472,7 +486,7 @@ router.put('/message-feedback', async (req, res) => {
 
 // ── GET /api/user/preferences/canvas-state ──────────────────────
 // Returns all canvas-app store states at once (for initial hydration)
-router.get('/canvas-state', async (req, res) => {
+router.get('/canvas-state', requireAuth, async (req, res) => {
   try {
     const prefs = await prisma.userPreferences.findUnique({
       where: { userId: req.userId },
@@ -488,7 +502,7 @@ router.get('/canvas-state', async (req, res) => {
 
 // ── GET /api/user/preferences/canvas-state/:key ─────────────────
 // Load a single canvas store's state by key
-router.get('/canvas-state/:key', async (req, res) => {
+router.get('/canvas-state/:key', requireAuth, async (req, res) => {
   try {
     const { key } = req.params;
     if (!key || typeof key !== 'string') {
@@ -512,7 +526,7 @@ router.get('/canvas-state/:key', async (req, res) => {
 // ── PUT /api/user/preferences/canvas-state/:key ─────────────────
 // Save / replace state for a single canvas store key
 // Body: the full state object for that key (arbitrary JSON)
-router.put('/canvas-state/:key', async (req, res) => {
+router.put('/canvas-state/:key', requireAuth, async (req, res) => {
   try {
     const { key } = req.params;
     const value = req.body; // Zustand persist payload or any JSON
@@ -546,7 +560,7 @@ router.put('/canvas-state/:key', async (req, res) => {
 
 // ── DELETE /api/user/preferences/canvas-state/:key ──────────────
 // Remove a single canvas store key
-router.delete('/canvas-state/:key', async (req, res) => {
+router.delete('/canvas-state/:key', requireAuth, async (req, res) => {
   try {
     const { key } = req.params;
     if (!key || typeof key !== 'string') {
@@ -576,7 +590,7 @@ router.delete('/canvas-state/:key', async (req, res) => {
 
 // ── GET /api/user/preferences/tool-state/:toolId ─────────────────
 // Load state for a specific tool (history, favorites, settings, etc.)
-router.get('/tool-state/:toolId', async (req, res) => {
+router.get('/tool-state/:toolId', requireAuth, async (req, res) => {
   try {
     const { toolId } = req.params;
     if (!toolId || typeof toolId !== 'string') {
@@ -599,7 +613,7 @@ router.get('/tool-state/:toolId', async (req, res) => {
 
 // ── PUT /api/user/preferences/tool-state/:toolId ─────────────────
 // Save state for a specific tool (merges with existing state)
-router.put('/tool-state/:toolId', async (req, res) => {
+router.put('/tool-state/:toolId', requireAuth, async (req, res) => {
   try {
     const { toolId } = req.params;
     if (!toolId || typeof toolId !== 'string') {

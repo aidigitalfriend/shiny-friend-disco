@@ -218,7 +218,7 @@ const nextConfig = {
           // Restrict browser features (allow microphone for voice input, geolocation for SecureTrace)
           {
             key: 'Permissions-Policy',
-            value: 'geolocation=(self), microphone=(*), camera=(), notifications=(*)',
+            value: 'geolocation=(self), microphone=(*), camera=()',
           },
           // Content Security Policy - allow Stripe, Cloudflare Insights, AI APIs, Google Maps, and S3 uploads
           {
