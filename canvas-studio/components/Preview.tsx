@@ -65,7 +65,7 @@ const ASCII_ART = `.============================================================
 .==========================================================================================================.`;
 
 const ART_COLS = 108;
-const ART_ROWS = 26;
+const ART_ROWS = 59;
 
 const AsciiIdleScreen: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
