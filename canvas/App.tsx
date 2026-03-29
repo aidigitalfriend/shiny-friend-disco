@@ -102,6 +102,7 @@ const App: React.FC = () => {
   // SSE Streaming State
   const [streamingText, setStreamingText] = useState('');
   const [liveToolEvents, setLiveToolEvents] = useState<ToolEvent[]>([]);
+  const [chatMode, setChatMode] = useState<'agent' | 'chat'>('agent');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [sidebarHighlight, setSidebarHighlight] = useState(false);
@@ -1098,6 +1099,47 @@ const App: React.FC = () => {
     }
   }, [genState.isGenerating, conversationHistory, currentApp, editorBridge, prompt]);
 
+  // Simple chat mode — non-streaming conversational AI via /api/canvas/chat
+  const handleChatMessage = useCallback(async (userPrompt: string) => {
+    if (!userPrompt.trim() || genState.isGenerating) return;
+
+    if (!isAuthenticated) {
+      window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(window.location.href)}`;
+      return;
+    }
+
+    const userMsg: ChatMessage = { role: 'user', text: userPrompt, timestamp: Date.now() };
+    setConversationHistory(prev => [...prev, userMsg]);
+    setGenState({ isGenerating: true, error: null, progressMessage: 'Thinking...' });
+    setPrompt('');
+
+    try {
+      const response = await fetchWithCredentials('/api/canvas/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          message: userPrompt,
+          conversationHistory: conversationHistory.slice(-10).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
+          appId: 'canvas',
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+
+      const assistantMsg: ChatMessage = { role: 'model', text: data.message || 'No response', timestamp: Date.now() };
+      setConversationHistory(prev => [...prev, assistantMsg]);
+    } catch (err: any) {
+      console.error('[Canvas] Chat error:', err);
+      const errorMsg: ChatMessage = { role: 'model', text: `Error: ${err.message}`, timestamp: Date.now() };
+      setConversationHistory(prev => [...prev, errorMsg]);
+      setGenState(s => ({ ...s, error: err.message }));
+    } finally {
+      setGenState({ isGenerating: false, error: null, progressMessage: '' });
+    }
+  }, [genState.isGenerating, conversationHistory, isAuthenticated]);
+
   // Template Click - Send to agent for generation
   const handleTemplateClick = (templatePrompt: string) => {
     setActivePanel('assistant');
@@ -2075,9 +2117,11 @@ const App: React.FC = () => {
                     <div className="flex-1 min-h-0 overflow-hidden">
                       <ChatBox
                         messages={conversationHistory}
-                        onSendMessage={handleAgentMessage}
+                        onSendMessage={chatMode === 'chat' ? handleChatMessage : handleAgentMessage}
                         isGenerating={genState.isGenerating}
                         onClose={() => setActivePanel(null)}
+                        mode={chatMode}
+                        onModeChange={setChatMode}
                         onNewChat={() => {
                           setConversationHistory([]);
                           setCurrentApp(null);

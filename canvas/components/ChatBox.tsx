@@ -23,6 +23,8 @@ interface ChatBoxProps {
   toolEvents?: ToolEvent[];
   selectedLanguage?: string;
   onLanguageChange?: (language: string) => void;
+  mode?: 'agent' | 'chat';
+  onModeChange?: (mode: 'agent' | 'chat') => void;
 }
 
 // 🎯 Tool icon map — 130+ tool-to-emoji mappings for rich ToolEventBubble display
@@ -412,7 +414,9 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   streamingText,
   toolEvents: liveToolEvents,
   selectedLanguage = 'auto',
-  onLanguageChange
+  onLanguageChange,
+  mode = 'agent',
+  onModeChange,
 }) => {
   const [input, setInput] = useState('');
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
@@ -532,8 +536,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </svg>
             </div>
             <div>
-              <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-widest">AI Canvas Agent</h3>
-              <p className="text-[9px] text-gray-600">Mistral • xAI • OpenAI</p>
+              <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-widest">{mode === 'chat' ? 'AI Chat' : 'AI Canvas Agent'}</h3>
+              <p className="text-[9px] text-gray-600">{mode === 'chat' ? 'Conversational' : 'Mistral • xAI • OpenAI'}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -571,6 +575,24 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             )}
           </div>
         </div>
+
+        {/* Mode Toggle */}
+        {onModeChange && (
+          <div className="flex items-center gap-1 px-4 py-2 bg-black/30">
+            <button
+              onClick={() => onModeChange('agent')}
+              className={`flex-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all ${mode === 'agent' ? 'text-cyan-400 bg-cyan-500/15 border border-cyan-500/40 shadow-[0_0_8px_rgba(34,211,238,0.15)]' : 'text-gray-500 hover:text-gray-400 border border-transparent hover:border-gray-700'}`}
+            >
+              ⚡ Agent
+            </button>
+            <button
+              onClick={() => onModeChange('chat')}
+              className={`flex-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all ${mode === 'chat' ? 'text-emerald-400 bg-emerald-500/15 border border-emerald-500/40 shadow-[0_0_8px_rgba(52,211,153,0.15)]' : 'text-gray-500 hover:text-gray-400 border border-transparent hover:border-gray-700'}`}
+            >
+              💬 Chat
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Chat History Panel (slides in) */}
@@ -724,7 +746,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isGenerating}
-              placeholder="Enter modification request..."
+              placeholder={mode === 'chat' ? "Chat with AI..." : "Enter modification request..."}
               maxLength={100000}
               className="w-full pl-4 pr-4 py-3 text-xs bg-black/40 border border-gray-800 rounded-lg focus:ring-1 focus:ring-cyan-500/50 focus:border-cyan-500/50 outline-none transition-all placeholder:text-gray-600 text-gray-300"
             />
