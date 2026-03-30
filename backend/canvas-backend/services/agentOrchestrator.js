@@ -68,6 +68,7 @@ export class AgentOrchestrator {
     this.user    = user;
     this.options = options;
     this.chain   = buildChain();
+    this.sseWrite = options.sseWrite || (() => {});
   }
 
   /**
@@ -108,6 +109,7 @@ export class AgentOrchestrator {
       sessionId:     this.options.sessionId,
       creditAppId:   this.options.creditAppId,
       workspaceRoot: this.options.workspaceRoot || process.cwd(),
+      sseWrite:      this.sseWrite,
     };
 
     let conversation = [

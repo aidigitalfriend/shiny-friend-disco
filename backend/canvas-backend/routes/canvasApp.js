@@ -461,6 +461,7 @@ router.get('/workspace/projects/:slug/collaborators', requireAuth, async (req, r
     try {
         const project = await prisma.project.findFirst({
             where: { slug: req.params.slug, userId: req.user.id },
+            include: { user: { select: { id: true, email: true, name: true } } },
         });
         if (!project) return res.status(404).json({ success: false, error: 'Project not found' });
 
@@ -468,7 +469,15 @@ router.get('/workspace/projects/:slug/collaborators', requireAuth, async (req, r
             where: { projectId: project.id },
             include: { user: { select: { id: true, email: true, name: true } } },
         });
-        res.json({ success: true, collaborators });
+
+        // Return owner info so frontend can display the project owner
+        const owner = project.user ? {
+            id: project.user.id,
+            name: project.user.name,
+            email: project.user.email,
+        } : null;
+
+        res.json({ success: true, owner, collaborators });
     } catch {
         res.json({ success: true, collaborators: [] });
     }

@@ -26,11 +26,15 @@ export interface CollaborationReturn {
   isConnected: boolean;
   sendCursorUpdate: (file: string, line: number, column: number) => void;
   sendFileChange: (path: string, content: string) => void;
+  sendTypingStart: () => void;
+  sendTypingStop: () => void;
+  typingUsers: string[];
 }
 
 export function useCollaboration(options: CollaborationOptions): CollaborationReturn {
   const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
   const [isConnected, setIsConnected] = useState(false);
+  const [typingUsers, setTypingUsers] = useState<string[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -90,6 +94,10 @@ export function useCollaboration(options: CollaborationOptions): CollaborationRe
             ));
           } else if (msg.type === 'file-change') {
             options.onSync?.();
+          } else if (msg.type === 'typing-start') {
+            setTypingUsers(prev => prev.includes(msg.name) ? prev : [...prev, msg.name]);
+          } else if (msg.type === 'typing-stop') {
+            setTypingUsers(prev => prev.filter(n => n !== msg.name));
           }
         } catch { /* ignore parse errors */ }
       };
@@ -131,11 +139,26 @@ export function useCollaboration(options: CollaborationOptions): CollaborationRe
     }
   }, []);
 
+  const sendTypingStart = useCallback(() => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'typing-start' }));
+    }
+  }, []);
+
+  const sendTypingStop = useCallback(() => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'typing-stop' }));
+    }
+  }, []);
+
   return {
     collaborators,
     isConnected,
     sendCursorUpdate,
     sendFileChange,
+    sendTypingStart,
+    sendTypingStop,
+    typingUsers,
   };
 }
 

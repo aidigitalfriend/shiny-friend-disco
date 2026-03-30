@@ -1,5 +1,5 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ChatMessage, ToolEvent } from '../types';
 import { speak } from '@shared/api';
 import hljs from 'highlight.js';
@@ -25,6 +25,22 @@ interface ChatBoxProps {
   onLanguageChange?: (language: string) => void;
   mode?: 'agent' | 'chat';
   onModeChange?: (mode: 'agent' | 'chat') => void;
+  onStopGeneration?: () => void;
+  onRegenerateMessage?: (messageIndex: number) => void;
+  onEditMessage?: (messageIndex: number, newText: string) => void;
+  onPinMessage?: (messageIndex: number) => void;
+  onFavoriteMessage?: (messageIndex: number) => void;
+  onArchiveConversation?: () => void;
+  onExportConversation?: (format: 'markdown' | 'json' | 'pdf' | 'image') => void;
+  fontSize?: number;
+  onFontSizeChange?: (size: number) => void;
+  temperature?: number;
+  onTemperatureChange?: (temp: number) => void;
+  maxTokens?: number;
+  onMaxTokensChange?: (tokens: number) => void;
+  focusMode?: boolean;
+  onFocusModeToggle?: () => void;
+  rateLimitInfo?: { remaining: number; limit: number; resetAt?: number };
 }
 
 // 🎯 Tool icon map — 130+ tool-to-emoji mappings for rich ToolEventBubble display
@@ -417,14 +433,72 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   onLanguageChange,
   mode = 'agent',
   onModeChange,
+  onStopGeneration,
+  onRegenerateMessage,
+  onEditMessage,
+  onPinMessage,
+  onFavoriteMessage,
+  onArchiveConversation,
+  onExportConversation,
+  fontSize = 12,
+  onFontSizeChange,
+  temperature,
+  onTemperatureChange,
+  maxTokens,
+  onMaxTokensChange,
+  focusMode,
+  onFocusModeToggle,
+  rateLimitInfo,
 }) => {
   const [input, setInput] = useState('');
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [showChatHistory, setShowChatHistory] = useState(false);
   const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
+  const [editingMsgIdx, setEditingMsgIdx] = useState<number | null>(null);
+  const [editText, setEditText] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl/Cmd+Enter to send from anywhere
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && input.trim() && !isGenerating) {
+        e.preventDefault();
+        onSendMessage(input);
+        setInput('');
+      }
+      // Escape to stop generation or cancel edit
+      if (e.key === 'Escape') {
+        if (isGenerating && onStopGeneration) {
+          e.preventDefault();
+          onStopGeneration();
+        } else if (editingMsgIdx !== null) {
+          e.preventDefault();
+          setEditingMsgIdx(null);
+          setEditText('');
+        }
+      }
+      // Ctrl/Cmd+F to search
+      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+        e.preventDefault();
+        setShowSearch(s => !s);
+      }
+      // Ctrl/Cmd+Shift+N for new chat
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'N') {
+        e.preventDefault();
+        onNewChat?.();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [input, isGenerating, onStopGeneration, editingMsgIdx, onNewChat, onSendMessage]);
 
   // Save current chat to history when messages change
   useEffect(() => {
@@ -451,6 +525,26 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  // Filter messages by search
+  const filteredMessages = searchQuery.trim()
+    ? messages.filter(m => m.text.toLowerCase().includes(searchQuery.toLowerCase()))
+    : messages;
+
+  // Start editing a message
+  const startEditMessage = (idx: number) => {
+    setEditingMsgIdx(idx);
+    setEditText(messages[idx].text);
+  };
+
+  // Confirm edit
+  const confirmEdit = () => {
+    if (editingMsgIdx !== null && editText.trim()) {
+      onEditMessage?.(editingMsgIdx, editText);
+      setEditingMsgIdx(null);
+      setEditText('');
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -540,13 +634,57 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               <p className="text-[9px] text-gray-600">{mode === 'chat' ? 'Conversational' : 'Mistral • xAI • OpenAI'}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            {/* Search */}
+            <button
+              onClick={() => setShowSearch(s => !s)}
+              className={`p-1.5 rounded-lg transition-all border ${showSearch ? 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`}
+              title="Search (Ctrl+F)"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </button>
+            {/* Export */}
+            <div className="relative">
+              <button
+                onClick={() => setShowExportMenu(s => !s)}
+                className={`p-1.5 rounded-lg transition-all border ${showExportMenu ? 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`}
+                title="Export"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </button>
+              {showExportMenu && (
+                <div className="absolute right-0 top-full mt-1 bg-[#1a1a2e] border border-gray-700 rounded-lg shadow-xl z-20 py-1 min-w-[140px]">
+                  {(['markdown', 'json', 'pdf', 'image'] as const).map(fmt => (
+                    <button key={fmt} onClick={() => { onExportConversation?.(fmt); setShowExportMenu(false); }}
+                      className="w-full text-left px-3 py-1.5 text-[10px] text-gray-400 hover:text-cyan-400 hover:bg-cyan-500/10 transition-all capitalize">
+                      {fmt === 'markdown' ? '📝' : fmt === 'json' ? '📋' : fmt === 'pdf' ? '📄' : '🖼️'} Export {fmt}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {/* Settings */}
+            <button
+              onClick={() => setShowSettings(s => !s)}
+              className={`p-1.5 rounded-lg transition-all border ${showSettings ? 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`}
+              title="Settings"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+            {/* History */}
             <button
               onClick={() => setShowChatHistory(!showChatHistory)}
-              className={`p-2 rounded-lg transition-all border ${showChatHistory ? 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`}
+              className={`p-1.5 rounded-lg transition-all border ${showChatHistory ? 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`}
               title="Chat History"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </button>
@@ -595,6 +733,104 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         )}
       </div>
 
+      {/* Search Bar */}
+      {showSearch && (
+        <div className="px-3 py-2 border-b border-gray-800/50 bg-black/40">
+          <div className="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search messages..."
+              className="flex-1 text-[10px] bg-transparent border-none outline-none text-gray-300 placeholder:text-gray-600"
+              autoFocus
+            />
+            {searchQuery && (
+              <span className="text-[9px] text-gray-500">{filteredMessages.length} found</span>
+            )}
+            <button onClick={() => { setShowSearch(false); setSearchQuery(''); }} className="text-gray-500 hover:text-cyan-400">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Settings Panel */}
+      {showSettings && (
+        <div className="px-4 py-3 border-b border-gray-800/50 bg-black/40 space-y-3">
+          {/* Temperature */}
+          {onTemperatureChange && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <label className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Temperature</label>
+                <span className="text-[10px] text-cyan-400 font-mono">{(temperature ?? 0.7).toFixed(1)}</span>
+              </div>
+              <input type="range" min="0" max="2" step="0.1" value={temperature ?? 0.7}
+                onChange={(e) => onTemperatureChange(parseFloat(e.target.value))}
+                className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-cyan-500" />
+              <div className="flex justify-between text-[8px] text-gray-600"><span>Precise</span><span>Creative</span></div>
+            </div>
+          )}
+          {/* Max Tokens */}
+          {onMaxTokensChange && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <label className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Max Tokens</label>
+                <span className="text-[10px] text-cyan-400 font-mono">{maxTokens ?? 4096}</span>
+              </div>
+              <input type="range" min="256" max="16384" step="256" value={maxTokens ?? 4096}
+                onChange={(e) => onMaxTokensChange(parseInt(e.target.value))}
+                className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-cyan-500" />
+              <div className="flex justify-between text-[8px] text-gray-600"><span>256</span><span>16384</span></div>
+            </div>
+          )}
+          {/* Font Size */}
+          {onFontSizeChange && (
+            <div className="flex items-center justify-between">
+              <label className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Font Size</label>
+              <div className="flex items-center gap-1">
+                <button onClick={() => onFontSizeChange(Math.max(10, fontSize - 1))}
+                  className="w-6 h-6 text-[10px] bg-gray-800 text-gray-400 hover:text-cyan-400 rounded border border-gray-700 hover:border-cyan-500/30 transition-all">−</button>
+                <span className="text-[10px] text-cyan-400 font-mono w-6 text-center">{fontSize}</span>
+                <button onClick={() => onFontSizeChange(Math.min(20, fontSize + 1))}
+                  className="w-6 h-6 text-[10px] bg-gray-800 text-gray-400 hover:text-cyan-400 rounded border border-gray-700 hover:border-cyan-500/30 transition-all">+</button>
+              </div>
+            </div>
+          )}
+          {/* Focus Mode */}
+          {onFocusModeToggle && (
+            <div className="flex items-center justify-between">
+              <label className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Focus Mode</label>
+              <button onClick={onFocusModeToggle}
+                className={`px-2 py-1 text-[9px] rounded border transition-all ${focusMode ? 'text-cyan-400 bg-cyan-500/15 border-cyan-500/40' : 'text-gray-500 bg-gray-800 border-gray-700 hover:border-cyan-500/30'}`}>
+                {focusMode ? 'ON' : 'OFF'}
+              </button>
+            </div>
+          )}
+          {/* Archive */}
+          {onArchiveConversation && (
+            <button onClick={onArchiveConversation}
+              className="w-full text-left px-2 py-1.5 text-[9px] text-gray-500 hover:text-amber-400 hover:bg-amber-500/10 rounded border border-transparent hover:border-amber-500/20 transition-all uppercase tracking-widest font-bold">
+              📦 Archive Conversation
+            </button>
+          )}
+          {/* Rate Limit */}
+          {rateLimitInfo && (
+            <div className="flex items-center justify-between pt-1 border-t border-gray-800/50">
+              <span className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Rate Limit</span>
+              <span className={`text-[10px] font-mono ${rateLimitInfo.remaining < 5 ? 'text-red-400' : 'text-gray-400'}`}>
+                {rateLimitInfo.remaining}/{rateLimitInfo.limit}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Chat History Panel (slides in) */}
       {showChatHistory && (
         <div className="absolute inset-0 top-0 bg-[#0a0a0a] z-10 flex flex-col">
@@ -637,36 +873,92 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         </div>
       )}
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
-        {messages.length === 0 && (
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar" style={{ fontSize: `${fontSize}px` }}>
+        {filteredMessages.length === 0 && !searchQuery && (
           <div className="flex flex-col items-center justify-center h-full text-center p-4">
             <div className="w-12 h-12 bg-cyan-500/10 border border-cyan-500/30 rounded-lg flex items-center justify-center text-cyan-400 mb-4 shadow-[0_0_15px_rgba(34,211,238,0.2)]">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
             </div>
             <p className="text-xs font-bold text-cyan-500/80 uppercase tracking-widest mb-2">Neural_Interface_Ready</p>
             <p className="text-xs text-gray-500 leading-relaxed">Request modifications, animations, or advanced functionality.</p>
+            <p className="text-[9px] text-gray-600 mt-3">Shortcuts: Ctrl+Enter send · Escape stop · Ctrl+F search · Ctrl+Shift+N new</p>
           </div>
         )}
+        {filteredMessages.length === 0 && searchQuery && (
+          <p className="text-xs text-gray-500 text-center py-8">No messages matching "{searchQuery}"</p>
+        )}
 
-        {messages.map((msg, i) => (
+        {filteredMessages.map((msg, i) => {
+          const realIdx = messages.indexOf(msg);
+          return (
           <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
+            {/* Pin/Favorite indicators */}
+            {(msg.pinned || msg.favorite) && (
+              <div className="flex items-center gap-1 mb-0.5 px-1">
+                {msg.pinned && <span className="text-[9px] text-amber-400">📌 Pinned</span>}
+                {msg.favorite && <span className="text-[9px] text-pink-400">❤️ Favorite</span>}
+              </div>
+            )}
+            {/* Editing mode */}
+            {editingMsgIdx === realIdx && msg.role === 'user' ? (
+              <div className="max-w-[90%] w-full">
+                <input type="text" value={editText} onChange={(e) => setEditText(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') { setEditingMsgIdx(null); setEditText(''); } }}
+                  className="w-full px-3 py-2 text-xs bg-cyan-500/10 border border-cyan-500/30 rounded-lg text-white outline-none" autoFocus />
+                <div className="flex gap-1 mt-1 justify-end">
+                  <button onClick={confirmEdit} className="px-2 py-0.5 text-[9px] text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 rounded transition-all hover:bg-cyan-500/20">Save</button>
+                  <button onClick={() => { setEditingMsgIdx(null); setEditText(''); }} className="px-2 py-0.5 text-[9px] text-gray-500 bg-gray-800 border border-gray-700 rounded transition-all hover:text-gray-300">Cancel</button>
+                </div>
+              </div>
+            ) : (
             <div className={`group relative max-w-[90%] px-4 py-3 rounded-lg text-xs leading-relaxed ${msg.role === 'user'
               ? 'bg-gradient-to-r from-cyan-600 to-emerald-600 text-white rounded-tr-none shadow-[0_0_15px_rgba(34,211,238,0.2)]'
               : 'bg-black/40 text-gray-300 rounded-tl-none border border-gray-800'
               }`}>
               {msg.role === 'model' ? renderMarkdown(msg.text) : msg.text}
+              {msg.edited && <span className="text-[8px] text-gray-500 ml-1">(edited)</span>}
 
-              {msg.role === 'model' && (
-                <button
-                  onClick={() => handleSpeak(msg.text, i)}
-                  className={`absolute -right-8 top-1 p-1 text-gray-500 hover:text-cyan-400 transition-all ${speakingIdx === i ? 'opacity-100 text-cyan-400 animate-pulse' : 'opacity-0 group-hover:opacity-100'}`}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              {/* Message action buttons */}
+              <div className={`absolute ${msg.role === 'user' ? '-left-20' : '-right-20'} top-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-all`}>
+                {msg.role === 'model' && (
+                  <>
+                    <button onClick={() => handleSpeak(msg.text, i)} title="Speak"
+                      className={`p-1 text-gray-500 hover:text-cyan-400 transition-all ${speakingIdx === i ? 'text-cyan-400 animate-pulse' : ''}`}>
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                      </svg>
+                    </button>
+                    <button onClick={() => onRegenerateMessage?.(realIdx)} title="Regenerate"
+                      className="p-1 text-gray-500 hover:text-emerald-400 transition-all">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+                {msg.role === 'user' && (
+                  <button onClick={() => startEditMessage(realIdx)} title="Edit"
+                    className="p-1 text-gray-500 hover:text-cyan-400 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                )}
+                <button onClick={() => onPinMessage?.(realIdx)} title={msg.pinned ? 'Unpin' : 'Pin'}
+                  className={`p-1 transition-all ${msg.pinned ? 'text-amber-400' : 'text-gray-500 hover:text-amber-400'}`}>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill={msg.pinned ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                   </svg>
                 </button>
-              )}
+                <button onClick={() => onFavoriteMessage?.(realIdx)} title={msg.favorite ? 'Unfavorite' : 'Favorite'}
+                  className={`p-1 transition-all ${msg.favorite ? 'text-pink-400' : 'text-gray-500 hover:text-pink-400'}`}>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill={msg.favorite ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                </button>
+              </div>
             </div>
+            )}
             {/* Tool events attached to message */}
             {msg.toolEvents && msg.toolEvents.length > 0 && (
               <div className="mt-1 space-y-1 max-w-[90%]">
@@ -675,7 +967,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             )}
             <span className="text-[10px] text-gray-600 mt-1 px-1">{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
-        ))}
+          );
+        })}
 
         {/* Live streaming text */}
         {streamingText && (
@@ -702,6 +995,21 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               <span className="w-1 h-1 bg-cyan-400 rounded-full animate-bounce delay-150"></span>
             </span>
             Processing...
+          </div>
+        )}
+
+        {/* Stop Generation Button */}
+        {isGenerating && onStopGeneration && (
+          <div className="flex justify-center">
+            <button
+              onClick={onStopGeneration}
+              className="flex items-center gap-1.5 px-4 py-1.5 text-[10px] font-bold text-red-400 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded-full transition-all uppercase tracking-widest"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="currentColor" viewBox="0 0 24 24">
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+              </svg>
+              Stop (Esc)
+            </button>
           </div>
         )}
       </div>
@@ -742,11 +1050,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           {/* Text Input */}
           <div className="flex-1 relative">
             <input
+              ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isGenerating}
-              placeholder={mode === 'chat' ? "Chat with AI..." : "Enter modification request..."}
+              placeholder={mode === 'chat' ? "Chat with AI... (Ctrl+Enter)" : "Enter request... (Ctrl+Enter)"}
               maxLength={100000}
               className="w-full pl-4 pr-4 py-3 text-xs bg-black/40 border border-gray-800 rounded-lg focus:ring-1 focus:ring-cyan-500/50 focus:border-cyan-500/50 outline-none transition-all placeholder:text-gray-600 text-gray-300"
             />

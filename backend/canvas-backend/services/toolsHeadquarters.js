@@ -91,6 +91,38 @@ import { DEPLOYMENT_DOCKER_TOOL_DEFINITIONS, executeDeploymentDockerTool, isDepl
 // Communication tools (email, push notifications, webhooks, SMS)
 import { COMMUNICATION_TOOL_DEFINITIONS, executeCommunicationTool, isCommunicationTool } from './communicationTools.js';
 
+// UI Interaction tools (approvals, questions, messages)
+import { UI_INTERACTION_TOOL_DEFINITIONS, executeUiInteractionTool, isUiInteractionTool } from './uiInteractionTools.js';
+
+// ── NEW V4 TOOL MODULES ──
+
+// Workflow Automation tools
+import { WORKFLOW_TOOL_DEFINITIONS, executeWorkflowTool, isWorkflowTool } from './workflowTools.js';
+
+// Knowledge Graph tools
+import { KNOWLEDGE_GRAPH_TOOL_DEFINITIONS, executeKnowledgeGraphTool, isKnowledgeGraphTool } from './knowledgeGraphTools.js';
+
+// Business & Growth tools
+import { BUSINESS_GROWTH_TOOL_DEFINITIONS, executeBusinessGrowthTool, isBusinessGrowthTool } from './businessGrowthTools.js';
+
+// Collaboration tools
+import { COLLABORATION_TOOL_DEFINITIONS, executeCollaborationTool, isCollaborationTool } from './collaborationTools.js';
+
+// Advanced AI tools (LLM routing, guardrails, agent orchestration)
+import { ADVANCED_AI_TOOL_DEFINITIONS, executeAdvancedAiTool, isAdvancedAiTool } from './advancedAiTools.js';
+
+// Data Science tools
+import { DATA_SCIENCE_TOOL_DEFINITIONS, executeDataScienceTool, isDataScienceTool } from './dataScienceTools.js';
+
+// Geo & Location tools
+import { GEO_LOCATION_TOOL_DEFINITIONS, executeGeoLocationTool, isGeoLocationTool } from './geoLocationTools.js';
+
+// Cloud Control tools
+import { CLOUD_CONTROL_TOOL_DEFINITIONS, executeCloudControlTool, isCloudControlTool } from './cloudControlTools.js';
+
+// Advanced Security tools
+import { ADVANCED_SECURITY_TOOL_DEFINITIONS, executeAdvancedSecurityTool, isAdvancedSecurityTool } from './advancedSecurityTools.js';
+
 
 // ============================================================================
 // MERGE ALL TOOLS INTO ONE ARRAY
@@ -141,6 +173,20 @@ const _rawTools = [
   // ── NEW V3 TOOL MODULES (AK 47) ──
   ...DEPLOYMENT_DOCKER_TOOL_DEFINITIONS,
   ...COMMUNICATION_TOOL_DEFINITIONS,
+
+  // ── UI INTERACTION TOOLS ──
+  ...UI_INTERACTION_TOOL_DEFINITIONS,
+
+  // ── V4 TOOL MODULES ──
+  ...WORKFLOW_TOOL_DEFINITIONS,
+  ...KNOWLEDGE_GRAPH_TOOL_DEFINITIONS,
+  ...BUSINESS_GROWTH_TOOL_DEFINITIONS,
+  ...COLLABORATION_TOOL_DEFINITIONS,
+  ...ADVANCED_AI_TOOL_DEFINITIONS,
+  ...DATA_SCIENCE_TOOL_DEFINITIONS,
+  ...GEO_LOCATION_TOOL_DEFINITIONS,
+  ...CLOUD_CONTROL_TOOL_DEFINITIONS,
+  ...ADVANCED_SECURITY_TOOL_DEFINITIONS,
 ];
 
 // Remove duplicates — keep last occurrence (so canvas/specialized tools override core)
@@ -342,6 +388,38 @@ async function _routeToolExecution(toolName, input, ctx) {
     if (isCommunicationTool(toolName)) {
       return executeCommunicationTool(toolName, input, ctx);
     }
+    // UI Interaction tools (approvals, questions, messages)
+    if (isUiInteractionTool(toolName)) {
+      return executeUiInteractionTool(toolName, input, ctx);
+    }
+    // ── V4 TOOL MODULES ──
+    if (isWorkflowTool(toolName)) {
+      return executeWorkflowTool(toolName, input, ctx);
+    }
+    if (isKnowledgeGraphTool(toolName)) {
+      return executeKnowledgeGraphTool(toolName, input, ctx);
+    }
+    if (isBusinessGrowthTool(toolName)) {
+      return executeBusinessGrowthTool(toolName, input, ctx);
+    }
+    if (isCollaborationTool(toolName)) {
+      return executeCollaborationTool(toolName, input, ctx);
+    }
+    if (isAdvancedAiTool(toolName)) {
+      return executeAdvancedAiTool(toolName, input, ctx);
+    }
+    if (isDataScienceTool(toolName)) {
+      return executeDataScienceTool(toolName, input, ctx);
+    }
+    if (isGeoLocationTool(toolName)) {
+      return executeGeoLocationTool(toolName, input, ctx);
+    }
+    if (isCloudControlTool(toolName)) {
+      return executeCloudControlTool(toolName, input, ctx);
+    }
+    if (isAdvancedSecurityTool(toolName)) {
+      return executeAdvancedSecurityTool(toolName, input, ctx);
+    }
     // Canvas tools
     if (CANVAS_TOOL_NAMES.has(toolName)) {
       return executeCanvasTool(toolName, input, ctx);
@@ -453,6 +531,27 @@ export function getToolsByCategory(category) {
       return DEPLOYMENT_DOCKER_TOOL_DEFINITIONS;
     case 'communication':
       return COMMUNICATION_TOOL_DEFINITIONS;
+    case 'ui_interaction':
+      return UI_INTERACTION_TOOL_DEFINITIONS;
+    // V4 categories
+    case 'workflow':
+      return WORKFLOW_TOOL_DEFINITIONS;
+    case 'knowledge_graph':
+      return KNOWLEDGE_GRAPH_TOOL_DEFINITIONS;
+    case 'business_growth':
+      return BUSINESS_GROWTH_TOOL_DEFINITIONS;
+    case 'collaboration':
+      return COLLABORATION_TOOL_DEFINITIONS;
+    case 'advanced_ai':
+      return ADVANCED_AI_TOOL_DEFINITIONS;
+    case 'data_science':
+      return DATA_SCIENCE_TOOL_DEFINITIONS;
+    case 'geo_location':
+      return GEO_LOCATION_TOOL_DEFINITIONS;
+    case 'cloud_control':
+      return CLOUD_CONTROL_TOOL_DEFINITIONS;
+    case 'advanced_security':
+      return ADVANCED_SECURITY_TOOL_DEFINITIONS;
     default:
       return [];
   }
@@ -486,6 +585,17 @@ export function getCategories() {
     // V3 categories (AK 47)
     { name: 'deployment_docker', count: DEPLOYMENT_DOCKER_TOOL_DEFINITIONS.length, description: 'Docker, CI/CD, static deploy' },
     { name: 'communication', count: COMMUNICATION_TOOL_DEFINITIONS.length, description: 'Email, push, webhooks, SMS' },
+    { name: 'ui_interaction', count: UI_INTERACTION_TOOL_DEFINITIONS.length, description: 'Approvals, questions, messages' },
+    // V4 categories
+    { name: 'workflow', count: WORKFLOW_TOOL_DEFINITIONS.length, description: 'Workflow automation and scheduling' },
+    { name: 'knowledge_graph', count: KNOWLEDGE_GRAPH_TOOL_DEFINITIONS.length, description: 'Knowledge graph CRUD and reasoning' },
+    { name: 'business_growth', count: BUSINESS_GROWTH_TOOL_DEFINITIONS.length, description: 'Funnels, pricing, A/B tests, leads, campaigns' },
+    { name: 'collaboration', count: COLLABORATION_TOOL_DEFINITIONS.length, description: 'Teams, comments, tasks, approvals' },
+    { name: 'advanced_ai', count: ADVANCED_AI_TOOL_DEFINITIONS.length, description: 'LLM routing, guardrails, agent orchestration' },
+    { name: 'data_science', count: DATA_SCIENCE_TOOL_DEFINITIONS.length, description: 'Data profiling, cleaning, visualization, ML' },
+    { name: 'geo_location', count: GEO_LOCATION_TOOL_DEFINITIONS.length, description: 'Geocoding, routing, distance, geofencing' },
+    { name: 'cloud_control', count: CLOUD_CONTROL_TOOL_DEFINITIONS.length, description: 'Cloud deploy, scale, logs, secrets, cost' },
+    { name: 'advanced_security', count: ADVANCED_SECURITY_TOOL_DEFINITIONS.length, description: 'Vulnerability scan, policy, threat model, incidents' },
   ];
 }
 
@@ -581,6 +691,7 @@ export function getToolsForMode(chatMode = 'Chat') {
         ...CONTENT_MARKDOWN_TOOL_DEFINITIONS,
         ...DOCUMENT_PARSING_TOOL_DEFINITIONS,
         ...SECURITY_TOOL_DEFINITIONS,
+        ...UI_INTERACTION_TOOL_DEFINITIONS,
       ];
       const seen = new Map();
       for (const t of agentCategories) seen.set(t.name, t);
@@ -774,6 +885,9 @@ export {
   // V3 tool modules (AK 47)
   DEPLOYMENT_DOCKER_TOOL_DEFINITIONS,
   COMMUNICATION_TOOL_DEFINITIONS,
+
+  // UI Interaction tools
+  UI_INTERACTION_TOOL_DEFINITIONS,
 };
 
 

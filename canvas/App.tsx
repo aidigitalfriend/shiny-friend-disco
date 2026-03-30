@@ -36,6 +36,14 @@ import ApiToolsPanel from './components/ApiToolsPanel';
 import WebToolsPanel from './components/WebToolsPanel';
 import SecurityPanel from './components/SecurityPanel';
 import ContentMarkdownPanel from './components/ContentMarkdownPanel';
+import WorkflowPanel from './components/WorkflowPanel';
+import KnowledgeGraphPanel from './components/KnowledgeGraphPanel';
+import BusinessGrowthPanel from './components/BusinessGrowthPanel';
+import AdvancedAiPanel from './components/AdvancedAiPanel';
+import DataSciencePanel from './components/DataSciencePanel';
+import GeoPanel from './components/GeoPanel';
+import CloudPanel from './components/CloudPanel';
+import AdvancedSecurityPanel from './components/AdvancedSecurityPanel';
 import PanelPreview, { PreviewContent } from './components/PanelPreview';
 import AutoSaveIndicator from './components/AutoSaveIndicator';
 import CollaboratorsBar from './components/CollaboratorsBar';
@@ -63,11 +71,12 @@ import { fetchWithCredentials } from './fetchUtil';
 import { useAuth } from './contexts/AuthContext';
 import { usePlan } from './hooks/usePlan';
 import PlanLockOverlay from './components/PlanLockOverlay';
+import AgentInteractionOverlay, { AgentInteractionHandle } from './components/AgentInteractionOverlay';
 
 type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 
 type ConversationPhase = 'initial' | 'gathering' | 'confirming' | 'building' | 'editing';
-type ActivePanel = 'workspace' | 'assistant' | 'files' | 'tools' | 'settings' | 'history' | 'templates' | 'deploy' | 'credentials' | 'video' | 'ai' | 'project' | 'build' | 'database' | 'assets' | 'collaboration' | 'code-tools' | 'backend-tools' | 'communication' | 'docker' | 'video-processing' | 'canvas-tools' | 'image-tools' | 'dev-tools' | 'document-parsing' | 'api-tools' | 'web-tools' | 'security' | 'content-markdown' | null;
+type ActivePanel = 'workspace' | 'assistant' | 'files' | 'tools' | 'settings' | 'history' | 'templates' | 'deploy' | 'credentials' | 'video' | 'ai' | 'project' | 'build' | 'database' | 'assets' | 'collaboration' | 'code-tools' | 'backend-tools' | 'communication' | 'docker' | 'video-processing' | 'canvas-tools' | 'image-tools' | 'dev-tools' | 'document-parsing' | 'api-tools' | 'web-tools' | 'security' | 'content-markdown' | 'workflow' | 'knowledge-graph' | 'business-growth' | 'advanced-ai' | 'data-science' | 'geo' | 'cloud' | 'advanced-security' | null;
 
 const App: React.FC = () => {
   const [isOverlayActive, setIsOverlayActive] = useState(true);
@@ -119,6 +128,13 @@ const App: React.FC = () => {
   // Conversation History
   const [conversationHistory, setConversationHistory] = useState<ChatMessage[]>([]);
 
+  // 🎛️ AI Controls State
+  const [temperature, setTemperature] = useState(0.7);
+  const [maxTokens, setMaxTokens] = useState(4096);
+  const [chatFontSize, setChatFontSize] = useState(12);
+  const [focusMode, setFocusMode] = useState(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
   // 🚀 Deploy/Hosting State
   const [isDeploying, setIsDeploying] = useState(false);
   const [deployedUrl, setDeployedUrl] = useState<string | null>(null);
@@ -131,7 +147,7 @@ const App: React.FC = () => {
   const [previewContent, setPreviewContent] = useState<PreviewContent | null>(null);
 
   // Panels that only need the drawer (no preview window) — they get full width
-  const FULLSCREEN_PANELS = ['code-tools', 'backend-tools', 'communication', 'docker', 'video-processing', 'canvas-tools', 'image-tools', 'dev-tools', 'document-parsing', 'api-tools', 'web-tools', 'security', 'content-markdown', 'credentials'];
+  const FULLSCREEN_PANELS = ['code-tools', 'backend-tools', 'communication', 'docker', 'video-processing', 'canvas-tools', 'image-tools', 'dev-tools', 'document-parsing', 'api-tools', 'web-tools', 'security', 'content-markdown', 'credentials', 'collaboration', 'workflow', 'knowledge-graph', 'business-growth', 'advanced-ai', 'data-science', 'geo', 'cloud', 'advanced-security'];
   // Fullscreen only when no preview content to show — once output arrives, split into panel+preview
   const isFullscreenPanel = activePanel ? FULLSCREEN_PANELS.includes(activePanel) && !previewContent : false;
 
@@ -142,6 +158,9 @@ const App: React.FC = () => {
 
   // 🔗 EDITOR BRIDGE - Full editor integration for agent
   const editorBridge = useEditorBridge({});
+
+  // 🤖 Agent Interaction Overlay (toasts, approvals, questions)
+  const agentInteractionRef = useRef<AgentInteractionHandle>(null);
 
   // 💾 GET FILES FOR AUTO-SAVE
   const getFilesForSave = useCallback((): WSProjectFile[] => {
@@ -694,17 +713,24 @@ const App: React.FC = () => {
     let fullText = '';
     const startTime = Date.now();
 
+    // Create abort controller for stop generation
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     try {
       const response = await fetchWithCredentials('/api/canvas/agent-stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
+        signal: controller.signal,
         body: JSON.stringify({
           prompt: userPrompt,
           projectFiles: filesMap,
           history: conversationHistory.slice(-10).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
           appId: 'canvas',
           panel: activePanel,
+          temperature,
+          maxTokens,
         }),
       });
 
@@ -931,23 +957,13 @@ const App: React.FC = () => {
                 };
                 toolEventsCollected.push(te);
                 setLiveToolEvents([...toolEventsCollected]);
-                console.log(`[Canvas] Approval request: ${event.approvalId}`, event.action);
-                // Show approval confirmation to user
-                const approved = window.confirm(
-                  `Agent Safety Approval Required\n\nAction: ${event.action}\nLevel: ${event.level}\n\nDo you approve this action?`
-                );
-                if (approved && event.approvalId) {
-                  // Send approval response back via the agent stream
-                  console.log(`[Canvas] User approved action: ${event.approvalId}`);
-                }
+                console.log(`[Canvas] Approval request: ${event.interactionId}`, event.action);
+                agentInteractionRef.current?.showApproval(event);
                 break;
               }
               // Agent UI events
               case 'agent_ui_message':
-              case 'agent_ui_question':
-              case 'agent_ui_progress':
-              case 'agent_ui_toast':
-              case 'agent_ui_close': {
+              case 'agent_ui_question': {
                 const te: ToolEvent = {
                   type: 'agent_ui',
                   tool: 'agent_ui',
@@ -956,7 +972,37 @@ const App: React.FC = () => {
                 };
                 toolEventsCollected.push(te);
                 setLiveToolEvents([...toolEventsCollected]);
+                if (event.type === 'agent_ui_question' && event.interactionId) {
+                  agentInteractionRef.current?.showQuestion(event);
+                }
                 console.log(`[Canvas] Agent UI: ${event.type}`, event.content || event.question);
+                break;
+              }
+              case 'agent_ui_progress':
+              case 'agent_ui_toast': {
+                const te: ToolEvent = {
+                  type: 'agent_ui',
+                  tool: 'agent_ui',
+                  summary: event.content || `UI: ${event.type}`,
+                  timestamp: Date.now(),
+                };
+                toolEventsCollected.push(te);
+                setLiveToolEvents([...toolEventsCollected]);
+                if (event.type === 'agent_ui_toast') {
+                  agentInteractionRef.current?.showToast(event.level || 'info', event.content || '');
+                }
+                console.log(`[Canvas] Agent UI: ${event.type}`, event.content);
+                break;
+              }
+              case 'agent_ui_close': {
+                const te: ToolEvent = {
+                  type: 'agent_ui',
+                  tool: 'agent_ui',
+                  summary: `UI: close`,
+                  timestamp: Date.now(),
+                };
+                toolEventsCollected.push(te);
+                setLiveToolEvents([...toolEventsCollected]);
                 break;
               }
               // Agent Control events
@@ -1139,6 +1185,135 @@ const App: React.FC = () => {
       setGenState({ isGenerating: false, error: null, progressMessage: '' });
     }
   }, [genState.isGenerating, conversationHistory, isAuthenticated]);
+
+  // 🛑 Stop Generation
+  const handleStopGeneration = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setGenState({ isGenerating: false, error: null, progressMessage: '' });
+    setStreamingText('');
+    setLiveToolEvents([]);
+  }, []);
+
+  // 🔄 Regenerate — resend the last user message
+  const handleRegenerateMessage = useCallback((messageIndex: number) => {
+    // Find the last user message before this index
+    const lastUserMsg = [...conversationHistory].slice(0, messageIndex).reverse().find(m => m.role === 'user');
+    if (lastUserMsg) {
+      // Remove messages from the regenerated model message onward
+      setConversationHistory(prev => prev.slice(0, messageIndex));
+      if (chatMode === 'chat') {
+        handleChatMessage(lastUserMsg.text);
+      } else {
+        handleAgentMessage(lastUserMsg.text);
+      }
+    }
+  }, [conversationHistory, chatMode, handleChatMessage, handleAgentMessage]);
+
+  // ✏️ Edit message — update text and re-send
+  const handleEditMessage = useCallback((messageIndex: number, newText: string) => {
+    setConversationHistory(prev => {
+      const updated = [...prev];
+      updated[messageIndex] = { ...updated[messageIndex], text: newText, edited: true };
+      // Remove all messages after the edited one to re-generate
+      return updated.slice(0, messageIndex + 1);
+    });
+    // Re-send the edited message
+    if (chatMode === 'chat') {
+      handleChatMessage(newText);
+    } else {
+      handleAgentMessage(newText);
+    }
+  }, [chatMode, handleChatMessage, handleAgentMessage]);
+
+  // 📌 Pin message
+  const handlePinMessage = useCallback((messageIndex: number) => {
+    setConversationHistory(prev => {
+      const updated = [...prev];
+      updated[messageIndex] = { ...updated[messageIndex], pinned: !updated[messageIndex].pinned };
+      return updated;
+    });
+  }, []);
+
+  // ❤️ Favorite message
+  const handleFavoriteMessage = useCallback((messageIndex: number) => {
+    setConversationHistory(prev => {
+      const updated = [...prev];
+      updated[messageIndex] = { ...updated[messageIndex], favorite: !updated[messageIndex].favorite };
+      return updated;
+    });
+  }, []);
+
+  // 📦 Archive conversation
+  const handleArchiveConversation = useCallback(() => {
+    if (conversationHistory.length === 0) return;
+    // Store in memory storage for later retrieval
+    const archived = {
+      id: Date.now().toString(),
+      title: conversationHistory[0]?.text.slice(0, 50) || 'Archived',
+      messages: [...conversationHistory],
+      timestamp: Date.now(),
+      archived: true,
+    };
+    const existing = JSON.parse(memoryStorage.getItem('canvas_archived_chats') || '[]');
+    existing.unshift(archived);
+    memoryStorage.setItem('canvas_archived_chats', JSON.stringify(existing.slice(0, 50)));
+    setConversationHistory([]);
+  }, [conversationHistory]);
+
+  // 📥 Export conversation
+  const handleExportConversation = useCallback((format: 'markdown' | 'json' | 'pdf' | 'image') => {
+    if (conversationHistory.length === 0) return;
+
+    if (format === 'markdown') {
+      const md = conversationHistory.map(m =>
+        `## ${m.role === 'user' ? '👤 You' : '🤖 AI'} — ${new Date(m.timestamp).toLocaleString()}\n\n${m.text}\n`
+      ).join('\n---\n\n');
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `chat-export-${Date.now()}.md`; a.click();
+      URL.revokeObjectURL(url);
+    } else if (format === 'json') {
+      const json = JSON.stringify({ messages: conversationHistory, exportedAt: new Date().toISOString() }, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `chat-export-${Date.now()}.json`; a.click();
+      URL.revokeObjectURL(url);
+    } else if (format === 'pdf') {
+      // Generate printable HTML and trigger print as PDF
+      const html = `<!DOCTYPE html><html><head><title>Chat Export</title><style>body{font-family:system-ui;max-width:800px;margin:0 auto;padding:20px}
+        .msg{margin:12px 0;padding:12px;border-radius:8px}.user{background:#e0f7fa;text-align:right}.model{background:#f5f5f5}
+        .meta{font-size:11px;color:#666;margin-bottom:4px}</style></head><body><h1>Chat Export</h1>
+        ${conversationHistory.map(m => `<div class="msg ${m.role}"><div class="meta">${m.role === 'user' ? 'You' : 'AI'} — ${new Date(m.timestamp).toLocaleString()}</div><div>${m.text.replace(/\n/g, '<br>')}</div></div>`).join('')}
+        </body></html>`;
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(html); w.document.close(); w.print(); }
+    } else if (format === 'image') {
+      // Capture chat area as image using canvas
+      const chatEl = document.querySelector('.custom-scrollbar');
+      if (chatEl) {
+        import('html2canvas').then(({ default: html2canvas }) => {
+          html2canvas(chatEl as HTMLElement, { backgroundColor: '#0a0a0a' }).then(canvas => {
+            const url = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = url; a.download = `chat-export-${Date.now()}.png`; a.click();
+          });
+        }).catch(() => {
+          // Fallback: save as text file if html2canvas not available
+          const text = conversationHistory.map(m => `[${m.role}] ${m.text}`).join('\n\n');
+          const blob = new Blob([text], { type: 'text/plain' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = `chat-export-${Date.now()}.txt`; a.click();
+          URL.revokeObjectURL(url);
+        });
+      }
+    }
+  }, [conversationHistory]);
 
   // Template Click - Send to agent for generation
   const handleTemplateClick = (templatePrompt: string) => {
@@ -1789,6 +1964,46 @@ const App: React.FC = () => {
                 </svg>
               </button>
 
+              {/* Workflow Automation */}
+              <button onClick={() => togglePanel('workflow')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'workflow' ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30 shadow-[0_0_10px_rgba(6,182,212,0.2)]' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`} title="Workflow Automation">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              </button>
+
+              {/* Knowledge Graph */}
+              <button onClick={() => togglePanel('knowledge-graph')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'knowledge-graph' ? 'bg-violet-500/20 text-violet-400 border-violet-500/30 shadow-[0_0_10px_rgba(139,92,246,0.2)]' : 'text-gray-500 hover:text-violet-400 hover:bg-violet-500/10 border-transparent hover:border-violet-500/20'}`} title="Knowledge Graph">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" /></svg>
+              </button>
+
+              {/* Business Growth */}
+              <button onClick={() => togglePanel('business-growth')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'business-growth' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]' : 'text-gray-500 hover:text-emerald-400 hover:bg-emerald-500/10 border-transparent hover:border-emerald-500/20'}`} title="Business Growth">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+              </button>
+
+              {/* Advanced AI */}
+              <button onClick={() => togglePanel('advanced-ai')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'advanced-ai' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]' : 'text-gray-500 hover:text-blue-400 hover:bg-blue-500/10 border-transparent hover:border-blue-500/20'}`} title="Advanced AI">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+              </button>
+
+              {/* Data Science */}
+              <button onClick={() => togglePanel('data-science')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'data-science' ? 'bg-teal-500/20 text-teal-400 border-teal-500/30 shadow-[0_0_10px_rgba(20,184,166,0.2)]' : 'text-gray-500 hover:text-teal-400 hover:bg-teal-500/10 border-transparent hover:border-teal-500/20'}`} title="Data Science">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+              </button>
+
+              {/* Geo & Location */}
+              <button onClick={() => togglePanel('geo')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'geo' ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.2)]' : 'text-gray-500 hover:text-amber-400 hover:bg-amber-500/10 border-transparent hover:border-amber-500/20'}`} title="Geo & Location">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              </button>
+
+              {/* Cloud Control */}
+              <button onClick={() => togglePanel('cloud')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'cloud' ? 'bg-sky-500/20 text-sky-400 border-sky-500/30 shadow-[0_0_10px_rgba(14,165,233,0.2)]' : 'text-gray-500 hover:text-sky-400 hover:bg-sky-500/10 border-transparent hover:border-sky-500/20'}`} title="Cloud Control">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+              </button>
+
+              {/* Advanced Security */}
+              <button onClick={() => togglePanel('advanced-security')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'advanced-security' ? 'bg-red-500/20 text-red-400 border-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.2)]' : 'text-gray-500 hover:text-red-400 hover:bg-red-500/10 border-transparent hover:border-red-500/20'}`} title="Advanced Security">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+              </button>
+
               {/* Dark/Light Mode */}
               <button onClick={() => setIsDarkMode(!isDarkMode)} className="p-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all w-full flex justify-center" title={isDarkMode ? 'Light Mode' : 'Dark Mode'}>
                 {isDarkMode ? (
@@ -1927,7 +2142,10 @@ const App: React.FC = () => {
                       fileList={editorBridge.fileList}
                       onFileSelect={(f) => editorBridge.setActiveFile(f)}
                       onCodeChange={(newCode) => {
-                        if (editorBridge.activeFile) editorBridge.setFile(editorBridge.activeFile, newCode);
+                        if (editorBridge.activeFile) {
+                          editorBridge.setFile(editorBridge.activeFile, newCode);
+                          collaboration.sendFileChange(editorBridge.activeFile, newCode);
+                        }
                       }}
                     />
                   ) : (
@@ -1953,7 +2171,10 @@ const App: React.FC = () => {
                           fileList={editorBridge.fileList}
                           onFileSelect={(f) => editorBridge.setActiveFile(f)}
                           onCodeChange={(newCode) => {
-                            if (editorBridge.activeFile) editorBridge.setFile(editorBridge.activeFile, newCode);
+                            if (editorBridge.activeFile) {
+                              editorBridge.setFile(editorBridge.activeFile, newCode);
+                              collaboration.sendFileChange(editorBridge.activeFile, newCode);
+                            }
                           }}
                         />
                       </div>
@@ -2122,6 +2343,21 @@ const App: React.FC = () => {
                         onClose={() => setActivePanel(null)}
                         mode={chatMode}
                         onModeChange={setChatMode}
+                        onStopGeneration={handleStopGeneration}
+                        onRegenerateMessage={handleRegenerateMessage}
+                        onEditMessage={handleEditMessage}
+                        onPinMessage={handlePinMessage}
+                        onFavoriteMessage={handleFavoriteMessage}
+                        onArchiveConversation={handleArchiveConversation}
+                        onExportConversation={handleExportConversation}
+                        fontSize={chatFontSize}
+                        onFontSizeChange={setChatFontSize}
+                        temperature={temperature}
+                        onTemperatureChange={setTemperature}
+                        maxTokens={maxTokens}
+                        onMaxTokensChange={setMaxTokens}
+                        focusMode={focusMode}
+                        onFocusModeToggle={() => setFocusMode(f => !f)}
                         onNewChat={() => {
                           setConversationHistory([]);
                           setCurrentApp(null);
@@ -3051,7 +3287,7 @@ const App: React.FC = () => {
 
                 {/* Collaboration Panel */}
                 {activePanel === 'collaboration' && (
-                  <CollaborationPanel onClose={() => setActivePanel(null)} projectSlug={currentApp?.slug} onPreviewContent={setPreviewContent} />
+                  <CollaborationPanel onClose={() => setActivePanel(null)} projectSlug={currentApp?.slug} onPreviewContent={setPreviewContent} collaboration={collaboration} authUser={authUser} />
                 )}
 
                 {/* Code Tools Panel */}
@@ -3117,6 +3353,46 @@ const App: React.FC = () => {
                 {/* Markdown & Content Panel */}
                 {activePanel === 'content-markdown' && (
                   <ContentMarkdownPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+
+                {/* Workflow Panel */}
+                {activePanel === 'workflow' && (
+                  <WorkflowPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+
+                {/* Knowledge Graph Panel */}
+                {activePanel === 'knowledge-graph' && (
+                  <KnowledgeGraphPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+
+                {/* Business Growth Panel */}
+                {activePanel === 'business-growth' && (
+                  <BusinessGrowthPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+
+                {/* Advanced AI Panel */}
+                {activePanel === 'advanced-ai' && (
+                  <AdvancedAiPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+
+                {/* Data Science Panel */}
+                {activePanel === 'data-science' && (
+                  <DataSciencePanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+
+                {/* Geo & Location Panel */}
+                {activePanel === 'geo' && (
+                  <GeoPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+
+                {/* Cloud Control Panel */}
+                {activePanel === 'cloud' && (
+                  <CloudPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+
+                {/* Advanced Security Panel */}
+                {activePanel === 'advanced-security' && (
+                  <AdvancedSecurityPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
                 </>
                 )}
@@ -3400,6 +3676,7 @@ const App: React.FC = () => {
           </div>
         </div>
       </footer>
+      <AgentInteractionOverlay ref={agentInteractionRef} />
     </div>
   );
 };

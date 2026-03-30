@@ -20,6 +20,7 @@ import {
   ALL_TOOLS as ALL_TOOL_DEFINITIONS,
   executeTool,
 } from '../services/toolsHeadquarters.js';
+import { resolveInteraction } from '../services/uiInteractionTools.js';
 
 const router = express.Router();
 
@@ -2891,6 +2892,7 @@ router.post('/agent-stream', requireAuth, requireCanvasPlan, async (req, res) =>
       panel,
       sessionId: req.user?.id,
       creditAppId: appId,
+      sseWrite,
     });
 
     sseWrite({ type: 'status', message: 'Agent thinking...' });
@@ -3738,6 +3740,20 @@ router.post('/exec', requireAuth, async (req, res) => {
       exitCode: error.code || 1,
     });
   }
+});
+
+// ============================================================================
+// AGENT INTERACTION RESPONSE — frontend callback for approval / ask_user tools
+// ============================================================================
+
+router.post('/agent-respond/:interactionId', requireAuth, (req, res) => {
+  const { interactionId } = req.params;
+  const data = req.body; // { approved: bool } or { answer: string } or { confirmed: bool }
+  if (!interactionId) {
+    return res.status(400).json({ success: false, error: 'interactionId required' });
+  }
+  const resolved = resolveInteraction(interactionId, data);
+  res.json({ success: resolved, message: resolved ? 'Response received' : 'Interaction not found or already resolved' });
 });
 
 // ============================================================================

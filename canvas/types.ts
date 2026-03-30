@@ -4,6 +4,11 @@ export interface ChatMessage {
   timestamp: number;
   hasAudio?: boolean;
   toolEvents?: ToolEvent[];
+  pinned?: boolean;
+  favorite?: boolean;
+  archived?: boolean;
+  edited?: boolean;
+  tags?: string[];
 }
 
 // ============================================================================

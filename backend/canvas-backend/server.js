@@ -669,6 +669,14 @@ wss.on('connection', async (ws, req) => {
       else if (msg.type === 'file-change' && currentRoom && userInfo) {
         broadcast(currentRoom, { type: 'file-change', id: userInfo.userId, path: msg.path, content: msg.content }, ws);
       }
+
+      else if (msg.type === 'typing-start' && currentRoom && userInfo) {
+        broadcast(currentRoom, { type: 'typing-start', id: userInfo.userId, name: userInfo.userName }, ws);
+      }
+
+      else if (msg.type === 'typing-stop' && currentRoom && userInfo) {
+        broadcast(currentRoom, { type: 'typing-stop', id: userInfo.userId, name: userInfo.userName }, ws);
+      }
     } catch (err) {
       console.error('[Collab WS] Message parse error:', err.message);
     }
