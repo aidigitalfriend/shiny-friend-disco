@@ -117,7 +117,7 @@ export async function executeCommunicationTool(toolName, input, ctx = {}) {
         if (sgKey) {
           const res = await post('https://api.sendgrid.com/v3/mail/send', {
             personalizations: [{ to: [{ email: input.to }], subject: input.subject }],
-            from: { email: input.from || process.env.MAIL_FROM || 'noreply@example.com' },
+            from: { email: input.from || process.env.MAIL_FROM || 'noreply@onelastai.co' },
             content: [{ type: 'text/html', value: input.body }],
           }, { Authorization: `Bearer ${sgKey}` });
           return { result: JSON.stringify({ status: res.status < 300 ? 'success' : 'error', http_status: res.status }) };

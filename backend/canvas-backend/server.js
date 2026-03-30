@@ -28,7 +28,8 @@ const JWT_SECRET = process.env.CANVAS_STUDIO_JWT_SECRET || process.env.JWT_SECRE
 if (!JWT_SECRET) { console.error('FATAL: JWT_SECRET environment variable is not set. Exiting.'); process.exit(1); }
 
 // SSO email domain whitelist — only auto-provision users from these domains
-const SSO_ALLOWED_DOMAINS = (process.env.SSO_ALLOWED_DOMAINS || 'onelastai.co')
+if (!process.env.SSO_ALLOWED_DOMAINS) { console.warn('WARNING: SSO_ALLOWED_DOMAINS not set, SSO login will reject all domains'); }
+const SSO_ALLOWED_DOMAINS = (process.env.SSO_ALLOWED_DOMAINS || '')
     .split(',')
     .map(d => d.trim().toLowerCase())
     .filter(Boolean);
