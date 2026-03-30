@@ -3071,6 +3071,55 @@ const App: React.FC = () => {
             {editorMode === 'edit' &&
             (viewMode === 'code' || viewMode === 'split') ? (
               <div className="flex-1 flex flex-col min-h-0">
+                {/* Preview Toolbar — always visible so user can switch back */}
+                {currentApp && <PreviewToolbar
+                  device={viewMode === 'tablet' ? 'tablet' : viewMode === 'mobile' ? 'mobile' : 'desktop'}
+                  onDeviceChange={(device) => setViewMode(device as PreviewViewMode)}
+                  url={`preview://[Language: ${currentLanguage.toUpperCase()}] ${currentApp?.name || 'untitled'}`}
+                  onRefresh={() => {
+                    if (currentApp) {
+                      const code = currentApp.code;
+                      setCurrentApp({ ...currentApp, code: '' });
+                      setTimeout(() => setCurrentApp((prev) => prev ? { ...prev, code } : null), 50);
+                    }
+                  }}
+                  onOpenExternal={() => {
+                    if (currentApp?.code) {
+                      const blob = new Blob([currentApp.code], { type: 'text/html' });
+                      window.open(URL.createObjectURL(blob), '_blank');
+                    }
+                  }}
+                  showConsole={showConsole}
+                  onToggleConsole={() => setShowConsole(!showConsole)}
+                  showNetwork={showNetwork}
+                  onToggleNetwork={() => setShowNetwork(!showNetwork)}
+                  isLoading={genState.isGenerating}
+                  navOpen={leftToolbarOpen || devToolbarOpen || canvasToolbarOpen}
+                  currentLanguage={currentLanguage}
+                  onLanguageChange={setCurrentLanguage}
+                  languages={LANGUAGES}
+                  viewMode={viewMode}
+                  onViewModeChange={setViewMode}
+                  onSetEditorMode={(mode: string) => {
+                    if (chatMode === 'chat' && mode === 'edit') return;
+                    setEditorMode(mode as EditorMode);
+                  }}
+                  onOpenSettings={() => setShowAppSettings(true)}
+                  onCopy={() => {
+                    if (currentApp?.code) navigator.clipboard.writeText(currentApp.code);
+                  }}
+                  onDownload={() => {
+                    if (currentApp?.code) {
+                      const blob = new Blob([currentApp.code], { type: 'text/html' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = ['react', 'nextjs'].includes(currentLanguage) ? 'App.tsx' : 'index.html';
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }
+                  }}
+                />}
                 {/* Editor Tabs */}
                 <EditorTabs
                   onTabSelect={(path) => {
