@@ -30,9 +30,9 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
 
   // Load file content when filePath changes
   useEffect(() => {
-    const content = editorBridge.getFile(filePath);
-    if (content !== undefined) {
-      setLocalCode(content);
+    const file = editorBridge.getFile(filePath);
+    if (file !== undefined) {
+      setLocalCode(file.content);
       setIsModified(false);
     } else {
       // File doesn't exist, create it
