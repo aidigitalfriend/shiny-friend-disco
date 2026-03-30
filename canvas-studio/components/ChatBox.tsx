@@ -144,6 +144,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any>(null);
   const baseInputRef = useRef('');
+  const stoppedByUserRef = useRef(false);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -180,16 +181,18 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     }
 
     if (isListening && recognitionRef.current) {
+      stoppedByUserRef.current = true;
       recognitionRef.current.abort();
       recognitionRef.current = null;
       setIsListening(false);
       return;
     }
 
+    stoppedByUserRef.current = false;
     baseInputRef.current = input;
 
     const recognition = new SpeechRecognition();
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = 'en-US';
 
@@ -204,12 +207,23 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     };
 
     recognition.onend = () => {
+      // Auto-restart unless user clicked stop
+      if (!stoppedByUserRef.current && recognitionRef.current) {
+        try {
+          recognition.start();
+        } catch {
+          setIsListening(false);
+          recognitionRef.current = null;
+        }
+        return;
+      }
       setIsListening(false);
       recognitionRef.current = null;
     };
 
     recognition.onerror = (event: any) => {
       console.error('Speech recognition error:', event.error);
+      if (event.error === 'no-speech') return; // ignore silence, keep listening
       setIsListening(false);
       recognitionRef.current = null;
     };
