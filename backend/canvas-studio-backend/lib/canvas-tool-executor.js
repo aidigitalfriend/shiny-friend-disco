@@ -206,6 +206,7 @@ const DELEGATED_AGENT_TOOLS = new Set([
   'image_create', 'image_transform', 'image_convert', 'image_compose',
   'image_filter', 'image_analyze', 'image_batch', 'image_background',
   'image_face', 'image_ai', 'image_export', 'image_ocr', 'generate_image',
+  'canvas_image_generate', // LLM alias → delegated to generate_image
 ]);
 
 // =============================================================================
@@ -329,6 +330,7 @@ async function _dispatchTool(toolName, input, context) {
       return listDirectory(input, files);
 
     // ─── FILE SYSTEM (Extended — direct-import) ───
+    case 'canvas_file_write': // LLM alias
     case 'canvas_write_file': {
       const r = await writeFile(input.filename, input.content, input.folder || '', context.userId || 'default', null);
       return { result: r, files: context.files || [] };
@@ -1039,7 +1041,9 @@ async function _dispatchTool(toolName, input, context) {
     default: {
       // Delegate image/agent tools to agent-tools-service
       if (DELEGATED_AGENT_TOOLS.has(toolName)) {
-        const agentResult = await executeToolCall(toolName, input, userId);
+        // Normalize LLM aliases before delegating
+        const normalizedName = toolName === 'canvas_image_generate' ? 'generate_image' : toolName;
+        const agentResult = await executeToolCall(normalizedName, input, userId);
         return { result: agentResult, files };
       }
       throw new Error(`Unknown tool: ${toolName}`);
