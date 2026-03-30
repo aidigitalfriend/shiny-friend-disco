@@ -24,13 +24,21 @@ function VerifyLoginOtpContent() {
 
   const tempToken = searchParams.get('token');
   const userId = searchParams.get('userId');
+  const redirectTo = searchParams.get('redirect');
 
   // Redirect if already authenticated
   useEffect(() => {
     if (state.isAuthenticated) {
-      router.push('/dashboard/overview');
+      const dest = redirectTo && /^https:\/\/([a-z0-9-]+\.)*onelastai\.co(\/.*)?\.?$/i.test(redirectTo)
+        ? redirectTo
+        : '/dashboard/overview';
+      if (dest.startsWith('http')) {
+        window.location.href = dest;
+      } else {
+        router.push(dest);
+      }
     }
-  }, [state.isAuthenticated, router]);
+  }, [state.isAuthenticated, router, redirectTo]);
 
   // Store credentials in session storage
   useEffect(() => {
@@ -162,7 +170,11 @@ function VerifyLoginOtpContent() {
         sessionStorage.removeItem('tempToken');
         sessionStorage.removeItem('tempUserId');
         secureAuthStorage.setUser(data.user);
-        window.location.href = '/dashboard/overview';
+        // Redirect to original destination or dashboard
+        const dest = redirectTo && /^https:\/\/([a-z0-9-]+\.)*onelastai\.co(\/.*)?\.?$/i.test(redirectTo)
+          ? redirectTo
+          : '/dashboard/overview';
+        window.location.href = dest;
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Verification failed';

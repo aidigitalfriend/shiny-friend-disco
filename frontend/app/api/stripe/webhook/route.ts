@@ -3,15 +3,19 @@
  * Receives events from Stripe and saves subscriptions to PostgreSQL via Prisma
  */
 
+export const dynamic = 'force-dynamic';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { headers } from 'next/headers';
 import Stripe from 'stripe';
 import prisma from '@/lib/prisma';
 import { verifyWebhookSignature } from '../../../../lib/stripe-client';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-11-17.clover' as any,
-});
+let _stripe: Stripe | null = null;
+function getStripe() {
+  if (!_stripe) _stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2025-11-17.clover' as any });
+  return _stripe;
+}
 
 function safeDateFromUnix(
   seconds?: number | null,
@@ -196,7 +200,7 @@ async function handleCheckoutSessionCompleted(
       '🔍 Fetching subscription details from Stripe:',
       subscriptionId
     );
-    subscription = await stripe.subscriptions.retrieve(
+    subscription = await getStripe().subscriptions.retrieve(
       subscriptionId as string
     );
     console.log('✅ Subscription details retrieved:', {
@@ -210,7 +214,7 @@ async function handleCheckoutSessionCompleted(
     if (!subscription.cancel_at_period_end) {
       console.log('🔧 Setting cancel_at_period_end for one-time purchase...');
       try {
-        await stripe.subscriptions.update(subscription.id, {
+        await getStripe().subscriptions.update(subscription.id, {
           cancel_at_period_end: true,
         });
         console.log(
@@ -357,7 +361,7 @@ async function handleSubscriptionCreated(subscription: Stripe.Subscription) {
   ) {
     console.log('🔧 Setting cancel_at_period_end for one-time purchase...');
     try {
-      await stripe.subscriptions.update(subscription.id, {
+      await getStripe().subscriptions.update(subscription.id, {
         cancel_at_period_end: true,
       });
       console.log(
@@ -522,7 +526,7 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
   const invoiceAny = invoice as any;
   if (invoiceAny.subscription) {
     // Get the subscription object from Stripe to access metadata
-    const subscription = await stripe.subscriptions.retrieve(
+    const subscription = await getStripe().subscriptions.retrieve(
       invoiceAny.subscription as string
     );
 
@@ -552,7 +556,7 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
   const invoiceAny = invoice as any;
   if (invoiceAny.subscription) {
     // Get the subscription object from Stripe to access metadata
-    const subscription = await stripe.subscriptions.retrieve(
+    const subscription = await getStripe().subscriptions.retrieve(
       invoiceAny.subscription as string
     );
 

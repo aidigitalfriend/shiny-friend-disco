@@ -571,7 +571,7 @@ function PaymentContent() {
             <p className="text-xs text-gray-500 text-center mt-6">
               Questions? Contact us at{' '}
               <span className="font-semibold text-brand-600">
-                support@onelastai.com
+                support@onelastai.co
               </span>
             </p>
           </div>
@@ -589,7 +589,7 @@ function PaymentContent() {
           </Link>
           <span className="text-gray-400">|</span>
           <Link
-            href="https://chat.onelastai.co/agents"
+            href="https://onelastai.co/agents"
             className="text-brand-600 hover:text-brand-700 transition-colors"
           >
             Back to All Agents →

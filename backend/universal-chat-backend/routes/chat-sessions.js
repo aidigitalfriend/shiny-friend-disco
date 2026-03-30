@@ -10,6 +10,7 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { prisma } from '../lib/prisma.js';
+import { requireAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
@@ -28,46 +29,7 @@ const chatLimiter = rateLimit({
 // Apply rate limiting
 router.use(chatLimiter);
 
-// ============================================
-// AUTHENTICATION MIDDLEWARE
-// ============================================
-
-async function authenticateUser(req, res, next) {
-  try {
-    const sessionId = req.cookies.session_id || req.cookies.sessionId;
-
-    if (!sessionId) {
-      return res.status(401).json({
-        success: false,
-        message: 'No session ID provided',
-      });
-    }
-
-    const sessionUser = await prisma.user.findFirst({
-      where: {
-        sessionId,
-        sessionExpiry: { gt: new Date() }
-      }
-    });
-
-    if (!sessionUser) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid or expired session',
-      });
-    }
-
-    req.userId = sessionUser.id;
-    req.user = sessionUser;
-    next();
-  } catch (error) {
-    console.error('Authentication error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Authentication failed',
-    });
-  }
-}
+// ── Use shared auth middleware (checks neural_link_session JWT first, no DB lookup needed) ──
 
 // Check if user has active subscription for specific agent
 async function checkAgentSubscription(userId, agentId) {
@@ -96,7 +58,7 @@ function generateId() {
 // POST /api/chat/sessions - Create new session
 // ============================================
 
-router.post('/', authenticateUser, async (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   try {
     const { agentId, title, initialMessage } = req.body;
     const userId = req.userId;
@@ -168,7 +130,7 @@ router.post('/', authenticateUser, async (req, res) => {
 // PUT /api/chat/sessions/:sessionId - Update session
 // ============================================
 
-router.put('/:sessionId', authenticateUser, async (req, res) => {
+router.put('/:sessionId', requireAuth, async (req, res) => {
   try {
     const { sessionId } = req.params;
     const { title, isActive } = req.body;

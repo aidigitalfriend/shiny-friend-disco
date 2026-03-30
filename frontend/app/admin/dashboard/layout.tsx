@@ -24,6 +24,7 @@ import {
   Zap,
   BarChart3,
   ScrollText,
+  MapPin,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -98,6 +99,12 @@ const NAV_ITEMS = [
     href: '/admin/dashboard/health',
     icon: Activity,
     description: 'Server & database health',
+  },
+  {
+    label: 'Device Tracker',
+    href: '/admin/dashboard/tracking',
+    icon: MapPin,
+    description: 'SecureTrace — all registered devices',
   },
 ];
 

@@ -1,10 +1,10 @@
 /**
  * AGENT MEMORY SERVICE
- * Handles learning extraction, memory storage, and context retrieval
- * This is the "brain" that processes conversations and builds understanding
+ * Extracts facts from conversations and stores them in PostgreSQL UserMemoryProfile.
+ * MongoDB is NOT used. All memory lives in the UserMemoryProfile.memories JSON column.
  */
 
-import AgentMemory from '../models/AgentMemory.js';
+import { prisma } from './prisma.js';
 
 /**
  * Patterns to detect important information in messages
@@ -166,216 +166,171 @@ function extractImportantKeywords(message) {
 }
 
 /**
- * Process a conversation and extract/store learnings
+ * Load memories array from PostgreSQL for a user.
+ * Returns parsed array or [].
+ */
+async function loadMemories(userId) {
+  try {
+    const profile = await prisma.userMemoryProfile.findUnique({ where: { userId } });
+    if (!profile) return [];
+    return typeof profile.memories === 'string' ? JSON.parse(profile.memories) : (profile.memories || []);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Save memories array to PostgreSQL for a user (upsert).
+ * Caps at 100 most recent memories.
+ */
+async function saveMemories(userId, memories) {
+  const capped = memories.slice(-100);
+  await prisma.userMemoryProfile.upsert({
+    where: { userId },
+    update: { memories: JSON.stringify(capped) },
+    create: {
+      userId,
+      enabled: true,
+      userName: '',
+      language: '',
+      gender: '',
+      dateOfBirth: '',
+      memories: JSON.stringify(capped),
+    },
+  });
+}
+
+/**
+ * Process a conversation and extract/store learnings into PostgreSQL.
+ * Called after each chat response.
  */
 export async function processConversation(userId, agentId, messages, conversationId) {
   try {
-    const memory = await AgentMemory.getOrCreate(userId, agentId);
+    // Check if user has memory enabled
+    const profile = await prisma.userMemoryProfile.findUnique({ where: { userId } });
+    if (!profile?.enabled) return { success: true, skipped: true };
+
+    const existing = await loadMemories(userId);
     let newLearnings = 0;
 
-    // Process each user message
     for (const msg of messages) {
-      if (msg.role === 'user') {
-        const learnings = extractLearnings(msg.content, msg.role);
+      if (msg.role !== 'user') continue;
+      const content = typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content);
+      const learnings = extractLearnings(content, 'user');
 
-        for (const learning of learnings) {
-          // Check if we already have a similar memory
-          const isDuplicate = memory.memories.some(m =>
-            m.type === learning.type &&
-            m.content.toLowerCase().includes(learning.data.extractedValue?.toLowerCase() || ''),
-          );
-
-          if (!isDuplicate) {
-            await memory.addMemory({
-              ...learning,
-              source: {
-                conversationId,
-                timestamp: new Date(),
-              },
-            });
-            newLearnings++;
-          }
+      for (const learning of learnings) {
+        const extractedVal = (learning.data?.extractedValue || '').toLowerCase();
+        const isDuplicate = existing.some(m =>
+          m.category === learning.data.category &&
+          m.fact.toLowerCase().includes(extractedVal),
+        );
+        if (!isDuplicate && extractedVal) {
+          existing.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            fact: learning.content.slice(0, 300),
+            category: mapCategoryToUICategory(learning.data.category),
+            agentId: agentId || 'unknown',
+            conversationId: conversationId || null,
+            createdAt: Date.now(),
+          });
+          newLearnings++;
         }
       }
     }
 
-    // Record the interaction
-    await memory.recordInteraction();
+    if (newLearnings > 0) {
+      await saveMemories(userId, existing);
+    }
 
-    // Update message count
-    memory.relationship.totalMessages += messages.filter(m => m.role === 'user').length;
-    await memory.save();
-
-    return {
-      success: true,
-      newLearnings,
-      totalMemories: memory.memories.length,
-    };
+    return { success: true, newLearnings, totalMemories: existing.length };
   } catch (error) {
-    console.error('Error processing conversation:', error);
+    console.error('[agent-memory] processConversation error:', error.message);
     return { success: false, error: error.message };
   }
 }
 
 /**
- * Build enhanced system prompt with memory context
+ * Map internal pattern categories to UI category names.
+ */
+function mapCategoryToUICategory(category) {
+  const mapping = {
+    user_introduction: 'personal',
+    preferences: 'preference',
+    corrections: 'general',
+    goals: 'project',
+    emotions: 'general',
+    style: 'style',
+  };
+  return mapping[category] || 'general';
+}
+
+/**
+ * Build enhanced system prompt by injecting stored memories from PostgreSQL.
+ * Called before each chat request.
  */
 export async function buildEnhancedSystemPrompt(userId, agentId, baseSystemPrompt) {
   try {
-    const memory = await AgentMemory.getOrCreate(userId, agentId);
-    const memoryContext = memory.buildContextString(15);
+    const profile = await prisma.userMemoryProfile.findUnique({ where: { userId } });
+    if (!profile?.enabled) return baseSystemPrompt;
 
-    if (!memoryContext) {
-      return baseSystemPrompt;
-    }
+    const memories = await loadMemories(userId);
+    if (memories.length === 0) return baseSystemPrompt;
 
-    // Insert memory context into system prompt
+    // Build context string from most recent 20 memories
+    const recent = [...memories].reverse().slice(0, 20);
+    const contextLines = recent.map(m => `- [${m.category}] ${m.fact}`).join('\n');
+
+    // Also include About You profile fields if set
+    const aboutLines = [];
+    if (profile.userName) aboutLines.push(`- Name: ${profile.userName}`);
+    if (profile.language) aboutLines.push(`- Preferred language: ${profile.language}`);
+    if (profile.gender) aboutLines.push(`- Gender: ${profile.gender}`);
+
+    const profileSection = aboutLines.length > 0 ? `\n**User Profile:**\n${aboutLines.join('\n')}\n` : '';
+    const memoriesSection = `\n**Remembered facts (${memories.length} total, showing most recent):**\n${contextLines}`;
+
     const enhancedPrompt = `${baseSystemPrompt}
 
 ---
+# MEMORY — WHAT YOU KNOW ABOUT THIS USER
+${profileSection}${memoriesSection}
 
-# YOUR MEMORY OF THIS USER
-${memoryContext}
-
----
-
-IMPORTANT: Use your memories naturally in conversation. Don't explicitly mention that you "remember" unless the user asks. Act as if you naturally know these things about them. If memories seem outdated, gently verify with the user.`;
+Use these memories naturally. Don't say "I remember" — just act like you know. If something seems outdated, gently verify.
+---`;
 
     return enhancedPrompt;
   } catch (error) {
-    console.error('Error building enhanced prompt:', error);
+    console.error('[agent-memory] buildEnhancedSystemPrompt error:', error.message);
     return baseSystemPrompt;
   }
 }
 
 /**
- * Generate a user summary from memories (called periodically)
+ * Get memory stats for a user (used by admin/debug routes).
  */
-export async function generateUserSummary(userId, agentId) {
+export async function getMemoryStats(userId) {
   try {
-    const memory = await AgentMemory.getOrCreate(userId, agentId);
-
-    // Collect key information
-    const facts = memory.memories.filter(m => m.type === 'user_fact');
-    const preferences = memory.memories.filter(m => m.type === 'user_preference');
-
-    // Build summary
-    let summary = '';
-
-    if (facts.length > 0) {
-      summary += 'Key facts: ' + facts.map(f => f.content).slice(0, 3).join('; ') + '. ';
-    }
-
-    if (preferences.length > 0) {
-      summary += 'Preferences: ' + preferences.map(p => p.data.extractedValue || p.content).slice(0, 3).join(', ') + '. ';
-    }
-
-    if (memory.relationship.totalInteractions > 0) {
-      summary += `${memory.relationship.totalInteractions} conversations. `;
-    }
-
-    memory.userSummary = summary.trim().slice(0, 1000);
-    await memory.save();
-
-    return summary;
+    const memories = await loadMemories(userId);
+    const counts = {};
+    memories.forEach(m => { counts[m.category] = (counts[m.category] || 0) + 1; });
+    return { exists: memories.length > 0, totalMemories: memories.length, byCategory: counts };
   } catch (error) {
-    console.error('Error generating summary:', error);
-    return '';
-  }
-}
-
-/**
- * Update user profile based on explicit information
- */
-export async function updateUserProfile(userId, agentId, profileUpdates) {
-  try {
-    const memory = await AgentMemory.getOrCreate(userId, agentId);
-    await memory.updateUserProfile(profileUpdates);
-    return { success: true };
-  } catch (error) {
-    console.error('Error updating profile:', error);
-    return { success: false, error: error.message };
-  }
-}
-
-/**
- * Get memory statistics for a user-agent relationship
- */
-export async function getMemoryStats(userId, agentId) {
-  try {
-    const memory = await AgentMemory.findOne({ userId, agentId });
-
-    if (!memory) {
-      return {
-        exists: false,
-        totalMemories: 0,
-        relationship: null,
-      };
-    }
-
-    const memoryTypeCount = {};
-    memory.memories.forEach(m => {
-      memoryTypeCount[m.type] = (memoryTypeCount[m.type] || 0) + 1;
-    });
-
-    return {
-      exists: true,
-      totalMemories: memory.memories.length,
-      memoryTypes: memoryTypeCount,
-      relationship: memory.relationship,
-      userProfile: memory.userProfile,
-      learningMetrics: memory.learningMetrics,
-      lastInteraction: memory.relationship.lastInteraction,
-    };
-  } catch (error) {
-    console.error('Error getting memory stats:', error);
     return { exists: false, error: error.message };
   }
 }
 
 /**
- * Clear memories for a user-agent pair (user requested)
+ * Clear all memories for a user (called when chat session is deleted).
  */
-export async function clearMemories(userId, agentId, options = {}) {
+export async function clearMemories(userId) {
   try {
-    const memory = await AgentMemory.findOne({ userId, agentId });
-
-    if (!memory) {
-      return { success: true, message: 'No memories to clear' };
-    }
-
-    if (options.clearAll) {
-      // Full reset
-      memory.memories = [];
-      memory.userProfile = {};
-      memory.userSummary = '';
-      memory.conversationPatterns = {
-        preferredTopics: [],
-        avoidTopics: [],
-        commonQuestions: [],
-        feedbackPatterns: { likes: [], dislikes: [] },
-      };
-      memory.learningMetrics = {
-        totalLearnings: 0,
-        correctPredictions: 0,
-        corrections: 0,
-        adaptations: 0,
-      };
-    } else if (options.memoryType) {
-      // Clear specific type
-      memory.memories = memory.memories.filter(m => m.type !== options.memoryType);
-    } else if (options.olderThan) {
-      // Clear old memories
-      const cutoff = new Date(Date.now() - options.olderThan);
-      memory.memories = memory.memories.filter(m =>
-        new Date(m.source.timestamp) > cutoff,
-      );
-    }
-
-    await memory.save();
-    return { success: true, remainingMemories: memory.memories.length };
+    await prisma.userMemoryProfile.update({
+      where: { userId },
+      data: { memories: JSON.stringify([]) },
+    });
+    return { success: true };
   } catch (error) {
-    console.error('Error clearing memories:', error);
+    console.error('[agent-memory] clearMemories error:', error.message);
     return { success: false, error: error.message };
   }
 }
@@ -384,8 +339,6 @@ export default {
   extractLearnings,
   processConversation,
   buildEnhancedSystemPrompt,
-  generateUserSummary,
-  updateUserProfile,
   getMemoryStats,
   clearMemories,
 };

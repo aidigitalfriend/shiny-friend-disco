@@ -1117,6 +1117,106 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
             </div>
           </section>
+
+          {/* ═══════════════════ SecureTrace Terms ═══════════════════ */}
+          <section id="securetrace-terms" className="scroll-mt-24">
+            <h2 className="text-2xl font-bold mb-4 text-neural-900">
+              SecureTrace Device Protection — Terms
+            </h2>
+            <p className="text-neural-700 mb-6 text-sm">
+              These terms govern your use of the SecureTrace feature and apply in addition to
+              the general Terms of Service above.
+            </p>
+
+            <div className="space-y-5 text-sm text-neural-700">
+              <div>
+                <h3 className="text-lg font-semibold mb-2 text-neural-900">Consent to Tracking</h3>
+                <p>
+                  By registering your device (clicking &quot;Register Device&quot; in the opt-in popup), you
+                  explicitly consent to storing a hashed fingerprint of your device. <strong>No location
+                  data is collected at this stage.</strong>
+                </p>
+                <p className="mt-2">
+                  Location tracking only begins after all three of the following conditions are met:
+                </p>
+                <ol className="list-decimal list-inside ml-2 mt-1 space-y-1">
+                  <li>You file a lost-device report and provide identity verification.</li>
+                  <li>A member of our security team verifies your ownership claim.</li>
+                  <li>Our security team <strong>manually</strong> activates tracking for your device.</li>
+                </ol>
+                <p className="mt-2">
+                  You may revoke consent at any time by clearing your device token from local storage
+                  or contacting support at{' '}
+                  <a href="mailto:privacy@onelastai.co" className="text-blue-600 underline">privacy@onelastai.co</a>.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold mb-2 text-neural-900">Lost-Device Report &amp; Verification</h3>
+                <p>
+                  To trigger tracking on a registered device, you must submit a lost-device report
+                  that includes: your full name, email address, phone number, a government-issued ID
+                  type and reference number (stored as a one-way hash — never in plain text), and a
+                  description of the theft or loss incident. You may also attach purchase proof.
+                  Submitting false information in a lost-device report is prohibited and may result
+                  in permanent account suspension and referral to law enforcement.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold mb-2 text-neural-900">One-Device License</h3>
+                <p>
+                  Each device may only be registered once with SecureTrace. The registration fingerprint
+                  is hashed and cannot be reversed. If you replace your device, contact support to
+                  transfer the registration. Attempting to circumvent the one-device restriction
+                  may result in account suspension.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold mb-2 text-neural-900">Remote Commands</h3>
+                <p>
+                  When you mark a device as lost, you may issue remote commands including: triggering
+                  an audible alarm, capturing a photo from the device camera, requesting an immediate
+                  location ping, and locking the screen. You agree to use these commands solely for
+                  device recovery purposes. Misuse (e.g., unauthorized surveillance of another person&apos;s
+                  device) is strictly prohibited and may result in civil or criminal liability.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold mb-2 text-neural-900">Location Unlock Payment</h3>
+                <p>
+                  Precise GPS coordinates are protected behind a one-time payment. Payments are
+                  non-refundable once location data has been viewed. All payment processing is
+                  handled by Stripe, Inc. and subject to Stripe&apos;s terms of service. We do not
+                  store card numbers or CVV data.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold mb-2 text-neural-900">Limitation of Liability</h3>
+                <p>
+                  SecureTrace is provided as a supplementary recovery tool. We do not guarantee that
+                  a lost device will be recovered using this service. We are not liable for any loss,
+                  damage, or injury arising from: inability to retrieve device location; delayed GPS
+                  updates; failed remote commands; or law enforcement inaction. Use of this service
+                  does not replace appropriate physical security measures.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-semibold mb-2 text-neural-900">Legal Compliance</h3>
+                <p>
+                  You represent and warrant that you are the lawful owner of the device being registered,
+                  or have express written consent of the owner. Installing SecureTrace on a device
+                  without the owner&apos;s full informed consent may violate applicable wiretapping, computer
+                  fraud, or privacy laws in your jurisdiction. You bear full legal responsibility for
+                  lawful use of this service.
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 

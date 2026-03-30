@@ -8,7 +8,7 @@ import {
   SunIcon,
   Cog6ToothIcon,
 } from '@heroicons/react/24/outline';
-import CanvasMode from './canvas-build/CanvasMode';
+import CanvasMode from './universal-canvas/CanvasMode';
 
 interface ChatRightPanelProps {
   theme?: 'default' | 'neural';

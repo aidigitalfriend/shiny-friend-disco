@@ -52,9 +52,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Subdomain pages
   const subdomainPages = [
-    { url: 'https://chat.onelastai.co/agents', priority: 0.9, changeFrequency: 'weekly' as const },
+    { url: 'https://onelastai.co/agents', priority: 0.9, changeFrequency: 'weekly' as const },
     { url: 'https://demo.onelastai.co', priority: 0.8, changeFrequency: 'weekly' as const },
-    { url: 'https://app.onelastai.co', priority: 0.8, changeFrequency: 'weekly' as const },
+    { url: 'https://studio.onelastai.co', priority: 0.8, changeFrequency: 'weekly' as const },
   ];
 
   return [

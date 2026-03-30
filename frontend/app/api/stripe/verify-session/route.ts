@@ -1,7 +1,14 @@
+export const dynamic = 'force-dynamic';
+
 import { NextRequest, NextResponse } from 'next/server';
 
-// Use internal backend URL for server-to-server communication
-const BACKEND_URL = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+// Use chat backend for subscription routes (port 3008 in production)
+const BACKEND_URL = process.env.CHAT_BACKEND_URL || 'http://127.0.0.1:3008';
+
+function resolveBackendUrl(_slug?: string) {
+  // All verify-session calls go to universal-chat-backend (3008) — it handles all agents
+  return BACKEND_URL;
+}
 
 /**
  * Proxy to backend for Stripe session verification
@@ -9,9 +16,10 @@ const BACKEND_URL = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const backendBaseUrl = resolveBackendUrl(body?.slug);
 
     const backendResponse = await fetch(
-      `${BACKEND_URL}/api/agent/subscriptions/verify-session`,
+      `${backendBaseUrl}/api/stripe/verify-session`,
       {
         method: 'POST',
         headers: {

@@ -17,7 +17,7 @@ import crypto from 'crypto';
 import { prisma } from '../lib/prisma.js';
 import { rateLimiters } from '../lib/cache.js';
 import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
-import { requireAnyCanvasPlan, requireAgentPlan } from '../lib/plan-middleware.js';
+import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
 import { getSource } from '../lib/source-utils.js';
 
 const router = express.Router();
@@ -112,7 +112,7 @@ router.post('/credentials', requireAuth, [
   body('token').isString().isLength({ min: 10 }),
   body('name').optional().isString(),
   body('teamId').optional().isString(),
-  body('source').optional().isIn(['canvas-app', 'canvas-build']),
+  body('source').optional().isIn(['canvas-app', 'universal-canvas']),
 ], validateRequest, async (req, res) => {
   try {
     const { provider, token, name, teamId } = req.body;
@@ -230,7 +230,7 @@ router.post('/deploy', requireAuth, requireAnyCanvasPlan, rateLimiters.agent, [
   body('projectName').isString().isLength({ min: 1, max: 100 }),
   body('files').isArray({ min: 1 }),
   body('framework').optional().isString(),
-  body('source').optional().isIn(['canvas-app', 'canvas-build']),
+  body('source').optional().isIn(['canvas-app', 'universal-canvas']),
 ], validateRequest, async (req, res) => {
   try {
     const { provider, projectName, files, framework, subdomain, envVars, credentialId } = req.body;

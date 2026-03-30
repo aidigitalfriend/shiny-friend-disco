@@ -8,12 +8,12 @@
  * @param {string} systemPrompt
  * @param {string} userPrompt
  * @param {object} [opts]
- * @param {number} [opts.maxTokens=800]
+ * @param {number} [opts.maxTokens=32768]
  * @param {number} [opts.temperature=0.7]
  * @returns {Promise<{text: string, tokens: number}>}
  */
 export async function generateWithAI(systemPrompt, userPrompt, opts = {}) {
-  const { maxTokens = 800, temperature = 0.7 } = opts;
+  const { maxTokens = 32768, temperature = 0.7 } = opts;
 
   const providers = [
     { url: 'https://api.cerebras.ai/v1/chat/completions', key: process.env.CEREBRAS_API_KEY, model: 'llama-3.3-70b' },
@@ -75,7 +75,7 @@ export async function generateWithAI(systemPrompt, userPrompt, opts = {}) {
  * Call a specific model by name (for battle arena multi-model comparison)
  */
 export async function callModel(model, systemPrompt, userPrompt, opts = {}) {
-  const { maxTokens = 500, temperature = 0.8 } = opts;
+  const { maxTokens = 32768, temperature = 0.8 } = opts;
   const startTime = Date.now();
 
   const modelMap = {

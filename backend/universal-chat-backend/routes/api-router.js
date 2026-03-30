@@ -1,13 +1,13 @@
 /**
- * CANVAS APP BACKEND — FULL API ROUTER (Standalone)
- * All routes mounted — this backend serves the canvas-app frontend.
+ * UNIVERSAL CHAT BACKEND — API ROUTER
+ * Routes for 18 AI agent chat, subscriptions, Stripe payments, and related features.
  */
 
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 
-// ── Auth & User ──
-import authRouter from './auth.js';
+// ── Auth is handled centrally by shiny-backend (port 3005) ──
+// import authRouter from './auth.js';  // REMOVED — auth consolidated
 import userPreferencesRouter from './user-preferences.js';
 import userMemoryRouter from './user-memory.js';
 
@@ -15,26 +15,12 @@ import userMemoryRouter from './user-memory.js';
 import agentsRouter from './agents.js';
 import agentSubscriptionsRouter from './agentSubscriptions.js';
 import agentPerformanceRouter from './agent-performance.js';
-import agentSystemRouter from './agent-system-routes.js';
 
 // ── Agent Prompts (strict personality system) ──
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
 
-// ── Canvas routes ──
-import canvasRouter from './canvas-routes.js';
-import canvasProjectRouter from './canvas-project-routes.js';
-import canvasBuilderRouter from './canvas-builder-routes.js';
-import canvasDeployRouter from './canvas-deploy-routes.js';
-import canvasMonitoringRouter from './canvas-monitoring-routes.js';
-import canvasAssetRouter from './canvas-asset-routes.js';
-import canvasBuildsRouter from './canvas-builds-routes.js';
-import canvasVideoEditorRouter from './canvas-video-editor-routes.js';
-import canvasDatabaseRouter from './canvas-database-routes.js';
-import canvasAgentOpsRouter from './canvas-agent-ops-routes.js';
 
-// ── Editor Bridge ──
-import editorBridgeRouter from './editor-bridge-routes.js';
 
 // ── Chat & Studio ──
 import chatRouter from './chat.js';
@@ -44,16 +30,12 @@ import studioRouter from './studio.js';
 // ── Media & Uploads ──
 import mediaRouter from './media-routes.js';
 import uploadsRouter from './uploads.js';
-import videoRouter from './video-router.js';
 
 // ── AI Core ──
 import aiCoreRouter from './ai-core-routes.js';
 import marketplaceRouter from './marketplace-routes.js';
 
-// ── Apps & Hosting ──
-import appsRouter from './apps-routes.js';
-import appHostingRouter from './app-hosting-routes.js';
-import sandboxRouter from './sandbox-routes.js';
+
 
 // ── Business routes ──
 import analyticsRouter from './analytics.js';
@@ -72,6 +54,15 @@ import agentSearchRouter from './agent-search.js';
 // ── Admin ──
 import adminDashboardRouter from './admin-dashboard.js';
 import adminAnalyticsRouter from './admin-analytics.js';
+
+// ── Device Tracking ──
+import deviceTrackingRouter from './device-tracking.js';
+
+// ── Stripe ──
+import stripeRouter from './stripe-routes.js';
+
+// ── Video (RunwayML) ──
+import videoRouter from './video-router.js';
 
 const router = express.Router();
 
@@ -114,23 +105,20 @@ router.get('/version', (req, res) => {
     apiVersion: 'v1',
     buildDate: new Date().toISOString(),
     features: [
-      'authentication',
-      'canvas',
-      'canvas-builder',
-      'canvas-projects',
-      'video-editor',
-      'sandbox',
-      'monitoring',
+      'agents',
+      'chat',
       'subscriptions',
+      'stripe-payments',
+      'agent-memory',
+      'analytics',
     ],
   });
 });
 
 // ============================================
-// AUTHENTICATION ROUTES
+// AUTHENTICATION — handled by shiny-backend (port 3005)
+// All /api/auth/* requests are routed by nginx to port 3005
 // ============================================
-router.use('/auth', apiLimiter);
-router.use('/auth', authRouter);
 
 // ============================================
 // USER ROUTES
@@ -149,8 +137,6 @@ router.use('/agent/subscriptions', apiLimiter);
 router.use('/agent/subscriptions', agentSubscriptionsRouter);
 router.use('/agent/performance', apiLimiter);
 router.use('/agent/performance', agentPerformanceRouter);
-router.use('/agent-system', apiLimiter);
-router.use('/agent-system', agentSystemRouter);
 
 // Agent strict prompts endpoint
 const TOOL_CAPABILITIES_BLOCK = `
@@ -227,6 +213,65 @@ router.get('/cookie-consent', apiLimiter, (req, res) => {
 });
 
 // ============================================
+// REALTIME VOICE TOKEN
+// GET /api/realtime/token — ephemeral OpenAI Realtime API token
+// ============================================
+const AGENT_VOICE_MAP = {
+  'julie-girlfriend': 'shimmer', 'emma-emotional': 'shimmer', 'drama-queen': 'verse',
+  'mrs-boss': 'marin', 'chef-biew': 'coral', 'professor-astrology': 'shimmer',
+  'einstein': 'sage', 'chess-player': 'cedar', 'knight-logic': 'sage',
+  'comedy-king': 'echo', 'rook-jokey': 'echo', 'lazy-pawn': 'alloy',
+  'tech-wizard': 'ash', 'ben-sega': 'ballad', 'bishop-burger': 'ballad',
+  'fitness-guru': 'ash', 'travel-buddy': 'echo', 'nid-gaming': 'echo',
+};
+
+router.post('/realtime/token', apiLimiter, async (req, res) => {
+  const apiKey = process.env.OPENAI_VOICE_API_KEY || process.env.OPENAI_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: 'OpenAI API key not configured' });
+
+  try {
+    const { agentId } = req.body || {};
+    const voice = AGENT_VOICE_MAP[agentId || ''] || 'alloy';
+
+    // Build real personality instructions from agent-strict-prompts
+    const agentPrompt = STRICT_AGENT_PROMPTS[agentId || ''] || '';
+    const instructions = agentPrompt
+      ? `${agentPrompt}\n\nIMPORTANT: You MUST always speak and respond in English. Never switch to another language unless the user explicitly asks you to.`
+      : 'You are a helpful AI assistant. Be conversational, friendly, and concise. Always speak in English.';
+
+    const response = await fetch('https://api.openai.com/v1/realtime/sessions', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'gpt-4o-realtime-preview',
+        voice,
+        instructions,
+        input_audio_format: 'pcm16',
+        output_audio_format: 'pcm16',
+        input_audio_transcription: { model: 'whisper-1' },
+        turn_detection: { type: 'server_vad', threshold: 0.5, prefix_padding_ms: 300, silence_duration_ms: 500 },
+      }),
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      console.error('[Realtime Token] OpenAI error:', err);
+      return res.status(response.status).json({ error: err.message || 'Failed to create session' });
+    }
+
+    const session = await response.json();
+    res.json({
+      token: session.client_secret?.value,
+      wsUrl: 'wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview',
+      sessionId: session.id,
+    });
+  } catch (err) {
+    console.error('[Realtime Token] Error:', err.message);
+    res.status(500).json({ error: err.message || 'Internal server error' });
+  }
+});
+
+// ============================================
 // CHAT & STUDIO ROUTES
 // ============================================
 router.use('/chat', apiLimiter);
@@ -243,8 +288,6 @@ router.use('/media', apiLimiter);
 router.use('/media', mediaRouter);
 router.use('/uploads', apiLimiter);
 router.use('/uploads', uploadsRouter);
-router.use('/video', apiLimiter);
-router.use('/video', videoRouter);
 
 // ============================================
 // AI CORE & MARKETPLACE ROUTES
@@ -254,40 +297,7 @@ router.use('/ai-core', aiCoreRouter);
 router.use('/marketplace', apiLimiter);
 router.use('/marketplace', marketplaceRouter);
 
-// ============================================
-// CANVAS ROUTES
-// ============================================
-router.use('/canvas', apiLimiter);
-router.use('/canvas', canvasRouter);
-router.use('/canvas', canvasDeployRouter);
-router.use('/canvas-projects', apiLimiter);
-router.use('/canvas-projects', canvasProjectRouter);
-router.use('/canvas-builder', apiLimiter);
-router.use('/canvas-builder', canvasBuilderRouter);
-router.use('/builds', apiLimiter);
-router.use('/builds', canvasBuildsRouter);
-router.use('/monitoring', apiLimiter);
-router.use('/monitoring', canvasMonitoringRouter);
-router.use('/assets', apiLimiter);
-router.use('/assets', canvasAssetRouter);
-router.use('/video-editor', apiLimiter);
-router.use('/video-editor', canvasVideoEditorRouter);
-router.use('/database', apiLimiter);
-router.use('/database', canvasDatabaseRouter);
-router.use('/agent-ops', apiLimiter);
-router.use('/agent-ops', canvasAgentOpsRouter);
-router.use('/editor', apiLimiter);
-router.use('/editor', editorBridgeRouter);
 
-// ============================================
-// APPS & HOSTING ROUTES
-// ============================================
-router.use('/apps', apiLimiter);
-router.use('/apps', appsRouter);
-router.use('/apps/hosting', apiLimiter);
-router.use('/apps/hosting', appHostingRouter);
-router.use('/sandbox', apiLimiter);
-router.use('/sandbox', sandboxRouter);
 
 // ============================================
 // BUSINESS ROUTES
@@ -296,6 +306,8 @@ router.use('/analytics', apiLimiter);
 router.use('/analytics', analyticsRouter);
 router.use('/billing', apiLimiter);
 router.use('/billing', billingRouter);
+router.use('/stripe', apiLimiter);
+router.use('/stripe', stripeRouter);
 router.use('/gamification', apiLimiter);
 router.use('/gamification', gamificationRouter);
 router.use('/favorites', apiLimiter);
@@ -320,12 +332,75 @@ router.use('/agent/search', apiLimiter);
 router.use('/agent/search', agentSearchRouter);
 
 // ============================================
+// VIDEO GENERATION (RunwayML)
+// ============================================
+router.use('/video', apiLimiter);
+router.use('/video', videoRouter);
+
+// ============================================
+// ELEVENLABS TTS — POST /api/tts/speak
+// Body: { text, voice_id? }
+// Returns: audio/mpeg stream
+// ============================================
+router.post('/tts/speak', apiLimiter, async (req, res) => {
+  const apiKey = process.env.ELEVENLABS_API_KEY;
+  if (!apiKey) {
+    return res.status(503).json({ success: false, error: 'ElevenLabs API key not configured' });
+  }
+
+  const { text, voice_id = 'EXAVITQu4vr4xnSDxMaL' } = req.body; // default: Rachel
+  if (!text || typeof text !== 'string' || text.trim().length === 0) {
+    return res.status(400).json({ success: false, error: 'text is required' });
+  }
+  if (text.length > 5000) {
+    return res.status(400).json({ success: false, error: 'text too long (max 5000 chars)' });
+  }
+  // Sanitize voice_id — alphanumeric + hyphens only
+  if (!/^[a-zA-Z0-9\-_]{1,50}$/.test(voice_id)) {
+    return res.status(400).json({ success: false, error: 'invalid voice_id' });
+  }
+
+  try {
+    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice_id}/stream`, {
+      method: 'POST',
+      headers: {
+        'xi-api-key': apiKey,
+        'Content-Type': 'application/json',
+        'Accept': 'audio/mpeg',
+      },
+      body: JSON.stringify({
+        text: text.trim(),
+        model_id: 'eleven_turbo_v2_5',
+        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+      }),
+    });
+
+    if (!response.ok) {
+      const err = await response.text();
+      console.error('[TTS] ElevenLabs error:', err);
+      return res.status(response.status).json({ success: false, error: 'TTS generation failed' });
+    }
+
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Transfer-Encoding', 'chunked');
+    response.body.pipe(res);
+  } catch (err) {
+    console.error('[TTS] Error:', err.message);
+    res.status(500).json({ success: false, error: 'Internal server error' });
+  }
+});
+
+// ============================================
 // ADMIN ROUTES
 // ============================================
 router.use('/admin/dashboard', apiLimiter);
 router.use('/admin/dashboard', adminDashboardRouter);
 router.use('/admin/analytics', apiLimiter);
 router.use('/admin/analytics', adminAnalyticsRouter);
+
+// Device tracking — public registration/ping + admin routes
+router.use('/tracking', deviceTrackingRouter);
+router.use('/admin/tracking', deviceTrackingRouter);
 
 // ============================================
 // ERROR HANDLING

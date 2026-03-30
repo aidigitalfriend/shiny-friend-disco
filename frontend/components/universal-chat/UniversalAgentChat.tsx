@@ -15,6 +15,7 @@ import {
   PhotoIcon,
   CodeBracketIcon,
   MagnifyingGlassIcon,
+  FilmIcon,
   ChevronDownIcon,
   ChevronUpIcon,
 } from '@heroicons/react/24/solid';
@@ -36,6 +37,7 @@ import {
   BookmarkIcon as BookmarkSolidIcon,
 } from '@heroicons/react/24/solid';
 import EnhancedChatLayout, { useChatTheme } from './EnhancedChatLayout';
+import Overlay from './components/Overlay';
 import { AgentSettings } from './ChatSettingsPanel';
 import QuickActionsPanel from './QuickActionsPanel';
 import type { MemorySettings, AutoMemory } from './QuickActionsPanel';
@@ -47,11 +49,13 @@ interface CodeBlock {
   filename?: string;
 }
 import { useAuth } from '@/contexts/AuthContext';
-import { useSubscriptionStatus } from '@/hooks/useSubscriptionStatus';
+import { useSubscriptions } from '@/contexts/SubscriptionContext';
 // Image import removed — using native <img> for external URLs (DALL-E, S3) to avoid Next.js proxy issues
 import { FormattedTime } from '@/components/FormattedDateTime';
 import { FileOperationsPanel, detectLanguage } from './FilePreviewPanel';
 import type { FileOperation } from './FilePreviewPanel';
+import type { ResearchTab } from './ResearchPanel';
+import type { MapTab } from './MapPanel';
 
 interface MessageAttachment {
   name: string;
@@ -635,6 +639,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const { state: authState } = useAuth();
   // Theme
   const { isNeural: isDarkMode } = useChatTheme();
+  // Overlay
+  const [isOverlayActive, setIsOverlayActive] = useState(true);
 
   // Sessions state
   const [sessions, setSessions] = useState<ChatSession[]>([
@@ -658,7 +664,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   const [activeSessionId, setActiveSessionId] = useState<string>('session-1');
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [chatMode, setChatMode] = useState<'chat' | 'images' | 'code' | 'search'>('chat');
+  const [chatMode, setChatMode] = useState<'chat' | 'images' | 'code' | 'search' | 'video'>('chat');
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
   const modeMenuRef = useRef<HTMLDivElement>(null);
   const [isQuickActionsCollapsed, setIsQuickActionsCollapsed] = useState(false);
@@ -667,6 +673,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
   // Which panel is open above input: 'quick-actions' | 'stats' | 'memory' | null (collapsed)
   const [activePanel, setActivePanel] = useState<'quick-actions' | 'stats' | 'memory' | 'export' | 'shortcuts' | 'emoji' | null>(null);
+
+  // Research Panel — agent-controlled (auto-opens when agent fetches URLs)
+  const [researchPanelOpen, setResearchPanelOpen] = useState(false);
+  const [researchTabs, setResearchTabs] = useState<ResearchTab[]>([]);
+  const [activeResearchTabId, setActiveResearchTabId] = useState<string | null>(null);
+
+  // Map Panel — agent-controlled (auto-opens when agent uses geo tools)
+  const [mapPanelOpen, setMapPanelOpen] = useState(false);
+  const [mapTabs, setMapTabs] = useState<MapTab[]>([]);
+  const [activeMapTabId, setActiveMapTabId] = useState<string | null>(null);
 
   // Memory settings — loaded from DB only (no localStorage)
   const [memorySettings, setMemorySettings] = useState<MemorySettings>({
@@ -1028,7 +1044,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   );
   const [isVoiceChatOpen, setIsVoiceChatOpen] = useState(false);
   const [showVoiceUpgradeModal, setShowVoiceUpgradeModal] = useState(false);
-  const { hasActiveSubscription } = useSubscriptionStatus();
+  const { hasActiveSubscription } = useSubscriptions();
+  const isAgentSubscribed = hasActiveSubscription(agent.id);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -1044,8 +1061,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     maxTokens: 4096,
     mode: 'balanced',
     systemPrompt: '',
-    provider: agent.aiProvider?.primary || 'anthropic',
-    model: agent.aiProvider?.model || 'claude-sonnet-4-20250514',
+    provider: agent.aiProvider?.primary || 'openai',
+    model: agent.aiProvider?.model || 'gpt-4o',
   });
 
   // Load persisted settings per agent (from DB only — no localStorage)
@@ -1132,8 +1149,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       maxTokens: 4096,
       mode: 'balanced',
       systemPrompt: '',
-      provider: agent.aiProvider?.primary || 'anthropic',
-      model: agent.aiProvider?.model || 'claude-sonnet-4-20250514',
+      provider: agent.aiProvider?.primary || 'openai',
+      model: agent.aiProvider?.model || 'gpt-4o',
     });
   }, [agent.aiProvider]);
 
@@ -1446,6 +1463,83 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeSession?.messages]);
+
+  // ─── Research Panel Handlers ───────────────────────────────────
+  const handleWebData = useCallback((webData: { url: string; title: string; content: string; tool: string }) => {
+    const tabId = `research-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newTab: ResearchTab = {
+      id: tabId,
+      url: webData.url,
+      title: webData.title || webData.url,
+      content: webData.content,
+      summary: webData.content?.substring(0, 200),
+      toolName: webData.tool,
+      timestamp: new Date(),
+    };
+    setResearchTabs(prev => [...prev, newTab]);
+    setActiveResearchTabId(tabId);
+    setResearchPanelOpen(true);
+  }, []);
+
+  const handleCloseResearchPanel = useCallback(() => {
+    setResearchPanelOpen(false);
+  }, []);
+
+  const handleSelectResearchTab = useCallback((id: string) => {
+    setActiveResearchTabId(id);
+  }, []);
+
+  const handleCloseResearchTab = useCallback((id: string) => {
+    setResearchTabs(prev => {
+      const updated = prev.filter(t => t.id !== id);
+      if (updated.length === 0) {
+        setResearchPanelOpen(false);
+        setActiveResearchTabId(null);
+      } else if (activeResearchTabId === id) {
+        setActiveResearchTabId(updated[updated.length - 1].id);
+      }
+      return updated;
+    });
+  }, [activeResearchTabId]);
+
+  // ─── Map Panel Handlers ────────────────────────────────────────
+  const handleGeoData = useCallback((geoData: { type: string; title: string; locations: any[]; route?: any; rawData?: string; tool: string }) => {
+    const tabId = `map-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newTab: MapTab = {
+      id: tabId,
+      type: geoData.type as MapTab['type'],
+      title: geoData.title || 'Map',
+      locations: geoData.locations || [],
+      route: geoData.route,
+      rawData: geoData.rawData,
+      toolName: geoData.tool,
+      timestamp: new Date(),
+    };
+    setMapTabs(prev => [...prev, newTab]);
+    setActiveMapTabId(tabId);
+    setMapPanelOpen(true);
+  }, []);
+
+  const handleCloseMapPanel = useCallback(() => {
+    setMapPanelOpen(false);
+  }, []);
+
+  const handleSelectMapTab = useCallback((id: string) => {
+    setActiveMapTabId(id);
+  }, []);
+
+  const handleCloseMapTab = useCallback((id: string) => {
+    setMapTabs(prev => {
+      const updated = prev.filter(t => t.id !== id);
+      if (updated.length === 0) {
+        setMapPanelOpen(false);
+        setActiveMapTabId(null);
+      } else if (activeMapTabId === id) {
+        setActiveMapTabId(updated[updated.length - 1].id);
+      }
+      return updated;
+    });
+  }, [activeMapTabId]);
 
   // Handlers
   const handleNewSession = useCallback(async () => {
@@ -1798,6 +1892,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     });
                   }
 
+                  // Auto-open Research Panel for web tools
+                  if (parsed.web_data && parsed.success) {
+                    handleWebData(parsed.web_data);
+                  }
+
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === activeSessionId
@@ -2101,6 +2200,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     });
                   }
 
+                  // Auto-open Research Panel for web tools
+                  if (parsed.web_data && parsed.success) {
+                    handleWebData(parsed.web_data);
+                  }
+
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === activeSessionId
@@ -2235,8 +2339,36 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
     async (fileList: FileList | null) => {
       if (!fileList || fileList.length === 0) return;
 
-      const maxFileSizeMb = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE) || 10;
+      const MAX_FILES_PER_UPLOAD = 10;
+      const MAX_TOTAL_ATTACHMENTS = 20;
+      const maxFileSizeMb = Number(process.env.NEXT_PUBLIC_MAX_FILE_SIZE) || 25;
       const maxBytes = maxFileSizeMb * 1024 * 1024;
+      const ALLOWED_TYPES = new Set([
+        'image/jpeg','image/png','image/gif','image/webp','image/svg+xml','image/bmp','image/tiff',
+        'application/pdf','text/plain','text/markdown','text/csv','application/json',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'text/html','text/css','text/javascript','application/javascript',
+        'audio/mpeg','audio/wav','audio/webm','audio/ogg','audio/mp4',
+        'video/mp4','video/webm','video/ogg',
+        'application/zip','application/x-zip-compressed',
+      ]);
+
+      if (fileList.length > MAX_FILES_PER_UPLOAD) {
+        alert(`You can upload at most ${MAX_FILES_PER_UPLOAD} files at once.`);
+        return;
+      }
+
+      if (attachments.length >= MAX_TOTAL_ATTACHMENTS) {
+        alert(`Maximum ${MAX_TOTAL_ATTACHMENTS} attachments reached. Remove some before adding more.`);
+        return;
+      }
+
+      const rejectedFiles: string[] = [];
 
       const readPreview = (file: File) =>
         new Promise<string>((resolve, reject) => {
@@ -2256,10 +2388,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       const newAttachments: ChatAttachment[] = [];
 
       for (const file of Array.from(fileList)) {
+        if (attachments.length + newAttachments.length >= MAX_TOTAL_ATTACHMENTS) break;
+
+        const fileType = file.type || 'application/octet-stream';
+        if (!ALLOWED_TYPES.has(fileType) && !fileType.startsWith('text/')) {
+          rejectedFiles.push(`${file.name} (unsupported type: ${fileType})`);
+          continue;
+        }
+
         if (file.size > maxBytes) {
-          console.warn(
-            `Skipping ${file.name}: exceeds ${maxFileSizeMb}MB limit`
-          );
+          rejectedFiles.push(`${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB exceeds ${maxFileSizeMb} MB limit)`);
           continue;
         }
 
@@ -2269,12 +2407,20 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               filename: file.name,
-              contentType: file.type || 'application/octet-stream',
+              contentType: fileType,
+              size: file.size,
             }),
           });
 
           if (!presignResp.ok) {
-            console.error('Failed to get upload URL', await presignResp.text());
+            let reason = 'Upload not allowed';
+            try {
+              const body = await presignResp.json();
+              reason = body.message || reason;
+            } catch {
+              reason = await presignResp.text() || reason;
+            }
+            rejectedFiles.push(`${file.name} — ${reason}`);
             continue;
           }
 
@@ -2289,11 +2435,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           });
 
           if (!uploadResp.ok) {
-            console.error(
-              `Upload failed for ${file.name}:`,
-              uploadResp.status,
-              await uploadResp.text()
-            );
+            rejectedFiles.push(`${file.name} — Upload failed (${uploadResp.status}). Please try again.`);
             continue;
           }
 
@@ -2317,8 +2459,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             data: preview || `File available at ${fileUrl}`,
           });
         } catch (err) {
-          console.error('Failed to upload file', err);
+          rejectedFiles.push(`${file.name} — Could not be uploaded. Please check your connection and try again.`);
         }
+      }
+
+      if (rejectedFiles.length > 0) {
+        alert(`Some files could not be uploaded:\n\n${rejectedFiles.join('\n')}`);
       }
 
       if (newAttachments.length > 0) {
@@ -2328,7 +2474,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       }
     },
-    [inputValue]
+    [inputValue, attachments]
   );
 
   const handleExportSession = useCallback(() => {
@@ -2920,6 +3066,16 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     });
                   }
 
+                  // Auto-open Research Panel for web tools
+                  if (data.web_data && data.success) {
+                    handleWebData(data.web_data);
+                  }
+
+                  // Auto-open Map Panel for geo tools
+                  if (data.geo_data && data.success) {
+                    handleGeoData(data.geo_data);
+                  }
+
                   setSessions((prev) =>
                     prev.map((s) =>
                       s.id === sessionIdToUse
@@ -2985,6 +3141,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 success: true,
                 timestamp: new Date(),
               });
+            }
+            // Also handle web_data in remaining buffer
+            if (data.event === 'tool_result' && data.web_data && data.success) {
+              handleWebData(data.web_data);
+            }
+            // Also handle geo_data in remaining buffer
+            if (data.event === 'tool_result' && data.geo_data && data.success) {
+              handleGeoData(data.geo_data);
             }
           } catch {
             // Skip invalid remaining buffer
@@ -3205,6 +3369,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   }, []);
 
   return (
+    <>
+    <Overlay active={isOverlayActive} onActivate={() => setIsOverlayActive(false)} />
     <EnhancedChatLayout
       agentId={agent.id}
       agentName={agent.name}
@@ -3220,6 +3386,18 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       onUpdateSettings={handleUpdateSettings}
       onResetSettings={handleResetSettings}
       externalUrl="https://onelastai.co/dashboard/overview"
+      researchPanelOpen={researchPanelOpen}
+      researchTabs={researchTabs}
+      activeResearchTabId={activeResearchTabId}
+      onCloseResearchPanel={handleCloseResearchPanel}
+      onSelectResearchTab={handleSelectResearchTab}
+      onCloseResearchTab={handleCloseResearchTab}
+      mapPanelOpen={mapPanelOpen}
+      mapTabs={mapTabs}
+      activeMapTabId={activeMapTabId}
+      onCloseMapPanel={handleCloseMapPanel}
+      onSelectMapTab={handleSelectMapTab}
+      onCloseMapTab={handleCloseMapTab}
     >
       <div className="flex flex-col h-full">
         {/* Pinned & Saved Messages Panel */}
@@ -4288,7 +4466,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           onMicToggle={handleMicrophoneToggle}
           onFileUpload={() => fileInputRef.current?.click()}
           onVoiceCall={() => {
-            if (hasActiveSubscription) {
+            if (isAgentSubscribed) {
               setIsVoiceChatOpen(true);
             } else {
               setShowVoiceUpgradeModal(true);
@@ -4347,6 +4525,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
             className="hidden"
             aria-label="File upload"
             multiple
+            accept="image/*,audio/*,video/mp4,video/webm,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.html,.css,.js,.ts,.py,.zip"
             onChange={(e) => {
               handleFilesSelected(e.target.files);
               e.target.value = '';
@@ -4400,8 +4579,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 {chatMode === 'images' && <PhotoIcon className="w-4 h-4 text-purple-600" />}
                 {chatMode === 'code' && <CodeBracketIcon className="w-4 h-4 text-emerald-600" />}
                 {chatMode === 'search' && <MagnifyingGlassIcon className="w-4 h-4 text-blue-600" />}
+                {chatMode === 'video' && <FilmIcon className="w-4 h-4 text-rose-600" />}
                 <span className="hidden sm:inline">
-                  {chatMode === 'chat' ? 'Agent' : chatMode === 'images' ? 'Images' : chatMode === 'code' ? 'Code' : 'Search'}
+                  {chatMode === 'chat' ? 'Agent' : chatMode === 'images' ? 'Images' : chatMode === 'code' ? 'Code' : chatMode === 'search' ? 'Search' : 'Video'}
                 </span>
                 <ChevronDownIcon className={`w-3 h-3 transition-transform ${modeMenuOpen ? 'rotate-180' : ''}`} />
               </button>
@@ -4411,10 +4591,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   style={{ boxShadow: '0 -4px 24px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)' }}
                 >
                   {[
-                    { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Agent', desc: 'Full AI assistant', color: 'text-brand-600', bgActive: 'bg-brand-50' },
+                    { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Agent', desc: 'Mistral-powered assistant', color: 'text-brand-600', bgActive: 'bg-brand-50' },
                     { id: 'images' as const, icon: PhotoIcon, label: 'Images', desc: 'DALL-E 3 generation', color: 'text-purple-600', bgActive: 'bg-purple-50' },
-                    { id: 'code' as const, icon: CodeBracketIcon, label: 'Code', desc: 'Code-focused assistant', color: 'text-emerald-600', bgActive: 'bg-emerald-50' },
-                    { id: 'search' as const, icon: MagnifyingGlassIcon, label: 'Search', desc: 'Web search + summary', color: 'text-blue-600', bgActive: 'bg-blue-50' },
+                    { id: 'code' as const, icon: CodeBracketIcon, label: 'Code', desc: 'Codestral optimized for code', color: 'text-emerald-600', bgActive: 'bg-emerald-50' },
+                    { id: 'search' as const, icon: MagnifyingGlassIcon, label: 'Search', desc: 'Web search + AI summary', color: 'text-blue-600', bgActive: 'bg-blue-50' },
+                    { id: 'video' as const, icon: FilmIcon, label: 'Video', desc: 'RunwayML AI video generation', color: 'text-rose-600', bgActive: 'bg-rose-50' },
                   ].map(mode => (
                     <button
                       key={mode.id}
@@ -4460,12 +4641,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   chatMode === 'chat' ? `Message ${agent.name}...` :
                   chatMode === 'images' ? 'Describe the image you want to generate...' :
                   chatMode === 'code' ? 'Describe the code you need...' :
+                  chatMode === 'video' ? 'Describe the video you want to generate...' :
                   'What would you like to search for?'
                 }
                 className={`w-full px-4 py-2.5 pr-12 rounded-xl border bg-white text-neural-800 placeholder:text-neural-400 focus:ring-2 focus:border-transparent transition-all resize-none leading-6 overflow-y-auto ${
                   chatMode === 'chat' ? 'border-neural-200 focus:ring-brand-500' :
                   chatMode === 'images' ? 'border-purple-200 focus:ring-purple-500' :
                   chatMode === 'code' ? 'border-emerald-200 focus:ring-emerald-500' :
+                  chatMode === 'video' ? 'border-rose-200 focus:ring-rose-500' :
                   'border-blue-200 focus:ring-blue-500'
                 }`}
                 style={{ height: '40px', maxHeight: '256px' }}
@@ -4755,7 +4938,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   Maybe Later
                 </button>
                 <a
-                  href="/pricing"
+                  href="https://onelastai.co/pricing"
                   className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center"
                 >
                   View Plans 🚀
@@ -4787,5 +4970,6 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         }
       />
     </EnhancedChatLayout>
+    </>
   );
 }

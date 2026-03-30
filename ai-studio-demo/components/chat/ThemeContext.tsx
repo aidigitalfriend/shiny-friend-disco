@@ -23,8 +23,6 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const CHAT_THEME_STORAGE_PREFIX = 'onelastai-chat-theme-';
-
 interface ThemeProviderProps {
   children: ReactNode;
   agentId: string;
@@ -34,7 +32,7 @@ export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<ChatTheme>('neural');
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  // Load theme from localStorage first, then DB
+  // Load theme from DB only
   const themeLoadedRef = useRef(false);
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -42,17 +40,6 @@ export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
     if (!themeLoadedRef.current) {
       themeLoadedRef.current = true;
 
-      // 1. Try localStorage first (instant)
-      try {
-        const stored = localStorage.getItem(CHAT_THEME_STORAGE_PREFIX + agentId);
-        if (stored === 'default' || stored === 'neural') {
-          setThemeState(stored);
-        }
-      } catch {
-        // Ignore
-      }
-
-      // 2. Then try DB (async, overrides localStorage if different)
       (async () => {
         try {
           const res = await fetch('/api/user/preferences', { credentials: 'include' });
@@ -61,13 +48,10 @@ export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
             if (json.success && json.data?.agentThemes?.[agentId]) {
               const dbTheme = json.data.agentThemes[agentId] as ChatTheme;
               setThemeState(dbTheme);
-              try {
-                localStorage.setItem(CHAT_THEME_STORAGE_PREFIX + agentId, dbTheme);
-              } catch { /* ignore */ }
             }
           }
         } catch {
-          // Fallback to whatever was loaded from localStorage
+          // Keep default
         }
       })();
     }
@@ -99,15 +83,10 @@ export function ThemeProvider({ children, agentId }: ThemeProviderProps) {
     [theme]
   );
 
-  // Update theme and persist to localStorage + DB
+  // Update theme and persist to DB
   const setTheme = useCallback(
     (newTheme: ChatTheme) => {
       setThemeState(newTheme);
-      // Save to localStorage (instant)
-      try {
-        localStorage.setItem(CHAT_THEME_STORAGE_PREFIX + agentId, newTheme);
-      } catch { /* ignore */ }
-      // Save to DB (fire and forget)
       fetch(`/api/user/preferences/agent-theme/${encodeURIComponent(agentId)}`, {
         method: 'PUT',
         credentials: 'include',

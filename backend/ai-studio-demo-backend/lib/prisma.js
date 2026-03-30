@@ -2,13 +2,18 @@
  * DATABASE UTILITIES - PRISMA/POSTGRESQL
  * AI Studio Demo Backend — Standalone
  * Uses AI_STUDIO_DEMO_DATABASE_URL for database isolation
+ * Note: Env vars must be loaded before this module is imported (use preload.js)
  */
 
 import { PrismaClient } from '@prisma/client';
 
 const globalForPrisma = globalThis;
+const dbUrl = process.env.AI_STUDIO_DEMO_DATABASE_URL || process.env.DATABASE_URL;
+if (!dbUrl) {
+  console.error('⚠️ WARNING: No database URL found (AI_STUDIO_DEMO_DATABASE_URL or DATABASE_URL)');
+}
 const prisma = globalForPrisma.__ai_studio_demo_prisma ?? new PrismaClient({
-  datasources: { db: { url: process.env.AI_STUDIO_DEMO_DATABASE_URL } },
+  datasources: { db: { url: dbUrl } },
   log: process.env.NODE_ENV === 'development' ? ['query','error','warn'] : ['error'],
 });
 if (process.env.NODE_ENV !== 'production') globalForPrisma.__ai_studio_demo_prisma = prisma;

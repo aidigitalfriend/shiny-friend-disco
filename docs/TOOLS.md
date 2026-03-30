@@ -2,7 +2,7 @@
 
 > **Total Tools: 389** (188 Agent Tools + 201 Canvas Tools)
 > Agent Tools: `frontend/components/universal-chat/` → `backend/lib/agent-tools-service.js`
-> Canvas Tools: `frontend/components/universal-chat/canvas-build/` → `backend/lib/canvas-tool-definitions.js`
+> Canvas Tools: `frontend/components/universal-chat/universal-canvas/` → `backend/lib/canvas-tool-definitions.js`
 > Last updated: February 2026
 
 ---

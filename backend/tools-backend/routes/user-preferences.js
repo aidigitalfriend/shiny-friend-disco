@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * USER PREFERENCES ROUTES
  * Stores all client-side preferences in PostgreSQL:
@@ -15,6 +16,7 @@
 
 import express from 'express';
 import { prisma } from '../lib/prisma.js';
+import { requireAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 
@@ -36,28 +38,8 @@ function setPreferenceCookie(res, req, name, value, maxAgeDays = 365) {
   });
 }
 
-// ── Auth middleware ──────────────────────────────────────────────
-async function authenticateUser(req, res, next) {
-  try {
-    const sessionId = req.cookies?.session_id || req.cookies?.sessionId;
-    if (!sessionId) {
-      return res.status(401).json({ success: false, message: 'Not authenticated' });
-    }
-    const user = await prisma.user.findFirst({
-      where: { sessionId, sessionExpiry: { gt: new Date() } },
-    });
-    if (!user) {
-      return res.status(401).json({ success: false, message: 'Invalid or expired session' });
-    }
-    req.userId = user.id;
-    next();
-  } catch (error) {
-    console.error('[user-preferences] Auth error:', error.message);
-    res.status(500).json({ success: false, message: 'Authentication failed' });
-  }
-}
-
-router.use(authenticateUser);
+// ── Use shared auth middleware (checks neural_link_session JWT first, no DB lookup needed) ──
+router.use(requireAuth);
 
 // Helper to safely parse JSON fields from DB
 function safeJsonParse(val, fallback = {}) {
@@ -66,8 +48,8 @@ function safeJsonParse(val, fallback = {}) {
   try { return JSON.parse(val); } catch { return fallback; }
 }
 
-// ── GET /api/user/preferences ───────────────────────────────────
-router.get('/', async (req, res) => {
+// ── GET /api/user/preferences and /api/user/preferences/:userId ──
+async function getPreferences(req, res) {
   try {
     const prefs = await prisma.userPreferences.findUnique({
       where: { userId: req.userId },
@@ -112,7 +94,10 @@ router.get('/', async (req, res) => {
     console.error('[user-preferences] GET error:', error.message);
     res.status(500).json({ success: false, message: 'Failed to load preferences' });
   }
-});
+}
+
+router.get('/', getPreferences);
+router.get('/:userId', getPreferences);
 
 // ── PUT /api/user/preferences ───────────────────────────────────
 // Full save — replaces everything
@@ -148,7 +133,7 @@ router.put('/agent-settings/:agentId', async (req, res) => {
     const settings = req.body; // { temperature, maxTokens, mode, systemPrompt, provider, model }
 
     // Get existing prefs or create default
-    let prefs = await prisma.userPreferences.findUnique({
+    const prefs = await prisma.userPreferences.findUnique({
       where: { userId: req.userId },
     });
 
@@ -177,7 +162,7 @@ router.put('/agent-theme/:agentId', async (req, res) => {
     const { agentId } = req.params;
     const { theme } = req.body; // "default" | "neural"
 
-    let prefs = await prisma.userPreferences.findUnique({
+    const prefs = await prisma.userPreferences.findUnique({
       where: { userId: req.userId },
     });
 

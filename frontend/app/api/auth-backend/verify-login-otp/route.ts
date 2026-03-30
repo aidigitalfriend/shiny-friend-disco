@@ -4,16 +4,22 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {
-    const backendBase = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+    const backendBase = process.env.AUTH_BACKEND_URL || 'http://127.0.0.1:3005';
     const body = await request.json();
 
     console.log('[auth-backend/verify-login-otp] Proxying to backend:', backendBase);
+
+    // Forward real client IP headers so the backend sees the actual user IP
+    const clientIp = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
 
     const response = await fetch(`${backendBase}/api/auth/verify-login-otp`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         cookie: request.headers.get('cookie') || '',
+        'x-forwarded-for': clientIp,
+        'x-real-ip': request.headers.get('x-real-ip') || clientIp.split(',')[0]?.trim() || '',
+        'user-agent': request.headers.get('user-agent') || '',
       },
       body: JSON.stringify(body),
       cache: 'no-store',
@@ -25,53 +31,31 @@ export async function POST(request: NextRequest) {
     // Create response with the same status
     const nextResponse = NextResponse.json(data, { status: response.status });
 
-    // If verification was successful, set the session cookie properly
+    // If verification was successful, forward ALL Set-Cookie headers from backend.
+    // The backend sets: sessionId, session_id, neural_link_session (JWT), neural_token
+    // ALL must reach the browser for cross-backend auth to work.
     if (response.ok && data.success && data.user) {
-      const setCookieHeader = response.headers.get('set-cookie');
-      console.log('[auth-backend/verify-login-otp] Set-Cookie header:', setCookieHeader);
+      const setCookies: string[] = (response.headers as any).getSetCookie?.() || [];
       
-      if (setCookieHeader) {
-        const allMatches = [...setCookieHeader.matchAll(/sessionId=([^;,\s]+)/g)];
-        const sessionMatch = allMatches.length > 0 ? allMatches[allMatches.length - 1] : null;
-        
-        if (sessionMatch) {
-          const sessionId = sessionMatch[1];
-          console.log('[auth-backend/verify-login-otp] Found', allMatches.length, 'sessionId cookies');
-          console.log('[auth-backend/verify-login-otp] Using last sessionId:', sessionId.substring(0, 10) + '... (length:', sessionId.length + ')');
-          
-          const isProduction = request.headers.get('x-forwarded-proto') === 'https' || 
-                              request.url.startsWith('https://');
-          
-          // Set cookies WITH domain to match backend and prevent duplicate cookies
-          const cookieDomain = isProduction ? '.onelastai.co' : undefined;
-          nextResponse.cookies.set('sessionId', sessionId, {
-            httpOnly: true,
-            secure: isProduction,
-            sameSite: 'lax',
-            maxAge: 7 * 24 * 60 * 60,
-            path: '/',
-            ...(cookieDomain && { domain: cookieDomain }),
-          });
-          nextResponse.cookies.set('session_id', sessionId, {
-            httpOnly: true,
-            secure: isProduction,
-            sameSite: 'lax',
-            maxAge: 7 * 24 * 60 * 60,
-            path: '/',
-            ...(cookieDomain && { domain: cookieDomain }),
-          });
-
-          // Clear stale hostname-scoped cookies (set without domain) to prevent duplicates
-          if (isProduction) {
-            nextResponse.headers.append('Set-Cookie', 'session_id=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
-            nextResponse.headers.append('Set-Cookie', 'sessionId=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');
-          }
-        } else {
-          console.log('[auth-backend/verify-login-otp] Could not parse sessionId from Set-Cookie');
+      if (setCookies.length > 0) {
+        for (const cookie of setCookies) {
+          nextResponse.headers.append('Set-Cookie', cookie);
         }
+        console.log('[auth-backend/verify-login-otp] Forwarded', setCookies.length, 'Set-Cookie headers from backend');
       } else {
-        console.log('[auth-backend/verify-login-otp] No Set-Cookie header from backend');
+        const rawSetCookie = response.headers.get('set-cookie');
+        if (rawSetCookie) {
+          const cookies = rawSetCookie.split(/,\s*(?=[a-zA-Z_]+=)/);
+          for (const cookie of cookies) {
+            nextResponse.headers.append('Set-Cookie', cookie.trim());
+          }
+          console.log('[auth-backend/verify-login-otp] Forwarded', cookies.length, 'cookies from raw header');
+        } else {
+          console.log('[auth-backend/verify-login-otp] No Set-Cookie header from backend');
+        }
       }
+      // NOTE: Do NOT clear hostname-scoped cookies here - backend handles it properly
+      // Clearing here would create duplicate empty cookies that break session resolution
     }
 
     return nextResponse;

@@ -18,7 +18,7 @@ export default function AgentsPage() {
             to help you tackle any challenge. From Einstein's physics to Comedy King's humor!
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="https://chat.onelastai.co/agents/random" className="bg-white text-brand-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
+            <Link href="/agents/random" className="bg-white text-brand-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
               Surprise Me
             </Link>
             <Link href="/docs/agents" className="border-2 border-white text-white hover:bg-white/10 font-semibold py-3 px-6 rounded-lg transition-colors">

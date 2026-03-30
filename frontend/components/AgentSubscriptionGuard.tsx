@@ -176,7 +176,7 @@ function AgentSubscriptionGuardInner({
             </Link>
 
             <Link
-              href="https://chat.onelastai.co/agents"
+              href="https://onelastai.co/agents"
               className="w-full px-6 py-3 border border-neural-600 rounded-xl font-semibold text-neural-300 hover:bg-neural-700 transition-all"
             >
               Browse Other Agents

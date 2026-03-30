@@ -245,7 +245,7 @@ export default function HeroSectionGSAP() {
           {/* CTA Buttons */}
           <div ref={buttonsRef} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link
-              href="https://app.onelastai.co"
+              href="https://studio.onelastai.co"
               className="group relative inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-brand-500 to-indigo-500 text-white font-bold rounded-xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-brand-500/25 hover:scale-105"
             >
               <span className="relative z-10">Start Building</span>

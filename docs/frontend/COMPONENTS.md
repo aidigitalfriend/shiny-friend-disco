@@ -32,7 +32,7 @@
 | ThemeContext | `ThemeContext.tsx` | Chat-specific theme provider |
 | realtimeChatService | `realtimeChatService.ts` | WebSocket service for real-time chat |
 
-### Canvas System (`universal-chat/canvas-build/`)
+### Canvas System (`universal-chat/universal-canvas/`)
 | Component | File | Purpose |
 |-----------|------|---------|
 | CanvasMode | `CanvasMode.tsx` | Canvas overlay for code gen in chat |

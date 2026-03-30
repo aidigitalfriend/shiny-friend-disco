@@ -1394,7 +1394,7 @@ model CanvasProject {
   lastBuildAt     DateTime?
   
   // Product source — which app created this project
-  source          String?              @db.VarChar(20) // 'canvas-app' | 'canvas-build'
+  source          String?              @db.VarChar(20) // 'canvas-studio' | 'canvas-build'
 
   // Metadata
   thumbnail       String?
@@ -1463,7 +1463,7 @@ model CanvasBuildProject {
 
 model CanvasBuild {
   id              String             @id @default(cuid())
-  projectId       String?            // canvas-app projects (CanvasProject)
+  projectId       String?            // canvas-studio projects (CanvasProject)
   buildProjectId  String?            // universal-chat projects (CanvasBuildProject)
   version         Int                @default(1)
   status          CanvasBuildStatus  @default(pending)
@@ -1579,7 +1579,7 @@ model CanvasDeployCredential {
   name            String    @default("Default") @db.VarChar(100)
   token           String    @db.Text         // AES-256-CBC encrypted
   teamId          String?   @db.VarChar(200)
-  source          String    @default("") @db.VarChar(20)  // 'canvas-app' | 'canvas-build' | '' (legacy/shared)
+  source          String    @default("") @db.VarChar(20)  // 'canvas-studio' | 'canvas-build' | '' (legacy/shared)
   isValid         Boolean   @default(true)
   lastValidatedAt DateTime  @default(now())
   createdAt       DateTime  @default(now())
@@ -1670,7 +1670,7 @@ model CanvasErrorGroup {
 }
 
 // ============================================
-// APP HOSTING & BILLING (Canvas-App SaaS)
+// APP HOSTING & BILLING (Canvas-Studio SaaS)
 // ============================================
 
 enum HostingTier {
@@ -1740,7 +1740,7 @@ model AppUsageRecord {
   hostingPlanId     String?
   deploymentId      String?
   projectId         String?
-  appSource         String?        // 'canvas-app' | 'canvas-build' — which product generated usage
+  appSource         String?        // 'canvas-studio' | 'canvas-build' — which product generated usage
   
   // Usage data
   eventType         String         // request, bandwidth, deploy, build, storage
@@ -1824,7 +1824,7 @@ model UserPreferences {
   // Per-message feedback: { "messageId": "up" | "down" }
   messageFeedback Json @default("{}")
 
-  // Canvas-app store states: { "canvas-deploy-store": {...}, "canvas-editor-settings": {...}, ... }
+  // Canvas-studio store states: { "canvas-deploy-store": {...}, "canvas-editor-settings": {...}, ... }
   // Replaces localStorage for all Zustand persist stores + deployment history
   canvasState     Json @default("{}")
 
@@ -1861,4 +1861,64 @@ model AuthLockout {
   updatedAt       DateTime  @updatedAt
 
   @@map("auth_lockouts")
+}
+
+// ============================================
+// DEVICE TRACKING — SecureTrace System
+// ============================================
+
+model TrackedDevice {
+  id              String              @id @default(cuid())
+  deviceToken     String              @unique  // unique secret token sent to device on install
+  deviceName      String?                      // e.g. "Samsung Galaxy S21"
+  deviceModel     String?
+  deviceOS        String?                      // android / ios / web
+  deviceOSVersion String?
+  appVersion      String?
+  imeiHash        String?             @unique  // hashed IMEI/fingerprint so same device can't re-register
+  ownerEmail      String?                      // contact email of legitimate owner
+  ownerPhone      String?
+  registeredIp    String?                      // IP at registration time
+  isLost          Boolean             @default(false)
+  isActive        Boolean             @default(true)
+  lastSeenAt      DateTime?
+  lastLat         Float?
+  lastLng         Float?
+  lastAccuracy    Float?
+  lastBattery     Int?                         // percentage 0-100
+  lastNetwork     String?                      // wifi / cellular / none
+  locationUnlocked Boolean            @default(false)  // true after owner pays
+  paymentRef      String?                      // Stripe payment intent ID
+  notes           String?                      // admin notes
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  pings           DeviceLocationPing[]
+
+  @@index([deviceToken])
+  @@index([imeiHash])
+  @@index([isLost])
+  @@index([lastSeenAt])
+  @@map("tracked_devices")
+}
+
+model DeviceLocationPing {
+  id          String        @id @default(cuid())
+  deviceId    String
+  lat         Float
+  lng         Float
+  accuracy    Float?        // metres
+  altitude    Float?
+  speed       Float?        // m/s
+  heading     Float?        // degrees
+  battery     Int?          // percentage
+  network     String?       // wifi / cellular / none
+  ipAddress   String?
+  timestamp   DateTime      @default(now())
+
+  device      TrackedDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([timestamp])
+  @@map("device_location_pings")
 }

@@ -496,7 +496,7 @@ textarea::placeholder {
 }
 
 /* ==========================================
-   PREMIUM DARK THEME — Canvas-App Style
+   PREMIUM DARK THEME — Canvas-Studio Style
    Activated via .dark-theme class on <html> (global)
    or on a scoped container <div> (studio/chat only)
    Near-black base with violet↔cyan gradient accents

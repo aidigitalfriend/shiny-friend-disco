@@ -32,28 +32,36 @@ const BRAND = {
 };
 
 // Namecheap Private Email SMTP Configuration
-const SMTP_CONFIG = {
-  host: process.env.SMTP_HOST || 'mail.privateemail.com',
-  port: parseInt(process.env.SMTP_PORT || '587'),
-  secure: false, // Use STARTTLS
-  auth: {
-    user: process.env.SMTP_USER || 'noreply@onelastai.co',
-    pass: process.env.SMTP_PASS || '',
-  },
-  from: process.env.SMTP_FROM || 'One Last AI <noreply@onelastai.co>',
-};
+// NOTE: Read env vars lazily via getSmtpConfig() because ESM static imports
+// resolve before dotenv.config() runs in server-simple.js, so process.env
+// values are not yet available at module load time.
+function getSmtpConfig() {
+  return {
+    host: process.env.SMTP_HOST || 'mail.privateemail.com',
+    port: parseInt(process.env.SMTP_PORT || '587'),
+    secure: false, // Use STARTTLS
+    auth: {
+      user: process.env.SMTP_USER || 'noreply@onelastai.co',
+      pass: process.env.SMTP_PASS || '',
+    },
+    from: process.env.SMTP_FROM || 'One Last AI <noreply@onelastai.co>',
+  };
+}
 
-// Create SMTP transporter (singleton)
+// Create SMTP transporter (singleton, lazily initialized)
 let smtpTransporter = null;
 function getSmtpTransporter() {
-  if (!smtpTransporter && SMTP_CONFIG.auth.user && SMTP_CONFIG.auth.pass) {
-    smtpTransporter = nodemailer.createTransport({
-      host: SMTP_CONFIG.host,
-      port: SMTP_CONFIG.port,
-      secure: SMTP_CONFIG.secure,
-      auth: SMTP_CONFIG.auth,
-      tls: { rejectUnauthorized: false },
-    });
+  if (!smtpTransporter) {
+    const config = getSmtpConfig();
+    if (config.auth.user && config.auth.pass) {
+      smtpTransporter = nodemailer.createTransport({
+        host: config.host,
+        port: config.port,
+        secure: config.secure,
+        auth: config.auth,
+        tls: { rejectUnauthorized: false },
+      });
+    }
   }
   return smtpTransporter;
 }
@@ -145,8 +153,9 @@ async function sendEmail(to, subject, html, text) {
     return false;
   }
   try {
+    const config = getSmtpConfig();
     await transporter.sendMail({
-      from: SMTP_CONFIG.from,
+      from: config.from,
       to,
       subject,
       html,

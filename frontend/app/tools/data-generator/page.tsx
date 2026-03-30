@@ -869,7 +869,7 @@ export default function DataGeneratorPage() {
                 <Link href="/tools" className="btn-primary bg-white text-brand-600 hover:bg-neural-50">
                   All Tools
                 </Link>
-                <Link href="https://chat.onelastai.co/agents" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600">
+                <Link href="https://onelastai.co/agents" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600">
                   Explore AI Agents
                 </Link>
               </div>

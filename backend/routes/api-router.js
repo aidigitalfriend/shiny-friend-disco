@@ -2,8 +2,8 @@
  * MAIN BACKEND — MINIMAL API ROUTER (Hub Server)
  * 
  * All business routes have been moved to standalone backends:
- *   canvas-app-backend     :3006  — canvas, builder, editor, video-editor, deploys
- *   canvas-build-backend   :3007  — canvas build features
+ *   canvas-studio-backend  :3006  — canvas, builder, editor, video-editor, deploys
+ *   universal-canvas-backend :3007  — universal-canvas features (embedded chat panel)
  *   universal-chat-backend :3008  — chat, studio, agent-chat-stream, agent-search
  *   ai-studio-demo-backend :3009  — demo + canvas + chat
  *   tools-backend          :3010  — tools, user-preferences
@@ -19,6 +19,10 @@
 
 import express from 'express';
 import rateLimit from 'express-rate-limit';
+
+// ── Auth (this is the SINGLE auth authority for all backends) ──
+import authRouter from './auth.js';
+import pushRouter from './push.js';
 
 const router = express.Router();
 
@@ -60,8 +64,8 @@ router.get('/version', (req, res) => {
     buildDate: new Date().toISOString(),
     architecture: 'microservices',
     backends: {
-      'canvas-app':       { port: 3006, subdomain: 'app.onelastai.co' },
-      'canvas-build':     { port: 3007, subdomain: 'build.onelastai.co' },
+      'canvas-studio':     { port: 3006, subdomain: 'studio.onelastai.co' },
+      'universal-canvas':  { port: 3007, subdomain: 'chat.onelastai.co' },
       'universal-chat':   { port: 3008, subdomain: 'chat.onelastai.co' },
       'ai-studio-demo':   { port: 3009, subdomain: 'demo.onelastai.co' },
       'tools':            { port: 3010 },
@@ -71,6 +75,18 @@ router.get('/version', (req, res) => {
     },
   });
 });
+
+// ============================================
+// AUTHENTICATION (single auth authority for all backends)
+// ============================================
+router.use('/auth', apiLimiter);
+router.use('/auth', authRouter);
+
+// ============================================
+// PUSH NOTIFICATIONS
+// ============================================
+router.use('/push', apiLimiter);
+router.use('/push', pushRouter);
 
 // ============================================
 // COOKIE CONSENT (public — no auth required)
@@ -105,6 +121,18 @@ router.post('/cookie-consent', apiLimiter, (req, res) => {
 router.get('/cookie-consent', apiLimiter, (req, res) => {
   const consent = req.cookies?.cookie_consent || null;
   res.json({ success: true, consent });
+});
+
+// ============================================
+// BILLING — stub endpoints (returns empty until billing backend is integrated)
+// ============================================
+
+router.get('/billing/usage', apiLimiter, (req, res) => {
+  res.json({ usage: [], total: 0 });
+});
+
+router.get('/billing/subscription', apiLimiter, (req, res) => {
+  res.json({ subscription: null, plan: 'free' });
 });
 
 // ============================================

@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 /**
  * GET /api/auth/session
  * Proxies to backend /api/auth/session for session verification.
- * Used by canvas-app and any client that needs to check session status.
+ * Used by canvas-studio and any client that needs to check session status.
  * Returns: { success: boolean, user: { id, email, name, avatar } | null }
  */
 export async function GET(request: NextRequest) {

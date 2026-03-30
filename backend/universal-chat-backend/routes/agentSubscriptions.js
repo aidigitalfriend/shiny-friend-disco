@@ -64,8 +64,11 @@ router.post('/subscribe', async (req, res) => {
       });
     }
 
+    // Normalize canvas-studio → gencraft-pro (same product, canonical ID)
+    const normalizedAgentId = (agentId === 'canvas-studio') ? 'gencraft-pro' : agentId;
+
     // Determine prices based on agent
-    const isGencraft = agentId === 'gencraft-pro';
+    const isGencraft = normalizedAgentId === 'gencraft-pro';
     const prices = isGencraft
       ? GENCRAFT_PRICES
       : { daily: 1, weekly: 5, monthly: 15, yearly: 150 };
@@ -81,7 +84,7 @@ router.post('/subscribe', async (req, res) => {
     const existingSubscription = await prisma.agentSubscription.findFirst({
       where: {
         userId,
-        agentId,
+        agentId: normalizedAgentId,
         status: 'active',
         expiryDate: { gt: new Date() },
       },
@@ -102,7 +105,7 @@ router.post('/subscribe', async (req, res) => {
         const stripeInstance = getStripe();
 
         // Look up Stripe price ID from env vars
-        const envPrefix = agentId.toUpperCase().replace(/-/g, '_');
+        const envPrefix = normalizedAgentId.toUpperCase().replace(/-/g, '_');
         const priceId = process.env[`STRIPE_PRICE_${envPrefix}_${plan.toUpperCase()}`]
           || process.env[`STRIPE_PRICE_${plan.toUpperCase()}`]
           || null;
@@ -115,7 +118,7 @@ router.post('/subscribe', async (req, res) => {
             line_items: [{ price: priceId, quantity: 1 }],
             customer_email: email || userEmail,
             client_reference_id: userId,
-            metadata: { userId, agentId, agentName: agentId, plan },
+            metadata: { userId, agentId: normalizedAgentId, agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId, plan },
             success_url: successUrl,
             cancel_url: cancelUrl,
             allow_promotion_codes: true,
@@ -145,7 +148,7 @@ router.post('/subscribe', async (req, res) => {
           }],
           customer_email: email || userEmail,
           client_reference_id: userId,
-          metadata: { userId, agentId, agentName: agentId, plan },
+          metadata: { userId, agentId: normalizedAgentId, agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId, plan },
           success_url: successUrl,
           cancel_url: cancelUrl,
           allow_promotion_codes: true,
@@ -169,7 +172,7 @@ router.post('/subscribe', async (req, res) => {
     const subscription = await prisma.agentSubscription.create({
       data: {
         userId,
-        agentId,
+        agentId: normalizedAgentId,
         plan,
         price: prices[plan],
         startDate,
@@ -183,7 +186,7 @@ router.post('/subscribe', async (req, res) => {
     if (userRecord?.email) {
       sendPlanPurchaseEmail(userRecord.email, userRecord.name, {
         planName: plan.charAt(0).toUpperCase() + plan.slice(1),
-        agentName: agentId === 'gencraft-pro' ? 'GenCraft Pro' : agentId,
+        agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId,
         price: prices[plan],
         currency: 'USD',
         expiryDate,
@@ -250,10 +253,13 @@ router.get('/check/:userId/:agentId', async (req, res) => {
   try {
     const { userId, agentId } = req.params;
 
+    // Normalize canvas-studio → gencraft-pro (canonical ID)
+    const normalizedId = (agentId === 'canvas-studio') ? 'gencraft-pro' : agentId;
+
     const subscription = await prisma.agentSubscription.findFirst({
       where: {
         userId,
-        agentId,
+        agentId: normalizedId,
         status: 'active',
         expiryDate: { gt: new Date() },
       },
@@ -291,6 +297,53 @@ router.get('/check/:userId/:agentId', async (req, res) => {
 // ============================================
 // 4. Get All Active Subscriptions
 // ============================================
+
+// POST /check — accepts {userId, agentId} in body (frontend proxy compat)
+router.post('/check', async (req, res) => {
+  try {
+    const { userId, agentId } = req.body;
+
+    if (!userId || !agentId) {
+      return res.status(400).json({
+        success: false,
+        error: 'userId and agentId are required',
+      });
+    }
+
+    const subscription = await prisma.agentSubscription.findFirst({
+      where: {
+        userId,
+        agentId,
+        status: 'active',
+        expiryDate: { gt: new Date() },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    let daysRemaining = 0;
+    if (subscription && subscription.expiryDate) {
+      daysRemaining = Math.ceil(
+        (new Date(subscription.expiryDate).getTime() - Date.now()) /
+          (1000 * 60 * 60 * 24),
+      );
+    }
+
+    res.json({
+      hasActiveSubscription: !!subscription,
+      hasAccess: !!subscription,
+      subscription: subscription
+        ? { ...subscription, daysRemaining }
+        : null,
+    });
+  } catch (error) {
+    console.error('Error checking subscription (POST):', error);
+    res.status(500).json({
+      error: 'Failed to check subscription',
+      details: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+});
+
 router.get('/active', async (req, res) => {
   try {
     const subscriptions = await prisma.agentSubscription.findMany({
@@ -630,6 +683,33 @@ router.post('/verify-session', async (req, res) => {
     const customer = session.customer;
     const customerEmail = customer?.email || session.customer_email;
 
+    // ✅ CRITICAL: Verify user exists before creating subscription
+    let resolvedUserId = userId;
+    const existingUser = await prisma.user.findUnique({ where: { id: userId } });
+    if (!existingUser) {
+      console.warn('⚠️ User not found by ID:', userId, '— trying email lookup:', customerEmail);
+      // Fallback: look up user by email from Stripe session
+      if (customerEmail) {
+        const userByEmail = await prisma.user.findUnique({ where: { email: customerEmail } });
+        if (userByEmail) {
+          console.log('✅ Found user by email:', customerEmail, '→ id:', userByEmail.id);
+          resolvedUserId = userByEmail.id;
+        } else {
+          console.error('❌ User not found by email either:', customerEmail);
+          return res.status(400).json({
+            success: false,
+            error: 'User account not found. Please log in and try again.',
+          });
+        }
+      } else {
+        console.error('❌ User not found and no email available for fallback');
+        return res.status(400).json({
+          success: false,
+          error: 'User account not found. Please log in and try again.',
+        });
+      }
+    }
+
     // Determine dates — handle both subscription mode and one-time payment mode
     const subscriptionData = session.subscription;
     let startDate, expiryDate, stripeSubId;
@@ -671,7 +751,7 @@ router.post('/verify-session', async (req, res) => {
           status: 'active',
           startDate,
           expiryDate,
-          ...(existingByStripeId.userId ? {} : { userId }),
+          ...(existingByStripeId.userId ? {} : { userId: resolvedUserId }),
         },
       });
 
@@ -694,9 +774,22 @@ router.post('/verify-session', async (req, res) => {
       });
     }
 
+    // Ensure the agent record exists (FK: agentSubscription.agentId → Agent.agentId)
+    // Special/external products like 'canvas', 'gencraft-pro' may not have a DB record yet
+    await prisma.agent.upsert({
+      where: { agentId },
+      update: {}, // no-op if already exists
+      create: {
+        agentId,
+        name: agentName || agentId,
+        systemPrompt: '',
+        welcomeMessage: `Welcome to ${agentName || agentId}`,
+      },
+    });
+
     // Check if user already has subscription for this agent
     const existingSubscription = await prisma.agentSubscription.findFirst({
-      where: { userId, agentId },
+      where: { userId: resolvedUserId, agentId },
     });
 
     let subscriptionRecord;
@@ -717,7 +810,7 @@ router.post('/verify-session', async (req, res) => {
       // Create new subscription record
       subscriptionRecord = await prisma.agentSubscription.create({
         data: {
-          userId,
+          userId: resolvedUserId,
           agentId,
           plan,
           price,

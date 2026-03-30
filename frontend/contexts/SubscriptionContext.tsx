@@ -76,9 +76,11 @@ export function SubscriptionProvider({
 
   const hasActiveSubscription = useCallback(
     (agentId: string): boolean => {
+      // Normalize canvas-studio → gencraft-pro (canonical ID)
+      const checkId = agentId === 'canvas-studio' ? 'gencraft-pro' : agentId;
       return subscriptions.some(
         (sub) =>
-          sub.agentId === agentId &&
+          sub.agentId === checkId &&
           sub.status === 'active' &&
           new Date(sub.expiryDate) > new Date()
       );
@@ -88,9 +90,10 @@ export function SubscriptionProvider({
 
   const getSubscription = useCallback(
     (agentId: string): AgentSubscription | undefined => {
+      const checkId = agentId === 'canvas-studio' ? 'gencraft-pro' : agentId;
       return subscriptions.find(
         (sub) =>
-          sub.agentId === agentId &&
+          sub.agentId === checkId &&
           sub.status === 'active' &&
           new Date(sub.expiryDate) > new Date()
       );

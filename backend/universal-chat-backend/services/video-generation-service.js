@@ -1,386 +1,241 @@
 /**
- * Video Generation Service - RunwayML Integration
- * 
- * Provides text-to-video and image-to-video generation using RunwayML API.
- * Text-to-video uses gen4.5 model; image-to-video uses gen4_turbo model.
- * 
- * API Reference: https://docs.dev.runwayml.com/api
+ * Video Generation Service
+ *
+ * Handles AI video generation via RunwayML Gen-4.
+ * Requires RUNWAY_API_KEY in environment variables.
  */
 
-import RunwayML from '@runwayml/sdk';
+const RUNWAY_API_BASE = 'https://api.dev.runwayml.com/v1';
+const RUNWAY_API_KEY = process.env.RUNWAY_API_KEY;
 
-// Initialize RunwayML client (singleton-ish)
-let _client = null;
-const getRunwayClient = () => {
-  if (_client) return _client;
-  const apiKey = process.env.RUNWAYML_API_KEY;
-  if (!apiKey) {
-    throw new Error('RUNWAYML_API_KEY is not configured');
-  }
-  _client = new RunwayML({ apiKey });
-  return _client;
-};
+// ── Constants ────────────────────────────────────────────────────────────────
 
-/**
- * Available video models and their configurations
- * Updated per RunwayML API docs (2024-11-06 version)
- */
 export const VIDEO_MODELS = {
-  'gen4.5': {
-    id: 'gen4.5',
-    name: 'Gen-4.5',
-    description: 'Latest high-quality text-to-video and image-to-video',
-    maxDuration: 10,
-    defaultDuration: 5,
-    supportsTextToVideo: true,
-    supportsImageToVideo: true,
-  },
-  'gen4_turbo': {
-    id: 'gen4_turbo',
-    name: 'Gen-4 Turbo',
-    description: 'Fast image-to-video generation',
-    maxDuration: 10,
-    defaultDuration: 5,
-    supportsTextToVideo: false,
-    supportsImageToVideo: true,
-  },
-  'veo3.1': {
-    id: 'veo3.1',
-    name: 'Veo 3.1',
-    description: 'Google Veo 3.1 video generation',
-    maxDuration: 10,
-    defaultDuration: 8,
-    supportsTextToVideo: true,
-    supportsImageToVideo: true,
-  },
+  GEN4_TURBO: 'gen4_turbo',
+  GEN3A_TURBO: 'gen3a_turbo',
 };
 
-/** Default models per generation type */
-const DEFAULT_TEXT_MODEL = 'gen4.5';
-const DEFAULT_IMAGE_MODEL = 'gen4_turbo';
-
-/**
- * Video aspect ratios — text-to-video only supports landscape/portrait
- * Image-to-video supports a wider set
- */
+/** Aspect ratios for text-to-video */
 export const VIDEO_RATIOS = {
-  'landscape': '1280:720',   // HD landscape (text + image)
-  'portrait': '720:1280',    // HD portrait  (text + image)
-  'widescreen': '1280:720',  // alias for landscape
+  landscape: '1280:720',
+  portrait: '720:1280',
+  square: '960:960',
+  widescreen: '1584:672',
 };
 
+/** Aspect ratios for image-to-video */
 export const IMAGE_VIDEO_RATIOS = {
-  'landscape': '1280:720',
-  'portrait': '720:1280',
-  'square': '960:960',
-  'widescreen': '1584:672',
-  'cinematic': '1104:832',
-  'tall': '832:1104',
+  landscape: '1280:720',
+  portrait: '720:1280',
+  square: '960:960',
+  widescreen: '1584:672',
 };
 
-/**
- * Generate a video from text prompt using RunwayML
- * 
- * @param {Object} params - Generation parameters
- * @param {string} params.prompt - Text description/story for the video
- * @param {string} params.ratio - Video aspect ratio (landscape, portrait, square)
- * @param {number} params.duration - Duration in seconds (5 or 10)
- * @param {string} params.userId - User ID for tracking
- * @returns {Promise<Object>} - Task info with ID to poll for completion
- */
-export async function generateTextToVideo({
-  prompt,
-  ratio = 'widescreen',
-  duration = 5,
-  model = DEFAULT_TEXT_MODEL,
-  userId = 'anonymous',
-}) {
-  try {
-    const client = getRunwayClient();
-    
-    // Text-to-video only supports 1280:720 and 720:1280
-    const videoRatio = VIDEO_RATIOS[ratio] || VIDEO_RATIOS.widescreen;
-    
-    // RunwayML accepts integer 2-10 seconds
-    const validDuration = Math.max(2, Math.min(10, Math.round(parseInt(duration) || 5)));
-    
-    // Only gen4.5, veo3.1, veo3.1_fast, veo3 are valid for text-to-video
-    const validModel = ['gen4.5', 'veo3.1', 'veo3.1_fast', 'veo3'].includes(model)
-      ? model
-      : DEFAULT_TEXT_MODEL;
-    
-    console.log(`[VideoGen] Starting text-to-video generation for user ${userId}`);
-    console.log(`[VideoGen] Model: ${validModel}, Prompt: ${prompt.substring(0, 100)}...`);
-    console.log(`[VideoGen] Ratio: ${videoRatio}, Duration: ${validDuration}s`);
-    
-    // Create text-to-video task
-    const task = await client.textToVideo.create({
-      model: validModel,
-      promptText: prompt,
-      ratio: videoRatio,
-      duration: validDuration,
-    });
-    
-    console.log(`[VideoGen] Task created: ${task.id}`);
-    
-    return {
-      success: true,
-      taskId: task.id,
-      status: 'processing',
-      prompt,
-      ratio: videoRatio,
-      duration: validDuration,
-      estimatedTime: validDuration === 5 ? '30-60 seconds' : '60-120 seconds',
-      message: 'Video generation started! Please check back in a moment.',
-    };
-  } catch (error) {
-    console.error('[VideoGen] Error starting generation:', error);
-    
-    // Handle specific RunwayML errors
-    if (error.status === 401) {
-      return {
-        success: false,
-        error: 'Video generation service authentication failed. Please try again later.',
-      };
-    }
-    if (error.status === 429) {
-      return {
-        success: false,
-        error: 'Video generation rate limit reached. Please wait a moment and try again.',
-      };
-    }
-    if (error.status === 402) {
-      return {
-        success: false,
-        error: 'Video generation credits exhausted. Please contact support.',
-      };
-    }
-    
-    return {
-      success: false,
-      error: error.message || 'Failed to start video generation',
-    };
-  }
-}
+// ── Helpers ──────────────────────────────────────────────────────────────────
 
-/**
- * Generate video from an image and text prompt
- * 
- * @param {Object} params - Generation parameters
- * @param {string} params.prompt - Text description for animation
- * @param {string} params.imageUrl - URL of the source image
- * @param {string} params.ratio - Video aspect ratio
- * @param {number} params.duration - Duration in seconds
- * @param {string} params.userId - User ID for tracking
- */
-export async function generateImageToVideo({
-  prompt,
-  imageUrl,
-  ratio = 'widescreen',
-  duration = 5,
-  model = DEFAULT_IMAGE_MODEL,
-  userId = 'anonymous',
-}) {
-  try {
-    const client = getRunwayClient();
-    
-    // Image-to-video supports wider set of ratios
-    const videoRatio = IMAGE_VIDEO_RATIOS[ratio] || IMAGE_VIDEO_RATIOS.landscape;
-    const validDuration = Math.max(2, Math.min(10, Math.round(parseInt(duration) || 5)));
-    
-    // Valid image-to-video models: gen4.5, gen4_turbo, veo3.1, gen3a_turbo, veo3.1_fast, veo3
-    const validModel = ['gen4.5', 'gen4_turbo', 'veo3.1', 'gen3a_turbo', 'veo3.1_fast', 'veo3'].includes(model)
-      ? model
-      : DEFAULT_IMAGE_MODEL;
-    
-    console.log(`[VideoGen] Starting image-to-video for user ${userId}`);
-    console.log(`[VideoGen] Model: ${validModel}, Image: ${imageUrl}`);
-    console.log(`[VideoGen] Prompt: ${prompt.substring(0, 100)}...`);
-    
-    const task = await client.imageToVideo.create({
-      model: validModel,
-      promptImage: imageUrl,
-      promptText: prompt,
-      ratio: videoRatio,
-      duration: validDuration,
-    });
-    
-    console.log(`[VideoGen] Image-to-video task created: ${task.id}`);
-    
-    return {
-      success: true,
-      taskId: task.id,
-      status: 'processing',
-      prompt,
-      imageUrl,
-      ratio: videoRatio,
-      duration: validDuration,
-      estimatedTime: validDuration === 5 ? '30-60 seconds' : '60-120 seconds',
-      message: 'Video generation from image started!',
-    };
-  } catch (error) {
-    console.error('[VideoGen] Error starting image-to-video:', error);
-    return {
-      success: false,
-      error: error.message || 'Failed to start image-to-video generation',
-    };
-  }
-}
-
-/**
- * Check the status of a video generation task
- * 
- * @param {string} taskId - The RunwayML task ID
- * @returns {Promise<Object>} - Task status and video URL if complete
- */
-export async function checkVideoStatus(taskId) {
-  try {
-    const client = getRunwayClient();
-    
-    const task = await client.tasks.retrieve(taskId);
-    
-    console.log(`[VideoGen] Task ${taskId} status: ${task.status}`);
-    
-    if (task.status === 'SUCCEEDED') {
-      return {
-        success: true,
-        taskId,
-        status: 'completed',
-        videoUrl: task.output?.[0] || task.output,
-        message: 'Video generation complete! Your video is ready.',
-      };
-    }
-    
-    if (task.status === 'FAILED') {
-      return {
-        success: false,
-        taskId,
-        status: 'failed',
-        error: task.failure || 'Video generation failed',
-        failureCode: task.failureCode,
-      };
-    }
-    
-    if (task.status === 'CANCELLED') {
-      return {
-        success: false,
-        taskId,
-        status: 'cancelled',
-        error: 'Video generation was cancelled',
-      };
-    }
-    
-    // Still processing
-    return {
-      success: true,
-      taskId,
-      status: task.status?.toLowerCase() || 'processing',
-      progress: task.progress || 0,
-      message: 'Video is still being generated...',
-    };
-  } catch (error) {
-    console.error('[VideoGen] Error checking status:', error);
-    return {
-      success: false,
-      taskId,
-      error: error.message || 'Failed to check video status',
-    };
-  }
-}
-
-/**
- * Cancel a video generation task
- * 
- * @param {string} taskId - The RunwayML task ID
- */
-export async function cancelVideoGeneration(taskId) {
-  try {
-    const client = getRunwayClient();
-    
-    await client.tasks.delete(taskId);
-    
-    console.log(`[VideoGen] Task ${taskId} cancelled`);
-    
-    return {
-      success: true,
-      taskId,
-      message: 'Video generation cancelled',
-    };
-  } catch (error) {
-    console.error('[VideoGen] Error cancelling task:', error);
-    return {
-      success: false,
-      taskId,
-      error: error.message || 'Failed to cancel video generation',
-    };
-  }
-}
-
-/**
- * Wait for video generation to complete (polling)
- * 
- * @param {string} taskId - The RunwayML task ID
- * @param {number} maxWaitMs - Maximum time to wait in milliseconds
- * @param {number} pollIntervalMs - Polling interval in milliseconds
- */
-export async function waitForVideo(taskId, maxWaitMs = 300000, pollIntervalMs = 5000) {
-  const startTime = Date.now();
-  
-  while (Date.now() - startTime < maxWaitMs) {
-    const status = await checkVideoStatus(taskId);
-    
-    if (status.status === 'completed' || status.status === 'failed' || status.status === 'cancelled') {
-      return status;
-    }
-    
-    // Wait before next poll
-    await new Promise(resolve => setTimeout(resolve, pollIntervalMs));
-  }
-  
+function notConfigured() {
   return {
     success: false,
-    taskId,
-    status: 'timeout',
-    error: 'Video generation timed out. Please check back later.',
+    error: 'Video generation is not configured. Please set RUNWAY_API_KEY.',
   };
 }
 
+async function runwayRequest(path, options = {}) {
+  const res = await fetch(`${RUNWAY_API_BASE}${path}`, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${RUNWAY_API_KEY}`,
+      'Content-Type': 'application/json',
+      'X-Runway-Version': '2024-11-06',
+      ...(options.headers || {}),
+    },
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => res.statusText);
+    throw new Error(`RunwayML API error ${res.status}: ${text}`);
+  }
+
+  return res.json();
+}
+
+// ── Exported functions ───────────────────────────────────────────────────────
+
 /**
- * Get organization usage/credits info
- * API returns: { tier: { maxMonthlyCreditSpend, models }, creditBalance, usage: { models } }
+ * Generate a video from a text prompt.
  */
-export async function getUsageInfo() {
+export async function generateTextToVideo({ prompt, ratio = 'widescreen', duration = 5, model, userId }) {
+  if (!RUNWAY_API_KEY) return notConfigured();
+
   try {
-    const client = getRunwayClient();
-    
-    const org = await client.organization.retrieve();
-    
+    const resolution = VIDEO_RATIOS[ratio] || VIDEO_RATIOS.widescreen;
+    const data = await runwayRequest('/text_to_video', {
+      method: 'POST',
+      body: JSON.stringify({
+        model: model || VIDEO_MODELS.GEN4_TURBO,
+        promptText: prompt,
+        ratio: resolution,
+        duration,
+      }),
+    });
+
     return {
       success: true,
-      organization: {
-        creditBalance: org.creditBalance,
-        tier: org.tier,
-        usage: org.usage,
-      },
-      credits: org.creditBalance,
+      taskId: data.id,
+      message: 'Video generation started',
+      prompt,
+      ratio: resolution,
+      duration,
+      estimatedTime: duration === 5 ? 60 : 120,
     };
-  } catch (error) {
-    console.error('[VideoGen] Error getting usage:', error);
-    return {
-      success: false,
-      error: error.message || 'Failed to get usage info',
-    };
+  } catch (err) {
+    console.error('[VideoService] generateTextToVideo error:', err);
+    return { success: false, error: err.message };
   }
 }
 
-export default {
-  generateTextToVideo,
-  generateImageToVideo,
-  checkVideoStatus,
-  cancelVideoGeneration,
-  waitForVideo,
-  getUsageInfo,
-  VIDEO_MODELS,
-  VIDEO_RATIOS,
-  IMAGE_VIDEO_RATIOS,
-};
+/**
+ * Generate a video from an image + animation prompt.
+ */
+export async function generateImageToVideo({ prompt, imageUrl, ratio = 'widescreen', duration = 5, model, userId }) {
+  if (!RUNWAY_API_KEY) return notConfigured();
+
+  try {
+    const resolution = IMAGE_VIDEO_RATIOS[ratio] || IMAGE_VIDEO_RATIOS.widescreen;
+    const data = await runwayRequest('/image_to_video', {
+      method: 'POST',
+      body: JSON.stringify({
+        model: model || VIDEO_MODELS.GEN4_TURBO,
+        promptImage: imageUrl,
+        promptText: prompt,
+        ratio: resolution,
+        duration,
+      }),
+    });
+
+    return {
+      success: true,
+      taskId: data.id,
+      message: 'Image-to-video generation started',
+      prompt,
+      imageUrl,
+      ratio: resolution,
+      duration,
+      estimatedTime: duration === 5 ? 60 : 120,
+    };
+  } catch (err) {
+    console.error('[VideoService] generateImageToVideo error:', err);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Check the status of an ongoing generation task.
+ */
+export async function checkVideoStatus(taskId) {
+  if (!RUNWAY_API_KEY) return { ...notConfigured(), taskId, status: 'failed' };
+
+  try {
+    const data = await runwayRequest(`/tasks/${taskId}`);
+    const statusMap = {
+      SUCCEEDED: 'completed',
+      FAILED: 'failed',
+      CANCELLED: 'cancelled',
+      RUNNING: 'processing',
+      PENDING: 'processing',
+    };
+
+    return {
+      success: true,
+      taskId: data.id,
+      status: statusMap[data.status] || 'processing',
+      videoUrl: data.output?.[0] || null,
+      progress: data.progress || 0,
+      message: data.status,
+    };
+  } catch (err) {
+    console.error('[VideoService] checkVideoStatus error:', err);
+    return { success: false, taskId, status: 'failed', error: err.message };
+  }
+}
+
+/**
+ * Cancel an in-progress generation task.
+ */
+export async function cancelVideoGeneration(taskId) {
+  if (!RUNWAY_API_KEY) return notConfigured();
+
+  try {
+    await runwayRequest(`/tasks/${taskId}/cancel`, { method: 'POST' });
+    return { success: true, taskId, message: 'Cancelled' };
+  } catch (err) {
+    console.error('[VideoService] cancelVideoGeneration error:', err);
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Poll until a task completes or the timeout is reached.
+ */
+export async function waitForVideo({ taskId, userId, timeout = 300000 }) {
+  const pollInterval = 5000;
+  const deadline = Date.now() + timeout;
+
+  while (Date.now() < deadline) {
+    const status = await checkVideoStatus(taskId);
+    if (!status.success) return status;
+    if (status.status === 'completed') return { ...status, success: true };
+    if (status.status === 'failed' || status.status === 'cancelled') {
+      return { success: false, taskId, status: status.status, error: 'Generation failed or was cancelled' };
+    }
+    await new Promise((r) => setTimeout(r, pollInterval));
+  }
+
+  return { success: false, taskId, status: 'timeout', error: 'Timed out waiting for video' };
+}
+
+/**
+ * Return video generation availability info.
+ * RunwayML does not expose per-user quota via public API.
+ * Returns real API availability status.
+ */
+export async function getUsageInfo() {
+  if (!RUNWAY_API_KEY) {
+    return {
+      success: true,
+      available: false,
+      message: 'Video generation not configured — RUNWAY_API_KEY missing',
+      credits: { remaining: 0, used: 0, total: 0 },
+      organization: null,
+    };
+  }
+
+  // Ping RunwayML to verify the key is valid
+  try {
+    const response = await fetch(`${RUNWAY_API_BASE}/tasks`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${RUNWAY_API_KEY}`,
+        'X-Runway-Version': '2024-11-06',
+      },
+    });
+
+    return {
+      success: true,
+      available: response.ok,
+      message: response.ok
+        ? 'Video generation available — check RunwayML dashboard for quota details'
+        : `RunwayML API returned ${response.status}`,
+      credits: { remaining: null, used: null, total: null },
+      organization: null,
+    };
+  } catch (error) {
+    return {
+      success: true,
+      available: false,
+      message: `RunwayML API unreachable: ${error.message}`,
+      credits: { remaining: 0, used: 0, total: 0 },
+      organization: null,
+    };
+  }
+}

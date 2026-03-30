@@ -3,9 +3,10 @@ import { verifyRequestAsync } from '../lib/auth-middleware.js';
 import { TOOL_DEFINITIONS, executeToolCall, getToolsForOpenAI } from '../lib/agent-tools-service.js';
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
+import { buildEnhancedSystemPrompt, processConversation } from '../lib/agent-memory-service.js';
 
 // ═══════════════════════════════════════════════════════════════════
-// CORE TOOLS — Curated subset sent to AI models (~28 tools ≈ 5-7K tokens)
+// CORE TOOLS — Curated subset sent to AI models (~81 tools ≈ 14-18K tokens)
 // The full TOOL_DEFINITIONS (292 tools ≈ 60K tokens) overwhelms model context
 // and causes models to ignore tool capabilities entirely.
 // All 292 tools still EXECUTE — only the advertised set is reduced.
@@ -18,6 +19,7 @@ const CORE_TOOL_NAMES = new Set([
   'calculate',
   'get_current_time',
   'get_weather',
+  'http_request',
   // Image generation & processing
   'generate_image',
   'image_create',
@@ -43,11 +45,89 @@ const CORE_TOOL_NAMES = new Set([
   'generate_code',
   'debug_code',
   'search_in_files',
-  // Analysis & web
-  'http_request',
+  'dev_git',
+  'dev_docker',
+  'dev_test',
+  'dev_npm',
+  // Web & Frontend
+  'web_scrape',
+  'web_screenshot',
+  'web_analyze',
+  'web_lighthouse',
+  // Database
+  'db_query',
+  'db_schema',
+  // API & Integrations
+  'api_request',
+  'api_test',
+  // Security
+  'crypto_hash',
+  'scan_secrets',
+  'auth_generate',
+  // Agent intelligence
+  'agent_memory',
+  'agent_safety',
+  'save_context',
+  'recall_context',
+  // Content & Markdown
+  'markdown_convert',
+  'markdown_generate',
+  'markdown_merge',
+  'markdown_slides',
+  // Analytics & Monitoring
+  'analytics_track',
+  'monitor_health',
+  'analytics_export',
+  // Analysis & BI
   'summarize_file',
   'think_step_by_step',
   'data_visualize',
+  'kpi_dashboard',
+  'data_profile',
+  'report_generate',
+  // Workflow & Automation
+  'workflow_create',
+  'workflow_execute',
+  'workflow_schedule',
+  // Knowledge Graph
+  'kg_create',
+  'kg_query',
+  // Growth & Marketing
+  'growth_analyze',
+  'campaign_generate',
+  // Collaboration & Team
+  'task_assign',
+  'notify_team',
+  // Finance & Accounting
+  'invoice_generate',
+  'financial_report',
+  // Project Management
+  'project_create',
+  'task_manage',
+  // Communication & Email
+  'email_draft',
+  'meeting_schedule',
+  // CRM & Sales
+  'lead_track',
+  'deal_forecast',
+  // HR & Recruiting
+  'resume_parse',
+  // Legal & Compliance
+  'contract_analyze',
+  'compliance_check',
+  // Marketing & SEO
+  'seo_audit',
+  'keyword_research',
+  // Geospatial
+  'geo_geocode',
+  'geo_route',
+  // Cloud
+  'cloud_deploy',
+  'cloud_secrets',
+  'cloud_logs',
+  // Advanced Security
+  'scan_vulnerabilities',
+  'threat_model',
 ]);
 
 const CORE_TOOLS = TOOL_DEFINITIONS.filter(t => CORE_TOOL_NAMES.has(t.name));
@@ -63,7 +143,7 @@ const router = express.Router();
 
 const TOOL_CAPABILITIES_BLOCK = `
 
-TOOL CAPABILITIES (188 tools across 24 categories):
+TOOL CAPABILITIES (292 tools across 32 categories):
 You have access to real tools that you can use when appropriate. The system will present these tools to you and you decide when to call them based on the user's request.
 
 **Core Utilities:** web_search, fetch_url, execute_code, calculate, get_current_time, get_weather, generate_video, http_request, fetch_webpage, run_command
@@ -79,8 +159,12 @@ You have access to real tools that you can use when appropriate. The system will
 **Security:** crypto_hash, crypto_encrypt, crypto_sign, scan_secrets, scan_malware, auth_generate
 **Agent Intelligence:** agent_memory, agent_safety, agent_ui, agent_control, editor_select, save_context, recall_context
 **File System:** create_file, read_file, modify_file, write_file, delete_file, list_files, file_exists, create_folder, list_folders, move_file, copy_file, rename_file, zip_files, unzip_files, get_project_tree, file_watch, sync_files
-**Content & Markdown:** markdown_convert, markdown_validate, markdown_generate, markdown_toc, markdown_format
-**Analytics & Monitoring:** analytics_track, analytics_dashboard, log_parse, monitor_health, telemetry_send
+**Content & Markdown:** markdown_convert, markdown_validate, markdown_generate, markdown_toc, markdown_format, markdown_merge, markdown_extract, markdown_slides
+**Analytics & Monitoring:** analytics_track, analytics_dashboard, log_parse, monitor_health, telemetry_send, analytics_export, log_aggregate, metrics_collect
+**Workflow & Automation:** workflow_create, workflow_execute, workflow_schedule, workflow_visualize, workflow_optimize, workflow_template, workflow_history, workflow_validate
+**Knowledge Graph:** kg_create, kg_query, kg_visualize, kg_merge, kg_reason, kg_import, kg_export, kg_stats
+**Growth & Marketing:** growth_analyze, pricing_simulate, ab_test_run, ab_test_analyze, lead_enrich, campaign_generate, cohort_analyze, funnel_optimize, attribution_model
+**Collaboration & Team:** team_invite, role_assign, comment_thread, task_assign, approval_flow, activity_log, access_audit, notify_team
 **Convenience:** think_step_by_step, generate_code, debug_code, summarize_file, search_in_files, find_file_by_name, get_symbols, git_status, git_log, read_json, create_zip, list_zip_contents, extract_zip
 **Finance & Accounting:** invoice_generate, expense_track, budget_plan, financial_report, tax_calculate, currency_convert, payment_process
 **Project Management:** project_create, task_manage, milestone_track, gantt_generate, sprint_plan, resource_allocate, deadline_track
@@ -89,7 +173,10 @@ You have access to real tools that you can use when appropriate. The system will
 **HR & Recruiting:** resume_parse, job_post, interview_schedule, employee_onboard, payroll_calculate, performance_review, org_chart
 **Legal & Compliance:** contract_analyze, compliance_check, nda_generate, terms_generate, privacy_audit, regulatory_report, ip_search
 **Marketing & SEO:** seo_audit, keyword_research, social_post, campaign_track, ab_test, brand_monitor, content_calendar
-**Data & BI:** data_visualize, report_generate, kpi_dashboard, data_export, pivot_table, trend_analyze, forecast_model
+**Data & BI:** data_visualize, report_generate, kpi_dashboard, data_export, pivot_table, trend_analyze, forecast_model, data_profile, data_clean, feature_engineer, model_compare, data_transform, data_pipeline, model_explain
+**Geospatial:** geo_geocode, geo_route, geo_distance, geo_fence, geo_search, geo_timezone, geo_elevation, geo_ip, geo_cluster, geo_transform
+**Cloud:** cloud_deploy, cloud_scale, cloud_logs, cloud_secrets, cloud_cost, cloud_storage, cloud_dns, cloud_monitor, cloud_network, cloud_container, cloud_iam
+**Advanced Security:** scan_vulnerabilities, policy_enforce, threat_model, incident_response, pentest_recon, waf_manage, siem_query, zero_trust, container_security, api_security, supply_chain
 
 TOOL USAGE RULES:
 - Use tools when the task requires them — don't just talk about doing things, actually DO them
@@ -103,13 +190,20 @@ TOOL USAGE RULES:
 - For API tools (api_request, api_test, api_mock) — use them to interact with external services
 - For AI/ML tools (llm_chat, llm_embed, ml_predict) — use them for AI-powered analysis
 - For developer tools (dev_test, dev_git, dev_npm, dev_docker) — use them for development workflows
+- For workflow tools (workflow_create, workflow_execute, workflow_schedule) — use them to automate multi-step processes, build pipelines, schedule recurring tasks
+- For knowledge graph tools (kg_create, kg_query, kg_reason) — use them to build entity graphs, query relationships, reason over structured knowledge
+- For growth tools (growth_analyze, ab_test_run, campaign_generate, funnel_optimize) — use them for A/B testing, funnel analysis, lead enrichment, growth metrics
+- For collaboration tools (task_assign, notify_team, comment_thread, approval_flow) — use them for team coordination, task management, approval workflows
 - For business tools (invoice_generate, budget_plan, tax_calculate, etc.) — use them for financial calculations, invoicing, expense tracking, budgeting
 - For project tools (project_create, task_manage, sprint_plan, gantt_generate) — use them for project planning, task management, milestone tracking
 - For CRM tools (lead_track, pipeline_manage, deal_forecast) — use them for sales pipeline, lead scoring, customer management
 - For HR tools (resume_parse, payroll_calculate, performance_review) — use them for recruiting, onboarding, payroll processing
 - For legal tools (contract_analyze, compliance_check, nda_generate) — use them for contract analysis, compliance audits, legal document generation
 - For marketing tools (seo_audit, keyword_research, campaign_track) — use them for SEO analysis, social media, campaign tracking
-- For data tools (data_visualize, kpi_dashboard, forecast_model) — use them for charts, dashboards, trend analysis, forecasting`;
+- For data tools (data_visualize, kpi_dashboard, forecast_model, data_profile) — use them for charts, dashboards, trend analysis, forecasting, data profiling
+- For geospatial tools (geo_geocode, geo_route, geo_distance, geo_fence) — use them for location lookup, routing, distance calculation, geofencing
+- For cloud tools (cloud_deploy, cloud_logs, cloud_secrets, cloud_cost) — use them for deployments, log retrieval, secrets management, cost analysis
+- For advanced security tools (scan_vulnerabilities, threat_model, incident_response, zero_trust) — use them for vulnerability scanning, threat modeling, incident handling`;
 
 // Build prompts data locally — same logic as main backend's /api/agent/prompts endpoint
 function buildLocalAgentPrompts() {
@@ -150,12 +244,9 @@ function getStrictPromptForAgent(agentId) {
 function getApiKeys() {
   return {
     openai: process.env.OPENAI_API_KEY,
-    openaiBackup: process.env.OPENAI_API_KEY_BACKUP, // Backup key for failover
-    anthropic: process.env.ANTHROPIC_API_KEY,
-    mistral: process.env.MISTRAL_API_KEY,
+    openaiBackup: process.env.OPENAI_API_KEY_BACKUP,
     xai: process.env.XAI_API_KEY,
-    groq: process.env.GROQ_API_KEY,
-    cerebras: process.env.CEREBRAS_API_KEY,
+    mistral: process.env.MISTRAL_API_KEY,
   };
 }
 
@@ -242,81 +333,87 @@ function cleanupFailedCache() {
 setInterval(cleanupFailedCache, 60 * 1000);
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// PROVIDER CASCADE — Auto-fallback across ALL LLM providers
+// PROVIDER CASCADE — Auto-fallback across 3 LLM providers
 // ═══════════════════════════════════════════════════════════════════════════════
-// Order: mistral → xai → groq → cerebras → anthropic → openai
-// Working providers first; dead accounts (no credits/deactivated) auto-cached.
+// Order: mistral → xai → openai
 // Account-level failures skip entire provider for 30 minutes.
 // ═══════════════════════════════════════════════════════════════════════════════
 
-// ProviderConfig: { name, apiUrl, models[], maxTokens, supportsVision, isAnthropic? }
+// ProviderConfig: { name, apiUrl, models[], maxTokens, supportsVision }
 
 const PROVIDER_CASCADE = [
-  // Prioritize providers with active accounts and best tool support
+  // Mistral PRIMARY — fast, cost-efficient, strong tool calling
   {
     name: 'mistral',
     apiUrl: 'https://api.mistral.ai/v1/chat/completions',
-    models: [
-      'mistral-large-latest',
-      'mistral-small-latest',
-      'codestral-latest',
-    ],
+    models: ['mistral-large-latest', 'mistral-small-latest', 'codestral-latest'],
     maxTokens: 16384,
     supportsVision: true,
   },
+  // xAI Grok — strong reasoning secondary
   {
     name: 'xai',
     apiUrl: 'https://api.x.ai/v1/chat/completions',
-    models: ['grok-3-mini-fast'],
+    models: ['grok-3-mini-fast', 'grok-3-fast', 'grok-2-1212'],
     maxTokens: 32768,
     supportsVision: true,
   },
-  {
-    name: 'groq',
-    apiUrl: 'https://api.groq.com/openai/v1/chat/completions',
-    models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
-    maxTokens: 8192,
-    supportsVision: false,
-  },
-  {
-    name: 'cerebras',
-    apiUrl: 'https://api.cerebras.ai/v1/chat/completions',
-    models: ['llama-3.3-70b', 'llama3.1-8b'],
-    maxTokens: 8192,
-    supportsVision: false,
-  },
-  // Anthropic + OpenAI placed last — currently have account issues
-  // When credits/accounts are restored, move them back to top
-  {
-    name: 'anthropic',
-    apiUrl: 'https://api.anthropic.com/v1/messages',
-    models: [
-      'claude-sonnet-4-20250514',
-      'claude-3-5-sonnet-20241022',
-      'claude-3-5-haiku-20241022',
-    ],
-    maxTokens: 8192,
-    supportsVision: true,
-    isAnthropic: true,
-  },
+  // OpenAI — final fallback, best vision & tool support
   {
     name: 'openai',
     apiUrl: 'https://api.openai.com/v1/chat/completions',
-    models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
+    models: ['gpt-4o', 'gpt-4o-mini'],
     maxTokens: 16384,
     supportsVision: true,
   },
 ];
 
-// Get API key for a provider (supports openai backup key)
+// ═══════════════════════════════════════════════════════════════════════════════
+// MODE-SPECIFIC PROVIDER PREFERENCES
+// ═══════════════════════════════════════════════════════════════════════════════
+// Each chat mode can reorder the cascade to prefer providers best suited for
+// that task. The full cascade still applies as fallback.
+// ═══════════════════════════════════════════════════════════════════════════════
+const MODE_PREFERRED_PROVIDERS = {
+  // Code mode: Codestral (Mistral) excels at code, xAI Grok as backup
+  code: ['mistral', 'xai', 'openai'],
+  // Images mode: any provider works — image tool runs separately
+  images: ['mistral', 'xai', 'openai'],
+  // Video mode: standard cascade, generate_video tool handles RunwayML
+  video: ['mistral', 'xai', 'openai'],
+  // Search mode: good reasoning to synthesize results
+  search: ['mistral', 'xai', 'openai'],
+  // Default chat: Mistral-first cascade
+  chat: [],
+};
+
+// Reorder cascade based on mode preferences
+function getCascadeForMode(mode) {
+  const preferred = MODE_PREFERRED_PROVIDERS[mode] || [];
+  if (preferred.length === 0) return [...PROVIDER_CASCADE];
+
+  const cascade = [...PROVIDER_CASCADE];
+  // Move preferred providers to the front, preserving their relative order
+  const prioritized = [];
+  const remaining = [];
+  for (const provider of cascade) {
+    if (preferred.includes(provider.name)) {
+      prioritized.push(provider);
+    } else {
+      remaining.push(provider);
+    }
+  }
+  // Sort prioritized by their position in the preferred array
+  prioritized.sort((a, b) => preferred.indexOf(a.name) - preferred.indexOf(b.name));
+  return [...prioritized, ...remaining];
+}
+
+// Get API key for a provider
 function getProviderApiKey(providerName, apiKeys) {
   const keyMap = {
-    anthropic: apiKeys.anthropic,
     openai: apiKeys.openai,
-    mistral: apiKeys.mistral,
     xai: apiKeys.xai,
-    groq: apiKeys.groq,
-    cerebras: apiKeys.cerebras,
+    mistral: apiKeys.mistral,
   };
   return keyMap[providerName] || null;
 }
@@ -393,7 +490,7 @@ router.post('/', async (req, res) => {
     const {
       message,
       conversationHistory = [],
-      provider = settings.provider || 'anthropic',
+      provider = settings.provider || 'xai',
       model = settings.model,
       temperature: requestedTemperature = settings.temperature || 0.7,
       maxTokens = settings.maxTokens || 4096,
@@ -480,6 +577,20 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
       console.log(`[chat-stream] Search mode activated — using search-aware system prompt`);
     }
 
+    if (mode === 'video') {
+      const basePrompt = systemPrompt || '';
+      systemPrompt = `${basePrompt}
+
+VIDEO MODE INSTRUCTIONS:
+You are a video creation assistant with access to the generate_video tool (RunwayML) and video processing tools (video_transform, video_convert, video_analyze, video_overlay, video_filter, video_audio, video_ai, video_batch).
+- When the user asks to generate or create a video, call generate_video with a vivid, detailed prompt.
+- When the user uploads a video and asks to edit/process it, use the appropriate video_* tool.
+- After generating a video, describe what was created. The UI will render the video player automatically.
+- Suggest creative variations and follow-up ideas.
+- Never output raw video URLs in your text — the UI handles video display automatically.`;
+      console.log(`[chat-stream] Video mode activated`);
+    }
+
     if (!message?.trim()) {
       return res.status(400).json({ error: 'Message is required' });
     }
@@ -493,8 +604,13 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
     );
     console.log(`[chat-stream] Settings from body:`, JSON.stringify(settings));
     console.log(
-      `[chat-stream] Available providers: openai=${!!apiKeys.openai}, anthropic=${!!apiKeys.anthropic}, mistral=${!!apiKeys.mistral}, xai=${!!apiKeys.xai}, groq=${!!apiKeys.groq}, cerebras=${!!apiKeys.cerebras}`
+      `[chat-stream] Available providers: mistral=${!!apiKeys.mistral}, xai=${!!apiKeys.xai}, openai=${!!apiKeys.openai}`
     );
+
+    // Inject user memories into system prompt (only for authenticated users)
+    if (authenticatedUserId) {
+      systemPrompt = await buildEnhancedSystemPrompt(authenticatedUserId, agentId, systemPrompt || '');
+    }
 
     // Create streaming response
     res.setHeader('Content-Type', 'text/event-stream');
@@ -538,7 +654,20 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
             '\n- NEVER output inline CSS styles or style attributes.' +
             '\n- Use ONLY standard Markdown for formatting: headers (#), bold (**), italic (*), lists (-), code blocks (```), tables (|), links, etc.' +
             '\n- If asked to create a widget, calendar, app, or interactive element, provide the code INSIDE a markdown code block (```html ... ```) so users can copy it — NEVER render raw HTML directly in your response.' +
-            '\n- Any HTML outside of code blocks will be stripped and look broken to the user.',
+            '\n- Any HTML outside of code blocks will be stripped and look broken to the user.' +
+            '\n\n🌐 PLATFORM KNOWLEDGE — ONE LAST AI:' +
+            '\nYou are part of the One Last AI platform (onelastai.co). Know these facts:' +
+            '\n- **Main site**: https://onelastai.co — dashboard, billing, account management' +
+            '\n- **Chat app** (this site): https://chat.onelastai.co — AI agent conversations with 18+ unique agents' +
+            '\n- **Canvas App**: https://build.onelastai.co — AI-powered code generation with live preview, build full apps' +
+            '\n- **Canvas Studio**: https://studio.onelastai.co — visual design studio with AI assistance' +
+            '\n- **Features**: AI chat with multiple providers (Mistral, xAI, OpenAI), image generation, code execution, file operations, web search, document parsing (PDF/DOCX/CSV), audio transcription, video generation, data visualization' +
+            '\n- **Agents**: 18+ AI personalities — each with unique character and expertise' +
+            '\n- **Pricing**: One-time purchase plans (daily $1, weekly $5, monthly $15, yearly $150) — no auto-renewal, no subscriptions' +
+            '\n- **Memory**: You have persistent memory via the agent_memory tool. Use it to remember user preferences, past conversations, and important facts.' +
+            '\n- When users ask about pricing, features, or how the platform works, answer confidently with this knowledge.' +
+            '\n- When users share preferences or important info, save it to memory using agent_memory tool with action "save".' +
+            '\n- At the start of conversations, try to recall relevant memories using agent_memory with action "get".',
         });
 
         // Add conversation history - but filter out base64 image data to prevent token overflow
@@ -623,206 +752,11 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
         // ═══════════════════════════════════════════════════════════════════
         // CASCADE STREAMING ENGINE
         // ═══════════════════════════════════════════════════════════════════
-        // Tries providers in order: mistral → xai → groq → cerebras → anthropic → openai
+        // Tries providers in order: mistral → xai → openai
         // If a provider fails, automatically tries the next one.
         // If a response is truncated (token limit), the next provider CONTINUES
         // from where the previous left off — seamless to the user.
         // ═══════════════════════════════════════════════════════════════════
-
-        // Convert OpenAI image format to Anthropic format
-        function convertToAnthropicFormat(content) {
-          if (typeof content === 'string') return content;
-          if (!Array.isArray(content)) return content;
-          return content.map((item) => {
-            if (item.type === 'text') return item;
-            if (item.type === 'image_url' && item.image_url?.url) {
-              const url = item.image_url.url;
-              if (url.startsWith('data:')) {
-                const matches = url.match(
-                  /^data:(image\/[^;]+);base64,(.+)$/
-                );
-                if (matches) {
-                  return {
-                    type: 'image',
-                    source: {
-                      type: 'base64',
-                      media_type: matches[1],
-                      data: matches[2],
-                    },
-                  };
-                }
-              }
-              return { type: 'image', source: { type: 'url', url } };
-            }
-            return item;
-          });
-        }
-
-        // Stream from Anthropic (custom API format) — with tool calling support
-        // Returns: { success, text, finishReason, toolCalls? }
-        async function streamAnthropic(
-          apiKey,
-          modelName,
-          messagesToSend,
-          providerMaxTokens,
-          tools
-        ) {
-          const systemMessage = messagesToSend.find(
-            (m) => m.role === 'system'
-          );
-          const chatMessages = messagesToSend
-            .filter((m) => m.role !== 'system')
-            .filter((m) => {
-              const content =
-                typeof m.content === 'string'
-                  ? m.content
-                  : JSON.stringify(m.content);
-              return content && content.trim().length > 0;
-            });
-
-          const requestBody = {
-            model: modelName,
-            max_tokens: providerMaxTokens,
-            temperature,
-            system:
-              systemMessage?.content || 'You are a helpful AI assistant.',
-            messages: chatMessages.map((m) => ({
-              role: m.role,
-              content: convertToAnthropicFormat(m.content),
-            })),
-            stream: true,
-          };
-
-          // Add tools if available — this is how the LLM knows what it can do
-          if (tools && tools.length > 0) {
-            requestBody.tools = tools;
-          }
-
-          const response = await fetch(
-            'https://api.anthropic.com/v1/messages',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-api-key': apiKey,
-                'anthropic-version': '2023-06-01',
-              },
-              body: JSON.stringify(requestBody),
-            }
-          );
-
-          if (!response.ok) {
-            const errorData = await response.text();
-            console.error(
-              `[cascade] Anthropic ${modelName} failed:`,
-              errorData
-            );
-            throw new Error(`Anthropic API error: ${response.status} — ${errorData}`);
-          }
-
-          const reader = response.body?.getReader();
-          if (!reader) throw new Error('No reader available');
-
-          const decoder = new TextDecoder();
-          let buffer = '';
-          let collectedText = '';
-          let finishReason = 'stop';
-          const toolCalls = [];
-          let currentToolId = '';
-          let currentToolName = '';
-          let currentToolInputJson = '';
-          let inToolUseBlock = false;
-
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
-
-            for (const line of lines) {
-              if (line.startsWith('data: ')) {
-                const data = line.slice(6);
-                if (data === '[DONE]') continue;
-                try {
-                  const parsed = JSON.parse(data);
-
-                  // Text content — stream to user
-                  if (
-                    parsed.type === 'content_block_delta' &&
-                    parsed.delta?.text
-                  ) {
-                    const token = parsed.delta.text;
-                    collectedText += token;
-                    res.write(`data: ${JSON.stringify({ token })}\n\n`);
-                  }
-
-                  // Tool use block start — LLM decided to call a tool
-                  if (
-                    parsed.type === 'content_block_start' &&
-                    parsed.content_block?.type === 'tool_use'
-                  ) {
-                    inToolUseBlock = true;
-                    currentToolId = parsed.content_block.id;
-                    currentToolName = parsed.content_block.name;
-                    currentToolInputJson = '';
-                    // Tool usage runs silently in background — no visible token to user
-                  }
-
-                  // Tool input JSON delta — accumulate the tool arguments
-                  if (
-                    parsed.type === 'content_block_delta' &&
-                    parsed.delta?.type === 'input_json_delta'
-                  ) {
-                    currentToolInputJson += parsed.delta.partial_json;
-                  }
-
-                  // Tool use block end — collect the complete tool call
-                  if (
-                    parsed.type === 'content_block_stop' &&
-                    inToolUseBlock
-                  ) {
-                    try {
-                      const toolInput = JSON.parse(
-                        currentToolInputJson || '{}'
-                      );
-                      toolCalls.push({
-                        id: currentToolId,
-                        name: currentToolName,
-                        input: toolInput,
-                      });
-                    } catch (parseErr) {
-                      console.error(
-                        '[tool-parse] Failed to parse tool input:',
-                        currentToolInputJson
-                      );
-                    }
-                    inToolUseBlock = false;
-                  }
-
-                  // Message stop reason
-                  if (parsed.type === 'message_delta') {
-                    if (parsed.delta?.stop_reason === 'tool_use') {
-                      finishReason = 'tool_use';
-                    } else if (parsed.delta?.stop_reason === 'max_tokens') {
-                      finishReason = 'length';
-                    } else if (parsed.delta?.stop_reason === 'end_turn') {
-                      finishReason = 'stop';
-                    }
-                  }
-                } catch (e) {
-                  /* skip invalid JSON */
-                }
-              }
-            }
-          }
-          return {
-            success: true,
-            text: collectedText,
-            finishReason,
-            toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
-          };
-        }
 
         // Stream from OpenAI-compatible provider — with tool calling support
         // Returns: { success, text, finishReason, toolCalls? }
@@ -994,6 +928,131 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
           }
         }
 
+        // ═══════════════════════════════════════════════════════════════════
+        // Helper: Build web_data for Research Panel on frontend
+        const WEB_TOOLS = new Set(['fetch_url', 'fetch_webpage', 'web_scrape', 'web_search', 'http_request', 'web_analyze']);
+        function buildWebData(toolName, toolArgs, toolResult) {
+          if (!WEB_TOOLS.has(toolName) || !toolResult.success) return undefined;
+          try {
+            const data = typeof toolResult.data === 'string' ? toolResult.data : JSON.stringify(toolResult.data, null, 2);
+            const url = toolArgs?.url || toolArgs?.query || '';
+            const title = toolArgs?.url ? new URL(toolArgs.url).hostname : (toolArgs?.query || toolName);
+            // Truncate for SSE (max 30KB)
+            const content = data.length > 30000 ? data.substring(0, 30000) + '\n... [truncated]' : data;
+            return { url, title, content, tool: toolName };
+          } catch (e) {
+            // URL parsing may fail for search queries
+            return { url: toolArgs?.url || toolArgs?.query || '', title: toolArgs?.url || toolArgs?.query || toolName, content: typeof toolResult.data === 'string' ? toolResult.data.substring(0, 30000) : JSON.stringify(toolResult.data).substring(0, 30000), tool: toolName };
+          }
+        }
+
+        // ═══════════════════════════════════════════════════════════════════
+        // Helper: Build geo_data for Map Panel on frontend (separate from web_data)
+        const GEO_TOOLS = new Set(['geo_geocode', 'geo_route', 'geo_distance', 'geo_search', 'geo_fence', 'geo_timezone', 'geo_elevation', 'geo_ip', 'geo_cluster', 'geo_transform']);
+        function buildGeoData(toolName, toolArgs, toolResult) {
+          if (!GEO_TOOLS.has(toolName) || !toolResult.success) return undefined;
+          try {
+            const d = toolResult.data;
+            const locations = [];
+            let route = undefined;
+            let type = 'location';
+            let title = toolName;
+
+            // geo_geocode — single or batch locations
+            if (toolName === 'geo_geocode') {
+              title = toolArgs?.address || 'Geocode';
+              if (d.lat !== undefined && d.lng !== undefined) {
+                locations.push({ lat: d.lat, lng: d.lng, name: d.address || toolArgs?.address, address: d.formattedAddress || d.address || toolArgs?.address, placeId: d.placeId });
+              }
+              if (d.results && Array.isArray(d.results)) {
+                for (const r of d.results) {
+                  if (r.lat !== undefined && r.lng !== undefined) {
+                    locations.push({ lat: r.lat, lng: r.lng, name: r.address || r.formattedAddress, address: r.formattedAddress || r.address, placeId: r.placeId });
+                  }
+                }
+              }
+            }
+
+            // geo_route — directions with origin/destination
+            if (toolName === 'geo_route') {
+              type = 'route';
+              title = 'Route';
+              const orig = toolArgs?.origin || {};
+              const dest = toolArgs?.destination || {};
+              if (orig.lat && orig.lng) locations.push({ lat: orig.lat, lng: orig.lng, name: orig.address || 'Origin' });
+              if (dest.lat && dest.lng) locations.push({ lat: dest.lat, lng: dest.lng, name: dest.address || 'Destination' });
+              route = {
+                distance: d.distance || 'N/A',
+                duration: d.duration || 'N/A',
+                steps: d.steps || [],
+                origin: { lat: orig.lat, lng: orig.lng, name: orig.address || 'Origin', address: orig.address },
+                destination: { lat: dest.lat, lng: dest.lng, name: dest.address || 'Destination', address: dest.address },
+                waypoints: (toolArgs?.waypoints || []).filter(w => w.lat && w.lng),
+                mode: toolArgs?.mode || 'driving',
+              };
+            }
+
+            // geo_search — nearby places
+            if (toolName === 'geo_search') {
+              type = 'places';
+              title = toolArgs?.query || toolArgs?.category || 'Places';
+              if (d.places && Array.isArray(d.places)) {
+                for (const p of d.places) {
+                  if (p.lat !== undefined && p.lng !== undefined) {
+                    locations.push({ lat: p.lat, lng: p.lng, name: p.name, type: p.type || toolArgs?.category, placeId: p.placeId });
+                  }
+                }
+              }
+              // Also add the search center if provided
+              if (toolArgs?.location?.lat && toolArgs?.location?.lng && locations.length === 0) {
+                locations.push({ lat: toolArgs.location.lat, lng: toolArgs.location.lng, name: 'Search center' });
+              }
+            }
+
+            // geo_distance — show the two points
+            if (toolName === 'geo_distance') {
+              title = `Distance: ${d.distance || 'N/A'} ${d.unit || 'km'}`;
+              if (toolArgs?.point1?.lat && toolArgs?.point1?.lng) locations.push({ lat: toolArgs.point1.lat, lng: toolArgs.point1.lng, name: 'Point A' });
+              if (toolArgs?.point2?.lat && toolArgs?.point2?.lng) locations.push({ lat: toolArgs.point2.lat, lng: toolArgs.point2.lng, name: 'Point B' });
+            }
+
+            // geo_fence — show the fence center/vertices
+            if (toolName === 'geo_fence') {
+              title = d.name || toolArgs?.name || 'Geofence';
+              if (d.center?.lat && d.center?.lng) locations.push({ lat: d.center.lat, lng: d.center.lng, name: d.name || 'Fence center' });
+              if (toolArgs?.center?.lat && toolArgs?.center?.lng && locations.length === 0) {
+                locations.push({ lat: toolArgs.center.lat, lng: toolArgs.center.lng, name: toolArgs.name || 'Fence' });
+              }
+            }
+
+            // geo_ip — show IP location
+            if (toolName === 'geo_ip') {
+              title = toolArgs?.ip || 'IP Location';
+              if (d.lat !== undefined && d.lng !== undefined) {
+                locations.push({ lat: d.lat, lng: d.lng, name: d.city || d.region || toolArgs?.ip, address: [d.city, d.region, d.country].filter(Boolean).join(', ') });
+              }
+            }
+
+            // geo_elevation — show the point
+            if (toolName === 'geo_elevation') {
+              title = `Elevation: ${d.elevation || 'N/A'}m`;
+              if (toolArgs?.lat !== undefined && toolArgs?.lng !== undefined) {
+                locations.push({ lat: toolArgs.lat, lng: toolArgs.lng, name: `Elevation: ${d.elevation || '?'}m` });
+              }
+            }
+
+            // If no locations extracted, skip
+            if (locations.length === 0) return undefined;
+
+            const rawData = typeof d === 'string' ? d : JSON.stringify(d, null, 2);
+
+            return { type, title, locations, route, rawData: rawData.substring(0, 15000), tool: toolName };
+          } catch (e) {
+            console.warn('[buildGeoData] Failed to extract geo data:', e.message);
+            return undefined;
+          }
+        }
+
         // CASCADE EXECUTION — Never fail, exhaust ALL providers
         // With tool calling loop: model calls tools → backend executes → results fed back
         // ═══════════════════════════════════════════════════════════════════
@@ -1014,7 +1073,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
         let isComplete = false;
         let anyProviderWorked = false;
 
-        const cascadeOrder = [...PROVIDER_CASCADE];
+        const cascadeOrder = getCascadeForMode(mode || 'chat');
 
         const totalCascadeTokens = cascadeOrder.reduce((sum, p) => sum + p.maxTokens, 0);
         console.log(
@@ -1094,34 +1153,22 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                 // Max rounds prevents infinite loops
                 // ═══════════════════════════════════════════════════════════
                 let toolRound = 0;
-                let roundMessages = providerConfig.isAnthropic
+                let roundMessages = providerConfig.supportsVision
                   ? [...currentMessages]
-                  : providerConfig.supportsVision
-                    ? [...currentMessages]
-                    : [...getTextOnlyMessages()];
+                  : [...getTextOnlyMessages()];
                 let lastResult = null;
 
                 while (toolRound < MAX_TOOL_ROUNDS) {
                   toolRound++;
 
-                  if (providerConfig.isAnthropic) {
-                    lastResult = await streamAnthropic(
-                      currentKey,
-                      modelName,
-                      roundMessages,
-                      providerMaxTokens,
-                      toolsForProvider
-                    );
-                  } else {
-                    lastResult = await streamOpenAICompatible(
-                      providerConfig.apiUrl,
-                      currentKey,
-                      modelName,
-                      roundMessages,
-                      providerMaxTokens,
-                      toolsForProvider
-                    );
-                  }
+                  lastResult = await streamOpenAICompatible(
+                    providerConfig.apiUrl,
+                    currentKey,
+                    modelName,
+                    roundMessages,
+                    providerMaxTokens,
+                    toolsForProvider
+                  );
 
                   if (!lastResult.success) break;
 
@@ -1140,100 +1187,8 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                     `[tool-loop] Round ${toolRound}: ${lastResult.toolCalls.length} tool call(s)`
                   );
 
-                  if (providerConfig.isAnthropic) {
-                    // Anthropic format: assistant content blocks + user tool_result
-                    const assistantContent = [];
-                    if (lastResult.text) {
-                      assistantContent.push({
-                        type: 'text',
-                        text: lastResult.text,
-                      });
-                    }
-                    for (const tc of lastResult.toolCalls) {
-                      assistantContent.push({
-                        type: 'tool_use',
-                        id: tc.id,
-                        name: tc.name,
-                        input: tc.input,
-                      });
-                    }
-                    roundMessages.push({
-                      role: 'assistant',
-                      content: assistantContent,
-                    });
-
-                    // Execute tools and build results
-                    const toolResults = [];
-                    for (const tc of lastResult.toolCalls) {
-                      // Enforce per-tool call limits
-                      toolCallCounts[tc.name] = (toolCallCounts[tc.name] || 0) + 1;
-                      const limit = TOOL_CALL_LIMITS[tc.name];
-                      if (limit && toolCallCounts[tc.name] > limit) {
-                        console.log(`[tool-exec] ${tc.name} hit limit (${limit}), skipping`);
-                        toolResults.push({
-                          type: 'tool_result',
-                          tool_use_id: tc.id,
-                          content: `Error: Maximum ${limit} ${tc.name} calls reached per response. Please present the results you have so far.`,
-                        });
-                        continue;
-                      }
-                      // Emit structured tool_call event to frontend (strip content from file tools to keep SSE small)
-                      res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: FILE_TOOLS.has(tc.name) ? { filename: tc.input?.filename, folder: tc.input?.folder } : tc.input })}
-
-`);
-                      console.log(
-                        `[tool-exec] Executing ${tc.name}:`,
-                        JSON.stringify(tc.input).substring(0, 200)
-                      );
-                      const toolResult = await executeToolCall(
-                        tc.name,
-                        tc.input,
-                        userId,
-                        agentId
-                      );
-                      let resultContent = toolResult.success
-                        ? typeof toolResult.data === 'string'
-                          ? toolResult.data
-                          : JSON.stringify(toolResult.data, null, 2)
-                        : `Error: ${toolResult.error}`;
-                      // Emit structured tool_result event to frontend — include file_data for file ops
-                      const fileDataAnth = buildFileData(tc.name, tc.input, toolResult);
-                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataAnth ? { file_data: fileDataAnth } : {}) })}
-
-`);
-                      // Track consecutive tool failures
-                      if (!toolResult.success) {
-                        toolFailureCounts[tc.name] = (toolFailureCounts[tc.name] || 0) + 1;
-                        if (toolFailureCounts[tc.name] >= 2) {
-                          resultContent = `Error: ${tc.name} has failed ${toolFailureCounts[tc.name]} consecutive times. Do NOT retry this tool. Present the content directly in your response instead.`;
-                        }
-                      } else {
-                        toolFailureCounts[tc.name] = 0; // Reset on success
-                      }
-                      // Strip base64 data URLs from tool results — they cause token explosion
-                      // Replace with placeholder so model knows to use the URL/downloadUrl instead
-                      resultContent = resultContent.replace(
-                        /data:image\/[a-zA-Z+]+;base64,[A-Za-z0-9+/=]{100,}/g,
-                        '[base64 image data — use the url or downloadUrl field instead]'
-                      );
-                      // Truncate very large results to prevent token overflow
-                      if (resultContent.length > 10000) {
-                        resultContent =
-                          resultContent.substring(0, 10000) +
-                          '\n... [truncated]';
-                      }
-                      toolResults.push({
-                        type: 'tool_result',
-                        tool_use_id: tc.id,
-                        content: resultContent,
-                      });
-                    }
-                    roundMessages.push({
-                      role: 'user',
-                      content: toolResults,
-                    });
-                  } else {
-                    // OpenAI format: assistant with tool_calls + tool role messages
+                  // OpenAI format: assistant with tool_calls + tool role messages
+                  {
                     const assistantMsg = {
                       role: 'assistant',
                       content: lastResult.text || null,
@@ -1280,9 +1235,11 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                           ? toolResult.data
                           : JSON.stringify(toolResult.data, null, 2)
                         : `Error: ${toolResult.error}`;
-                      // Emit structured tool_result event to frontend — include file_data for file ops
+                      // Emit structured tool_result event to frontend — include file_data for file ops + web_data for research panel + geo_data for map panel
                       const fileDataOAI = buildFileData(tc.name, tc.input, toolResult);
-                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}) })}
+                      const webDataOAI = buildWebData(tc.name, tc.input, toolResult);
+                      const geoDataOAI = buildGeoData(tc.name, tc.input, toolResult);
+                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}), ...(webDataOAI ? { web_data: webDataOAI } : {}), ...(geoDataOAI ? { geo_data: geoDataOAI } : {}) })}
 
 `);
                       // Track consecutive tool failures
@@ -1372,6 +1329,17 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
 
         // Send done signal
         res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+
+        // Fire-and-forget: extract and store memory facts from this message
+        if (authenticatedUserId) {
+          processConversation(
+            authenticatedUserId,
+            agentId,
+            [{ role: 'user', content: message }],
+            resolvedUserId,
+          ).catch((err) => console.error('[memory] processConversation failed:', err.message));
+        }
+
         res.end();
       } catch (error) {
         console.error('Streaming error:', error);

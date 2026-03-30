@@ -12,9 +12,12 @@ function SubscriptionContent() {
   const agentName = searchParams.get('agent') || 'AI Agent';
   const agentSlug = searchParams.get('slug') || 'agent';
   const intent = searchParams.get('intent'); // Check for cancel intent
+  const cancelled = searchParams.get('cancelled'); // Stripe checkout cancelled
   const [checking, setChecking] = useState(true);
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(
+    cancelled === 'true' ? 'Payment was cancelled. You can try again when ready.' : null
+  );
   const [activeSubscription, setActiveSubscription] = useState<any>(null); // ✅ Track active subscription
   const [cancelling, setCancelling] = useState(false); // ✅ Track cancel operation
 
@@ -359,7 +362,7 @@ function SubscriptionContent() {
 
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
-                  href={agentSlug === 'gencraft-pro' ? 'https://app.onelastai.co/' : `https://chat.onelastai.co/agents/${agentSlug}`}
+                  href={agentSlug === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${agentSlug}`}
                   className="flex-1 text-center py-3 px-6 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-semibold rounded-xl shadow-sm transition-all"
                 >
                   🚀 Start Chatting
@@ -519,7 +522,7 @@ function SubscriptionContent() {
         {/* Back Link */}
         <div className="text-center">
           <Link
-            href="https://chat.onelastai.co/agents"
+            href="https://onelastai.co/agents"
             className="text-brand-600 hover:text-brand-700 font-medium transition-colors"
           >
             ← Back to All Agents

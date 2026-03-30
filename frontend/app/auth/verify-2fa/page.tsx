@@ -21,13 +21,21 @@ function Verify2FAContent() {
 
   const tempToken = searchParams.get('token');
   const userId = searchParams.get('userId');
+  const redirectTo = searchParams.get('redirect');
 
   // Redirect if already authenticated
   useEffect(() => {
     if (state.isAuthenticated) {
-      router.push('/dashboard/overview');
+      const dest = redirectTo && /^https:\/\/([a-z0-9-]+\.)*onelastai\.co(\/.*)?\.?$/i.test(redirectTo)
+        ? redirectTo
+        : '/dashboard/overview';
+      if (dest.startsWith('http')) {
+        window.location.href = dest;
+      } else {
+        router.push(dest);
+      }
     }
-  }, [state.isAuthenticated, router]);
+  }, [state.isAuthenticated, router, redirectTo]);
 
   // Store credentials in session storage for recovery page
   useEffect(() => {
@@ -118,8 +126,11 @@ function Verify2FAContent() {
         // Store user data for UI display
         secureAuthStorage.setUser(data.user);
         
-        // Hard navigate to trigger full session check
-        window.location.href = '/dashboard/overview';
+        // Redirect to original destination or dashboard
+        const dest = redirectTo && /^https:\/\/([a-z0-9-]+\.)*onelastai\.co(\/.*)?\.?$/i.test(redirectTo)
+          ? redirectTo
+          : '/dashboard/overview';
+        window.location.href = dest;
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Verification failed';

@@ -360,7 +360,7 @@ app.get('/api/status', async (req, res) => {
       totalUsers: agent.totalUsers || 0,
       totalSessions: agent.totalSessions || 0,
       averageRating: agent.averageRating || 0,
-      aiProvider: agent.aiProvider ? agent.aiProvider.model : 'gpt-4' || 'gpt-4',
+      aiProvider: agent.aiProvider?.model || 'gpt-4',
     }));
 
     // Get analytics summary
@@ -534,10 +534,7 @@ app.get('/api/status/stream', (req, res) => {
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-cache',
     'Connection': 'keep-alive',
-    'Access-Control-Allow-Origin': process.env.ALLOWED_ORIGINS?.split(',') || [
-      'https://onelastai.co',
-      'https://www.onelastai.co',
-    ],
+    'Access-Control-Allow-Origin': (process.env.ALLOWED_ORIGINS?.split(',')[0]) || 'https://onelastai.co',
     'Access-Control-Allow-Credentials': 'true',
   });
 
@@ -577,7 +574,7 @@ app.get('/api/status/stream', (req, res) => {
         totalUsers: agent.totalUsers || 0,
         totalSessions: agent.totalSessions || 0,
         averageRating: agent.averageRating || 0,
-        aiProvider: agent.aiProvider ? agent.aiProvider.model : 'gpt-4' || 'gpt-4',
+        aiProvider: agent.aiProvider?.model || 'gpt-4',
       }));
 
       // Get analytics summary
@@ -836,9 +833,11 @@ app.get('/api/status/analytics', async (req, res) => {
       const trend = agg.requests > prevReq ? 'up' : agg.requests < prevReq ? 'down' : 'stable';
       const avgResponseTime = agg.latencyCount > 0 ? Math.round(agg.totalLatency / agg.latencyCount) : 0;
       // Success rate: if feedback exists, use rating (1-5) → percentage; else derive from error rate
+      // Use calcMetricsSnapshot inline to avoid TDZ — metrics const declared later
+      const currentErrorRate = calcMetricsSnapshot().errorRate;
       const successRate = agg.feedbackCount > 0
         ? Math.round((agg.feedbackAvg / 5) * 100)
-        : (agg.requests > 0 ? Math.round(Math.max(0, 100 - metrics.errorRate)) : 100);
+        : (agg.requests > 0 ? Math.round(Math.max(0, 100 - currentErrorRate)) : 100);
 
       return {
         name: agent.name,

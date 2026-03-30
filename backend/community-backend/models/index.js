@@ -305,7 +305,7 @@ class ChatSessionAdapter {
       // Build settings JSON from individual fields
       const settings = {
         temperature: this.temperature || this.settings?.temperature || 0.7,
-        maxTokens: this.maxTokens || this.settings?.maxTokens || 2000,
+        maxTokens: this.maxTokens || this.settings?.maxTokens || 32768,
         mode: this.settings?.mode || 'balanced',
         provider: this.settings?.provider || 'mistral',
         model: this.model || this.settings?.model,
@@ -776,7 +776,6 @@ class ChatCanvasProjectAdapter {
     }
     const promise = prisma.chatCanvasProject.findMany({
       where,
-      include: { files: true },
     }).then(results => results.map(r => Object.assign(new ChatCanvasProjectAdapter(r), { _isNew: false })));
     return new QueryBuilder(promise, ChatCanvasProjectAdapter);
   }
@@ -784,7 +783,6 @@ class ChatCanvasProjectAdapter {
   static async findById(id) {
     const result = await prisma.chatCanvasProject.findUnique({
       where: { id },
-      include: { files: true },
     });
     return result ? Object.assign(new ChatCanvasProjectAdapter(result), { _isNew: false }) : null;
   }
@@ -795,7 +793,6 @@ class ChatCanvasProjectAdapter {
     if (query.userId) where.userId = query.userId;
     const result = await prisma.chatCanvasProject.findFirst({
       where,
-      include: { files: true },
     });
     return result ? Object.assign(new ChatCanvasProjectAdapter(result), { _isNew: false }) : null;
   }

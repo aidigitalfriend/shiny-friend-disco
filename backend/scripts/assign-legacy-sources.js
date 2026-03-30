@@ -1,7 +1,7 @@
 /**
  * DEPRECATED — Use migrate-canvas-build-projects.js instead.
  *
- * This script only assigns source='canvas-app' to NULL-source records.
+ * This script only assigns source='canvas-studio' to NULL-source records.
  * The newer migrate-canvas-build-projects.js does this AND moves
  * canvas-build rows to the dedicated canvas_build_projects table.
  *
@@ -9,7 +9,7 @@
  *
  * After the source isolation hardening (matchesSource now rejects NULL),
  * legacy records with source=NULL are hidden from both products.
- * This script assigns them to 'canvas-app' (the original product).
+ * This script assigns them to 'canvas-studio' (the original product).
  *
  * Usage:
  *   cd backend && node scripts/assign-legacy-sources.js
@@ -44,10 +44,10 @@ async function main() {
 
   const result = await prisma.canvasProject.updateMany({
     where: { source: null },
-    data: { source: 'canvas-app' },
+    data: { source: 'canvas-studio' },
   });
 
-  console.log(`\n✅ Updated ${result.count} projects → source='canvas-app'`);
+  console.log(`\n✅ Updated ${result.count} projects → source='canvas-studio'`);
 }
 
 main()

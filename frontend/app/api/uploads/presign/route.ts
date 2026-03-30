@@ -29,6 +29,24 @@ const s3Client = new S3Client({
       : undefined,
 });
 
+const ALLOWED_CONTENT_TYPES = new Set([
+  'image/jpeg','image/png','image/gif','image/webp','image/svg+xml','image/bmp','image/tiff',
+  'application/pdf','text/plain','text/markdown','text/csv','application/json',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'text/html','text/css','text/javascript','application/javascript',
+  'audio/mpeg','audio/wav','audio/webm','audio/ogg','audio/mp4',
+  'video/mp4','video/webm','video/ogg',
+  'application/zip','application/x-zip-compressed',
+  'application/octet-stream',
+]);
+
+const SERVER_MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+
 function sanitizeFilename(name: string) {
   return name.replace(/[^a-zA-Z0-9._-]/g, '_');
 }
@@ -36,13 +54,13 @@ function sanitizeFilename(name: string) {
 export async function POST(request: NextRequest) {
   if (!bucket || !region) {
     return NextResponse.json(
-      { message: 'S3 is not configured on this environment.' },
+      { message: 'S3 is not configured. Set S3_REGION and S3_UPLOAD_BUCKET env vars.' },
       { status: 500 }
     );
   }
 
   try {
-    const { filename, contentType } = await request.json();
+    const { filename, contentType, size } = await request.json();
 
     if (!filename || !contentType) {
       return NextResponse.json(
@@ -51,7 +69,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const key = `chat-uploads/${Date.now()}-${crypto.randomUUID()}-${sanitizeFilename(filename)}`;
+    const normalizedType = String(contentType).split(';')[0].trim().toLowerCase();
+    if (!ALLOWED_CONTENT_TYPES.has(normalizedType) && !normalizedType.startsWith('text/')) {
+      return NextResponse.json(
+        { message: `File type '${normalizedType}' is not allowed.` },
+        { status: 400 }
+      );
+    }
+
+    if (typeof size === 'number' && size > SERVER_MAX_FILE_SIZE_BYTES) {
+      return NextResponse.json(
+        { message: 'File exceeds the maximum allowed size of 25 MB.' },
+        { status: 400 }
+      );
+    }
+
+    const safeFilename = sanitizeFilename(filename);
+    const key = `chat-uploads/${Date.now()}-${crypto.randomUUID()}-${safeFilename}`;
 
     const uploadUrl = await getSignedUrl(
       s3Client,

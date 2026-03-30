@@ -392,7 +392,7 @@ Enforcement & Penalties:
             </h2>
             <p className="text-neural-700 leading-relaxed mb-4">
               Welcome to One Last AI (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;). We operate a global
-              multi-agent AI platform that provides specialized AI personalities
+              AI platform that provides specialized AI personalities
               and services to users worldwide. This Privacy Policy explains how
               we collect, use, disclose, and safeguard your information when you
               use our platform at{' '}
@@ -2278,6 +2278,128 @@ Enforcement & Penalties:
                   <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>{' '}
                   with subject &quot;UAE PDPL Request&quot;.
                 </p>
+              </div>
+            </div>
+          </section>
+
+          {/* ═══════════════════ SecureTrace Section ═══════════════════ */}
+          <section id="securetrace" className="scroll-mt-24">
+            <h2 className="text-2xl font-bold mb-4 text-neural-900 flex items-center gap-2">
+              <Shield size={22} className="text-green-600" />
+              SecureTrace — Device Tracking &amp; Recovery
+            </h2>
+            <div className="my-4 p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-900">
+              <strong>Important:</strong> SecureTrace does <strong>NOT</strong> activate tracking when you register your device. Location data is only collected after (1) you file a lost-device report, (2) our security team verifies your identity, and (3) we manually enable tracking. Registration only stores a hashed device fingerprint.
+            </div>
+            <p className="text-neural-700 mb-6">
+              SecureTrace is an optional device protection feature available as a standalone app and
+              as an opt-in add-on within the One Last AI platform. This section describes exactly
+              what data is collected, how it is used, and your rights regarding that data.
+            </p>
+
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">What SecureTrace Collects</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                    <thead>
+                      <tr className="bg-green-50 text-neural-900">
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Data Type</th>
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Purpose</th>
+                        <th className="text-left p-3 border border-neural-200 font-semibold">Frequency</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-neural-700">
+                      <tr><td className="p-3 border border-neural-200 font-medium">GPS Coordinates (lat/lng)</td><td className="p-3 border border-neural-200">Device location for recovery — <strong>collected only AFTER security team manually activates tracking</strong></td><td className="p-3 border border-neural-200">Every 5 min (every 30s if marked lost) — <strong>never at registration</strong></td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Location Accuracy / Altitude</td><td className="p-3 border border-neural-200">Precision tracking</td><td className="p-3 border border-neural-200">With each GPS ping</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Battery Level</td><td className="p-3 border border-neural-200">Device health monitoring</td><td className="p-3 border border-neural-200">With each GPS ping</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Network Type (WiFi / Mobile)</td><td className="p-3 border border-neural-200">Connectivity monitoring</td><td className="p-3 border border-neural-200">With each GPS ping</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Device Fingerprint (hashed)</td><td className="p-3 border border-neural-200">One-device licensing</td><td className="p-3 border border-neural-200">At registration only</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">SIM Serial Hash</td><td className="p-3 border border-neural-200">SIM swap detection / theft alert</td><td className="p-3 border border-neural-200">On SIM state change</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">Camera Image (on-demand)</td><td className="p-3 border border-neural-200">Silent photo on remote command only</td><td className="p-3 border border-neural-200">Only when owner issues command</td></tr>
+                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Device Model / OS</td><td className="p-3 border border-neural-200">Device identification</td><td className="p-3 border border-neural-200">At registration</td></tr>
+                      <tr><td className="p-3 border border-neural-200 font-medium">IP Address</td><td className="p-3 border border-neural-200">Security and abuse prevention</td><td className="p-3 border border-neural-200">With each API request</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">How SecureTrace Data Is Used</h3>
+                <ul className="list-disc list-inside text-neural-700 space-y-1 text-sm">
+                  <li>To enable the device owner to locate their device if it is lost or stolen.</li>
+                  <li>To alert the device owner when a SIM card is replaced without authorization.</li>
+                  <li>To allow the device owner to trigger a remote alarm, lock, or camera capture.</li>
+                  <li>To enforce geofence zones defined by the device owner.</li>
+                  <li>Location data is <strong>hidden behind a payment wall</strong> — you must purchase a Location Unlock to view precise GPS coordinates.</li>
+                  <li>Data is never sold, shared with advertisers, or used for any purpose other than device recovery.</li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">Consent &amp; Opt-Out</h3>
+                <p className="text-neural-700 text-sm mb-3">
+                  SecureTrace is <strong>entirely optional</strong>. You are prompted to register it when
+                  first using the One Last AI platform. Clicking &quot;No thanks&quot; permanently opts you out.
+                  Clicking &quot;Register Device&quot; stores <em>only</em> a hashed device fingerprint — no tracking occurs.
+                </p>
+                <p className="text-neural-700 text-sm">
+                  To revoke consent after registering, clear your browser&apos;s localStorage (key: <code className="bg-neural-100 px-1 py-0.5 rounded text-xs">sct_opted</code>, <code className="bg-neural-100 px-1 py-0.5 rounded text-xs">st_device_token</code>)
+                  and contact us at{' '}
+                  <a href="mailto:privacy@onelastai.co" className="text-blue-600 underline">privacy@onelastai.co</a>{' '}
+                  to request deletion of your device record.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">Manual Activation Process</h3>
+                <p className="text-neural-700 text-sm mb-3">
+                  Location tracking is <strong>never automatic</strong>. It follows a verified, multi-step activation process:
+                </p>
+                <ol className="list-decimal list-inside text-neural-700 space-y-1 text-sm">
+                  <li><strong>Device Registration</strong> — you opt in and a hashed fingerprint is stored. No tracking begins.</li>
+                  <li><strong>Lost-Device Report</strong> — if your device is stolen, you submit a report including your name, contact information, a government-issued ID reference (hashed — never stored in plain text), and a description of the incident.</li>
+                  <li><strong>Identity Verification</strong> — a member of our security team reviews your submission within 24 hours and verifies you are the registered owner.</li>
+                  <li><strong>Manual Activation</strong> — only after successful verification does our team manually set the device to &quot;activated&quot;. This is the only way tracking starts.</li>
+                </ol>
+                <p className="text-neural-700 text-sm mt-3">
+                  You can check the status of your report at any time. If your report is rejected or you request deactivation, tracking stops immediately.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">Data Retention</h3>
+                <ul className="list-disc list-inside text-neural-700 space-y-1 text-sm">
+                  <li><strong>Location history:</strong> 90 days rolling window, then automatically purged.</li>
+                  <li><strong>Camera captures:</strong> 30 days, then purged.</li>
+                  <li><strong>Device record:</strong> Retained while the device is registered. Deleted on request.</li>
+                  <li><strong>SIM alerts:</strong> 90 days for fraud investigation purposes.</li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">Location Unlock Payment</h3>
+                <p className="text-neural-700 text-sm">
+                  Precise GPS coordinates are hidden by default. To view the exact location of a registered
+                  device, the registered owner must complete a one-time payment via Stripe. This payment
+                  is processed securely and we do not store card details. Once unlocked, location data
+                  is accessible to the authenticated device owner only.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-semibold mb-2 text-neural-900">Native App (Android)</h3>
+                <p className="text-neural-700 text-sm mb-3">
+                  The SecureTrace Android application operates as a background service. It requests the
+                  following Android permissions:
+                </p>
+                <ul className="list-disc list-inside text-neural-700 space-y-1 text-sm">
+                  <li><code className="bg-neural-100 px-1 rounded text-xs">ACCESS_FINE_LOCATION</code> + <code className="bg-neural-100 px-1 rounded text-xs">ACCESS_BACKGROUND_LOCATION</code> — GPS tracking</li>
+                  <li><code className="bg-neural-100 px-1 rounded text-xs">CAMERA</code> — Remote camera capture (on-command only)</li>
+                  <li><code className="bg-neural-100 px-1 rounded text-xs">READ_PHONE_STATE</code> — SIM serial for swap detection</li>
+                  <li><code className="bg-neural-100 px-1 rounded text-xs">RECEIVE_BOOT_COMPLETED</code> — Restart tracking after device reboot</li>
+                  <li><code className="bg-neural-100 px-1 rounded text-xs">BIND_DEVICE_ADMIN</code> — Optional: prevents unauthorized uninstallation</li>
+                </ul>
               </div>
             </div>
           </section>

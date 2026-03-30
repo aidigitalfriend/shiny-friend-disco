@@ -11,7 +11,7 @@ interface AgentSubscription {
   _id: string;
   agentId: string;
   agentName: string;
-  plan: 'daily' | 'weekly' | 'monthly';
+  plan: 'daily' | 'weekly' | 'monthly' | 'yearly';
   price: number;
   status: 'active' | 'expired' | 'cancelled';
   startDate: string;
@@ -119,9 +119,11 @@ export default function BillingPage() {
       case 'daily':
         return '$1/day';
       case 'weekly':
-        return '$5/week';
+        return '$7/week';
       case 'monthly':
-        return '$15/month';
+        return '$19/month';
+      case 'yearly':
+        return '$120/year';
       default:
         return plan;
     }
@@ -138,6 +140,24 @@ export default function BillingPage() {
       default:
         return 'bg-gray-100 text-gray-700';
     }
+  };
+
+  const getPurchaseUrl = (agentId: string, agentName: string) => {
+    if (agentId === 'canvas') return 'https://build.onelastai.co/overview/canvas-pricing';
+    if (agentId === 'gencraft-pro') return '/overview/pricing';
+    return `/subscribe?agent=${encodeURIComponent(agentName || agentId)}&slug=${agentId}`;
+  };
+
+  const getChatUrl = (agentId: string) => {
+    if (agentId === 'canvas') return 'https://build.onelastai.co/';
+    if (agentId === 'gencraft-pro') return 'https://studio.onelastai.co/';
+    return `https://chat.onelastai.co/agents/${agentId}`;
+  };
+
+  const getDisplayName = (sub: AgentSubscription) => {
+    if (sub.agentId === 'gencraft-pro') return 'GenCraft Pro';
+    if (sub.agentId === 'canvas' || sub.agentId === 'canvas-build') return 'Canvas Build';
+    return sub.agentName || sub.agentId;
   };
 
   if (!state.isAuthenticated) {
@@ -187,7 +207,7 @@ export default function BillingPage() {
               <p className="text-gray-600">
                 Are you sure you want to cancel access to{' '}
                 <span className="text-gray-900 font-semibold">
-                  {selectedSub.agentName || selectedSub.agentId}
+                  {getDisplayName(selectedSub)}
                 </span>
                 ?
               </p>
@@ -331,7 +351,7 @@ export default function BillingPage() {
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
                             <h3 className="font-bold text-lg text-gray-900">
-                              {sub.agentName || sub.agentId}
+                              {getDisplayName(sub)}
                             </h3>
                             <span
                               className={`text-xs font-medium px-3 py-1 rounded-full ${getPlanColor(sub.plan)}`}
@@ -362,7 +382,7 @@ export default function BillingPage() {
                             {isCancelling ? 'Cancelling...' : 'Cancel'}
                           </button>
                           <Link
-                            href={sub.agentId === 'gencraft-pro' ? 'https://app.onelastai.co/' : `https://chat.onelastai.co/agents/${sub.agentId}`}
+                            href={getChatUrl(sub.agentId)}
                             className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl transition-colors"
                           >
                             Chat Now
@@ -394,7 +414,7 @@ export default function BillingPage() {
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
                           <h3 className="font-bold text-lg text-gray-600">
-                            {sub.agentName || sub.agentId}
+                            {getDisplayName(sub)}
                           </h3>
                           <span className="text-xs font-medium px-3 py-1 rounded-full bg-gray-100 text-gray-500">
                             {getPlanLabel(sub.plan)}
@@ -416,7 +436,7 @@ export default function BillingPage() {
                       </div>
 
                       <Link
-                        href={`/subscribe?agent=${encodeURIComponent(sub.agentName || sub.agentId)}&slug=${sub.agentId}`}
+                        href={getPurchaseUrl(sub.agentId, sub.agentName)}
                         className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl transition-colors"
                       >
                         <RefreshCw className="w-4 h-4" />
@@ -444,7 +464,7 @@ export default function BillingPage() {
                 Purchase access to any of our AI agents to get started with intelligent conversations
               </p>
               <Link
-                href="https://chat.onelastai.co/agents"
+                href="https://onelastai.co/agents"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-colors"
               >
                 Browse Agents
@@ -476,7 +496,7 @@ export default function BillingPage() {
             <h3 className="text-lg font-bold text-gray-900 mb-4">Quick Links</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Link
-                href="https://chat.onelastai.co/agents"
+                href="https://onelastai.co/agents"
                 className="flex items-center gap-3 p-4 bg-brand-50 rounded-xl hover:bg-brand-100 transition-colors group"
               >
                 <span className="text-2xl">🤖</span>

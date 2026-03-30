@@ -380,7 +380,7 @@ async function callAIProvider(messages, systemPrompt) {
           })),
         ],
         temperature: 0.7,
-        max_tokens: 1024,
+        max_tokens: 32768,
         stream: true,
       }),
     });
@@ -402,7 +402,7 @@ async function callAIProvider(messages, systemPrompt) {
     },
     body: JSON.stringify({
       model: 'claude-3-5-haiku-20241022',
-      max_tokens: 1024,
+      max_tokens: 32768,
       temperature: 0.7,
       system: systemPrompt,
       messages: messages.map((m) => ({

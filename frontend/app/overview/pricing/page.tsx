@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscriptions } from '@/contexts/SubscriptionContext';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   Sparkles,
   Check,
@@ -184,11 +185,15 @@ const APP_CAPABILITIES = [
   },
 ];
 
-export default function PricingPage() {
+function PricingContent() {
   const { state } = useAuth();
   const { hasActiveSubscription } = useSubscriptions();
+  const searchParams = useSearchParams();
+  const cancelled = searchParams.get('cancelled');
   const [loading, setLoading] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    cancelled === 'true' ? 'Payment was cancelled. You can try again when ready.' : null
+  );
 
   const isSubscribed = hasActiveSubscription('gencraft-pro');
 
@@ -691,7 +696,7 @@ export default function PricingPage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="https://chat.onelastai.co/agents"
+                href="https://onelastai.co/agents"
                 className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 inline-flex items-center gap-2"
               >
                 Explore AI Agents
@@ -726,5 +731,13 @@ function FaqItem({ q, a }: { q: string; a: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+export default function PricingPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <PricingContent />
+    </Suspense>
   );
 }

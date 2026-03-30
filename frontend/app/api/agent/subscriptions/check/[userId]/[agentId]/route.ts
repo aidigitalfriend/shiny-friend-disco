@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// Use internal backend URL for server-to-server communication
-const BACKEND_URL = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+// Use chat backend for subscription routes (port 3008 in production)
+const BACKEND_URL = process.env.CHAT_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
 
 export async function GET(
   request: NextRequest,

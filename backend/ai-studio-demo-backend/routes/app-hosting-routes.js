@@ -280,22 +280,26 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           },
           orderBy: { createdAt: 'desc' },
         }),
-        // GenCraft subscriptions
+        // Canvas & GenCraft subscriptions (canvas = Canvas Build, gencraft-pro = GenCraft Pro IDE)
         prisma.agentSubscription.findMany({
           where: {
             userId,
-            agentId: 'gencraft-pro',
+            agentId: { in: ['canvas', 'gencraft-pro', 'app-hosting'] },
           },
           orderBy: { createdAt: 'desc' },
         }),
       ]);
 
-    // Auto-create free plan if none
+    // Auto-create free plan if none (upsert to avoid unique constraint race)
     let hostingPlan = plan;
     if (!hostingPlan) {
       const freeTier = HOSTING_TIERS.free;
-      hostingPlan = await prisma.appHostingPlan.create({
-        data: {
+      hostingPlan = await prisma.appHostingPlan.upsert({
+        where: {
+          userId_tier: { userId, tier: 'free' },
+        },
+        update: {},
+        create: {
           userId,
           tier: 'free',
           status: 'active',
@@ -390,10 +394,21 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
       if (daysRemaining < 0) daysRemaining = 0;
     }
 
-    // Billing summary
-    const activeGencraftSub = subscriptions.find(
-      (s) => s.status === 'active' && new Date(s.expiryDate) > new Date()
-    );
+    // Billing summary — separate canvas and gencraft-pro subscriptions
+    const activeGencraftSub =
+      subscriptions.find(
+        (s) =>
+          s.agentId === 'gencraft-pro' &&
+          s.status === 'active' &&
+          new Date(s.expiryDate) > new Date()
+      ) || null;
+    const activeCanvasSub =
+      subscriptions.find(
+        (s) =>
+          s.agentId === 'canvas' &&
+          s.status === 'active' &&
+          new Date(s.expiryDate) > new Date()
+      ) || null;
     const totalSpent = subscriptions
       .filter((s) => s.status === 'active' || s.status === 'expired')
       .reduce((sum, s) => sum + s.price, 0);
@@ -471,9 +486,12 @@ router.get('/dashboard/:userId', requireAuth, async (req, res) => {
           monthlyPrice: hostingPlan.price,
           billingCycle: hostingPlan.billingCycle,
           gencraftSubscription: activeGencraftSub || null,
+          canvasSubscription: activeCanvasSub || null,
+          hasActiveSubscription: !!(activeGencraftSub || activeCanvasSub),
           totalSpent,
           subscriptionHistory: subscriptions.map((s) => ({
             id: s.id,
+            agentId: s.agentId,
             plan: s.plan,
             price: s.price,
             status: s.status,
@@ -798,9 +816,23 @@ router.delete('/plan/:planId', requireAuth, async (req, res) => {
       },
     });
 
-    // Create a new free plan
-    const freePlan = await prisma.appHostingPlan.create({
-      data: {
+    // Create or reactivate the free plan (user may already have one from a prior cancellation)
+    const freePlan = await prisma.appHostingPlan.upsert({
+      where: { userId_tier: { userId: plan.userId, tier: 'free' } },
+      update: {
+        status: 'active',
+        price: 0,
+        billingCycle: 'monthly',
+        maxApps: freeTier.maxApps,
+        maxBandwidthMb: freeTier.maxBandwidthMb,
+        maxRequestsPerMonth: freeTier.maxRequestsPerMonth,
+        maxStorageMb: freeTier.maxStorageMb,
+        customDomain: freeTier.customDomain,
+        sslIncluded: freeTier.sslIncluded,
+        prioritySupport: freeTier.prioritySupport,
+        cancelledAt: null,
+      },
+      create: {
         userId: plan.userId,
         tier: 'free',
         status: 'active',

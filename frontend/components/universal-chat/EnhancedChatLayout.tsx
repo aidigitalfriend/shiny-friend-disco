@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import {
-  CodeBracketIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   ArrowTopRightOnSquareIcon,
@@ -14,7 +13,11 @@ import Image from 'next/image';
 import ChatSessionSidebar from './ChatSessionSidebar';
 import ChatSettingsPanel, { AgentSettings } from './ChatSettingsPanel';
 import ChatRightPanel from './ChatRightPanel';
-import CanvasMode from './canvas-build/CanvasMode';
+import ResearchPanel from './ResearchPanel';
+import type { ResearchTab } from './ResearchPanel';
+import MapPanel from './MapPanel';
+import type { MapTab } from './MapPanel';
+
 import { ThemeProvider, useChatTheme, ChatTheme } from './ThemeContext';
 
 // Re-export for backward compatibility
@@ -47,6 +50,20 @@ interface EnhancedChatLayoutProps {
   showSidebar?: boolean;
   showThemeToggle?: boolean;
   externalUrl?: string;
+  // Research Panel (agent-controlled)
+  researchPanelOpen?: boolean;
+  researchTabs?: ResearchTab[];
+  activeResearchTabId?: string | null;
+  onCloseResearchPanel?: () => void;
+  onSelectResearchTab?: (id: string) => void;
+  onCloseResearchTab?: (id: string) => void;
+  // Map Panel (agent-controlled — separate from Research Panel)
+  mapPanelOpen?: boolean;
+  mapTabs?: MapTab[];
+  activeMapTabId?: string | null;
+  onCloseMapPanel?: () => void;
+  onSelectMapTab?: (id: string) => void;
+  onCloseMapTab?: (id: string) => void;
 }
 
 // Inner component that uses the theme context
@@ -68,6 +85,18 @@ function EnhancedChatLayoutContent({
   showSidebar = true,
   showThemeToggle = true,
   externalUrl,
+  researchPanelOpen = false,
+  researchTabs = [],
+  activeResearchTabId = null,
+  onCloseResearchPanel,
+  onSelectResearchTab,
+  onCloseResearchTab,
+  mapPanelOpen = false,
+  mapTabs = [],
+  activeMapTabId = null,
+  onCloseMapPanel,
+  onSelectMapTab,
+  onCloseMapTab,
 }: EnhancedChatLayoutProps) {
   // Use theme from context
   const { theme, toggleTheme, themeContainerRef } = useChatTheme();
@@ -78,7 +107,7 @@ function EnhancedChatLayoutContent({
   const [activeLeftPanel, setActiveLeftPanel] = useState<
     'sessions' | 'settings'
   >('sessions');
-  const [isMobileCanvasOpen, setIsMobileCanvasOpen] = useState(false);
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Check for mobile
@@ -174,18 +203,6 @@ function EnhancedChatLayoutContent({
               <div
                 className={`absolute top-[44px] right-2 z-50 rounded-xl shadow-xl border p-2 flex flex-col space-y-1 transition-all bg-white/95 border-neural-100 backdrop-blur-xl`}
               >
-                {/* Canvas */}
-                <button
-                  onClick={() => {
-                    setIsMobileCanvasOpen(true);
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-brand-50 ring-1 ring-neural-200"
-                  title="Canvas"
-                >
-                  <CodeBracketIcon className="w-5 h-5 text-brand-600" />
-                </button>
-
                 {/* External Link */}
                 {externalUrl && (
                   <a
@@ -306,6 +323,30 @@ function EnhancedChatLayoutContent({
           </div>
         </div>
 
+        {/* Research Panel — Agent-controlled, slides in from right */}
+        {researchPanelOpen && researchTabs.length > 0 && !isMobile && (
+          <ResearchPanel
+            isOpen={researchPanelOpen}
+            tabs={researchTabs}
+            activeTabId={activeResearchTabId ?? researchTabs[0]?.id ?? null}
+            onClose={onCloseResearchPanel ?? (() => {})}
+            onSelectTab={onSelectResearchTab ?? (() => {})}
+            onCloseTab={onCloseResearchTab ?? (() => {})}
+          />
+        )}
+
+        {/* Map Panel — Agent-controlled, slides in from right (separate from Research Panel) */}
+        {mapPanelOpen && mapTabs.length > 0 && !isMobile && (
+          <MapPanel
+            isOpen={mapPanelOpen}
+            tabs={mapTabs}
+            activeTabId={activeMapTabId ?? mapTabs[0]?.id ?? null}
+            onClose={onCloseMapPanel ?? (() => {})}
+            onSelectTab={onSelectMapTab ?? (() => {})}
+            onCloseTab={onCloseMapTab ?? (() => {})}
+          />
+        )}
+
         {/* Right Sidebar Panel - mirrors left panel */}
         <div className="hidden md:block">
           <ChatRightPanel
@@ -325,14 +366,7 @@ function EnhancedChatLayoutContent({
       <div className="absolute top-0 left-0 w-64 h-64 bg-brand-500/3 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-500/3 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Mobile Canvas Mode */}
-      <CanvasMode
-        isOpen={isMobileCanvasOpen}
-        onClose={() => setIsMobileCanvasOpen(false)}
-        theme={theme}
-        agentId={agentId}
-        agentName={agentName}
-      />
+
     </div>
   );
 }

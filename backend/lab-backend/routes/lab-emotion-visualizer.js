@@ -48,7 +48,7 @@ router.post('/analyze-text', async (req, res) => {
 
 Text: "${text}"`;
 
-    const { text: raw, tokens } = await generateWithAI(sys, usr, { maxTokens: 500, temperature: 0.3 });
+    const { text: raw, tokens } = await generateWithAI(sys, usr, { maxTokens: 32768, temperature: 0.3 });
     const pt = Date.now() - start;
 
     let parsed;

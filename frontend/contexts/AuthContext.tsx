@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
   useEffect(() => {
-    // Always check session - canvas-app needs auth state too for subscription checks
+    // Always check session - canvas-studio needs auth state too for subscription checks
     checkExistingSession();
   }, []);
 
@@ -154,16 +154,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: rateMsg };
       }
 
-      // Handle failed auth with attempts remaining info
+      // Handle failed auth — generic message, never expose attempt counts
       if (!response.ok) {
-        let errorMsg = data.message || 'Login failed';
-        if (data.attemptsRemaining !== undefined && data.attemptsRemaining > 0) {
-          errorMsg += ` (${data.attemptsRemaining} attempt${data.attemptsRemaining === 1 ? '' : 's'} remaining before lockout)`;
-        }
-        if (data.locked && data.lockMessage) {
-          errorMsg = data.lockMessage;
-        }
-        throw new Error(errorMsg);
+        throw new Error(data.message || 'Invalid email or password');
       }
 
       // With HttpOnly cookies, no token is returned in response
@@ -178,9 +171,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.requires2FA && data.tempToken && data.userId) {
         // Store temp token for verification page
         sessionStorage.setItem('tempToken', data.tempToken);
-        // Redirect to 2FA verification
+        // Redirect to 2FA verification — preserve redirect param from login URL
         if (typeof window !== 'undefined') {
-          window.location.href = `/auth/verify-2fa?token=${data.tempToken}&userId=${data.userId}`;
+          const loginRedirect = new URLSearchParams(window.location.search).get('redirect') || '';
+          const redirectParam = loginRedirect ? `&redirect=${encodeURIComponent(loginRedirect)}` : '';
+          window.location.href = `/auth/verify-2fa?token=${data.tempToken}&userId=${data.userId}${redirectParam}`;
         }
         return;
       }
@@ -188,8 +183,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Check if email OTP is required (users without 2FA)
       if (data.requiresEmailOTP && data.tempToken && data.userId) {
         sessionStorage.setItem('tempToken', data.tempToken);
+        // Preserve redirect param from login URL
         if (typeof window !== 'undefined') {
-          window.location.href = `/auth/verify-login-otp?token=${data.tempToken}&userId=${data.userId}`;
+          const loginRedirect = new URLSearchParams(window.location.search).get('redirect') || '';
+          const redirectParam = loginRedirect ? `&redirect=${encodeURIComponent(loginRedirect)}` : '';
+          window.location.href = `/auth/verify-login-otp?token=${data.tempToken}&userId=${data.userId}${redirectParam}`;
         }
         return;
       }

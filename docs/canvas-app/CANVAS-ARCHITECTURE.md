@@ -9,7 +9,7 @@
 
 ## Overview
 
-Canvas App is a standalone browser-based IDE (separate from the in-chat canvas-build). Users describe an app in natural language and the AI generates full working code with live preview. Users can deploy apps to custom subdomains.
+Canvas App is a standalone browser-based IDE (separate from the in-chat universal-canvas). Users describe an app in natural language and the AI generates full working code with live preview. Users can deploy apps to custom subdomains.
 
 ### Tool Calling Architecture
 
@@ -144,7 +144,7 @@ canvas-app/
 
 ## Backend (Shared with Canvas Build)
 
-Both canvas-app and canvas-build share the same backend endpoints and tool calling infrastructure:
+Both canvas-app and universal-canvas share the same backend endpoints and tool calling infrastructure:
 
 ```
 backend/
@@ -159,7 +159,7 @@ backend/
 │   └── canvas-builder-routes.js            # Build operations
 ```
 
-See `canvas-build/ARCHITECTURE.md` for full tool definitions, SSE protocol, and sandbox details.
+See `universal-canvas/ARCHITECTURE.md` for full tool definitions, SSE protocol, and sandbox details.
 
 ---
 
@@ -189,7 +189,7 @@ See `canvas-build/ARCHITECTURE.md` for full tool definitions, SSE protocol, and 
 
 ## Key Design Decisions
 
-1. **Shared backend** — Canvas-app and canvas-build both POST to `/api/canvas/agent-stream`. One set of tool definitions, one executor, one streaming endpoint.
+1. **Shared backend** — Canvas-app and universal-canvas both POST to `/api/canvas/agent-stream`. One set of tool definitions, one executor, one streaming endpoint.
 
 2. **EditorBridge as file system** — Canvas-app uses `editorBridge.ts` as its in-memory file system. Tool results from the backend are applied via `editorBridge.createFile()` / `editorBridge.updateFile()`. The `toCode()` method reconstructs the single-code representation.
 

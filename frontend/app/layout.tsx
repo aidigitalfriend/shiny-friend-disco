@@ -9,6 +9,9 @@ import { GlobalThemeProvider } from '@/contexts/GlobalThemeContext';
 import { LoadingProvider } from '@/lib/loading-context';
 import SplashScreenWrapper from '@/components/SplashScreenWrapper';
 import PerformanceInitializer from './components/PerformanceInitializer';
+import DeviceTrackerInitializer from './components/DeviceTrackerInitializer';
+import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
+import PWAInstallBanner from '@/components/PWAInstallBanner';
 import '@/styles/globals.css';
 // Syntax highlighting theme for code blocks
 import 'highlight.js/styles/github-dark.css';
@@ -102,6 +105,14 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth overflow-x-hidden">
       <head>
+        {/* iOS PWA meta tags */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="One Last AI" />
+        <link rel="apple-touch-icon" href="/apple-icon.png" />
+        {/* PWA theme color */}
+        <meta name="theme-color" content="#6366f1" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
         {/* Google Tag Manager - must be raw script for SSR */}
         <script
           dangerouslySetInnerHTML={{
@@ -130,38 +141,30 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             __html: `
               (function() {
                 'use strict';
-                // Only suppress RSC errors in production
+                // Log RSC 503 errors with reduced noise instead of suppressing completely
                 if (window.location.hostname !== 'localhost' && !window.location.hostname.includes('127.0.0.1')) {
                   const originalError = console.error;
-                  const suppressPatterns = [
-                    /GET.*\\?_rsc=.*503.*Service Unavailable/,
-                    /_rsc=.*503/,
-                    /Service Unavailable.*_rsc/,
-                    /Failed to fetch.*_rsc/
-                  ];
-                  function shouldSuppress(message) {
-                    const messageStr = String(message);
-                    return suppressPatterns.some(pattern => pattern.test(messageStr));
-                  }
+                  const rscPattern = /GET.*\\?_rsc=.*503|_rsc=.*503|Service Unavailable.*_rsc|Failed to fetch.*_rsc/;
+                  let rscErrorCount = 0;
                   console.error = function(...args) {
                     const message = args.join(' ');
-                    if (!shouldSuppress(message)) {
+                    if (rscPattern.test(message)) {
+                      rscErrorCount++;
+                      // Log first occurrence and every 10th after to avoid spam but preserve visibility
+                      if (rscErrorCount === 1 || rscErrorCount % 10 === 0) {
+                        originalError.call(console, '[RSC] Backend 503 error #' + rscErrorCount);
+                      }
+                    } else {
                       originalError.apply(console, args);
                     }
                   };
-                  if (typeof window !== 'undefined') {
-                    window.addEventListener('unhandledrejection', function(event) {
-                      if (event.reason && typeof event.reason === 'string' && event.reason.includes('_rsc=')) {
-                        event.preventDefault();
-                      }
-                    });
-                  }
                 }
               })();
             `,
           }}
         />
         <PerformanceInitializer />
+        <DeviceTrackerInitializer />
         <LoadingProvider>
           <AuthProvider>
             <SubscriptionProvider>
@@ -181,6 +184,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
                   {/* Cookie Consent Banner - Global */}
                   <CookieConsentBanner />
+
+                  {/* PWA: Service Worker Registration + Update Banner */}
+                  <ServiceWorkerRegistration />
+
+                  {/* PWA: Install Banner (Add to Home Screen) */}
+                  <PWAInstallBanner />
                 </RSCErrorBoundary>
               </GlobalThemeProvider>
             </SubscriptionProvider>

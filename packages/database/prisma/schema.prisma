@@ -1401,7 +1401,7 @@ model CanvasProject {
   lastBuildAt     DateTime?
   
   // Product source — which app created this project
-  source          String?              @db.VarChar(20) // 'canvas-app' | 'canvas-build'
+  source          String?              @db.VarChar(20) // 'canvas-studio' | 'canvas-build'
 
   // Metadata
   thumbnail       String?
@@ -1470,7 +1470,7 @@ model CanvasBuildProject {
 
 model CanvasBuild {
   id              String             @id @default(cuid())
-  projectId       String?            // canvas-app projects (CanvasProject)
+  projectId       String?            // canvas-studio projects (CanvasProject)
   buildProjectId  String?            // universal-chat projects (CanvasBuildProject)
   version         Int                @default(1)
   status          CanvasBuildStatus  @default(pending)
@@ -1586,7 +1586,7 @@ model CanvasDeployCredential {
   name            String    @default("Default") @db.VarChar(100)
   token           String    @db.Text         // AES-256-CBC encrypted
   teamId          String?   @db.VarChar(200)
-  source          String    @default("") @db.VarChar(20)  // 'canvas-app' | 'canvas-build' | '' (legacy/shared)
+  source          String    @default("") @db.VarChar(20)  // 'canvas-studio' | 'canvas-build' | '' (legacy/shared)
   isValid         Boolean   @default(true)
   lastValidatedAt DateTime  @default(now())
   createdAt       DateTime  @default(now())
@@ -1677,7 +1677,7 @@ model CanvasErrorGroup {
 }
 
 // ============================================
-// APP HOSTING & BILLING (Canvas-App SaaS)
+// APP HOSTING & BILLING (Canvas-Studio SaaS)
 // ============================================
 
 enum HostingTier {
@@ -1747,7 +1747,7 @@ model AppUsageRecord {
   hostingPlanId     String?
   deploymentId      String?
   projectId         String?
-  appSource         String?        // 'canvas-app' | 'canvas-build' — which product generated usage
+  appSource         String?        // 'canvas-studio' | 'canvas-build' — which product generated usage
   
   // Usage data
   eventType         String         // request, bandwidth, deploy, build, storage
@@ -1831,9 +1831,12 @@ model UserPreferences {
   // Per-message feedback: { "messageId": "up" | "down" }
   messageFeedback Json @default("{}")
 
-  // Canvas-app store states: { "canvas-deploy-store": {...}, "canvas-editor-settings": {...}, ... }
+  // Canvas-studio store states: { "canvas-deploy-store": {...}, "canvas-editor-settings": {...}, ... }
   // Replaces localStorage for all Zustand persist stores + deployment history
   canvasState     Json @default("{}")
+
+  // Tool-specific state: { "domain_reputation": {...}, "whois_lookup": {...}, ... }
+  toolState       Json @default("{}")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1865,4 +1868,214 @@ model AuthLockout {
   updatedAt       DateTime  @updatedAt
 
   @@map("auth_lockouts")
+}
+
+// ============================================
+// GAMIFICATION — User engagement metrics
+// ============================================
+
+model GamificationMetrics {
+  id                      String   @id @default(cuid())
+  userId                  String   @unique
+  username                String   @default("User")
+  totalMessagesEarned     Int      @default(0)
+  perfectResponseCount    Int      @default(0)
+  highScoreCount          Int      @default(0)
+  agentsUsed              Json     @default("[]")
+  agentUsageCount         Json     @default("{}")
+  longestConversation     Int      @default(0)
+  totalConversationLength Int      @default(0)
+  conversationSessions    Json     @default("[]")
+  usageByHour             Json     @default("{}")
+  usageByDay              Json     @default("{}")
+  firstUsageToday         DateTime?
+  lastActivityTime        DateTime @default(now())
+  currentStreak           Int      @default(0)
+  longestStreak           Int      @default(0)
+  lastChallengeTime       DateTime?
+  completedChallengesCount Int     @default(0)
+  averageResponseTime     Float    @default(0)
+  averageConversationLength Float  @default(0)
+  accountCreatedAt        DateTime @default(now())
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@map("gamification_metrics")
+}
+
+// ============================================
+// MARKETPLACE — Tools, reviews, transactions, developers
+// ============================================
+
+model MarketplaceTool {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  description  String   @default("")
+  category     String   @default("utility")
+  tags         Json     @default("[]")
+  icon         String   @default("🔧")
+  code         String   @default("")
+  permissions  Json     @default("[]")
+  pricing      Json     @default("{\"type\":\"free\"}")
+  developerId  String
+  version      String   @default("1.0.0")
+  downloads    Int      @default(0)
+  uses         Int      @default(0)
+  averageRating Float   @default(0)
+  reviewCount  Int      @default(0)
+  published    Boolean  @default(false)
+  verified     Boolean  @default(false)
+  featured     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  reviews      MarketplaceReview[]
+  transactions MarketplaceTransaction[]
+  developer    MarketplaceDeveloper? @relation(fields: [developerId], references: [id])
+
+  @@index([developerId])
+  @@index([category])
+  @@index([slug])
+  @@map("marketplace_tools")
+}
+
+model MarketplaceReview {
+  id           String   @id @default(cuid())
+  toolId       String
+  userId       String
+  title        String   @default("")
+  content      String   @default("")
+  rating       Int      @default(5)
+  verified     Boolean  @default(false)
+  helpfulCount Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tool         MarketplaceTool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([toolId])
+  @@index([userId])
+  @@map("marketplace_reviews")
+}
+
+model MarketplaceTransaction {
+  id             String   @id @default(cuid())
+  toolId         String
+  toolName       String   @default("")
+  userId         String
+  developerId    String
+  amount         Float    @default(0)
+  platformFee    Float    @default(0)
+  developerShare Float    @default(0)
+  type           String   @default("purchase")
+  status         String   @default("completed")
+  createdAt      DateTime @default(now())
+
+  tool           MarketplaceTool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([developerId])
+  @@index([toolId])
+  @@map("marketplace_transactions")
+}
+
+model MarketplaceDeveloper {
+  id              String   @id @default(cuid())
+  name            String
+  verified        Boolean  @default(false)
+  totalDownloads  Int      @default(0)
+  totalEarnings   Float    @default(0)
+  joinedAt        DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tools           MarketplaceTool[]
+
+  @@map("marketplace_developers")
+}
+
+// ============================================
+// PERMISSION REQUESTS — Plugin/role permission tracking
+// ============================================
+
+model PermissionRequest {
+  id          String   @id @default(cuid())
+  entityId    String
+  entityType  String   @default("plugin")
+  permissions Json     @default("[]")
+  reason      String   @default("")
+  risk        String   @default("low")
+  status      String   @default("pending")
+  approvedBy  String?
+  approvedAt  DateTime?
+  deniedBy    String?
+  deniedAt    DateTime?
+  denyReason  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([entityId])
+  @@index([status])
+  @@map("permission_requests")
+}
+
+// ============================================
+// DEVICE TRACKING — Lost device location tracking
+// ============================================
+
+model TrackedDevice {
+  id              String              @id @default(cuid())
+  deviceToken     String              @unique
+  deviceName      String?
+  deviceModel     String?
+  deviceOS        String?
+  deviceOSVersion String?
+  appVersion      String?
+  imeiHash        String?             @unique
+  ownerEmail      String?
+  ownerPhone      String?
+  registeredIp    String?
+  isLost          Boolean             @default(false)
+  isActive        Boolean             @default(true)
+  lastSeenAt      DateTime?
+  lastLat         Float?
+  lastLng         Float?
+  lastAccuracy    Float?
+  lastBattery     Int?
+  lastNetwork     String?
+  locationUnlocked Boolean            @default(false)
+  paymentRef      String?
+  notes           String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  pings           DeviceLocationPing[]
+
+  @@index([deviceToken])
+  @@index([imeiHash])
+  @@index([isLost])
+  @@index([lastSeenAt])
+  @@map("tracked_devices")
+}
+
+model DeviceLocationPing {
+  id          String        @id @default(cuid())
+  deviceId    String
+  lat         Float
+  lng         Float
+  accuracy    Float?
+  altitude    Float?
+  speed       Float?
+  heading     Float?
+  battery     Int?
+  network     String?
+  ipAddress   String?
+  timestamp   DateTime      @default(now())
+
+  device      TrackedDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([timestamp])
+  @@map("device_location_pings")
 }

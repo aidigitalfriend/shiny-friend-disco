@@ -35,7 +35,18 @@ export function useSubscribeRedirect(
       }
 
       const subscribeUrl = `/subscribe?${params.toString()}`;
-      router.push(subscribeUrl);
+
+      // On subdomains (e.g. chat.onelastai.co), use full navigation to avoid
+      // CORS issues from nginx redirect catch-all
+      if (
+        typeof window !== 'undefined' &&
+        window.location.hostname !== 'onelastai.co' &&
+        window.location.hostname !== 'localhost'
+      ) {
+        window.location.href = `https://onelastai.co${subscribeUrl}`;
+      } else {
+        router.push(subscribeUrl);
+      }
     },
     [defaultAgentName, defaultAgentSlug, router]
   );

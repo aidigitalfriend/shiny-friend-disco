@@ -13,6 +13,7 @@ import {
   CreditCard,
   HelpCircle,
   ChevronDown,
+  Hammer,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -57,6 +58,27 @@ const overviewCards = [
       'Multiple AI models',
       'Live preview & editing',
       'Export & download projects',
+    ],
+  },
+  {
+    title: 'Canvas Build',
+    description:
+      'AI-powered app builder embedded in chat. Build full-stack apps with AI code generation, real-time preview, and one-click deploy — all inside the chat interface.',
+    href: '/overview/canvas-pricing',
+    icon: Hammer,
+    gradient: 'from-orange-500 to-red-600',
+    iconBg: 'bg-orange-100',
+    iconColor: 'text-orange-600',
+    stats: [
+      { label: 'Starting at', value: '$10/wk' },
+      { label: 'AI Agents', value: 'Multi' },
+      { label: 'Discount', value: '50% OFF' },
+    ],
+    features: [
+      'AI-powered code generation',
+      'Live preview & deploy',
+      'Build pipeline & validation',
+      'No auto-renewal',
     ],
   },
   {
@@ -169,7 +191,7 @@ export default function OverviewPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {overviewCards.map((card, i) => {
               const Icon = card.icon;
               return (
@@ -281,6 +303,10 @@ export default function OverviewPage() {
                     <Paintbrush className="w-5 h-5 mx-auto mb-1" />
                     GenCraft Pro
                   </th>
+                  <th className="px-6 py-4 text-center font-semibold text-orange-600">
+                    <Hammer className="w-5 h-5 mx-auto mb-1" />
+                    Canvas Build
+                  </th>
                   <th className="px-6 py-4 text-center font-semibold text-emerald-600">
                     <Globe className="w-5 h-5 mx-auto mb-1" />
                     Spaces
@@ -293,60 +319,77 @@ export default function OverviewPage() {
                     feature: 'Billing Model',
                     agent: 'Per-agent',
                     gencraft: 'Subscription',
+                    canvas: 'Subscription',
                     spaces: 'Credits',
                   },
                   {
                     feature: 'Starting Price',
                     agent: '$1/day',
                     gencraft: '$7/week (50% OFF)',
+                    canvas: '$10/week (50% OFF)',
                     spaces: '$5 pack',
                   },
                   {
                     feature: 'AI Chat',
                     agent: '✅',
                     gencraft: '✅',
+                    canvas: '✅',
                     spaces: '✅',
                   },
                   {
                     feature: 'Code Generation',
                     agent: '—',
                     gencraft: '✅',
+                    canvas: '✅',
                     spaces: '✅',
                   },
                   {
                     feature: 'Live Preview',
                     agent: '—',
                     gencraft: '✅',
+                    canvas: '✅',
                     spaces: '✅',
                   },
                   {
                     feature: 'Cloud Deployment',
                     agent: '—',
                     gencraft: '—',
+                    canvas: '✅',
                     spaces: '✅',
                   },
                   {
                     feature: 'AI Tools',
                     agent: 'Agent-specific',
                     gencraft: 'Code tools',
+                    canvas: 'AI Canvas',
                     spaces: '268 tools',
                   },
                   {
                     feature: 'Video Generation',
                     agent: '—',
                     gencraft: '✅',
+                    canvas: '—',
                     spaces: '✅',
                   },
                   {
-                    feature: 'Sandbox Execution',
+                    feature: 'Build Pipeline',
                     agent: '—',
                     gencraft: '—',
-                    spaces: '✅',
+                    canvas: '✅',
+                    spaces: '—',
+                  },
+                  {
+                    feature: 'AI Canvas Builder',
+                    agent: '—',
+                    gencraft: '—',
+                    canvas: '✅',
+                    spaces: '—',
                   },
                   {
                     feature: 'Voice Interaction',
                     agent: '✅',
                     gencraft: '—',
+                    canvas: '—',
                     spaces: '—',
                   },
                 ].map((row, i) => (
@@ -364,6 +407,9 @@ export default function OverviewPage() {
                     </td>
                     <td className="px-6 py-3.5 text-center text-gray-600">
                       {row.gencraft}
+                    </td>
+                    <td className="px-6 py-3.5 text-center text-gray-600">
+                      {row.canvas}
                     </td>
                     <td className="px-6 py-3.5 text-center text-gray-600">
                       {row.spaces}
@@ -438,7 +484,7 @@ export default function OverviewPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href="https://chat.onelastai.co/agents"
+                href="https://onelastai.co/agents"
                 className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-indigo-600 font-semibold rounded-xl hover:bg-gray-100 transition shadow-lg"
               >
                 <Bot className="w-5 h-5" />
