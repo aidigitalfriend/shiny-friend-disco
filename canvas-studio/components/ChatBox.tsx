@@ -186,13 +186,10 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     }
 
     // Capture the current input as the base before speech starts
-    setInput(prev => {
-      baseInputRef.current = prev;
-      return prev;
-    });
+    baseInputRef.current = input;
 
     const recognition = new SpeechRecognition();
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = 'en-US';
 
@@ -211,15 +208,25 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       recognitionRef.current = null;
     };
 
-    recognition.onerror = () => {
+    recognition.onerror = (event: any) => {
+      console.error('Speech recognition error:', event.error);
       setIsListening(false);
       recognitionRef.current = null;
+      if (event.error === 'not-allowed') {
+        alert('Microphone access denied. Please allow microphone permission in your browser settings.');
+      }
     };
 
     recognitionRef.current = recognition;
     setIsListening(true);
-    recognition.start();
-  }, [isListening]);
+    try {
+      recognition.start();
+    } catch (err) {
+      console.error('Failed to start speech recognition:', err);
+      setIsListening(false);
+      recognitionRef.current = null;
+    }
+  }, [isListening, input]);
 
   // ── File upload ──
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
