@@ -16,6 +16,9 @@ export default defineConfig(({ mode }) => {
       port: 3001,
       host: '0.0.0.0',
       allowedHosts: ['studio.onelastai.co', 'localhost'],
+      headers: {
+        'Permissions-Policy': 'microphone=(self), camera=()',
+      },
     },
     plugins: [
       tailwindcss(),
