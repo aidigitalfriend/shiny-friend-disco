@@ -425,6 +425,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<any>(null);
 
   // Save current chat to history when messages change
   useEffect(() => {
@@ -469,11 +470,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   // Voice recording using Web Speech API
   const toggleVoiceRecording = () => {
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      // Voice not supported — fail silently (button will remain unresponsive)
+      alert('Speech recognition is not supported in this browser. Try Chrome or Edge.');
       return;
     }
 
-    if (isRecording) {
+    if (isRecording && recognitionRef.current) {
+      recognitionRef.current.stop();
       setIsRecording(false);
       return;
     }
@@ -485,14 +487,24 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     recognition.lang = 'en-US';
 
     recognition.onstart = () => setIsRecording(true);
-    recognition.onend = () => setIsRecording(false);
-    recognition.onerror = () => setIsRecording(false);
+    recognition.onend = () => {
+      setIsRecording(false);
+      recognitionRef.current = null;
+    };
+    recognition.onerror = () => {
+      setIsRecording(false);
+      recognitionRef.current = null;
+    };
 
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
-      setInput(prev => prev + ' ' + transcript);
+      setInput(prev => {
+        const base = prev.endsWith(' ') || prev === '' ? prev : prev + ' ';
+        return base + transcript;
+      });
     };
 
+    recognitionRef.current = recognition;
     recognition.start();
   };
 
@@ -525,22 +537,41 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
   return (
     <div className="flex flex-col h-full bg-[#0a0a0a] w-full relative">
-      {/* Chat Header */}
+      {/* Chat Header — compact: toggle + icons */}
       <div className="shrink-0 border-b border-gray-800/50">
-        {/* Title Row */}
-        <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-cyan-500/5 to-transparent">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/30 rounded-lg flex items-center justify-center">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+        <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-cyan-500/5 to-transparent">
+          {/* Mode Toggle */}
+          {onModeChange ? (
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => onModeChange('agent')}
+                className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all ${mode === 'agent' ? 'text-cyan-400 bg-cyan-500/15 border border-cyan-500/40 shadow-[0_0_8px_rgba(34,211,238,0.15)]' : 'text-gray-500 hover:text-gray-400 border border-transparent hover:border-gray-700'}`}
+              >
+                ⚡ Agent
+              </button>
+              <button
+                onClick={() => onModeChange('chat')}
+                className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all ${mode === 'chat' ? 'text-emerald-400 bg-emerald-500/15 border border-emerald-500/40 shadow-[0_0_8px_rgba(52,211,153,0.15)]' : 'text-gray-500 hover:text-gray-400 border border-transparent hover:border-gray-700'}`}
+              >
+                💬 Chat
+              </button>
+            </div>
+          ) : (
+            <h3 className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest">AI Canvas Agent</h3>
+          )}
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => {
+                onNewChat?.();
+                setShowChatHistory(false);
+              }}
+              className="p-2 rounded-lg text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border border-transparent hover:border-cyan-500/20 transition-all"
+              title="New Chat"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
-            </div>
-            <div>
-              <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-widest">{mode === 'chat' ? 'AI Chat' : 'AI Canvas Agent'}</h3>
-              <p className="text-[9px] text-gray-600">{mode === 'chat' ? 'Conversational' : 'Mistral • xAI • OpenAI'}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
+            </button>
             <button
               onClick={() => setShowChatHistory(!showChatHistory)}
               className={`p-2 rounded-lg transition-all border ${showChatHistory ? 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30' : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border-transparent hover:border-cyan-500/20'}`}
@@ -549,18 +580,6 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-            </button>
-            <button
-              onClick={() => {
-                onNewChat?.();
-                setShowChatHistory(false);
-              }}
-              className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-bold text-cyan-400 hover:text-white bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded-lg transition-all uppercase tracking-widest"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              New
             </button>
             {onClose && (
               <button
@@ -575,24 +594,6 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             )}
           </div>
         </div>
-
-        {/* Mode Toggle */}
-        {onModeChange && (
-          <div className="flex items-center gap-1 px-4 py-2 bg-black/30">
-            <button
-              onClick={() => onModeChange('agent')}
-              className={`flex-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all ${mode === 'agent' ? 'text-cyan-400 bg-cyan-500/15 border border-cyan-500/40 shadow-[0_0_8px_rgba(34,211,238,0.15)]' : 'text-gray-500 hover:text-gray-400 border border-transparent hover:border-gray-700'}`}
-            >
-              ⚡ Agent
-            </button>
-            <button
-              onClick={() => onModeChange('chat')}
-              className={`flex-1 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-md transition-all ${mode === 'chat' ? 'text-emerald-400 bg-emerald-500/15 border border-emerald-500/40 shadow-[0_0_8px_rgba(52,211,153,0.15)]' : 'text-gray-500 hover:text-gray-400 border border-transparent hover:border-gray-700'}`}
-            >
-              💬 Chat
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Chat History Panel (slides in) */}
@@ -706,16 +707,16 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="px-3 py-1.5 border-t border-gray-800 bg-[#0a0a0a] shrink-0">
-        <div className="flex items-center gap-2">
+      <form onSubmit={handleSubmit} className="px-3 py-2 border-t border-gray-800 bg-[#0a0a0a] shrink-0">
+        <div className="flex items-center gap-1.5">
           {/* Voice Recording Button */}
           <button
             type="button"
             onClick={toggleVoiceRecording}
-            className={`p-2.5 rounded-lg transition-all border ${isRecording ? 'bg-red-500/20 text-red-400 border-red-500/30 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.3)]' : 'bg-black/40 text-gray-500 border-gray-800 hover:bg-cyan-500/10 hover:text-cyan-400 hover:border-cyan-500/30'}`}
+            className={`p-2 rounded-lg transition-all border ${isRecording ? 'bg-red-500/20 text-red-400 border-red-500/30 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.3)]' : 'bg-black/40 text-gray-500 border-gray-800 hover:bg-cyan-500/10 hover:text-cyan-400 hover:border-cyan-500/30'}`}
             title="Voice Input"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
             </svg>
           </button>
@@ -724,10 +725,10 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="p-2.5 bg-black/40 text-gray-500 rounded-lg hover:bg-cyan-500/10 hover:text-cyan-400 border border-gray-800 hover:border-cyan-500/30 transition-all"
+            className="p-2 bg-black/40 text-gray-500 rounded-lg hover:bg-cyan-500/10 hover:text-cyan-400 border border-gray-800 hover:border-cyan-500/30 transition-all"
             title="Upload File"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
             </svg>
           </button>
@@ -746,9 +747,9 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isGenerating}
-              placeholder={mode === 'chat' ? "Chat with AI..." : "Enter modification request..."}
+              placeholder={mode === 'chat' ? "Chat with AI..." : "Describe what to build or change..."}
               maxLength={100000}
-              className="w-full pl-4 pr-4 py-3 text-xs bg-black/40 border border-gray-800 rounded-lg focus:ring-1 focus:ring-cyan-500/50 focus:border-cyan-500/50 outline-none transition-all placeholder:text-gray-600 text-gray-300"
+              className="w-full pl-3 pr-3 py-2.5 text-sm bg-black/40 border border-gray-800 rounded-lg focus:ring-1 focus:ring-cyan-500/50 focus:border-cyan-500/50 outline-none transition-all placeholder:text-gray-600 text-gray-300"
             />
           </div>
 
@@ -756,10 +757,10 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           <button
             type="submit"
             disabled={!input.trim() || isGenerating}
-            className="p-2.5 bg-gradient-to-r from-cyan-600 to-emerald-600 text-white rounded-lg disabled:bg-gray-800 disabled:from-gray-700 disabled:to-gray-700 transition-all shadow-[0_0_10px_rgba(34,211,238,0.2)] hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] active:scale-95"
+            className="p-2 bg-gradient-to-r from-cyan-600 to-emerald-600 text-white rounded-lg disabled:bg-gray-800 disabled:from-gray-700 disabled:to-gray-700 transition-all shadow-[0_0_10px_rgba(34,211,238,0.2)] hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] active:scale-95"
             title="Send Message"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
           </button>

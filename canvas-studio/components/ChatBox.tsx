@@ -143,6 +143,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any>(null);
+  const baseInputRef = useRef('');
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -184,35 +185,30 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       return;
     }
 
+    // Capture the current input as the base before speech starts
+    setInput(prev => {
+      baseInputRef.current = prev;
+      return prev;
+    });
+
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.lang = 'en-US';
 
-    let finalTranscript = '';
-
     recognition.onresult = (event: any) => {
-      let interim = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const transcript = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalTranscript += transcript;
-        } else {
-          interim = transcript;
-        }
+      let fullTranscript = '';
+      for (let i = 0; i < event.results.length; i++) {
+        fullTranscript += event.results[i][0].transcript;
       }
-      setInput((prev) => {
-        const base = prev.endsWith(' ') || prev === '' ? prev : prev + ' ';
-        return finalTranscript ? base + finalTranscript : base + interim;
-      });
+      const base = baseInputRef.current;
+      const separator = base && !base.endsWith(' ') ? ' ' : '';
+      setInput(base + separator + fullTranscript);
     };
 
     recognition.onend = () => {
       setIsListening(false);
       recognitionRef.current = null;
-      if (finalTranscript) {
-        setInput((prev) => prev.trimEnd() + ' ');
-      }
     };
 
     recognition.onerror = () => {
