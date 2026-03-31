@@ -434,42 +434,140 @@ export default function TutorialsPage() {
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent-500/10 rounded-full blur-2xl"></div>
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-14 h-14 bg-gradient-to-br from-brand-500 to-accent-500 rounded-xl flex items-center justify-center">
+                <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-xl flex items-center justify-center">
                   <Layout className="w-7 h-7 text-white" />
                 </div>
                 <div>
                   <h2 className="text-3xl md:text-4xl font-bold">Canvas Builder</h2>
-                  <p className="text-neural-300">AI-Powered App Generator</p>
+                  <p className="text-neural-300">AI-Powered App Generator — 201 tools • 8 AI models</p>
                 </div>
               </div>
               <p className="text-lg text-neural-300 mb-8 max-w-2xl">
-                Build complete web applications with just a text description. Our AI Canvas Builder generates 
-                functional React components, complete with styling and interactivity.
+                Describe what you want to build in plain text and Canvas generates a fully functional web application — HTML, CSS, JavaScript, and React — in seconds. Includes live preview, version history, and one-click deploy.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div className="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
                   <Code className="w-8 h-8 text-brand-400 mb-3" />
-                  <h3 className="font-bold text-white mb-2">Instant Generation</h3>
-                  <p className="text-sm text-neural-400">Describe your app and watch it come to life in seconds</p>
+                  <h3 className="font-bold text-white mb-2">Text-to-App</h3>
+                  <p className="text-sm text-neural-400">Describe your app in natural language and get working code instantly</p>
                 </div>
                 <div className="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
                   <Sparkles className="w-8 h-8 text-accent-400 mb-3" />
                   <h3 className="font-bold text-white mb-2">Live Preview</h3>
-                  <p className="text-sm text-neural-400">See your app running in real-time as it's generated</p>
+                  <p className="text-sm text-neural-400">See your app running in real-time — desktop, tablet & mobile views</p>
                 </div>
                 <div className="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
                   <Target className="w-8 h-8 text-green-400 mb-3" />
-                  <h3 className="font-bold text-white mb-2">Export Code</h3>
-                  <p className="text-sm text-neural-400">Download clean, production-ready React code</p>
+                  <h3 className="font-bold text-white mb-2">One-Click Deploy</h3>
+                  <p className="text-sm text-neural-400">Publish to a live URL or download clean production-ready code</p>
+                </div>
+              </div>
+              <div>
+                <h3 className="font-bold text-white mb-3">What You Can Build</h3>
+                <div className="flex flex-wrap gap-2 mb-8">
+                  {['Landing Pages', 'Dashboards', 'Portfolios', 'E-commerce', 'Games', 'Calculators', 'Data Viz', 'Interactive Forms', 'Chat UIs', 'Animations'].map((item, idx) => (
+                    <span key={idx} className="px-3 py-1 bg-white/10 text-white/90 rounded-full text-sm border border-white/20">{item}</span>
+                  ))}
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="https://studio.onelastai.co" className="btn-primary bg-gradient-to-r from-brand-500 to-accent-500 hover:opacity-90">
+                <Link href="https://build.onelastai.co" className="btn-primary bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:opacity-90">
                   Try Canvas Builder
                   <ArrowRight className="w-5 h-5 ml-2 inline" />
                 </Link>
                 <Link href="/docs/canvas" className="btn-secondary text-white border-white/20 hover:bg-white/10">
-                  View Documentation
+                  Canvas Documentation
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Canvas Studio IDE Section */}
+        <div className="max-w-6xl mx-auto mb-12">
+          <div className="bg-gradient-to-br from-violet-900 via-purple-900 to-indigo-900 rounded-2xl p-8 md:p-12 text-white overflow-hidden relative">
+            <div className="absolute top-0 right-0 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-fuchsia-500/10 rounded-full blur-2xl"></div>
+            <div className="relative z-10">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-14 h-14 bg-gradient-to-br from-violet-500 to-purple-500 rounded-xl flex items-center justify-center">
+                  <Code className="w-7 h-7 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-3xl md:text-4xl font-bold">Canvas Studio IDE</h2>
+                  <p className="text-neural-300">Full Online Development Environment — 17 templates • 6 preview modes</p>
+                </div>
+              </div>
+              <p className="text-lg text-neural-300 mb-8 max-w-2xl">
+                Unlike the single-prompt Canvas Builder, Canvas Studio gives you a complete development environment with a multi-file code editor, file tree, sandbox runner, live preview, voice input, and 17 starter templates.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <div className="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
+                  <h3 className="font-bold text-white mb-2">🗂️ File Tree</h3>
+                  <p className="text-sm text-neural-400">Create, rename, delete and organize files &amp; folders like VS Code</p>
+                </div>
+                <div className="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
+                  <h3 className="font-bold text-white mb-2">✏️ Code Editor</h3>
+                  <p className="text-sm text-neural-400">Multi-language syntax highlighting for 10+ languages</p>
+                </div>
+                <div className="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
+                  <h3 className="font-bold text-white mb-2">▶️ Sandbox Runner</h3>
+                  <p className="text-sm text-neural-400">Execute code in a secure sandbox with console output</p>
+                </div>
+                <div className="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
+                  <h3 className="font-bold text-white mb-2">🎙️ Voice Input</h3>
+                  <p className="text-sm text-neural-400">Speak instructions and let AI generate code for you</p>
+                </div>
+              </div>
+              <div className="mb-8">
+                <h3 className="font-bold text-white mb-3">17 Starter Templates</h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {[
+                    { cat: 'HTML & Web', items: ['Blank HTML', 'Landing Page', 'Portfolio', 'Blog'], color: 'bg-blue-500/20 border-blue-500/30' },
+                    { cat: 'React', items: ['React App', 'Dashboard', 'E-commerce', 'Tailwind'], color: 'bg-cyan-500/20 border-cyan-500/30' },
+                    { cat: 'Backend', items: ['Node.js API', 'Express', 'Python Flask', 'REST API'], color: 'bg-green-500/20 border-green-500/30' },
+                    { cat: 'Advanced', items: ['Three.js 3D', 'Game Engine', 'Data Viz', 'Vue.js', 'Full-Stack'], color: 'bg-violet-500/20 border-violet-500/30' },
+                  ].map((group, idx) => (
+                    <div key={idx} className={`rounded-xl p-4 border ${group.color}`}>
+                      <p className="text-xs font-bold uppercase tracking-wider text-white/70 mb-2">{group.cat}</p>
+                      <ul className="space-y-1">
+                        {group.items.map((item, i) => (
+                          <li key={i} className="text-sm text-white/80">• {item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="mb-8 bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
+                <h3 className="font-bold text-white mb-3">Canvas Builder vs Canvas Studio</h3>
+                <div className="grid grid-cols-3 gap-4 text-sm">
+                  <div className="text-neural-400">Feature</div><div className="text-center text-purple-300 font-semibold">Builder</div><div className="text-center text-violet-300 font-semibold">Studio</div>
+                  {[
+                    ['Single-prompt generation', '✅', '✅'],
+                    ['Multi-file projects', '—', '✅'],
+                    ['File tree & editor', '—', '✅'],
+                    ['Sandbox code runner', '—', '✅'],
+                    ['17 starter templates', '—', '✅'],
+                    ['Voice input', '—', '✅'],
+                    ['Live preview', '✅', '✅ (6 modes)'],
+                    ['One-click deploy', '✅', '✅'],
+                  ].map(([feat, builder, studio], idx) => (
+                    <>{/* eslint-disable-next-line react/jsx-key */}
+                      <div className="text-white/70 border-t border-white/10 pt-2">{feat}</div>
+                      <div className="text-center border-t border-white/10 pt-2">{builder}</div>
+                      <div className="text-center border-t border-white/10 pt-2">{studio}</div>
+                    </>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Link href="https://studio.onelastai.co" className="btn-primary bg-gradient-to-r from-violet-500 to-purple-500 hover:opacity-90">
+                  Open Canvas Studio
+                  <ArrowRight className="w-5 h-5 ml-2 inline" />
+                </Link>
+                <Link href="/docs/canvas-studio" className="btn-secondary text-white border-white/20 hover:bg-white/10">
+                  Studio Documentation
                 </Link>
               </div>
             </div>

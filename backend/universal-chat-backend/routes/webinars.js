@@ -5,7 +5,7 @@
 
 import express from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { WebinarRegistration } from '../models/WebinarRegistration.js';
+import { prisma } from '../lib/prisma.js';
 
 const router = express.Router();
 
@@ -36,9 +36,10 @@ router.post('/register', async (req, res) => {
     }
 
     // Check for duplicate registration
-    const existing = await WebinarRegistration.findOne({
-      email,
-      webinarId,
+    const existing = await prisma.webinarRegistration.findUnique({
+      where: {
+        webinarId_email: { webinarId, email },
+      },
     });
 
     if (existing) {
@@ -48,30 +49,32 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    const registration = new WebinarRegistration({
-      registrationId: `reg_${Date.now()}_${uuidv4().slice(0, 8)}`,
-      userId,
-      email,
-      name,
-      phone,
-      webinarId,
-      webinarTitle,
-      webinarType: webinarType || 'live-webinar',
-      scheduledDate: new Date(scheduledDate),
-      timezone: timezone || 'UTC',
-      registrationSource,
-      professional,
-      interests,
-      questions,
-      preferences: {
-        receiveReminders: preferences?.receiveReminders ?? true,
-        receiveRecording: preferences?.receiveRecording ?? true,
-        receiveFollowUp: preferences?.receiveFollowUp ?? true,
-      },
-      status: 'registered',
-    });
+    const registrationId = `reg_${Date.now()}_${uuidv4().slice(0, 8)}`;
 
-    await registration.save();
+    const registration = await prisma.webinarRegistration.create({
+      data: {
+        registrationId,
+        userId: userId || null,
+        email,
+        name,
+        phone: phone || null,
+        webinarId,
+        webinarTitle,
+        webinarType: webinarType || 'live-webinar',
+        scheduledDate: new Date(scheduledDate),
+        timezone: timezone || 'UTC',
+        registrationSource: registrationSource || null,
+        professional: professional || undefined,
+        interests: interests || [],
+        questions: questions || null,
+        preferences: {
+          receiveReminders: preferences?.receiveReminders ?? true,
+          receiveRecording: preferences?.receiveRecording ?? true,
+          receiveFollowUp: preferences?.receiveFollowUp ?? true,
+        },
+        status: 'registered',
+      },
+    });
 
     res.json({
       success: true,
@@ -96,11 +99,18 @@ router.get('/registrations/user/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
 
-    const registrations = await WebinarRegistration.find({ userId })
-      .select(
-        'registrationId webinarId webinarTitle scheduledDate status attendance.attended',
-      )
-      .sort({ scheduledDate: -1 });
+    const registrations = await prisma.webinarRegistration.findMany({
+      where: { userId },
+      select: {
+        registrationId: true,
+        webinarId: true,
+        webinarTitle: true,
+        scheduledDate: true,
+        status: true,
+        attended: true,
+      },
+      orderBy: { scheduledDate: 'desc' },
+    });
 
     res.json({ success: true, registrations });
   } catch (error) {
@@ -116,11 +126,18 @@ router.get('/registrations/email/:email', async (req, res) => {
   try {
     const { email } = req.params;
 
-    const registrations = await WebinarRegistration.find({ email })
-      .select(
-        'registrationId webinarId webinarTitle scheduledDate status attendance.attended',
-      )
-      .sort({ scheduledDate: -1 });
+    const registrations = await prisma.webinarRegistration.findMany({
+      where: { email },
+      select: {
+        registrationId: true,
+        webinarId: true,
+        webinarTitle: true,
+        scheduledDate: true,
+        status: true,
+        attended: true,
+      },
+      orderBy: { scheduledDate: 'desc' },
+    });
 
     res.json({ success: true, registrations });
   } catch (error) {
@@ -136,7 +153,9 @@ router.get('/registrations/:registrationId', async (req, res) => {
   try {
     const { registrationId } = req.params;
 
-    const registration = await WebinarRegistration.findOne({ registrationId });
+    const registration = await prisma.webinarRegistration.findUnique({
+      where: { registrationId },
+    });
 
     if (!registration) {
       return res.status(404).json({ error: 'Registration not found' });
@@ -156,7 +175,9 @@ router.post('/registrations/:registrationId/cancel', async (req, res) => {
   try {
     const { registrationId } = req.params;
 
-    const registration = await WebinarRegistration.findOne({ registrationId });
+    const registration = await prisma.webinarRegistration.findUnique({
+      where: { registrationId },
+    });
 
     if (!registration) {
       return res.status(404).json({ error: 'Registration not found' });
@@ -166,9 +187,13 @@ router.post('/registrations/:registrationId/cancel', async (req, res) => {
       return res.status(400).json({ error: 'Cannot cancel this registration' });
     }
 
-    registration.status = 'cancelled';
-    registration.cancelledAt = new Date();
-    await registration.save();
+    await prisma.webinarRegistration.update({
+      where: { registrationId },
+      data: {
+        status: 'cancelled',
+        cancelledAt: new Date(),
+      },
+    });
 
     res.json({
       success: true,
@@ -188,21 +213,26 @@ router.post('/registrations/:registrationId/feedback', async (req, res) => {
     const { registrationId } = req.params;
     const { rating, comment, wouldRecommend, interestedInFollowUp } = req.body;
 
-    const registration = await WebinarRegistration.findOne({ registrationId });
+    const registration = await prisma.webinarRegistration.findUnique({
+      where: { registrationId },
+    });
 
     if (!registration) {
       return res.status(404).json({ error: 'Registration not found' });
     }
 
-    registration.feedback = {
-      rating,
-      comment,
-      wouldRecommend,
-      interestedInFollowUp,
-      submittedAt: new Date(),
-    };
-
-    await registration.save();
+    await prisma.webinarRegistration.update({
+      where: { registrationId },
+      data: {
+        feedback: {
+          rating,
+          comment,
+          wouldRecommend,
+          interestedInFollowUp,
+          submittedAt: new Date().toISOString(),
+        },
+      },
+    });
 
     res.json({
       success: true,
@@ -221,17 +251,22 @@ router.post('/registrations/:registrationId/join', async (req, res) => {
   try {
     const { registrationId } = req.params;
 
-    const registration = await WebinarRegistration.findOne({ registrationId });
+    const registration = await prisma.webinarRegistration.findUnique({
+      where: { registrationId },
+    });
 
     if (!registration) {
       return res.status(404).json({ error: 'Registration not found' });
     }
 
-    registration.attendance.attended = true;
-    registration.attendance.joinedAt = new Date();
-    registration.status = 'attended';
-
-    await registration.save();
+    await prisma.webinarRegistration.update({
+      where: { registrationId },
+      data: {
+        attended: true,
+        joinedAt: new Date(),
+        status: 'attended',
+      },
+    });
 
     res.json({
       success: true,

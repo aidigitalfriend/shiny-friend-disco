@@ -44,6 +44,13 @@ import DataSciencePanel from './components/DataSciencePanel';
 import GeoPanel from './components/GeoPanel';
 import CloudPanel from './components/CloudPanel';
 import AdvancedSecurityPanel from './components/AdvancedSecurityPanel';
+import FinancialPanel from './components/FinancialPanel';
+import ProjectManagementPanel from './components/ProjectManagementPanel';
+import EmailPanel from './components/EmailPanel';
+import SalesCrmPanel from './components/SalesCrmPanel';
+import HrRecruitingPanel from './components/HrRecruitingPanel';
+import LegalCompliancePanel from './components/LegalCompliancePanel';
+import MarketingSeoPanel from './components/MarketingSeoPanel';
 import PanelPreview, { PreviewContent } from './components/PanelPreview';
 import AutoSaveIndicator from './components/AutoSaveIndicator';
 import CollaboratorsBar from './components/CollaboratorsBar';
@@ -76,7 +83,7 @@ import AgentInteractionOverlay, { AgentInteractionHandle } from './components/Ag
 type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 
 type ConversationPhase = 'initial' | 'gathering' | 'confirming' | 'building' | 'editing';
-type ActivePanel = 'workspace' | 'assistant' | 'files' | 'tools' | 'settings' | 'history' | 'templates' | 'deploy' | 'credentials' | 'video' | 'ai' | 'project' | 'build' | 'database' | 'assets' | 'collaboration' | 'code-tools' | 'backend-tools' | 'communication' | 'docker' | 'video-processing' | 'canvas-tools' | 'image-tools' | 'dev-tools' | 'document-parsing' | 'api-tools' | 'web-tools' | 'security' | 'content-markdown' | 'workflow' | 'knowledge-graph' | 'business-growth' | 'advanced-ai' | 'data-science' | 'geo' | 'cloud' | 'advanced-security' | null;
+type ActivePanel = 'workspace' | 'assistant' | 'files' | 'tools' | 'settings' | 'history' | 'templates' | 'deploy' | 'credentials' | 'video' | 'ai' | 'project' | 'build' | 'database' | 'assets' | 'collaboration' | 'code-tools' | 'backend-tools' | 'communication' | 'docker' | 'video-processing' | 'canvas-tools' | 'image-tools' | 'dev-tools' | 'document-parsing' | 'api-tools' | 'web-tools' | 'security' | 'content-markdown' | 'workflow' | 'knowledge-graph' | 'business-growth' | 'advanced-ai' | 'data-science' | 'geo' | 'cloud' | 'advanced-security' | 'financial' | 'project-management' | 'email' | 'sales-crm' | 'hr-recruiting' | 'legal-compliance' | 'marketing-seo' | null;
 
 const App: React.FC = () => {
   const [isOverlayActive, setIsOverlayActive] = useState(true);
@@ -2004,6 +2011,44 @@ const App: React.FC = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
               </button>
 
+              {/* Enterprise Tools Separator */}
+              <div className="w-8 border-t border-gray-700/50 my-1"></div>
+
+              {/* Financial */}
+              <button onClick={() => togglePanel('financial')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'financial' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]' : 'text-gray-500 hover:text-emerald-400 hover:bg-emerald-500/10 border-transparent hover:border-emerald-500/20'}`} title="Financial">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              </button>
+
+              {/* Project Management */}
+              <button onClick={() => togglePanel('project-management')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'project-management' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]' : 'text-gray-500 hover:text-blue-400 hover:bg-blue-500/10 border-transparent hover:border-blue-500/20'}`} title="Project Management">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+              </button>
+
+              {/* Email & Communication */}
+              <button onClick={() => togglePanel('email')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'email' ? 'bg-violet-500/20 text-violet-400 border-violet-500/30 shadow-[0_0_10px_rgba(139,92,246,0.2)]' : 'text-gray-500 hover:text-violet-400 hover:bg-violet-500/10 border-transparent hover:border-violet-500/20'}`} title="Email & Communication">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+              </button>
+
+              {/* Sales & CRM */}
+              <button onClick={() => togglePanel('sales-crm')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'sales-crm' ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.2)]' : 'text-gray-500 hover:text-amber-400 hover:bg-amber-500/10 border-transparent hover:border-amber-500/20'}`} title="Sales & CRM">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+              </button>
+
+              {/* HR & Recruiting */}
+              <button onClick={() => togglePanel('hr-recruiting')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'hr-recruiting' ? 'bg-pink-500/20 text-pink-400 border-pink-500/30 shadow-[0_0_10px_rgba(236,72,153,0.2)]' : 'text-gray-500 hover:text-pink-400 hover:bg-pink-500/10 border-transparent hover:border-pink-500/20'}`} title="HR & Recruiting">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+              </button>
+
+              {/* Legal & Compliance */}
+              <button onClick={() => togglePanel('legal-compliance')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'legal-compliance' ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30 shadow-[0_0_10px_rgba(99,102,241,0.2)]' : 'text-gray-500 hover:text-indigo-400 hover:bg-indigo-500/10 border-transparent hover:border-indigo-500/20'}`} title="Legal & Compliance">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" /></svg>
+              </button>
+
+              {/* Marketing & SEO */}
+              <button onClick={() => togglePanel('marketing-seo')} className={`p-2.5 rounded-lg transition-all w-full flex justify-center border ${activePanel === 'marketing-seo' ? 'bg-rose-500/20 text-rose-400 border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.2)]' : 'text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 border-transparent hover:border-rose-500/20'}`} title="Marketing & SEO">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+              </button>
+
               {/* Dark/Light Mode */}
               <button onClick={() => setIsDarkMode(!isDarkMode)} className="p-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all w-full flex justify-center" title={isDarkMode ? 'Light Mode' : 'Dark Mode'}>
                 {isDarkMode ? (
@@ -3393,6 +3438,29 @@ const App: React.FC = () => {
                 {/* Advanced Security Panel */}
                 {activePanel === 'advanced-security' && (
                   <AdvancedSecurityPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+
+                {/* Enterprise Panels */}
+                {activePanel === 'financial' && (
+                  <FinancialPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+                {activePanel === 'project-management' && (
+                  <ProjectManagementPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+                {activePanel === 'email' && (
+                  <EmailPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+                {activePanel === 'sales-crm' && (
+                  <SalesCrmPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+                {activePanel === 'hr-recruiting' && (
+                  <HrRecruitingPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+                {activePanel === 'legal-compliance' && (
+                  <LegalCompliancePanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
+                )}
+                {activePanel === 'marketing-seo' && (
+                  <MarketingSeoPanel onClose={() => setActivePanel(null)} onRunTool={(msg) => { handleAgentMessage(msg); }} onPreviewContent={setPreviewContent} />
                 )}
                 </>
                 )}

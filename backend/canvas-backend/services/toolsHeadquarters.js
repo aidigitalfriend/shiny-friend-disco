@@ -123,6 +123,29 @@ import { CLOUD_CONTROL_TOOL_DEFINITIONS, executeCloudControlTool, isCloudControl
 // Advanced Security tools
 import { ADVANCED_SECURITY_TOOL_DEFINITIONS, executeAdvancedSecurityTool, isAdvancedSecurityTool } from './advancedSecurityTools.js';
 
+// ── V5 ENTERPRISE TOOL MODULES ──
+
+// Financial tools (invoices, expenses, budgets, reports, tax, currency, payments)
+import { FINANCIAL_TOOL_DEFINITIONS, executeFinancialTool, isFinancialTool } from './financialTools.js';
+
+// Project Management tools (projects, tasks, milestones, gantt, sprints, resources, deadlines)
+import { PROJECT_MGMT_TOOL_DEFINITIONS, executeProjectMgmtTool, isProjectMgmtTool } from './projectMgmtTools.js';
+
+// Email & Communication tools (email draft, templates, newsletters, notifications, SMS, calendar, meetings)
+import { EMAIL_COMM_TOOL_DEFINITIONS, executeEmailCommTool, isEmailCommTool } from './emailCommTools.js';
+
+// Sales & CRM tools (leads, pipeline, deals, customers, sales reports, proposals, contracts)
+import { SALES_CRM_TOOL_DEFINITIONS, executeSalesCrmTool, isSalesCrmTool } from './salesCrmTools.js';
+
+// HR & Recruiting tools (resumes, jobs, interviews, onboarding, payroll, reviews, org charts)
+import { HR_RECRUITING_TOOL_DEFINITIONS, executeHrRecruitingTool, isHrRecruitingTool } from './hrRecruitingTools.js';
+
+// Legal & Compliance tools (contracts, compliance, NDA, terms, privacy, regulatory, IP)
+import { LEGAL_COMPLIANCE_TOOL_DEFINITIONS, executeLegalComplianceTool, isLegalComplianceTool } from './legalComplianceTools.js';
+
+// Marketing & SEO tools (SEO audit, keywords, social, campaigns, A/B tests, brand, content calendar)
+import { MARKETING_SEO_TOOL_DEFINITIONS, executeMarketingSeoTool, isMarketingSeoTool } from './marketingSeoTools.js';
+
 
 // ============================================================================
 // MERGE ALL TOOLS INTO ONE ARRAY
@@ -187,6 +210,15 @@ const _rawTools = [
   ...GEO_LOCATION_TOOL_DEFINITIONS,
   ...CLOUD_CONTROL_TOOL_DEFINITIONS,
   ...ADVANCED_SECURITY_TOOL_DEFINITIONS,
+
+  // ── V5 ENTERPRISE TOOL MODULES ──
+  ...FINANCIAL_TOOL_DEFINITIONS,
+  ...PROJECT_MGMT_TOOL_DEFINITIONS,
+  ...EMAIL_COMM_TOOL_DEFINITIONS,
+  ...SALES_CRM_TOOL_DEFINITIONS,
+  ...HR_RECRUITING_TOOL_DEFINITIONS,
+  ...LEGAL_COMPLIANCE_TOOL_DEFINITIONS,
+  ...MARKETING_SEO_TOOL_DEFINITIONS,
 ];
 
 // Remove duplicates — keep last occurrence (so canvas/specialized tools override core)
@@ -420,6 +452,28 @@ async function _routeToolExecution(toolName, input, ctx) {
     if (isAdvancedSecurityTool(toolName)) {
       return executeAdvancedSecurityTool(toolName, input, ctx);
     }
+    // ── V5 ENTERPRISE TOOL MODULES ──
+    if (isFinancialTool(toolName)) {
+      return executeFinancialTool(toolName, input, ctx);
+    }
+    if (isProjectMgmtTool(toolName)) {
+      return executeProjectMgmtTool(toolName, input, ctx);
+    }
+    if (isEmailCommTool(toolName)) {
+      return executeEmailCommTool(toolName, input, ctx);
+    }
+    if (isSalesCrmTool(toolName)) {
+      return executeSalesCrmTool(toolName, input, ctx);
+    }
+    if (isHrRecruitingTool(toolName)) {
+      return executeHrRecruitingTool(toolName, input, ctx);
+    }
+    if (isLegalComplianceTool(toolName)) {
+      return executeLegalComplianceTool(toolName, input, ctx);
+    }
+    if (isMarketingSeoTool(toolName)) {
+      return executeMarketingSeoTool(toolName, input, ctx);
+    }
     // Canvas tools
     if (CANVAS_TOOL_NAMES.has(toolName)) {
       return executeCanvasTool(toolName, input, ctx);
@@ -552,6 +606,21 @@ export function getToolsByCategory(category) {
       return CLOUD_CONTROL_TOOL_DEFINITIONS;
     case 'advanced_security':
       return ADVANCED_SECURITY_TOOL_DEFINITIONS;
+    // V5 enterprise categories
+    case 'financial':
+      return FINANCIAL_TOOL_DEFINITIONS;
+    case 'project_mgmt':
+      return PROJECT_MGMT_TOOL_DEFINITIONS;
+    case 'email_comm':
+      return EMAIL_COMM_TOOL_DEFINITIONS;
+    case 'sales_crm':
+      return SALES_CRM_TOOL_DEFINITIONS;
+    case 'hr_recruiting':
+      return HR_RECRUITING_TOOL_DEFINITIONS;
+    case 'legal_compliance':
+      return LEGAL_COMPLIANCE_TOOL_DEFINITIONS;
+    case 'marketing_seo':
+      return MARKETING_SEO_TOOL_DEFINITIONS;
     default:
       return [];
   }
@@ -596,6 +665,14 @@ export function getCategories() {
     { name: 'geo_location', count: GEO_LOCATION_TOOL_DEFINITIONS.length, description: 'Geocoding, routing, distance, geofencing' },
     { name: 'cloud_control', count: CLOUD_CONTROL_TOOL_DEFINITIONS.length, description: 'Cloud deploy, scale, logs, secrets, cost' },
     { name: 'advanced_security', count: ADVANCED_SECURITY_TOOL_DEFINITIONS.length, description: 'Vulnerability scan, policy, threat model, incidents' },
+    // V5 enterprise categories
+    { name: 'financial', count: FINANCIAL_TOOL_DEFINITIONS.length, description: 'Invoices, expenses, budgets, reports, tax, payments' },
+    { name: 'project_mgmt', count: PROJECT_MGMT_TOOL_DEFINITIONS.length, description: 'Projects, tasks, milestones, sprints, resources' },
+    { name: 'email_comm', count: EMAIL_COMM_TOOL_DEFINITIONS.length, description: 'Email, templates, newsletters, SMS, calendar' },
+    { name: 'sales_crm', count: SALES_CRM_TOOL_DEFINITIONS.length, description: 'Leads, pipeline, deals, proposals, contracts' },
+    { name: 'hr_recruiting', count: HR_RECRUITING_TOOL_DEFINITIONS.length, description: 'Resumes, jobs, interviews, payroll, reviews' },
+    { name: 'legal_compliance', count: LEGAL_COMPLIANCE_TOOL_DEFINITIONS.length, description: 'Contracts, compliance, NDA, terms, privacy, IP' },
+    { name: 'marketing_seo', count: MARKETING_SEO_TOOL_DEFINITIONS.length, description: 'SEO audit, keywords, social, campaigns, A/B tests' },
   ];
 }
 
@@ -796,6 +873,29 @@ export function getToolsForPanel(panel = 'assistant') {
       ...CORE, ...AI_ML_TOOL_DEFINITIONS, ...CODE_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS, ...API_TOOL_DEFINITIONS,
     ],
 
+    // ── Enterprise ──
+    'financial': [
+      ...CORE, ...FINANCIAL_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+    'project-management': [
+      ...CORE, ...PROJECT_MGMT_TOOL_DEFINITIONS, ...COLLABORATION_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+    'email': [
+      ...CORE, ...EMAIL_COMM_TOOL_DEFINITIONS, ...COMMUNICATION_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+    'sales-crm': [
+      ...CORE, ...SALES_CRM_TOOL_DEFINITIONS, ...ANALYTICS_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+    'hr-recruiting': [
+      ...CORE, ...HR_RECRUITING_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+    'legal-compliance': [
+      ...CORE, ...LEGAL_COMPLIANCE_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+    'marketing-seo': [
+      ...CORE, ...MARKETING_SEO_TOOL_DEFINITIONS, ...ANALYTICS_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
+    ],
+
     // ── Files / Archive ──
     'files': [
       ...CORE, ...FILE_SYSTEM_TOOL_DEFINITIONS, ...ARCHIVE_TOOL_DEFINITIONS, ...CORE_UTILITY_TOOL_DEFINITIONS,
@@ -888,6 +988,15 @@ export {
 
   // UI Interaction tools
   UI_INTERACTION_TOOL_DEFINITIONS,
+
+  // V5 Enterprise tool modules
+  FINANCIAL_TOOL_DEFINITIONS,
+  PROJECT_MGMT_TOOL_DEFINITIONS,
+  EMAIL_COMM_TOOL_DEFINITIONS,
+  SALES_CRM_TOOL_DEFINITIONS,
+  HR_RECRUITING_TOOL_DEFINITIONS,
+  LEGAL_COMPLIANCE_TOOL_DEFINITIONS,
+  MARKETING_SEO_TOOL_DEFINITIONS,
 };
 
 
@@ -920,6 +1029,15 @@ export { executeFileSystemTool, isFileSystemTool } from './fileSystemTools.js';
 // V3 tool module executors (AK 47)
 export { executeDeploymentDockerTool, isDeploymentDockerTool } from './deploymentDockerTools.js';
 export { executeCommunicationTool, isCommunicationTool } from './communicationTools.js';
+
+// V5 Enterprise tool module executors
+export { executeFinancialTool, isFinancialTool } from './financialTools.js';
+export { executeProjectMgmtTool, isProjectMgmtTool } from './projectMgmtTools.js';
+export { executeEmailCommTool, isEmailCommTool } from './emailCommTools.js';
+export { executeSalesCrmTool, isSalesCrmTool } from './salesCrmTools.js';
+export { executeHrRecruitingTool, isHrRecruitingTool } from './hrRecruitingTools.js';
+export { executeLegalComplianceTool, isLegalComplianceTool } from './legalComplianceTools.js';
+export { executeMarketingSeoTool, isMarketingSeoTool } from './marketingSeoTools.js';
 
 
 // ============================================================================

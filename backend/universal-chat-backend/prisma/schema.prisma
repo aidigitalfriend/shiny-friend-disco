@@ -510,6 +510,7 @@ model Transaction {
   
   // Item purchased (JSON)
   item                  Json?             @default("{}")
+  items                 Json?             // Array of items
   
   // Subscription details (JSON)
   subscription          Json?
@@ -523,6 +524,11 @@ model Transaction {
   
   // Payment method (JSON)
   paymentMethod         Json?
+  payment               Json?             // Payment details
+  billing               Json?             // Billing address
+  description           String?
+  invoiceUrl            String?
+  receiptUrl            String?
   
   status                TransactionStatus
   
@@ -1149,29 +1155,42 @@ enum NewsletterSubscriberStatus {
 // ============================================
 
 model JobApplication {
-  id          String            @id @default(cuid())
-  userId      String?
-  name        String
-  email       String
-  phone       String?
-  position    String
-  resumeUrl   String?
-  coverLetter String?
-  linkedinUrl String?
-  portfolioUrl String?
-  status      ApplicationStatus @default(submitted)
-  notes       String?
-  reviewedAt  DateTime?
-  reviewedBy  String?
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  id                String            @id @default(cuid())
+  applicationId     String            @unique
+  applicationNumber Int               @default(autoincrement())
+  userId            String?
+  name              String
+  email             String
+  phone             String?
+  position          String
+  positionId        String?
+  resumeUrl         String?
+  coverLetter       String?
+  linkedinUrl       String?
+  portfolioUrl      String?
+  responses         Json?
+  experience        Json?
+  compensation      Json?
+  availability      Json?
+  source            String?
+  interviews        Json?             @default("[]")
+  status            ApplicationStatus @default(submitted)
+  notes             String?
+  reviewedAt        DateTime?
+  reviewedBy        String?
+  appliedAt         DateTime          @default(now())
+  lastActivityAt    DateTime          @default(now())
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
   // Relations
-  user        User?             @relation(fields: [userId], references: [id])
+  user              User?             @relation(fields: [userId], references: [id])
 
   @@index([userId])
   @@index([status])
   @@index([position])
+  @@index([applicationId])
+  @@index([email])
   @@map("job_applications")
 }
 
@@ -1221,17 +1240,32 @@ enum ConsultationStatus {
 // ============================================
 
 model WebinarRegistration {
-  id         String   @id @default(cuid())
-  userId     String?
-  webinarId  String
-  name       String
-  email      String
-  company    String?
-  jobTitle   String?
-  attended   Boolean  @default(false)
-  joinedAt   DateTime?
-  leftAt     DateTime?
-  createdAt  DateTime @default(now())
+  id                 String   @id @default(cuid())
+  registrationId     String   @unique
+  userId             String?
+  webinarId          String
+  name               String
+  email              String
+  phone              String?
+  company            String?
+  jobTitle           String?
+  webinarTitle       String?
+  webinarType        String?  @default("live-webinar")
+  scheduledDate      DateTime?
+  timezone           String?  @default("UTC")
+  registrationSource String?
+  professional       Json?
+  interests          String[] @default([])
+  questions          String?
+  preferences        Json?    @default("{\"receiveReminders\":true,\"receiveRecording\":true,\"receiveFollowUp\":true}")
+  status             String   @default("registered")
+  attended           Boolean  @default(false)
+  joinedAt           DateTime?
+  leftAt             DateTime?
+  cancelledAt        DateTime?
+  feedback           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   // Relations
   user       User?    @relation(fields: [userId], references: [id])
@@ -1239,6 +1273,7 @@ model WebinarRegistration {
   @@unique([webinarId, email])
   @@index([userId])
   @@index([webinarId])
+  @@index([registrationId])
   @@map("webinar_registrations")
 }
 
@@ -1251,14 +1286,24 @@ model UserFavorites {
   userId      String
   itemType    String   // agent, session, prompt, etc.
   itemId      String
+  itemSlug    String?
+  itemTitle   String?
+  metadata    Json?
+  folder      String?
+  color       String?
+  sortOrder   Int      @default(0)
+  usageCount  Int      @default(0)
+  lastUsed    DateTime?
   notes       String?
   createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   // Relations
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, itemType, itemId])
   @@index([userId])
+  @@index([itemType])
   @@map("user_favorites")
 }
 

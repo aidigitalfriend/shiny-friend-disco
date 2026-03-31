@@ -5,7 +5,7 @@
 
 import express from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { JobApplication } from '../models/JobApplication.js';
+import { prisma } from '../lib/prisma.js';
 import { notifyAdminJobApplication } from '../services/email.js';
 
 const router = express.Router();
@@ -38,9 +38,11 @@ router.post('/applications', async (req, res) => {
     }
 
     // Check for duplicate application
-    const existing = await JobApplication.findOne({
-      'applicant.email': applicant.email,
-      'position.id': position.id,
+    const existing = await prisma.jobApplication.findFirst({
+      where: {
+        email: applicant.email,
+        positionId: position.id,
+      },
     });
 
     if (existing) {
@@ -50,22 +52,27 @@ router.post('/applications', async (req, res) => {
       });
     }
 
-    const application = new JobApplication({
-      applicationId: `app_${Date.now()}_${uuidv4().slice(0, 8)}`,
-      position,
-      applicant,
-      userId,
-      resume,
-      coverLetter,
-      responses,
-      experience,
-      compensation,
-      availability,
-      source,
-      status: 'submitted',
-    });
+    const applicationId = `app_${Date.now()}_${uuidv4().slice(0, 8)}`;
 
-    await application.save();
+    const application = await prisma.jobApplication.create({
+      data: {
+        applicationId,
+        name: `${applicant.firstName} ${applicant.lastName}`,
+        email: applicant.email,
+        phone: applicant.phone || null,
+        position: position.title || position.id,
+        positionId: position.id,
+        userId: userId || null,
+        resumeUrl: resume?.url || null,
+        coverLetter: coverLetter || null,
+        responses: responses || undefined,
+        experience: experience || undefined,
+        compensation: compensation || undefined,
+        availability: availability || undefined,
+        source: source || null,
+        status: 'submitted',
+      },
+    });
 
     // Send admin notification email
     notifyAdminJobApplication({
@@ -100,11 +107,18 @@ router.get('/applications/user/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
 
-    const applications = await JobApplication.find({ userId })
-      .select(
-        'applicationId applicationNumber position status appliedAt lastActivityAt',
-      )
-      .sort({ appliedAt: -1 });
+    const applications = await prisma.jobApplication.findMany({
+      where: { userId },
+      select: {
+        applicationId: true,
+        applicationNumber: true,
+        position: true,
+        status: true,
+        appliedAt: true,
+        lastActivityAt: true,
+      },
+      orderBy: { appliedAt: 'desc' },
+    });
 
     res.json({ success: true, applications });
   } catch (error) {
@@ -120,11 +134,18 @@ router.get('/applications/email/:email', async (req, res) => {
   try {
     const { email } = req.params;
 
-    const applications = await JobApplication.find({ 'applicant.email': email })
-      .select(
-        'applicationId applicationNumber position status appliedAt lastActivityAt',
-      )
-      .sort({ appliedAt: -1 });
+    const applications = await prisma.jobApplication.findMany({
+      where: { email },
+      select: {
+        applicationId: true,
+        applicationNumber: true,
+        position: true,
+        status: true,
+        appliedAt: true,
+        lastActivityAt: true,
+      },
+      orderBy: { appliedAt: 'desc' },
+    });
 
     res.json({ success: true, applications });
   } catch (error) {
@@ -140,10 +161,20 @@ router.get('/applications/:applicationId', async (req, res) => {
   try {
     const { applicationId } = req.params;
 
-    const application = await JobApplication.findOne({ applicationId });
+    const application = await prisma.jobApplication.findUnique({
+      where: { applicationId },
+    });
 
     if (!application) {
       return res.status(404).json({ error: 'Application not found' });
+    }
+
+    // Parse interviews JSON
+    let interviews = [];
+    try {
+      interviews = application.interviews ? JSON.parse(JSON.stringify(application.interviews)) : [];
+    } catch (_) {
+      interviews = [];
     }
 
     // Remove sensitive internal data for applicant view
@@ -151,12 +182,13 @@ router.get('/applications/:applicationId', async (req, res) => {
       applicationId: application.applicationId,
       applicationNumber: application.applicationNumber,
       position: application.position,
-      applicant: application.applicant,
+      name: application.name,
+      email: application.email,
       status: application.status,
       appliedAt: application.appliedAt,
-      interviews: application.interviews?.filter(
-        (i) => i.status === 'scheduled',
-      ),
+      interviews: Array.isArray(interviews)
+        ? interviews.filter((i) => i.status === 'scheduled')
+        : [],
     };
 
     res.json({ success: true, application: safeApplication });
@@ -173,7 +205,9 @@ router.post('/applications/:applicationId/withdraw', async (req, res) => {
   try {
     const { applicationId } = req.params;
 
-    const application = await JobApplication.findOne({ applicationId });
+    const application = await prisma.jobApplication.findUnique({
+      where: { applicationId },
+    });
 
     if (!application) {
       return res.status(404).json({ error: 'Application not found' });
@@ -185,9 +219,13 @@ router.post('/applications/:applicationId/withdraw', async (req, res) => {
         .json({ error: 'Cannot withdraw this application' });
     }
 
-    application.status = 'withdrawn';
-    application.closedAt = new Date();
-    await application.save();
+    await prisma.jobApplication.update({
+      where: { applicationId },
+      data: {
+        status: 'withdrawn',
+        lastActivityAt: new Date(),
+      },
+    });
 
     res.json({
       success: true,

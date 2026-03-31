@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { motion } from 'framer-motion'
 import { ArrowLeft, Layout, Code, Sparkles, Download, Play, Zap, Layers, Palette, Settings, FileCode, Rocket } from 'lucide-react'
 
 export default function CanvasDocsPage() {
@@ -79,17 +80,62 @@ export default function CanvasDocsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Canvas Builder</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
-            Build complete web applications with AI-powered code generation. 
-            Describe what you want, and watch it come to life.
-          </p>
+      <div className="relative bg-gradient-to-br from-purple-600 via-fuchsia-600 to-pink-600 overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="canvas-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#canvas-grid)" />
+          </svg>
         </div>
-      </section>
+        <div className="container mx-auto px-4 py-16 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center"
+          >
+            <Link href="/docs" className="inline-flex items-center gap-2 text-purple-200 hover:text-white mb-6 transition-colors">
+              <ArrowLeft className="w-4 h-4" /> Back to Docs
+            </Link>
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <Palette className="w-10 h-10 text-white" />
+              </div>
+              <h1 className="text-5xl md:text-6xl font-bold text-white">Canvas Builder</h1>
+            </div>
+            <p className="text-xl text-purple-100 max-w-3xl mx-auto mb-8">
+              Build complete web applications with AI-powered code generation.
+              Describe what you want, and watch it come to life.
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
+              {[
+                { label: 'Use Cases', value: '6+' },
+                { label: 'Tech Stack', value: '6' },
+                { label: 'AI Models', value: 'Multi' },
+                { label: 'Export', value: 'Instant' },
+              ].map((stat, i) => (
+                <motion.div
+                  key={stat.label}
+                  whileHover={{ scale: 1.05 }}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 + i * 0.1 }}
+                  className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
+                >
+                  <div className="text-2xl font-bold text-white">{stat.value}</div>
+                  <div className="text-xs text-purple-100">{stat.label}</div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </div>
 
-      <div className="container-custom section-padding">
+      <div className="container mx-auto px-4 py-16">
         {/* Quick Start CTA */}
         <div className="max-w-4xl mx-auto mb-16">
           <div className="bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 rounded-2xl p-8 text-center text-white relative overflow-hidden">

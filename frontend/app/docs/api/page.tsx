@@ -1,4 +1,8 @@
+'use client'
+
 import Link from 'next/link'
+import { motion } from 'framer-motion'
+import { ArrowLeft, BookOpen } from 'lucide-react'
 
 export default function DocsAPI() {
   const apiEndpoints = [
@@ -108,22 +112,30 @@ console.log(result.reply);`
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">API Reference</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto mb-6">
-            Build powerful integrations with our comprehensive REST API. Access real-time agent management, conversation tracking, and webhook capabilities with simple, well-documented endpoints.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="#quick-start" className="bg-white text-brand-600 hover:bg-gray-100 px-6 py-3 rounded-lg font-semibold transition-colors">
-              Quick Start
-            </a>
-            <a href="#authentication" className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
-              View Endpoints
-            </a>
-          </div>
+      <div className="relative bg-gradient-to-br from-orange-600 via-red-600 to-rose-600 overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="api-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1" /></pattern></defs>
+            <rect width="100%" height="100%" fill="url(#api-grid)" />
+          </svg>
         </div>
-      </section>
+        <div className="container mx-auto px-4 py-16 relative z-10">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
+            <Link href="/docs" className="inline-flex items-center gap-2 text-orange-200 hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><BookOpen className="w-10 h-10 text-white" /></div>
+              <h1 className="text-5xl md:text-6xl font-bold text-white">API Reference</h1>
+            </div>
+            <p className="text-xl text-orange-100 max-w-3xl mx-auto mb-8">
+              Build powerful integrations with our comprehensive REST API. Access real-time agent management, conversation tracking, and webhook capabilities.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <a href="#quick-start" className="bg-white text-orange-600 hover:bg-gray-100 px-6 py-3 rounded-lg font-semibold transition-colors">Quick Start</a>
+              <a href="#authentication" className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">View Endpoints</a>
+            </div>
+          </motion.div>
+        </div>
+      </div>
 
       {/* Main Content */}
       <div className="container-custom section-padding">

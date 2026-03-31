@@ -217,7 +217,7 @@ router.get('/:agentId', requireAuth, async (req, res) => {
         timestamp: timeAgo,
         type: 'conversation',
         description,
-        user: sessionUser.username || sessionUser.email || 'You',
+        user: 'You',
       };
     });
 
@@ -291,38 +291,34 @@ router.get('/overview', requireAuth, async (req, res) => {
     const userId = req.userId;
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-    // Aggregate conversations across all agents for this user
-    const conversations = await prisma.conversation.findMany({
+    // Aggregate sessions across all agents for this user
+    const sessions = await prisma.chatSession.findMany({
       where: { userId, createdAt: { gte: thirtyDaysAgo } },
       select: {
         agentId: true,
         createdAt: true,
-        responseTime: true,
-        satisfaction: true,
+        stats: true,
         messages: { select: { role: true } },
       },
     });
 
     // Group by agent
     const agentStats = {};
-    for (const conv of conversations) {
-      const aid = conv.agentId || 'default';
+    for (const session of sessions) {
+      const aid = session.agentId || 'default';
       if (!agentStats[aid]) {
-        agentStats[aid] = { total: 0, responseTimes: [], satisfactions: [], messages: 0 };
+        agentStats[aid] = { total: 0, responseTimes: [], messages: 0 };
       }
       agentStats[aid].total += 1;
-      if (conv.responseTime) agentStats[aid].responseTimes.push(conv.responseTime);
-      if (conv.satisfaction) agentStats[aid].satisfactions.push(conv.satisfaction);
-      agentStats[aid].messages += (conv.messages?.length || 0);
+      const durationMs = session.stats?.durationMs;
+      if (durationMs) agentStats[aid].responseTimes.push(durationMs / 1000);
+      agentStats[aid].messages += (session.messages?.length || 0);
     }
 
     const agents = Object.entries(agentStats).map(([agentId, stats]) => {
       const meta = resolveAgent(agentId);
       const avgResponse = stats.responseTimes.length
         ? (stats.responseTimes.reduce((a, b) => a + b, 0) / stats.responseTimes.length).toFixed(1)
-        : '—';
-      const avgSatisfaction = stats.satisfactions.length
-        ? (stats.satisfactions.reduce((a, b) => a + b, 0) / stats.satisfactions.length).toFixed(1)
         : '—';
       return {
         agentId,
@@ -331,28 +327,23 @@ router.get('/overview', requireAuth, async (req, res) => {
         avatar: meta.avatar,
         conversations: stats.total,
         avgResponseTime: avgResponse !== '—' ? `${avgResponse}s` : '—',
-        satisfaction: avgSatisfaction !== '—' ? `${avgSatisfaction}/5` : '—',
+        satisfaction: '—',
         messages: stats.messages,
       };
     });
 
     // Global aggregates
-    const allResponseTimes = conversations
-      .filter(c => c.responseTime)
-      .map(c => c.responseTime);
-    const allSatisfactions = conversations
-      .filter(c => c.satisfaction)
-      .map(c => c.satisfaction);
+    const allResponseTimes = sessions
+      .filter(s => s.stats?.durationMs)
+      .map(s => s.stats.durationMs / 1000);
 
     const overview = {
-      totalConversations: conversations.length,
+      totalConversations: sessions.length,
       totalAgents: Object.keys(agentStats).length,
       avgResponseTime: allResponseTimes.length
         ? `${(allResponseTimes.reduce((a, b) => a + b, 0) / allResponseTimes.length).toFixed(1)}s`
         : '—',
-      avgSatisfaction: allSatisfactions.length
-        ? `${(allSatisfactions.reduce((a, b) => a + b, 0) / allSatisfactions.length).toFixed(1)}/5`
-        : '—',
+      avgSatisfaction: '—',
       agents,
       dataRefreshed: new Date().toISOString(),
     };

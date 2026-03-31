@@ -1910,4 +1910,87 @@ router.post('/resend-verification', async (req, res) => {
   }
 });
 
+// =====================================================
+// DELETE ACCOUNT (Google Play Store requirement)
+// =====================================================
+
+router.delete('/account', async (req, res) => {
+  try {
+    const sessionId = resolveSessionId(req);
+    if (!sessionId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const user = await prisma.user.findFirst({ where: { sessionId } });
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Invalid session' });
+    }
+
+    // Verify password confirmation (require password for security)
+    const { password, confirmation } = req.body || {};
+    if (confirmation !== 'DELETE MY ACCOUNT') {
+      return res.status(400).json({
+        success: false,
+        message: 'Please type "DELETE MY ACCOUNT" to confirm',
+      });
+    }
+
+    // For password-based accounts, verify password
+    if (user.authMethod === 'password' && user.password) {
+      if (!password) {
+        return res.status(400).json({ success: false, message: 'Password is required' });
+      }
+      const isValid = await bcrypt.compare(password, user.password);
+      if (!isValid) {
+        return res.status(403).json({ success: false, message: 'Incorrect password' });
+      }
+    }
+
+    const userId = user.id;
+    const userEmail = user.email;
+
+    console.log(`[Account Deletion] Starting deletion for user ${userId} (${userEmail})`);
+
+    // Delete user — Prisma cascades handle all related records
+    // (PushSubscription, UserSecurity, AgentSubscription, AgentPersonalization,
+    //  AgentMemory, ChatSession, ChatFeedback, ChatSettings, Transaction,
+    //  UserFavorites, CanvasProject, CanvasBuildProject, CanvasDeployCredential,
+    //  CanvasAsset, AppHostingPlan, AppUsageRecord, UserMemoryProfile, UserPreferences)
+    await prisma.user.delete({ where: { id: userId } });
+
+    console.log(`[Account Deletion] User ${userId} (${userEmail}) deleted successfully`);
+
+    // Clear session cookies
+    clearSessionCookies(res, req);
+
+    res.json({
+      success: true,
+      message: 'Your account and all associated data have been permanently deleted.',
+    });
+  } catch (error) {
+    console.error('[Account Deletion] Error:', error);
+    res.status(500).json({ success: false, message: 'Failed to delete account. Please contact support.' });
+  }
+});
+
+// GET endpoint for account deletion page (Google Play data safety URL)
+router.get('/account/delete-info', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Account deletion is available',
+    instructions: 'To delete your account, log in and visit /account/delete, or send a DELETE request to /api/auth/account with your session cookie and confirmation.',
+    deletionScope: [
+      'User profile and credentials',
+      'Chat sessions and messages',
+      'Agent subscriptions and personalizations',
+      'Canvas projects and assets',
+      'Transaction history',
+      'Favorites and preferences',
+      'Push notification subscriptions',
+    ],
+    timeframe: 'Immediate — all data is deleted upon confirmation',
+    contact: 'support@onelastai.co',
+  });
+});
+
 export default router;

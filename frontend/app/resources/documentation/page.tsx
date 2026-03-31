@@ -299,6 +299,213 @@ export default function DocumentationPage() {
           </div>
         </div>
       )
+    },
+    'canvas-builder': {
+      title: 'Canvas Builder',
+      icon: '🎨',
+      content: (
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-2xl font-bold text-neural-900 mb-3">Canvas Builder</h3>
+            <p className="text-neural-600 leading-relaxed">
+              Canvas is the AI-powered app generator on One Last AI. Describe what you want to build in plain text and Canvas generates a fully functional web application — complete with HTML, CSS, JavaScript, and React components — in seconds.
+            </p>
+          </div>
+
+          <div className="bg-gradient-to-r from-purple-500 to-fuchsia-600 p-6 rounded-xl text-white">
+            <div className="flex items-center gap-4">
+              <span className="text-5xl">🎨</span>
+              <div>
+                <h4 className="text-xl font-bold">AI-Powered App Generation</h4>
+                <p className="text-white/90 mt-1">201 built-in tools • 8 AI models • Live preview • One-click deploy</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-xl font-bold text-neural-900 mb-3">Key Features</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {[
+                { title: 'Text-to-App Generation', desc: 'Describe your app in natural language and get working code instantly' },
+                { title: 'Live Preview', desc: 'See your app running in real-time as it generates — desktop, tablet & mobile views' },
+                { title: '8 AI Models', desc: 'GPT-4o, Claude 3.5 Sonnet, Gemini 2.0, DeepSeek R1, Llama 3.3, and more' },
+                { title: 'One-Click Deploy', desc: 'Publish your generated app to a live URL instantly from Canvas' },
+                { title: '201 Built-in Tools', desc: 'Code formatters, color pickers, image generation, data visualization, and more' },
+                { title: 'Version History', desc: 'Track every iteration, compare versions, and roll back to any previous state' },
+                { title: 'Code Export', desc: 'Download clean production-ready HTML/CSS/JS or React code' },
+                { title: 'Responsive Design', desc: 'Generated apps are mobile-friendly with responsive layouts by default' },
+              ].map((feature, idx) => (
+                <div key={idx} className="bg-neural-50 p-4 rounded-xl border border-neural-100">
+                  <p className="font-semibold text-neural-900 mb-1">{feature.title}</p>
+                  <p className="text-neural-600 text-sm">{feature.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-xl font-bold text-neural-900 mb-3">How It Works</h4>
+            <ol className="space-y-3 list-decimal list-inside text-neural-600">
+              <li><strong className="text-neural-900">Describe</strong> — Type what you want to build in the chat prompt</li>
+              <li><strong className="text-neural-900">Generate</strong> — Canvas AI creates fully functional code in seconds</li>
+              <li><strong className="text-neural-900">Preview</strong> — See the live result in desktop, tablet or mobile view</li>
+              <li><strong className="text-neural-900">Iterate</strong> — Request changes, add features, or refine the design</li>
+              <li><strong className="text-neural-900">Deploy</strong> — Publish to a live URL or download the source code</li>
+            </ol>
+          </div>
+
+          <div>
+            <h4 className="text-xl font-bold text-neural-900 mb-3">What You Can Build</h4>
+            <div className="flex flex-wrap gap-2">
+              {['Landing Pages', 'Dashboards', 'Portfolios', 'E-commerce Stores', 'Games', 'Calculators', 'Data Visualizations', 'Interactive Forms', 'Blogs', 'Chat UIs', 'Animations', 'API Integrations'].map((item, idx) => (
+                <span key={idx} className="px-3 py-1.5 bg-purple-50 text-purple-700 rounded-full text-sm font-medium border border-purple-200">{item}</span>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-xl font-bold text-neural-900 mb-3">API Endpoint</h4>
+            <div className="bg-gray-900 p-4 rounded-xl font-mono text-sm text-green-400 overflow-x-auto">
+              <pre>{`POST /api/canvas/generate
+{
+  "prompt": "Build a weather dashboard with charts",
+  "model": "gpt-4o",
+  "framework": "react"
+}`}</pre>
+            </div>
+          </div>
+
+          <Link href="https://build.onelastai.co" className="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-700 hover:to-fuchsia-700 text-white rounded-xl font-semibold transition shadow-lg shadow-purple-500/25">
+            Open Canvas Builder
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </Link>
+        </div>
+      )
+    },
+    'canvas-studio': {
+      title: 'Canvas Studio IDE',
+      icon: '🖥️',
+      content: (
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-2xl font-bold text-neural-900 mb-3">Canvas Studio IDE</h3>
+            <p className="text-neural-600 leading-relaxed">
+              Canvas Studio is the full-featured online IDE on One Last AI. Unlike the single-prompt Canvas Builder, Canvas Studio gives you a complete development environment with a multi-file editor, file tree, terminal, live preview, and 17 starter templates — all powered by AI.
+            </p>
+          </div>
+
+          <div className="bg-gradient-to-r from-violet-500 to-purple-600 p-6 rounded-xl text-white">
+            <div className="flex items-center gap-4">
+              <span className="text-5xl">🖥️</span>
+              <div>
+                <h4 className="text-xl font-bold">Full Online IDE</h4>
+                <p className="text-white/90 mt-1">17 templates • Multi-file editor • Sandbox runner • 6 preview modes</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-xl font-bold text-neural-900 mb-3">IDE Features</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {[
+                { title: 'Multi-Language Code Editor', desc: 'Syntax highlighting for HTML, CSS, JS, TypeScript, Python, React, Vue, and more' },
+                { title: 'File Tree Manager', desc: 'Create, rename, delete, and organize files and folders — just like VS Code' },
+                { title: 'Sandbox Code Runner', desc: 'Execute code in a secure sandbox environment with console output' },
+                { title: 'Live Preview Modes', desc: '6 preview modes: Desktop, Tablet, Mobile, Split, Fullscreen, and Side-by-Side' },
+                { title: 'Multi-AI Model Support', desc: 'Switch between GPT-4o, Claude 3.5, Gemini 2.0, DeepSeek, Llama 3.3 and more' },
+                { title: 'Voice Input', desc: 'Speak your instructions and let AI generate or modify code for you' },
+                { title: 'Video Editor', desc: 'Built-in video editing capabilities powered by AI' },
+                { title: 'One-Click Deploy', desc: 'Publish your project to a live URL directly from the IDE' },
+              ].map((feature, idx) => (
+                <div key={idx} className="bg-neural-50 p-4 rounded-xl border border-neural-100">
+                  <p className="font-semibold text-neural-900 mb-1">{feature.title}</p>
+                  <p className="text-neural-600 text-sm">{feature.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-xl font-bold text-neural-900 mb-3">17 Starter Templates</h4>
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm font-semibold text-neural-500 uppercase tracking-wider mb-2">HTML & Web</p>
+                <div className="flex flex-wrap gap-2">
+                  {['Blank HTML', 'Landing Page', 'Portfolio', 'Blog'].map((t, i) => (
+                    <span key={i} className="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full text-sm border border-blue-200">{t}</span>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-neural-500 uppercase tracking-wider mb-2">React & Frontend</p>
+                <div className="flex flex-wrap gap-2">
+                  {['React App', 'React Dashboard', 'React E-commerce', 'React + Tailwind'].map((t, i) => (
+                    <span key={i} className="px-3 py-1.5 bg-cyan-50 text-cyan-700 rounded-full text-sm border border-cyan-200">{t}</span>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-neural-500 uppercase tracking-wider mb-2">Backend & API</p>
+                <div className="flex flex-wrap gap-2">
+                  {['Node.js API', 'Express Server', 'Python Flask', 'REST API'].map((t, i) => (
+                    <span key={i} className="px-3 py-1.5 bg-green-50 text-green-700 rounded-full text-sm border border-green-200">{t}</span>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-neural-500 uppercase tracking-wider mb-2">Advanced</p>
+                <div className="flex flex-wrap gap-2">
+                  {['Three.js 3D', 'Game Engine', 'Data Visualization', 'Full-Stack App', 'Vue.js App'].map((t, i) => (
+                    <span key={i} className="px-3 py-1.5 bg-violet-50 text-violet-700 rounded-full text-sm border border-violet-200">{t}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-xl font-bold text-neural-900 mb-3">Canvas Builder vs Canvas Studio</h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-neural-200">
+                    <th className="text-left py-3 px-4 text-neural-900">Feature</th>
+                    <th className="text-center py-3 px-4 text-purple-600">Canvas Builder</th>
+                    <th className="text-center py-3 px-4 text-violet-600">Canvas Studio</th>
+                  </tr>
+                </thead>
+                <tbody className="text-neural-600">
+                  <tr className="border-b border-neural-100"><td className="py-2 px-4">Single-prompt generation</td><td className="text-center">✅</td><td className="text-center">✅</td></tr>
+                  <tr className="border-b border-neural-100"><td className="py-2 px-4">Multi-file projects</td><td className="text-center">—</td><td className="text-center">✅</td></tr>
+                  <tr className="border-b border-neural-100"><td className="py-2 px-4">File tree & editor</td><td className="text-center">—</td><td className="text-center">✅</td></tr>
+                  <tr className="border-b border-neural-100"><td className="py-2 px-4">Sandbox code runner</td><td className="text-center">—</td><td className="text-center">✅</td></tr>
+                  <tr className="border-b border-neural-100"><td className="py-2 px-4">17 starter templates</td><td className="text-center">—</td><td className="text-center">✅</td></tr>
+                  <tr className="border-b border-neural-100"><td className="py-2 px-4">Live preview</td><td className="text-center">✅</td><td className="text-center">✅ (6 modes)</td></tr>
+                  <tr className="border-b border-neural-100"><td className="py-2 px-4">One-click deploy</td><td className="text-center">✅</td><td className="text-center">✅</td></tr>
+                  <tr><td className="py-2 px-4">Voice input</td><td className="text-center">—</td><td className="text-center">✅</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link href="https://studio.onelastai.co" className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white rounded-xl font-semibold transition shadow-lg shadow-violet-500/25">
+              Open Canvas Studio
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </Link>
+            <Link href="https://build.onelastai.co" className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-neural-200 text-neural-700 rounded-xl font-semibold hover:bg-neural-50 transition">
+              Open Canvas Builder
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </Link>
+          </div>
+        </div>
+      )
     }
   }
 
@@ -441,6 +648,8 @@ export default function DocumentationPage() {
                   { id: 'authentication', label: 'Authentication', icon: '🔐' },
                   { id: 'integration-guide', label: 'Integration Guide', icon: '🔗' },
                   { id: 'webhook-troubleshooting', label: 'Troubleshooting', icon: '📡' },
+                  { id: 'canvas-builder', label: 'Canvas Builder', icon: '🎨' },
+                  { id: 'canvas-studio', label: 'Canvas Studio IDE', icon: '🖥️' },
                 ].map((item) => (
                   <button
                     key={item.id}

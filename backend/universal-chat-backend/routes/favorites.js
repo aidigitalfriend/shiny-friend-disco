@@ -4,7 +4,7 @@
  */
 
 import express from 'express';
-import { UserFavorites } from '../models/UserFavorites.js';
+import { prisma } from '../lib/prisma.js';
 
 const router = express.Router();
 
@@ -29,32 +29,37 @@ router.post('/', async (req, res) => {
     }
 
     // Check if already favorited
-    const existing = await UserFavorites.findOne({ userId, type, itemId });
+    const existing = await prisma.userFavorites.findUnique({
+      where: {
+        userId_itemType_itemId: { userId, itemType: type, itemId },
+      },
+    });
+
     if (existing) {
       return res.status(400).json({
         error: 'Already in favorites',
-        favoriteId: existing._id,
+        favoriteId: existing.id,
       });
     }
 
-    const favorite = new UserFavorites({
-      userId,
-      type,
-      itemId,
-      itemSlug,
-      itemTitle,
-      metadata,
-      folder,
-      notes,
+    const favorite = await prisma.userFavorites.create({
+      data: {
+        userId,
+        itemType: type,
+        itemId,
+        itemSlug: itemSlug || null,
+        itemTitle: itemTitle || null,
+        metadata: metadata || undefined,
+        folder: folder || null,
+        notes: notes || null,
+      },
     });
-
-    await favorite.save();
 
     res.json({
       success: true,
       favorite: {
-        id: favorite._id,
-        type: favorite.type,
+        id: favorite.id,
+        type: favorite.itemType,
         itemId: favorite.itemId,
         itemTitle: favorite.itemTitle,
       },
@@ -74,18 +79,20 @@ router.get('/user/:userId', async (req, res) => {
     const { userId } = req.params;
     const { type, folder } = req.query;
 
-    const filter = { userId };
-    if (type) filter.type = type;
-    if (folder) filter.folder = folder;
+    const where = { userId };
+    if (type) where.itemType = type;
+    if (folder) where.folder = folder;
 
-    const favorites = await UserFavorites.find(filter).sort({
-      favoritedAt: -1,
+    const favorites = await prisma.userFavorites.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
     });
 
     // Group by type for easier frontend use
     const grouped = favorites.reduce((acc, fav) => {
-      if (!acc[fav.type]) acc[fav.type] = [];
-      acc[fav.type].push(fav);
+      const key = fav.itemType;
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(fav);
       return acc;
     }, {});
 
@@ -108,7 +115,11 @@ router.get('/check/:userId/:type/:itemId', async (req, res) => {
   try {
     const { userId, type, itemId } = req.params;
 
-    const favorite = await UserFavorites.findOne({ userId, type, itemId });
+    const favorite = await prisma.userFavorites.findUnique({
+      where: {
+        userId_itemType_itemId: { userId, itemType: type, itemId },
+      },
+    });
 
     res.json({
       success: true,
@@ -129,18 +140,24 @@ router.patch('/:favoriteId', async (req, res) => {
     const { favoriteId } = req.params;
     const { notes, folder, color, sortOrder } = req.body;
 
-    const favorite = await UserFavorites.findById(favoriteId);
+    const existing = await prisma.userFavorites.findUnique({
+      where: { id: favoriteId },
+    });
 
-    if (!favorite) {
+    if (!existing) {
       return res.status(404).json({ error: 'Favorite not found' });
     }
 
-    if (notes !== undefined) favorite.notes = notes;
-    if (folder !== undefined) favorite.folder = folder;
-    if (color !== undefined) favorite.color = color;
-    if (sortOrder !== undefined) favorite.sortOrder = sortOrder;
+    const updateData = {};
+    if (notes !== undefined) updateData.notes = notes;
+    if (folder !== undefined) updateData.folder = folder;
+    if (color !== undefined) updateData.color = color;
+    if (sortOrder !== undefined) updateData.sortOrder = sortOrder;
 
-    await favorite.save();
+    const favorite = await prisma.userFavorites.update({
+      where: { id: favoriteId },
+      data: updateData,
+    });
 
     res.json({
       success: true,
@@ -160,11 +177,19 @@ router.delete('/:userId/:type/:itemId', async (req, res) => {
   try {
     const { userId, type, itemId } = req.params;
 
-    const result = await UserFavorites.deleteOne({ userId, type, itemId });
+    const existing = await prisma.userFavorites.findUnique({
+      where: {
+        userId_itemType_itemId: { userId, itemType: type, itemId },
+      },
+    });
 
-    if (result.deletedCount === 0) {
+    if (!existing) {
       return res.status(404).json({ error: 'Favorite not found' });
     }
+
+    await prisma.userFavorites.delete({
+      where: { id: existing.id },
+    });
 
     res.json({
       success: true,
@@ -183,15 +208,21 @@ router.post('/:favoriteId/use', async (req, res) => {
   try {
     const { favoriteId } = req.params;
 
-    const favorite = await UserFavorites.findById(favoriteId);
+    const existing = await prisma.userFavorites.findUnique({
+      where: { id: favoriteId },
+    });
 
-    if (!favorite) {
+    if (!existing) {
       return res.status(404).json({ error: 'Favorite not found' });
     }
 
-    favorite.usageCount += 1;
-    favorite.lastUsed = new Date();
-    await favorite.save();
+    await prisma.userFavorites.update({
+      where: { id: favoriteId },
+      data: {
+        usageCount: { increment: 1 },
+        lastUsed: new Date(),
+      },
+    });
 
     res.json({ success: true });
   } catch (error) {
@@ -207,10 +238,16 @@ router.get('/folders/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
 
-    const folders = await UserFavorites.distinct('folder', {
-      userId,
-      folder: { $exists: true, $ne: null },
+    const results = await prisma.userFavorites.findMany({
+      where: {
+        userId,
+        folder: { not: null },
+      },
+      select: { folder: true },
+      distinct: ['folder'],
     });
+
+    const folders = results.map(r => r.folder);
 
     res.json({
       success: true,

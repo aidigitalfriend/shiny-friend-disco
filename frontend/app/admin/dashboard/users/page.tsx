@@ -18,6 +18,15 @@ import {
   UserCog,
   Activity,
 } from 'lucide-react';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
+
+const COLORS = ['#ef4444', '#f59e0b', '#3b82f6', '#22c55e', '#8b5cf6'];
 
 const API_BASE = '/api/admin/dashboard';
 
@@ -29,11 +38,9 @@ interface UserItem {
   createdAt: string;
   updatedAt: string;
   lastLoginAt: string | null;
-  loginCount: number;
+  loginAttempts: number;
   isActive: boolean;
-  profileImage: string | null;
-  subscriptionTier: string | null;
-  subscriptionStatus: string | null;
+  image: string | null;
 }
 
 interface Pagination {
@@ -70,6 +77,7 @@ export default function UsersPage() {
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
   const [userDetail, setUserDetail] = useState<any>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(true);
 
   const fetchUsers = useCallback(
     async (page = 1) => {
@@ -150,6 +158,21 @@ export default function UsersPage() {
     fetchUsers();
   }, [fetchUsers]);
 
+  useEffect(() => {
+    if (!autoRefresh) return;
+    const timer = setInterval(() => fetchUsers(pagination.page), 30000);
+    return () => clearInterval(timer);
+  }, [autoRefresh, pagination.page, fetchUsers]);
+
+  // Compute role distribution from current page
+  const roleDistribution = users.reduce((acc: Record<string, number>, u) => {
+    acc[u.role] = (acc[u.role] || 0) + 1;
+    return acc;
+  }, {});
+  const roleChartData = Object.entries(roleDistribution)
+    .map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value);
+
   return (
     <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
       <div className="flex items-center justify-between">
@@ -159,20 +182,32 @@ export default function UsersPage() {
             Manage users, roles, and account status
           </p>
         </div>
-        <button
-          onClick={() => fetchUsers()}
-          disabled={loading}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-white/5 text-gray-400 hover:text-white border border-white/[0.06] transition-colors"
-        >
-          <RefreshCw
-            className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
-          />
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setAutoRefresh(!autoRefresh)}
+            className={`px-2 py-1.5 rounded-lg text-xs transition-colors ${
+              autoRefresh
+                ? 'bg-green-500/10 text-green-400 border border-green-500/20'
+                : 'bg-white/[0.03] text-gray-400 border border-white/[0.06]'
+            }`}
+          >
+            {autoRefresh ? '● Live (30s)' : '○ Paused'}
+          </button>
+          <button
+            onClick={() => fetchUsers()}
+            disabled={loading}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-white/5 text-gray-400 hover:text-white border border-white/[0.06] transition-colors"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
+            />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
         <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-4">
           <p className="text-xs text-gray-500">Total Users</p>
           <p className="text-2xl font-bold text-white mt-1">
@@ -180,22 +215,50 @@ export default function UsersPage() {
           </p>
         </div>
         <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-4">
-          <p className="text-xs text-gray-500">Admins</p>
-          <p className="text-2xl font-bold text-red-400 mt-1">
-            {users.filter((u) => u.role === 'admin').length}
+          <p className="text-xs text-gray-500">On This Page</p>
+          <p className="text-2xl font-bold text-cyan-400 mt-1">
+            {users.length}
           </p>
+          <p className="text-[10px] text-gray-600 mt-0.5">of {pagination.total}</p>
         </div>
         <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-4">
-          <p className="text-xs text-gray-500">Active</p>
+          <p className="text-xs text-gray-500">Active (page)</p>
           <p className="text-2xl font-bold text-green-400 mt-1">
+            {users.filter((u) => u.isActive).length}
+          </p>
+          <p className="text-[10px] text-gray-600 mt-0.5">{users.filter((u) => !u.isActive).length} banned</p>
+        </div>
+        <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-4">
+          <p className="text-xs text-gray-500">Subscribers (page)</p>
+          <p className="text-2xl font-bold text-violet-400 mt-1">
             {users.filter((u) => u.isActive).length}
           </p>
         </div>
         <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-4">
-          <p className="text-xs text-gray-500">Subscribers</p>
-          <p className="text-2xl font-bold text-violet-400 mt-1">
-            {users.filter((u) => u.subscriptionStatus === 'active').length}
-          </p>
+          <p className="text-xs text-gray-500 mb-1">Role Distribution</p>
+          {roleChartData.length > 0 && (
+            <ResponsiveContainer width="100%" height={70}>
+              <PieChart>
+                <Pie
+                  data={roleChartData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={18}
+                  outerRadius={30}
+                  dataKey="value"
+                  stroke="none"
+                >
+                  {roleChartData.map((_, i) => (
+                    <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 11 }}
+                  itemStyle={{ color: '#e5e7eb' }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </div>
 
@@ -267,9 +330,9 @@ export default function UsersPage() {
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          {u.profileImage ? (
+                          {u.image ? (
                             <img
-                              src={u.profileImage}
+                              src={u.image}
                               alt=""
                               className="w-7 h-7 rounded-full object-cover"
                             />
@@ -295,13 +358,10 @@ export default function UsersPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-gray-400 capitalize">
-                        {u.subscriptionTier || 'Free'}
-                        {u.subscriptionStatus === 'active' && (
-                          <CheckCircle className="w-3 h-3 text-green-400 inline ml-1" />
-                        )}
+                        {u.role}
                       </td>
                       <td className="px-4 py-3 text-gray-300 text-center">
-                        {u.loginCount}
+                        {u.loginAttempts}
                       </td>
                       <td className="px-4 py-3 text-gray-500">
                         {u.lastLoginAt
@@ -431,9 +491,9 @@ export default function UsersPage() {
                       ['Role', userDetail.user?.role],
                       [
                         'Subscription',
-                        `${userDetail.user?.subscriptionTier || 'Free'} (${userDetail.user?.subscriptionStatus || 'none'})`,
+                        'N/A',
                       ],
-                      ['Logins', String(userDetail.user?.loginCount)],
+                      ['Login Attempts', String(userDetail.user?.loginAttempts || 0)],
                       [
                         'Last Login',
                         userDetail.user?.lastLoginAt

@@ -3,7 +3,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   appId: 'co.onelastai.app',
   appName: 'One Last AI',
-  webDir: '.next/standalone',
+  webDir: 'dist',
   bundledWebRuntime: false,
   server: {
     url: 'https://onelastai.co',

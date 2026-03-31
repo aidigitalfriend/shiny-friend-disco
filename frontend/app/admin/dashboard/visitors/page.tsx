@@ -18,6 +18,15 @@ import {
   ExternalLink,
   User,
 } from 'lucide-react';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
+
+const COLORS = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
 
 const API_BASE = '/api/admin/dashboard';
 
@@ -100,6 +109,7 @@ export default function VisitorsPage() {
   const [activeFilter, setActiveFilter] = useState('');
   const [selectedVisitor, setSelectedVisitor] = useState<Visitor | null>(null);
   const [visitorDetail, setVisitorDetail] = useState<any>(null);
+  const [autoRefresh, setAutoRefresh] = useState(true);
 
   const fetchVisitors = useCallback(
     async (page = 1) => {
@@ -159,6 +169,30 @@ export default function VisitorsPage() {
     else fetchSessions();
   }, [tab, fetchVisitors, fetchSessions]);
 
+  useEffect(() => {
+    if (!autoRefresh) return;
+    const timer = setInterval(() => {
+      if (tab === 'visitors') fetchVisitors(pagination.page);
+      else fetchSessions(pagination.page);
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [autoRefresh, tab, pagination.page, fetchVisitors, fetchSessions]);
+
+  // Compute device distribution from current visitors
+  const deviceDistribution = visitors.reduce((acc: Record<string, number>, v) => {
+    const key = v.device || 'unknown';
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+  const deviceChartData = Object.entries(deviceDistribution)
+    .map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value);
+
+  // Compute active vs gone
+  const activeCount = visitors.filter(v => v.isActive).length;
+  const goneCount = visitors.length - activeCount;
+  const registeredCount = visitors.filter(v => v.isRegistered).length;
+
   return (
     <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
       {/* Header */}
@@ -169,18 +203,30 @@ export default function VisitorsPage() {
             Track every visitor, device, IP, and session in real-time
           </p>
         </div>
-        <button
-          onClick={() =>
-            tab === 'visitors' ? fetchVisitors() : fetchSessions()
-          }
-          disabled={loading}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-white/5 text-gray-400 hover:text-white border border-white/[0.06] transition-colors"
-        >
-          <RefreshCw
-            className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
-          />
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setAutoRefresh(!autoRefresh)}
+            className={`px-2 py-1.5 rounded-lg text-xs transition-colors ${
+              autoRefresh
+                ? 'bg-green-500/10 text-green-400 border border-green-500/20'
+                : 'bg-white/[0.03] text-gray-400 border border-white/[0.06]'
+            }`}
+          >
+            {autoRefresh ? '● Live (30s)' : '○ Paused'}
+          </button>
+          <button
+            onClick={() =>
+              tab === 'visitors' ? fetchVisitors() : fetchSessions()
+            }
+            disabled={loading}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-white/5 text-gray-400 hover:text-white border border-white/[0.06] transition-colors"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
+            />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -208,6 +254,53 @@ export default function VisitorsPage() {
           Sessions
         </button>
       </div>
+
+      {/* Summary Stats & Device Chart */}
+      {tab === 'visitors' && visitors.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-4">
+            <p className="text-[10px] text-gray-500 uppercase tracking-wider">Total (this page)</p>
+            <p className="text-2xl font-bold text-white mt-1">{visitors.length}</p>
+            <p className="text-[10px] text-gray-500 mt-1">{pagination.total.toLocaleString()} total across all pages</p>
+          </div>
+          <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-4">
+            <p className="text-[10px] text-gray-500 uppercase tracking-wider">Active Now</p>
+            <p className="text-2xl font-bold text-green-400 mt-1">{activeCount}</p>
+            <p className="text-[10px] text-gray-500 mt-1">{goneCount} gone</p>
+          </div>
+          <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-4">
+            <p className="text-[10px] text-gray-500 uppercase tracking-wider">Registered</p>
+            <p className="text-2xl font-bold text-violet-400 mt-1">{registeredCount}</p>
+            <p className="text-[10px] text-gray-500 mt-1">{visitors.length - registeredCount} anonymous</p>
+          </div>
+          <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-4">
+            <p className="text-[10px] text-gray-500 uppercase tracking-wider mb-2">Devices</p>
+            {deviceChartData.length > 0 && (
+              <ResponsiveContainer width="100%" height={80}>
+                <PieChart>
+                  <Pie
+                    data={deviceChartData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={20}
+                    outerRadius={35}
+                    dataKey="value"
+                    stroke="none"
+                  >
+                    {deviceChartData.map((_, i) => (
+                      <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 11 }}
+                    itemStyle={{ color: '#e5e7eb' }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="flex items-center gap-3 flex-wrap">

@@ -173,6 +173,7 @@ export default function TrackingAdminPage() {
   const [showHistory, setShowHistory] = useState(false);
   const [notes, setNotes] = useState('');
   const [savingNotes, setSavingNotes] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(true);
 
   const loadDevices = useCallback(async () => {
     try {
@@ -189,9 +190,13 @@ export default function TrackingAdminPage() {
 
   useEffect(() => {
     loadDevices();
-    const interval = setInterval(loadDevices, 30000); // auto-refresh every 30s
-    return () => clearInterval(interval);
   }, [loadDevices]);
+
+  useEffect(() => {
+    if (!autoRefresh) return;
+    const interval = setInterval(loadDevices, 30000);
+    return () => clearInterval(interval);
+  }, [autoRefresh, loadDevices]);
 
   const loadDetail = useCallback(async (id: string) => {
     setDetailLoading(true);
@@ -297,6 +302,16 @@ export default function TrackingAdminPage() {
               {lostCount} LOST
             </span>
           )}
+          <button
+            onClick={() => setAutoRefresh(!autoRefresh)}
+            className={`px-2 py-1.5 rounded text-xs transition-colors ${
+              autoRefresh
+                ? 'bg-green-500/10 text-green-400 border border-green-500/20'
+                : 'bg-white/[0.03] text-gray-400 border border-white/[0.06]'
+            }`}
+          >
+            {autoRefresh ? '● Live (30s)' : '○ Paused'}
+          </button>
           <button
             onClick={() => { setLoading(true); loadDevices(); }}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 rounded text-gray-300 transition-colors"
@@ -425,7 +440,7 @@ export default function TrackingAdminPage() {
                   <Row label="Name" value={detail.deviceName} />
                   <Row label="Model" value={detail.deviceModel} />
                   <Row label="OS" value={`${detail.deviceOS || '—'} ${detail.deviceOSVersion || ''}`} />
-                  <Row label="App Ver" value={detail.appVersion} />
+                  <Row label="App Ver" value={(detail as any).appVersion} />
                   <Row label="Reg. IP" value={detail.registeredIp} />
                   <Row label="Registered" value={new Date(detail.createdAt).toLocaleDateString()} />
                 </div>

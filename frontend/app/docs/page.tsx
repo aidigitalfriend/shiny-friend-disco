@@ -1,60 +1,87 @@
+'use client'
+
 import Link from 'next/link'
-import { BookOpen } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { BookOpen, Bot, Paintbrush, Wrench, Beaker, Database, Code, Link2, Terminal, GraduationCap, LifeBuoy } from 'lucide-react'
 
 export default function Docs() {
   const docSections = [
     {
       title: "Agent Documentation",
-      description: "Learn how to create, configure, and deploy AI agents",
-      icon: "🤖",
+      description: "Learn how to create, configure, and deploy 18 specialized AI agents with unique personalities",
+      icon: <Bot className="w-6 h-6" />,
       href: "/docs/agents",
       topics: ["Getting Started", "Configuration", "API Reference", "Best Practices"],
       color: "from-blue-500 to-cyan-500"
     },
     {
       title: "Canvas Builder",
-      description: "Build complete web applications with AI-powered generation",
-      icon: "🎨",
+      description: "Build complete web applications with AI-powered code generation from natural language",
+      icon: <Paintbrush className="w-6 h-6" />,
       href: "/docs/canvas",
       topics: ["Text to App", "Live Preview", "Export Code", "Components"],
       color: "from-purple-500 to-fuchsia-500"
     },
     {
+      title: "Canvas Studio",
+      description: "Full-featured IDE with 17 templates, multi-language support, sandbox execution, and deployment",
+      icon: <Code className="w-6 h-6" />,
+      href: "/docs/canvas-studio",
+      topics: ["IDE Features", "Templates", "Code Runner", "Deployment"],
+      color: "from-violet-500 to-purple-600"
+    },
+    {
+      title: "Tools & Utilities",
+      description: "389 powerful tools across 46 categories — file ops, image processing, security, AI/ML, and more",
+      icon: <Wrench className="w-6 h-6" />,
+      href: "/docs/tools",
+      topics: ["File System", "Image & Video", "Security", "AI & ML"],
+      color: "from-amber-500 to-orange-500"
+    },
+    {
+      title: "AI Lab",
+      description: "13 cutting-edge AI experiments — battle arena, music generator, voice cloning, neural art, and more",
+      icon: <Beaker className="w-6 h-6" />,
+      href: "/docs/lab",
+      topics: ["Experiments", "Battle Arena", "Voice Cloning", "Neural Art"],
+      color: "from-pink-500 to-rose-500"
+    },
+    {
       title: "Data Generator",
-      description: "Generate realistic test data for your applications",
-      icon: "📊",
+      description: "Generate realistic test data for your applications — users, products, analytics, and more",
+      icon: <Database className="w-6 h-6" />,
       href: "/docs/data-generator",
       topics: ["Users & Profiles", "Products", "Analytics", "Custom Data"],
       color: "from-blue-500 to-indigo-500"
     },
     {
       title: "API Reference",
-      description: "Complete API documentation for all endpoints and methods",
-      icon: "📚",
+      description: "Complete API documentation for all 50+ endpoints and methods",
+      icon: <BookOpen className="w-6 h-6" />,
       href: "/docs/api",
       topics: ["Authentication", "Endpoints", "Rate Limits", "Error Codes"],
       color: "from-orange-500 to-red-500"
     },
     {
       title: "Integration Guides",
-      description: "Step-by-step guides for integrating with popular platforms",
-      icon: "🔗",
+      description: "Step-by-step guides for integrating with popular platforms and services",
+      icon: <Link2 className="w-6 h-6" />,
       href: "/docs/integrations",
       topics: ["Slack", "Discord", "Teams", "Webhooks"],
       color: "from-green-500 to-emerald-500"
     },
     {
       title: "SDKs & Libraries",
-      description: "Official SDKs and community libraries for various languages",
-      icon: "💻",
+      description: "Official SDKs and community libraries for 6 programming languages",
+      icon: <Terminal className="w-6 h-6" />,
       href: "/docs/sdks",
       topics: ["JavaScript", "Python", "Go", "PHP"],
       color: "from-teal-500 to-cyan-500"
     },
     {
       title: "Tutorials",
-      description: "Hands-on tutorials to help you build amazing AI experiences",
-      icon: "🎓",
+      description: "Hands-on tutorials from beginner to advanced for building AI experiences",
+      icon: <GraduationCap className="w-6 h-6" />,
       href: "/docs/tutorials",
       topics: ["Quick Start", "Advanced Features", "Use Cases", "Examples"],
       color: "from-indigo-500 to-purple-500"
@@ -62,7 +89,7 @@ export default function Docs() {
     {
       title: "Support",
       description: "Get help, report bugs, and connect with the community",
-      icon: "🛠️",
+      icon: <LifeBuoy className="w-6 h-6" />,
       href: "/support",
       topics: ["FAQ", "Contact Support", "Community", "Bug Reports"],
       color: "from-rose-500 to-pink-500"
@@ -72,63 +99,92 @@ export default function Docs() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Documentation</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
-            Everything you need to build amazing AI agent experiences
-          </p>
+      <div className="relative bg-gradient-to-br from-brand-600 via-brand-700 to-accent-600 overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="docs-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#docs-grid)" />
+          </svg>
         </div>
-      </section>
 
-      <div className="container-custom section-padding">
-
-        {/* Quick Stats */}
-        <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
-            <div className="grid grid-cols-4 gap-4">
-              <div className="text-center p-4 bg-brand-50 rounded-lg">
-                <div className="text-2xl font-bold text-brand-600">18</div>
-                <div className="text-xs text-neural-600">AI Agents</div>
+        <div className="container mx-auto px-4 py-16 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-12"
+          >
+            <div className="inline-flex items-center gap-3 mb-6">
+              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <BookOpen className="w-10 h-10 text-white" />
               </div>
-              <div className="text-center p-4 bg-accent-50 rounded-lg">
-                <div className="text-2xl font-bold text-accent-600">50+</div>
-                <div className="text-xs text-neural-600">API Endpoints</div>
-              </div>
-              <div className="text-center p-4 bg-green-50 rounded-lg">
-                <div className="text-2xl font-bold text-green-600">4</div>
-                <div className="text-xs text-neural-600">SDK Languages</div>
-              </div>
-              <div className="text-center p-4 bg-purple-50 rounded-lg">
-                <div className="text-2xl font-bold text-purple-600">2</div>
-                <div className="text-xs text-neural-600">App Builders</div>
-              </div>
+              <h1 className="text-5xl md:text-6xl font-bold text-white">Documentation</h1>
             </div>
+            <p className="text-xl text-blue-100 max-w-3xl mx-auto">
+              Everything you need to build amazing AI experiences — agents, app builders, 389 tools, and 13 experiments
+            </p>
+          </motion.div>
+
+          {/* Stats Bar */}
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-5xl mx-auto">
+            {[
+              { label: 'AI Agents', value: '18', color: 'text-yellow-300' },
+              { label: 'Tools', value: '389', color: 'text-green-300' },
+              { label: 'Experiments', value: '13', color: 'text-cyan-300' },
+              { label: 'Templates', value: '17', color: 'text-pink-300' },
+              { label: 'API Endpoints', value: '50+', color: 'text-orange-300' },
+            ].map((stat, i) => (
+              <motion.div
+                key={stat.label}
+                whileHover={{ scale: 1.05 }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 + i * 0.1 }}
+                className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
+              >
+                <div className={`text-2xl font-bold text-white`}>{stat.value}</div>
+                <div className="text-xs text-blue-100">{stat.label}</div>
+              </motion.div>
+            ))}
           </div>
         </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-16">
 
         {/* Documentation Sections */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
           {docSections.map((section, index) => (
-            <Link key={index} href={section.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300 block h-full">
-              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                <span className="text-2xl">{section.icon}</span>
-              </div>
-              <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
-                {section.title}
-              </h3>
-              <p className="text-sm text-neural-600 leading-relaxed mb-4">
-                {section.description}
-              </p>
-              <ul className="space-y-2">
-                {section.topics.map((topic, topicIndex) => (
-                  <li key={topicIndex} className="text-sm text-neural-500 flex items-center">
-                    <span className="w-1.5 h-1.5 bg-brand-500 rounded-full mr-3"></span>
-                    {topic}
-                  </li>
-                ))}
-              </ul>
-            </Link>
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: index * 0.05 }}
+            >
+              <Link href={section.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300 block h-full">
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform text-white`}>
+                  {section.icon}
+                </div>
+                <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
+                  {section.title}
+                </h3>
+                <p className="text-sm text-neural-600 leading-relaxed mb-4">
+                  {section.description}
+                </p>
+                <ul className="space-y-2">
+                  {section.topics.map((topic, topicIndex) => (
+                    <li key={topicIndex} className="text-sm text-neural-500 flex items-center">
+                      <span className="w-1.5 h-1.5 bg-brand-500 rounded-full mr-3"></span>
+                      {topic}
+                    </li>
+                  ))}
+                </ul>
+              </Link>
+            </motion.div>
           ))}
         </div>
 
@@ -144,30 +200,30 @@ export default function Docs() {
                 <div className="w-12 h-12 bg-brand-600 rounded-full flex items-center justify-center mx-auto mb-3 text-white font-bold">
                   1
                 </div>
-                <h3 className="font-bold text-neural-800 mb-2">Choose an Agent</h3>
-                <p className="text-sm text-neural-600">Select from our library of pre-built agents</p>
+                <h3 className="font-bold text-neural-800 mb-2">Choose a Feature</h3>
+                <p className="text-sm text-neural-600">Pick from agents, canvas builder, studio, or tools</p>
               </div>
               <div className="text-center p-4 bg-accent-50 rounded-xl">
                 <div className="w-12 h-12 bg-accent-600 rounded-full flex items-center justify-center mx-auto mb-3 text-white font-bold">
                   2
                 </div>
                 <h3 className="font-bold text-neural-800 mb-2">Configure</h3>
-                <p className="text-sm text-neural-600">Customize the agent to fit your needs</p>
+                <p className="text-sm text-neural-600">Customize settings, choose AI models, or select templates</p>
               </div>
               <div className="text-center p-4 bg-green-50 rounded-xl">
                 <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-3 text-white font-bold">
                   3
                 </div>
-                <h3 className="font-bold text-neural-800 mb-2">Deploy</h3>
-                <p className="text-sm text-neural-600">Launch your agent and start using it</p>
+                <h3 className="font-bold text-neural-800 mb-2">Build & Deploy</h3>
+                <p className="text-sm text-neural-600">Create your project and deploy it live</p>
               </div>
             </div>
             <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/docs/agents" className="btn-primary">
                 View Agent Docs
               </Link>
-              <Link href="https://onelastai.co/agents" className="btn-secondary">
-                Browse Agents
+              <Link href="/docs/canvas-studio" className="btn-secondary">
+                Canvas Studio Docs
               </Link>
             </div>
           </div>
@@ -185,21 +241,27 @@ export default function Docs() {
                 </Link>
               </li>
               <li>
+                <Link href="/docs/canvas-studio" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
+                  <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
+                  Canvas Studio IDE Guide →
+                </Link>
+              </li>
+              <li>
+                <Link href="/docs/tools" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
+                  <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
+                  389 Tools Reference →
+                </Link>
+              </li>
+              <li>
+                <Link href="/docs/lab" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
+                  <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
+                  AI Lab Experiments →
+                </Link>
+              </li>
+              <li>
                 <Link href="/docs/api" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
                   <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
                   API Authentication →
-                </Link>
-              </li>
-              <li>
-                <Link href="/docs/integrations" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
-                  <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
-                  Slack Integration →
-                </Link>
-              </li>
-              <li>
-                <Link href="/docs/tutorials" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
-                  <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
-                  Building Your First Bot →
                 </Link>
               </li>
             </ul>
@@ -207,18 +269,18 @@ export default function Docs() {
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
             <h3 className="text-xl font-bold text-neural-800 mb-4">Need Help?</h3>
             <p className="text-neural-600 mb-4">
-              Can't find what you're looking for? Our support team is here to help.
+              Can&apos;t find what you&apos;re looking for? Our support team is here to help.
             </p>
             <div className="space-y-3">
-              <Link href="/support/contact-us" className="block text-brand-600 hover:text-brand-700 transition-colors flex items-center">
+              <Link href="/support/contact-us" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
                 <span className="w-2 h-2 bg-accent-500 rounded-full mr-3"></span>
                 Contact Support →
               </Link>
-              <Link href="/community" className="block text-brand-600 hover:text-brand-700 transition-colors flex items-center">
+              <Link href="/community" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
                 <span className="w-2 h-2 bg-accent-500 rounded-full mr-3"></span>
                 Join Community →
               </Link>
-              <Link href="/support/help-center" className="block text-brand-600 hover:text-brand-700 transition-colors flex items-center">
+              <Link href="/support/help-center" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
                 <span className="w-2 h-2 bg-accent-500 rounded-full mr-3"></span>
                 Browse FAQ →
               </Link>

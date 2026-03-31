@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Users,
   Eye,
@@ -18,7 +18,16 @@ import {
   TrendingUp,
   Timer,
   Globe,
+  Wrench,
 } from 'lucide-react';
+import {
+  AreaChart,
+  Area,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 
 const API_BASE = '/api/admin/dashboard';
 
@@ -73,6 +82,8 @@ function StatCard({
   icon: Icon,
   color,
   subtitle,
+  sparkline,
+  sparkColor = '#8b5cf6',
 }: {
   title: string;
   value: string | number;
@@ -80,11 +91,23 @@ function StatCard({
   icon: React.ElementType;
   color: string;
   subtitle?: string;
+  sparkline?: number[];
+  sparkColor?: string;
 }) {
   const isPositive = change && !change.startsWith('-');
+  const sparkData = sparkline?.map((v, i) => ({ v, i }));
   return (
-    <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5 hover:border-white/[0.1] transition-colors">
-      <div className="flex items-start justify-between mb-3">
+    <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5 hover:border-white/[0.1] transition-colors relative overflow-hidden">
+      {sparkData && sparkData.length > 1 && (
+        <div className="absolute bottom-0 left-0 right-0 h-12 opacity-20">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={sparkData} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+              <Area type="monotone" dataKey="v" stroke={sparkColor} fill={sparkColor} strokeWidth={1.5} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+      <div className="flex items-start justify-between mb-3 relative z-10">
         <div
           className={`w-10 h-10 rounded-lg flex items-center justify-center ${color}`}
         >
@@ -107,11 +130,11 @@ function StatCard({
           </div>
         )}
       </div>
-      <p className="text-2xl font-bold text-white mb-0.5">
+      <p className="text-2xl font-bold text-white mb-0.5 relative z-10">
         {typeof value === 'number' ? value.toLocaleString() : value}
       </p>
-      <p className="text-xs text-gray-500">{title}</p>
-      {subtitle && <p className="text-[10px] text-gray-600 mt-1">{subtitle}</p>}
+      <p className="text-xs text-gray-500 relative z-10">{title}</p>
+      {subtitle && <p className="text-[10px] text-gray-600 mt-1 relative z-10">{subtitle}</p>}
     </div>
   );
 }
@@ -128,7 +151,7 @@ function LiveIndicator({ count }: { count: number }) {
   );
 }
 
-function RealtimeFeed({ data }: { data: RealtimeData | null }) {
+function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; historyRef: React.MutableRefObject<{ sessions: number[]; visitors: number[]; errors: number[]; chats: number[] }> }) {
   if (!data) return null;
 
   return (
@@ -268,30 +291,31 @@ function RealtimeFeed({ data }: { data: RealtimeData | null }) {
           </h3>
         </div>
         <div className="grid grid-cols-2 gap-px bg-white/[0.03]">
-          <div className="bg-[#111113] p-4 text-center">
-            <p className="text-2xl font-bold text-green-400">
-              {data.activeSessions}
-            </p>
-            <p className="text-[10px] text-gray-500 mt-1">Active Sessions</p>
-          </div>
-          <div className="bg-[#111113] p-4 text-center">
-            <p className="text-2xl font-bold text-blue-400">
-              {data.activeVisitors}
-            </p>
-            <p className="text-[10px] text-gray-500 mt-1">Active Visitors</p>
-          </div>
-          <div className="bg-[#111113] p-4 text-center">
-            <p className="text-2xl font-bold text-purple-400">
-              {data.recentChats}
-            </p>
-            <p className="text-[10px] text-gray-500 mt-1">Chats (5m)</p>
-          </div>
-          <div className="bg-[#111113] p-4 text-center">
-            <p className="text-2xl font-bold text-red-400">
-              {data.recentErrors}
-            </p>
-            <p className="text-[10px] text-gray-500 mt-1">Errors (5m)</p>
-          </div>
+          {[
+            { label: 'Active Sessions', value: data.activeSessions, color: '#22c55e', history: historyRef.current.sessions },
+            { label: 'Active Visitors', value: data.activeVisitors, color: '#3b82f6', history: historyRef.current.visitors },
+            { label: 'Chats (5m)', value: data.recentChats, color: '#a855f7', history: historyRef.current.chats },
+            { label: 'Errors (5m)', value: data.recentErrors, color: '#ef4444', history: historyRef.current.errors },
+          ].map((item) => {
+            const chartData = item.history.map((v, i) => ({ v, i }));
+            return (
+              <div key={item.label} className="bg-[#111113] p-4 text-center relative overflow-hidden">
+                {chartData.length > 1 && (
+                  <div className="absolute inset-0 opacity-15">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={chartData} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+                        <Area type="monotone" dataKey="v" stroke={item.color} fill={item.color} strokeWidth={1.5} />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+                <p className="text-2xl font-bold relative z-10" style={{ color: item.color }}>
+                  {item.value}
+                </p>
+                <p className="text-[10px] text-gray-500 mt-1 relative z-10">{item.label}</p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -304,12 +328,15 @@ export default function AdminDashboardOverview() {
   const [loading, setLoading] = useState(true);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
+  const historyRef = useRef<{ sessions: number[]; visitors: number[]; errors: number[]; chats: number[] }>({
+    sessions: [], visitors: [], errors: [], chats: [],
+  });
 
   const fetchOverview = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/overview`, { credentials: 'include' });
       const json = await res.json();
-      if (json.success) setOverview(json.data);
+      if (json.success) setOverview({ ...json.data, recentSessions: json.data.recentSessions || [], recentPageViews: json.data.recentPageViews || [], recentApiCalls: json.data.recentApiCalls || [] });
     } catch (err) {
       console.error('Failed to fetch overview:', err);
     }
@@ -319,7 +346,14 @@ export default function AdminDashboardOverview() {
     try {
       const res = await fetch(`${API_BASE}/realtime`, { credentials: 'include' });
       const json = await res.json();
-      if (json.success) setRealtime(json.data);
+      if (json.success) {
+        setRealtime(json.data);
+        const h = historyRef.current;
+        h.sessions = [...h.sessions.slice(-19), json.data.activeSessions];
+        h.visitors = [...h.visitors.slice(-19), json.data.activeVisitors];
+        h.errors = [...h.errors.slice(-19), json.data.recentErrors];
+        h.chats = [...h.chats.slice(-19), json.data.recentChats];
+      }
       setLastRefresh(new Date());
     } catch (err) {
       console.error('Failed to fetch realtime:', err);
@@ -484,7 +518,7 @@ export default function AdminDashboardOverview() {
             <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
           </span>
         </h2>
-        <RealtimeFeed data={realtime} />
+        <RealtimeFeed data={realtime} historyRef={historyRef} />
       </div>
     </div>
   );
