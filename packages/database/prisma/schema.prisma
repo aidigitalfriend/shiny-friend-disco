@@ -58,7 +58,10 @@ model User {
   sessionExpiry        DateTime?
   twoFactorEnabled     Boolean   @default(false)
   twoFactorSecret      String?
+  tempTwoFactorSecret  String?
   backupCodes          String[]  @default([])
+  tempBackupCodes      String[]  @default([])
+  lastPasswordChange   DateTime?
   loginAttempts        Int       @default(0)
   lockUntil            DateTime?
   tempToken            String?
@@ -107,19 +110,12 @@ model User {
   @@index([resetPasswordToken])
 }
 
-// User Security - Extended security settings
+// User Security - Audit & device tracking (2FA config lives on User model)
 model UserSecurity {
   id                   String    @id @default(cuid())
   userId               String    @unique
-  twoFactorEnabled     Boolean   @default(false)
-  twoFactorSecret      String?
-  tempTwoFactorSecret  String?
-  backupCodes          String[]  @default([])
-  tempBackupCodes      String[]  @default([])
   trustedDevices       Json      @default("[]")
   loginHistory         Json      @default("[]")
-  lastPasswordChange   DateTime?
-  passwordHistory      String[]  @default([])
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
