@@ -122,7 +122,16 @@ function emailWrapper(title, headerTitle, headerSubtitle, bodyContent) {
                   <img src="https://img.icons8.com/ios-filled/20/ffffff/github.png" alt="GitHub" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
                 </a>
               </td>
-
+              <td style="padding:0 6px;">
+                <a href="https://t.me/onelastai" target="_blank" rel="noopener noreferrer" title="Telegram" style="display:inline-block;width:32px;height:32px;background:#26A5E4;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/telegram-app.png" alt="Telegram" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://line.me/ti/p/@onelastai" target="_blank" rel="noopener noreferrer" title="LINE" style="display:inline-block;width:32px;height:32px;background:#06C755;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/line-me.png" alt="LINE" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
             </tr>
           </table>
           <p style="font-size:13px;color:${BRAND.textSecondary};margin:0 0 10px;">
@@ -195,7 +204,7 @@ export async function sendWelcomeEmail(email, name) {
           <td width="50%" style="padding:20px;text-align:center;border-right:1px solid ${BRAND.border};">
             <div style="width:40px;height:40px;margin:0 auto 10px;background:linear-gradient(135deg,#3b82f6,#06b6d4);border-radius:10px;line-height:40px;font-size:20px;color:#fff;">&#x2728;</div>
             <div style="font-weight:600;color:${BRAND.primaryDark};font-size:15px;">AI Studio</div>
-            <div style="font-size:12px;color:${BRAND.textSecondary};margin-top:4px;">Chat with GPT-4, Claude, Gemini & more</div>
+            <div style="font-size:12px;color:${BRAND.textSecondary};margin-top:4px;">Chat with GPT-4o, Claude, Gemini, DeepSeek & more</div>
           </td>
           <td width="50%" style="padding:20px;text-align:center;">
             <div style="width:40px;height:40px;margin:0 auto 10px;background:linear-gradient(135deg,#8b5cf6,#ec4899);border-radius:10px;line-height:40px;font-size:20px;color:#fff;">&#x1F9EA;</div>
@@ -212,14 +221,37 @@ export async function sendWelcomeEmail(email, name) {
           <td width="50%" style="padding:20px;text-align:center;border-top:1px solid ${BRAND.border};">
             <div style="width:40px;height:40px;margin:0 auto 10px;background:linear-gradient(135deg,#f59e0b,#f97316);border-radius:10px;line-height:40px;font-size:20px;color:#fff;">&#x1F916;</div>
             <div style="font-weight:600;color:${BRAND.primaryDark};font-size:15px;">AI Agents</div>
-            <div style="font-size:12px;color:${BRAND.textSecondary};margin-top:4px;">Specialized AI personalities</div>
+            <div style="font-size:12px;color:${BRAND.textSecondary};margin-top:4px;">20+ specialized agents — Coder, Writer, Analyst, Designer & more</div>
+          </td>
+        </tr>
+        <tr>
+          <td width="50%" style="padding:20px;text-align:center;border-right:1px solid ${BRAND.border};border-top:1px solid ${BRAND.border};">
+            <div style="width:40px;height:40px;margin:0 auto 10px;background:linear-gradient(135deg,#6366f1,#a855f7);border-radius:10px;line-height:40px;font-size:20px;color:#fff;">&#x1F3A8;</div>
+            <div style="font-weight:600;color:${BRAND.primaryDark};font-size:15px;">Canvas Studio</div>
+            <div style="font-size:12px;color:${BRAND.textSecondary};margin-top:4px;">Build & deploy full web apps with AI</div>
+          </td>
+          <td width="50%" style="padding:20px;text-align:center;border-top:1px solid ${BRAND.border};">
+            <div style="width:40px;height:40px;margin:0 auto 10px;background:linear-gradient(135deg,#0891b2,#22d3ee);border-radius:10px;line-height:40px;font-size:20px;color:#fff;">&#x1F680;</div>
+            <div style="font-weight:600;color:${BRAND.primaryDark};font-size:15px;">Canvas Build</div>
+            <div style="font-size:12px;color:${BRAND.textSecondary};margin-top:4px;">AI-powered code generation & live preview</div>
           </td>
         </tr>
       </table>
 
+      <!-- Welcome Coupon -->
+      <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border-radius:12px;padding:28px;margin:30px 0;text-align:center;border:2px solid ${BRAND.primary};">
+        <div style="font-size:14px;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">&#x1F381; Welcome Gift</div>
+        <div style="font-size:20px;color:#ffffff;font-weight:700;margin-bottom:6px;">Free 1-Day Access to Any AI Agent!</div>
+        <div style="font-size:14px;color:rgba(255,255,255,0.7);margin-bottom:16px;">Use this coupon at checkout to try any agent free for 1 day</div>
+        <div style="display:inline-block;background:${BRAND.surfaceLight};border:2px dashed ${BRAND.primary};border-radius:8px;padding:14px 36px;">
+          <div style="font-size:28px;font-weight:800;color:${BRAND.primaryDark};letter-spacing:4px;font-family:monospace;">WELCOME1DAY</div>
+        </div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-top:12px;">Apply this code on the Stripe checkout page &bull; 100% off your first Daily plan</div>
+      </div>
+
       <div style="text-align:center;margin:30px 0;">
-        <a href="${BRAND.siteUrl}/dashboard" style="display:inline-block;background:${BRAND.gradient};color:#ffffff;text-decoration:none;padding:16px 40px;border-radius:8px;font-weight:600;font-size:16px;box-shadow:0 4px 15px rgba(14,165,233,0.35);">
-          Start Exploring Now
+        <a href="${BRAND.siteUrl}/agents" style="display:inline-block;background:${BRAND.gradient};color:#ffffff;text-decoration:none;padding:16px 40px;border-radius:8px;font-weight:600;font-size:16px;box-shadow:0 4px 15px rgba(14,165,233,0.35);">
+          Choose Your Free Agent
         </a>
       </div>
 
@@ -571,6 +603,36 @@ export async function sendPlanPurchaseEmail(email, name, purchaseDetails) {
         <a href="${BRAND.siteUrl}/dashboard" style="display:inline-block;background:${BRAND.gradient};color:#ffffff;text-decoration:none;padding:16px 40px;border-radius:8px;font-weight:600;font-size:16px;box-shadow:0 4px 15px rgba(14,165,233,0.35);">
           Go to Dashboard
         </a>
+      </div>
+
+      <!-- What's Included -->
+      <div style="background:${BRAND.surfaceLight};border-radius:12px;padding:20px;margin:25px 0;">
+        <p style="font-weight:700;color:${BRAND.primaryDark};font-size:15px;margin:0 0 12px;">What's included with your plan:</p>
+        <table width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="padding:6px 0;color:${BRAND.textSecondary};font-size:14px;">&#x2705; Access to AI Studio — GPT-4o, Claude, Gemini, DeepSeek</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;color:${BRAND.textSecondary};font-size:14px;">&#x2705; 20+ Specialized AI Agents — Coder, Writer, Analyst & more</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;color:${BRAND.textSecondary};font-size:14px;">&#x2705; Canvas Studio & Canvas Build — create and deploy web apps</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;color:${BRAND.textSecondary};font-size:14px;">&#x2705; AI Lab — Battle Arena, Image Gen, Voice Cloning</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;color:${BRAND.textSecondary};font-size:14px;">&#x2705; Priority support & early access to new features</td>
+          </tr>
+        </table>
+      </div>
+
+      <div style="text-align:center;margin:20px 0;">
+        <a href="${BRAND.siteUrl}/agents" style="color:${BRAND.primary};text-decoration:none;font-weight:600;font-size:14px;margin:0 12px;">Browse Agents</a>
+        <span style="color:${BRAND.textMuted};">|</span>
+        <a href="${BRAND.siteUrl}/canvas" style="color:${BRAND.primary};text-decoration:none;font-weight:600;font-size:14px;margin:0 12px;">Open Canvas</a>
+        <span style="color:${BRAND.textMuted};">|</span>
+        <a href="${BRAND.siteUrl}/ai-studio" style="color:${BRAND.primary};text-decoration:none;font-weight:600;font-size:14px;margin:0 12px;">AI Studio</a>
       </div>
 
       <p style="font-size:14px;color:${BRAND.textMuted};">

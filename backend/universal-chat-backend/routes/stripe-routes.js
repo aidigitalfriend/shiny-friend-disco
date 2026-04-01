@@ -203,6 +203,7 @@ router.post('/checkout', async (req, res) => {
           success_url: successUrl,
           cancel_url: cancelUrl,
           metadata,
+          allow_promotion_codes: true,
         });
         return res.json({ success: true, url: session.url, sessionId: session.id });
       }
@@ -224,6 +225,7 @@ router.post('/checkout', async (req, res) => {
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata,
+        allow_promotion_codes: true,
       });
       return res.json({ success: true, url: session.url, sessionId: session.id });
     }
@@ -263,6 +265,7 @@ router.post('/checkout', async (req, res) => {
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: { userId, agentId, agentName, plan, priceType: 'one_time' },
+        allow_promotion_codes: true,
       });
       return res.json({ success: true, url: session.url, sessionId: session.id });
     }
@@ -285,6 +288,7 @@ router.post('/checkout', async (req, res) => {
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: { userId, agentId, agentName, plan },
+        allow_promotion_codes: true,
       });
     } else {
       session = await stripeInstance.checkout.sessions.create({
@@ -296,6 +300,7 @@ router.post('/checkout', async (req, res) => {
         success_url: successUrl,
         cancel_url: cancelUrl,
         metadata: { userId, agentId, agentName, plan, priceType: 'one_time' },
+        allow_promotion_codes: true,
       });
     }
 

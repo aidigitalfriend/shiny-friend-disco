@@ -238,9 +238,20 @@ export async function sendWelcomeEmail(email, name) {
         </tr>
       </table>
 
+      <!-- Welcome Coupon -->
+      <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border-radius:12px;padding:28px;margin:30px 0;text-align:center;border:2px solid ${BRAND.primary};">
+        <div style="font-size:14px;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">&#x1F381; Welcome Gift</div>
+        <div style="font-size:20px;color:#ffffff;font-weight:700;margin-bottom:6px;">Free 1-Day Access to Any AI Agent!</div>
+        <div style="font-size:14px;color:rgba(255,255,255,0.7);margin-bottom:16px;">Use this coupon at checkout to try any agent free for 1 day</div>
+        <div style="display:inline-block;background:${BRAND.surfaceLight};border:2px dashed ${BRAND.primary};border-radius:8px;padding:14px 36px;">
+          <div style="font-size:28px;font-weight:800;color:${BRAND.primaryDark};letter-spacing:4px;font-family:monospace;">WELCOME1DAY</div>
+        </div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-top:12px;">Apply this code on the Stripe checkout page &bull; 100% off your first Daily plan</div>
+      </div>
+
       <div style="text-align:center;margin:30px 0;">
-        <a href="${BRAND.siteUrl}/dashboard" style="display:inline-block;background:${BRAND.gradient};color:#ffffff;text-decoration:none;padding:16px 40px;border-radius:8px;font-weight:600;font-size:16px;box-shadow:0 4px 15px rgba(14,165,233,0.35);">
-          Start Exploring Now
+        <a href="${BRAND.siteUrl}/agents" style="display:inline-block;background:${BRAND.gradient};color:#ffffff;text-decoration:none;padding:16px 40px;border-radius:8px;font-weight:600;font-size:16px;box-shadow:0 4px 15px rgba(14,165,233,0.35);">
+          Choose Your Free Agent
         </a>
       </div>
 
