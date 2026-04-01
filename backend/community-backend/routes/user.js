@@ -569,15 +569,14 @@ router.post('/change-password', async (req, res) => {
       return res.status(401).json({ success: false, error: 'Current password is incorrect' });
     }
 
-    // Update password
-    await db.User.update(userId, { password: newPassword });
+    // Prevent password reuse (check if new password matches current)
+    const isSameAsCurrent = await db.User.comparePassword(newPassword, user.password);
+    if (isSameAsCurrent) {
+      return res.status(400).json({ success: false, error: 'New password must be different from the current password' });
+    }
 
-    // Track password change in UserSecurity
-    await db.prisma.userSecurity.upsert({
-      where: { userId },
-      update: { lastPasswordChange: new Date() },
-      create: { userId, lastPasswordChange: new Date() },
-    });
+    // Update password and track change on User model
+    await db.User.update(userId, { password: newPassword, lastPasswordChange: new Date() });
 
     res.json({
       success: true,
@@ -779,13 +778,13 @@ router.get('/security/:userId', async (req, res) => {
 
     // Return security settings (never include actual password)
     const security = {
-      twoFactorEnabled: user.twoFactorEnabled || sec?.twoFactorEnabled || false,
-      lastPasswordChange: sec?.lastPasswordChange || user.createdAt,
+      twoFactorEnabled: user.twoFactorEnabled || false,
+      lastPasswordChange: user.lastPasswordChange || user.createdAt,
       activeSessions: [currentSession],
       loginHistory,
       securityQuestions: false,
       trustedDevices,
-      backupCodes: user.backupCodes || sec?.backupCodes || [],
+      backupCodes: user.backupCodes || [],
       securityScore: calculateSecurityScore(user, sec),
     };
 
@@ -802,15 +801,15 @@ router.get('/security/:userId', async (req, res) => {
 // Helper: Calculate a simple security score (0-100)
 function calculateSecurityScore(user, sec) {
   let score = 20; // base for having an account
-  if (user.twoFactorEnabled || sec?.twoFactorEnabled) score += 30;
-  if (sec?.lastPasswordChange) {
-    const daysSinceChange = (Date.now() - new Date(sec.lastPasswordChange).getTime()) / (1000 * 60 * 60 * 24);
+  if (user.twoFactorEnabled) score += 30;
+  if (user.lastPasswordChange) {
+    const daysSinceChange = (Date.now() - new Date(user.lastPasswordChange).getTime()) / (1000 * 60 * 60 * 24);
     if (daysSinceChange < 90) score += 20;
     else if (daysSinceChange < 180) score += 10;
   } else {
     score += 5; // at least they have a password
   }
-  if (user.backupCodes?.length > 0 || sec?.backupCodes?.length > 0) score += 10;
+  if (user.backupCodes?.length > 0) score += 10;
   if (Array.isArray(sec?.trustedDevices) && sec.trustedDevices.length > 0) score += 10;
   if (user.emailVerificationCode === null) score += 10; // verified email
   return Math.min(score, 100);
@@ -885,14 +884,14 @@ router.post('/security/change-password', async (req, res) => {
       return res.status(401).json({ success: false, error: 'Current password is incorrect' });
     }
 
-    await db.User.update(userId, { password: newPassword });
+    // Prevent password reuse
+    const isSameAsCurrent = await db.User.comparePassword(newPassword, user.password);
+    if (isSameAsCurrent) {
+      return res.status(400).json({ success: false, error: 'New password must be different from the current password' });
+    }
 
-    // Track password change in UserSecurity
-    await db.prisma.userSecurity.upsert({
-      where: { userId },
-      update: { lastPasswordChange: new Date() },
-      create: { userId, lastPasswordChange: new Date() },
-    });
+    // Update password and track change on User model
+    await db.User.update(userId, { password: newPassword, lastPasswordChange: new Date() });
 
     res.json({ success: true, message: 'Password changed successfully' });
   } catch (error) {

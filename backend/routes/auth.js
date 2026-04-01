@@ -437,7 +437,7 @@ router.post('/verify-2fa', async (req, res) => {
     let isValid = false;
 
     if (isBackupCode) {
-      const backupCodes = user.backupCodes || user.security?.backupCodes || [];
+      const backupCodes = user.backupCodes || [];
       const cleanCode = code.trim().toUpperCase();
       const codeIndex = backupCodes.findIndex(bc => bc.toUpperCase() === cleanCode);
 
@@ -450,17 +450,10 @@ router.post('/verify-2fa', async (req, res) => {
           where: { id: user.id },
           data: { backupCodes: updatedCodes },
         });
-
-        if (user.security) {
-          await prisma.userSecurity.update({
-            where: { userId: user.id },
-            data: { backupCodes: updatedCodes },
-          });
-        }
       }
     } else {
       // TOTP verification
-      const twoFactorSecret = user.twoFactorSecret || user.security?.twoFactorSecret;
+      const twoFactorSecret = user.twoFactorSecret;
 
       if (!twoFactorSecret) {
         return res.status(400).json({
@@ -1801,6 +1794,7 @@ router.post('/reset-password', async (req, res) => {
         password: hashedPassword,
         resetPasswordToken: null,
         resetPasswordExpires: null,
+        lastPasswordChange: new Date(),
         // Invalidate current session for security
         sessionId: null,
         sessionExpiry: null,
