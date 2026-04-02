@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile'
 
 export default function DemoPage() {
   const [formData, setFormData] = useState({
@@ -17,6 +18,7 @@ export default function DemoPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile()
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -32,11 +34,19 @@ export default function DemoPage() {
     setSubmitStatus('idle')
     setErrorMessage('')
 
+    const turnstileToken = getToken()
+    if (!turnstileToken) {
+      setSubmitStatus('error')
+      setErrorMessage('Please complete the verification challenge')
+      setIsSubmitting(false)
+      return
+    }
+
     try {
       const response = await fetch('/api/demo-request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({ ...formData, turnstileToken })
       })
 
       const data = await response.json()
@@ -275,6 +285,8 @@ export default function DemoPage() {
                     placeholder="Tell us about your goals, challenges, or specific questions..."
                   />
                 </div>
+
+                <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
 
                 <button
                   type="submit"

@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile'
 
 export default function ContactUs() {
   const [formData, setFormData] = useState({
@@ -12,11 +13,19 @@ export default function ContactUs() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     setSubmitStatus('idle')
+
+    const turnstileToken = getToken()
+    if (!turnstileToken) {
+      setSubmitStatus('error')
+      setIsSubmitting(false)
+      return
+    }
 
     try {
       const response = await fetch('/api/contact', {
@@ -24,7 +33,7 @@ export default function ContactUs() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, turnstileToken }),
       })
 
       if (response.ok) {
@@ -122,6 +131,7 @@ export default function ContactUs() {
                   className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
                 ></textarea>
               </div>
+              <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
               <button 
                 type="submit" 
                 disabled={isSubmitting}

@@ -6,6 +6,7 @@
 import express from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { CommunitySuggestion } from '../models/CommunitySuggestion.js';
+import { verifyTurnstileToken } from '../../lib/turnstile.js';
 
 const router = express.Router();
 
@@ -25,7 +26,17 @@ router.post('/', async (req, res) => {
       relatedTo,
       userPriority,
       tags,
+      turnstileToken,
     } = req.body;
+
+    // Verify Turnstile
+    if (turnstileToken) {
+      const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
+      const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
+      if (!turnstileResult.success) {
+        return res.status(403).json({ error: 'Bot verification failed. Please try again.' });
+      }
+    }
 
     if (!title || !description || !category) {
       return res.status(400).json({ error: 'Missing required fields' });

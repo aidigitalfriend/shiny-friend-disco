@@ -25,6 +25,7 @@ import {
   BarChart3,
   ScrollText,
   MapPin,
+  Mail,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -105,6 +106,12 @@ const NAV_ITEMS = [
     href: '/admin/dashboard/tracking',
     icon: MapPin,
     description: 'SecureTrace — all registered devices',
+  },
+  {
+    label: 'Email Tracking',
+    href: '/admin/dashboard/emails',
+    icon: Mail,
+    description: 'Email delivery & open tracking',
   },
 ];
 

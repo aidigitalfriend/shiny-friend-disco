@@ -47,19 +47,25 @@ export function usePWAInstall(): UsePWAInstallReturn {
     const isiOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     setIsIOS(isiOS);
 
-    // Check if recently dismissed (from DB)
+    // Check if recently dismissed (localStorage first, then DB)
     let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch('/api/user/preferences', { credentials: 'include' });
-        if (!res.ok || cancelled) return;
-        const json = await res.json();
-        const dismissedAt = json?.data?.uiFlags?.pwa_install_dismissed;
-        if (!cancelled && dismissedAt && Date.now() - parseInt(dismissedAt, 10) < DISMISS_DURATION) {
-          setIsDismissed(true);
-        }
-      } catch { /* unauthenticated — show banner */ }
-    })();
+    const localDismissed = localStorage.getItem(DISMISS_KEY);
+    if (localDismissed && Date.now() - parseInt(localDismissed, 10) < DISMISS_DURATION) {
+      setIsDismissed(true);
+    } else {
+      (async () => {
+        try {
+          const res = await fetch('/api/user/preferences', { credentials: 'include' });
+          if (!res.ok || cancelled) return;
+          const json = await res.json();
+          const dismissedAt = json?.data?.uiFlags?.pwa_install_dismissed;
+          if (!cancelled && dismissedAt && Date.now() - parseInt(dismissedAt, 10) < DISMISS_DURATION) {
+            setIsDismissed(true);
+            localStorage.setItem(DISMISS_KEY, dismissedAt);
+          }
+        } catch { /* unauthenticated — use localStorage only */ }
+      })();
+    }
 
     // Listen for install prompt (Chrome/Edge/Samsung)
     const handleBeforeInstall = (e: Event) => {
@@ -105,11 +111,13 @@ export function usePWAInstall(): UsePWAInstallReturn {
 
   const dismissBanner = useCallback(() => {
     setIsDismissed(true);
+    const now = String(Date.now());
+    localStorage.setItem(DISMISS_KEY, now);
     fetch('/api/user/preferences/ui-flags', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ pwa_install_dismissed: String(Date.now()) }),
+      body: JSON.stringify({ pwa_install_dismissed: now }),
     }).catch(() => {});
   }, []);
 

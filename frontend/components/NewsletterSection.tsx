@@ -2,11 +2,13 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile'
 
 export default function NewsletterSection() {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile()
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -18,6 +20,13 @@ export default function NewsletterSection() {
     }
 
     setStatus('loading')
+
+    const turnstileToken = getToken()
+    if (!turnstileToken) {
+      setStatus('error')
+      setMessage('Please complete the verification challenge')
+      return
+    }
     
     try {
       const response = await fetch('/api/newsletter/subscribe', {
@@ -28,6 +37,7 @@ export default function NewsletterSection() {
         body: JSON.stringify({
           email,
           source: 'newsletter',
+          turnstileToken,
         }),
       })
 
@@ -112,6 +122,8 @@ export default function NewsletterSection() {
               </button>
             </form>
             
+            <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} theme="dark" size="compact" className="mb-2" />
+
             {/* Status messages */}
             {status === 'success' && (
               <p className="text-sm text-emerald-300 flex items-center gap-2">

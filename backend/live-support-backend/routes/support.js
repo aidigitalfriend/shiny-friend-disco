@@ -16,6 +16,7 @@ import {
   sendContactAutoReply,
   sendConsultationAutoReply,
 } from '../services/email.js';
+import { verifyTurnstileToken } from '../../lib/turnstile.js';
 
 const router = express.Router();
 
@@ -38,7 +39,17 @@ router.post('/tickets', async (req, res) => {
       priority,
       relatedAgent,
       relatedSubscription,
+      turnstileToken,
     } = req.body;
+
+    // Verify Turnstile
+    if (turnstileToken) {
+      const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
+      const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
+      if (!turnstileResult.success) {
+        return res.status(403).json({ error: 'Bot verification failed. Please try again.' });
+      }
+    }
 
     if (!userId || !userEmail || !subject || !description || !category) {
       return res.status(400).json({ error: 'Missing required fields' });
@@ -387,8 +398,17 @@ router.post('/consultations/:consultationId/feedback', async (req, res) => {
  */
 router.post('/contact', async (req, res) => {
   try {
-    const { name, email, subject, message, agentName, category, priority } =
+    const { name, email, subject, message, agentName, category, priority, turnstileToken } =
       req.body;
+
+    // Verify Turnstile
+    if (turnstileToken) {
+      const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
+      const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
+      if (!turnstileResult.success) {
+        return res.status(403).json({ error: 'Bot verification failed. Please try again.' });
+      }
+    }
 
     if (!name || !email || !subject || !message) {
       return res.status(400).json({ error: 'Missing required fields' });

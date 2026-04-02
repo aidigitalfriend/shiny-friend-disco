@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState, useEffect, useRef } from 'react'
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile'
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
@@ -75,6 +76,7 @@ export default function Footer() {
   }, []);
 
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile()
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -83,6 +85,12 @@ export default function Footer() {
     
     setIsSubmitting(true)
     
+    const turnstileToken = getToken()
+    if (!turnstileToken) {
+      setIsSubmitting(false)
+      return
+    }
+
     try {
       const response = await fetch('/api/newsletter/subscribe', {
         method: 'POST',
@@ -92,6 +100,7 @@ export default function Footer() {
         body: JSON.stringify({
           email,
           source: 'early_access',
+          turnstileToken,
         }),
       })
 
@@ -125,7 +134,7 @@ export default function Footer() {
     { name: 'Demo', href: 'https://demo.onelastai.co' },
     { name: 'AI Lab', href: '/lab' },
     { name: 'Canvas', href: 'https://build.onelastai.co', external: true },
-    { name: 'AI Interface', href: 'https://maula.onelastai.co', external: true },
+    { name: 'Apps', href: '/apps' },
     { name: 'Pricing', href: '/overview' },
     { name: 'Dashboard', href: '/dashboard/overview' },
     { name: 'Documentation', href: '/docs' },
@@ -245,6 +254,7 @@ export default function Footer() {
                 Subscribe
               </button>
             </form>
+            <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} theme="dark" size="compact" className="mt-2" />
             {subscribed && (
               <p className="text-white text-sm flex items-center gap-2 md:hidden">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">

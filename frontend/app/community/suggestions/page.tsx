@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { Lightbulb, Send, CheckCircle, ArrowRight, MessageSquare, Zap, Users } from 'lucide-react'
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile'
 
 export default function SuggestionsPage() {
   const [formData, setFormData] = useState({
@@ -22,6 +23,7 @@ export default function SuggestionsPage() {
   const [uploadProgress, setUploadProgress] = useState<number>(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string>('')
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile()
 
   const categories = [
     { value: 'feature', label: '💡 New Feature' },
@@ -79,6 +81,13 @@ export default function SuggestionsPage() {
     setIsSubmitting(true)
     setSubmitError('')
 
+    const turnstileToken = getToken()
+    if (!turnstileToken) {
+      setSubmitError('Please complete the verification challenge')
+      setIsSubmitting(false)
+      return
+    }
+
     try {
       const res = await fetch('/api/suggestions', {
         method: 'POST',
@@ -93,6 +102,7 @@ export default function SuggestionsPage() {
           category: formData.category,
           userPriority: formData.priority,
           isAnonymous: false,
+          turnstileToken,
         }),
       })
 
@@ -485,6 +495,8 @@ export default function SuggestionsPage() {
                     By submitting this suggestion, you agree that your idea may be implemented, discussed publicly, or used to improve One Last AI.
                   </p>
                 </div>
+
+                <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
 
                 {/* Submit Button */}
                 {submitError && (

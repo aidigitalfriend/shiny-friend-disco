@@ -22,6 +22,7 @@ import {
   parseLoginDetailsAsync,
   notifyAdminNewUser,
 } from '../services/email.js';
+import { verifyTurnstileToken } from '../lib/turnstile.js';
 
 // JWT secret for neural_link_session cookie — MUST be set in environment
 const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
@@ -133,7 +134,16 @@ function resolveSessionId(req) {
 
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, turnstileToken } = req.body;
+
+    // Verify Turnstile
+    if (turnstileToken) {
+      const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
+      const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
+      if (!turnstileResult.success) {
+        return res.status(403).json({ success: false, message: 'Bot verification failed. Please try again.' });
+      }
+    }
 
     // Validate input
     if (!email || !password) {
@@ -246,7 +256,16 @@ router.post('/login', async (req, res) => {
 
 router.post('/signup', async (req, res) => {
   try {
-    const { email, name, password, authMethod } = req.body;
+    const { email, name, password, authMethod, turnstileToken } = req.body;
+
+    // Verify Turnstile
+    if (turnstileToken) {
+      const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
+      const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
+      if (!turnstileResult.success) {
+        return res.status(403).json({ success: false, message: 'Bot verification failed. Please try again.' });
+      }
+    }
 
     // Validation
     if (!email || !password) {
@@ -1709,7 +1728,16 @@ router.get('/microsoft/callback', async (req, res) => {
 
 router.post('/forgot-password', async (req, res) => {
   try {
-    const { email } = req.body;
+    const { email, turnstileToken } = req.body;
+
+    // Verify Turnstile
+    if (turnstileToken) {
+      const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
+      const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
+      if (!turnstileResult.success) {
+        return res.status(403).json({ success: false, message: 'Bot verification failed. Please try again.' });
+      }
+    }
 
     if (!email) {
       return res.status(400).json({ success: false, message: 'Email is required' });
@@ -1757,7 +1785,16 @@ router.post('/forgot-password', async (req, res) => {
 
 router.post('/reset-password', async (req, res) => {
   try {
-    const { token, email, password } = req.body;
+    const { token, email, password, turnstileToken } = req.body;
+
+    // Verify Turnstile
+    if (turnstileToken) {
+      const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
+      const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
+      if (!turnstileResult.success) {
+        return res.status(403).json({ success: false, message: 'Bot verification failed. Please try again.' });
+      }
+    }
 
     if (!token || !email || !password) {
       return res.status(400).json({ success: false, message: 'Token, email, and new password are required' });

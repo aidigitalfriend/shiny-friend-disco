@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { ShieldCheck } from 'lucide-react';
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile';
 
 function ConfirmResetForm() {
   const router = useRouter();
@@ -20,6 +21,7 @@ function ConfirmResetForm() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile();
 
   useEffect(() => {
     if (!token || !email) {
@@ -45,11 +47,18 @@ function ConfirmResetForm() {
       return;
     }
 
+    const turnstileToken = getToken();
+    if (!turnstileToken) {
+      setError('Please complete the verification challenge');
+      setLoading(false);
+      return;
+    }
+
     try {
       const response = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, email, password: newPassword }),
+        body: JSON.stringify({ token, email, password: newPassword, turnstileToken }),
       });
 
       const data = await response.json();
@@ -166,6 +175,8 @@ function ConfirmResetForm() {
                   </div>
                 </div>
               </div>
+
+              <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
 
               <button
                 type="submit"

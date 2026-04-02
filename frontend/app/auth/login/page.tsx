@@ -9,6 +9,7 @@ import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import OAuthButtons from '@/components/auth/OAuthButtons';
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile';
 
 function LoginPageContent() {
   const [formData, setFormData] = useState({
@@ -17,6 +18,7 @@ function LoginPageContent() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile();
 
   const { login, state } = useAuth();
   const router = useRouter();
@@ -90,8 +92,14 @@ function LoginPageContent() {
     e.preventDefault();
     setIsSubmitting(true);
 
+    const turnstileToken = getToken();
+    if (!turnstileToken) {
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
-      await login(formData.email, formData.password);
+      await login(formData.email, formData.password, turnstileToken);
     } catch (error) {
       console.error('Login error:', error);
     } finally {
@@ -199,6 +207,8 @@ function LoginPageContent() {
                 </Link>
               </div>
 
+              <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
+
               <button
                 type="submit"
                 disabled={isSubmitting || state.isLoading}
@@ -242,6 +252,11 @@ function LoginPageContent() {
             <Link href="/" className="text-sm text-neural-500 hover:text-neural-700 font-medium">
               ← Back to homepage
             </Link>
+          </div>
+
+          <div className="flex items-center justify-center gap-2 mt-4 text-xs text-neural-400">
+            <svg className="w-4 h-4 text-orange-500" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
+            <span>Protected by Cloudflare</span>
           </div>
         </div>
       </div>

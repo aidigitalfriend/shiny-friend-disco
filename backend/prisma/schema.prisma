@@ -1161,6 +1161,35 @@ enum NewsletterSubscriberStatus {
 }
 
 // ============================================
+// EMAIL TRACKING
+// ============================================
+
+model EmailTracking {
+  id          String   @id @default(cuid())
+  trackingId  String   @unique @default(cuid())
+  userId      String?
+  email       String
+  emailType   String   // welcome, newsletter, notification, etc.
+  subject     String?
+  sentAt      DateTime @default(now())
+  opened      Boolean  @default(false)
+  openedAt    DateTime?
+  openCount   Int      @default(0)
+  userAgent   String?
+  ipAddress   String?
+  metadata    Json?    @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([email])
+  @@index([emailType])
+  @@index([sentAt])
+  @@index([opened])
+  @@index([trackingId])
+  @@map("email_tracking")
+}
+
+// ============================================
 // CAREERS & CONSULTATIONS
 // ============================================
 

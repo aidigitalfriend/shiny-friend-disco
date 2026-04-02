@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { AlertCircle, CheckCircle, Mail, Shield, AlertTriangle, FileText } from 'lucide-react'
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile'
 
 interface FormData {
   name: string
@@ -39,6 +40,7 @@ export default function ReportsPage() {
   const [errors, setErrors] = useState<FormErrors>({})
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile()
 
   const reportTypes = [
     { value: 'inappropriate-content', label: 'Inappropriate Content' },
@@ -117,13 +119,20 @@ export default function ReportsPage() {
 
     setIsSubmitting(true)
 
+    const turnstileToken = getToken()
+    if (!turnstileToken) {
+      setErrors({ submit: 'Please complete the verification challenge' })
+      setIsSubmitting(false)
+      return
+    }
+
     try {
       const response = await fetch('/api/reports', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({ ...formData, turnstileToken })
       })
 
       if (response.ok) {
@@ -476,6 +485,8 @@ export default function ReportsPage() {
               {errors.agreeToTerms && (
                 <p className="text-red-600 text-sm">{errors.agreeToTerms}</p>
               )}
+
+              <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
 
               {/* Submit Button */}
               <button

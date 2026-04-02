@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { UserPlus } from 'lucide-react';
 import OAuthButtons from '@/components/auth/OAuthButtons';
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile';
 
 function SignupPageContent() {
   const router = useRouter();
@@ -15,6 +16,7 @@ function SignupPageContent() {
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile();
 
   const handlePasswordSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -26,6 +28,13 @@ function SignupPageContent() {
     const name = formData.get('name') as string;
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirmPassword') as string;
+    const turnstileToken = getToken();
+
+    if (!turnstileToken) {
+      setError('Please complete the verification challenge');
+      setIsLoading(false);
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError('Passwords do not match');
@@ -43,7 +52,7 @@ function SignupPageContent() {
       const response = await fetch('/api/auth/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name, password, authMethod: 'password' }),
+        body: JSON.stringify({ email, name, password, authMethod: 'password', turnstileToken }),
       });
 
       const data = await response.json();
@@ -184,6 +193,8 @@ function SignupPageContent() {
                 </div>
               </div>
 
+              <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
+
               <button
                 type="submit"
                 disabled={isLoading}
@@ -227,6 +238,11 @@ function SignupPageContent() {
             <Link href="/" className="text-sm text-neural-500 hover:text-neural-700 font-medium">
               ← Back to homepage
             </Link>
+          </div>
+
+          <div className="flex items-center justify-center gap-2 mt-4 text-xs text-neural-400">
+            <svg className="w-4 h-4 text-orange-500" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
+            <span>Protected by Cloudflare</span>
           </div>
         </div>
       </div>

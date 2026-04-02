@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile'
 
 export default function CreateTicketPage() {
   const [formData, setFormData] = useState({
@@ -23,6 +24,7 @@ export default function CreateTicketPage() {
   const [uploadProgress, setUploadProgress] = useState<number>(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string>('')
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile()
 
   const categories = [
     { value: 'general', label: 'General Support', icon: '💬' },
@@ -85,6 +87,13 @@ export default function CreateTicketPage() {
     setIsSubmitting(true)
     setError('')
     
+    const turnstileToken = getToken()
+    if (!turnstileToken) {
+      setError('Please complete the verification challenge')
+      setIsSubmitting(false)
+      return
+    }
+
     try {
       // Generate a temporary userId for guest tickets
       const guestUserId = `guest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
@@ -104,6 +113,7 @@ export default function CreateTicketPage() {
           description: formData.description,
           category: formData.category,
           priority: formData.priority,
+          turnstileToken,
         }),
       })
 
@@ -523,6 +533,8 @@ export default function CreateTicketPage() {
                     </div>
                   </div>
                 </div>
+
+                <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
 
                 {/* Submit Button */}
                 <button

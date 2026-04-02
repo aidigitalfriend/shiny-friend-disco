@@ -10,6 +10,25 @@ export async function POST(req: NextRequest) {
     // Handle FormData (multipart form)
     const formData = await req.formData();
     
+    // Verify Turnstile
+    const turnstileToken = formData.get('turnstileToken') as string;
+    if (turnstileToken) {
+      const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || '';
+      const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          secret: process.env.TURNSTILE_SECRET_KEY || '0x4AAAAAACzhUPeT5uNPRTnoRPptnhnFk5I',
+          response: turnstileToken,
+          ...(ip ? { remoteip: ip } : {}),
+        }).toString(),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyData.success) {
+        return NextResponse.json({ success: false, message: 'Bot verification failed.' }, { status: 403 });
+      }
+    }
+
     // Extract basic fields
     const position = formData.get('position') as string;
     const firstName = formData.get('firstName') as string;

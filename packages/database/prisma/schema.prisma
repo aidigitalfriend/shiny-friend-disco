@@ -2075,3 +2075,30 @@ model DeviceLocationPing {
   @@index([timestamp])
   @@map("device_location_pings")
 }
+
+// ============================================
+// EMAIL TRACKING
+// ============================================
+
+model EmailTracking {
+  id          String    @id @default(cuid())
+  userId      String?
+  email       String
+  emailType   String    // welcome, verification, login_otp, login_alert, password_reset, password_changed, plan_purchase, contact_reply, ticket_reply, consultation_reply
+  subject     String
+  trackingId  String    @unique @default(cuid())
+  sentAt      DateTime  @default(now())
+  openedAt    DateTime?
+  opened      Boolean   @default(false)
+  openCount   Int       @default(0)
+  userAgent   String?
+  ipAddress   String?
+  metadata    Json?     // extra context like planName, agentName, etc.
+
+  @@index([userId])
+  @@index([email])
+  @@index([emailType])
+  @@index([sentAt])
+  @@index([opened])
+  @@map("email_tracking")
+}

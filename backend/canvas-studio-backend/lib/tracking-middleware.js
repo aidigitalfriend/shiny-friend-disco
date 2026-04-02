@@ -10,6 +10,36 @@ import {
   detectBrowser,
   detectOS,
 } from './analytics-tracker.js';
+
+// Lazy-loaded geoip lookup
+let geoLookup = null;
+try {
+  const geoip = await import('geoip-lite');
+  geoLookup = geoip.default?.lookup || geoip.lookup;
+} catch {
+  // geoip-lite not installed — rely on Cloudflare headers only
+}
+
+function resolveGeo(req) {
+  // Priority 1: Cloudflare headers
+  const cfCountry = req.headers['cf-ipcountry'];
+  const cfCity = req.headers['cf-ipcity'];
+  if (cfCountry && cfCountry !== 'XX') {
+    return { country: cfCountry, city: cfCity || 'Unknown' };
+  }
+  // Priority 2: geoip-lite offline lookup
+  if (geoLookup) {
+    const ip = req.headers['cf-connecting-ip'] || (req.headers['x-forwarded-for']?.toString().split(',')[0]?.trim()) || req.ip || req.socket?.remoteAddress;
+    if (ip && ip !== '127.0.0.1' && ip !== '::1') {
+      const geo = geoLookup(ip.replace('::ffff:', ''));
+      if (geo) {
+        return { country: geo.country || 'Unknown', city: geo.city || 'Unknown' };
+      }
+    }
+  }
+  return { country: 'Unknown', city: 'Unknown' };
+}
+
 function initializeTracking(req, res, next) {
   try {
     let visitorId = req.cookies?.visitorId;
@@ -35,15 +65,19 @@ function initializeTracking(req, res, next) {
       });
     }
     const userId = req.user?.id || req.session?.userId;
+    // Real client IP: CF-Connecting-IP (Cloudflare) > X-Forwarded-For first entry > req.ip
     const ipAddress =
+      req.headers['cf-connecting-ip'] ||
+      req.headers['x-forwarded-for']?.toString().split(',')[0]?.trim() ||
       req.ip ||
-      req.headers['x-forwarded-for'] ||
       req.socket.remoteAddress ||
       'unknown';
     const userAgent = req.headers['user-agent'] || 'unknown';
     const device = detectDevice(userAgent);
     const browser = detectBrowser(userAgent);
     const os = detectOS(userAgent);
+    // Resolve geolocation from Cloudflare headers or geoip-lite
+    const { country, city } = resolveGeo(req);
     req.visitorId = visitorId;
     req.sessionId = sessionId;
     req.trackingData = {
@@ -55,6 +89,8 @@ function initializeTracking(req, res, next) {
       device,
       browser,
       os,
+      country,
+      city,
     };
     next();
   } catch (error) {
@@ -74,6 +110,8 @@ function trackVisitorMiddleware(req, res, next) {
       device,
       browser,
       os,
+      country,
+      city,
     } = req.trackingData;
     const referrer = req.headers.referer || req.headers.referrer;
     const landingPage = req.path;
@@ -88,6 +126,8 @@ function trackVisitorMiddleware(req, res, next) {
       device,
       browser,
       os,
+      country,
+      city,
     }).catch((err) => console.error('Error tracking visitor:', err));
     createSession({
       sessionId,

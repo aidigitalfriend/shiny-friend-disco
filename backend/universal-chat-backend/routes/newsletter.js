@@ -7,6 +7,7 @@ import express from 'express';
 import { prisma } from '../lib/prisma.js';
 import { rateLimiters } from '../lib/cache.js';
 import nodemailer from 'nodemailer';
+import { verifyTurnstileToken } from '../../lib/turnstile.js';
 
 const router = express.Router();
 
@@ -46,54 +47,128 @@ function getSubscriberConfirmationEmail(name, source) {
   const greeting = name ? `Hi ${name}!` : 'Hi there!';
   const sourceText = source === 'early_access' ? 'early access list' : 'newsletter';
   
-  return `
-<!DOCTYPE html>
+  const BRAND = {
+    gradient: 'linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #0c95f1 100%)',
+    primary: '#0ea5e9',
+    primaryDark: '#0284c7',
+    dark: '#0f172a',
+    cardBg: '#ffffff',
+    textPrimary: '#1e293b',
+    textSecondary: '#64748b',
+    textMuted: '#94a3b8',
+    border: '#e2e8f0',
+    surfaceLight: '#f1f5f9',
+    logoUrl: 'https://onelastai.co/images/logos/company-logo.png',
+    siteUrl: 'https://onelastai.co',
+  };
+
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Welcome to One Last AI</title>
 </head>
-<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-  <div style="max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 50px 30px; text-align: center;">
-      <h1 style="color: #ffffff; font-size: 32px; margin: 0 0 10px;">🎉 You're In!</h1>
-      <p style="color: rgba(255,255,255,0.9); font-size: 18px; margin: 0;">Welcome to One Last AI</p>
-    </div>
-    <div style="padding: 40px 30px;">
-      <p style="font-size: 18px; color: #764ba2; font-weight: 600; margin: 0 0 20px;">${greeting}</p>
-      <p style="font-size: 16px; line-height: 1.8; color: #555; margin-bottom: 25px;">
-        Thank you for joining our ${sourceText}! You're now part of an exclusive community of AI enthusiasts and innovators.
-      </p>
-      
-      <div style="background: #f8f9fa; border-radius: 12px; padding: 25px; margin: 25px 0;">
-        <h3 style="color: #333; margin: 0 0 15px; font-size: 18px;">🚀 What to expect:</h3>
-        <ul style="margin: 0; padding-left: 20px; color: #555; line-height: 2;">
-          <li>Exclusive product updates & new features</li>
-          <li>AI tips, tutorials, and best practices</li>
-          <li>Early access to new AI agents & tools</li>
-          <li>Special offers and promotions</li>
-        </ul>
-      </div>
-      
-      <div style="text-align: center; margin: 35px 0;">
-        <a href="https://onelastai.co" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white !important; text-decoration: none; padding: 16px 50px; border-radius: 50px; font-weight: 600; font-size: 16px; box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);">
-          Explore One Last AI →
-        </a>
-      </div>
-      
-      <p style="font-size: 14px; color: #888; text-align: center; margin-top: 30px;">
-        Questions? Just reply to this email - we'd love to hear from you! 💕
-      </p>
-    </div>
-    <div style="background: #f8f9fa; padding: 25px; text-align: center; border-top: 1px solid #e9ecef;">
-      <p style="color: #6c757d; font-size: 12px; margin: 0;">
-        © ${new Date().getFullYear()} One Last AI. All rights reserved.<br>
-        <a href="https://onelastai.co/unsubscribe" style="color: #6c757d;">Unsubscribe</a> | 
-        <a href="https://onelastai.co/privacy" style="color: #6c757d;">Privacy Policy</a>
-      </p>
-    </div>
-  </div>
+<body style="margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:${BRAND.dark};">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.dark};padding:40px 20px;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="background:${BRAND.cardBg};border-radius:16px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+        <!-- Header -->
+        <tr><td style="background:${BRAND.gradient};padding:40px 30px;text-align:center;">
+          <img src="${BRAND.logoUrl}" alt="One Last AI" width="56" height="56" style="display:block;margin:0 auto 14px;border-radius:12px;" />
+          <h1 style="color:#ffffff;font-size:28px;margin:0 0 6px;font-weight:700;letter-spacing:-0.3px;">🎉 You're In!</h1>
+          <p style="color:rgba(255,255,255,0.85);font-size:15px;margin:0;font-weight:400;">Welcome to One Last AI</p>
+        </td></tr>
+
+        <!-- Body -->
+        <tr><td style="padding:36px 30px;color:${BRAND.textPrimary};">
+          <p style="font-size:18px;color:${BRAND.primaryDark};font-weight:600;margin:0 0 16px;">${greeting}</p>
+          <p style="font-size:15px;line-height:1.8;color:${BRAND.textSecondary};margin:0 0 28px;">
+            Thank you for joining our ${sourceText}! You're now part of an exclusive community of AI enthusiasts and innovators.
+          </p>
+
+          <!-- What to expect card -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.surfaceLight};border-radius:12px;border:1px solid ${BRAND.border};margin-bottom:28px;">
+            <tr><td style="padding:24px 28px;">
+              <h3 style="color:${BRAND.textPrimary};margin:0 0 16px;font-size:17px;font-weight:700;">🚀 What to expect:</h3>
+              <table cellpadding="0" cellspacing="0" style="width:100%;">
+                <tr><td style="padding:6px 0;color:${BRAND.textSecondary};font-size:14px;line-height:1.6;">✅ Exclusive product updates &amp; new features</td></tr>
+                <tr><td style="padding:6px 0;color:${BRAND.textSecondary};font-size:14px;line-height:1.6;">✅ AI tips, tutorials, and best practices</td></tr>
+                <tr><td style="padding:6px 0;color:${BRAND.textSecondary};font-size:14px;line-height:1.6;">✅ Early access to new AI agents &amp; tools</td></tr>
+                <tr><td style="padding:6px 0;color:${BRAND.textSecondary};font-size:14px;line-height:1.6;">✅ Special offers and promotions</td></tr>
+              </table>
+            </td></tr>
+          </table>
+
+          <!-- CTA Button -->
+          <table width="100%" cellpadding="0" cellspacing="0">
+            <tr><td align="center" style="padding:8px 0 24px;">
+              <a href="${BRAND.siteUrl}" style="display:inline-block;background:${BRAND.gradient};color:#ffffff !important;text-decoration:none;padding:16px 48px;border-radius:50px;font-weight:600;font-size:16px;box-shadow:0 6px 20px rgba(14,165,233,0.35);letter-spacing:0.3px;">
+                Explore One Last AI →
+              </a>
+            </td></tr>
+          </table>
+
+          <p style="font-size:14px;color:${BRAND.textMuted};text-align:center;margin:0;">
+            Questions? Reach us at <a href="mailto:support@onelastai.co" style="color:${BRAND.primary};text-decoration:none;font-weight:600;">support@onelastai.co</a>
+          </p>
+        </td></tr>
+
+        <!-- Footer -->
+        <tr><td style="background:${BRAND.surfaceLight};padding:28px 30px;text-align:center;border-top:1px solid ${BRAND.border};">
+          <!-- Social Icons -->
+          <table cellpadding="0" cellspacing="0" style="margin:0 auto 16px;">
+            <tr>
+              <td style="padding:0 6px;">
+                <a href="https://x.com/onelastai" target="_blank" rel="noopener noreferrer" title="X (Twitter)" style="display:inline-block;width:32px;height:32px;background:#1e293b;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/twitterx--v1.png" alt="X" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://instagram.com/onelastai" target="_blank" rel="noopener noreferrer" title="Instagram" style="display:inline-block;width:32px;height:32px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/instagram-new--v1.png" alt="Instagram" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://tiktok.com/@onelastai" target="_blank" rel="noopener noreferrer" title="TikTok" style="display:inline-block;width:32px;height:32px;background:#010101;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/tiktok--v1.png" alt="TikTok" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://www.facebook.com/profile.php?id=61555473113271" target="_blank" rel="noopener noreferrer" title="Facebook" style="display:inline-block;width:32px;height:32px;background:#1877F2;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/facebook-new.png" alt="Facebook" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://github.com/aidigitalfriend" target="_blank" rel="noopener noreferrer" title="GitHub" style="display:inline-block;width:32px;height:32px;background:#24292e;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/github.png" alt="GitHub" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://t.me/onelastai" target="_blank" rel="noopener noreferrer" title="Telegram" style="display:inline-block;width:32px;height:32px;background:#26A5E4;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/telegram-app.png" alt="Telegram" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+              <td style="padding:0 6px;">
+                <a href="https://line.me/ti/p/@onelastai" target="_blank" rel="noopener noreferrer" title="LINE" style="display:inline-block;width:32px;height:32px;background:#06C755;border-radius:8px;text-align:center;line-height:32px;text-decoration:none;">
+                  <img src="https://img.icons8.com/ios-filled/20/ffffff/line-me.png" alt="LINE" width="16" height="16" style="display:inline-block;vertical-align:middle;" />
+                </a>
+              </td>
+            </tr>
+          </table>
+          <p style="font-size:13px;color:${BRAND.textSecondary};margin:0 0 10px;">
+            Need help? Contact us at <a href="mailto:support@onelastai.co" style="color:${BRAND.primary};text-decoration:none;font-weight:600;">support@onelastai.co</a>
+          </p>
+          <p style="font-size:13px;color:${BRAND.textSecondary};margin:0 0 10px;">
+            <a href="${BRAND.siteUrl}" style="color:${BRAND.primary};text-decoration:none;">onelastai.co</a> &nbsp;|&nbsp;
+            <a href="${BRAND.siteUrl}/legal/privacy-policy" style="color:${BRAND.primary};text-decoration:none;">Privacy Policy</a> &nbsp;|&nbsp;
+            <a href="${BRAND.siteUrl}/legal/terms-of-service" style="color:${BRAND.primary};text-decoration:none;">Terms of Service</a>
+          </p>
+          <p style="font-size:12px;color:${BRAND.textMuted};margin:10px 0 0;">&copy; ${new Date().getFullYear()} One Last AI. All rights reserved.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
 </body>
 </html>`;
 }
@@ -164,7 +239,16 @@ function getAdminNotificationEmail(email, name, source, metadata) {
  */
 router.post('/subscribe', rateLimiters.api, async (req, res) => {
   try {
-    const { email, name, source = 'newsletter' } = req.body;
+    const { email, name, source = 'newsletter', turnstileToken } = req.body;
+
+    // Verify Turnstile
+    if (turnstileToken) {
+      const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
+      const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
+      if (!turnstileResult.success) {
+        return res.status(403).json({ success: false, message: 'Bot verification failed. Please try again.' });
+      }
+    }
 
     // Validate email
     if (!email || !email.includes('@')) {

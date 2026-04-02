@@ -151,6 +151,10 @@ export default function ToolsPage() {
                 <div className="text-xs text-neural-600">No Limits</div>
               </div>
             </div>
+            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-neural-400">
+              <svg className="w-4 h-4 text-orange-500" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
+              <span>Protected by Cloudflare</span>
+            </div>
           </div>
         </div>
 

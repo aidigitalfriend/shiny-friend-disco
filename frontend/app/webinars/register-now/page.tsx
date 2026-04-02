@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile'
 
 export default function WebinarRegisterPage() {
   const [formData, setFormData] = useState({
@@ -15,6 +16,7 @@ export default function WebinarRegisterPage() {
   })
 
   const [submitted, setSubmitted] = useState(false)
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile()
 
   const webinarOptions = [
     { value: 'getting-started', label: 'Getting Started with AI Agents' },
@@ -190,6 +192,8 @@ export default function WebinarRegisterPage() {
                     ✓ We respect your privacy and will never share your email address with third parties.
                   </p>
                 </div>
+
+                <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
 
                 {/* Submit Button */}
                 <button

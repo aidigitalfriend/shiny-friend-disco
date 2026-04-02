@@ -228,7 +228,25 @@ function getDemoRequestUserEmail(data: { name: string; date: string; time: strin
  */
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, company, phone, interest, date, time, message } = await request.json();
+    const { name, email, company, phone, interest, date, time, message, turnstileToken } = await request.json();
+
+    // Verify Turnstile
+    if (turnstileToken) {
+      const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
+      const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          secret: process.env.TURNSTILE_SECRET_KEY || '0x4AAAAAACzhUPeT5uNPRTnoRPptnhnFk5I',
+          response: turnstileToken,
+          ...(ip ? { remoteip: ip } : {}),
+        }).toString(),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyData.success) {
+        return NextResponse.json({ success: false, message: 'Bot verification failed.' }, { status: 403 });
+      }
+    }
 
     // Validation
     if (!name || !email || !interest || !date || !time) {

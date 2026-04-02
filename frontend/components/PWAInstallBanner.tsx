@@ -13,9 +13,16 @@ export default function PWAInstallBanner() {
   const { canInstall, isInstalled, isIOS, promptInstall, dismissBanner, isDismissed } =
     usePWAInstall();
   const [showIOSInstructions, setShowIOSInstructions] = useState(false);
+  const [shownThisSession] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const already = sessionStorage.getItem('pwa-banner-shown');
+    if (already) return true;
+    sessionStorage.setItem('pwa-banner-shown', '1');
+    return false;
+  });
 
-  // Don't render if installed, dismissed, or not installable
-  if (isInstalled || isDismissed || !canInstall) return null;
+  // Don't render if installed, dismissed, not installable, or already shown this session
+  if (isInstalled || isDismissed || !canInstall || shownThisSession) return null;
 
   const handleInstall = async () => {
     if (isIOS) {

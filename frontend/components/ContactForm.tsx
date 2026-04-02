@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile'
 
 interface ContactFormProps {
   agentName?: string
@@ -17,11 +18,19 @@ export default function ContactForm({ agentName, className = '', showTitle = tru
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     setSubmitStatus('idle')
+
+    const turnstileToken = getToken()
+    if (!turnstileToken) {
+      setSubmitStatus('error')
+      setIsSubmitting(false)
+      return
+    }
 
     try {
       const response = await fetch('/api/contact', {
@@ -31,7 +40,8 @@ export default function ContactForm({ agentName, className = '', showTitle = tru
         },
         body: JSON.stringify({
           ...formData,
-          agentName
+          agentName,
+          turnstileToken,
         }),
       })
 
@@ -134,6 +144,8 @@ export default function ContactForm({ agentName, className = '', showTitle = tru
           ></textarea>
         </div>
         
+        <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
+
         <button 
           type="submit" 
           disabled={isSubmitting}

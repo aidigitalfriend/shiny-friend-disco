@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { KeyRound } from 'lucide-react';
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile';
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -12,6 +13,7 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,11 +21,18 @@ export default function ResetPasswordPage() {
     setError('');
     setMessage('');
 
+    const turnstileToken = getToken();
+    if (!turnstileToken) {
+      setError('Please complete the verification challenge');
+      setLoading(false);
+      return;
+    }
+
     try {
       const response = await fetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, turnstileToken }),
       });
 
       const data = await response.json();
@@ -103,6 +112,8 @@ export default function ResetPasswordPage() {
                   placeholder="Enter your email address"
                 />
               </div>
+
+              <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
 
               <button
                 type="submit"

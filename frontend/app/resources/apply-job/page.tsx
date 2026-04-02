@@ -5,6 +5,7 @@ import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, Upload, CheckCircle, AlertCircle } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
+import CloudflareTurnstile, { useTurnstile } from '@/components/CloudflareTurnstile'
 
 interface FormData {
   // Step 1: Personal Info
@@ -47,6 +48,7 @@ function ApplyJobPageContent() {
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const { onVerify, onExpire, getToken, resetToken } = useTurnstile()
   
   const [formData, setFormData] = useState<FormData>({
     fullName: '',
@@ -201,8 +203,16 @@ function ApplyJobPageContent() {
     setLoading(true)
     setError('')
 
+    const turnstileToken = getToken()
+    if (!turnstileToken) {
+      setError('Please complete the verification challenge')
+      setLoading(false)
+      return
+    }
+
     try {
       const formDataToSend = new FormData()
+      formDataToSend.append('turnstileToken', turnstileToken)
       formDataToSend.append('position', position)
       formDataToSend.append('jobId', jobId)
       formDataToSend.append('fullName', formData.fullName)
@@ -633,6 +643,10 @@ function ApplyJobPageContent() {
                 </p>
               </div>
             </div>
+          )}
+
+          {currentStep === totalSteps && (
+            <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center mt-4" />
           )}
 
           {/* Navigation Buttons */}

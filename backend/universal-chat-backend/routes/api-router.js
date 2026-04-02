@@ -55,6 +55,9 @@ import agentSearchRouter from './agent-search.js';
 import adminDashboardRouter from './admin-dashboard.js';
 import adminAnalyticsRouter from './admin-analytics.js';
 
+// ── Email Tracking ──
+import { emailTrackingPixelRouter, emailTrackingAdminRouter } from './email-tracking.js';
+
 // ── Device Tracking ──
 import deviceTrackingRouter from './device-tracking.js';
 
@@ -401,6 +404,11 @@ router.use('/admin/analytics', adminAnalyticsRouter);
 // Device tracking — public registration/ping + admin routes
 router.use('/tracking', deviceTrackingRouter);
 router.use('/admin/tracking', deviceTrackingRouter);
+
+// Email tracking — public pixel + admin dashboard
+router.use('/email-tracking', emailTrackingPixelRouter);
+router.use('/admin/email-tracking', apiLimiter);
+router.use('/admin/email-tracking', emailTrackingAdminRouter);
 
 // ============================================
 // ERROR HANDLING

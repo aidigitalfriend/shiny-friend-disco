@@ -9,6 +9,7 @@
  */
 
 import nodemailer from 'nodemailer';
+import { prisma } from '../lib/prisma.js';
 
 // Admin / support emails
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'support@onelastai.co';
@@ -70,7 +71,10 @@ function getSmtpTransporter() {
 // SHARED EMAIL LAYOUT — Brand Theme
 // =====================================================
 
-function emailWrapper(title, headerTitle, headerSubtitle, bodyContent) {
+function emailWrapper(title, headerTitle, headerSubtitle, bodyContent, trackingId) {
+  const trackingPixel = trackingId
+    ? `<img src="${BRAND.siteUrl}/api/email-tracking/pixel/${trackingId}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;" />`
+    : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -145,6 +149,7 @@ function emailWrapper(title, headerTitle, headerSubtitle, bodyContent) {
           <p style="font-size:12px;color:${BRAND.textMuted};margin:10px 0 0;">&copy; ${new Date().getFullYear()} One Last AI. All rights reserved.</p>
         </td></tr>
       </table>
+      ${trackingPixel}
     </td></tr>
   </table>
 </body>
@@ -179,6 +184,37 @@ async function sendEmail(to, subject, html, text) {
   }
 }
 
+/**
+ * Send a tracked email — creates a tracking record, embeds pixel, sends email
+ * @param {string} to — recipient email
+ * @param {string} subject — email subject
+ * @param {string} emailType — type key (welcome, verification, etc.)
+ * @param {Function} htmlBuilder — (trackingId) => html string
+ * @param {string} [userId] — optional user ID
+ * @param {object} [metadata] — optional metadata (planName, agentName, etc.)
+ */
+async function sendTrackedEmail(to, subject, emailType, htmlBuilder, userId, metadata) {
+  let trackingId = null;
+  try {
+    const record = await prisma.emailTracking.create({
+      data: {
+        email: to,
+        userId: userId || null,
+        emailType,
+        subject,
+        metadata: metadata || undefined,
+      },
+    });
+    trackingId = record.trackingId;
+  } catch (err) {
+    console.error('[EMAIL] Tracking record creation failed:', err.message);
+    // Continue sending email without tracking
+  }
+
+  const html = htmlBuilder(trackingId);
+  return sendEmail(to, subject, html);
+}
+
 async function sendAdminEmail(subject, html, text) {
   return sendEmail(ADMIN_EMAIL, subject, html, text);
 }
@@ -189,7 +225,7 @@ async function sendAdminEmail(subject, html, text) {
 
 export async function sendWelcomeEmail(email, name) {
   const userName = name || email.split('@')[0];
-  const html = emailWrapper(
+  const htmlBuilder = (trackingId) => emailWrapper(
     'Welcome to One Last AI',
     'Welcome to One Last AI!',
     'Your journey into the future of AI begins now',
@@ -258,9 +294,10 @@ export async function sendWelcomeEmail(email, name) {
       <p style="font-size:16px;line-height:1.6;color:${BRAND.textSecondary};">
         We can't wait to see what you'll create with One Last AI. Welcome aboard!
       </p>
-    `
+    `,
+    trackingId
   );
-  return sendEmail(email, 'Welcome to One Last AI — Let\'s Get Started!', html);
+  return sendTrackedEmail(email, 'Welcome to One Last AI — Let\'s Get Started!', 'welcome', htmlBuilder);
 }
 
 // =====================================================
@@ -269,7 +306,7 @@ export async function sendWelcomeEmail(email, name) {
 
 export async function sendVerificationEmail(email, name, code) {
   const userName = name || email.split('@')[0];
-  const html = emailWrapper(
+  const htmlBuilder = (trackingId) => emailWrapper(
     'Verify Your Email - One Last AI',
     'Verify Your Email',
     'One more step to activate your account',
@@ -295,9 +332,10 @@ export async function sendVerificationEmail(email, name, code) {
       <p style="font-size:14px;color:${BRAND.textMuted};margin-top:20px;">
         Enter this code on the verification page to complete your signup.
       </p>
-    `
+    `,
+    trackingId
   );
-  return sendEmail(email, `Your Verification Code: ${code}`, html);
+  return sendTrackedEmail(email, `Your Verification Code: ${code}`, 'verification', htmlBuilder);
 }
 
 // =====================================================
@@ -306,7 +344,7 @@ export async function sendVerificationEmail(email, name, code) {
 
 export async function sendLoginOtpEmail(email, name, code) {
   const userName = name || email.split('@')[0];
-  const html = emailWrapper(
+  const htmlBuilder = (trackingId) => emailWrapper(
     'Login Verification - One Last AI',
     'Verify Your Login',
     'Enter this code to complete your sign-in',
@@ -338,9 +376,10 @@ export async function sendLoginOtpEmail(email, name, code) {
       <p style="font-size:14px;color:${BRAND.textMuted};margin-top:20px;">
         Enter this code on the verification page to complete your login.
       </p>
-    `
+    `,
+    trackingId
   );
-  return sendEmail(email, `Your Login Code: ${code}`, html);
+  return sendTrackedEmail(email, `Your Login Code: ${code}`, 'login_otp', htmlBuilder);
 }
 
 // =====================================================
@@ -352,7 +391,7 @@ export async function sendLoginAlertEmail(email, name, loginDetails) {
   const { ip, device, browser, os, location, time } = loginDetails;
   const formattedTime = time || new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'long' });
 
-  const html = emailWrapper(
+  const htmlBuilder = (trackingId) => emailWrapper(
     'New Login Detected - One Last AI',
     'New Login Detected',
     'A new sign-in to your account was detected',
@@ -421,9 +460,10 @@ export async function sendLoginAlertEmail(email, name, loginDetails) {
           and enable Two-Factor Authentication in your security settings.
         </p>
       </div>
-    `
+    `,
+    trackingId
   );
-  return sendEmail(email, 'New Login to Your One Last AI Account', html);
+  return sendTrackedEmail(email, 'New Login to Your One Last AI Account', 'login_alert', htmlBuilder);
 }
 
 // =====================================================
@@ -432,7 +472,7 @@ export async function sendLoginAlertEmail(email, name, loginDetails) {
 
 export async function sendPasswordResetEmail(email, name, resetUrl) {
   const userName = name || email.split('@')[0];
-  const html = emailWrapper(
+  const htmlBuilder = (trackingId) => emailWrapper(
     'Reset Your Password - One Last AI',
     'Password Reset Request',
     'We received a request to reset your password',
@@ -472,9 +512,10 @@ export async function sendPasswordResetEmail(email, name, resetUrl) {
       <p style="font-size:13px;color:${BRAND.textMuted};word-break:break-all;margin-top:20px;">
         If the button doesn't work, copy this URL: ${resetUrl}
       </p>
-    `
+    `,
+    trackingId
   );
-  return sendEmail(email, 'Reset Your Password — One Last AI', html);
+  return sendTrackedEmail(email, 'Reset Your Password — One Last AI', 'password_reset', htmlBuilder);
 }
 
 // =====================================================
@@ -486,7 +527,7 @@ export async function sendPasswordChangedEmail(email, name, changeDetails) {
   const { ip, time } = changeDetails || {};
   const formattedTime = time || new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'long' });
 
-  const html = emailWrapper(
+  const htmlBuilder = (trackingId) => emailWrapper(
     'Password Changed - One Last AI',
     'Password Changed Successfully',
     'Your account password has been updated',
@@ -528,9 +569,10 @@ export async function sendPasswordChangedEmail(email, name, changeDetails) {
           to secure your account.
         </p>
       </div>
-    `
+    `,
+    trackingId
   );
-  return sendEmail(email, 'Your Password Was Changed — One Last AI', html);
+  return sendTrackedEmail(email, 'Your Password Was Changed — One Last AI', 'password_changed', htmlBuilder);
 }
 
 // =====================================================
@@ -541,7 +583,7 @@ export async function sendPlanPurchaseEmail(email, name, purchaseDetails) {
   const userName = name || email.split('@')[0];
   const { planName, agentName, price, currency, expiryDate, transactionId } = purchaseDetails;
 
-  const html = emailWrapper(
+  const htmlBuilder = (trackingId) => emailWrapper(
     'Subscription Confirmed - One Last AI',
     'Subscription Confirmed!',
     `You're now subscribed to ${agentName || planName || 'a plan'}`,
@@ -638,9 +680,10 @@ export async function sendPlanPurchaseEmail(email, name, purchaseDetails) {
       <p style="font-size:14px;color:${BRAND.textMuted};">
         Your subscription receipt has been recorded. If you have any questions about your plan, contact us at ${SUPPORT_EMAIL}.
       </p>
-    `
+    `,
+    trackingId
   );
-  return sendEmail(email, `Subscription Confirmed — ${agentName || planName || 'One Last AI'}`, html);
+  return sendTrackedEmail(email, `Subscription Confirmed — ${agentName || planName || 'One Last AI'}`, 'plan_purchase', htmlBuilder, null, { planName, agentName, price });
 }
 
 // =====================================================
@@ -649,7 +692,7 @@ export async function sendPlanPurchaseEmail(email, name, purchaseDetails) {
 
 export async function sendContactAutoReply(email, name, subject, ticketId) {
   const userName = name || email.split('@')[0];
-  const html = emailWrapper(
+  const htmlBuilder = (trackingId) => emailWrapper(
     'We Received Your Message - One Last AI',
     'We Got Your Message!',
     'Our team will respond shortly',
@@ -688,9 +731,10 @@ export async function sendContactAutoReply(email, name, subject, ticketId) {
       <p style="font-size:14px;color:${BRAND.textMuted};">
         Please keep this email for your records. You can reply to this email if you need to add more information.
       </p>
-    `
+    `,
+    trackingId
   );
-  return sendEmail(email, `We Received Your Message — ${subject}`, html);
+  return sendTrackedEmail(email, `We Received Your Message — ${subject}`, 'contact_reply', htmlBuilder);
 }
 
 // =====================================================
@@ -702,7 +746,7 @@ export async function sendTicketAutoReply(email, name, subject, ticketNumber, ca
   const priorityColors = { low: '#22c55e', medium: '#f59e0b', high: '#f97316', urgent: '#ef4444' };
   const priorityColor = priorityColors[priority] || BRAND.primary;
 
-  const html = emailWrapper(
+  const htmlBuilder = (trackingId) => emailWrapper(
     'Support Ticket Created - One Last AI',
     'Support Ticket Created',
     `Ticket #${ticketNumber} has been opened`,
@@ -758,9 +802,10 @@ export async function sendTicketAutoReply(email, name, subject, ticketNumber, ca
       <p style="font-size:14px;color:${BRAND.textMuted};">
         You can track your ticket status at any time from our support page. Reply to this email if you need to add more details.
       </p>
-    `
+    `,
+    trackingId
   );
-  return sendEmail(email, `Support Ticket #${ticketNumber} Created — ${subject}`, html);
+  return sendTrackedEmail(email, `Support Ticket #${ticketNumber} Created — ${subject}`, 'ticket_reply', htmlBuilder);
 }
 
 // =====================================================
@@ -769,7 +814,7 @@ export async function sendTicketAutoReply(email, name, subject, ticketNumber, ca
 
 export async function sendConsultationAutoReply(email, name, consultationType, consultationNumber) {
   const userName = name || email.split('@')[0];
-  const html = emailWrapper(
+  const htmlBuilder = (trackingId) => emailWrapper(
     'Consultation Request Received - One Last AI',
     'Consultation Request Received',
     `Reference: ${consultationNumber}`,
@@ -803,9 +848,10 @@ export async function sendConsultationAutoReply(email, name, consultationType, c
           We'll contact you within <strong>24-48 hours</strong> to schedule your consultation. Keep an eye on your inbox!
         </p>
       </div>
-    `
+    `,
+    trackingId
   );
-  return sendEmail(email, `Consultation Request Received — ${consultationType}`, html);
+  return sendTrackedEmail(email, `Consultation Request Received — ${consultationType}`, 'consultation_reply', htmlBuilder);
 }
 
 // =====================================================

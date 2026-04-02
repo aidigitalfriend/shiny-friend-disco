@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGlobalTheme } from '@/contexts/GlobalThemeContext';
@@ -12,50 +12,32 @@ export default function Header() {
   const pathname = usePathname();
   const { isDark, toggleTheme } = useGlobalTheme();
 
-  const [scrolled, setScrolled] = useState(false);
-  const [visible, setVisible] = useState(true);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const navRef = useRef<HTMLDivElement>(null);
-  const indicatorRef = useRef<HTMLDivElement>(null);
   const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => setMounted(true), []);
 
-  // Ghost navbar: fade out while scrolling, reappear when stopped
+  // Auto-close menu on scroll
   useEffect(() => {
-    let lastY = window.scrollY;
     const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 20);
-
-      // Only ghost-hide if past the hero area and actually moving
-      if (y > 60 && Math.abs(y - lastY) > 2) {
-        setVisible(false);
-      }
-      lastY = y;
-
-      // Clear previous timer
-      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
-      // Reappear after scrolling stops
-      scrollTimerRef.current = setTimeout(() => setVisible(true), 300);
+      if (menuOpen) setMenuOpen(false);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
       if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
     };
-  }, []);
+  }, [menuOpen]);
 
-  // Close mobile menu on route change
+  // Close on route change
   useEffect(() => {
-    setMobileOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
 
   // Close on escape
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -71,7 +53,7 @@ export default function Header() {
   const handleLogout = async () => {
     try {
       await logout();
-      setMobileOpen(false);
+      setMenuOpen(false);
     } catch (error) {
       console.error('Logout failed:', error);
     }
@@ -83,70 +65,47 @@ export default function Header() {
     external?: boolean;
     icon: string;
   }> = [
-    { name: 'Agents',       href: 'https://onelastai.co/agents', icon: '🤖' },
-    { name: 'Tools',        href: '/tools', icon: '🛠' },
-    { name: 'Status',       href: '/status', icon: '📊' },
-    { name: 'Demo',         href: 'https://demo.onelastai.co', icon: '🎬' },
-    { name: 'AI Lab',       href: '/lab', icon: '🧪' },
-    { name: 'AI Space',     href: 'https://studio.onelastai.co', icon: '🚀' },
-    { name: 'Canvas',       href: 'https://build.onelastai.co', external: true, icon: '🎨' },
-    { name: 'AI Interface', href: 'https://maula.onelastai.co', external: true, icon: '✦' },
+    { name: 'Home',         href: '/', icon: '⌂' },
+    { name: 'Agents',       href: 'https://onelastai.co/agents', icon: '◉' },
+    { name: 'Tools',        href: '/tools', icon: '⚙' },
+    { name: 'Status',       href: '/status', icon: '◈' },
+    { name: 'Demo',         href: 'https://demo.onelastai.co', icon: '▶' },
+    { name: 'AI Lab',       href: '/lab', icon: '⬡' },
+    { name: 'AI Space',     href: 'https://studio.onelastai.co', icon: '◇' },
+    { name: 'Canvas',       href: 'https://build.onelastai.co', external: true, icon: '▣' },
+    { name: 'Apps',          href: '/apps', icon: '⊞' },
   ];
 
-  const NavLink = ({ item, idx, mobile = false }: { item: typeof navigation[0]; idx: number; mobile?: boolean }) => {
+  const MenuLink = ({ item }: { item: typeof navigation[0] }) => {
     const isActive = pathname === item.href || pathname?.startsWith(item.href + '/');
+    const className = `group relative flex items-center gap-3 px-5 py-3.5 rounded-xl transition-all duration-300 active:scale-[0.97] overflow-hidden ${
+      isActive
+        ? 'border-2 border-white text-white bg-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.2)]'
+        : 'border border-transparent bg-[#1e2a3a] text-white/80 hover:bg-[#243044] hover:text-white hover:shadow-[0_2px_12px_rgba(0,0,0,0.25)]'
+    }`;
 
-    const className = mobile
-      ? `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-          isActive
-            ? isDark
-              ? 'bg-gradient-to-r from-violet-500/15 to-cyan-500/15 text-white'
-              : 'bg-gradient-to-r from-violet-500/10 to-cyan-500/10 text-gray-900'
-            : isDark
-              ? 'text-gray-400 hover:text-white hover:bg-white/[0.05]'
-              : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100/80'
-        }`
-      : `relative px-3 py-1.5 text-[13px] font-medium tracking-wide transition-all duration-200 rounded-lg whitespace-nowrap ${
-          isActive
-            ? isDark ? 'text-white' : 'text-gray-900'
-            : isDark
-              ? 'text-gray-400 hover:text-white'
-              : 'text-gray-500 hover:text-gray-900'
-        }`;
-
-    const content = mobile ? (
+    const content = (
       <>
-        <span className="text-base">{item.icon}</span>
-        <span>{item.name}</span>
+        {isActive && <div className="absolute inset-0 bg-white/[0.04] rounded-xl" />}
+        <span className="text-sm opacity-40">{item.icon}</span>
+        <span className="text-sm font-semibold tracking-wide relative">{item.name}</span>
         {item.external && (
-          <svg className="w-3 h-3 ml-auto text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-3 h-3 ml-auto opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
           </svg>
         )}
       </>
-    ) : (
-      <>
-        {item.name}
-        {isActive && (
-          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-gradient-to-r from-violet-400 via-cyan-400 to-sky-400" />
-        )}
-      </>
     );
 
-    const handlers = mobile ? { onClick: () => setMobileOpen(false) } : {
-      onMouseEnter: () => setHoveredIdx(idx),
-      onMouseLeave: () => setHoveredIdx(null),
-    };
-
-    if (item.external) {
+    if (item.external || item.href.startsWith('http')) {
       return (
-        <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer" className={className} {...handlers}>
+        <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined} className={className} onClick={() => setMenuOpen(false)}>
           {content}
         </a>
       );
     }
     return (
-      <Link key={item.name} href={item.href} className={className} {...handlers}>
+      <Link href={item.href} className={className} onClick={() => setMenuOpen(false)}>
         {content}
       </Link>
     );
@@ -154,222 +113,163 @@ export default function Header() {
 
   return (
     <>
-      {/* ━━━ MAIN NAV BAR ━━━ Centered floating pill with brand gradient accent */}
-      <header
-        className={`fixed left-1/2 -translate-x-1/2 z-[90] transition-all duration-500 ease-out ${
-          scrolled ? 'top-3' : 'top-4'
-        } ${
-          visible
-            ? 'opacity-100 translate-y-0 scale-100'
-            : 'opacity-0 -translate-y-3 scale-[0.97] pointer-events-none'
+      {/* ━━━ LOGO BUTTON — Fixed top-left ━━━ */}
+      <button
+        onClick={() => setMenuOpen(!menuOpen)}
+        className={`fixed top-4 left-4 z-[200] w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group overflow-hidden ${
+          menuOpen
+            ? 'bg-[#0284c7] border-2 border-white/40 shadow-[0_4px_20px_rgba(0,0,0,0.3)] scale-110'
+            : 'bg-[#1e2a3a] border border-white/10 shadow-lg hover:border-white/20 hover:scale-105'
         }`}
-        style={{ willChange: 'opacity, transform' }}
+        aria-label="Toggle menu"
       >
-        {/* Gradient glow behind navbar */}
-        <div className={`absolute -inset-[1px] rounded-2xl bg-gradient-to-r from-violet-500/30 via-cyan-500/20 to-sky-500/30 blur-sm transition-opacity duration-500 ${
-          scrolled ? 'opacity-60' : 'opacity-30'
-        }`} />
-
-        {/* Thin gradient border on top edge */}
-        <div className="absolute top-0 left-4 right-4 h-[1px] bg-gradient-to-r from-transparent via-violet-400/50 to-transparent rounded-full" />
-
-        <nav
-          className={`relative flex items-center gap-1 px-2 py-1.5 rounded-2xl transition-all duration-500 ${
-            isDark
-              ? scrolled
-                ? 'bg-gray-950/80 backdrop-blur-2xl border border-white/[0.08] shadow-2xl shadow-violet-950/30'
-                : 'bg-gray-950/50 backdrop-blur-xl border border-white/[0.06] shadow-lg shadow-purple-950/20'
-              : scrolled
-                ? 'bg-white/80 backdrop-blur-2xl border border-gray-200/60 shadow-xl shadow-gray-300/30'
-                : 'bg-white/60 backdrop-blur-xl border border-gray-200/40 shadow-lg shadow-gray-200/20'
+        <Image
+          src="/images/logos/company-logo.png"
+          alt="One Last AI"
+          width={28}
+          height={28}
+          className={`w-7 h-7 object-contain rounded-md transition-all duration-500 ${
+            menuOpen ? 'rotate-180 scale-90' : 'group-hover:scale-110'
           }`}
+        />
+        {!menuOpen && (
+          <span className="absolute inset-0 rounded-2xl border border-white/20 animate-[ping_3s_ease-in-out_infinite]" />
+        )}
+      </button>
+
+      {/* ━━━ FULL-SCREEN MENU ━━━ */}
+      <div
+        className={`fixed inset-0 z-[190] flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.7,0,0.3,1)] will-change-transform bg-gradient-to-r from-brand-600 to-accent-600 ${
+          menuOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'
+        }`}
+      >
+
+        {/* Close button */}
+        <button
+          onClick={() => setMenuOpen(false)}
+          className="absolute top-5 right-5 z-[200] w-11 h-11 rounded-xl bg-[#1e2a3a] text-white/80 flex items-center justify-center hover:bg-[#243044] hover:text-white hover:rotate-90 transition-all duration-500"
+          aria-label="Close menu"
         >
-          {/* Logo — gradient accent ring */}
-          <Link
-            href="/"
-            className={`relative flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-300 mr-1 group overflow-hidden ${
-              isDark
-                ? 'bg-gradient-to-br from-violet-500/20 via-purple-500/15 to-cyan-500/20 hover:from-violet-500/30 hover:to-cyan-500/30'
-                : 'bg-gradient-to-br from-violet-100 via-purple-50 to-cyan-100 hover:from-violet-200 hover:to-cyan-200'
-            }`}
-          >
-            <Image
-              src="/images/logos/company-logo.png"
-              alt="One Last AI"
-              width={28}
-              height={28}
-              className="w-7 h-7 object-contain rounded-md group-hover:scale-110 transition-transform duration-300"
-            />
-          </Link>
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
 
-          {/* Divider — gradient accent */}
-          <div className={`w-px h-5 mx-0.5 ${
-            isDark
-              ? 'bg-gradient-to-b from-transparent via-violet-400/20 to-transparent'
-              : 'bg-gradient-to-b from-transparent via-violet-300/30 to-transparent'
-          }`} />
+        {/* Menu content */}
+        <div className="flex flex-col items-center justify-center flex-1 relative z-10 px-6">
 
-          {/* Nav Links — hidden on mobile */}
-          <div ref={navRef} className="hidden md:flex items-center gap-0.5 relative">
-            {navigation.map((item, idx) => (
-              <NavLink key={item.name} item={item} idx={idx} />
+          {/* Logo + Title — same style as page hero */}
+          <div className="flex items-center gap-4 mb-2">
+            <div className="w-14 h-14 rounded-2xl bg-[#1e2a3a] flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+              <Image src="/images/logos/company-logo.png" alt="Logo" width={40} height={40} className="w-10 h-10 object-contain rounded-lg" />
+            </div>
+            <div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                One Last AI
+              </h2>
+              <p className="text-white/60 text-[11px] font-medium tracking-[0.2em] uppercase mt-0.5">Intelligence Platform</p>
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="w-full max-w-lg h-px bg-white/20 my-8" />
+
+          {/* Nav Grid — charcoal buttons like "Surprise Me" */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full max-w-lg">
+            {navigation.map((item) => (
+              <MenuLink key={item.name} item={item} />
             ))}
           </div>
 
-          {/* Divider — gradient accent */}
-          <div className={`hidden md:block w-px h-5 mx-0.5 ${
-            isDark
-              ? 'bg-gradient-to-b from-transparent via-cyan-400/20 to-transparent'
-              : 'bg-gradient-to-b from-transparent via-cyan-300/30 to-transparent'
-          }`} />
+          {/* Auth Section */}
+          <div className="mt-8 flex flex-col items-center gap-4 w-full max-w-lg">
+            <div className="w-full h-px bg-white/20" />
 
-          {/* Auth — inline */}
-          <div className="hidden md:flex items-center gap-1">
             {!state.isLoading && (
               state.isAuthenticated ? (
-                <>
+                <div className="flex gap-3 w-full">
                   <Link
                     href="/dashboard/overview"
-                    className={`px-3 py-1.5 text-[13px] font-medium rounded-lg transition-all duration-200 ${
-                      isDark
-                        ? 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
-                        : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
-                    }`}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white text-[#0284c7] text-sm font-semibold hover:bg-gray-100 transition-all duration-300 active:scale-95 shadow-[0_2px_12px_rgba(0,0,0,0.2)]"
                   >
                     Dashboard
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="px-3 py-1.5 text-[13px] font-medium text-red-400/70 hover:text-red-300 rounded-lg hover:bg-red-500/10 transition-all duration-200"
+                    className="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#1e2a3a] text-white/70 text-sm font-semibold hover:text-red-200 hover:bg-[#243044] transition-all duration-300 active:scale-95"
                   >
                     Logout
                   </button>
-                </>
+                </div>
               ) : (
+                <div className="flex gap-3 w-full max-w-xs">
+                  {/* "Surprise Me" style — dark charcoal */}
+                  <Link
+                    href="/auth/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl bg-[#1e2a3a] text-white/80 text-sm font-semibold hover:bg-[#243044] hover:text-white transition-all duration-300 active:scale-95"
+                  >
+                    Sign In
+                  </Link>
+                  {/* "How It Works" style — white outlined */}
                   <Link
                     href="/auth/signup"
-                    className="px-3.5 py-1.5 text-[13px] font-semibold text-white whitespace-nowrap bg-gradient-to-r from-violet-600 via-purple-500 to-cyan-500 rounded-lg hover:shadow-lg hover:shadow-violet-500/25 hover:scale-[1.02] transition-all duration-300"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl border-2 border-white text-white text-sm font-semibold hover:bg-white/10 transition-all duration-300 active:scale-95"
                   >
-                    Sign Up
+                    Get Started
                   </Link>
+                </div>
               )
             )}
           </div>
 
-          {/* Theme Toggle — branded */}
+          {/* Theme toggle */}
           <button
             onClick={toggleTheme}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300 ml-0.5 ${
-              isDark
-                ? 'text-violet-300/60 hover:text-cyan-300 hover:bg-violet-500/10'
-                : 'text-violet-400/60 hover:text-violet-600 hover:bg-violet-50'
-            }`}
-            title={isDark ? 'Light Mode' : 'Dark Mode'}
-            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="mt-6 flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#1e2a3a] text-white/60 text-xs font-medium tracking-wide hover:bg-[#243044] hover:text-white/80 transition-all duration-300"
           >
             {mounted && (
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                {isDark ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-                )}
-              </svg>
+              <>
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  {isDark ? (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                  ) : (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                  )}
+                </svg>
+                {isDark ? 'Dark Mode' : 'Light Mode'}
+              </>
             )}
           </button>
+        </div>
 
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className={`md:hidden w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 ${
-              isDark
-                ? 'text-white/60 hover:text-white hover:bg-white/[0.08]'
-                : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
-            }`}
-            aria-label="Toggle menu"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              {mobileOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-              )}
-            </svg>
-          </button>
-        </nav>
-      </header>
-
-      {/* ━━━ MOBILE MENU ━━━ Full-screen overlay */}
-      {mobileOpen && (
-        <>
-          {/* Backdrop */}
-          <div
-            className={`fixed inset-0 backdrop-blur-sm z-[85] md:hidden ${
-              isDark ? 'bg-black/60' : 'bg-gray-900/30'
-            }`}
-            onClick={() => setMobileOpen(false)}
-          />
-
-          {/* Menu panel */}
-          <div className="fixed top-20 left-4 right-4 z-[95] md:hidden">
-            {/* Gradient glow behind mobile menu */}
-            <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-br from-violet-500/20 via-purple-500/10 to-cyan-500/20 blur-sm" />
-
-            <div className={`relative backdrop-blur-2xl border rounded-2xl shadow-2xl p-3 space-y-1 ${
-              isDark
-                ? 'bg-gray-950/95 border-white/[0.08] shadow-purple-950/30'
-                : 'bg-white/95 border-gray-200/60 shadow-gray-300/30'
-            }`}>
-              {/* Top accent line */}
-              <div className="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-violet-400/40 to-transparent" />
-
-              {navigation.map((item, idx) => (
-                <NavLink key={item.name} item={item} idx={idx} mobile />
-              ))}
-
-              {/* Divider */}
-              <div className={`h-px my-2 ${
-                isDark ? 'bg-white/[0.06]' : 'bg-gray-200/80'
-              }`} />
-
-              {/* Auth in mobile */}
-              {!state.isLoading && (
-                state.isAuthenticated ? (
-                  <>
-                    <Link
-                      href="/dashboard/overview"
-                      className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
-                        isDark
-                          ? 'text-gray-400 hover:text-white hover:bg-white/[0.05]'
-                          : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
-                      }`}
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      <span className="text-base">📋</span>
-                      <span>Dashboard</span>
-                    </Link>
-                    <button
-                      onClick={handleLogout}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-400/80 hover:text-red-300 hover:bg-red-500/10 transition-all"
-                    >
-                      <span className="text-base">🚪</span>
-                      <span>Logout</span>
-                    </button>
-                  </>
-                ) : (
-                  <Link
-                    href="/auth/signup"
-                    className="block text-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 via-purple-500 to-cyan-500 hover:shadow-lg hover:shadow-violet-500/25 transition-all mt-1"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    Sign Up
-                  </Link>
-                )
-              )}
+        {/* Bottom status bar */}
+        <div className="bg-gradient-to-r from-brand-600 to-accent-600 border-t border-white/10 py-3 flex justify-center relative z-10">
+          <div className="flex items-center gap-6 text-[10px] text-white/60 font-medium tracking-widest uppercase">
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
+              Online
+            </div>
+            <span className="w-px h-3 bg-white/20" />
+            <div className="flex items-center gap-1.5">
+              <svg className="w-3 h-3 text-white/80" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
+              Cloudflare Protected
+            </div>
+            <span className="w-px h-3 bg-white/20" />
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
+              Secure
+            </div>
+            <span className="w-px h-3 bg-white/20" />
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
+              v2.0
             </div>
           </div>
-        </>
-      )}
+        </div>
+      </div>
     </>
   );
 }

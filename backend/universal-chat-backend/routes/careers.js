@@ -7,6 +7,7 @@ import express from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { prisma } from '../lib/prisma.js';
 import { notifyAdminJobApplication } from '../services/email.js';
+import { verifyTurnstileToken } from '../../lib/turnstile.js';
 
 const router = express.Router();
 
@@ -26,7 +27,17 @@ router.post('/applications', async (req, res) => {
       compensation,
       availability,
       source,
+      turnstileToken,
     } = req.body;
+
+    // Verify Turnstile
+    if (turnstileToken) {
+      const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
+      const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
+      if (!turnstileResult.success) {
+        return res.status(403).json({ error: 'Bot verification failed. Please try again.' });
+      }
+    }
 
     if (
       !position?.id ||

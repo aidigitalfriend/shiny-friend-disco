@@ -3,7 +3,7 @@
  * Web Vitals, Core Web Vitals, and custom performance metrics
  */
 
-import { onCLS, onFID, onFCP, onLCP, onTTFB } from 'web-vitals';
+import { onCLS, onINP, onFCP, onLCP, onTTFB } from 'web-vitals';
 
 // ============================================
 // CORE WEB VITALS MONITORING
@@ -48,9 +48,9 @@ class PerformanceMonitor {
       this.recordMetric('CLS', metric.value, metric);
     });
 
-    // First Input Delay
-    onFID((metric) => {
-      this.recordMetric('FID', metric.value, metric);
+    // Interaction to Next Paint (replaced FID)
+    onINP((metric) => {
+      this.recordMetric('INP', metric.value, metric);
     });
 
     // First Contentful Paint

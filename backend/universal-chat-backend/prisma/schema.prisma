@@ -510,7 +510,6 @@ model Transaction {
   
   // Item purchased (JSON)
   item                  Json?             @default("{}")
-  items                 Json?             // Array of items
   
   // Subscription details (JSON)
   subscription          Json?
@@ -1148,6 +1147,35 @@ enum NewsletterSubscriberStatus {
   active          // Confirmed and active
   unsubscribed    // User unsubscribed
   bounced         // Email bounced
+}
+
+// ============================================
+// EMAIL TRACKING
+// ============================================
+
+model EmailTracking {
+  id          String   @id @default(cuid())
+  trackingId  String   @unique @default(cuid())
+  userId      String?
+  email       String
+  emailType   String   // welcome, newsletter, notification, etc.
+  subject     String?
+  sentAt      DateTime @default(now())
+  opened      Boolean  @default(false)
+  openedAt    DateTime?
+  openCount   Int      @default(0)
+  userAgent   String?
+  ipAddress   String?
+  metadata    Json?    @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([email])
+  @@index([emailType])
+  @@index([sentAt])
+  @@index([opened])
+  @@index([trackingId])
+  @@map("email_tracking")
 }
 
 // ============================================
