@@ -27,6 +27,7 @@ import {
   Pencil
 } from 'lucide-react';
 import { Message, SettingsState, WorkspaceMode } from '../types';
+import MessageContent from './MessageContent';
 
 interface ChatBoxProps {
   messages: Message[];
@@ -293,7 +294,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                     <img src={msg.text} alt="Synth" className="max-w-full transition-transform duration-500 group-hover/img:scale-105" />
                   </div>
                 ) : (
-                  <div className="text-gray-300 whitespace-pre-wrap break-words text-xs sm:text-sm leading-relaxed">{msg.text}</div>
+                  <MessageContent text={msg.text} />
                 )}
                 {msg.groundingUrls && msg.groundingUrls.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">

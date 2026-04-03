@@ -884,6 +884,7 @@ router.get('/api-usage', async (req, res) => {
 /**
  * GET /api/admin/dashboard/chats
  * Chat analytics: volume, tokens, agents, etc
+ * Queries ChatSession + ChatMessage (the tables with real data)
  */
 router.get('/chats', async (req, res) => {
   try {
@@ -905,60 +906,88 @@ router.get('/chats', async (req, res) => {
         since = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     }
 
-    const [totalChats, chatsByAgent, totalTokens, avgDuration, recentChats] =
+    const [totalChats, chatsByAgent, tokenStats, recentSessions] =
       await Promise.all([
-        prisma.chatAnalyticsInteraction.count({
-          where: { startedAt: { gte: since } },
+        // Total chat sessions in period
+        prisma.chatSession.count({
+          where: { createdAt: { gte: since } },
         }),
-        prisma.chatAnalyticsInteraction.groupBy({
+        // Chats grouped by agent
+        prisma.chatSession.groupBy({
           by: ['agentId'],
-          where: { startedAt: { gte: since } },
+          where: { createdAt: { gte: since } },
           _count: { agentId: true },
-          _sum: { totalTokens: true },
           orderBy: { _count: { agentId: 'desc' } },
           take: 10,
         }),
-        prisma.chatAnalyticsInteraction.aggregate({
-          where: { startedAt: { gte: since } },
-          _sum: { totalTokens: true },
+        // Total tokens from messages
+        prisma.chatMessage.aggregate({
+          where: { createdAt: { gte: since } },
+          _sum: { tokenCount: true },
+          _count: { id: true },
         }),
-        prisma.chatAnalyticsInteraction.aggregate({
-          where: { startedAt: { gte: since } },
-          _avg: { durationMs: true, turnCount: true },
-        }),
-        prisma.chatAnalyticsInteraction.findMany({
-          where: { startedAt: { gte: since } },
-          orderBy: { startedAt: 'desc' },
+        // Recent sessions with message counts
+        prisma.chatSession.findMany({
+          where: { createdAt: { gte: since } },
+          orderBy: { createdAt: 'desc' },
           take: 20,
           select: {
-            conversationId: true,
+            sessionId: true,
             userId: true,
             agentId: true,
-            channel: true,
-            totalTokens: true,
-            durationMs: true,
-            turnCount: true,
-            startedAt: true,
-            status: true,
+            name: true,
+            stats: true,
+            createdAt: true,
+            isActive: true,
+            _count: { select: { messages: true } },
           },
         }),
       ]);
+
+    // Compute average turns per session and total tokens
+    const totalTokens = tokenStats._sum.tokenCount || 0;
+    const totalMessages = tokenStats._count.id || 0;
+    const avgTurns = totalChats > 0 ? Math.round((totalMessages / totalChats) * 10) / 10 : 0;
+
+    // Compute per-agent token totals from session stats
+    const agentTokens = {};
+    for (const group of chatsByAgent) {
+      const aid = group.agentId || 'unknown';
+      const sessions = await prisma.chatSession.findMany({
+        where: { agentId: group.agentId, createdAt: { gte: since } },
+        select: { stats: true },
+      });
+      agentTokens[aid] = sessions.reduce((sum, s) => {
+        const st = typeof s.stats === 'object' && s.stats ? s.stats : {};
+        return sum + (st.totalTokens || 0);
+      }, 0);
+    }
 
     res.json({
       success: true,
       data: {
         summary: {
           totalChats,
-          totalTokens: totalTokens._sum.totalTokens || 0,
-          avgDuration: Math.round(avgDuration._avg.durationMs || 0),
-          avgTurns: Math.round((avgDuration._avg.turnCount || 0) * 10) / 10,
+          totalTokens,
+          avgDuration: 0,
+          avgTurns,
         },
         chatsByAgent: chatsByAgent.map((c) => ({
           agentId: c.agentId || 'unknown',
           chats: c._count.agentId,
-          tokens: c._sum.totalTokens || 0,
+          tokens: agentTokens[c.agentId || 'unknown'] || 0,
         })),
-        recentChats,
+        recentChats: recentSessions.map((s) => ({
+          conversationId: s.sessionId,
+          userId: s.userId,
+          agentId: s.agentId,
+          channel: 'web',
+          totalTokens: (typeof s.stats === 'object' && s.stats ? s.stats.totalTokens : 0) || 0,
+          durationMs: (typeof s.stats === 'object' && s.stats ? s.stats.durationMs : 0) || 0,
+          turnCount: s._count.messages,
+          startedAt: s.createdAt,
+          status: s.isActive ? 'active' : 'completed',
+        })),
         period,
       },
     });

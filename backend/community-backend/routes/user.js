@@ -168,9 +168,8 @@ const storage = multer.diskStorage({
     cb(null, uploadPath);
   },
   filename: (req, file, cb) => {
-    const userId = req.params.userId || req.headers['x-user-id'] || 'user';
     const ext = path.extname(file.originalname);
-    cb(null, `avatar-${userId}-${Date.now()}${ext}`);
+    cb(null, `avatar-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`);
   },
 });
 
@@ -356,8 +355,8 @@ router.put('/profile', async (req, res) => {
 // POST /api/user/avatar - Upload avatar
 router.post('/avatar', upload.single('avatar'), async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'];
-    const userEmail = req.headers['x-user-email'];
+    const userId = await resolveUserId(req);
+    const userEmail = !userId ? req.headers['x-user-email'] : null;
 
     if (!userId && !userEmail) {
       return res.status(401).json({ success: false, error: 'Authentication required' });
@@ -393,7 +392,7 @@ router.post('/avatar', upload.single('avatar'), async (req, res) => {
 // GET /api/user/subscriptions - Get user's active subscriptions
 router.get('/subscriptions', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'];
+    const userId = await resolveUserId(req);
 
     if (!userId) {
       return res.status(401).json({ success: false, error: 'Authentication required' });
@@ -424,7 +423,7 @@ router.get('/subscriptions', async (req, res) => {
 // GET /api/user/favorites - Get user's favorites
 router.get('/favorites', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'];
+    const userId = await resolveUserId(req);
 
     if (!userId) {
       return res.status(401).json({ success: false, error: 'Authentication required' });
@@ -445,7 +444,7 @@ router.get('/favorites', async (req, res) => {
 // POST /api/user/favorites - Add a favorite
 router.post('/favorites', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'];
+    const userId = await resolveUserId(req);
     const { itemType, itemId, notes } = req.body;
 
     if (!userId) {
@@ -471,7 +470,7 @@ router.post('/favorites', async (req, res) => {
 // DELETE /api/user/favorites/:itemType/:itemId - Remove a favorite
 router.delete('/favorites/:itemType/:itemId', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'];
+    const userId = await resolveUserId(req);
     const { itemType, itemId } = req.params;
 
     if (!userId) {
@@ -493,7 +492,7 @@ router.delete('/favorites/:itemType/:itemId', async (req, res) => {
 // GET /api/user/settings - Get user settings
 router.get('/settings', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'];
+    const userId = await resolveUserId(req);
 
     if (!userId) {
       return res.status(401).json({ success: false, error: 'Authentication required' });
@@ -522,7 +521,7 @@ router.get('/settings', async (req, res) => {
 // PUT /api/user/settings - Update user settings
 router.put('/settings', async (req, res) => {
   try {
-    const userId = req.headers['x-user-id'];
+    const userId = await resolveUserId(req);
     const { preferences } = req.body;
 
     if (!userId) {
@@ -594,6 +593,10 @@ router.post('/change-password', async (req, res) => {
 router.get('/rewards/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
+    const authUserId = await resolveUserId(req);
+    if (!authUserId || authUserId !== userId) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
 
     // Get user's gamification/rewards data
     const user = await db.User.findById(userId);
@@ -628,6 +631,10 @@ router.get('/rewards/:userId', async (req, res) => {
 router.get('/preferences/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
+    const authUserId = await resolveUserId(req);
+    if (!authUserId || authUserId !== userId) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
 
     const user = await db.User.findById(userId);
     if (!user) {
@@ -670,6 +677,10 @@ router.get('/preferences/:userId', async (req, res) => {
 router.put('/preferences/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
+    const authUserId = await resolveUserId(req);
+    if (!authUserId || authUserId !== userId) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
     const preferences = req.body;
 
     const user = await db.User.findById(userId);
@@ -702,6 +713,10 @@ router.put('/preferences/:userId', async (req, res) => {
 router.get('/security/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
+    const authUserId = await resolveUserId(req);
+    if (!authUserId || authUserId !== userId) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
 
     const user = await db.prisma.user.findUnique({
       where: { id: userId },
@@ -818,6 +833,10 @@ function calculateSecurityScore(user, sec) {
 router.put('/security/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
+    const authUserId = await resolveUserId(req);
+    if (!authUserId || authUserId !== userId) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
     const securitySettings = req.body;
 
     const user = await db.User.findById(userId);
@@ -1020,6 +1039,10 @@ router.post('/security/2fa/disable', async (req, res) => {
 router.get('/billing/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
+    const authUserId = await resolveUserId(req);
+    if (!authUserId || authUserId !== userId) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
 
     const user = await db.User.findById(userId);
     if (!user) {
@@ -1063,14 +1086,14 @@ router.get('/billing/:userId', async (req, res) => {
 router.get('/conversations/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
+    const authUserId = await resolveUserId(req);
+    if (!authUserId || authUserId !== userId) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const search = req.query.search || '';
     const skip = (page - 1) * limit;
-
-    if (!userId) {
-      return res.status(400).json({ success: false, error: 'User ID required' });
-    }
 
     // Build where clause
     const whereClause = {
@@ -1163,11 +1186,11 @@ router.get('/conversations/:userId', async (req, res) => {
 router.get('/conversations/:userId/export', async (req, res) => {
   try {
     const { userId } = req.params;
-    const format = req.query.format || 'json';
-
-    if (!userId) {
-      return res.status(400).json({ success: false, error: 'User ID required' });
+    const authUserId = await resolveUserId(req);
+    if (!authUserId || authUserId !== userId) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
     }
+    const format = req.query.format || 'json';
 
     // Get all conversations with messages
     const chatSessions = await prisma.chatSession.findMany({

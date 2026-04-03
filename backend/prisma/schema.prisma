@@ -998,18 +998,30 @@ model CommunityContent {
 }
 
 model CommunitySuggestion {
-  id          String           @id @default(cuid())
-  userId      String?
-  title       String
-  description String
-  category    String?
-  status      SuggestionStatus @default(pending)
-  votes       Int              @default(0)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id            String           @id @default(cuid())
+  suggestionId  String?          @unique
+  userId        String?
+  userEmail     String?
+  userName      String?
+  isAnonymous   Boolean          @default(false)
+  title         String
+  description   String
+  category      String?
+  relatedTo     String?
+  userPriority  String?          @default("would-be-helpful")
+  tags          String[]         @default([])
+  status        SuggestionStatus @default(pending)
+  votes         Int              @default(0)
+  votesUp       Int              @default(0)
+  votesDown     Int              @default(0)
+  voters        Json             @default("[]")
+  comments      Json             @default("[]")
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
   @@index([status])
   @@index([votes])
+  @@index([suggestionId])
   @@map("community_suggestions")
 }
 

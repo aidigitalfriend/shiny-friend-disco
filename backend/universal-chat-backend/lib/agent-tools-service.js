@@ -5719,7 +5719,7 @@ export async function createFile(
     }
 
     // Create file document
-    const newFile = new AgentFile({
+    const fileData = {
       userId,
       agentId,
       filename: sanitizedFilename,
@@ -5733,9 +5733,23 @@ export async function createFile(
       s3Key,
       s3Bucket: useS3 && storageType === 's3' ? S3_BUCKET : null,
       s3Url,
-    });
+    };
 
-    await newFile.save();
+    const newFile = new AgentFile(fileData);
+    try {
+      await newFile.save();
+    } catch (saveErr) {
+      // P2003 = Foreign key constraint violated (agentId not in Agent table)
+      // Retry without agentId — same pattern as logToolUsage()
+      if (saveErr.code === 'P2003') {
+        console.warn(`[AgentFiles] FK constraint on agentId="${agentId}", retrying with null`);
+        const retryFile = new AgentFile({ ...fileData, agentId: null });
+        await retryFile.save();
+        Object.assign(newFile, retryFile);
+      } else {
+        throw saveErr;
+      }
+    }
 
     console.log(
       `[AgentFiles] Created file: ${filePath} for user ${userId} (${size} bytes, ${storageType})`
@@ -6285,7 +6299,8 @@ export async function generateImage(
   style = 'realistic',
   width = 1024,
   height = 1024,
-  userId = 'default'
+  userId = 'default',
+  agentId = null
 ) {
   try {
     const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
@@ -6348,7 +6363,7 @@ export async function generateImage(
       imageBuffer,
       '/images',
       userId,
-      'image-generator'
+      agentId
     );
 
     if (saveResult.success) {
@@ -21236,7 +21251,8 @@ export async function executeTool(toolName, params) {
         params.style,
         params.width,
         params.height,
-        params.userId
+        params.userId,
+        params.agentId
       );
 
     // ═══════════════════════════════════════════════════════════════

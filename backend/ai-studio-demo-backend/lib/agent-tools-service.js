@@ -6445,7 +6445,8 @@ export async function generateImage(
   style = 'realistic',
   width = 1024,
   height = 1024,
-  userId = 'default'
+  userId = 'default',
+  agentId = null
 ) {
   try {
     const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
@@ -6508,7 +6509,7 @@ export async function generateImage(
       imageBuffer,
       '/images',
       userId,
-      'image-generator'
+      agentId
     );
 
     if (saveResult.success) {
@@ -21585,7 +21586,8 @@ export async function executeTool(toolName, params) {
         params.style,
         params.width,
         params.height,
-        params.userId
+        params.userId,
+        params.agentId
       );
 
     // ═══════════════════════════════════════════════════════════════

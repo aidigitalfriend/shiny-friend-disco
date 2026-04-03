@@ -343,10 +343,11 @@ setInterval(cleanupFailedCache, 60 * 1000);
 
 const PROVIDER_CASCADE = [
   // Mistral PRIMARY — fast, cost-efficient, strong tool calling
+  // mistral-small-latest first: mistral-large-latest has intermittent 500s
   {
     name: 'mistral',
     apiUrl: 'https://api.mistral.ai/v1/chat/completions',
-    models: ['mistral-large-latest', 'mistral-small-latest', 'codestral-latest'],
+    models: ['mistral-small-latest', 'mistral-large-latest', 'codestral-latest'],
     maxTokens: 16384,
     supportsVision: true,
   },
@@ -1073,6 +1074,11 @@ You are a video creation assistant with access to the generate_video tool (Runwa
         let isComplete = false;
         let anyProviderWorked = false;
 
+        // SSE heartbeat — keeps Cloudflare (524 timeout = 100s) alive during long tool calls
+        const heartbeatInterval = setInterval(() => {
+          try { res.write(': heartbeat\n\n'); } catch (_) { /* connection closed */ }
+        }, 15000); // every 15 seconds
+
         const cascadeOrder = getCascadeForMode(mode || 'chat');
 
         const totalCascadeTokens = cascadeOrder.reduce((sum, p) => sum + p.maxTokens, 0);
@@ -1328,6 +1334,7 @@ You are a video creation assistant with access to the generate_video tool (Runwa
         }
 
         // Send done signal
+        clearInterval(heartbeatInterval);
         res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
 
         // Fire-and-forget: extract and store memory facts from this message
@@ -1342,6 +1349,7 @@ You are a video creation assistant with access to the generate_video tool (Runwa
 
         res.end();
       } catch (error) {
+        clearInterval(heartbeatInterval);
         console.error('Streaming error:', error);
         try {
           res.write(

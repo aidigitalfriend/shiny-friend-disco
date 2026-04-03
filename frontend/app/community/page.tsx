@@ -67,15 +67,15 @@ export default function CommunityPage() {
     scrollToBottom();
   }, [messages]);
 
-  // Presence ping with JWT authentication (20s)
+  // Presence ping with cookie authentication (20s)
   useEffect(() => {
     const ping = async () => {
       try {
-        if (!userProfile?.token) return; // Only ping if authenticated
+        if (!userProfile?.authenticated) return; // Only ping if authenticated
 
         await fetch('/api/community/presence/ping', {
           method: 'POST',
-          credentials: 'include', // Use HttpOnly cookies
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
           },
@@ -145,24 +145,18 @@ export default function CommunityPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Load user profile from API instead of localStorage
+  // Load user profile from API using HttpOnly session cookies
   useEffect(() => {
     const loadUserProfile = async () => {
-      const token =
-        // HttpOnly cookies handle authentication automatically
-        document.cookie.match(/token=([^;]+)/)?.[1];
-      if (!token) return;
-
       try {
         const res = await fetch('/api/user/profile', {
-          credentials: 'include', // Use HttpOnly cookies
+          credentials: 'include', // HttpOnly cookies sent automatically
         });
         if (res.ok) {
           const profile = await res.json();
-          // Include token with user profile for API calls
           setUserProfile({
-            ...profile.data,
-            token,
+            ...profile.profile,
+            authenticated: true,
           });
         }
       } catch (error) {
@@ -199,16 +193,16 @@ export default function CommunityPage() {
     e.preventDefault();
     if (!newMessage.trim()) return;
 
-    if (!userProfile?.token) {
+    if (!userProfile?.authenticated) {
       setError('Please log in to post messages');
       return;
     }
     try {
       const res = await fetch('/api/community/posts', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${userProfile.token}`,
         },
         body: JSON.stringify({
           content: newMessage.trim(),
@@ -236,7 +230,7 @@ export default function CommunityPage() {
   };
 
   const handleLike = async (messageId: string) => {
-    if (!userProfile?.token) {
+    if (!userProfile?.authenticated) {
       setError('Please log in to like posts');
       return;
     }

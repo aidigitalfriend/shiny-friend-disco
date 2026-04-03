@@ -5,20 +5,20 @@
 
 import express from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { CommunitySuggestion } from '../models/CommunitySuggestion.js';
+import { prisma } from '../lib/prisma.js';
+import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
 import { verifyTurnstileToken } from '../../lib/turnstile.js';
 
 const router = express.Router();
 
 /**
- * Submit a new suggestion
+ * Submit a new suggestion (authenticated + Turnstile required)
  */
-router.post('/', async (req, res) => {
+router.post('/', optionalAuth, async (req, res) => {
   try {
     const {
-      userId,
-      userEmail,
       userName,
+      userEmail,
       isAnonymous,
       title,
       description,
@@ -29,35 +29,44 @@ router.post('/', async (req, res) => {
       turnstileToken,
     } = req.body;
 
-    // Verify Turnstile
-    if (turnstileToken) {
-      const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
-      const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
-      if (!turnstileResult.success) {
-        return res.status(403).json({ error: 'Bot verification failed. Please try again.' });
-      }
+    // Turnstile is mandatory — reject if missing
+    if (!turnstileToken) {
+      return res.status(403).json({ error: 'Verification required. Please complete the challenge.' });
+    }
+
+    const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
+    const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
+    if (!turnstileResult.success) {
+      return res.status(403).json({ error: 'Bot verification failed. Please try again.' });
     }
 
     if (!title || !description || !category) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    const suggestion = new CommunitySuggestion({
-      suggestionId: `sug_${Date.now()}_${uuidv4().slice(0, 8)}`,
-      userId,
-      userEmail: isAnonymous ? null : userEmail,
-      userName: isAnonymous ? null : userName,
-      isAnonymous: isAnonymous || false,
-      title,
-      description,
-      category,
-      relatedTo,
-      userPriority: userPriority || 'would-be-helpful',
-      tags,
-      status: 'submitted',
-    });
+    const userId = req.isAuthenticated ? req.userId : null;
 
-    await suggestion.save();
+    const suggestion = await prisma.communitySuggestion.create({
+      data: {
+        suggestionId: `sug_${Date.now()}_${uuidv4().slice(0, 8)}`,
+        userId,
+        userEmail: isAnonymous ? null : (userEmail || null),
+        userName: isAnonymous ? null : (userName || null),
+        isAnonymous: isAnonymous || false,
+        title,
+        description,
+        category,
+        relatedTo: relatedTo || null,
+        userPriority: userPriority || 'would-be-helpful',
+        tags: tags || [],
+        status: 'pending',
+        votes: 0,
+        votesUp: 0,
+        votesDown: 0,
+        voters: [],
+        comments: [],
+      },
+    });
 
     res.json({
       success: true,
@@ -88,43 +97,59 @@ router.get('/', async (req, res) => {
       limit = 20,
     } = req.query;
 
-    const filter = {};
-    if (category) filter.category = category;
-    if (status) filter.status = status;
+    const where = {};
+    if (category) where.category = category;
+    if (status) where.status = status;
 
-    let sortOption = {};
+    let orderBy = {};
     switch (sort) {
     case 'votes':
-      sortOption = { 'votes.up': -1 };
+      orderBy = { votesUp: 'desc' };
       break;
     case 'newest':
-      sortOption = { createdAt: -1 };
+      orderBy = { createdAt: 'desc' };
       break;
     case 'oldest':
-      sortOption = { createdAt: 1 };
+      orderBy = { createdAt: 'asc' };
       break;
     default:
-      sortOption = { 'votes.up': -1 };
+      orderBy = { votesUp: 'desc' };
     }
 
-    const suggestions = await CommunitySuggestion.find(filter)
-      .select(
-        'suggestionId title description category status votes.up votes.down userPriority createdAt updatedAt',
-      )
-      .sort(sortOption)
-      .skip((page - 1) * limit)
-      .limit(parseInt(limit));
+    const pageNum = parseInt(page) || 1;
+    const limitNum = Math.min(parseInt(limit) || 20, 100);
 
-    const total = await CommunitySuggestion.countDocuments(filter);
+    const [suggestions, total] = await Promise.all([
+      prisma.communitySuggestion.findMany({
+        where,
+        orderBy,
+        skip: (pageNum - 1) * limitNum,
+        take: limitNum,
+        select: {
+          id: true,
+          suggestionId: true,
+          title: true,
+          description: true,
+          category: true,
+          status: true,
+          votesUp: true,
+          votesDown: true,
+          userPriority: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+      prisma.communitySuggestion.count({ where }),
+    ]);
 
     res.json({
       success: true,
       suggestions,
       pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
+        page: pageNum,
+        limit: limitNum,
         total,
-        pages: Math.ceil(total / limit),
+        pages: Math.ceil(total / limitNum),
       },
     });
   } catch (error) {
@@ -140,9 +165,9 @@ router.get('/:suggestionId', async (req, res) => {
   try {
     const { suggestionId } = req.params;
 
-    const suggestion = await CommunitySuggestion.findOne({
-      suggestionId,
-    }).select('-internal'); // Hide internal notes
+    const suggestion = await prisma.communitySuggestion.findFirst({
+      where: { suggestionId },
+    });
 
     if (!suggestion) {
       return res.status(404).json({ error: 'Suggestion not found' });
@@ -156,64 +181,66 @@ router.get('/:suggestionId', async (req, res) => {
 });
 
 /**
- * Vote on a suggestion
+ * Vote on a suggestion (authenticated)
  */
-router.post('/:suggestionId/vote', async (req, res) => {
+router.post('/:suggestionId/vote', requireAuth, async (req, res) => {
   try {
     const { suggestionId } = req.params;
-    const { userId, vote } = req.body; // vote: 1 or -1
+    const userId = req.userId;
+    const { vote } = req.body; // vote: 1 or -1
 
-    if (!userId || ![1, -1].includes(vote)) {
-      return res.status(400).json({ error: 'Invalid vote' });
+    if (![1, -1].includes(vote)) {
+      return res.status(400).json({ error: 'Invalid vote — must be 1 or -1' });
     }
 
-    const suggestion = await CommunitySuggestion.findOne({ suggestionId });
-
+    const suggestion = await prisma.communitySuggestion.findFirst({ where: { suggestionId } });
     if (!suggestion) {
       return res.status(404).json({ error: 'Suggestion not found' });
     }
 
-    // Check if user already voted
-    const existingVoteIndex = suggestion.votes.voters.findIndex(
-      (v) => v.userId.toString() === userId,
-    );
+    const voters = Array.isArray(suggestion.voters) ? [...suggestion.voters] : [];
+    let votesUp = suggestion.votesUp || 0;
+    let votesDown = suggestion.votesDown || 0;
+
+    const existingVoteIndex = voters.findIndex((v) => v.userId === userId);
 
     if (existingVoteIndex >= 0) {
-      const oldVote = suggestion.votes.voters[existingVoteIndex].vote;
+      const oldVote = voters[existingVoteIndex].vote;
 
       // Remove old vote count
-      if (oldVote === 1) suggestion.votes.up -= 1;
-      else suggestion.votes.down -= 1;
+      if (oldVote === 1) votesUp -= 1;
+      else votesDown -= 1;
 
-      // Update or remove vote
       if (oldVote === vote) {
-        // Same vote = remove vote
-        suggestion.votes.voters.splice(existingVoteIndex, 1);
+        // Same vote = toggle off
+        voters.splice(existingVoteIndex, 1);
       } else {
-        // Different vote = change vote
-        suggestion.votes.voters[existingVoteIndex].vote = vote;
-        if (vote === 1) suggestion.votes.up += 1;
-        else suggestion.votes.down += 1;
+        // Different vote = change
+        voters[existingVoteIndex].vote = vote;
+        voters[existingVoteIndex].votedAt = new Date().toISOString();
+        if (vote === 1) votesUp += 1;
+        else votesDown += 1;
       }
     } else {
       // New vote
-      suggestion.votes.voters.push({
-        userId,
-        vote,
-        votedAt: new Date(),
-      });
-      if (vote === 1) suggestion.votes.up += 1;
-      else suggestion.votes.down += 1;
+      voters.push({ userId, vote, votedAt: new Date().toISOString() });
+      if (vote === 1) votesUp += 1;
+      else votesDown += 1;
     }
 
-    await suggestion.save();
+    await prisma.communitySuggestion.update({
+      where: { id: suggestion.id },
+      data: {
+        votesUp,
+        votesDown,
+        voters,
+        votes: votesUp - votesDown,
+      },
+    });
 
     res.json({
       success: true,
-      votes: {
-        up: suggestion.votes.up,
-        down: suggestion.votes.down,
-      },
+      votes: { up: votesUp, down: votesDown },
     });
   } catch (error) {
     console.error('Error voting:', error);
@@ -222,37 +249,38 @@ router.post('/:suggestionId/vote', async (req, res) => {
 });
 
 /**
- * Add comment to suggestion
+ * Add comment to suggestion (authenticated)
  */
-router.post('/:suggestionId/comments', async (req, res) => {
+router.post('/:suggestionId/comments', requireAuth, async (req, res) => {
   try {
     const { suggestionId } = req.params;
-    const { userId, userName, text } = req.body;
+    const userId = req.userId;
+    const { userName, text } = req.body;
 
-    if (!text) {
+    if (!text || !text.trim()) {
       return res.status(400).json({ error: 'Comment text required' });
     }
 
-    const suggestion = await CommunitySuggestion.findOne({ suggestionId });
-
+    const suggestion = await prisma.communitySuggestion.findFirst({ where: { suggestionId } });
     if (!suggestion) {
       return res.status(404).json({ error: 'Suggestion not found' });
     }
 
-    suggestion.comments.push({
+    const comments = Array.isArray(suggestion.comments) ? [...suggestion.comments] : [];
+    comments.push({
       userId,
-      userName,
-      text,
+      userName: userName || 'User',
+      text: text.trim(),
       isOfficial: false,
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
     });
 
-    await suggestion.save();
-
-    res.json({
-      success: true,
-      message: 'Comment added',
+    await prisma.communitySuggestion.update({
+      where: { id: suggestion.id },
+      data: { comments },
     });
+
+    res.json({ success: true, message: 'Comment added' });
   } catch (error) {
     console.error('Error adding comment:', error);
     res.status(500).json({ error: 'Failed to add comment' });
@@ -266,11 +294,20 @@ router.get('/user/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
 
-    const suggestions = await CommunitySuggestion.find({ userId })
-      .select(
-        'suggestionId title category status votes.up votes.down createdAt',
-      )
-      .sort({ createdAt: -1 });
+    const suggestions = await prisma.communitySuggestion.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        suggestionId: true,
+        title: true,
+        category: true,
+        status: true,
+        votesUp: true,
+        votesDown: true,
+        createdAt: true,
+      },
+    });
 
     res.json({ success: true, suggestions });
   } catch (error) {
