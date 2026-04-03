@@ -125,7 +125,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
   return (
     <div
-      className={`fixed inset-0 z-[150] flex flex-col items-center p-2 sm:p-4 md:p-6 transition-transform duration-[1200ms] will-change-transform overflow-y-auto ${
+      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center p-2 sm:p-4 md:p-6 transition-transform duration-[1200ms] will-change-transform overflow-y-auto ${
         active ? 'translate-y-0' : '-translate-y-full'
       }`}
       style={{ background: t.bg }}
@@ -157,7 +157,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }} />
       </div>
 
-      <div ref={containerRef} className="w-full max-w-[1400px] flex flex-col items-center relative z-10 overflow-hidden px-2 sm:px-0 pt-4 sm:pt-6">
+      <div ref={containerRef} className="w-full max-w-[1400px] flex flex-col items-center relative z-10 px-2 sm:px-0">
         {/* ASCII Art — pushed up */}
         <div className="w-full flex justify-center overflow-hidden" style={{ height: artHeight }}>
           <pre
@@ -176,7 +176,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           </pre>
         </div>
 
-        <h1 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold text-center tracking-tighter mt-1 sm:mt-3" style={{ color: t.titleBase }}>
+        <h1 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold text-center tracking-tighter mt-4 sm:mt-6 md:mt-8" style={{ color: t.titleBase }}>
           <span style={{ color: t.titlePrimary, textShadow: t.titlePrimaryGlow }}>Neural</span>{' '}
           <span className="ml-1 sm:ml-2" style={{ color: t.titleAccent, textShadow: t.titleAccentGlow }}>Link</span>
         </h1>
@@ -188,7 +188,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         </p>
 
         {/* ACTIVATE SYSTEM button */}
-        <div className="mt-4 sm:mt-5 md:mt-6 relative">
+        <div className="mt-6 sm:mt-8 md:mt-10 relative">
           <button
             onClick={onActivate}
             className="relative group overflow-hidden px-6 sm:px-8 md:px-10 py-3 sm:py-3 md:py-4 rounded-sm transition-all active:scale-95"
@@ -288,7 +288,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       {/* Footer label */}
       <div
-        className="relative z-10 mt-6 sm:mt-8 pb-4 sm:pb-6 text-[6px] sm:text-[8px] font-mono uppercase tracking-[0.5em] sm:tracking-[1em] opacity-30"
+        className="relative z-10 mt-4 sm:mt-6 pb-3 sm:pb-4 text-[6px] sm:text-[8px] font-mono uppercase tracking-[0.5em] sm:tracking-[1em] opacity-30 shrink-0"
         style={{ color: t.footerColor }}
       >
         Authorized Access Only // Terminal ID: 0xFF2A
