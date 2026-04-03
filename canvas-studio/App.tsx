@@ -3141,6 +3141,7 @@ const App: React.FC = () => {
                         code={typeof currentApp?.code === 'string' ? currentApp.code : ''}
                         language={currentLanguage}
                         viewMode="desktop"
+                        files={useEditorStore.getState().files}
                         onViewModeChange={setViewMode}
                         onCodeChange={(newCode) => {
                           if (currentApp) {
@@ -3285,6 +3286,7 @@ const App: React.FC = () => {
                       code={typeof currentApp?.code === 'string' ? currentApp.code : ''}
                       language={currentLanguage}
                       viewMode={viewMode}
+                      files={useEditorStore.getState().files}
                       onViewModeChange={setViewMode}
                       onCodeChange={(newCode) => {
                         if (currentApp) {

@@ -167,16 +167,58 @@ const CDN_INJECTIONS = [
   '<script src="https://unpkg.com/lucide@latest"><\/script>',
 ];
 
+// Parse multi-file marker format (// --- file: xxx ---) into separate files
+function parseMultiFileCode(code: string): Record<string, string> | null {
+  if (!code.includes('// --- file:')) return null;
+  const files: Record<string, string> = {};
+  const parts = code.split(/\/\/ --- file: (.+?) ---\n?/);
+  for (let i = 1; i < parts.length; i += 2) {
+    const name = parts[i].trim();
+    const content = (parts[i + 1] || '').replace(/\n$/, '');
+    files[name.startsWith('/') ? name : `/${name}`] = content;
+  }
+  return Object.keys(files).length > 0 ? files : null;
+}
+
+// Inline local CSS/JS files into HTML and strip their external refs
+function inlineLocalFiles(html: string, files: Record<string, string>): string {
+  const css = files['/styles.css'] || files['styles.css'] || '';
+  const js = files['/script.js'] || files['script.js'] || files['/game.js'] || files['game.js'] || '';
+  let result = html;
+  if (css && !result.includes(css.slice(0, 40))) {
+    result = result.replace('</head>', `<style>${css}</style>\n</head>`);
+  }
+  if (js && !result.includes(js.slice(0, 40))) {
+    result = result.replace('</body>', `<script>${js}<\/script>\n</body>`);
+  }
+  // Remove external refs to local files
+  result = result.replace(/<link\s+rel="stylesheet"\s+href="styles\.css"\s*\/?>/gi, '');
+  result = result.replace(/<script\s+src="script\.js"\s*><\/script>/gi, '');
+  result = result.replace(/<script\s+src="game\.js"\s*><\/script>/gi, '');
+  return result;
+}
+
 // Build a complete HTML document for iframe srcDoc
-function buildPreviewHtml(code: string, language: string): string {
+function buildPreviewHtml(code: string, language: string, files?: Record<string, string>): string {
   const safeCode = typeof code === 'string' ? code : String(code || '');
 
   if (language === 'react' || language === 'nextjs') {
     return buildReactPreviewHtml(safeCode);
   }
 
-  // For HTML / vanilla / css / tailwind — inject CDNs if needed and render directly
-  let html = safeCode;
+  // Resolve multi-file projects: inline CSS/JS into HTML
+  const parsedFiles = files && Object.keys(files).length > 1
+    ? files
+    : parseMultiFileCode(safeCode);
+
+  let html: string;
+  if (parsedFiles) {
+    const baseHtml = parsedFiles['/index.html'] || parsedFiles['index.html'] || safeCode;
+    html = inlineLocalFiles(baseHtml, parsedFiles);
+  } else {
+    html = safeCode;
+  }
+
   const lower = html.toLowerCase();
 
   // Only inject CDN tags that aren't already present
@@ -284,14 +326,14 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
   }
 
   const deviceStyle = DEVICE_SIZES[viewMode as keyof typeof DEVICE_SIZES] || DEVICE_SIZES.desktop;
-  const previewHtml = buildPreviewHtml(safeCode, language);
+  const previewHtml = buildPreviewHtml(safeCode, language, externalFiles);
 
   const IframePreview: React.FC<{ style?: React.CSSProperties }> = ({ style }) => (
     <iframe
       title="Canvas Studio Preview"
       className="w-full border-0 bg-white"
       style={{ height: '100%', ...style }}
-      sandbox="allow-scripts allow-modals allow-forms allow-same-origin allow-popups"
+      sandbox="allow-scripts allow-modals allow-forms allow-popups"
       srcDoc={previewHtml}
     />
   );
