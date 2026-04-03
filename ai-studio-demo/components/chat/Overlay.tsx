@@ -157,8 +157,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }} />
       </div>
 
-      <div ref={containerRef} className="w-full max-w-[1400px] flex flex-col items-center relative z-10 px-2 sm:px-0">
-        {/* ASCII Art — pushed up */}
+      <div ref={containerRef} className="w-full max-w-[1400px] flex flex-col items-center relative z-10 px-2 sm:px-0" style={{ gap: 'clamp(6px, 1.8vh, 24px)' }}>
+        {/* ASCII Art */}
         <div className="w-full flex justify-center overflow-hidden" style={{ height: artHeight }}>
           <pre
             ref={asciiRef}
@@ -176,7 +176,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           </pre>
         </div>
 
-        <h1 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold text-center tracking-tighter mt-4 sm:mt-6 md:mt-8" style={{ color: t.titleBase }}>
+        <h1 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold text-center tracking-tighter" style={{ color: t.titleBase, marginTop: 'clamp(4px, 1.5vh, 32px)' }}>
           <span style={{ color: t.titlePrimary, textShadow: t.titlePrimaryGlow }}>Neural</span>{' '}
           <span className="ml-1 sm:ml-2" style={{ color: t.titleAccent, textShadow: t.titleAccentGlow }}>Link</span>
         </h1>
@@ -188,7 +188,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         </p>
 
         {/* ACTIVATE SYSTEM button */}
-        <div className="mt-6 sm:mt-8 md:mt-10 relative">
+        <div className="relative" style={{ marginTop: 'clamp(8px, 2vh, 40px)' }}>
           <button
             onClick={onActivate}
             className="relative group overflow-hidden px-6 sm:px-8 md:px-10 py-3 sm:py-3 md:py-4 rounded-sm transition-all active:scale-95"
@@ -223,8 +223,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         </div>
 
         {/* Navigation Grid */}
-        <div className="mt-6 sm:mt-8 md:mt-10 w-full max-w-md sm:max-w-lg md:max-w-2xl px-2">
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3">
+        <div className="w-full max-w-md sm:max-w-lg md:max-w-2xl px-2" style={{ marginTop: 'clamp(8px, 2vh, 40px)' }}>
+          <div className="grid grid-cols-3 sm:grid-cols-4" style={{ gap: 'clamp(4px, 0.8vh, 12px)' }}>
             {[
               { label: 'Home', href: 'https://onelastai.co', icon: '⌂' },
               { label: 'AI Lab', href: 'https://onelastai.co/ai-lab', icon: '⚗' },
@@ -242,7 +242,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
               <a
                 key={label}
                 href={href}
-                className="group flex flex-col items-center gap-1 py-2.5 sm:py-3 rounded-md border transition-all duration-200 hover:scale-[1.03] active:scale-95"
+                className="group flex flex-col items-center gap-0.5 rounded-md border transition-all duration-200 hover:scale-[1.03] active:scale-95"
+                style={{ padding: 'clamp(4px, 1vh, 12px) 0' }}
                 style={{
                   background: t.btnBg,
                   borderColor: t.bracketColor,
@@ -263,7 +264,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           </div>
         </div>
 
-        <div className="mt-6 sm:mt-8 md:mt-10 grid grid-cols-3 gap-6 sm:gap-8 md:gap-12 text-[9px] sm:text-[10px] md:text-xs font-mono uppercase tracking-wider sm:tracking-widest">
+        <div className="grid grid-cols-3 gap-6 sm:gap-8 md:gap-12 text-[9px] sm:text-[10px] md:text-xs font-mono uppercase tracking-wider sm:tracking-widest" style={{ marginTop: 'clamp(6px, 1.5vh, 32px)' }}>
           {[
             { label: 'SECURE_LINK', value: '[OK]', accent: false },
             { label: 'CORE_LOAD', value: '[READY]', accent: false },
@@ -288,8 +289,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       {/* Footer label */}
       <div
-        className="relative z-10 mt-4 sm:mt-6 pb-3 sm:pb-4 text-[6px] sm:text-[8px] font-mono uppercase tracking-[0.5em] sm:tracking-[1em] opacity-30 shrink-0"
-        style={{ color: t.footerColor }}
+        className="relative z-10 pb-2 text-[6px] sm:text-[8px] font-mono uppercase tracking-[0.5em] sm:tracking-[1em] opacity-30 shrink-0"
+        style={{ color: t.footerColor, marginTop: 'clamp(4px, 1vh, 24px)' }}
       >
         Authorized Access Only // Terminal ID: 0xFF2A
       </div>
