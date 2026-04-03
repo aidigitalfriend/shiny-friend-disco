@@ -42,6 +42,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
   const asciiRef = useRef<HTMLPreElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
+  const [artHeight, setArtHeight] = useState<number | undefined>(undefined);
+  const [isMobile, setIsMobile] = useState(false);
   const isDark = useIsDarkMode();
 
   useEffect(() => {
@@ -49,12 +51,16 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       if (!asciiRef.current || !containerRef.current) return;
       const naturalW = asciiRef.current.scrollWidth;
       const naturalH = asciiRef.current.scrollHeight;
-      const availableW = containerRef.current.clientWidth;
-      const maxArtH = window.innerHeight * 0.35;
+      const availableW = containerRef.current.clientWidth - 16; // account for padding
+      const mobile = window.innerWidth < 640;
+      setIsMobile(mobile);
+      const maxArtH = mobile ? window.innerHeight * 0.22 : window.innerHeight * 0.35;
       const scaleByW = availableW / naturalW;
       const scaleByH = maxArtH / naturalH;
       const s = Math.min(scaleByW, scaleByH, 1.2);
-      setScale(Math.max(s, 0.15));
+      const finalScale = Math.max(s, 0.12);
+      setScale(finalScale);
+      setArtHeight(naturalH * finalScale);
     }
     calcScale();
     window.addEventListener('resize', calcScale);
@@ -151,9 +157,9 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }} />
       </div>
 
-      <div ref={containerRef} className="w-full max-w-[1400px] flex flex-col items-center relative z-10 overflow-hidden">
+      <div ref={containerRef} className="w-full max-w-[1400px] flex flex-col items-center relative z-10 overflow-hidden px-2 sm:px-0">
         {/* ASCII Art */}
-        <div className="w-full flex justify-center mb-2 sm:mb-3 md:mb-4">
+        <div className="w-full flex justify-center overflow-hidden" style={{ height: artHeight, marginBottom: isMobile ? 8 : undefined }}>
           <pre
             ref={asciiRef}
             className="leading-tight font-mono select-none whitespace-pre"
@@ -161,31 +167,30 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
               fontSize: '14px',
               color: t.asciiColor,
               transform: `scale(${scale})`,
-              transformOrigin: 'center center',
+              transformOrigin: 'top center',
               transition: 'transform 0.3s ease, color 0.3s ease',
               textShadow: t.asciiGlow,
-              height: asciiRef.current ? asciiRef.current.scrollHeight * scale : undefined,
             }}
           >
             {ASCII_ART}
           </pre>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold text-center tracking-tighter" style={{ color: t.titleBase }}>
+        <h1 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold text-center tracking-tighter mt-2 sm:mt-4" style={{ color: t.titleBase }}>
           <span style={{ color: t.titlePrimary, textShadow: t.titlePrimaryGlow }}>Neural</span>{' '}
           <span className="ml-1 sm:ml-2" style={{ color: t.titleAccent, textShadow: t.titleAccentGlow }}>Link</span>
         </h1>
         <p
-          className="mt-2 sm:mt-3 md:mt-4 italic font-mono text-[9px] sm:text-xs md:text-sm uppercase tracking-[0.2em] sm:tracking-[0.3em] animate-pulse"
+          className="mt-2 sm:mt-3 md:mt-4 italic font-mono text-[8px] sm:text-xs md:text-sm uppercase tracking-[0.15em] sm:tracking-[0.3em] animate-pulse"
           style={{ color: t.subtitle }}
         >
           Standby for Core Initialization
         </p>
 
-        <div className="mt-4 sm:mt-6 md:mt-8 relative">
+        <div className="mt-5 sm:mt-6 md:mt-8 relative">
           <button
             onClick={onActivate}
-            className="relative group overflow-hidden px-5 sm:px-8 md:px-10 py-2.5 sm:py-3 md:py-4 rounded-sm transition-all active:scale-95"
+            className="relative group overflow-hidden px-6 sm:px-8 md:px-10 py-3 sm:py-3 md:py-4 rounded-sm transition-all active:scale-95"
             style={{
               background: t.btnBg,
               border: `1px solid ${t.btnBorder}`,
@@ -216,7 +221,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           <div className="absolute -bottom-2 -right-2 w-3 h-3 sm:w-4 sm:h-4 border-b-2 border-r-2" style={{ borderColor: t.bracketColor }} />
         </div>
 
-        <div className="mt-6 sm:mt-8 md:mt-12 grid grid-cols-3 gap-4 sm:gap-8 md:gap-12 text-[8px] sm:text-[10px] md:text-xs font-mono uppercase tracking-wider sm:tracking-widest">
+        <div className="mt-6 sm:mt-8 md:mt-12 grid grid-cols-3 gap-6 sm:gap-8 md:gap-12 text-[9px] sm:text-[10px] md:text-xs font-mono uppercase tracking-wider sm:tracking-widest">
           {[
             { label: 'SECURE_LINK', value: '[OK]', accent: false },
             { label: 'CORE_LOAD', value: '[READY]', accent: false },
