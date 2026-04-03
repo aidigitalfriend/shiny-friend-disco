@@ -243,8 +243,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 key={label}
                 href={href}
                 className="group flex flex-col items-center gap-0.5 rounded-md border transition-all duration-200 hover:scale-[1.03] active:scale-95"
-                style={{ padding: 'clamp(4px, 1vh, 12px) 0' }}
                 style={{
+                  padding: 'clamp(4px, 1vh, 12px) 0',
                   background: t.btnBg,
                   borderColor: t.bracketColor,
                 }}
