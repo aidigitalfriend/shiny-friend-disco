@@ -624,6 +624,81 @@ function formatToolName(name) {
 }
 
 /**
+ * POST /api/canvas/chat
+ * Pure conversational chat — no tool calling, no file editing.
+ * Used by Chat Mode toggle in canvas-studio.
+ */
+router.post(
+  '/chat',
+  requireAuth,
+  requireAnyCanvasPlan,
+  [
+    body('message').isLength({ min: 1, max: 5000 }).withMessage('Message must be 1-5000 characters'),
+    body('conversationHistory').optional().isArray(),
+  ],
+  async (req, res) => {
+    try {
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ success: false, error: 'Validation failed', details: errors.array() });
+      }
+
+      const { message, conversationHistory = [] } = req.body;
+
+      // Build messages array for chat completion
+      const messages = [
+        {
+          role: 'system',
+          content:
+            'You are a friendly, knowledgeable coding assistant for Canvas Studio — a web-based IDE. ' +
+            'Answer questions about web development, coding patterns, architecture, debugging, and tools. ' +
+            'Be concise, helpful, and conversational. Use markdown formatting for code snippets.',
+        },
+        ...conversationHistory.slice(-10).map((m) => ({
+          role: m.role === 'user' ? 'user' : 'assistant',
+          content: m.text || '',
+        })),
+        { role: 'user', content: message },
+      ];
+
+      // Try providers in order: xAI → Mistral → OpenAI
+      const providers = [
+        { get: getXAIClient, model: 'grok-3-mini' },
+        { get: getMistralClient, model: 'mistral-medium-latest' },
+        { get: getOpenAIClient, model: 'gpt-4o-mini' },
+      ];
+
+      let reply = null;
+      for (const { get, model } of providers) {
+        const client = get();
+        if (!client) continue;
+        try {
+          const completion = await client.chat.completions.create({
+            model,
+            messages,
+            max_tokens: 2048,
+            temperature: 0.7,
+          });
+          reply = completion.choices?.[0]?.message?.content || '';
+          break;
+        } catch (providerErr) {
+          console.warn(`[CanvasChat] Provider ${model} failed:`, providerErr.message);
+        }
+      }
+
+      if (reply === null) {
+        return res.status(503).json({ success: false, error: 'No AI provider available' });
+      }
+
+      res.json({ success: true, message: reply });
+    } catch (err) {
+      console.error('[CanvasChat] Error:', err.message);
+      res.status(500).json({ success: false, error: 'Chat failed' });
+    }
+  }
+);
+
+/**
  * GET /api/canvas/status
  * Check canvas generation service status
  */
