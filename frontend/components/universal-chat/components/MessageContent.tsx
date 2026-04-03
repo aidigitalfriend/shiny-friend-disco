@@ -27,15 +27,39 @@ interface OGData {
 function CollapsibleCodeBlock({ children, className }: { children: React.ReactNode; className?: string }) {
   const [collapsed, setCollapsed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
 
   const language = className?.replace(/^language-/, '') || 'plaintext';
   const codeText = String(children).replace(/\n$/, '');
+
+  const isPreviewable = /^(html|htm|css|javascript|js|jsx|tsx|svg|xml)$/i.test(language) ||
+    (language === 'plaintext' && codeText.includes('<') && codeText.includes('>'));
 
   const handleCopy = useCallback(() => {
     navigator.clipboard.writeText(codeText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }, [codeText]);
+
+  const getPreviewHtml = () => {
+    const lang = language.toLowerCase();
+    if (lang === 'css') {
+      return `<!DOCTYPE html><html><head><style>${codeText}</style></head><body><p>CSS preview</p></body></html>`;
+    }
+    if (lang === 'javascript' || lang === 'js') {
+      return `<!DOCTYPE html><html><head><style>body{background:#111;color:#e5e7eb;font-family:monospace;padding:12px}pre{white-space:pre-wrap}</style></head><body><pre id="out"></pre><script>
+const _origLog=console.log;const _out=document.getElementById('out');
+console.log=function(){_origLog.apply(console,arguments);_out.textContent+=Array.from(arguments).map(a=>typeof a==='object'?JSON.stringify(a,null,2):String(a)).join(' ')+'\\n';};
+try{${codeText}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script></body></html>`;
+    }
+    if (lang === 'svg' || lang === 'xml') {
+      return `<!DOCTYPE html><html><head><style>body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#111}</style></head><body>${codeText}</body></html>`;
+    }
+    if (codeText.trim().toLowerCase().startsWith('<!doctype') || codeText.trim().toLowerCase().startsWith('<html')) {
+      return codeText;
+    }
+    return `<!DOCTYPE html><html><head><style>body{background:#111;color:#e5e7eb;font-family:system-ui,sans-serif;padding:12px}</style></head><body>${codeText}</body></html>`;
+  };
 
   return (
     <div className="my-3 rounded-lg border border-gray-700/60 overflow-hidden bg-[#0d0d0d]">
@@ -47,18 +71,43 @@ function CollapsibleCodeBlock({ children, className }: { children: React.ReactNo
           {collapsed ? <ChevronRight size={14} className="text-gray-500" /> : <ChevronDown size={14} className="text-gray-500" />}
           <span className="text-[10px] font-mono uppercase tracking-widest text-gray-500">{language}</span>
         </div>
-        <button
-          onClick={(e) => { e.stopPropagation(); handleCopy(); }}
-          className="p-1 rounded text-gray-600 hover:text-cyan-400 hover:bg-cyan-500/10 transition-all"
-          title={copied ? 'Copied!' : 'Copy code'}
-        >
-          {copied ? <Check size={12} /> : <Copy size={12} />}
-        </button>
+        <div className="flex items-center gap-1">
+          {isPreviewable && (
+            <button
+              onClick={(e) => { e.stopPropagation(); setCollapsed(false); setShowPreview(!showPreview); }}
+              className={`p-1 rounded transition-all ${showPreview ? 'text-cyan-400 bg-cyan-500/10' : 'text-gray-600 hover:text-cyan-400 hover:bg-cyan-500/10'}`}
+              title={showPreview ? 'Show code' : 'Run preview'}
+            >
+              <Play size={12} />
+            </button>
+          )}
+          <button
+            onClick={(e) => { e.stopPropagation(); handleCopy(); }}
+            className="p-1 rounded text-gray-600 hover:text-cyan-400 hover:bg-cyan-500/10 transition-all"
+            title={copied ? 'Copied!' : 'Copy code'}
+          >
+            {copied ? <Check size={12} /> : <Copy size={12} />}
+          </button>
+        </div>
       </div>
-      {!collapsed && (
+      {!collapsed && !showPreview && (
         <pre className="overflow-x-auto p-3 m-0 text-xs leading-relaxed">
           <code className={className}>{children}</code>
         </pre>
+      )}
+      {!collapsed && showPreview && (
+        <div className="relative">
+          <iframe
+            srcDoc={getPreviewHtml()}
+            sandbox="allow-scripts"
+            className="w-full border-0 bg-white rounded-b-lg"
+            style={{ minHeight: '200px', maxHeight: '500px', height: '300px' }}
+            title="Code preview"
+          />
+          <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 text-[10px] text-cyan-400 font-mono">
+            LIVE PREVIEW
+          </div>
+        </div>
       )}
     </div>
   );

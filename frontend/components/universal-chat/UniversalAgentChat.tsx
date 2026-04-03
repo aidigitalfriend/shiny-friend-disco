@@ -351,6 +351,11 @@ function InlineCodePanel({ code, language, lineCount, defaultExpanded }: {
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded ?? false);
   const [copied, setCopied] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  // Determine if this code can be previewed (HTML, CSS, JS, or mixed web code)
+  const isPreviewable = /^(html|htm|css|javascript|js|jsx|tsx|svg|xml)$/i.test(language) ||
+    (language === 'code' && (code.includes('<') && code.includes('>')));
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -361,6 +366,28 @@ function InlineCodePanel({ code, language, lineCount, defaultExpanded }: {
     } catch (err) {
       console.error('Copy failed:', err);
     }
+  };
+
+  // Build a full HTML document for the sandboxed preview
+  const getPreviewHtml = () => {
+    const lang = language.toLowerCase();
+    if (lang === 'css') {
+      return `<!DOCTYPE html><html><head><style>${code}</style></head><body><p>CSS preview — add HTML to see styled content.</p></body></html>`;
+    }
+    if (lang === 'javascript' || lang === 'js') {
+      return `<!DOCTYPE html><html><head><style>body{background:#111;color:#e5e7eb;font-family:monospace;padding:12px}pre{white-space:pre-wrap}</style></head><body><pre id="out"></pre><script>
+const _origLog=console.log;const _out=document.getElementById('out');
+console.log=function(){_origLog.apply(console,arguments);_out.textContent+=Array.from(arguments).map(a=>typeof a==='object'?JSON.stringify(a,null,2):String(a)).join(' ')+'\\n';};
+try{${code}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script></body></html>`;
+    }
+    if (lang === 'svg' || lang === 'xml') {
+      return `<!DOCTYPE html><html><head><style>body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#111}</style></head><body>${code}</body></html>`;
+    }
+    // HTML (or unknown with HTML tags) — render as-is; wrap in doctype if needed
+    if (code.trim().toLowerCase().startsWith('<!doctype') || code.trim().toLowerCase().startsWith('<html')) {
+      return code;
+    }
+    return `<!DOCTYPE html><html><head><style>body{background:#111;color:#e5e7eb;font-family:system-ui,sans-serif;padding:12px}</style></head><body>${code}</body></html>`;
   };
 
   return (
@@ -383,6 +410,32 @@ function InlineCodePanel({ code, language, lineCount, defaultExpanded }: {
           <span className="text-[10px] text-gray-500">{lineCount} lines</span>
         </div>
         <div className="flex items-center gap-1">
+          {isPreviewable && (
+            <button
+              onClick={(e) => { e.stopPropagation(); setExpanded(true); setShowPreview(!showPreview); }}
+              className={`px-2 py-0.5 rounded text-[11px] font-medium flex items-center gap-1 transition-colors ${
+                showPreview ? 'text-cyan-400 bg-cyan-400/10' : 'text-gray-400 hover:text-white hover:bg-white/10'
+              }`}
+              title={showPreview ? 'Show code' : 'Preview'}
+            >
+              {showPreview ? (
+                <>
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                  </svg>
+                  Code
+                </>
+              ) : (
+                <>
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Run
+                </>
+              )}
+            </button>
+          )}
           <button
             onClick={handleCopy}
             className="px-2 py-0.5 rounded text-[11px] font-medium flex items-center gap-1 transition-colors text-gray-400 hover:text-white hover:bg-white/10"
@@ -407,7 +460,7 @@ function InlineCodePanel({ code, language, lineCount, defaultExpanded }: {
         </div>
       </div>
       {/* Code content — collapsible with internal scrolling */}
-      {expanded && (
+      {expanded && !showPreview && (
         <pre className="p-3 overflow-x-auto overflow-y-auto text-sm leading-relaxed" style={{ color: '#E5E7EB', maxHeight: '500px' }}>
           <code
             className={`hljs language-${language}`}
@@ -426,6 +479,21 @@ function InlineCodePanel({ code, language, lineCount, defaultExpanded }: {
             }}
           />
         </pre>
+      )}
+      {/* Live preview — sandboxed iframe */}
+      {expanded && showPreview && (
+        <div className="relative">
+          <iframe
+            srcDoc={getPreviewHtml()}
+            sandbox="allow-scripts"
+            className="w-full border-0 bg-white rounded-b-xl"
+            style={{ minHeight: '200px', maxHeight: '500px', height: '300px' }}
+            title="Code preview"
+          />
+          <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 text-[10px] text-cyan-400 font-mono">
+            LIVE PREVIEW
+          </div>
+        </div>
       )}
     </div>
   );
