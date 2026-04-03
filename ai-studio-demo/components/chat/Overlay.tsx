@@ -125,7 +125,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
   return (
     <div
-      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center p-2 sm:p-4 md:p-6 transition-transform duration-[1200ms] will-change-transform ${
+      className={`fixed inset-0 z-[150] flex flex-col items-center p-2 sm:p-4 md:p-6 transition-transform duration-[1200ms] will-change-transform overflow-y-auto ${
         active ? 'translate-y-0' : '-translate-y-full'
       }`}
       style={{ background: t.bg }}
@@ -157,9 +157,9 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }} />
       </div>
 
-      <div ref={containerRef} className="w-full max-w-[1400px] flex flex-col items-center relative z-10 overflow-hidden px-2 sm:px-0">
-        {/* ASCII Art */}
-        <div className="w-full flex justify-center overflow-hidden" style={{ height: artHeight, marginBottom: isMobile ? 8 : undefined }}>
+      <div ref={containerRef} className="w-full max-w-[1400px] flex flex-col items-center relative z-10 overflow-hidden px-2 sm:px-0 pt-4 sm:pt-6">
+        {/* ASCII Art — pushed up */}
+        <div className="w-full flex justify-center overflow-hidden" style={{ height: artHeight }}>
           <pre
             ref={asciiRef}
             className="leading-tight font-mono select-none whitespace-pre"
@@ -176,18 +176,19 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           </pre>
         </div>
 
-        <h1 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold text-center tracking-tighter mt-2 sm:mt-4" style={{ color: t.titleBase }}>
+        <h1 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold text-center tracking-tighter mt-1 sm:mt-3" style={{ color: t.titleBase }}>
           <span style={{ color: t.titlePrimary, textShadow: t.titlePrimaryGlow }}>Neural</span>{' '}
           <span className="ml-1 sm:ml-2" style={{ color: t.titleAccent, textShadow: t.titleAccentGlow }}>Link</span>
         </h1>
         <p
-          className="mt-2 sm:mt-3 md:mt-4 italic font-mono text-[8px] sm:text-xs md:text-sm uppercase tracking-[0.15em] sm:tracking-[0.3em] animate-pulse"
+          className="mt-1.5 sm:mt-2 md:mt-3 italic font-mono text-[8px] sm:text-xs md:text-sm uppercase tracking-[0.15em] sm:tracking-[0.3em] animate-pulse"
           style={{ color: t.subtitle }}
         >
           Standby for Core Initialization
         </p>
 
-        <div className="mt-5 sm:mt-6 md:mt-8 relative">
+        {/* ACTIVATE SYSTEM button */}
+        <div className="mt-4 sm:mt-5 md:mt-6 relative">
           <button
             onClick={onActivate}
             className="relative group overflow-hidden px-6 sm:px-8 md:px-10 py-3 sm:py-3 md:py-4 rounded-sm transition-all active:scale-95"
@@ -221,7 +222,48 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           <div className="absolute -bottom-2 -right-2 w-3 h-3 sm:w-4 sm:h-4 border-b-2 border-r-2" style={{ borderColor: t.bracketColor }} />
         </div>
 
-        <div className="mt-6 sm:mt-8 md:mt-12 grid grid-cols-3 gap-6 sm:gap-8 md:gap-12 text-[9px] sm:text-[10px] md:text-xs font-mono uppercase tracking-wider sm:tracking-widest">
+        {/* Navigation Grid */}
+        <div className="mt-6 sm:mt-8 md:mt-10 w-full max-w-md sm:max-w-lg md:max-w-2xl px-2">
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3">
+            {[
+              { label: 'Home', href: 'https://onelastai.co', icon: '⌂' },
+              { label: 'AI Lab', href: 'https://onelastai.co/ai-lab', icon: '⚗' },
+              { label: 'Tools', href: 'https://onelastai.co/ai-tools', icon: '⚙' },
+              { label: 'Dashboard', href: 'https://onelastai.co/dashboard', icon: '◫' },
+              { label: 'Canvas', href: 'https://apps.onelastai.co', icon: '◧' },
+              { label: 'Studio', href: 'https://studio.onelastai.co', icon: '◩' },
+              { label: 'Community', href: 'https://onelastai.co/community', icon: '◉' },
+              { label: 'Support', href: 'https://onelastai.co/support', icon: '◈' },
+              { label: 'Contact', href: 'https://onelastai.co/contact', icon: '✉' },
+              { label: 'Pricing', href: 'https://onelastai.co/pricing', icon: '◆' },
+              { label: 'Docs', href: 'https://onelastai.co/documentation', icon: '❐' },
+              { label: 'Status', href: 'https://onelastai.co/status', icon: '◎' },
+            ].map(({ label, href, icon }) => (
+              <a
+                key={label}
+                href={href}
+                className="group flex flex-col items-center gap-1 py-2.5 sm:py-3 rounded-md border transition-all duration-200 hover:scale-[1.03] active:scale-95"
+                style={{
+                  background: t.btnBg,
+                  borderColor: t.bracketColor,
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = t.btnBorderHover;
+                  e.currentTarget.style.boxShadow = `0 0 16px rgba(139,92,246,0.15), 0 0 4px rgba(6,182,212,0.1)`;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = t.bracketColor;
+                  e.currentTarget.style.boxShadow = 'none';
+                }}
+              >
+                <span className="text-sm sm:text-base transition-colors" style={{ color: t.statusAccent }}>{icon}</span>
+                <span className="font-mono text-[9px] sm:text-[10px] md:text-xs uppercase tracking-wider transition-colors group-hover:text-white" style={{ color: t.statusLabel }}>{label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6 sm:mt-8 md:mt-10 grid grid-cols-3 gap-6 sm:gap-8 md:gap-12 text-[9px] sm:text-[10px] md:text-xs font-mono uppercase tracking-wider sm:tracking-widest">
           {[
             { label: 'SECURE_LINK', value: '[OK]', accent: false },
             { label: 'CORE_LOAD', value: '[READY]', accent: false },
@@ -246,7 +288,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       {/* Footer label */}
       <div
-        className="absolute bottom-3 sm:bottom-5 md:bottom-6 text-[6px] sm:text-[8px] font-mono uppercase tracking-[0.5em] sm:tracking-[1em] opacity-30"
+        className="relative z-10 mt-6 sm:mt-8 pb-4 sm:pb-6 text-[6px] sm:text-[8px] font-mono uppercase tracking-[0.5em] sm:tracking-[1em] opacity-30"
         style={{ color: t.footerColor }}
       >
         Authorized Access Only // Terminal ID: 0xFF2A
