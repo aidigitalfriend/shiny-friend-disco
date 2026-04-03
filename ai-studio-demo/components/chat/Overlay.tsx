@@ -51,10 +51,11 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       if (!asciiRef.current || !containerRef.current) return;
       const naturalW = asciiRef.current.scrollWidth;
       const naturalH = asciiRef.current.scrollHeight;
-      const availableW = containerRef.current.clientWidth - 16; // account for padding
+      const availableW = containerRef.current.clientWidth - 16;
       const mobile = window.innerWidth < 640;
       setIsMobile(mobile);
-      const maxArtH = mobile ? window.innerHeight * 0.22 : window.innerHeight * 0.35;
+      // Cap ASCII art to a small fraction of viewport so everything fits in one screen
+      const maxArtH = window.innerHeight * (mobile ? 0.15 : 0.20);
       const scaleByW = availableW / naturalW;
       const scaleByH = maxArtH / naturalH;
       const s = Math.min(scaleByW, scaleByH, 1.2);
@@ -125,10 +126,10 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
   return (
     <div
-      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center p-2 sm:p-4 md:p-6 transition-transform duration-[1200ms] will-change-transform overflow-y-auto ${
+      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center transition-transform duration-[1200ms] will-change-transform overflow-hidden ${
         active ? 'translate-y-0' : '-translate-y-full'
       }`}
-      style={{ background: t.bg }}
+      style={{ background: t.bg, height: '100dvh' }}
     >
       {/* Top edge glow (violet→cyan) */}
       <div
@@ -157,9 +158,10 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           style={{ background: 'radial-gradient(circle, #06b6d4, transparent 70%)' }} />
       </div>
 
-      <div ref={containerRef} className="w-full max-w-[1400px] flex flex-col items-center relative z-10 px-2 sm:px-0" style={{ gap: 'clamp(6px, 1.8vh, 24px)' }}>
+      {/* Main content — fills viewport, no scroll */}
+      <div ref={containerRef} className="w-full max-w-[1400px] flex-1 min-h-0 flex flex-col items-center justify-center relative z-10 px-2 sm:px-0" style={{ gap: 'clamp(4px, 1.2vh, 16px)' }}>
         {/* ASCII Art */}
-        <div className="w-full flex justify-center overflow-hidden" style={{ height: artHeight }}>
+        <div className="w-full flex justify-center overflow-hidden shrink-0" style={{ height: artHeight }}>
           <pre
             ref={asciiRef}
             className="leading-tight font-mono select-none whitespace-pre"
@@ -176,22 +178,22 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           </pre>
         </div>
 
-        <h1 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold text-center tracking-tighter" style={{ color: t.titleBase, marginTop: 'clamp(4px, 1.5vh, 32px)' }}>
+        <h1 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold text-center tracking-tighter shrink-0" style={{ color: t.titleBase }}>
           <span style={{ color: t.titlePrimary, textShadow: t.titlePrimaryGlow }}>Neural</span>{' '}
           <span className="ml-1 sm:ml-2" style={{ color: t.titleAccent, textShadow: t.titleAccentGlow }}>Link</span>
         </h1>
         <p
-          className="mt-1.5 sm:mt-2 md:mt-3 italic font-mono text-[8px] sm:text-xs md:text-sm uppercase tracking-[0.15em] sm:tracking-[0.3em] animate-pulse"
+          className="italic font-mono text-[8px] sm:text-xs md:text-sm uppercase tracking-[0.15em] sm:tracking-[0.3em] animate-pulse shrink-0"
           style={{ color: t.subtitle }}
         >
           Standby for Core Initialization
         </p>
 
         {/* ACTIVATE SYSTEM button */}
-        <div className="relative" style={{ marginTop: 'clamp(8px, 2vh, 40px)' }}>
+        <div className="relative shrink-0">
           <button
             onClick={onActivate}
-            className="relative group overflow-hidden px-6 sm:px-8 md:px-10 py-3 sm:py-3 md:py-4 rounded-sm transition-all active:scale-95"
+            className="relative group overflow-hidden px-6 sm:px-8 md:px-10 py-2.5 sm:py-3 md:py-4 rounded-sm transition-all active:scale-95"
             style={{
               background: t.btnBg,
               border: `1px solid ${t.btnBorder}`,
@@ -223,8 +225,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         </div>
 
         {/* Navigation Grid */}
-        <div className="w-full max-w-md sm:max-w-lg md:max-w-2xl px-2" style={{ marginTop: 'clamp(8px, 2vh, 40px)' }}>
-          <div className="grid grid-cols-3 sm:grid-cols-4" style={{ gap: 'clamp(4px, 0.8vh, 12px)' }}>
+        <div className="w-full max-w-md sm:max-w-lg md:max-w-2xl px-2 shrink-0">
+          <div className="grid grid-cols-3 sm:grid-cols-4" style={{ gap: 'clamp(3px, 0.6vh, 10px)' }}>
             {[
               { label: 'Home', href: 'https://onelastai.co', icon: '⌂' },
               { label: 'AI Lab', href: 'https://onelastai.co/ai-lab', icon: '⚗' },
@@ -244,7 +246,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 href={href}
                 className="group flex flex-col items-center gap-0.5 rounded-md border transition-all duration-200 hover:scale-[1.03] active:scale-95"
                 style={{
-                  padding: 'clamp(4px, 1vh, 12px) 0',
+                  padding: 'clamp(3px, 0.7vh, 10px) 0',
                   background: t.btnBg,
                   borderColor: t.bracketColor,
                 }}
@@ -257,14 +259,14 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                   e.currentTarget.style.boxShadow = 'none';
                 }}
               >
-                <span className="text-sm sm:text-base transition-colors" style={{ color: t.statusAccent }}>{icon}</span>
-                <span className="font-mono text-[9px] sm:text-[10px] md:text-xs uppercase tracking-wider transition-colors group-hover:text-white" style={{ color: t.statusLabel }}>{label}</span>
+                <span className="text-xs sm:text-sm transition-colors" style={{ color: t.statusAccent }}>{icon}</span>
+                <span className="font-mono text-[8px] sm:text-[9px] md:text-xs uppercase tracking-wider transition-colors group-hover:text-white" style={{ color: t.statusLabel }}>{label}</span>
               </a>
             ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-6 sm:gap-8 md:gap-12 text-[9px] sm:text-[10px] md:text-xs font-mono uppercase tracking-wider sm:tracking-widest" style={{ marginTop: 'clamp(6px, 1.5vh, 32px)' }}>
+        <div className="grid grid-cols-3 gap-6 sm:gap-8 md:gap-12 text-[8px] sm:text-[9px] md:text-xs font-mono uppercase tracking-wider sm:tracking-widest shrink-0">
           {[
             { label: 'SECURE_LINK', value: '[OK]', accent: false },
             { label: 'CORE_LOAD', value: '[READY]', accent: false },
@@ -272,7 +274,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           ].map(({ label, value, accent }) => (
             <div key={label} className="text-center group cursor-default">
               <div
-                className="mb-1 transition-colors"
+                className="mb-0.5 transition-colors"
                 style={{ color: t.statusLabel }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = t.statusLabelHover; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = t.statusLabel; }}
@@ -287,10 +289,10 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         </div>
       </div>
 
-      {/* Footer label */}
+      {/* Footer label — pinned to bottom */}
       <div
-        className="relative z-10 pb-2 text-[6px] sm:text-[8px] font-mono uppercase tracking-[0.5em] sm:tracking-[1em] opacity-30 shrink-0"
-        style={{ color: t.footerColor, marginTop: 'clamp(4px, 1vh, 24px)' }}
+        className="relative z-10 shrink-0 pb-2 text-[6px] sm:text-[8px] font-mono uppercase tracking-[0.5em] sm:tracking-[1em] opacity-30"
+        style={{ color: t.footerColor }}
       >
         Authorized Access Only // Terminal ID: 0xFF2A
       </div>
