@@ -238,31 +238,35 @@ export default function Footer() {
         <div className="relative container-custom py-5 px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-6">
             {/* Left: Email Subscription */}
-            <form onSubmit={handleSubscribe} className="flex gap-2">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email for early access"
-                className="flex-1 px-4 py-3 rounded-lg bg-white/20 backdrop-blur-sm border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-white text-sm transition-all duration-300"
-                required
-              />
-              <button
-                type="submit"
-                className="px-6 py-3 bg-white text-[#4A9FD4] rounded-lg font-bold hover:bg-white/90 transition-all duration-300 text-sm whitespace-nowrap shadow-lg hover:shadow-xl hover:scale-105"
-              >
-                Subscribe
-              </button>
-            </form>
-            <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} theme="dark" size="compact" className="mt-2" />
-            {subscribed && (
-              <p className="text-white text-sm flex items-center gap-2 md:hidden">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-                Thanks for subscribing!
-              </p>
-            )}
+            <div className="flex flex-col gap-3">
+              <form onSubmit={handleSubscribe} className="flex gap-2">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email for early access"
+                  className="flex-1 px-4 py-3 rounded-lg bg-white/20 backdrop-blur-sm border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-white text-sm transition-all duration-300"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="px-6 py-3 bg-white text-[#4A9FD4] rounded-lg font-bold hover:bg-white/90 transition-all duration-300 text-sm whitespace-nowrap shadow-lg hover:shadow-xl hover:scale-105"
+                >
+                  Subscribe
+                </button>
+              </form>
+              <div className="flex items-center gap-3">
+                <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} theme="dark" size="flexible" appearance="interaction-only" className="[&>iframe]:!rounded-lg" />
+                {subscribed && (
+                  <p className="text-white text-sm flex items-center gap-2">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    </svg>
+                    Thanks for subscribing!
+                  </p>
+                )}
+              </div>
+            </div>
 
             {/* Right: App Store badges */}
             <div className="flex flex-wrap gap-3 justify-center md:justify-end items-center">

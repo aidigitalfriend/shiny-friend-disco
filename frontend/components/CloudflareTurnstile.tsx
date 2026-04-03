@@ -18,7 +18,8 @@ interface CloudflareTurnstileProps {
   onExpire?: () => void;
   onError?: () => void;
   theme?: 'light' | 'dark' | 'auto';
-  size?: 'normal' | 'compact';
+  size?: 'normal' | 'compact' | 'flexible';
+  appearance?: 'always' | 'execute' | 'interaction-only';
   className?: string;
 }
 
@@ -56,8 +57,9 @@ export default function CloudflareTurnstile({
   onVerify,
   onExpire,
   onError,
-  theme = 'auto',
-  size = 'normal',
+  theme = 'dark',
+  size = 'flexible',
+  appearance = 'interaction-only',
   className = '',
 }: CloudflareTurnstileProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -81,6 +83,7 @@ export default function CloudflareTurnstile({
         sitekey: SITE_KEY,
         theme,
         size,
+        appearance,
         callback: (token: string) => onVerifyRef.current(token),
         'expired-callback': () => onExpireRef.current?.(),
         'error-callback': () => onErrorRef.current?.(),
@@ -94,7 +97,7 @@ export default function CloudflareTurnstile({
         widgetIdRef.current = null;
       }
     };
-  }, [theme, size]);
+  }, [theme, size, appearance]);
 
   return <div ref={containerRef} className={className} />;
 }
