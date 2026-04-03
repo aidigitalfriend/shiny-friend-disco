@@ -193,7 +193,7 @@ router.post('/ping', pingLimiter, async (req, res) => {
  * GET /api/admin/tracking/devices
  * Returns all tracked devices with last known location.
  */
-router.get('/admin/devices', requireAdmin, async (req, res) => {
+router.get('/devices', requireAdmin, async (req, res) => {
   try {
     const devices = await prisma.trackedDevice.findMany({
       orderBy: { lastSeenAt: 'desc' },
@@ -232,7 +232,7 @@ router.get('/admin/devices', requireAdmin, async (req, res) => {
  * GET /api/admin/tracking/devices/:id
  * Full device info + last 500 location pings.
  */
-router.get('/admin/devices/:id', requireAdmin, async (req, res) => {
+router.get('/devices/:id', requireAdmin, async (req, res) => {
   try {
     const device = await prisma.trackedDevice.findUnique({
       where: { id: req.params.id },
@@ -257,7 +257,7 @@ router.get('/admin/devices/:id', requireAdmin, async (req, res) => {
  * POST /api/admin/tracking/devices/:id/lost
  * Mark device as lost (increases ping frequency from device).
  */
-router.post('/admin/devices/:id/lost', requireAdmin, async (req, res) => {
+router.post('/devices/:id/lost', requireAdmin, async (req, res) => {
   try {
     const { isLost = true } = req.body;
     const device = await prisma.trackedDevice.update({
@@ -275,7 +275,7 @@ router.post('/admin/devices/:id/lost', requireAdmin, async (req, res) => {
  * POST /api/admin/tracking/devices/:id/unlock
  * Mark location as paid/unlocked (owner has paid to see location).
  */
-router.post('/admin/devices/:id/unlock', requireAdmin, async (req, res) => {
+router.post('/devices/:id/unlock', requireAdmin, async (req, res) => {
   try {
     const { paymentRef } = req.body;
     const device = await prisma.trackedDevice.update({
@@ -296,7 +296,7 @@ router.post('/admin/devices/:id/unlock', requireAdmin, async (req, res) => {
  * PATCH /api/admin/tracking/devices/:id
  * Update notes or admin fields on a device.
  */
-router.patch('/admin/devices/:id', requireAdmin, async (req, res) => {
+router.patch('/devices/:id', requireAdmin, async (req, res) => {
   try {
     const { notes, isActive } = req.body;
     const data = {};
@@ -318,7 +318,7 @@ router.patch('/admin/devices/:id', requireAdmin, async (req, res) => {
  * DELETE /api/admin/tracking/devices/:id
  * Remove device and all its pings.
  */
-router.delete('/admin/devices/:id', requireAdmin, async (req, res) => {
+router.delete('/devices/:id', requireAdmin, async (req, res) => {
   try {
     await prisma.trackedDevice.delete({ where: { id: req.params.id } });
     return res.json({ success: true, message: 'Device deleted.' });

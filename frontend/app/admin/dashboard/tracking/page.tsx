@@ -177,7 +177,7 @@ export default function TrackingAdminPage() {
 
   const loadDevices = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/devices`);
+      const res = await fetch(`${API_BASE}/devices`, { credentials: 'include' });
       const data = await res.json();
       if (data.success) setDevices(data.devices);
       else setError(data.message || 'Failed to load devices');
@@ -201,7 +201,7 @@ export default function TrackingAdminPage() {
   const loadDetail = useCallback(async (id: string) => {
     setDetailLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/devices/${id}`);
+      const res = await fetch(`${API_BASE}/devices/${id}`, { credentials: 'include' });
       const data = await res.json();
       if (data.success) {
         setDetail(data.device);
@@ -224,6 +224,7 @@ export default function TrackingAdminPage() {
     const res = await fetch(`${API_BASE}/devices/${id}/lost`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ isLost }),
     });
     const data = await res.json();
@@ -237,6 +238,7 @@ export default function TrackingAdminPage() {
     const res = await fetch(`${API_BASE}/devices/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ isActive }),
     });
     const data = await res.json();
@@ -249,6 +251,7 @@ export default function TrackingAdminPage() {
     const res = await fetch(`${API_BASE}/devices/${id}/unlock`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ paymentRef: 'manual-admin-unlock' }),
     });
     const data = await res.json();
@@ -264,6 +267,7 @@ export default function TrackingAdminPage() {
     await fetch(`${API_BASE}/devices/${detail.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ notes }),
     });
     setSavingNotes(false);
@@ -271,7 +275,7 @@ export default function TrackingAdminPage() {
 
   const deleteDevice = async (id: string) => {
     if (!confirm('Delete this device and all its location history? This cannot be undone.')) return;
-    const res = await fetch(`${API_BASE}/devices/${id}`, { method: 'DELETE' });
+    const res = await fetch(`${API_BASE}/devices/${id}`, { method: 'DELETE', credentials: 'include' });
     const data = await res.json();
     if (data.success) {
       setDevices(prev => prev.filter(d => d.id !== id));
