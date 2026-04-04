@@ -77,7 +77,6 @@ export const secureAuthStorage = {
       secureAuthStorage.clearUser();
 
       if (response.ok) {
-        console.log('✅ Logged out successfully');
         return true;
       } else {
         console.warn('⚠️ Server logout failed, but local data cleared');

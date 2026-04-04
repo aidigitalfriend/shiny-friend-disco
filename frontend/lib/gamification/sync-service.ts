@@ -48,8 +48,6 @@ export class GamificationSyncService {
     if (this.config.autoSync) {
       this.startAutoSync()
     }
-
-    console.log('[GamificationSync] Service initialized', this.config)
   }
 
   /**
@@ -63,8 +61,6 @@ export class GamificationSyncService {
         this.syncUser(userId)
       })
     }, this.config.syncInterval)
-
-    console.log(`[GamificationSync] Auto-sync started (interval: ${this.config.syncInterval}ms)`)
   }
 
   /**
@@ -74,7 +70,6 @@ export class GamificationSyncService {
     if (this.syncTimer) {
       clearInterval(this.syncTimer)
       this.syncTimer = null
-      console.log('[GamificationSync] Auto-sync stopped')
     }
   }
 
@@ -84,7 +79,6 @@ export class GamificationSyncService {
   static async syncUser(userId: string): Promise<SyncResult> {
     // Prevent concurrent syncs for same user
     if (this.isSyncing.get(userId)) {
-      console.log(`[GamificationSync] Sync already in progress for user ${userId}`)
       return {
         success: false,
         timestamp: new Date(),
@@ -105,7 +99,6 @@ export class GamificationSyncService {
       const pendingEvents = pendingEventsResult?.data?.pendingEvents || []
 
       if (pendingEvents.length === 0) {
-        console.log(`[GamificationSync] No pending events for user ${userId}`)
         this.isSyncing.set(userId, false)
         return {
           success: true,
@@ -124,10 +117,6 @@ export class GamificationSyncService {
         // Clear pending events on success
         this.clearPendingEvents(userId)
         this.lastSyncTime.set(userId, new Date())
-
-        console.log(
-          `[GamificationSync] Successfully synced ${result.synced} events for user ${userId}`
-        )
 
         return result
       } else {
@@ -168,8 +157,6 @@ export class GamificationSyncService {
     if (events.length > 1000) {
       events.shift()
     }
-
-    console.log(`[GamificationSync] Event queued for user ${userId}. Queue size: ${events.length}`)
   }
 
   /**
@@ -288,7 +275,6 @@ export class GamificationSyncService {
    * Force immediate sync for urgent events
    */
   static async forceSyncUrgent(userId: string): Promise<SyncResult> {
-    console.log(`[GamificationSync] Force sync urgent for user ${userId}`)
     return this.syncUser(userId)
   }
 
@@ -320,7 +306,6 @@ export class GamificationSyncService {
       }
 
       const data = await response.json()
-      console.log(`[GamificationSync] Data pulled from backend for user ${userId}`)
       return data
 
     } catch (error) {
@@ -371,7 +356,6 @@ export class GamificationSyncService {
     this.lastSyncTime.clear()
     this.pendingEvents.clear()
     this.isSyncing.clear()
-    console.log('[GamificationSync] All sync state cleared')
   }
 
   /**

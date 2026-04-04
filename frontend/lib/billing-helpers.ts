@@ -83,8 +83,6 @@ export async function createInvoiceRecord(params: {
     },
   });
 
-  console.log('✅ Invoice record created:', transaction.id);
-
   return {
     id: transaction.id,
     userId: params.userId,
@@ -147,8 +145,6 @@ export async function createPaymentRecord(params: {
     },
   });
 
-  console.log('✅ Payment record created:', transaction.id);
-
   return {
     id: transaction.id,
     userId: params.userId,
@@ -205,8 +201,6 @@ export async function createBillingRecord(params: {
       },
     },
   });
-
-  console.log('✅ Billing record created:', transaction.id);
 }
 
 /**

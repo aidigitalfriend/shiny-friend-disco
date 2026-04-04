@@ -38,8 +38,6 @@ export function getCanvasSessionId(): string {
     
     // Also set a cookie so backend can use it
     document.cookie = `${COOKIE_NAME}=${sessionId}; path=/; max-age=86400; SameSite=Lax`;
-    
-    console.log('[SessionManager] Created new canvas session:', sessionId);
   }
   
   return sessionId;
@@ -73,8 +71,6 @@ export function clearCanvasSession(): void {
   
   sessionStorage.removeItem(SESSION_STORAGE_KEY);
   document.cookie = `${COOKIE_NAME}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
-  
-  console.log('[SessionManager] Canvas session cleared');
 }
 
 /**

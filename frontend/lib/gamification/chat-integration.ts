@@ -108,10 +108,6 @@ export class ChatIntegrationService {
       this.metricsCache.set(userId, updated);
     }
 
-    console.log(
-      `[ChatIntegration] Session started: ${sessionId} for agent ${agentId}`
-    );
-
     return session;
   }
 
@@ -150,13 +146,6 @@ export class ChatIntegrationService {
       userId,
       data: { agentId, messageLength: message.length },
     });
-
-    console.log(
-      `[ChatIntegration] Message tracked for user ${userId}: "${message.substring(
-        0,
-        50
-      )}..."`
-    );
   }
 
   /**
@@ -202,8 +191,6 @@ export class ChatIntegrationService {
         userId,
         data: { agentId: session.agentId, responseTime: responseTimeMs },
       });
-
-      console.log(`[ChatIntegration] Perfect response tracked for ${userId}`);
     } else if (quality >= 0.8) {
       // High score (80%+ quality)
       const updated = trackHighScore(
@@ -220,8 +207,6 @@ export class ChatIntegrationService {
         userId,
         data: { agentId: session.agentId, score: quality * 100 },
       });
-
-      console.log(`[ChatIntegration] High score tracked for ${userId}`);
     }
   }
 
@@ -259,12 +244,6 @@ export class ChatIntegrationService {
 
     this.activeSessions.delete(sessionId);
 
-    console.log(
-      `[ChatIntegration] Session ended: ${sessionId}. Length: ${Math.round(
-        sessionLength / 1000
-      )}s, Messages: ${messagesExchanged}`
-    );
-
     return { sessionLength, messagesExchanged };
   }
 
@@ -295,10 +274,6 @@ export class ChatIntegrationService {
       userId,
       data: { challengeId, pointsEarned },
     });
-
-    console.log(
-      `[ChatIntegration] Challenge completed: ${challengeId}, points earned: ${pointsEarned}`
-    );
   }
 
   /**
@@ -322,10 +297,6 @@ export class ChatIntegrationService {
         longestStreak: updated.longestStreak,
       },
     });
-
-    console.log(
-      `[ChatIntegration] Streak updated: ${updated.currentStreak} days`
-    );
 
     return updated.currentStreak;
   }
@@ -390,17 +361,9 @@ export class ChatIntegrationService {
         );
       } else {
         const result = await response.json();
-        console.log(
-          `[ChatIntegration] Metrics synced successfully`,
-          result.data
-        );
 
         // Update local cache with server response
         if (result.data.newAchievements) {
-          console.log(
-            `[ChatIntegration] New achievements unlocked:`,
-            result.data.newAchievements
-          );
         }
       }
     } catch (error) {
@@ -458,8 +421,6 @@ export class ChatIntegrationService {
       .map(([sessionId]) => sessionId);
 
     userSessions.forEach((sessionId) => this.activeSessions.delete(sessionId));
-
-    console.log(`[ChatIntegration] Cache cleared for user ${userId}`);
   }
 }
 

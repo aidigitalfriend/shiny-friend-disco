@@ -78,7 +78,7 @@ export class SecureAPIClient {
           };
         }
       } catch (error) {
-        console.log('[SecureAPIClient] Unified endpoint failed, trying simple');
+        // Unified endpoint failed, try simple
       }
 
       // Second attempt: simple agent endpoint (most reliable legacy)
@@ -104,9 +104,7 @@ export class SecureAPIClient {
           };
         }
       } catch (error) {
-        console.log(
-          '[SecureAPIClient] Simple endpoint failed, trying optimized'
-        );
+        // Simple endpoint failed, try optimized
       }
 
       // Third attempt: optimized agent endpoint
@@ -136,9 +134,7 @@ export class SecureAPIClient {
           };
         }
       } catch (error) {
-        console.log(
-          '[SecureAPIClient] Optimized endpoint failed, trying agents chat'
-        );
+        // Optimized endpoint failed, try agents chat
       }
 
       // Fourth attempt: agents chat endpoint
@@ -166,9 +162,7 @@ export class SecureAPIClient {
           };
         }
       } catch (error) {
-        console.log(
-          '[SecureAPIClient] Agents chat endpoint failed, trying basic chat'
-        );
+        // Agents chat endpoint failed, try basic chat
       }
 
       // Fifth attempt: basic chat endpoint

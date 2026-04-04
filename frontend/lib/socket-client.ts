@@ -62,12 +62,10 @@ export function initializeSocket(): Socket {
 
   // Connection events
   socket.on('connect', () => {
-    console.log('✅ WebSocket connected:', socket?.id);
     reconnectAttempts = 0;
   });
 
   socket.on('disconnect', (reason) => {
-    console.log('❌ WebSocket disconnected:', reason);
   });
 
   socket.on('connect_error', (error) => {
@@ -81,7 +79,6 @@ export function initializeSocket(): Socket {
   });
 
   socket.on('reconnect', (attemptNumber) => {
-    console.log('🔄 WebSocket reconnected after', attemptNumber, 'attempts');
     reconnectAttempts = 0;
   });
 
@@ -89,7 +86,6 @@ export function initializeSocket(): Socket {
   socket.on(
     'clients-update',
     (data: { connected: number; timestamp: string }) => {
-      console.log('👥 Connected clients:', data.connected);
     }
   );
 
@@ -119,7 +115,6 @@ export function joinSupport(
   socket.emit('join-support', { userId, sessionId, userName });
 
   socket.once('joined', (data) => {
-    console.log('✅ Joined support room:', data.room);
   });
 }
 

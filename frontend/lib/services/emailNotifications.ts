@@ -306,8 +306,6 @@ export async function sendSupportEmail(
   const transport = getTransporter();
   
   if (!transport) {
-    console.log('[EMAIL] SMTP not configured. Would send to:', to);
-    console.log('[EMAIL] Subject:', template.subject);
     return { success: true }; // Return success even without SMTP for dev
   }
 
@@ -320,7 +318,6 @@ export async function sendSupportEmail(
       text: template.text,
     });
     
-    console.log(`[EMAIL] Sent to ${to}: ${template.subject}`);
     return { success: true };
   } catch (error: any) {
     console.error('[EMAIL] Failed to send:', error);
@@ -722,7 +719,6 @@ If you have any questions, our support team is here to help!
   
   const transport = getTransporter();
   if (!transport) {
-    console.log('[EMAIL] SMTP not configured, skipping welcome email');
     return { success: false, message: 'SMTP not configured' };
   }
 
@@ -734,7 +730,6 @@ If you have any questions, our support team is here to help!
       html: template.html,
       text: template.text,
     });
-    console.log(`✅ Welcome email sent to ${data.email}`);
     return { success: true };
   } catch (error: any) {
     console.error('❌ Failed to send welcome email:', error.message);

@@ -19,7 +19,6 @@ export default function ServiceWorkerRegistration() {
       window.location.hostname === 'localhost' ||
       window.location.hostname === '127.0.0.1'
     ) {
-      console.log('[PWA] Skipping SW registration in development');
       return;
     }
 
@@ -29,7 +28,6 @@ export default function ServiceWorkerRegistration() {
         updateViaCache: 'none',
       });
       setRegistration(reg);
-      console.log('[PWA] Service Worker registered, scope:', reg.scope);
 
       // Check for updates periodically (every 60 minutes)
       setInterval(() => {

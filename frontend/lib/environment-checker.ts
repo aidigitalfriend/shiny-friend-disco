@@ -58,7 +58,7 @@ export function logEnvironmentStatus() {
   }
 
   if (status.isValid && status.warnings.length === 0) {
-    console.log('✅ Environment variables configured correctly');
+    // Environment OK
   }
 
   return status;

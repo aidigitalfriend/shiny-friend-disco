@@ -35,8 +35,6 @@ class PerformanceMonitor {
 
     // Monitor navigation timing
     this.monitorNavigationTiming();
-
-    console.log('✅ Performance monitoring initialized');
   }
 
   /**
@@ -436,6 +434,4 @@ export function initPerformanceMonitoring() {
   memoryMonitor.startMonitoring();
   memoryMonitor.detectMemoryLeaks();
   networkMonitor.startMonitoring();
-
-  console.log('🚀 Performance monitoring fully initialized');
 }
