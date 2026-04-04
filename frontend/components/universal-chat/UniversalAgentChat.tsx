@@ -4337,10 +4337,24 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       {(() => {
                         if (message.role !== 'assistant') return messageCleanContent;
                         const { text, blocks } = protectCodeBlocks(messageCleanContent);
-                        return restoreCodeBlocks(
+                        const final = restoreCodeBlocks(
                           stripRawHTML(cleanRoleplayActions(text)),
                           blocks
                         );
+                        // DEBUG: trace code block rendering pipeline
+                        if (blocks.length > 0 && !message.isStreaming) {
+                          console.log('[CodeBlock Debug]', {
+                            blocksFound: blocks.length,
+                            placeholdersInText: (text.match(/___CODEBLOCK_\d+___/g) || []).length,
+                            firstBlockPreview: blocks[0]?.substring(0, 100),
+                            textAroundPlaceholder: text.substring(
+                              Math.max(0, text.indexOf('___CODEBLOCK_0___') - 30),
+                              text.indexOf('___CODEBLOCK_0___') + 50
+                            ),
+                            finalPreview: final.substring(0, 300),
+                          });
+                        }
+                        return final;
                       })()}
                     </ReactMarkdown>
                   </div>
