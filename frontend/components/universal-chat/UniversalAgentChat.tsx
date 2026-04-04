@@ -284,8 +284,8 @@ const stripRawHTML = (content: string): string => {
     }
   }
 
-  // Split on real code blocks (with language labels) to protect them
-  const parts = content.split(/(```[a-zA-Z][\s\S]*?```)/g);
+  // Split on real code blocks to protect them from HTML stripping
+  const parts = content.split(/(```[\s\S]*?```)/g);
   return parts
     .map((part, i) => {
       // Odd-indexed parts are code blocks — leave untouched
