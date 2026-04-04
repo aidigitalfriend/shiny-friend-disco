@@ -174,6 +174,49 @@ const generateSessionTitle = (messageText: string): string => {
   return (lastSpace > 20 ? truncated.slice(0, lastSpace) : truncated) + '…';
 };
 
+// Normalize code fences so ReactMarkdown parses them correctly.
+// Some AI models use 4+ backticks for safety (when HTML may contain ```).
+// CommonMark requires the closing fence to have >= the opening count,
+// so a 4-backtick open + 3-backtick close leaves the block unclosed.
+// This normalizes all fences to exactly 3 backticks and ensures unclosed
+// blocks get a closing fence appended.
+const normalizeCodeFences = (content: string): string => {
+  const lines = content.split('\n');
+  const result: string[] = [];
+  let inFence = false;
+  let fenceLen = 0;
+
+  for (const line of lines) {
+    if (!inFence) {
+      // Opening fence: 3+ backticks, optional language tag, then EOL
+      const open = line.match(/^(`{3,})(\w*)\s*$/);
+      if (open) {
+        inFence = true;
+        fenceLen = open[1].length;
+        result.push('```' + open[2]);
+        continue;
+      }
+    } else {
+      // Closing fence: backticks >= opening count, optional whitespace, EOL
+      const close = line.match(/^(`{3,})\s*$/);
+      if (close && close[1].length >= fenceLen) {
+        inFence = false;
+        result.push('```');
+        continue;
+      }
+    }
+    result.push(line);
+  }
+
+  // If an unclosed code block remains, close it so ReactMarkdown
+  // doesn't swallow trailing explanation text into the block.
+  if (inFence) {
+    result.push('```');
+  }
+
+  return result.join('\n');
+};
+
 // Remove roleplay action text (like *shifts slightly*, *Throws hands dramatically*, etc.)
 // These are the AI's internal "brain" actions that shouldn't be shown to users
 const cleanRoleplayActions = (content: string): string => {
@@ -4253,7 +4296,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     >
                       {(() => {
                         const cleaned = message.role === 'assistant'
-                          ? stripRawHTML(cleanRoleplayActions(messageCleanContent))
+                          ? stripRawHTML(cleanRoleplayActions(normalizeCodeFences(messageCleanContent)))
                           : messageCleanContent;
                         return cleaned;
                       })()}
