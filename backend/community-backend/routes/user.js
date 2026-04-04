@@ -54,8 +54,7 @@ const router = express.Router();
  */
 const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
 if (!JWT_SECRET) {
-  console.error('FATAL: JWT_SECRET or SESSION_SECRET must be set in environment variables');
-  process.exit(1);
+  console.error('WARNING: JWT_SECRET or SESSION_SECRET is not set — auth will reject all requests');
 }
 const AUTH_BACKEND_URL = process.env.AUTH_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
 

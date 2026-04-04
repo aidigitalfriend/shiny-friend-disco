@@ -26,8 +26,7 @@ import {
 // JWT secret for neural_link_session cookie — no fallback, must be set in environment
 const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
 if (!JWT_SECRET) {
-  console.error('FATAL: JWT_SECRET or SESSION_SECRET must be set in environment variables');
-  process.exit(1);
+  console.error('WARNING: JWT_SECRET or SESSION_SECRET is not set — auth will reject all requests');
 }
 
 const router = express.Router();

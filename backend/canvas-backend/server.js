@@ -25,7 +25,7 @@ app.set('trust proxy', 1);
 
 const PORT = process.env.CANVAS_STUDIO_PORT || 3202;
 const JWT_SECRET = process.env.CANVAS_STUDIO_JWT_SECRET || process.env.JWT_SECRET;
-if (!JWT_SECRET) { console.error('FATAL: JWT_SECRET environment variable is not set. Exiting.'); process.exit(1); }
+if (!JWT_SECRET) { console.error('WARNING: JWT_SECRET environment variable is not set — auth will reject all requests'); }
 
 // SSO email domain whitelist — only auto-provision users from these domains
 if (!process.env.SSO_ALLOWED_DOMAINS) { console.warn('WARNING: SSO_ALLOWED_DOMAINS not set, SSO login will reject all domains'); }

@@ -1,12 +1,12 @@
 const TURNSTILE_SECRET_KEY = process.env.TURNSTILE_SECRET_KEY;
 if (!TURNSTILE_SECRET_KEY && process.env.NODE_ENV === 'production') {
-  console.error('FATAL: TURNSTILE_SECRET_KEY is not set in production');
-  process.exit(1);
+  console.error('WARNING: TURNSTILE_SECRET_KEY is not set in production — Turnstile verification will reject all requests');
 }
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 async function verifyTurnstileToken(token, remoteip) {
   if (!token) return { success: false, error: 'Missing Turnstile token' };
+  if (!TURNSTILE_SECRET_KEY) return { success: false, error: 'Turnstile secret key not configured' };
 
   try {
     const body = new URLSearchParams({
