@@ -6,132 +6,10 @@ import { buildAgentSystemMessage } from '../lib/personality-integration.js';
 import { buildEnhancedSystemPrompt, processConversation } from '../lib/agent-memory-service.js';
 
 // ═══════════════════════════════════════════════════════════════════
-// CORE TOOLS — Curated subset sent to AI models (~81 tools ≈ 14-18K tokens)
-// The full TOOL_DEFINITIONS (292 tools ≈ 60K tokens) overwhelms model context
-// and causes models to ignore tool capabilities entirely.
-// All 292 tools still EXECUTE — only the advertised set is reduced.
+// ALL TOOLS — Full catalog sent to AI models (no filtering)
+// All 292 tools are advertised and executable by the agent.
 // ═══════════════════════════════════════════════════════════════════
-const CORE_TOOL_NAMES = new Set([
-  // Essential utilities
-  'web_search',
-  'fetch_url',
-  'execute_code',
-  'calculate',
-  'get_current_time',
-  'get_weather',
-  'http_request',
-  // Image generation & processing
-  'generate_image',
-  'image_create',
-  'image_transform',
-  'image_analyze',
-  'image_background',
-  // Video
-  'generate_video',
-  // File operations
-  'create_file',
-  'read_file',
-  'write_file',
-  'modify_file',
-  'list_files',
-  'delete_file',
-  // Document parsing
-  'parse_pdf',
-  'parse_docx',
-  'parse_csv',
-  // Audio
-  'transcribe_audio',
-  // Developer tools
-  'generate_code',
-  'debug_code',
-  'search_in_files',
-  'dev_git',
-  'dev_docker',
-  'dev_test',
-  'dev_npm',
-  // Web & Frontend
-  'web_scrape',
-  'web_screenshot',
-  'web_analyze',
-  'web_lighthouse',
-  // Database
-  'db_query',
-  'db_schema',
-  // API & Integrations
-  'api_request',
-  'api_test',
-  // Security
-  'crypto_hash',
-  'scan_secrets',
-  'auth_generate',
-  // Agent intelligence
-  'agent_memory',
-  'agent_safety',
-  'save_context',
-  'recall_context',
-  // Content & Markdown
-  'markdown_convert',
-  'markdown_generate',
-  'markdown_merge',
-  'markdown_slides',
-  // Analytics & Monitoring
-  'analytics_track',
-  'monitor_health',
-  'analytics_export',
-  // Analysis & BI
-  'summarize_file',
-  'think_step_by_step',
-  'data_visualize',
-  'kpi_dashboard',
-  'data_profile',
-  'report_generate',
-  // Workflow & Automation
-  'workflow_create',
-  'workflow_execute',
-  'workflow_schedule',
-  // Knowledge Graph
-  'kg_create',
-  'kg_query',
-  // Growth & Marketing
-  'growth_analyze',
-  'campaign_generate',
-  // Collaboration & Team
-  'task_assign',
-  'notify_team',
-  // Finance & Accounting
-  'invoice_generate',
-  'financial_report',
-  // Project Management
-  'project_create',
-  'task_manage',
-  // Communication & Email
-  'email_draft',
-  'meeting_schedule',
-  // CRM & Sales
-  'lead_track',
-  'deal_forecast',
-  // HR & Recruiting
-  'resume_parse',
-  // Legal & Compliance
-  'contract_analyze',
-  'compliance_check',
-  // Marketing & SEO
-  'seo_audit',
-  'keyword_research',
-  // Geospatial
-  'geo_geocode',
-  'geo_route',
-  // Cloud
-  'cloud_deploy',
-  'cloud_secrets',
-  'cloud_logs',
-  // Advanced Security
-  'scan_vulnerabilities',
-  'threat_model',
-]);
-
-const CORE_TOOLS = TOOL_DEFINITIONS.filter(t => CORE_TOOL_NAMES.has(t.name));
-console.log(`[chat-stream] Core tools loaded: ${CORE_TOOLS.length} of ${TOOL_DEFINITIONS.length} total (saves ~55K tokens per request)`);
+console.log(`[chat-stream] All tools loaded: ${TOOL_DEFINITIONS.length} total (no restrictions)`);
 
 const router = express.Router();
 
@@ -1126,10 +1004,8 @@ You are a video creation assistant with access to the generate_video tool (Runwa
           // AI stops naturally at end_turn; maxTokens is just the ceiling
           const providerMaxTokens = providerConfig.maxTokens;
 
-          // CORE TOOLS — curated ~28 tools instead of all 292 (saves ~55K tokens)
-          // All 292 tools can still EXECUTE via executeToolCall if model calls them
-          // but we only ADVERTISE the core set to keep context manageable
-          const toolsForProvider = mode === 'code' ? [] : CORE_TOOLS;
+          // ALL TOOLS — full 292 tools advertised to AI, no restrictions
+          const toolsForProvider = mode === 'code' ? [] : TOOL_DEFINITIONS;
 
           const keysToTry = apiKey ? [apiKey] : [];
           if (backupKey && !keysToTry.includes(backupKey))
