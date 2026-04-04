@@ -754,6 +754,7 @@ export function getToolsForMode(chatMode = 'Chat') {
     default: {
       // Agent / Thinking / unknown modes: broad set, capped at 128
       // Prioritize: core + utility + agent + code + backend + api + canvas + image + database + filesystem
+      //           + dev + editor + video + web frontend + AI/ML (HIGH-priority modules)
       const agentCategories = [
         ...TOOL_DEFINITIONS,
         ...CORE_UTILITY_TOOL_DEFINITIONS,
@@ -769,6 +770,12 @@ export function getToolsForMode(chatMode = 'Chat') {
         ...DOCUMENT_PARSING_TOOL_DEFINITIONS,
         ...SECURITY_TOOL_DEFINITIONS,
         ...UI_INTERACTION_TOOL_DEFINITIONS,
+        // HIGH-priority modules added to default Agent mode
+        ...DEV_TOOL_DEFINITIONS,
+        ...EDITOR_TOOL_DEFINITIONS,
+        ...VIDEO_TOOL_DEFINITIONS,
+        ...WEB_FRONTEND_TOOL_DEFINITIONS,
+        ...AI_ML_TOOL_DEFINITIONS,
       ];
       const seen = new Map();
       for (const t of agentCategories) seen.set(t.name, t);
