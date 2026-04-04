@@ -177,44 +177,84 @@ const generateSessionTitle = (messageText: string): string => {
 // Normalize code fences so ReactMarkdown parses them correctly.
 // Some AI models use 4+ backticks for safety (when HTML may contain ```).
 // CommonMark requires the closing fence to have >= the opening count,
-// so a 4-backtick open + 3-backtick close leaves the block unclosed.
-// This normalizes all fences to exactly 3 backticks and ensures unclosed
-// blocks get a closing fence appended.
-const normalizeCodeFences = (content: string): string => {
+// Protect code blocks from text processing by extracting them as placeholders.
+// Uses a line-by-line state machine (like CommonMark) instead of the fragile
+// regex split /(```[\s\S]*?```)/ that breaks when HTML code contains ``` sequences
+// (e.g. in JS template literals), causing the split to misalign and HTML tags
+// in the code to be stripped by downstream processors.
+const protectCodeBlocks = (content: string): { text: string; blocks: string[] } => {
   const lines = content.split('\n');
-  const result: string[] = [];
+  const output: string[] = [];
+  const blocks: string[] = [];
   let inFence = false;
   let fenceLen = 0;
+  let blockLines: string[] = [];
+
+  const mdSignals = [
+    /\*\*[^*]+\*\*/,
+    /^\s*[-*]\s+/,
+    /^\s*#{1,4}\s+/,
+    /^\s*\d+\.\s+/,
+    /[🌟🔮✨💡🎯🚀📁🎮💻⭐🔧✅❌🌙🔭🌠🌌🎆🎪🏆💎🔥⚡🌈]/,
+  ];
 
   for (const line of lines) {
     if (!inFence) {
-      // Opening fence: 3+ backticks, optional language tag, then EOL
-      const open = line.match(/^(`{3,})(\w*)\s*$/);
+      // Opening fence: 0-3 leading spaces, 3+ backticks, optional language tag
+      const open = line.match(/^ {0,3}(`{3,})\s*(\w*)\s*$/);
       if (open) {
         inFence = true;
         fenceLen = open[1].length;
-        result.push('```' + open[2]);
+        blockLines = [open[2] || '']; // store language tag as first element
         continue;
       }
+      output.push(line);
     } else {
-      // Closing fence: backticks >= opening count, optional whitespace, EOL
-      const close = line.match(/^(`{3,})\s*$/);
+      // Closing fence: 0-3 leading spaces, backticks >= opening count
+      const close = line.match(/^ {0,3}(`{3,})\s*$/);
       if (close && close[1].length >= fenceLen) {
         inFence = false;
-        result.push('```');
+        const lang = blockLines[0];
+        const inner = blockLines.slice(1);
+
+        // Detect whole-response markdown wrapper: bare ``` (no language) wrapping
+        // content with >15% markdown signals — unwrap instead of treating as code
+        if (!lang && inner.length > 0) {
+          const mdCount = inner.filter(l => mdSignals.some(r => r.test(l))).length;
+          if (mdCount / inner.length > 0.15) {
+            output.push(...inner);
+            blockLines = [];
+            continue;
+          }
+        }
+
+        // Real code block — store with normalized 3-backtick fences
+        const block = '```' + lang + '\n' + inner.join('\n') + '\n```';
+        blocks.push(block);
+        output.push(`___CODEBLOCK_${blocks.length - 1}___`);
+        blockLines = [];
         continue;
       }
+      blockLines.push(line);
     }
-    result.push(line);
   }
 
-  // If an unclosed code block remains, close it so ReactMarkdown
-  // doesn't swallow trailing explanation text into the block.
-  if (inFence) {
-    result.push('```');
+  // Close any unclosed fence (e.g. during streaming)
+  if (inFence && blockLines.length > 0) {
+    const lang = blockLines[0];
+    const inner = blockLines.slice(1);
+    if (inner.length > 0) {
+      const block = '```' + lang + '\n' + inner.join('\n') + '\n```';
+      blocks.push(block);
+      output.push(`___CODEBLOCK_${blocks.length - 1}___`);
+    }
   }
 
-  return result.join('\n');
+  return { text: output.join('\n'), blocks };
+};
+
+const restoreCodeBlocks = (text: string, blocks: string[]): string => {
+  return text.replace(/___CODEBLOCK_(\d+)___/g, (_, i) => blocks[parseInt(i)]);
 };
 
 // Remove roleplay action text (like *shifts slightly*, *Throws hands dramatically*, etc.)
@@ -4295,10 +4335,12 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       }}
                     >
                       {(() => {
-                        const cleaned = message.role === 'assistant'
-                          ? stripRawHTML(cleanRoleplayActions(normalizeCodeFences(messageCleanContent)))
-                          : messageCleanContent;
-                        return cleaned;
+                        if (message.role !== 'assistant') return messageCleanContent;
+                        const { text, blocks } = protectCodeBlocks(messageCleanContent);
+                        return restoreCodeBlocks(
+                          stripRawHTML(cleanRoleplayActions(text)),
+                          blocks
+                        );
                       })()}
                     </ReactMarkdown>
                   </div>
