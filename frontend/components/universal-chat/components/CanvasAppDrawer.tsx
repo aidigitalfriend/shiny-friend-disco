@@ -12,11 +12,11 @@ const CanvasAppDrawer: React.FC<CanvasAppDrawerProps> = ({ isOpen, onClose }) =>
   const [error, setError] = useState<string | null>(null);
 
   // Set canvas-studio URL when drawer opens
-  // In production, uses NEXT_PUBLIC_CANVAS_STUDIO_URL; falls back to localhost for dev
+  // Uses NEXT_PUBLIC_CANVAS_STUDIO_URL env var; falls back to production URL
   useEffect(() => {
     if (!isOpen) return;
     
-    const CANVAS_STUDIO_URL = process.env.NEXT_PUBLIC_CANVAS_STUDIO_URL || 'http://localhost:3002';
+    const CANVAS_STUDIO_URL = process.env.NEXT_PUBLIC_CANVAS_STUDIO_URL || 'https://studio.onelastai.co';
     
     setIsLoading(true);
     setError(null);
