@@ -48,7 +48,7 @@ export function initializeSocket(): Socket {
   // or localhost for SSR/dev
   const socketUrl =
     process.env.NEXT_PUBLIC_API_URL ||
-    (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3005');
+    (typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:3005');
 
   socket = io(socketUrl, {
     path: '/socket.io/',

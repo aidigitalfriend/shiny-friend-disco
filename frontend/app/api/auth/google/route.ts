@@ -1,6 +1,6 @@
+import { BACKEND_URL } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server';
 
-const BACKEND_URL = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
 
 /**
  * GET /api/auth/google — Proxy to backend, which redirects to Google OAuth consent page

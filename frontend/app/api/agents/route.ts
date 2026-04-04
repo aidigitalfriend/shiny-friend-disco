@@ -1,7 +1,7 @@
+import { BACKEND_URL as BACKEND_BASE } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyRequest, unauthorizedResponse } from '../../../lib/validateAuth'
 
-const BACKEND_BASE = process.env.BACKEND_URL || 'http://localhost:3005'
 
 async function proxyToBackend(request: NextRequest) {
   try {

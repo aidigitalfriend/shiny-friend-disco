@@ -1,10 +1,11 @@
+import { AUTH_BACKEND_URL } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {
-    const backendBase = process.env.AUTH_BACKEND_URL || 'http://127.0.0.1:3005';
+    const backendBase = AUTH_BACKEND_URL;
     const body = await request.json();
 
     console.log('[auth-backend/verify-login-otp] Proxying to backend:', backendBase);

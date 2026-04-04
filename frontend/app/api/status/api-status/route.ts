@@ -1,8 +1,9 @@
+import { BACKEND_URL } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-const backendBase = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+const backendBase = BACKEND_URL;
 
 export async function GET(request: NextRequest) {
   try {

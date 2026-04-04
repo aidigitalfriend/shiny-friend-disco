@@ -9,6 +9,7 @@
 # Deployment & infrastructure scripts (contain server IPs, credentials, Redis URLs)
 deploy.sh
 deploy-nginx.sh
+.deploy.env
 ecosystem.config.cjs
 ecosystem.config.*.js
 

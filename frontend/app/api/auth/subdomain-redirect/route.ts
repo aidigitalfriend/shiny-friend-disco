@@ -1,9 +1,9 @@
+import { BACKEND_URL } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import * as jose from 'jose';
 
 const SUBDOMAIN_SECRET = process.env.SUBDOMAIN_TOKEN_SECRET || process.env.JWT_SECRET || 'subdomain-secret-key';
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3005';
 
 /**
  * SSO Redirect Endpoint

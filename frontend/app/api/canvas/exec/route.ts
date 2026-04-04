@@ -1,7 +1,6 @@
+import { BACKEND_URL } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-
-const BACKEND_URL = process.env.BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://localhost:3005';
 
 /**
  * POST /api/canvas/exec

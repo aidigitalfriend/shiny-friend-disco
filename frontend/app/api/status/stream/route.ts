@@ -1,3 +1,4 @@
+import { BACKEND_URL } from '@/lib/backend-url';
 import { NextRequest } from 'next/server';
 
 // Force dynamic rendering
@@ -5,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const runtime = 'nodejs';
 
-const backendBase = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+const backendBase = BACKEND_URL;
 
 /**
  * Server-Sent Events (SSE) endpoint for real-time status updates

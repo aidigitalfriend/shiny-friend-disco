@@ -5,7 +5,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 
-const BACKEND_URL = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:3005';
+import { BACKEND_URL } from '@/lib/backend-url';
+
 
 export async function POST(request: NextRequest) {
   try {

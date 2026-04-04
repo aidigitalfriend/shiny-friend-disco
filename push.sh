@@ -4,9 +4,21 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
-SSH_KEY="$REPO_ROOT/myinstances.pem"
-SERVER="ubuntu@ec2-44-195-167-8.compute-1.amazonaws.com"
-REMOTE_DIR="/home/ubuntu/shiny-friend-disco"
+
+# Load deploy config (gitignored — never commit credentials)
+DEPLOY_ENV="$REPO_ROOT/.deploy.env"
+if [[ ! -f "$DEPLOY_ENV" ]]; then
+  echo "ERROR: $DEPLOY_ENV not found. Copy .deploy.env.example and fill in values." >&2
+  exit 1
+fi
+# shellcheck source=/dev/null
+source "$DEPLOY_ENV"
+
+SSH_KEY="${SSH_KEY_PATH:?Set SSH_KEY_PATH in .deploy.env}"
+# Resolve relative paths against repo root
+[[ "$SSH_KEY" != /* ]] && SSH_KEY="$REPO_ROOT/$SSH_KEY"
+SERVER="${DEPLOY_SERVER:?Set DEPLOY_SERVER in .deploy.env}"
+REMOTE_DIR="${DEPLOY_REMOTE_DIR:?Set DEPLOY_REMOTE_DIR in .deploy.env}"
 MSG="${1:-chore: deploy $(date +'%Y-%m-%d %H:%M:%S')}"
 
 cd "$REPO_ROOT"

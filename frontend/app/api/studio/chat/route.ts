@@ -1,7 +1,7 @@
+import { BACKEND_URL } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server';
 
 // Use internal backend URL for server-to-server communication
-const BACKEND_URL = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
 
 export async function POST(request: NextRequest) {
   try {

@@ -12,12 +12,11 @@ const CanvasAppDrawer: React.FC<CanvasAppDrawerProps> = ({ isOpen, onClose }) =>
   const [error, setError] = useState<string | null>(null);
 
   // Set canvas-studio URL when drawer opens
-  // Canvas studio runs on port 3002 by default
+  // In production, uses NEXT_PUBLIC_CANVAS_STUDIO_URL; falls back to localhost for dev
   useEffect(() => {
     if (!isOpen) return;
     
-    // Default to port 3002 - the canvas-studio dev server
-    const CANVAS_APP_PORT = 3002;
+    const CANVAS_STUDIO_URL = process.env.NEXT_PUBLIC_CANVAS_STUDIO_URL || 'http://localhost:3002';
     
     setIsLoading(true);
     setError(null);
@@ -25,7 +24,7 @@ const CanvasAppDrawer: React.FC<CanvasAppDrawerProps> = ({ isOpen, onClose }) =>
     // Just set the URL directly - the iframe will show an error if it's not running
     // This avoids CSP issues with fetch detection
     setTimeout(() => {
-      setCanvasAppUrl(`http://localhost:${CANVAS_APP_PORT}`);
+      setCanvasAppUrl(CANVAS_STUDIO_URL);
       setIsLoading(false);
     }, 500); // Small delay for UX
     

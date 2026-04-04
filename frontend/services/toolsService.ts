@@ -1,6 +1,6 @@
 import { AdminAnalyticsData, AdminStatsData } from '@/models/adminAnalytics';
+import { PUBLIC_API_URL as BACKEND_URL } from '@/lib/backend-url';
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3005';
 
 export interface ToolRequest {
   domain?: string;

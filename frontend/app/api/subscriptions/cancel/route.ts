@@ -1,7 +1,6 @@
+import { CHAT_BACKEND_URL as INTERNAL_BACKEND_URL } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server';
 
-// Use chat backend for subscription routes (port 3008 in production)
-const INTERNAL_BACKEND_URL = process.env.CHAT_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
 
 /**
  * Cancel Subscription API Route

@@ -1,3 +1,4 @@
+import { BACKEND_URL } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -9,10 +10,7 @@ export const dynamic = 'force-dynamic';
  * Returns: { success: boolean, user: { id, email, name, avatar } | null }
  */
 export async function GET(request: NextRequest) {
-  const backendBase =
-    process.env.BACKEND_BASE_URL ||
-    process.env.BACKEND_URL ||
-    'http://127.0.0.1:3005';
+  const backendBase = BACKEND_URL;
 
   const targetUrl = new URL('/api/auth/session', backendBase);
 

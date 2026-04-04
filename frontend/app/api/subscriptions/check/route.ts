@@ -1,11 +1,10 @@
+import { CHAT_BACKEND_URL as BACKEND_BASE } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   verifyRequest,
   unauthorizedResponse,
 } from '../../../../lib/validateAuth';
 
-// Use chat backend for subscription routes (port 3008 in production)
-const BACKEND_BASE = process.env.CHAT_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
 
 export async function POST(request: NextRequest) {
   try {

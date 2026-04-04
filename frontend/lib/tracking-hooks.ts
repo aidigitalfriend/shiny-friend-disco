@@ -5,8 +5,8 @@
 
 import { useEffect, useRef, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
+import { PUBLIC_API_URL as TRACKING_API } from '@/lib/backend-url'
 
-const TRACKING_API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3005'
 
 // ============================================
 // TRACK CHAT INTERACTION

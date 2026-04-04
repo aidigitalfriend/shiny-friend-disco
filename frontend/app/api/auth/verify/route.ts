@@ -1,9 +1,10 @@
+import { BACKEND_URL } from '@/lib/backend-url';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
 async function proxyToBackend(request: NextRequest) {
-  const backendBase = process.env.BACKEND_BASE_URL || process.env.BACKEND_URL || 'http://127.0.0.1:3005';
+  const backendBase = BACKEND_URL;
 
   const incomingUrl = new URL(request.url);
   // Backend uses /api/auth/session for session verification

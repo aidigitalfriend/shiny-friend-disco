@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { BACKEND_URL } from '@/lib/backend-url';
 
 /**
  * Verify request using HttpOnly session cookie.
@@ -32,7 +33,7 @@ export async function verifyRequestAsync(request: NextRequest) {
   }
 
   try {
-    const backendBase = process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
+    const backendBase = BACKEND_URL;
     const response = await fetch(`${backendBase}/api/auth/verify`, {
       method: 'GET',
       headers: {
