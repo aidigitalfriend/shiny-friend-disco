@@ -13,6 +13,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import DOMPurify from 'dompurify';
 import { ClipboardIcon, CheckIcon } from '@heroicons/react/24/outline';
 
 interface CodeBlockProps {
@@ -178,7 +179,7 @@ const SyntaxHighlighter: React.FC<CodeBlockProps> = ({
       <div className="p-4 overflow-x-auto">
         <pre className="text-sm text-gray-100 font-mono leading-relaxed whitespace-pre-wrap break-words">
           <code 
-            dangerouslySetInnerHTML={{ __html: highlightedCode }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(highlightedCode) }}
             className="whitespace-pre-wrap break-words"
           />
         </pre>
@@ -342,7 +343,7 @@ const EnhancedMarkdownFormatter: React.FC<MarkdownFormatterProps> = ({
     // Auto-link URLs
     text = text.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" class="text-blue-600 hover:text-blue-800 underline" target="_blank" rel="noopener noreferrer">$1</a>');
     
-    return <span dangerouslySetInnerHTML={{ __html: text }} />;
+    return <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(text) }} />;
   };
 
   return (

@@ -38,6 +38,15 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Stricter rate limiter for auth endpoints (login, signup, password reset)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: { success: false, module: 'auth', message: 'Too many authentication attempts, please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // ============================================
 // HEALTH CHECK
 // ============================================
@@ -79,7 +88,7 @@ router.get('/version', (req, res) => {
 // ============================================
 // AUTHENTICATION (single auth authority for all backends)
 // ============================================
-router.use('/auth', apiLimiter);
+router.use('/auth', authLimiter);
 router.use('/auth', authRouter);
 
 // ============================================

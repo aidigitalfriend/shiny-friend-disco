@@ -52,7 +52,11 @@ const router = express.Router();
  * Handles duplicate cookies (browser may accumulate old + new).
  * Returns userId string or null.
  */
-const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'one-last-ai-neural-link-jwt-secret-key';
+const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
+if (!JWT_SECRET) {
+  console.error('FATAL: JWT_SECRET or SESSION_SECRET must be set in environment variables');
+  process.exit(1);
+}
 const AUTH_BACKEND_URL = process.env.AUTH_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
 
 async function resolveUserId(req) {

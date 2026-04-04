@@ -17,8 +17,12 @@
 import { prisma } from './prisma.js';
 import jwt from 'jsonwebtoken';
 
-// JWT secret must match the one in auth.js
-const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'one-last-ai-neural-link-jwt-secret-key';
+// JWT secret must match the one in auth.js — no fallback, must be set in environment
+const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
+if (!JWT_SECRET) {
+  console.error('FATAL: JWT_SECRET or SESSION_SECRET must be set in environment variables');
+  process.exit(1);
+}
 
 // Central auth backend URL (shiny-backend on port 3005 has the main user/session DB)
 const AUTH_BACKEND_URL = process.env.AUTH_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';

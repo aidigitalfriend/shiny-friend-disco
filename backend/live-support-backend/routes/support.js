@@ -42,7 +42,11 @@ router.post('/tickets', async (req, res) => {
       turnstileToken,
     } = req.body;
 
-    // Verify Turnstile
+    // Verify Turnstile — mandatory in production
+    const isProduction = process.env.NODE_ENV === 'production';
+    if (isProduction && !turnstileToken) {
+      return res.status(403).json({ error: 'Bot verification is required.' });
+    }
     if (turnstileToken) {
       const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
       const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
@@ -401,7 +405,11 @@ router.post('/contact', async (req, res) => {
     const { name, email, subject, message, agentName, category, priority, turnstileToken } =
       req.body;
 
-    // Verify Turnstile
+    // Verify Turnstile — mandatory in production
+    const isProduction = process.env.NODE_ENV === 'production';
+    if (isProduction && !turnstileToken) {
+      return res.status(403).json({ error: 'Bot verification is required.' });
+    }
     if (turnstileToken) {
       const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
       const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);

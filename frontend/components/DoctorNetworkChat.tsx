@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import DOMPurify from 'dompurify';
 import { 
   MessageCircle, 
   X, 
@@ -37,19 +38,19 @@ function MarkdownMessage({ content }: { content: string }) {
       
       // Headers with proper styling
       if (line.startsWith('### ')) {
-        return <h3 key={idx} className="text-base font-bold mt-3 mb-1.5 text-gray-800" dangerouslySetInnerHTML={{ __html: formatted.substring(4) }} />;
+        return <h3 key={idx} className="text-base font-bold mt-3 mb-1.5 text-gray-800" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(formatted.substring(4)) }} />;
       }
       if (line.startsWith('## ')) {
-        return <h2 key={idx} className="text-lg font-bold mt-3 mb-2 text-gray-800" dangerouslySetInnerHTML={{ __html: formatted.substring(3) }} />;
+        return <h2 key={idx} className="text-lg font-bold mt-3 mb-2 text-gray-800" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(formatted.substring(3)) }} />;
       }
       if (line.startsWith('# ')) {
-        return <h1 key={idx} className="text-xl font-bold mt-4 mb-2 text-gray-900" dangerouslySetInnerHTML={{ __html: formatted.substring(2) }} />;
+        return <h1 key={idx} className="text-xl font-bold mt-4 mb-2 text-gray-900" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(formatted.substring(2)) }} />;
       }
       
       // Bullet points with better styling
       if (line.trim().startsWith('•') || line.trim().startsWith('-') || line.trim().startsWith('*')) {
         return (
-          <li key={idx} className="ml-4 mb-1 list-disc" dangerouslySetInnerHTML={{ __html: formatted.replace(/^[\s•\-\*]+/, '') }} />
+          <li key={idx} className="ml-4 mb-1 list-disc" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(formatted.replace(/^[\s•\-\*]+/, '')) }} />
         );
       }
       
@@ -59,7 +60,7 @@ function MarkdownMessage({ content }: { content: string }) {
       }
       
       // Regular paragraph with proper line height
-      return <p key={idx} className="mb-1.5 leading-relaxed" dangerouslySetInnerHTML={{ __html: formatted }} />;
+      return <p key={idx} className="mb-1.5 leading-relaxed" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(formatted) }} />;
     });
   };
 

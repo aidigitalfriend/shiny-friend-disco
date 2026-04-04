@@ -200,8 +200,8 @@ app.post('/api/billing/webhook', express.raw({ type: 'application/json' }), asyn
 });
 
 // Body parsing
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
 // ============================================================================
@@ -561,6 +561,18 @@ app.get('/api/status', (req, res) => {
     message: 'Canvas Studio API is running',
     timestamp: new Date().toISOString(),
     version: '1.0.0'
+  });
+});
+
+// ============================================================================
+// GLOBAL ERROR HANDLER
+// ============================================================================
+
+app.use((err, req, res, _next) => {
+  console.error('[canvas-backend] Unhandled error:', err.message);
+  res.status(err.status || 500).json({
+    success: false,
+    message: process.env.NODE_ENV === 'production' ? 'Internal server error' : err.message,
   });
 });
 

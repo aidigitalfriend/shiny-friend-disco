@@ -1409,4 +1409,175 @@ router.post('/deps/security-scan', requireAuth, requireAnyCanvasPlan, async (req
   }
 });
 
+// ============================================
+// CODE EXECUTION — CodeRunner.tsx backend
+// POST /api/canvas/execute
+// Runs code in a temp sandbox for server-side languages
+// ============================================
+
+const LANG_COMMANDS = {
+  python: (f) => `python3 ${f}`,
+  javascript: (f) => `node ${f}`,
+  typescript: (f) => `npx tsx ${f}`,
+  java: (f) => {
+    const cls = f.replace('.java', '');
+    return `javac ${f} && java ${cls}`;
+  },
+  go: (f) => `go run ${f}`,
+  rust: (f) => {
+    const out = f.replace('.rs', '');
+    return `rustc ${f} -o ${out} && ./${out}`;
+  },
+  c: (f) => `gcc ${f} -o a.out -lm && ./a.out`,
+  cpp: (f) => `g++ -std=c++20 ${f} -o a.out && ./a.out`,
+  'c++': (f) => `g++ -std=c++20 ${f} -o a.out && ./a.out`,
+  php: (f) => `php ${f}`,
+  ruby: (f) => `ruby ${f}`,
+  swift: (f) => `swift ${f}`,
+  kotlin: (f) => {
+    const jar = f.replace('.kt', '.jar');
+    return `kotlinc ${f} -include-runtime -d ${jar} 2>/dev/null && java -jar ${jar}`;
+  },
+  csharp: (f) => `dotnet-script ${f} 2>/dev/null || csharp ${f}`,
+  'c#': (f) => `dotnet-script ${f} 2>/dev/null || csharp ${f}`,
+  sql: (f) => `sqlite3 :memory: < ${f}`,
+  shell: (f) => `bash ${f}`,
+  bash: (f) => `bash ${f}`,
+};
+
+const LANG_EXTENSIONS = {
+  python: '.py',
+  javascript: '.js',
+  typescript: '.ts',
+  java: '.java',
+  go: '.go',
+  rust: '.rs',
+  c: '.c',
+  cpp: '.cpp',
+  'c++': '.cpp',
+  php: '.php',
+  ruby: '.rb',
+  swift: '.swift',
+  kotlin: '.kt',
+  csharp: '.cs',
+  'c#': '.cs',
+  sql: '.sql',
+  shell: '.sh',
+  bash: '.sh',
+};
+
+router.post('/execute', requireAuth, requireAnyCanvasPlan, async (req, res) => {
+  const start = Date.now();
+  try {
+    const { code, language, files: extraFiles } = req.body;
+
+    if (!code || typeof code !== 'string') {
+      return res.status(400).json({ success: false, stdout: '', stderr: 'code is required', exitCode: 1, executionTime: 0, language });
+    }
+    if (!language || !LANG_COMMANDS[language]) {
+      return res.status(400).json({ success: false, stdout: '', stderr: `Unsupported language: ${language}`, exitCode: 1, executionTime: 0, language });
+    }
+
+    // Security: block dangerous code patterns
+    if (isBlockedCommand(code)) {
+      return res.status(403).json({ success: false, stdout: '', stderr: 'Code contains blocked patterns', exitCode: 1, executionTime: 0, language });
+    }
+
+    const ext = LANG_EXTENSIONS[language];
+    const mainFile = language === 'java' ? 'Main.java' : `main${ext}`;
+
+    // Create temp sandbox
+    const sandboxDir = path.join(os.tmpdir(), `canvas-run-${randomUUID().slice(0, 8)}`);
+    await fs.mkdir(sandboxDir, { recursive: true });
+
+    try {
+      // Write main source file
+      let sourceCode = code;
+      // For Java, ensure class name matches filename
+      if (language === 'java' && !code.includes('class Main')) {
+        sourceCode = code.replace(/public\s+class\s+\w+/, 'public class Main');
+      }
+      await fs.writeFile(path.join(sandboxDir, mainFile), sourceCode);
+
+      // Write extra files if provided
+      if (extraFiles && typeof extraFiles === 'object') {
+        for (const [filePath, content] of Object.entries(extraFiles)) {
+          if (typeof content !== 'string') continue;
+          const safePath = path.basename(filePath); // prevent directory traversal
+          await fs.writeFile(path.join(sandboxDir, safePath), content);
+        }
+      }
+
+      // Execute
+      const cmd = LANG_COMMANDS[language](mainFile);
+      const result = await execCommand(cmd, sandboxDir, 30000);
+
+      res.json({
+        success: result.exitCode === 0,
+        stdout: truncateOutput(result.stdout, 8192),
+        stderr: truncateOutput(result.stderr, 8192),
+        exitCode: result.exitCode,
+        executionTime: Date.now() - start,
+        language,
+      });
+    } finally {
+      fs.rm(sandboxDir, { recursive: true, force: true }).catch(() => {});
+    }
+  } catch (error) {
+    console.error('[Canvas] /execute error:', error);
+    res.status(500).json({
+      success: false,
+      stdout: '',
+      stderr: error.message || 'Execution failed',
+      exitCode: 1,
+      executionTime: Date.now() - start,
+      language: req.body?.language || 'unknown',
+    });
+  }
+});
+
+// ============================================
+// DEPLOYMENT ROLLBACK
+// POST /api/canvas/deployments/:id/rollback
+// ============================================
+
+router.post('/deployments/:id/rollback', requireAuth, requireAnyCanvasPlan, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Find the deployment to rollback to
+    const deployment = await prisma.canvasDeployment.findUnique({ where: { id } });
+    if (!deployment) {
+      return res.status(404).json({ success: false, error: 'Deployment not found' });
+    }
+
+    // Mark all deployments in the same project as stopped, then activate the target
+    await prisma.canvasDeployment.updateMany({
+      where: { projectId: deployment.projectId },
+      data: { status: 'stopped' },
+    });
+
+    await prisma.canvasDeployment.update({
+      where: { id },
+      data: { status: 'live', deployedAt: new Date() },
+    });
+
+    // Update project to point to this deployment's URL
+    await prisma.canvasProject.update({
+      where: { id: deployment.projectId },
+      data: {
+        status: 'deployed',
+        deploymentUrl: deployment.url,
+        subdomain: deployment.subdomain,
+        updatedAt: new Date(),
+      },
+    });
+
+    res.json({ success: true, message: 'Rollback successful', deploymentId: id });
+  } catch (error) {
+    console.error('[Canvas] /deployments/:id/rollback error:', error);
+    res.status(500).json({ success: false, error: 'Rollback failed' });
+  }
+});
+
 export default router;

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3005';
+const COMMUNITY_BACKEND_URL = process.env.COMMUNITY_BACKEND_URL || 'http://localhost:3011';
 
 export async function GET(
   request: NextRequest,
@@ -23,9 +23,9 @@ export async function GET(
       );
     }
 
-    // Proxy to backend export endpoint
+    // Proxy to community-backend export endpoint (port 3011)
     const backendResponse = await fetch(
-      `${BACKEND_URL}/api/user/conversations/${userId}/export?format=${format}`,
+      `${COMMUNITY_BACKEND_URL}/api/user/conversations/${userId}/export?format=${format}`,
       {
         method: 'GET',
         headers: {

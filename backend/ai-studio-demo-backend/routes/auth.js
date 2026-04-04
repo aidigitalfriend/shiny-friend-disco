@@ -23,8 +23,12 @@ import {
   notifyAdminNewUser,
 } from '../services/email.js';
 
-// JWT secret for neural_link_session cookie
-const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'one-last-ai-neural-link-jwt-secret-key';
+// JWT secret for neural_link_session cookie — no fallback, must be set in environment
+const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
+if (!JWT_SECRET) {
+  console.error('FATAL: JWT_SECRET or SESSION_SECRET must be set in environment variables');
+  process.exit(1);
+}
 
 const router = express.Router();
 

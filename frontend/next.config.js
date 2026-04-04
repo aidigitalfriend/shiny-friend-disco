@@ -220,13 +220,17 @@ const nextConfig = {
             key: 'Permissions-Policy',
             value: 'geolocation=(self), microphone=(*), camera=()',
           },
-          // Content Security Policy - allow Stripe, Cloudflare Insights, AI APIs, Google Maps, and S3 uploads
-          {
-            key: 'Content-Security-Policy',
-            // Allow Monaco workers (blob), Tailwind CDN, Google Maps, PayPal, base64 image downloads, audio playback, OpenAI Realtime WebSocket, and third-party assets used by the canvas preview.
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://js.stripe.com https://m.stripe.network https://www.paypal.com https://static.cloudflareinsights.com https://challenges.cloudflare.com https://maps.googleapis.com https://maps.gstatic.com https://checkout.stripe.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://checkout.stripe.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src 'self' blob: data: https://onelastai.co https://*.onelastai.co wss://onelastai.co wss://*.onelastai.co wss://api.openai.com https://api.stripe.com https://m.stripe.network https://cloudflareinsights.com https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://*.s3.ap-southeast-1.amazonaws.com https://one-last-ai-bucket.s3.ap-southeast-1.amazonaws.com https://amzn-us-east-1-bucket.s3.us-east-1.amazonaws.com https://*.s3.us-east-1.amazonaws.com https://maps.googleapis.com https://checkout.stripe.com https://api.ipify.org https://api.elevenlabs.io https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com; frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://www.google.com https://checkout.stripe.com https://challenges.cloudflare.com; worker-src 'self' blob: data:; media-src 'self' blob: data: https://www.soundhelix.com https://*.s3.ap-southeast-1.amazonaws.com https://one-last-ai-bucket.s3.ap-southeast-1.amazonaws.com https://amzn-us-east-1-bucket.s3.us-east-1.amazonaws.com https://*.s3.us-east-1.amazonaws.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';",
-          },
+          // Content Security Policy — only set in development.
+          // In production, nginx handles CSP to avoid dual-header enforcement conflicts.
+          ...(process.env.NODE_ENV !== 'production'
+            ? [
+                {
+                  key: 'Content-Security-Policy',
+                  value:
+                    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://js.stripe.com https://m.stripe.network https://www.paypal.com https://static.cloudflareinsights.com https://challenges.cloudflare.com https://maps.googleapis.com https://maps.gstatic.com https://checkout.stripe.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://checkout.stripe.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src 'self' blob: data: https://onelastai.co https://*.onelastai.co wss://onelastai.co wss://*.onelastai.co wss://api.openai.com https://api.stripe.com https://m.stripe.network https://cloudflareinsights.com https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://*.s3.ap-southeast-1.amazonaws.com https://one-last-ai-bucket.s3.ap-southeast-1.amazonaws.com https://amzn-us-east-1-bucket.s3.us-east-1.amazonaws.com https://*.s3.us-east-1.amazonaws.com https://maps.googleapis.com https://checkout.stripe.com https://api.ipify.org https://api.elevenlabs.io https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com; frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://www.google.com https://checkout.stripe.com https://challenges.cloudflare.com; worker-src 'self' blob: data:; media-src 'self' blob: data: https://www.soundhelix.com https://*.s3.ap-southeast-1.amazonaws.com https://one-last-ai-bucket.s3.ap-southeast-1.amazonaws.com https://amzn-us-east-1-bucket.s3.us-east-1.amazonaws.com https://*.s3.us-east-1.amazonaws.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';",
+                },
+              ]
+            : []),
         ],
       },
     ];

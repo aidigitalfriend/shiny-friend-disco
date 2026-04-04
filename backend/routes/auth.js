@@ -23,6 +23,7 @@ import {
   notifyAdminNewUser,
 } from '../services/email.js';
 import { verifyTurnstileToken } from '../lib/turnstile.js';
+import rateLimit from 'express-rate-limit';
 
 // JWT secret for neural_link_session cookie — MUST be set in environment
 const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
@@ -32,6 +33,15 @@ if (!JWT_SECRET) {
 }
 
 const router = express.Router();
+
+// Strict rate limiter for 2FA/OTP verification (brute-force protection)
+const otpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { success: false, message: 'Too many verification attempts, please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 // Helper: set session cookies for cross-subdomain sharing
 // userData: { userId, email } — used to generate JWT for neural_link_session
@@ -136,7 +146,11 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password, turnstileToken } = req.body;
 
-    // Verify Turnstile
+    // Verify Turnstile — mandatory in production
+    const isProduction = process.env.NODE_ENV === 'production';
+    if (isProduction && !turnstileToken) {
+      return res.status(403).json({ success: false, message: 'Bot verification is required.' });
+    }
     if (turnstileToken) {
       const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
       const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
@@ -258,7 +272,11 @@ router.post('/signup', async (req, res) => {
   try {
     const { email, name, password, authMethod, turnstileToken } = req.body;
 
-    // Verify Turnstile
+    // Verify Turnstile — mandatory in production
+    const isProduction = process.env.NODE_ENV === 'production';
+    if (isProduction && !turnstileToken) {
+      return res.status(403).json({ success: false, message: 'Bot verification is required.' });
+    }
     if (turnstileToken) {
       const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
       const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
@@ -418,7 +436,7 @@ router.post('/logout', async (req, res) => {
 // VERIFY 2FA DURING LOGIN
 // =====================================================
 
-router.post('/verify-2fa', async (req, res) => {
+router.post('/verify-2fa', otpLimiter, async (req, res) => {
   try {
     const { tempToken, userId, code, isBackupCode } = req.body;
 
@@ -539,7 +557,7 @@ router.post('/verify-2fa', async (req, res) => {
 // VERIFY EMAIL OTP DURING LOGIN (for users without 2FA)
 // =====================================================
 
-router.post('/verify-login-otp', async (req, res) => {
+router.post('/verify-login-otp', otpLimiter, async (req, res) => {
   try {
     const { tempToken, userId, code } = req.body;
 
@@ -635,7 +653,7 @@ router.post('/verify-login-otp', async (req, res) => {
 // RESEND LOGIN OTP
 // =====================================================
 
-router.post('/resend-login-otp', async (req, res) => {
+router.post('/resend-login-otp', otpLimiter, async (req, res) => {
   try {
     const { tempToken, userId } = req.body;
 
@@ -1730,7 +1748,11 @@ router.post('/forgot-password', async (req, res) => {
   try {
     const { email, turnstileToken } = req.body;
 
-    // Verify Turnstile
+    // Verify Turnstile — mandatory in production
+    const isProduction = process.env.NODE_ENV === 'production';
+    if (isProduction && !turnstileToken) {
+      return res.status(403).json({ success: false, message: 'Bot verification is required.' });
+    }
     if (turnstileToken) {
       const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
       const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);
@@ -1787,7 +1809,11 @@ router.post('/reset-password', async (req, res) => {
   try {
     const { token, email, password, turnstileToken } = req.body;
 
-    // Verify Turnstile
+    // Verify Turnstile — mandatory in production
+    const isProduction = process.env.NODE_ENV === 'production';
+    if (isProduction && !turnstileToken) {
+      return res.status(403).json({ success: false, message: 'Bot verification is required.' });
+    }
     if (turnstileToken) {
       const ip = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip;
       const turnstileResult = await verifyTurnstileToken(turnstileToken, ip);

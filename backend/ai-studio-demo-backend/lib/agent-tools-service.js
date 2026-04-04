@@ -8528,6 +8528,11 @@ export async function webScrape(url, selectors = {}, format = 'json', userId = '
 
 // ─── DATABASE TOOLS (6 NEW) — ALL use Prisma/PostgreSQL ───
 
+// Validate table name to prevent SQL injection
+function isValidTableName(name) {
+  return typeof name === 'string' && /^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/.test(name);
+}
+
 export async function dbQuery(query, params = [], options = {}, userId = 'default') {
   const start = Date.now();
   try {
@@ -8599,6 +8604,7 @@ export async function dbSchema(action = 'inspect', tableName, definition, userId
       }
       case 'describe': {
         if (!tableName) return { success: false, error: 'Table name required for describe' };
+        if (!isValidTableName(tableName)) return { success: false, error: 'Invalid table name' };
         const cols = await prisma.$queryRawUnsafe(
           `SELECT column_name, data_type, is_nullable, column_default, character_maximum_length
            FROM information_schema.columns WHERE table_name = $1 ORDER BY ordinal_position`,
@@ -8648,6 +8654,7 @@ export async function dbBackup(action = 'export', tableName, format = 'json', us
     switch (action) {
       case 'export': {
         if (!tableName) return { success: false, error: 'Table name required for export' };
+        if (!isValidTableName(tableName)) return { success: false, error: 'Invalid table name' };
         const data = await prisma.$queryRawUnsafe(`SELECT * FROM "${tableName}" LIMIT 10000`);
         const exportData = {
           table: tableName,
@@ -8724,6 +8731,10 @@ export async function dbMigrate(action = 'status', options = {}, userId = 'defau
       case 'generate': cmd = 'npx prisma generate 2>&1'; break;
       case 'create':
         if (!options.name) return { success: false, error: 'Migration name required' };
+        // Sanitize migration name to prevent command injection
+        if (!/^[a-zA-Z0-9_-]+$/.test(options.name)) {
+          return { success: false, error: 'Migration name must only contain alphanumeric characters, hyphens, and underscores' };
+        }
         cmd = `npx prisma migrate dev --name ${options.name} 2>&1`;
         break;
       case 'deploy': cmd = 'npx prisma migrate deploy 2>&1'; break;
@@ -8745,6 +8756,11 @@ export async function dbAnalyze(query, tableName, userId = 'default') {
   const start = Date.now();
   try {
     if (query) {
+      // Only allow SELECT queries through EXPLAIN to prevent mutation via EXPLAIN
+      const trimmed = query.trim().toUpperCase();
+      if (!trimmed.startsWith('SELECT')) {
+        return { success: false, error: 'EXPLAIN only supports SELECT queries' };
+      }
       const plan = await prisma.$queryRawUnsafe(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${query}`);
       await logToolUsage('db_analyze', 'explain', { query: query.slice(0, 200) }, userId, null, 'completed', Date.now() - start);
       return {

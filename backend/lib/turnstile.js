@@ -1,4 +1,8 @@
-const TURNSTILE_SECRET_KEY = process.env.TURNSTILE_SECRET_KEY || '0x4AAAAAACzhUPeT5uNPRTnoRPptnhnFk5I';
+const TURNSTILE_SECRET_KEY = process.env.TURNSTILE_SECRET_KEY;
+if (!TURNSTILE_SECRET_KEY && process.env.NODE_ENV === 'production') {
+  console.error('FATAL: TURNSTILE_SECRET_KEY is not set in production');
+  process.exit(1);
+}
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 async function verifyTurnstileToken(token, remoteip) {
