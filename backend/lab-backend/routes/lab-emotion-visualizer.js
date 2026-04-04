@@ -2,8 +2,6 @@
  * LAB — EMOTION VISUALIZER sub-routes
  *
  * POST /analyze-text              — AI text emotion analysis
- * POST /analyze-voice             — Voice emotion analysis (placeholder)
- * POST /analyze-facial            — Facial emotion analysis (placeholder)
  * GET  /history/:userId           — Emotion analysis history
  * GET  /insights/:userId          — Emotion insights over time
  * GET  /settings/:userId          — Get user settings
@@ -65,64 +63,6 @@ Text: "${text}"`;
   } catch (err) {
     try { await prisma.labExperiment.update({ where: { experimentId: id }, data: { status: 'failed', errorMessage: err.message } }); } catch {}
     res.status(500).json({ message: err.message || 'Analysis failed' });
-  }
-});
-
-// ── POST /analyze-voice ─────────────────────────────────────────
-
-router.post('/analyze-voice', async (req, res) => {
-  const id = expId();
-  try {
-    const { userId } = req.body;
-
-    // Voice analysis is a placeholder (no audio processing in backend yet)
-    const analysis = {
-      primaryEmotion: 'neutral',
-      confidence: 0.6,
-      intensity: 0.5,
-      sentiment: { label: 'neutral', score: 0 },
-      emotions: { joy: 0.3, sadness: 0.1, anger: 0.05, fear: 0.05, surprise: 0.15, disgust: 0.02, trust: 0.2, anticipation: 0.13 },
-      source: 'voice',
-      timestamp: new Date().toISOString(),
-      note: 'Voice analysis requires client-side audio processing. This is a server-side placeholder.',
-    };
-
-    await prisma.labExperiment.create({
-      data: { experimentId: id, experimentType: 'emotion-voice-analysis', userId: userId || null, input: {}, output: { analysis }, status: 'completed', completedAt: new Date() },
-    });
-
-    res.json({ success: true, analysis, experimentId: id });
-  } catch (err) {
-    res.status(500).json({ message: err.message || 'Voice analysis failed' });
-  }
-});
-
-// ── POST /analyze-facial ────────────────────────────────────────
-
-router.post('/analyze-facial', async (req, res) => {
-  const id = expId();
-  try {
-    const { userId } = req.body;
-
-    // Facial analysis placeholder
-    const analysis = {
-      primaryEmotion: 'neutral',
-      confidence: 0.5,
-      intensity: 0.4,
-      sentiment: { label: 'neutral', score: 0 },
-      emotions: { joy: 0.2, sadness: 0.1, anger: 0.05, fear: 0.05, surprise: 0.1, disgust: 0.02, trust: 0.28, anticipation: 0.2 },
-      source: 'facial',
-      timestamp: new Date().toISOString(),
-      note: 'Facial analysis requires client-side webcam processing. This is a server-side placeholder.',
-    };
-
-    await prisma.labExperiment.create({
-      data: { experimentId: id, experimentType: 'emotion-facial-analysis', userId: userId || null, input: {}, output: { analysis }, status: 'completed', completedAt: new Date() },
-    });
-
-    res.json({ success: true, analysis, experimentId: id });
-  } catch (err) {
-    res.status(500).json({ message: err.message || 'Facial analysis failed' });
   }
 });
 
