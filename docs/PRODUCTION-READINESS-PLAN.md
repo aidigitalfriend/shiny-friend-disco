@@ -413,7 +413,7 @@ Run these **before deploying code changes** to verify the server state:
 
 ```bash
 # Connect
-ssh -i "myinstances.pem" ubuntu@ec2-44-195-167-8.compute-1.amazonaws.com
+ssh -i "onelastai-prod.pem" ubuntu@13.228.143.252
 
 # 1. Check all PM2 processes are running
 pm2 status

@@ -21,8 +21,8 @@
 set -euo pipefail
 
 # --- Configuration ---
-KEY="myinstances.pem"
-HOST="ec2-44-195-167-8.compute-1.amazonaws.com"
+KEY="onelastai-prod.pem"
+HOST="13.228.143.252"
 USER="ubuntu"
 REMOTE_DIR="/home/ubuntu/shiny-friend-disco"
 TIMESTAMP=$(date +"%Y-%m-%d-%H%M%S")
