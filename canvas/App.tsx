@@ -65,6 +65,8 @@ import {
   getRealtimeConnection,
   workspaceService,
   WSProjectFile,
+  preferencesService,
+  chatSessionService,
 } from '@shared/api';
 import {
   PRESET_TEMPLATES,
@@ -134,6 +136,7 @@ const App: React.FC = () => {
 
   // Conversation History
   const [conversationHistory, setConversationHistory] = useState<ChatMessage[]>([]);
+  const chatSessionIdRef = useRef<string | null>(null);
 
   // 🎛️ AI Controls State
   const [temperature, setTemperature] = useState(0.7);
@@ -469,16 +472,61 @@ const App: React.FC = () => {
     return () => clearInterval(interval);
   }, [genState.isGenerating]);
 
-  // Load dark mode preference
+  // ── Preferences: load from DB on mount ──
+  const prefsLoadedRef = useRef(false);
   useEffect(() => {
-    const savedDarkMode = memoryStorage.getItem('canvas_dark_mode');
-    if (savedDarkMode) setIsDarkMode(JSON.parse(savedDarkMode));
-  }, []);
+    if (!isAuthenticated || prefsLoadedRef.current) return;
+    prefsLoadedRef.current = true;
+    (async () => {
+      const prefs = await preferencesService.load();
+      if (prefs) {
+        setIsDarkMode(prefs.isDarkMode);
+        setTemperature(prefs.temperature);
+        setMaxTokens(prefs.maxTokens);
+        setChatFontSize(prefs.chatFontSize);
+        setFocusMode(prefs.focusMode);
+        setChatMode(prefs.chatMode as 'agent' | 'chat');
+        setSelectedLanguage(prefs.selectedLanguage);
+        setViewMode(prefs.viewMode as ViewMode);
+        setDeviceMode(prefs.deviceMode as DeviceMode);
+        setActivePanel(prefs.activePanel as ActivePanel);
+        setPreviewMode(prefs.previewMode as 'browser' | 'cloud');
+      }
+    })();
+  }, [isAuthenticated]);
 
-  // Save dark mode preference
+  // ── Preferences: debounced save to DB ──
+  const prefsSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefsMountedRef = useRef(false);
   useEffect(() => {
-    memoryStorage.setItem('canvas_dark_mode', JSON.stringify(isDarkMode));
-  }, [isDarkMode]);
+    // Skip the initial render — don't save defaults before DB load completes
+    if (!prefsMountedRef.current) { prefsMountedRef.current = true; return; }
+    if (!isAuthenticated) return;
+    if (prefsSaveTimerRef.current) clearTimeout(prefsSaveTimerRef.current);
+    prefsSaveTimerRef.current = setTimeout(() => {
+      preferencesService.save({
+        isDarkMode, temperature, maxTokens, chatFontSize,
+        focusMode, chatMode, selectedLanguage,
+        viewMode: viewMode as string, deviceMode,
+        activePanel, previewMode,
+      });
+    }, 1000);
+    return () => { if (prefsSaveTimerRef.current) clearTimeout(prefsSaveTimerRef.current); };
+  }, [isDarkMode, temperature, maxTokens, chatFontSize, focusMode, chatMode, selectedLanguage, viewMode, deviceMode, activePanel, previewMode, isAuthenticated]);
+
+  // ── Chat session: persist messages to DB ──
+  const persistMessage = useCallback(async (role: 'user' | 'assistant', content: string) => {
+    if (!isAuthenticated) return;
+    try {
+      // Create session on first message
+      if (!chatSessionIdRef.current) {
+        const session = await chatSessionService.create({ name: content.slice(0, 50), chatMode });
+        if (session) chatSessionIdRef.current = session.id;
+        else return;
+      }
+      await chatSessionService.addMessage(chatSessionIdRef.current, { role, content, chatMode });
+    } catch { /* fire-and-forget */ }
+  }, [isAuthenticated, chatMode]);
 
   // Load deployed URL from hosting API on mount
   useEffect(() => {
@@ -704,6 +752,7 @@ const App: React.FC = () => {
     // Add user message
     const userMsg: ChatMessage = { role: 'user', text: userPrompt, timestamp: Date.now() };
     setConversationHistory(prev => [...prev, userMsg]);
+    persistMessage('user', userPrompt);
     setGenState({ isGenerating: true, error: null, progressMessage: 'Connecting...' });
     setStreamingText('');
     setLiveToolEvents([]);
@@ -1092,6 +1141,7 @@ const App: React.FC = () => {
                   timestamp: Date.now(),
                   toolEvents: toolEventsCollected.length > 0 ? [...toolEventsCollected] : undefined,
                 };
+                persistMessage('assistant', assistantMsg.text);
 
                 // Update state
                 const appId = currentApp?.id || Date.now().toString();
@@ -1150,7 +1200,7 @@ const App: React.FC = () => {
       setStreamingText('');
       setLiveToolEvents([]);
     }
-  }, [genState.isGenerating, conversationHistory, currentApp, editorBridge, prompt]);
+  }, [genState.isGenerating, conversationHistory, currentApp, editorBridge, prompt, persistMessage]);
 
   // Simple chat mode — non-streaming conversational AI via /api/canvas/chat
   const handleChatMessage = useCallback(async (userPrompt: string) => {
@@ -1163,6 +1213,7 @@ const App: React.FC = () => {
 
     const userMsg: ChatMessage = { role: 'user', text: userPrompt, timestamp: Date.now() };
     setConversationHistory(prev => [...prev, userMsg]);
+    persistMessage('user', userPrompt);
     setGenState({ isGenerating: true, error: null, progressMessage: 'Thinking...' });
     setPrompt('');
 
@@ -1183,6 +1234,7 @@ const App: React.FC = () => {
 
       const assistantMsg: ChatMessage = { role: 'model', text: data.message || 'No response', timestamp: Date.now() };
       setConversationHistory(prev => [...prev, assistantMsg]);
+      persistMessage('assistant', assistantMsg.text);
     } catch (err: any) {
       console.error('[Canvas] Chat error:', err);
       const errorMsg: ChatMessage = { role: 'model', text: `Error: ${err.message}`, timestamp: Date.now() };
@@ -1191,7 +1243,7 @@ const App: React.FC = () => {
     } finally {
       setGenState({ isGenerating: false, error: null, progressMessage: '' });
     }
-  }, [genState.isGenerating, conversationHistory, isAuthenticated]);
+  }, [genState.isGenerating, conversationHistory, isAuthenticated, persistMessage]);
 
   // 🛑 Stop Generation
   const handleStopGeneration = useCallback(() => {
@@ -1268,6 +1320,8 @@ const App: React.FC = () => {
     existing.unshift(archived);
     memoryStorage.setItem('canvas_archived_chats', JSON.stringify(existing.slice(0, 50)));
     setConversationHistory([]);
+    // Reset session so next message creates a new DB session
+    chatSessionIdRef.current = null;
   }, [conversationHistory]);
 
   // 📥 Export conversation

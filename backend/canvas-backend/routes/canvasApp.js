@@ -242,6 +242,213 @@ router.get('/auth/me', async (req, res) => {
 });
 
 // ============================================================================
+// USER PREFERENCES — /api/preferences
+// ============================================================================
+
+// Get user preferences
+router.get('/preferences', requireAuth, async (req, res) => {
+    try {
+        let prefs = await prisma.userPreferences.findUnique({
+            where: { userId: req.user.id },
+        });
+
+        if (!prefs) {
+            // Return defaults (don't create yet — created on first save)
+            return res.json({
+                success: true,
+                preferences: {
+                    isDarkMode: true,
+                    temperature: 0.7,
+                    maxTokens: 4096,
+                    chatFontSize: 12,
+                    focusMode: false,
+                    chatMode: 'agent',
+                    selectedLanguage: 'auto',
+                    viewMode: 'preview',
+                    deviceMode: 'desktop',
+                    activePanel: 'assistant',
+                    previewMode: 'browser',
+                },
+            });
+        }
+
+        res.json({
+            success: true,
+            preferences: {
+                isDarkMode: prefs.isDarkMode,
+                temperature: prefs.temperature,
+                maxTokens: prefs.maxTokens,
+                chatFontSize: prefs.chatFontSize,
+                focusMode: prefs.focusMode,
+                chatMode: prefs.chatMode,
+                selectedLanguage: prefs.selectedLanguage,
+                viewMode: prefs.viewMode,
+                deviceMode: prefs.deviceMode,
+                activePanel: prefs.activePanel,
+                previewMode: prefs.previewMode,
+            },
+        });
+    } catch (err) {
+        console.error('[Preferences] GET error:', err.message);
+        res.status(500).json({ success: false, error: 'Failed to load preferences' });
+    }
+});
+
+// Save user preferences (upsert)
+router.put('/preferences', requireAuth, async (req, res) => {
+    try {
+        const allowed = [
+            'isDarkMode', 'temperature', 'maxTokens', 'chatFontSize',
+            'focusMode', 'chatMode', 'selectedLanguage', 'viewMode',
+            'deviceMode', 'activePanel', 'previewMode',
+        ];
+        const data = {};
+        for (const key of allowed) {
+            if (req.body[key] !== undefined) {
+                data[key] = req.body[key];
+            }
+        }
+
+        const prefs = await prisma.userPreferences.upsert({
+            where: { userId: req.user.id },
+            create: { userId: req.user.id, ...data },
+            update: data,
+        });
+
+        res.json({
+            success: true,
+            preferences: {
+                isDarkMode: prefs.isDarkMode,
+                temperature: prefs.temperature,
+                maxTokens: prefs.maxTokens,
+                chatFontSize: prefs.chatFontSize,
+                focusMode: prefs.focusMode,
+                chatMode: prefs.chatMode,
+                selectedLanguage: prefs.selectedLanguage,
+                viewMode: prefs.viewMode,
+                deviceMode: prefs.deviceMode,
+                activePanel: prefs.activePanel,
+                previewMode: prefs.previewMode,
+            },
+        });
+    } catch (err) {
+        console.error('[Preferences] PUT error:', err.message);
+        res.status(500).json({ success: false, error: 'Failed to save preferences' });
+    }
+});
+
+// ============================================================================
+// CHAT SESSION ROUTES — /api/chat/sessions
+// ============================================================================
+
+// List chat sessions
+router.get('/chat/sessions', requireAuth, async (req, res) => {
+    try {
+        const sessions = await prisma.chatSession.findMany({
+            where: { userId: req.user.id, sourceApp: APP_ID },
+            orderBy: { updatedAt: 'desc' },
+            take: 50,
+            include: { messages: { orderBy: { createdAt: 'desc' }, take: 1 } },
+        });
+        res.json({ success: true, sessions });
+    } catch (err) {
+        console.error('[ChatSessions] List error:', err.message);
+        res.status(500).json({ success: false, error: 'Failed to list sessions' });
+    }
+});
+
+// Get a chat session with messages
+router.get('/chat/sessions/:sessionId', requireAuth, async (req, res) => {
+    try {
+        const session = await prisma.chatSession.findFirst({
+            where: { id: req.params.sessionId, userId: req.user.id },
+            include: { messages: { orderBy: { createdAt: 'asc' } } },
+        });
+        if (!session) return res.status(404).json({ success: false, error: 'Session not found' });
+        res.json({ success: true, session });
+    } catch (err) {
+        console.error('[ChatSessions] Get error:', err.message);
+        res.status(500).json({ success: false, error: 'Failed to load session' });
+    }
+});
+
+// Create a new chat session
+router.post('/chat/sessions', requireAuth, async (req, res) => {
+    try {
+        const { name, chatMode, provider, model } = req.body;
+        const session = await prisma.chatSession.create({
+            data: {
+                userId: req.user.id,
+                name: name || 'New Chat',
+                chatMode: chatMode || 'Agent',
+                provider: provider || 'gemini',
+                model: model || 'gemini-3-flash-preview',
+                sourceApp: APP_ID,
+            },
+        });
+        res.json({ success: true, session });
+    } catch (err) {
+        console.error('[ChatSessions] Create error:', err.message);
+        res.status(500).json({ success: false, error: 'Failed to create session' });
+    }
+});
+
+// Add message to session
+router.post('/chat/sessions/:sessionId/messages', requireAuth, async (req, res) => {
+    try {
+        const session = await prisma.chatSession.findFirst({
+            where: { id: req.params.sessionId, userId: req.user.id },
+        });
+        if (!session) return res.status(404).json({ success: false, error: 'Session not found' });
+
+        const { role, content, chatMode, provider, model, tokensUsed, creditsCost, latencyMs, metadata } = req.body;
+        if (!role || !content) return res.status(400).json({ success: false, error: 'role and content required' });
+
+        const message = await prisma.chatMessage.create({
+            data: {
+                sessionId: session.id,
+                role: role === 'user' ? 'USER' : role === 'system' ? 'SYSTEM' : 'ASSISTANT',
+                content,
+                chatMode,
+                provider,
+                model,
+                tokensUsed: tokensUsed || null,
+                creditsCost: creditsCost || null,
+                latencyMs: latencyMs || null,
+                metadata: metadata || null,
+            },
+        });
+
+        // Update session message count
+        await prisma.chatSession.update({
+            where: { id: session.id },
+            data: { messageCount: { increment: 1 } },
+        });
+
+        res.json({ success: true, message });
+    } catch (err) {
+        console.error('[ChatSessions] AddMessage error:', err.message);
+        res.status(500).json({ success: false, error: 'Failed to add message' });
+    }
+});
+
+// Delete a chat session
+router.delete('/chat/sessions/:sessionId', requireAuth, async (req, res) => {
+    try {
+        const session = await prisma.chatSession.findFirst({
+            where: { id: req.params.sessionId, userId: req.user.id },
+        });
+        if (!session) return res.status(404).json({ success: false, error: 'Session not found' });
+
+        await prisma.chatSession.delete({ where: { id: session.id } });
+        res.json({ success: true });
+    } catch (err) {
+        console.error('[ChatSessions] Delete error:', err.message);
+        res.status(500).json({ success: false, error: 'Failed to delete session' });
+    }
+});
+
+// ============================================================================
 // WORKSPACE ROUTES — /api/workspace/*
 // ============================================================================
 

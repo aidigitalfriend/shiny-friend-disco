@@ -271,3 +271,113 @@ export async function deployProject(
   }
   return await res.json();
 }
+
+// ============================================================================
+// USER PREFERENCES
+// ============================================================================
+
+export interface CanvasPreferences {
+  isDarkMode: boolean;
+  temperature: number;
+  maxTokens: number;
+  chatFontSize: number;
+  focusMode: boolean;
+  chatMode: 'agent' | 'chat';
+  selectedLanguage: string;
+  viewMode: string;
+  deviceMode: string;
+  activePanel: string | null;
+  previewMode: 'browser' | 'cloud';
+}
+
+export const preferencesService = {
+  async load(): Promise<CanvasPreferences | null> {
+    try {
+      const res = await fetchWithCredentials('/api/preferences');
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.preferences || null;
+    } catch {
+      return null;
+    }
+  },
+
+  async save(prefs: Partial<CanvasPreferences>): Promise<boolean> {
+    try {
+      const res = await fetchWithCredentials('/api/preferences', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(prefs),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  },
+};
+
+// ============================================================================
+// CHAT SESSIONS
+// ============================================================================
+
+export const chatSessionService = {
+  async list(): Promise<{ sessions: unknown[] }> {
+    try {
+      const res = await fetchWithCredentials('/api/chat/sessions');
+      if (!res.ok) return { sessions: [] };
+      return await res.json();
+    } catch {
+      return { sessions: [] };
+    }
+  },
+
+  async get(sessionId: string): Promise<unknown | null> {
+    try {
+      const res = await fetchWithCredentials(`/api/chat/sessions/${sessionId}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.session || null;
+    } catch {
+      return null;
+    }
+  },
+
+  async create(params: { name?: string; chatMode?: string }): Promise<{ id: string } | null> {
+    try {
+      const res = await fetchWithCredentials('/api/chat/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.session || null;
+    } catch {
+      return null;
+    }
+  },
+
+  async addMessage(sessionId: string, msg: { role: string; content: string; chatMode?: string; provider?: string; model?: string; tokensUsed?: number; metadata?: unknown }): Promise<boolean> {
+    try {
+      const res = await fetchWithCredentials(`/api/chat/sessions/${sessionId}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(msg),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  },
+
+  async delete(sessionId: string): Promise<boolean> {
+    try {
+      const res = await fetchWithCredentials(`/api/chat/sessions/${sessionId}`, {
+        method: 'DELETE',
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  },
+};
