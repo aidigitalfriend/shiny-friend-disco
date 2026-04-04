@@ -24,8 +24,7 @@ const app = express();
 app.set('trust proxy', 1);
 
 const PORT = process.env.CANVAS_STUDIO_PORT || 3202;
-const JWT_SECRET = process.env.CANVAS_STUDIO_JWT_SECRET || process.env.JWT_SECRET;
-if (!JWT_SECRET) { console.error('WARNING: JWT_SECRET environment variable is not set — auth will reject all requests'); }
+function getJwtSecret() { return process.env.CANVAS_STUDIO_JWT_SECRET || process.env.JWT_SECRET; }
 
 // SSO email domain whitelist — only auto-provision users from these domains
 if (!process.env.SSO_ALLOWED_DOMAINS) { console.warn('WARNING: SSO_ALLOWED_DOMAINS not set, SSO login will reject all domains'); }
@@ -221,7 +220,7 @@ const requireAuth = async (req, res, next) => {
     return res.status(401).json({ success: false, error: 'Authentication required' });
   }
 
-  const secret = new TextEncoder().encode(JWT_SECRET);
+  const secret = new TextEncoder().encode(getJwtSecret());
   let payload = null;
 
   for (const token of tokenCandidates) {
@@ -307,7 +306,7 @@ async function createSession(res, user) {
   const token = await new jose.SignJWT({ userId: user.id, email: user.email, name: user.name })
     .setProtectedHeader({ alg: 'HS256' })
     .setExpirationTime('7d')
-    .sign(new TextEncoder().encode(JWT_SECRET));
+    .sign(new TextEncoder().encode(getJwtSecret()));
 
   const cookieOpts = {
     httpOnly: true,
@@ -614,7 +613,7 @@ async function authenticateWsRequest(req) {
     cookies.canvas_studio_session,
     cookies.auth_token,
   ].filter(Boolean);
-  const secret = new TextEncoder().encode(JWT_SECRET);
+  const secret = new TextEncoder().encode(getJwtSecret());
   for (const token of candidates) {
     try {
       const { payload } = await jose.jwtVerify(token, secret);

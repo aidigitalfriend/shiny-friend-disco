@@ -68,7 +68,7 @@ function validateMagicBytes(buffer, mimetype) {
 
 const router = Router();
 
-const JWT_SECRET = process.env.CANVAS_STUDIO_JWT_SECRET || process.env.JWT_SECRET || 'dev-secret';
+function getJwtSecret() { return process.env.CANVAS_STUDIO_JWT_SECRET || process.env.JWT_SECRET || 'dev-secret'; }
 const APP_ID = 'canvas-studio';
 
 // ── SSO email domain whitelist — only auto-provision users from these domains ─
@@ -135,7 +135,7 @@ async function requireAuth(req, res, next) {
             return res.status(401).json({ success: false, error: 'Authentication required' });
         }
 
-        const { payload } = await jose.jwtVerify(token, new TextEncoder().encode(JWT_SECRET));
+        const { payload } = await jose.jwtVerify(token, new TextEncoder().encode(getJwtSecret()));
 
         // Try local user first by ID, then by email, auto-create if needed (cross-domain SSO)
         let user = await prisma.user.findUnique({
@@ -200,7 +200,7 @@ router.get('/auth/me', async (req, res) => {
             return res.status(401).json({ success: false, error: 'Not authenticated' });
         }
 
-        const { payload } = await jose.jwtVerify(token, new TextEncoder().encode(JWT_SECRET));
+        const { payload } = await jose.jwtVerify(token, new TextEncoder().encode(getJwtSecret()));
 
         // Try by ID first, then email, auto-provision from main site SSO
         let user = await prisma.user.findUnique({

@@ -24,9 +24,9 @@ import {
 } from '../services/email.js';
 
 // JWT secret for neural_link_session cookie — no fallback, must be set in environment
-const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
-if (!JWT_SECRET) {
-  console.error('WARNING: JWT_SECRET or SESSION_SECRET is not set — auth will reject all requests');
+// JWT secret — read lazily to avoid ESM import-order timing issues with dotenv
+function getJwtSecret() {
+  return process.env.JWT_SECRET || process.env.SESSION_SECRET;
 }
 
 const router = express.Router();
@@ -72,7 +72,7 @@ function setSessionCookies(res, req, sessionId, userData = {}) {
         email: userData.email || '',
         iat: Math.floor(Date.now() / 1000),
       },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: '7d', algorithm: 'HS256' }
     );
     res.cookie('neural_link_session', neuralToken, cookieOpts);

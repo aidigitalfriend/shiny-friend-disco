@@ -18,9 +18,9 @@ import { prisma } from './prisma.js';
 import jwt from 'jsonwebtoken';
 
 // JWT secret must match the one in auth.js — no fallback, must be set in environment
-const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
-if (!JWT_SECRET) {
-  console.error('WARNING: JWT_SECRET or SESSION_SECRET is not set — auth will reject all requests');
+// JWT secret — read lazily to avoid ESM import-order timing issues with dotenv
+function getJwtSecret() {
+  return process.env.JWT_SECRET || process.env.SESSION_SECRET;
 }
 
 // Central auth backend URL (shiny-backend on port 3005 has the main user/session DB)
@@ -40,7 +40,7 @@ function extractSession(req) {
   const neuralJwt = req.cookies?.neural_link_session;
   if (neuralJwt) {
     try {
-      const decoded = jwt.verify(neuralJwt, JWT_SECRET, { algorithms: ['HS256'] });
+      const decoded = jwt.verify(neuralJwt, getJwtSecret(), { algorithms: ['HS256'] });
       if (decoded?.userId) {
         return { userId: decoded.userId, sessionId: decoded.sessionId };
       }
@@ -135,7 +135,7 @@ async function resolveUserViaCentralAuth(cookieHeader, res) {
             email: user.email || '',
             iat: Math.floor(Date.now() / 1000),
           },
-          JWT_SECRET,
+          getJwtSecret(),
           { expiresIn: '7d', algorithm: 'HS256' }
         );
         res.cookie('neural_link_session', neuralToken, {

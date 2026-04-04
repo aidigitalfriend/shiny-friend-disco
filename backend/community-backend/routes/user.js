@@ -52,9 +52,9 @@ const router = express.Router();
  * Handles duplicate cookies (browser may accumulate old + new).
  * Returns userId string or null.
  */
-const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET;
-if (!JWT_SECRET) {
-  console.error('WARNING: JWT_SECRET or SESSION_SECRET is not set — auth will reject all requests');
+// JWT secret — read lazily to avoid ESM import-order timing issues with dotenv
+function getJwtSecret() {
+  return process.env.JWT_SECRET || process.env.SESSION_SECRET;
 }
 const AUTH_BACKEND_URL = process.env.AUTH_BACKEND_URL || process.env.BACKEND_BASE_URL || 'http://127.0.0.1:3005';
 
@@ -67,7 +67,7 @@ async function resolveUserId(req) {
   const neuralJwt = req.cookies?.neural_link_session;
   if (neuralJwt) {
     try {
-      const decoded = jwt.verify(neuralJwt, JWT_SECRET, { algorithms: ['HS256'] });
+      const decoded = jwt.verify(neuralJwt, getJwtSecret(), { algorithms: ['HS256'] });
       if (decoded?.userId) {
         // Ensure user exists in local DB
         try {
