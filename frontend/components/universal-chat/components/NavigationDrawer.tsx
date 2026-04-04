@@ -42,16 +42,16 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
     );
   }, []);
   
-  // Live stats simulation
+  // Live stats — fetched from real API
   const [stats, setStats] = useState({
-    tokensUsed: 124500,
+    tokensUsed: 0,
     tokensLimit: 500000,
-    successRate: 98.5,
-    avgLatency: 245,
-    requestsToday: 1247,
-    activeConnections: 3,
-    uptime: 99.9,
-    costToday: 12.45
+    successRate: 0,
+    avgLatency: 0,
+    requestsToday: 0,
+    activeConnections: 0,
+    uptime: 0,
+    costToday: 0
   });
 
   // Sync with external settings when drawer opens
@@ -94,19 +94,35 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
     });
   };
 
-  // Simulate live updates
+  // Fetch real stats from API when drawer opens, refresh every 10s
   useEffect(() => {
     if (!isOpen) return;
-    const interval = setInterval(() => {
-      setStats(prev => ({
-        ...prev,
-        tokensUsed: prev.tokensUsed + Math.floor(Math.random() * 100),
-        avgLatency: 200 + Math.floor(Math.random() * 100),
-        requestsToday: prev.requestsToday + Math.floor(Math.random() * 3),
-        successRate: 97 + Math.random() * 3
-      }));
-    }, 2000);
-    return () => clearInterval(interval);
+    let cancelled = false;
+
+    const fetchStats = async () => {
+      try {
+        const res = await fetch('/api/status/analytics', { credentials: 'include' });
+        if (res.ok && !cancelled) {
+          const json = await res.json();
+          const overview = json.overview;
+          if (overview) {
+            setStats(prev => ({
+              ...prev,
+              tokensUsed: overview.totalRequests ?? prev.tokensUsed,
+              successRate: overview.successRate ?? prev.successRate,
+              avgLatency: overview.avgResponseTime ?? prev.avgLatency,
+              requestsToday: overview.totalRequests ?? prev.requestsToday,
+              activeConnections: overview.activeUsers ?? prev.activeConnections,
+              uptime: overview.successRate ?? prev.uptime,
+            }));
+          }
+        }
+      } catch { /* keep current values */ }
+    };
+
+    fetchStats();
+    const interval = setInterval(fetchStats, 10000);
+    return () => { cancelled = true; clearInterval(interval); };
   }, [isOpen]);
 
   const currentProvider = AI_PROVIDERS.find(p => p.id === selectedProvider);

@@ -44,6 +44,8 @@ interface ChatBoxProps {
   onEditMessage?: (messageId: string, newText: string) => void;
   agentSettings: SettingsState;
   onUpdateSettings: (settings: SettingsState) => void;
+  messageFeedback?: Record<string, 'up' | 'down' | null>;
+  onFeedback?: (messageId: string, type: 'up' | 'down') => void;
 }
 
 const ChatBox: React.FC<ChatBoxProps> = ({ 
@@ -60,7 +62,9 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   onRegenerateResponse,
   onEditMessage,
   agentSettings, 
-  onUpdateSettings 
+  onUpdateSettings,
+  messageFeedback = {},
+  onFeedback 
 }) => {
   const [inputText, setInputText] = useState("");
 
@@ -74,8 +78,6 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [likedMessages, setLikedMessages] = useState<Set<string>>(new Set());
-  const [dislikedMessages, setDislikedMessages] = useState<Set<string>>(new Set());
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -103,32 +105,14 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     }
   };
 
-  // Like/Unlike message
+  // Like/Unlike message — persisted to DB via parent
   const handleLike = (messageId: string) => {
-    const newLiked = new Set(likedMessages);
-    const newDisliked = new Set(dislikedMessages);
-    if (newLiked.has(messageId)) {
-      newLiked.delete(messageId);
-    } else {
-      newLiked.add(messageId);
-      newDisliked.delete(messageId);
-    }
-    setLikedMessages(newLiked);
-    setDislikedMessages(newDisliked);
+    onFeedback?.(messageId, 'up');
   };
 
-  // Dislike message
+  // Dislike message — persisted to DB via parent
   const handleDislike = (messageId: string) => {
-    const newLiked = new Set(likedMessages);
-    const newDisliked = new Set(dislikedMessages);
-    if (newDisliked.has(messageId)) {
-      newDisliked.delete(messageId);
-    } else {
-      newDisliked.add(messageId);
-      newLiked.delete(messageId);
-    }
-    setLikedMessages(newLiked);
-    setDislikedMessages(newDisliked);
+    onFeedback?.(messageId, 'down');
   };
 
   // Share message
@@ -315,14 +299,14 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                       {/* Agent Message Actions: Thumbs Up, Thumbs Down, Copy, Refresh, Share, Speaker */}
                       <button
                         onClick={() => handleLike(msg.id)}
-                        className={`p-1.5 rounded transition-all ${likedMessages.has(msg.id) ? 'text-emerald-400 bg-emerald-500/10' : 'text-gray-600 hover:text-emerald-400 hover:bg-emerald-500/10'}`}
+                        className={`p-1.5 rounded transition-all ${messageFeedback[msg.id] === 'up' ? 'text-emerald-400 bg-emerald-500/10' : 'text-gray-600 hover:text-emerald-400 hover:bg-emerald-500/10'}`}
                         title="Positive Feedback"
                       >
                         <ThumbsUp size={14} />
                       </button>
                       <button
                         onClick={() => handleDislike(msg.id)}
-                        className={`p-1.5 rounded transition-all ${dislikedMessages.has(msg.id) ? 'text-red-400 bg-red-500/10' : 'text-gray-600 hover:text-red-400 hover:bg-red-500/10'}`}
+                        className={`p-1.5 rounded transition-all ${messageFeedback[msg.id] === 'down' ? 'text-red-400 bg-red-500/10' : 'text-gray-600 hover:text-red-400 hover:bg-red-500/10'}`}
                         title="Negative Feedback"
                       >
                         <ThumbsDown size={14} />

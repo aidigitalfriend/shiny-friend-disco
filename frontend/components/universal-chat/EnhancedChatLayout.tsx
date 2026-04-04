@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -110,6 +110,35 @@ function EnhancedChatLayoutContent({
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Persist UI panel state to DB
+  const saveUiFlag = (key: string, value: any) => {
+    fetch('/api/user/preferences/ui-flags', {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ [key]: value }),
+    }).catch(() => {});
+  };
+
+  // Load persisted panel state from DB
+  const uiFlagsLoadedRef = useRef(false);
+  useEffect(() => {
+    if (uiFlagsLoadedRef.current) return;
+    uiFlagsLoadedRef.current = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/user/preferences', { credentials: 'include' });
+        if (res.ok) {
+          const json = await res.json();
+          const flags = json.data?.uiFlags || {};
+          if (typeof flags.chatSidebarCollapsed === 'boolean') setIsSidebarCollapsed(flags.chatSidebarCollapsed);
+          if (typeof flags.chatSidebarOpen === 'boolean' && !isMobile) setIsSidebarOpen(flags.chatSidebarOpen);
+          if (flags.chatActiveLeftPanel === 'sessions' || flags.chatActiveLeftPanel === 'settings') setActiveLeftPanel(flags.chatActiveLeftPanel);
+        }
+      } catch { /* keep defaults */ }
+    })();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Check for mobile
   useEffect(() => {
     const checkMobile = () => {
@@ -127,10 +156,13 @@ function EnhancedChatLayoutContent({
   const handleSettingsToggle = () => {
     if (activeLeftPanel === 'settings') {
       setActiveLeftPanel('sessions');
+      saveUiFlag('chatActiveLeftPanel', 'sessions');
     } else {
       setActiveLeftPanel('settings');
+      saveUiFlag('chatActiveLeftPanel', 'settings');
       if (!isSidebarOpen) {
         setIsSidebarOpen(true);
+        saveUiFlag('chatSidebarOpen', true);
       }
     }
   };
@@ -149,7 +181,7 @@ function EnhancedChatLayoutContent({
         {isMobile && isSidebarOpen && (
           <div
             className="absolute inset-0 bg-black/50 z-40 md:hidden"
-            onClick={() => setIsSidebarOpen(false)}
+            onClick={() => { setIsSidebarOpen(false); saveUiFlag('chatSidebarOpen', false); }}
           />
         )}
 
@@ -168,7 +200,7 @@ function EnhancedChatLayoutContent({
                 />
                 {showSidebar && (
                   <button
-                    onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                    onClick={() => { const next = !isSidebarOpen; setIsSidebarOpen(next); saveUiFlag('chatSidebarOpen', next); }}
                     className="p-1 rounded transition-colors hover:bg-gray-100/50 text-gray-500"
                     title="Toggle sidebar"
                   >
@@ -294,15 +326,17 @@ function EnhancedChatLayoutContent({
                 onRenameSession={onRenameSession}
                 onExportSession={onExportSession}
                 isCollapsed={!isMobile && isSidebarCollapsed}
-                onToggleCollapse={() =>
-                  setIsSidebarCollapsed(!isSidebarCollapsed)
-                }
+                onToggleCollapse={() => {
+                  const next = !isSidebarCollapsed;
+                  setIsSidebarCollapsed(next);
+                  saveUiFlag('chatSidebarCollapsed', next);
+                }}
                 theme={theme}
               />
             ) : (
               <ChatSettingsPanel
                 isOpen={true}
-                onClose={() => setActiveLeftPanel('sessions')}
+                onClose={() => { setActiveLeftPanel('sessions'); saveUiFlag('chatActiveLeftPanel', 'sessions'); }}
                 settings={settings}
                 onUpdateSettings={onUpdateSettings}
                 onResetSettings={onResetSettings}

@@ -61,6 +61,9 @@ const App: React.FC = () => {
   // App Data State - SSR safe
   const [sessions, setSessions] = useState<ChatSession[]>(defaultSessions);
 
+  // DB-backed message feedback (like/dislike)
+  const [messageFeedback, setMessageFeedback] = useState<Record<string, 'up' | 'down' | null>>({});
+
   // Load from DB on client-side mount, and fix initial timestamp
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -71,8 +74,19 @@ const App: React.FC = () => {
             const json = await res.json();
             if (json.success && json.data?.chatHistory?.neural_sessions) {
               setSessions(json.data.chatHistory.neural_sessions);
-              return;
             }
+            // Load message feedback from DB
+            if (json.success && json.data?.messageFeedback) {
+              setMessageFeedback(json.data.messageFeedback);
+            }
+            // Load UI flags from DB
+            if (json.success && json.data?.uiFlags) {
+              const flags = json.data.uiFlags;
+              setUiFlags(flags);
+              if (typeof flags.neuralChatLeftPanel === 'boolean') setIsLeftPanelOpen(flags.neuralChatLeftPanel);
+              if (typeof flags.neuralChatRightPanel === 'boolean') setIsRightPanelOpen(flags.neuralChatRightPanel);
+            }
+            if (json.success && json.data?.chatHistory?.neural_sessions) return;
           }
         } catch {
           // Keep defaults
@@ -336,6 +350,40 @@ const App: React.FC = () => {
     });
   };
 
+  // DB-backed feedback handler
+  const handleFeedback = (messageId: string, type: 'up' | 'down') => {
+    const newValue = messageFeedback[messageId] === type ? null : type;
+    setMessageFeedback(prev => ({ ...prev, [messageId]: newValue }));
+    fetch('/api/user/preferences/message-feedback', {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messageId, feedback: newValue }),
+    }).catch(() => {});
+  };
+
+  // Persist UI panel state to DB
+  const saveUiFlag = (key: string, value: any) => {
+    fetch('/api/user/preferences/ui-flags', {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ [key]: value }),
+    }).catch(() => {});
+  };
+
+  const toggleLeftPanel = () => {
+    const next = !isLeftPanelOpen;
+    setIsLeftPanelOpen(next);
+    saveUiFlag('neuralChatLeftPanel', next);
+  };
+
+  const toggleRightPanel = () => {
+    const next = !isRightPanelOpen;
+    setIsRightPanelOpen(next);
+    saveUiFlag('neuralChatRightPanel', next);
+  };
+
   const handleApplyPreset = (type: string) => {
     const preset = NEURAL_PRESETS[type];
     if (!preset) return;
@@ -368,8 +416,8 @@ const App: React.FC = () => {
       )}
       <div className={`flex flex-col h-full transition-opacity duration-300 ${(isNavDrawerOpen || isCanvasDrawerOpen) ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <Header 
-          onToggleLeft={() => setIsLeftPanelOpen(!isLeftPanelOpen)} 
-          onToggleRight={() => setIsRightPanelOpen(!isRightPanelOpen)}
+          onToggleLeft={toggleLeftPanel} 
+          onToggleRight={toggleRightPanel}
           onToggleNav={() => setIsNavDrawerOpen(!isNavDrawerOpen)}
           onToggleCanvas={() => setIsCanvasDrawerOpen(true)}
           onClear={() => setSessions(prev => prev.map(s => s.active ? { ...s, messages: [] } : s))}
@@ -378,7 +426,7 @@ const App: React.FC = () => {
         />
         <div className="flex-grow flex relative overflow-hidden z-10">
           {(isLeftPanelOpen || isRightPanelOpen) && (
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[50] transition-opacity animate-in fade-in duration-300" onClick={() => { setIsLeftPanelOpen(false); setIsRightPanelOpen(false); }}></div>
+            <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] z-[50] transition-opacity animate-in fade-in duration-300" onClick={() => { setIsLeftPanelOpen(false); setIsRightPanelOpen(false); saveUiFlag('neuralChatLeftPanel', false); saveUiFlag('neuralChatRightPanel', false); }}></div>
           )}
           <Sidebar sessions={sessions} onSelect={selectSession} onCreate={createNewSession} onDelete={deleteSession} isOpen={isLeftPanelOpen} />
           <ChatBox 
@@ -388,6 +436,8 @@ const App: React.FC = () => {
             onSend={handleSend} onFileUpload={handleFileUpload}
             onToggleSTT={toggleSTT} onToggleLive={toggleLive}
             agentSettings={activeSession.settings} onUpdateSettings={updateActiveSettings}
+            messageFeedback={messageFeedback}
+            onFeedback={handleFeedback}
           />
           <SettingsPanel settings={activeSession.settings} onChange={updateActiveSettings} onApplyPreset={handleApplyPreset} onReset={() => updateActiveSettings({ ...activeSession.settings, ...DEFAULT_SETTINGS })} isOpen={isRightPanelOpen} />
         </div>
