@@ -33,6 +33,53 @@ interface ResearchPanelProps {
   onCloseTab: (id: string) => void;
 }
 
+// ─── Build preview HTML from text content ────────────────────────
+function buildPreviewHtml(title: string, url: string, content: string, toolName: string): string {
+  // Escape HTML entities in text content to prevent XSS
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const isSearch = toolName === 'web_search';
+
+  if (isSearch) {
+    // For search results, render as a clean results page
+    // Content is usually structured text from the search API
+    const lines = content.split('\n').filter(l => l.trim());
+    const resultsHtml = lines.map(line => {
+      const trimmed = line.trim();
+      // Detect URL-like lines
+      if (/^https?:\/\//.test(trimmed)) {
+        return `<a href="${esc(trimmed)}" target="_blank" rel="noopener" style="color:#1a73e8;text-decoration:none;font-size:13px;word-break:break-all;">${esc(trimmed)}</a>`;
+      }
+      // Detect headers/titles (bold or numbered)
+      if (/^\d+\./.test(trimmed) || /^\*\*/.test(trimmed)) {
+        const clean = trimmed.replace(/\*\*/g, '').replace(/^\d+\.\s*/, '');
+        return `<h3 style="margin:12px 0 4px;font-size:15px;color:#1a0dab;">${esc(clean)}</h3>`;
+      }
+      return `<p style="margin:2px 0;font-size:13px;color:#4d5156;line-height:1.5;">${esc(trimmed)}</p>`;
+    }).join('\n');
+
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title></head>
+<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;padding:16px;background:#fff;">
+<div style="max-width:600px;">
+  <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e0e0e0;">
+    <div style="font-size:11px;color:#70757a;">🔍 Search results for</div>
+    <div style="font-size:15px;color:#202124;font-weight:500;">${esc(url)}</div>
+  </div>
+  ${resultsHtml}
+</div></body></html>`;
+  }
+
+  // For fetch_webpage/web_scrape — render extracted text with source attribution
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title></head>
+<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;padding:16px;background:#fff;">
+<div style="max-width:700px;">
+  <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e0e0e0;">
+    <div style="font-size:11px;color:#70757a;">📄 Content from</div>
+    <a href="${esc(url)}" target="_blank" rel="noopener" style="font-size:13px;color:#1a73e8;text-decoration:none;word-break:break-all;">${esc(url)}</a>
+  </div>
+  <div style="font-size:13px;color:#333;line-height:1.7;white-space:pre-wrap;">${esc(content)}</div>
+</div></body></html>`;
+}
+
 // ─── Component ───────────────────────────────────────────────────
 export default function ResearchPanel({
   isOpen,
@@ -130,7 +177,7 @@ export default function ResearchPanel({
             <DocumentTextIcon className="w-4 h-4" />
           </button>
           {/* Open in new tab */}
-          {activeTab?.url && (
+          {activeTab?.url && /^https?:\/\//.test(activeTab.url) && (
             <a
               href={activeTab.url}
               target="_blank"
@@ -204,14 +251,34 @@ export default function ResearchPanel({
             <p className="text-xs text-neural-400 font-mono">{activeTab.url}</p>
           </div>
         ) : viewMode === 'preview' && activeTab ? (
-          <iframe
-            src={activeTab.url}
-            title={activeTab.title}
-            className="w-full h-full border-0"
-            sandbox="allow-scripts allow-same-origin allow-popups"
-            referrerPolicy="no-referrer"
-            onError={() => setViewMode('text')}
-          />
+          activeTab.htmlContent ? (
+            <iframe
+              srcDoc={activeTab.htmlContent}
+              title={activeTab.title}
+              className="w-full h-full border-0"
+              sandbox="allow-scripts allow-popups"
+              referrerPolicy="no-referrer"
+            />
+          ) : activeTab.content ? (
+            <iframe
+              srcDoc={buildPreviewHtml(activeTab.title, activeTab.url, activeTab.content, activeTab.toolName)}
+              title={activeTab.title}
+              className="w-full h-full border-0"
+              sandbox="allow-scripts allow-popups"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full gap-2 text-neural-400">
+              <GlobeAltIcon className="w-10 h-10" />
+              <p className="text-sm">No preview available</p>
+              <button
+                onClick={() => setViewMode('text')}
+                className="text-xs text-brand-600 hover:underline"
+              >
+                Switch to text view
+              </button>
+            </div>
+          )
         ) : activeTab ? (
           <div className="h-full overflow-y-auto p-4">
             {activeTab.summary && (
