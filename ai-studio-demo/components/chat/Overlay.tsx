@@ -695,9 +695,9 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         </div>
       </div>
 
-      {/* ═══ BANNER — live app demo carousel ═══ */}
+      {/* ═══ BANNER — live app demo carousel (left terminal + right preview) ═══ */}
       {phase >= 6 && (
-        <div className="absolute bottom-10 sm:bottom-8 left-6 right-6 sm:left-10 sm:right-10 z-30 h-28 sm:h-36 rounded-lg border overflow-hidden"
+        <div className="absolute bottom-10 sm:bottom-8 left-6 right-6 sm:left-10 sm:right-10 z-30 h-32 sm:h-40 rounded-lg border overflow-hidden flex"
           style={{
             borderColor: `${appDemo.demo.color}33`,
             background: 'rgba(3,3,4,0.85)',
@@ -712,50 +712,165 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l" style={{ borderColor: 'rgba(139,92,246,0.5)' }} />
           <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r" style={{ borderColor: 'rgba(139,92,246,0.5)' }} />
 
-          {/* App label + indicator dots */}
-          <div className="absolute top-2 left-3 flex items-center gap-2">
-            <span className="font-mono text-[9px] tracking-[0.2em] uppercase" style={{ color: appDemo.demo.color }}>
-              {appDemo.demo.icon} {appDemo.demo.app}
-            </span>
-            <div className="flex gap-1 ml-2">
-              {[0,1,2].map(i => (
-                <div key={i} className="w-1.5 h-1.5 rounded-full transition-all duration-500"
-                  style={{
-                    background: appDemo.appIndex === i ? ['#22d3ee','#a78bfa','#10b981'][i] : '#1e293b',
-                    boxShadow: appDemo.appIndex === i ? `0 0 6px ${['#22d3ee','#a78bfa','#10b981'][i]}` : 'none'
-                  }} />
-              ))}
+          {/* ── LEFT: Terminal / code demo ── */}
+          <div className="relative flex-1 min-w-0">
+            {/* App label + indicator dots */}
+            <div className="absolute top-2 left-3 flex items-center gap-2">
+              <span className="font-mono text-[9px] tracking-[0.2em] uppercase" style={{ color: appDemo.demo.color }}>
+                {appDemo.demo.icon} {appDemo.demo.app}
+              </span>
+              <div className="flex gap-1 ml-2">
+                {[0,1,2].map(i => (
+                  <div key={i} className="w-1.5 h-1.5 rounded-full transition-all duration-500"
+                    style={{
+                      background: appDemo.appIndex === i ? ['#22d3ee','#a78bfa','#10b981'][i] : '#1e293b',
+                      boxShadow: appDemo.appIndex === i ? `0 0 6px ${['#22d3ee','#a78bfa','#10b981'][i]}` : 'none'
+                    }} />
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="absolute top-2 right-3 flex items-center gap-1">
-            <div className="w-1.5 h-1.5 rounded-full" style={{ background: appDemo.demo.color, animation: 'blink 1.5s ease-in-out infinite' }} />
-            <span className="font-mono text-[8px]" style={{ color: '#475569' }}>LIVE</span>
+            <div className="absolute top-2 right-3 flex items-center gap-1 sm:hidden">
+              <div className="w-1.5 h-1.5 rounded-full" style={{ background: appDemo.demo.color, animation: 'blink 1.5s ease-in-out infinite' }} />
+              <span className="font-mono text-[8px]" style={{ color: '#475569' }}>LIVE</span>
+            </div>
+
+            {/* Demo content */}
+            <div className="absolute top-7 left-3 right-3 bottom-2 overflow-hidden font-mono text-[9px] sm:text-[10px] leading-relaxed">
+              {appDemo.prevSteps.map((s, i) => (
+                <div key={i} className="truncate" style={{
+                  color: s.type === 'user' ? '#64748b' : s.type === 'code' ? '#475569' : s.type === 'success' ? '#065f4633' : '#334155',
+                }}>
+                  {s.text.split('\n')[0]}
+                </div>
+              ))}
+              <div className="whitespace-pre-wrap" style={{
+                color: appDemo.currentStep.type === 'user' ? '#94a3b8'
+                  : appDemo.currentStep.type === 'code' ? '#67e8f9'
+                  : appDemo.currentStep.type === 'thinking' ? '#fbbf24'
+                  : appDemo.currentStep.type === 'build' ? '#a78bfa'
+                  : appDemo.currentStep.type === 'terminal' ? '#86efac'
+                  : appDemo.currentStep.type === 'success' ? '#34d399'
+                  : appDemo.currentStep.type === 'preview' ? '#c4b5fd'
+                  : appDemo.currentStep.type === 'file' ? '#7dd3fc'
+                  : appDemo.demo.color,
+              }}>
+                {appDemo.visibleText}<span style={{ animation: 'blink 0.6s step-end infinite', color: appDemo.demo.color }}>▌</span>
+              </div>
+            </div>
           </div>
 
-          {/* Demo content area */}
-          <div className="absolute top-7 left-3 right-3 bottom-2 overflow-hidden font-mono text-[9px] sm:text-[10px] leading-relaxed">
-            {/* Previous completed steps (dimmed) */}
-            {appDemo.prevSteps.map((s, i) => (
-              <div key={i} className="truncate" style={{
-                color: s.type === 'user' ? '#64748b' : s.type === 'code' ? '#475569' : s.type === 'success' ? '#065f4633' : '#334155',
-              }}>
-                {s.text.split('\n')[0]}
-              </div>
-            ))}
-            {/* Current step (typing) */}
-            <div className="whitespace-pre-wrap" style={{
-              color: appDemo.currentStep.type === 'user' ? '#94a3b8'
-                : appDemo.currentStep.type === 'code' ? '#67e8f9'
-                : appDemo.currentStep.type === 'thinking' ? '#fbbf24'
-                : appDemo.currentStep.type === 'build' ? '#a78bfa'
-                : appDemo.currentStep.type === 'terminal' ? '#86efac'
-                : appDemo.currentStep.type === 'success' ? '#34d399'
-                : appDemo.currentStep.type === 'preview' ? '#c4b5fd'
-                : appDemo.currentStep.type === 'file' ? '#7dd3fc'
-                : appDemo.demo.color,
-            }}>
-              {appDemo.visibleText}<span style={{ animation: 'blink 0.6s step-end infinite', color: appDemo.demo.color }}>▌</span>
+          {/* ── CENTER DIVIDER ── */}
+          <div className="hidden sm:block w-[1px] my-3" style={{ background: `linear-gradient(180deg, transparent, ${appDemo.demo.color}40, transparent)` }} />
+
+          {/* ── RIGHT: Visual app preview ── */}
+          <div className="hidden sm:block relative w-[45%] overflow-hidden">
+            <div className="absolute top-2 right-3 flex items-center gap-1">
+              <div className="w-1.5 h-1.5 rounded-full" style={{ background: appDemo.demo.color, animation: 'blink 1.5s ease-in-out infinite' }} />
+              <span className="font-mono text-[8px]" style={{ color: '#475569' }}>LIVE</span>
             </div>
+            <div className="absolute top-2 left-3 font-mono text-[8px] tracking-wider uppercase" style={{ color: '#475569' }}>PREVIEW</div>
+
+            {/* Chat UI preview */}
+            {appDemo.appIndex === 0 && (
+              <div className="absolute top-7 left-3 right-3 bottom-2 flex flex-col gap-1.5 overflow-hidden" style={{ animation: 'fade-up 0.4s ease-out' }}>
+                {/* Chat bubbles */}
+                <div className="flex items-start gap-1.5">
+                  <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ background: 'rgba(34,211,238,0.15)', border: '1px solid rgba(34,211,238,0.3)' }} />
+                  <div className="rounded-md px-2 py-1 text-[8px]" style={{ background: 'rgba(34,211,238,0.08)', border: '1px solid rgba(34,211,238,0.15)', color: '#94a3b8' }}>
+                    Build me a landing page
+                  </div>
+                </div>
+                <div className="flex items-start gap-1.5 justify-end">
+                  <div className="rounded-md px-2 py-1 text-[8px] max-w-[80%]" style={{ background: 'rgba(139,92,246,0.08)', border: '1px solid rgba(139,92,246,0.15)', color: '#a78bfa' }}>
+                    <span className="text-[7px]" style={{ color: '#10b981' }}>✓</span> Generating React component...
+                  </div>
+                  <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)' }} />
+                </div>
+                {/* Code block */}
+                <div className="rounded px-2 py-1.5 mt-0.5" style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(34,211,238,0.1)' }}>
+                  <div className="text-[7px]" style={{ color: '#67e8f9' }}>{'export default function Hero() {'}</div>
+                  <div className="text-[7px]" style={{ color: '#86efac' }}>{'  return <section className="min-h-screen">'}</div>
+                  <div className="text-[7px]" style={{ color: '#475569' }}>{'    ...'}</div>
+                </div>
+                {/* Status */}
+                <div className="flex items-center gap-1 mt-auto">
+                  <div className="h-[3px] flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(34,211,238,0.1)' }}>
+                    <div className="h-full rounded-full" style={{ width: `${Math.min(appDemo.step * 25, 100)}%`, background: '#22d3ee', transition: 'width 0.8s ease' }} />
+                  </div>
+                  <span className="text-[7px] font-mono" style={{ color: '#22d3ee' }}>{Math.min(appDemo.step * 25, 100)}%</span>
+                </div>
+              </div>
+            )}
+
+            {/* Canvas UI preview */}
+            {appDemo.appIndex === 1 && (
+              <div className="absolute top-7 left-3 right-3 bottom-2 flex flex-col gap-1 overflow-hidden" style={{ animation: 'fade-up 0.4s ease-out' }}>
+                {/* Mini browser frame */}
+                <div className="rounded-md overflow-hidden border flex-1" style={{ borderColor: 'rgba(139,92,246,0.2)' }}>
+                  {/* Browser bar */}
+                  <div className="flex items-center gap-1 px-2 py-0.5" style={{ background: 'rgba(139,92,246,0.06)', borderBottom: '1px solid rgba(139,92,246,0.1)' }}>
+                    <div className="flex gap-0.5">
+                      <div className="w-1.5 h-1.5 rounded-full" style={{ background: '#ef4444' }} />
+                      <div className="w-1.5 h-1.5 rounded-full" style={{ background: '#f59e0b' }} />
+                      <div className="w-1.5 h-1.5 rounded-full" style={{ background: '#22c55e' }} />
+                    </div>
+                    <div className="flex-1 mx-2 rounded px-1.5 py-0.5 text-[6px] font-mono" style={{ background: 'rgba(0,0,0,0.3)', color: '#64748b' }}>
+                      app.onelastai.co/preview
+                    </div>
+                  </div>
+                  {/* Page content mock */}
+                  <div className="p-2 space-y-1.5">
+                    <div className="h-2 rounded" style={{ width: '60%', background: 'rgba(139,92,246,0.2)' }} />
+                    <div className="h-1 rounded" style={{ width: '80%', background: 'rgba(139,92,246,0.08)' }} />
+                    <div className="flex gap-1 mt-1">
+                      <div className="flex-1 h-6 rounded" style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.12)' }} />
+                      <div className="flex-1 h-6 rounded" style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.12)' }} />
+                      <div className="flex-1 h-6 rounded" style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.12)' }} />
+                    </div>
+                    <div className="h-1 rounded" style={{ width: '45%', background: 'rgba(139,92,246,0.08)' }} />
+                  </div>
+                </div>
+                {/* Build bar */}
+                <div className="flex items-center gap-1">
+                  <div className="h-[3px] flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(139,92,246,0.1)' }}>
+                    <div className="h-full rounded-full" style={{ width: `${Math.min(appDemo.step * 25, 100)}%`, background: '#a78bfa', transition: 'width 0.8s ease' }} />
+                  </div>
+                  <span className="text-[7px] font-mono" style={{ color: '#a78bfa' }}>BUILD</span>
+                </div>
+              </div>
+            )}
+
+            {/* Studio IDE preview */}
+            {appDemo.appIndex === 2 && (
+              <div className="absolute top-7 left-3 right-3 bottom-2 flex gap-1 overflow-hidden" style={{ animation: 'fade-up 0.4s ease-out' }}>
+                {/* File tree */}
+                <div className="w-[30%] rounded border p-1 space-y-0.5 overflow-hidden" style={{ borderColor: 'rgba(16,185,129,0.15)', background: 'rgba(0,0,0,0.3)' }}>
+                  <div className="text-[6px] font-mono" style={{ color: '#10b981' }}>▾ src/</div>
+                  <div className="text-[6px] font-mono pl-1.5" style={{ color: '#64748b' }}>app.tsx</div>
+                  <div className="text-[6px] font-mono pl-1.5 rounded px-0.5" style={{ color: '#e2e8f0', background: 'rgba(16,185,129,0.15)' }}>routes.ts</div>
+                  <div className="text-[6px] font-mono" style={{ color: '#10b981' }}>▾ api/</div>
+                  <div className="text-[6px] font-mono pl-1.5" style={{ color: '#64748b' }}>auth.ts</div>
+                  <div className="text-[6px] font-mono pl-1.5" style={{ color: '#64748b' }}>utils.ts</div>
+                </div>
+                {/* Editor + terminal */}
+                <div className="flex-1 flex flex-col gap-1">
+                  {/* Editor */}
+                  <div className="flex-1 rounded border p-1 overflow-hidden" style={{ borderColor: 'rgba(16,185,129,0.15)', background: 'rgba(0,0,0,0.3)' }}>
+                    <div className="text-[6px] font-mono" style={{ color: '#475569' }}>1 │ <span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#67e8f9' }}>{'{ Router }'}</span></div>
+                    <div className="text-[6px] font-mono" style={{ color: '#475569' }}>2 │ <span style={{ color: '#86efac' }}>app.use</span>(<span style={{ color: '#fbbf24' }}>{'"​/api"'}</span>)</div>
+                    <div className="text-[6px] font-mono" style={{ color: '#475569' }}>3 │ <span style={{ color: '#86efac' }}>app.listen</span>(<span style={{ color: '#f97316' }}>3000</span>)</div>
+                    <div className="text-[6px] font-mono flex items-center gap-0.5 mt-0.5" style={{ color: '#10b981' }}>
+                      <span style={{ animation: 'blink 1s ease-in-out infinite' }}>●</span> AI editing...
+                    </div>
+                  </div>
+                  {/* Terminal */}
+                  <div className="h-[30%] rounded border px-1 py-0.5 overflow-hidden" style={{ borderColor: 'rgba(16,185,129,0.15)', background: 'rgba(0,0,0,0.5)' }}>
+                    <div className="text-[6px] font-mono" style={{ color: '#86efac' }}>$ npm run dev</div>
+                    <div className="text-[6px] font-mono" style={{ color: '#10b981' }}>✓ Server ready :3000</div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Scan line animation */}
