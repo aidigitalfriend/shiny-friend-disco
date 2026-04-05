@@ -345,81 +345,74 @@ ${KNOWLEDGE_BASE}
 }
 
 // =====================================================
-// Call AI Provider (Anthropic primary, Cerebras/Groq fallback)
+// Call AI Provider (Mistral primary, xAI/Grok fallback)
 // =====================================================
 async function callAIProvider(messages, systemPrompt) {
-  const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
+  const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY;
+  const XAI_API_KEY = process.env.XAI_API_KEY;
 
-  if (!ANTHROPIC_API_KEY) {
-    // Fallback to Cerebras/Groq
-    const fallbackProvider = process.env.CEREBRAS_API_KEY ? 'cerebras' : 'groq';
-    const fallbackKey = fallbackProvider === 'cerebras' ? process.env.CEREBRAS_API_KEY : process.env.GROQ_API_KEY;
+  const formattedMessages = [
+    { role: 'system', content: systemPrompt },
+    ...messages.map((m) => ({
+      role: m.role === 'assistant' ? 'assistant' : 'user',
+      content: m.content,
+    })),
+  ];
 
-    if (!fallbackKey) {
-      throw new Error('No AI provider API key configured');
+  // Primary: Mistral
+  if (MISTRAL_API_KEY) {
+    try {
+      const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${MISTRAL_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: 'mistral-medium-latest',
+          messages: formattedMessages,
+          temperature: 0.7,
+          max_tokens: 32768,
+          stream: true,
+        }),
+      });
+
+      if (response.ok) {
+        return { body: response.body, provider: 'mistral' };
+      }
+      console.error('Mistral API error:', response.status, await response.text());
+    } catch (err) {
+      console.error('Mistral API request failed:', err.message);
     }
-
-    const endpoint = fallbackProvider === 'cerebras'
-      ? 'https://api.cerebras.ai/v1/chat/completions'
-      : 'https://api.groq.com/openai/v1/chat/completions';
-    const model = fallbackProvider === 'cerebras' ? 'llama-3.3-70b' : 'llama-3.3-70b-versatile';
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${fallbackKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...messages.map((m) => ({
-            role: m.role === 'assistant' ? 'assistant' : 'user',
-            content: m.content,
-          })),
-        ],
-        temperature: 0.7,
-        max_tokens: 32768,
-        stream: true,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Fallback AI provider error: ${response.status}`);
-    }
-
-    return { body: response.body, provider: fallbackProvider };
   }
 
-  // Primary: Anthropic Claude Haiku
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
+  // Fallback: xAI / Grok
+  if (!XAI_API_KEY) {
+    throw new Error('No AI provider API key configured (Mistral failed, no xAI key)');
+  }
+
+  const response = await fetch('https://api.x.ai/v1/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-api-key': ANTHROPIC_API_KEY,
-      'anthropic-version': '2023-06-01',
+      Authorization: `Bearer ${XAI_API_KEY}`,
     },
     body: JSON.stringify({
-      model: 'claude-3-5-haiku-20241022',
-      max_tokens: 32768,
+      model: 'grok-3-mini-fast',
+      messages: formattedMessages,
       temperature: 0.7,
-      system: systemPrompt,
-      messages: messages.map((m) => ({
-        role: m.role === 'assistant' ? 'assistant' : 'user',
-        content: m.content,
-      })),
+      max_tokens: 32768,
       stream: true,
     }),
   });
 
   if (!response.ok) {
     const errorText = await response.text();
-    console.error('Anthropic API error:', errorText);
-    throw new Error(`Anthropic API error: ${response.status}`);
+    console.error('xAI API error:', errorText);
+    throw new Error(`xAI API error: ${response.status}`);
   }
 
-  return { body: response.body, provider: 'anthropic' };
+  return { body: response.body, provider: 'xai' };
 }
 
 // =====================================================
@@ -432,14 +425,7 @@ function parseSSEContent(line, provider) {
 
   try {
     const parsed = JSON.parse(data);
-    if (provider === 'anthropic') {
-      // Anthropic stream events
-      if (parsed.type === 'content_block_delta') {
-        return parsed.delta?.text || null;
-      }
-      return null;
-    }
-    // OpenAI-compatible (Cerebras, Groq)
+    // Both Mistral and xAI use OpenAI-compatible format
     return parsed.choices?.[0]?.delta?.content || null;
   } catch {
     return null;
