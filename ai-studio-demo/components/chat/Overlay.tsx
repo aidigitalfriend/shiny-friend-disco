@@ -166,39 +166,39 @@ function useAppDemo(shouldRun: boolean) {
 
   const DEMOS = [
     {
-      app: 'Universal Chat',
+      app: 'Code Generation',
       color: '#22d3ee',
-      icon: '◉',
+      icon: '⟨/⟩',
       steps: [
-        { type: 'user', text: '> Build me a landing page with hero section' },
-        { type: 'thinking', text: '⟳ Agent analyzing request...' },
-        { type: 'agent', text: '✓ Generating React component with Tailwind CSS...' },
-        { type: 'code', text: 'export default function Hero() {\n  return <section className="min-h-screen bg-gradient-to-br">' },
-        { type: 'success', text: '✓ Component generated — 48 lines • 2 variants ready' },
+        { type: 'cmd', text: '$ onelastai create my-saas-app --template fullstack-pro' },
+        { type: 'info', text: '  Scaffolding project...  14 directories • 47 files\n  Installing 847 packages from registry...' },
+        { type: 'code', text: '  writing src/app/layout.tsx          42 lines  ✓\n  writing src/app/page.tsx           187 lines  ✓\n  writing src/components/Hero.tsx    156 lines  ✓\n  writing src/components/Pricing.tsx 234 lines  ✓\n  writing src/lib/auth.ts             89 lines  ✓\n  writing src/lib/stripe.ts          112 lines  ✓\n  writing src/app/api/webhook/route   78 lines  ✓' },
+        { type: 'info', text: '  TypeScript compilation ████████████████████ done\n  Lint check 47/47 files  •  0 errors  •  0 warnings' },
+        { type: 'success', text: '✓ Project ready — 2,148 lines across 47 files  •  0 errors' },
       ]
     },
     {
-      app: 'Canvas App',
+      app: 'Build & Deploy',
       color: '#a78bfa',
-      icon: '◧',
+      icon: '▲',
       steps: [
-        { type: 'file', text: '📁 Project: my-landing-page  ┃  3 files' },
-        { type: 'code', text: '<div className="grid grid-cols-3 gap-6">\n  <Card title="Fast" icon={⚡} />' },
-        { type: 'build', text: '⚡ Building...  ████████████████░░  89%' },
-        { type: 'build', text: '⚡ Build complete — 0 errors • 0 warnings' },
-        { type: 'preview', text: '🌐 Live Preview → https://app.onelastai.co/preview/a3f9x' },
+        { type: 'cmd', text: '$ npm run build && onelastai deploy --production' },
+        { type: 'build', text: '  Compiling TypeScript    ████████████████████ done  3.2s\n  Optimizing bundles      ████████████████████ done  1.8s\n  Generating static pages ████████████████████ done  0.9s' },
+        { type: 'success', text: '✓ Build complete — 312kb gzipped  •  47 routes  •  0 warnings' },
+        { type: 'deploy', text: '  Deploying to edge network...\n  ├─ us-east-1 ✓  eu-west-1 ✓  ap-south-1 ✓\n  ├─ us-west-2 ✓  eu-central ✓  ap-northeast ✓\n  SSL provisioned ✓  CDN propagation ✓  12 regions' },
+        { type: 'success', text: '✓ Live → https://my-saas-app.onelastai.co  •  TTFB 48ms  •  Score 98' },
       ]
     },
     {
-      app: 'Studio IDE',
+      app: 'Edit & Ship',
       color: '#10b981',
-      icon: '◩',
+      icon: '⟳',
       steps: [
-        { type: 'file', text: '📂 src/  ├─ app.tsx  ├─ api/  ├─ components/  ├─ utils/' },
-        { type: 'agent', text: '✎ AI editing api/routes.ts — adding auth middleware...' },
-        { type: 'code', text: 'app.use("/api", rateLimiter, authMiddleware, router);\napp.listen(3000, () => console.log("Server ready"));' },
-        { type: 'terminal', text: '$ npm run dev\n  ▸ Server ready on port 3000 ✓' },
-        { type: 'success', text: '✓ All tests passing — 24/24  •  Deploy ready' },
+        { type: 'cmd', text: '$ onelastai edit "Add OAuth login + dashboard analytics"' },
+        { type: 'code', text: '  Δ src/lib/auth.ts              +34 -8  lines\n  Δ src/app/dashboard/page.tsx   +89 -12 lines\n  + src/components/Chart.tsx      142 lines\n  + src/app/api/analytics/route    67 lines\n  Δ src/middleware.ts             +18 -3  lines' },
+        { type: 'info', text: '  Test suite  24/24 passing  ✓  Coverage 94.2%\n  Type check  0 errors  ✓  Lint  0 warnings' },
+        { type: 'deploy', text: '  Incremental build  0.8s ✓\n  Deploying changes  ████████████████████  100%  12 regions' },
+        { type: 'success', text: '✓ Shipped v1.1.0 — 2,480 lines total  •  99.97% uptime' },
       ]
     },
   ];
@@ -695,63 +695,66 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         </div>
       </div>
 
-      {/* ═══ BANNER — live app demo carousel (left terminal + right preview) ═══ */}
+      {/* ═══ BANNER — professional development lifecycle demo ═══ */}
       {phase >= 6 && (
-        <div className="absolute bottom-10 sm:bottom-8 left-6 right-6 sm:left-10 sm:right-10 z-30 h-32 sm:h-40 rounded-lg border overflow-hidden flex"
+        <div className="absolute bottom-10 sm:bottom-8 left-4 right-4 sm:left-8 sm:right-8 z-30 h-52 sm:h-64 rounded-lg border overflow-hidden flex"
           style={{
-            borderColor: `${appDemo.demo.color}33`,
-            background: 'rgba(3,3,4,0.85)',
-            backdropFilter: 'blur(8px)',
-            boxShadow: `0 0 30px ${appDemo.demo.color}10, inset 0 0 60px ${appDemo.demo.color}05`,
+            borderColor: `${appDemo.demo.color}25`,
+            background: 'rgba(3,3,4,0.92)',
+            backdropFilter: 'blur(12px)',
+            boxShadow: `0 0 40px ${appDemo.demo.color}08, inset 0 1px 0 ${appDemo.demo.color}15`,
             animation: 'fade-up 0.8s ease-out forwards',
           }}
         >
           {/* HUD corner accents */}
-          <div className="absolute top-0 left-0 w-4 h-4 border-t border-l" style={{ borderColor: `${appDemo.demo.color}80` }} />
-          <div className="absolute top-0 right-0 w-4 h-4 border-t border-r" style={{ borderColor: `${appDemo.demo.color}80` }} />
-          <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l" style={{ borderColor: 'rgba(139,92,246,0.5)' }} />
-          <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r" style={{ borderColor: 'rgba(139,92,246,0.5)' }} />
+          <div className="absolute top-0 left-0 w-5 h-5 border-t border-l" style={{ borderColor: `${appDemo.demo.color}60` }} />
+          <div className="absolute top-0 right-0 w-5 h-5 border-t border-r" style={{ borderColor: `${appDemo.demo.color}60` }} />
+          <div className="absolute bottom-0 left-0 w-5 h-5 border-b border-l" style={{ borderColor: 'rgba(139,92,246,0.35)' }} />
+          <div className="absolute bottom-0 right-0 w-5 h-5 border-b border-r" style={{ borderColor: 'rgba(139,92,246,0.35)' }} />
 
-          {/* ── LEFT: Terminal / code demo ── */}
-          <div className="relative flex-1 min-w-0">
-            {/* App label + indicator dots */}
-            <div className="absolute top-2 left-3 flex items-center gap-2">
-              <span className="font-mono text-[9px] tracking-[0.2em] uppercase" style={{ color: appDemo.demo.color }}>
-                {appDemo.demo.icon} {appDemo.demo.app}
+          {/* ── LEFT: Professional terminal ── */}
+          <div className="relative flex-1 min-w-0 flex flex-col">
+            {/* Terminal chrome header */}
+            <div className="flex items-center gap-1.5 px-3 py-1.5 shrink-0 border-b" style={{ background: 'rgba(0,0,0,0.4)', borderColor: 'rgba(255,255,255,0.06)' }}>
+              <div className="flex gap-1">
+                <div className="w-[7px] h-[7px] rounded-full" style={{ background: '#ef4444' }} />
+                <div className="w-[7px] h-[7px] rounded-full" style={{ background: '#f59e0b' }} />
+                <div className="w-[7px] h-[7px] rounded-full" style={{ background: '#22c55e' }} />
+              </div>
+              <span className="font-mono text-[8px] sm:text-[9px] ml-1.5 tracking-wide" style={{ color: '#64748b' }}>
+                terminal — {appDemo.demo.app.toLowerCase()}
               </span>
-              <div className="flex gap-1 ml-2">
+              <div className="ml-auto flex items-center gap-2">
                 {[0,1,2].map(i => (
                   <div key={i} className="w-1.5 h-1.5 rounded-full transition-all duration-500"
                     style={{
                       background: appDemo.appIndex === i ? ['#22d3ee','#a78bfa','#10b981'][i] : '#1e293b',
-                      boxShadow: appDemo.appIndex === i ? `0 0 6px ${['#22d3ee','#a78bfa','#10b981'][i]}` : 'none'
+                      boxShadow: appDemo.appIndex === i ? `0 0 8px ${['#22d3ee','#a78bfa','#10b981'][i]}` : 'none'
                     }} />
                 ))}
+                <div className="flex items-center gap-1 ml-1 sm:hidden">
+                  <div className="w-1.5 h-1.5 rounded-full" style={{ background: appDemo.demo.color, animation: 'blink 1.5s ease-in-out infinite' }} />
+                  <span className="font-mono text-[7px]" style={{ color: '#475569' }}>LIVE</span>
+                </div>
               </div>
             </div>
-            <div className="absolute top-2 right-3 flex items-center gap-1 sm:hidden">
-              <div className="w-1.5 h-1.5 rounded-full" style={{ background: appDemo.demo.color, animation: 'blink 1.5s ease-in-out infinite' }} />
-              <span className="font-mono text-[8px]" style={{ color: '#475569' }}>LIVE</span>
-            </div>
 
-            {/* Demo content */}
-            <div className="absolute top-7 left-3 right-3 bottom-2 overflow-hidden font-mono text-[9px] sm:text-[10px] leading-relaxed">
+            {/* Terminal output */}
+            <div className="flex-1 px-3 pt-2 pb-1 overflow-hidden font-mono text-[8px] sm:text-[9px] leading-[14px] sm:leading-[16px]">
               {appDemo.prevSteps.map((s, i) => (
-                <div key={i} className="truncate" style={{
-                  color: s.type === 'user' ? '#64748b' : s.type === 'code' ? '#475569' : s.type === 'success' ? '#065f4633' : '#334155',
+                <div key={i} className="whitespace-pre-wrap" style={{
+                  color: s.type === 'cmd' ? '#64748b' : s.type === 'code' ? '#3b4f63' : s.type === 'success' ? '#065f4640' : '#2a3544',
                 }}>
-                  {s.text.split('\n')[0]}
+                  {s.text.split('\n').map((line: string, li: number) => <div key={li} className="truncate">{line}</div>)}
                 </div>
               ))}
               <div className="whitespace-pre-wrap" style={{
-                color: appDemo.currentStep.type === 'user' ? '#94a3b8'
+                color: appDemo.currentStep.type === 'cmd' ? '#94a3b8'
                   : appDemo.currentStep.type === 'code' ? '#67e8f9'
-                  : appDemo.currentStep.type === 'thinking' ? '#fbbf24'
+                  : appDemo.currentStep.type === 'info' ? '#94a3b8'
                   : appDemo.currentStep.type === 'build' ? '#a78bfa'
-                  : appDemo.currentStep.type === 'terminal' ? '#86efac'
+                  : appDemo.currentStep.type === 'deploy' ? '#c4b5fd'
                   : appDemo.currentStep.type === 'success' ? '#34d399'
-                  : appDemo.currentStep.type === 'preview' ? '#c4b5fd'
-                  : appDemo.currentStep.type === 'file' ? '#7dd3fc'
                   : appDemo.demo.color,
               }}>
                 {appDemo.visibleText}<span style={{ animation: 'blink 0.6s step-end infinite', color: appDemo.demo.color }}>▌</span>
@@ -760,114 +763,193 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           </div>
 
           {/* ── CENTER DIVIDER ── */}
-          <div className="hidden sm:block w-[1px] my-3" style={{ background: `linear-gradient(180deg, transparent, ${appDemo.demo.color}40, transparent)` }} />
+          <div className="hidden sm:block w-[1px] my-2" style={{ background: `linear-gradient(180deg, transparent, ${appDemo.demo.color}30, ${appDemo.demo.color}15, transparent)` }} />
 
-          {/* ── RIGHT: Visual app preview ── */}
-          <div className="hidden sm:block relative w-[45%] overflow-hidden">
-            <div className="absolute top-2 right-3 flex items-center gap-1">
-              <div className="w-1.5 h-1.5 rounded-full" style={{ background: appDemo.demo.color, animation: 'blink 1.5s ease-in-out infinite' }} />
-              <span className="font-mono text-[8px]" style={{ color: '#475569' }}>LIVE</span>
-            </div>
-            <div className="absolute top-2 left-3 font-mono text-[8px] tracking-wider uppercase" style={{ color: '#475569' }}>PREVIEW</div>
+          {/* ── RIGHT: Professional visual preview ── */}
+          <div className="hidden sm:block relative w-[48%] overflow-hidden">
 
-            {/* Chat UI preview */}
+            {/* === CODE GENERATION: Full IDE mockup === */}
             {appDemo.appIndex === 0 && (
-              <div className="absolute top-7 left-3 right-3 bottom-2 flex flex-col gap-1.5 overflow-hidden" style={{ animation: 'fade-up 0.4s ease-out' }}>
-                {/* Chat bubbles */}
-                <div className="flex items-start gap-1.5">
-                  <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ background: 'rgba(34,211,238,0.15)', border: '1px solid rgba(34,211,238,0.3)' }} />
-                  <div className="rounded-md px-2 py-1 text-[8px]" style={{ background: 'rgba(34,211,238,0.08)', border: '1px solid rgba(34,211,238,0.15)', color: '#94a3b8' }}>
-                    Build me a landing page
+              <div className="absolute inset-0 flex flex-col" style={{ animation: 'fade-up 0.4s ease-out' }}>
+                {/* Tab bar */}
+                <div className="flex items-center shrink-0 border-b" style={{ background: 'rgba(0,0,0,0.5)', borderColor: 'rgba(255,255,255,0.06)' }}>
+                  {['page.tsx','Hero.tsx','Pricing.tsx','stripe.ts','auth.ts'].map((f,i) => (
+                    <div key={f} className="flex items-center gap-1 px-2.5 py-1 text-[7px] sm:text-[8px] font-mono border-r cursor-default" style={{
+                      background: i === 0 ? 'rgba(34,211,238,0.06)' : 'transparent',
+                      borderColor: 'rgba(255,255,255,0.04)',
+                      borderBottom: i === 0 ? '1.5px solid #22d3ee' : '1.5px solid transparent',
+                      color: i === 0 ? '#e2e8f0' : '#475569',
+                    }}>
+                      <span style={{ color: i === 0 ? '#22d3ee' : '#334155', fontSize: '6px' }}>TS</span> {f}
+                    </div>
+                  ))}
+                  <div className="ml-auto pr-2 flex items-center gap-1.5">
+                    <span className="font-mono text-[7px]" style={{ color: '#22d3ee' }}>Ln 187</span>
+                    <span className="font-mono text-[7px]" style={{ color: '#334155' }}>│</span>
+                    <span className="font-mono text-[7px]" style={{ color: '#475569' }}>UTF-8</span>
                   </div>
                 </div>
-                <div className="flex items-start gap-1.5 justify-end">
-                  <div className="rounded-md px-2 py-1 text-[8px] max-w-[80%]" style={{ background: 'rgba(139,92,246,0.08)', border: '1px solid rgba(139,92,246,0.15)', color: '#a78bfa' }}>
-                    <span className="text-[7px]" style={{ color: '#10b981' }}>✓</span> Generating React component...
+                {/* Editor body */}
+                <div className="flex-1 flex overflow-hidden" style={{ background: 'rgba(0,0,0,0.3)' }}>
+                  {/* Line numbers gutter */}
+                  <div className="shrink-0 pr-1.5 pl-1 pt-1.5 text-right select-none border-r" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+                    {Array.from({length:18},(_,i)=>i+1).map(n => (
+                      <div key={n} className="font-mono leading-[11px]" style={{ fontSize: '7px', color: n === 11 ? '#22d3ee' : '#283040' }}>{n}</div>
+                    ))}
                   </div>
-                  <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)' }} />
-                </div>
-                {/* Code block */}
-                <div className="rounded px-2 py-1.5 mt-0.5" style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(34,211,238,0.1)' }}>
-                  <div className="text-[7px]" style={{ color: '#67e8f9' }}>{'export default function Hero() {'}</div>
-                  <div className="text-[7px]" style={{ color: '#86efac' }}>{'  return <section className="min-h-screen">'}</div>
-                  <div className="text-[7px]" style={{ color: '#475569' }}>{'    ...'}</div>
-                </div>
-                {/* Status */}
-                <div className="flex items-center gap-1 mt-auto">
-                  <div className="h-[3px] flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(34,211,238,0.1)' }}>
-                    <div className="h-full rounded-full" style={{ width: `${Math.min(appDemo.step * 25, 100)}%`, background: '#22d3ee', transition: 'width 0.8s ease' }} />
+                  {/* Code content */}
+                  <div className="flex-1 pt-1.5 pl-2 overflow-hidden">
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#67e8f9' }}>{'{ Metadata }'}</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#a5f3fc' }}>{"'next'"}</span>;</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#67e8f9' }}>Hero</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#a5f3fc' }}>{"'@/components/Hero'"}</span>;</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#67e8f9' }}>Pricing</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#a5f3fc' }}>{"'@/components/Pricing'"}</span>;</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#67e8f9' }}>{'{ getPlans }'}</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#a5f3fc' }}>{"'@/lib/stripe'"}</span>;</div>
+                    <div className="font-mono text-[7px] leading-[11px]" style={{ color: '#1e293b' }}>&nbsp;</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>export const</span> <span style={{ color: '#67e8f9' }}>metadata</span><span style={{ color: '#e2e8f0' }}>: </span><span style={{ color: '#fbbf24' }}>Metadata</span><span style={{ color: '#e2e8f0' }}> = {'{'}</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  title: </span><span style={{ color: '#a5f3fc' }}>{"'My SaaS App'"}</span>,</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  description: </span><span style={{ color: '#a5f3fc' }}>{"'Ship faster with AI'"}</span>,</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>{'};'}</span></div>
+                    <div className="font-mono text-[7px] leading-[11px]" style={{ color: '#1e293b' }}>&nbsp;</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]" style={{ background: 'rgba(34,211,238,0.04)' }}><span style={{ color: '#c084fc' }}>export default async function</span> <span style={{ color: '#86efac' }}>Page</span><span style={{ color: '#e2e8f0' }}>() {'{'}</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  </span><span style={{ color: '#c084fc' }}>const</span> <span style={{ color: '#67e8f9' }}>plans</span> <span style={{ color: '#e2e8f0' }}>=</span> <span style={{ color: '#c084fc' }}>await</span> <span style={{ color: '#86efac' }}>getPlans</span><span style={{ color: '#e2e8f0' }}>();</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  </span><span style={{ color: '#c084fc' }}>const</span> <span style={{ color: '#67e8f9' }}>user</span> <span style={{ color: '#e2e8f0' }}>=</span> <span style={{ color: '#c084fc' }}>await</span> <span style={{ color: '#86efac' }}>getCurrentUser</span><span style={{ color: '#e2e8f0' }}>();</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  </span><span style={{ color: '#c084fc' }}>return</span> <span style={{ color: '#e2e8f0' }}>(</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>    </span><span style={{ color: '#22d3ee' }}>{'<'}</span><span style={{ color: '#86efac' }}>main</span> <span style={{ color: '#67e8f9' }}>className</span><span style={{ color: '#e2e8f0' }}>=</span><span style={{ color: '#a5f3fc' }}>{"'min-h-screen'"}</span><span style={{ color: '#22d3ee' }}>{'>'}</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>      </span><span style={{ color: '#22d3ee' }}>{'<'}</span><span style={{ color: '#fbbf24' }}>Hero</span> <span style={{ color: '#67e8f9' }}>user</span><span style={{ color: '#e2e8f0' }}>=</span><span style={{ color: '#e2e8f0' }}>{'{'}</span><span style={{ color: '#67e8f9' }}>user</span><span style={{ color: '#e2e8f0' }}>{'}'}</span> <span style={{ color: '#22d3ee' }}>/{'>'}</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>      </span><span style={{ color: '#22d3ee' }}>{'<'}</span><span style={{ color: '#fbbf24' }}>Pricing</span> <span style={{ color: '#67e8f9' }}>plans</span><span style={{ color: '#e2e8f0' }}>=</span><span style={{ color: '#e2e8f0' }}>{'{'}</span><span style={{ color: '#67e8f9' }}>plans</span><span style={{ color: '#e2e8f0' }}>{'}'}</span> <span style={{ color: '#22d3ee' }}>/{'>'}</span></div>
                   </div>
-                  <span className="text-[7px] font-mono" style={{ color: '#22d3ee' }}>{Math.min(appDemo.step * 25, 100)}%</span>
+                  {/* Minimap */}
+                  <div className="shrink-0 w-[14px] pt-1" style={{ background: 'rgba(0,0,0,0.15)' }}>
+                    {Array.from({length:35}).map((_,i) => (
+                      <div key={i} style={{ height: 1.5, marginBottom: 0.5, marginLeft: 2, background: `rgba(34,211,238,${i < 18 ? 0.12 : 0.04})`, width: `${25+Math.random()*65}%` }} />
+                    ))}
+                  </div>
+                </div>
+                {/* Status bar */}
+                <div className="flex items-center justify-between px-2.5 py-[3px] shrink-0 border-t" style={{ background: 'rgba(34,211,238,0.04)', borderColor: 'rgba(34,211,238,0.08)' }}>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[6px] sm:text-[7px] font-mono flex items-center gap-1" style={{ color: '#10b981' }}><span>●</span> 47 files</span>
+                    <span className="text-[6px] sm:text-[7px] font-mono" style={{ color: '#22d3ee' }}>2,148 lines</span>
+                    <span className="text-[6px] sm:text-[7px] font-mono" style={{ color: '#475569' }}>0 errors</span>
+                  </div>
+                  <span className="text-[6px] sm:text-[7px] font-mono" style={{ color: '#475569' }}>TypeScript React</span>
                 </div>
               </div>
             )}
 
-            {/* Canvas UI preview */}
+            {/* === BUILD & DEPLOY: Pipeline dashboard === */}
             {appDemo.appIndex === 1 && (
-              <div className="absolute top-7 left-3 right-3 bottom-2 flex flex-col gap-1 overflow-hidden" style={{ animation: 'fade-up 0.4s ease-out' }}>
-                {/* Mini browser frame */}
-                <div className="rounded-md overflow-hidden border flex-1" style={{ borderColor: 'rgba(139,92,246,0.2)' }}>
-                  {/* Browser bar */}
-                  <div className="flex items-center gap-1 px-2 py-0.5" style={{ background: 'rgba(139,92,246,0.06)', borderBottom: '1px solid rgba(139,92,246,0.1)' }}>
-                    <div className="flex gap-0.5">
-                      <div className="w-1.5 h-1.5 rounded-full" style={{ background: '#ef4444' }} />
-                      <div className="w-1.5 h-1.5 rounded-full" style={{ background: '#f59e0b' }} />
-                      <div className="w-1.5 h-1.5 rounded-full" style={{ background: '#22c55e' }} />
-                    </div>
-                    <div className="flex-1 mx-2 rounded px-1.5 py-0.5 text-[6px] font-mono" style={{ background: 'rgba(0,0,0,0.3)', color: '#64748b' }}>
-                      app.onelastai.co/preview
-                    </div>
-                  </div>
-                  {/* Page content mock */}
-                  <div className="p-2 space-y-1.5">
-                    <div className="h-2 rounded" style={{ width: '60%', background: 'rgba(139,92,246,0.2)' }} />
-                    <div className="h-1 rounded" style={{ width: '80%', background: 'rgba(139,92,246,0.08)' }} />
-                    <div className="flex gap-1 mt-1">
-                      <div className="flex-1 h-6 rounded" style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.12)' }} />
-                      <div className="flex-1 h-6 rounded" style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.12)' }} />
-                      <div className="flex-1 h-6 rounded" style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.12)' }} />
-                    </div>
-                    <div className="h-1 rounded" style={{ width: '45%', background: 'rgba(139,92,246,0.08)' }} />
+              <div className="absolute inset-0 flex flex-col p-3 gap-2" style={{ animation: 'fade-up 0.4s ease-out' }}>
+                {/* Pipeline header */}
+                <div className="flex items-center justify-between">
+                  <div className="text-[8px] font-mono uppercase tracking-wider font-semibold" style={{ color: '#a78bfa' }}>Deployment Pipeline</div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-1.5 h-1.5 rounded-full" style={{ background: '#a78bfa', animation: 'blink 1.5s ease-in-out infinite' }} />
+                    <span className="font-mono text-[7px]" style={{ color: '#475569' }}>LIVE</span>
                   </div>
                 </div>
-                {/* Build bar */}
-                <div className="flex items-center gap-1">
-                  <div className="h-[3px] flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(139,92,246,0.1)' }}>
-                    <div className="h-full rounded-full" style={{ width: `${Math.min(appDemo.step * 25, 100)}%`, background: '#a78bfa', transition: 'width 0.8s ease' }} />
+                {/* Pipeline stages */}
+                <div className="flex gap-1 items-center">
+                  {['Compile','Optimize','Bundle','Deploy'].map((s,i) => {
+                    const done = appDemo.step > i + 1;
+                    const active = appDemo.step === i + 1;
+                    return (
+                      <React.Fragment key={s}>
+                        {i > 0 && <div className="w-4 h-[1px]" style={{ background: done ? '#a78bfa' : '#1e293b' }} />}
+                        <div className="flex items-center gap-1 px-2 py-1 rounded text-[7px] font-mono" style={{
+                          background: done ? 'rgba(167,139,250,0.1)' : active ? 'rgba(167,139,250,0.06)' : 'transparent',
+                          border: `1px solid ${done ? 'rgba(167,139,250,0.3)' : active ? 'rgba(167,139,250,0.2)' : 'rgba(255,255,255,0.05)'}`,
+                          color: done ? '#a78bfa' : active ? '#c4b5fd' : '#475569',
+                        }}>
+                          {done ? '✓' : active ? '◉' : '○'} {s}
+                        </div>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+                {/* Region grid */}
+                <div className="flex-1 rounded border p-2 overflow-hidden" style={{ background: 'rgba(0,0,0,0.25)', borderColor: 'rgba(167,139,250,0.1)' }}>
+                  <div className="text-[7px] font-mono mb-2 tracking-wider uppercase" style={{ color: '#64748b' }}>Edge Regions</div>
+                  <div className="grid grid-cols-3 gap-x-4 gap-y-1.5">
+                    {['us-east-1','us-west-2','eu-west-1','eu-central-1','ap-south-1','ap-northeast','sa-east-1','af-south-1','me-south-1','ca-central','ap-southeast-1','ap-southeast-2'].map((r, i) => {
+                      const deployed = appDemo.step >= 4 || (appDemo.step >= 3 && i < (appDemo.step - 2) * 6);
+                      return (
+                        <div key={r} className="flex items-center gap-1.5">
+                          <div className="w-[5px] h-[5px] rounded-full transition-all duration-300" style={{ background: deployed ? '#a78bfa' : '#1e293b', boxShadow: deployed ? '0 0 6px #a78bfa' : 'none' }} />
+                          <span className="text-[7px] font-mono" style={{ color: deployed ? '#c4b5fd' : '#334155' }}>{r}</span>
+                        </div>
+                      );
+                    })}
                   </div>
-                  <span className="text-[7px] font-mono" style={{ color: '#a78bfa' }}>BUILD</span>
+                </div>
+                {/* Metrics row */}
+                <div className="flex justify-between items-center rounded px-3 py-1.5" style={{ background: 'rgba(167,139,250,0.04)', border: '1px solid rgba(167,139,250,0.08)' }}>
+                  {[
+                    { label: 'Bundle', value: '312kb' },
+                    { label: 'TTFB', value: '48ms' },
+                    { label: 'Routes', value: '47' },
+                    { label: 'Score', value: '98/100' },
+                  ].map(m => (
+                    <div key={m.label} className="text-center">
+                      <div className="text-[10px] sm:text-[11px] font-mono font-bold" style={{ color: '#a78bfa' }}>{m.value}</div>
+                      <div className="text-[6px] font-mono uppercase tracking-wider" style={{ color: '#475569' }}>{m.label}</div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
 
-            {/* Studio IDE preview */}
+            {/* === EDIT & SHIP: Diff view + hosting === */}
             {appDemo.appIndex === 2 && (
-              <div className="absolute top-7 left-3 right-3 bottom-2 flex gap-1 overflow-hidden" style={{ animation: 'fade-up 0.4s ease-out' }}>
-                {/* File tree */}
-                <div className="w-[30%] rounded border p-1 space-y-0.5 overflow-hidden" style={{ borderColor: 'rgba(16,185,129,0.15)', background: 'rgba(0,0,0,0.3)' }}>
-                  <div className="text-[6px] font-mono" style={{ color: '#10b981' }}>▾ src/</div>
-                  <div className="text-[6px] font-mono pl-1.5" style={{ color: '#64748b' }}>app.tsx</div>
-                  <div className="text-[6px] font-mono pl-1.5 rounded px-0.5" style={{ color: '#e2e8f0', background: 'rgba(16,185,129,0.15)' }}>routes.ts</div>
-                  <div className="text-[6px] font-mono" style={{ color: '#10b981' }}>▾ api/</div>
-                  <div className="text-[6px] font-mono pl-1.5" style={{ color: '#64748b' }}>auth.ts</div>
-                  <div className="text-[6px] font-mono pl-1.5" style={{ color: '#64748b' }}>utils.ts</div>
+              <div className="absolute inset-0 flex flex-col p-3 gap-1.5" style={{ animation: 'fade-up 0.4s ease-out' }}>
+                {/* Diff header */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[8px] font-mono font-semibold" style={{ color: '#e2e8f0' }}>src/lib/auth.ts</span>
+                    <span className="text-[7px] font-mono px-1 rounded" style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981' }}>modified</span>
+                  </div>
+                  <div className="flex gap-2 text-[7px] font-mono">
+                    <span style={{ color: '#10b981' }}>+34</span>
+                    <span style={{ color: '#ef4444' }}>-8</span>
+                  </div>
                 </div>
-                {/* Editor + terminal */}
-                <div className="flex-1 flex flex-col gap-1">
-                  {/* Editor */}
-                  <div className="flex-1 rounded border p-1 overflow-hidden" style={{ borderColor: 'rgba(16,185,129,0.15)', background: 'rgba(0,0,0,0.3)' }}>
-                    <div className="text-[6px] font-mono" style={{ color: '#475569' }}>1 │ <span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#67e8f9' }}>{'{ Router }'}</span></div>
-                    <div className="text-[6px] font-mono" style={{ color: '#475569' }}>2 │ <span style={{ color: '#86efac' }}>app.use</span>(<span style={{ color: '#fbbf24' }}>{'"​/api"'}</span>)</div>
-                    <div className="text-[6px] font-mono" style={{ color: '#475569' }}>3 │ <span style={{ color: '#86efac' }}>app.listen</span>(<span style={{ color: '#f97316' }}>3000</span>)</div>
-                    <div className="text-[6px] font-mono flex items-center gap-0.5 mt-0.5" style={{ color: '#10b981' }}>
-                      <span style={{ animation: 'blink 1s ease-in-out infinite' }}>●</span> AI editing...
+                {/* Diff content */}
+                <div className="flex-1 rounded border overflow-hidden" style={{ background: 'rgba(0,0,0,0.35)', borderColor: 'rgba(16,185,129,0.12)' }}>
+                  <div className="p-2 font-mono text-[7px] sm:text-[8px] leading-[12px]">
+                    <div className="flex"><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#334155' }}>1</span><span style={{ color: '#64748b' }}>{"import { NextRequest } from 'next/server';"}</span></div>
+                    <div className="flex"><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#334155' }}>2</span><span style={{ color: '#64748b' }}>{"import { verifyToken } from './jwt';"}</span></div>
+                    <div className="flex rounded-sm -mx-1 px-1" style={{ background: 'rgba(16,185,129,0.07)' }}><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#10b981' }}>+</span><span style={{ color: '#86efac' }}>{"import { OAuth } from './oauth-providers';"}</span></div>
+                    <div className="flex rounded-sm -mx-1 px-1" style={{ background: 'rgba(16,185,129,0.07)' }}><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#10b981' }}>+</span><span style={{ color: '#86efac' }}>{"import { analytics } from './analytics';"}</span></div>
+                    <div className="flex"><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#334155' }}>&nbsp;</span></div>
+                    <div className="flex rounded-sm -mx-1 px-1" style={{ background: 'rgba(239,68,68,0.06)' }}><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#ef4444' }}>-</span><span style={{ color: '#fca5a5' }}>{"export function auth(req: NextRequest) {"}</span></div>
+                    <div className="flex rounded-sm -mx-1 px-1" style={{ background: 'rgba(16,185,129,0.07)' }}><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#10b981' }}>+</span><span style={{ color: '#86efac' }}>{"export async function auth(req: NextRequest) {"}</span></div>
+                    <div className="flex rounded-sm -mx-1 px-1" style={{ background: 'rgba(16,185,129,0.07)' }}><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#10b981' }}>+</span><span style={{ color: '#86efac' }}>{"  const session = await OAuth.verify(req);"}</span></div>
+                    <div className="flex rounded-sm -mx-1 px-1" style={{ background: 'rgba(16,185,129,0.07)' }}><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#10b981' }}>+</span><span style={{ color: '#86efac' }}>{"  analytics.track('auth', session.userId);"}</span></div>
+                    <div className="flex"><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#334155' }}>7</span><span style={{ color: '#64748b' }}>{"  const token = req.cookies.get('token');"}</span></div>
+                    <div className="flex"><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#334155' }}>8</span><span style={{ color: '#64748b' }}>{"  return verifyToken(token?.value);"}</span></div>
+                    <div className="flex"><span className="w-5 shrink-0 text-right pr-1" style={{ color: '#334155' }}>9</span><span style={{ color: '#64748b' }}>{"}"}</span></div>
+                  </div>
+                </div>
+                {/* Test + coverage bar */}
+                <div className="flex items-center gap-2">
+                  <span className="text-[7px] font-mono" style={{ color: '#10b981' }}>✓ 24/24 tests</span>
+                  <div className="h-[3px] flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(16,185,129,0.1)' }}>
+                    <div className="h-full rounded-full" style={{ width: '94%', background: 'linear-gradient(90deg, #10b981, #22d3ee)' }} />
+                  </div>
+                  <span className="text-[7px] font-mono" style={{ color: '#22d3ee' }}>94%</span>
+                </div>
+                {/* Hosting metrics */}
+                <div className="flex justify-between items-center rounded px-3 py-1.5" style={{ background: 'rgba(16,185,129,0.04)', border: '1px solid rgba(16,185,129,0.08)' }}>
+                  {[
+                    { label: 'Version', value: 'v1.1.0' },
+                    { label: 'Uptime', value: '99.97%' },
+                    { label: 'Regions', value: '12' },
+                    { label: 'Total', value: '2,480 ln' },
+                  ].map(m => (
+                    <div key={m.label} className="text-center">
+                      <div className="text-[9px] sm:text-[10px] font-mono font-bold" style={{ color: '#10b981' }}>{m.value}</div>
+                      <div className="text-[5px] sm:text-[6px] font-mono uppercase tracking-wider" style={{ color: '#475569' }}>{m.label}</div>
                     </div>
-                  </div>
-                  {/* Terminal */}
-                  <div className="h-[30%] rounded border px-1 py-0.5 overflow-hidden" style={{ borderColor: 'rgba(16,185,129,0.15)', background: 'rgba(0,0,0,0.5)' }}>
-                    <div className="text-[6px] font-mono" style={{ color: '#86efac' }}>$ npm run dev</div>
-                    <div className="text-[6px] font-mono" style={{ color: '#10b981' }}>✓ Server ready :3000</div>
-                  </div>
+                  ))}
                 </div>
               </div>
             )}
