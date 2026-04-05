@@ -156,9 +156,18 @@ export default function LiveSupportPage() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [chatId, setChatId] = useState<string | null>(null);
 
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // Default sidebar open on desktop, closed on mobile
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    setSidebarOpen(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setSidebarOpen(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
 
   const [userProfile, setUserProfile] = useState<any>(null);
   const [userContext, setUserContext] = useState<any>(null);
@@ -470,7 +479,7 @@ export default function LiveSupportPage() {
 
   // MAIN CHAT UI
   return (
-    <div className="h-screen flex bg-gray-50 overflow-hidden">
+    <div className="h-[100dvh] flex bg-gray-50 overflow-hidden relative">
       <style jsx>{`
         @keyframes fade-in {
           from { opacity: 0; transform: translateY(8px); }
@@ -479,11 +488,19 @@ export default function LiveSupportPage() {
         .animate-fade-in { animation: fade-in 0.25s ease-out forwards; }
       `}</style>
 
+      {/* Mobile sidebar overlay backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Chat Panel */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Header */}
-        <header className="bg-white border-b border-gray-200 px-4 sm:px-6 py-3 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-3">
+        <header className="bg-white border-b border-gray-200 px-3 sm:px-6 py-3 flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <LunaAvatar size="md" isTyping={isStreaming} mood={isStreaming ? 'thinking' : 'happy'} />
             <div>
               <div className="flex items-center gap-2">
@@ -513,7 +530,7 @@ export default function LiveSupportPage() {
         <div
           ref={containerRef}
           onScroll={handleScroll}
-          className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-4"
+          className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-6 space-y-4"
         >
           {messages.length <= 1 && (
             <div className="text-center pt-8 pb-6 animate-fade-in">
@@ -563,13 +580,15 @@ export default function LiveSupportPage() {
 
         {/* Scroll to bottom */}
         {showScrollButton && (
-          <div className="absolute bottom-32 left-1/2 -translate-x-1/2 z-10">
+          <div className="sticky bottom-24 flex justify-center z-10 pointer-events-none">
+          <div className="pointer-events-auto">
             <button
               onClick={scrollToBottom}
               className="flex items-center gap-1 px-3 py-1.5 bg-white border border-gray-200 rounded-full shadow-lg text-xs text-gray-600 hover:bg-gray-50 transition-all"
             >
               <ChevronDown size={14} /> New messages
             </button>
+          </div>
           </div>
         )}
 
@@ -614,8 +633,22 @@ export default function LiveSupportPage() {
       </div>
 
       {/* Right Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-80' : 'w-0 border-l-0'} transition-all duration-300 overflow-hidden border-l border-gray-200 bg-white flex-shrink-0`}>
-        <div className="w-80 h-full overflow-y-auto p-5 space-y-5">
+      <aside className={`${
+        sidebarOpen
+          ? 'fixed right-0 top-0 bottom-0 w-[300px] sm:w-80 z-50 lg:z-auto lg:relative lg:w-80'
+          : 'w-0 border-l-0'
+      } transition-all duration-300 overflow-hidden border-l border-gray-200 bg-white flex-shrink-0`}>
+        <div className="w-[300px] sm:w-80 h-full overflow-y-auto overscroll-contain p-5 space-y-5">
+          {/* Close button — mobile only */}
+          <div className="flex justify-end lg:hidden -mt-2 -mr-2">
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+            >
+              <PanelRightClose size={18} />
+            </button>
+          </div>
+
           {/* User Card */}
           {userProfile && (
             <div className="bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-xl p-4 border border-violet-100">
