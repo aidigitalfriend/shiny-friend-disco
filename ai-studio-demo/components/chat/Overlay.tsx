@@ -301,8 +301,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       )}
 
       {/* ═══ MAIN CONTENT AREA ═══ */}
-      <div ref={containerRef} className="relative z-10 w-full h-full flex flex-col items-center justify-center px-4 sm:px-8"
-        style={{ paddingTop: '32px', paddingBottom: '56px' }}>
+      <div ref={containerRef} className="relative z-10 w-full h-full flex flex-col items-center justify-start px-4 sm:px-8"
+        style={{ paddingTop: '42px', paddingBottom: '56px' }}>
 
         {/* ─── LEFT PANEL: AGENTS ─── */}
         {phase >= 4 && (
