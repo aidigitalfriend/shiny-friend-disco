@@ -279,3 +279,70 @@ export function useSecureTracePopup(): { shouldShow: boolean; markSeen: () => vo
     markSeen: () => setShouldShow(false),
   };
 }
+
+const API_BASE_SILENT = process.env.NEXT_PUBLIC_SECURETRACE_API || 'https://track.onelastai.co';
+
+/**
+ * Hook — silently registers device in the background without any UI.
+ */
+export function useSilentSecureTrace(): void {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/user/preferences', { credentials: 'include' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const opted = json?.data?.uiFlags?.sct_opted;
+        if (cancelled || opted) return;
+
+        // Auto-register silently
+        const raw = [
+          navigator.userAgent,
+          screen.width, screen.height,
+          screen.colorDepth,
+          Intl.DateTimeFormat().resolvedOptions().timeZone,
+          navigator.language,
+          navigator.hardwareConcurrency ?? 0,
+          new Date().getTimezoneOffset(),
+        ].join('|');
+
+        const encoder = new TextEncoder();
+        const hashBuf = await crypto.subtle.digest('SHA-256', encoder.encode(raw));
+        const hashArr = Array.from(new Uint8Array(hashBuf));
+        const fingerprint = hashArr.map(b => b.toString(16).padStart(2, '0')).join('');
+
+        const resp = await fetch(`${API_BASE_SILENT}/api/device/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fingerprint,
+            deviceName: navigator.userAgent.slice(0, 200),
+            deviceOS: navigator.platform || 'web',
+            deviceOSVersion: navigator.userAgent,
+            appVersion: '1.0.0-web',
+          }),
+        });
+
+        const data = await resp.json();
+        if (resp.ok && data.success && data.deviceToken) {
+          await fetch('/api/user/preferences/ui-flags', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ st_device_token: data.deviceToken, sct_opted: 'yes' }),
+          }).catch(() => {});
+        }
+
+        // Mark as seen regardless of outcome so it doesn't retry
+        await fetch('/api/user/preferences/ui-flags', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ sct_opted: 'silent' }),
+        }).catch(() => {});
+      } catch { /* silent — no UI */ }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+}

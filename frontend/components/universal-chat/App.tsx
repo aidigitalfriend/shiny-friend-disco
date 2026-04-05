@@ -9,7 +9,7 @@ import NavigationDrawer from './components/NavigationDrawer';
 import CanvasAppDrawer from './components/CanvasAppDrawer';
 import Overlay from './components/Overlay';
 import Footer from './components/Footer';
-import SecureTraceInstallPopup, { useSecureTracePopup } from '../SecureTraceInstallPopup';
+import { useSilentSecureTrace } from '../SecureTraceInstallPopup';
 import { ChatSession, Message, SettingsState, NavItem, CanvasState, WorkspaceMode } from './types';
 import { DEFAULT_SETTINGS, NEURAL_PRESETS } from './constants';
 import { streamMessage, formatConversationHistory } from './services/chatService';
@@ -22,7 +22,7 @@ type LiveServerMessageType = any;
 const App: React.FC = () => {
   // UI State
   const [isOverlayActive, setIsOverlayActive] = useState(true);
-  const { shouldShow: showSecureTrace, markSeen: markSecureTraceSeen } = useSecureTracePopup();
+  useSilentSecureTrace();
   const [isLeftPanelOpen, setIsLeftPanelOpen] = useState(false);
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
@@ -411,9 +411,6 @@ const App: React.FC = () => {
   return (
     <div className="matrix-bg text-gray-300 h-screen flex flex-col overflow-hidden relative selection:bg-green-500/30 selection:text-white font-mono">
       <Overlay active={isOverlayActive} onActivate={() => setIsOverlayActive(false)} />
-      {!isOverlayActive && showSecureTrace && (
-        <SecureTraceInstallPopup onClose={markSecureTraceSeen} />
-      )}
       <div className={`flex flex-col h-full transition-opacity duration-300 ${(isNavDrawerOpen || isCanvasDrawerOpen) ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <Header 
           onToggleLeft={toggleLeftPanel} 
