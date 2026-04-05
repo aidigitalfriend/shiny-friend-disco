@@ -592,6 +592,29 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         </div>
       </div>
 
+      {/* ═══ BANNER — empty container below buttons ═══ */}
+      {phase >= 6 && (
+        <div className="absolute bottom-10 sm:bottom-8 left-6 right-6 sm:left-10 sm:right-10 z-30 h-28 sm:h-36 rounded-lg border overflow-hidden"
+          style={{
+            borderColor: 'rgba(34,211,238,0.25)',
+            background: 'rgba(3,3,4,0.7)',
+            backdropFilter: 'blur(8px)',
+            boxShadow: '0 0 30px rgba(34,211,238,0.06), inset 0 0 60px rgba(34,211,238,0.03)',
+            animation: 'fade-up 0.8s ease-out forwards',
+          }}
+        >
+          {/* HUD corner accents */}
+          <div className="absolute top-0 left-0 w-4 h-4 border-t border-l" style={{ borderColor: 'rgba(34,211,238,0.5)' }} />
+          <div className="absolute top-0 right-0 w-4 h-4 border-t border-r" style={{ borderColor: 'rgba(34,211,238,0.5)' }} />
+          <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l" style={{ borderColor: 'rgba(139,92,246,0.5)' }} />
+          <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r" style={{ borderColor: 'rgba(139,92,246,0.5)' }} />
+          {/* Scan line */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div className="absolute left-0 right-0 h-[1px] opacity-20" style={{ top: '50%', background: 'linear-gradient(90deg, transparent, rgba(34,211,238,0.6), transparent)' }} />
+          </div>
+        </div>
+      )}
+
       {/* ═══ STATUS BAR — bottom ═══ */}
       {phase >= 5 && (
         <div className="absolute bottom-1.5 left-0 right-0 z-20 flex items-center justify-center gap-3 sm:gap-6 font-mono text-[7px] sm:text-[8px] tracking-[0.15em] sm:tracking-[0.3em] uppercase"
