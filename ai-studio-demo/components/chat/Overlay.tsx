@@ -67,8 +67,6 @@ const AGENTS = [
   { name: 'Fitness Guru', role: 'Health & Fitness', color: '#22c55e', intro: 'Your fitness journey starts now. Workouts, nutrition plans, and motivation to help you crush your goals.' },
   { name: 'Travel Buddy', role: 'Travel & Adventure', color: '#14b8a6', intro: 'The world awaits your next adventure. Travel planning, hidden gems, and cultural discoveries — let\'s go.' },
 ];
-  { name: 'Travel Buddy', role: 'Travel & Adventure', color: '#14b8a6', intro: 'The world awaits your next adventure. Travel planning, hidden gems, and cultural discoveries — let\'s go.' },
-];
 
 const APPS = [
   { name: 'Canvas App', desc: 'AI Web Builder', icon: '◧' },
