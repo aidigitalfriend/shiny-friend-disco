@@ -48,35 +48,37 @@ router.post('/whois-lookup', async (req, res) => {
       .replace(/^https?:\/\//, '')
       .replace(/\/$/, '');
 
-    const whoisApiKey = process.env.WHOIS_API_KEY;
-
-    if (!whoisApiKey) {
-      return res.status(500).json({
-        success: false,
-        error: 'WHOIS API key not configured'
-      });
-    }
-
-    // Use whois command line tool
+    // Use whois command line tool first (no API key needed)
     try {
       const { stdout } = await execAsync(`whois ${cleanDomain}`);
-      res.json({
-        success: true,
-        data: {
-          domain: cleanDomain,
-          whois: stdout
-        }
-      });
+      if (stdout && stdout.trim().length > 50) {
+        return res.json({
+          success: true,
+          data: {
+            domain: cleanDomain,
+            whois: stdout
+          }
+        });
+      }
+      throw new Error('Empty whois response');
     } catch (execError) {
-      // Fallback to API if whois command fails
-      const response = await fetch(`https://api.apilayer.com/whois/query?domain=${encodeURIComponent(cleanDomain)}`, {
+      // Fallback to WhoisJSON API if whois CLI fails
+      const whoisJsonKey = process.env.WHOISJSON_API_KEY;
+      if (!whoisJsonKey) {
+        return res.status(500).json({
+          success: false,
+          error: 'WHOIS lookup failed and no fallback API key configured'
+        });
+      }
+
+      const response = await fetch(`https://whoisjsonapi.com/v1/${encodeURIComponent(cleanDomain)}`, {
         headers: {
-          'apikey': whoisApiKey
+          'Authorization': `Bearer ${whoisJsonKey}`
         }
       });
 
       if (!response.ok) {
-        throw new Error(`WHOIS API returned ${response.status}`);
+        throw new Error(`WhoisJSON API returned ${response.status}`);
       }
 
       const data = await response.json();
@@ -119,31 +121,61 @@ router.post('/domain-reputation', async (req, res) => {
       .replace(/\/$/, '')
       .split('/')[0];
 
-    const apiKey = process.env.WHOIS_API_KEY;
+    const abuseKey = process.env.ABUSEIPDB_API_KEY;
 
-    if (!apiKey) {
+    if (!abuseKey) {
       return res.status(500).json({
         success: false,
         error: 'Domain Reputation API key not configured'
       });
     }
 
-    const response = await fetch(`https://api.apilayer.com/domain_reputation/${encodeURIComponent(cleanDomain)}`, {
+    // Resolve domain to IP first, then check AbuseIPDB
+    let targetIP = '';
+    try {
+      const { stdout } = await execAsync(`dig +short A ${cleanDomain} | head -1`);
+      targetIP = stdout.trim();
+    } catch {}
+
+    if (!targetIP || !/^(\d{1,3}\.){3}\d{1,3}$/.test(targetIP)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Could not resolve domain to an IP address'
+      });
+    }
+
+    const response = await fetch(`https://api.abuseipdb.com/api/v2/check?ipAddress=${encodeURIComponent(targetIP)}&maxAgeInDays=90&verbose`, {
       headers: {
-        'apikey': apiKey
+        'Key': abuseKey,
+        'Accept': 'application/json'
       }
     });
 
     if (!response.ok) {
-      throw new Error(`Domain reputation API returned ${response.status}`);
+      throw new Error(`AbuseIPDB API returned ${response.status}`);
     }
 
-    const data = await response.json();
+    const result = await response.json();
+    const data = result.data || {};
     res.json({
       success: true,
       data: {
         domain: cleanDomain,
-        reputation: data
+        reputation: {
+          ipAddress: data.ipAddress,
+          isPublic: data.isPublic,
+          abuseConfidenceScore: data.abuseConfidenceScore,
+          countryCode: data.countryCode,
+          usageType: data.usageType,
+          isp: data.isp,
+          domain: data.domain,
+          totalReports: data.totalReports,
+          numDistinctUsers: data.numDistinctUsers,
+          lastReportedAt: data.lastReportedAt,
+          isTor: data.isTor,
+          isWhitelisted: data.isWhitelisted,
+          reports: (data.reports || []).slice(0, 10),
+        }
       }
     });
   } catch (error) {
@@ -501,12 +533,13 @@ router.post('/threat-intelligence', async (req, res) => {
       });
     }
 
-    const apiKey = process.env.VIRUSTOTAL_API_KEY;
+    const abuseKey = process.env.ABUSEIPDB_API_KEY;
+    const shodanKey = process.env.SHODAN_API_KEY;
 
-    if (!apiKey) {
+    if (!abuseKey && !shodanKey) {
       return res.status(500).json({
         success: false,
-        error: 'VirusTotal API key not configured'
+        error: 'Threat intelligence API keys not configured'
       });
     }
 
@@ -515,37 +548,98 @@ router.post('/threat-intelligence', async (req, res) => {
     const isDomain = /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(query);
     const isHash = /^[a-fA-F0-9]{32,64}$/.test(query);
 
-    let endpoint;
-    if (isIP) {
-      endpoint = `ip_addresses/${query}`;
-    } else if (isDomain) {
-      endpoint = `domains/${query}`;
-    } else if (isHash) {
-      endpoint = `files/${query}`;
-    } else {
+    if (!isIP && !isDomain && !isHash) {
       return res.status(400).json({
         success: false,
         error: 'Query must be an IP address, domain, or file hash'
       });
     }
 
-    const response = await fetch(`https://www.virustotal.com/api/v3/${endpoint}`, {
-      headers: {
-        'x-apikey': apiKey
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error(`VirusTotal API returned ${response.status}`);
+    // For hashes, we can't check with AbuseIPDB/Shodan — return limited info
+    if (isHash) {
+      return res.json({
+        success: true,
+        data: {
+          query,
+          type: 'hash',
+          analysis: {
+            note: 'Hash lookup requires VirusTotal API. AbuseIPDB and Shodan only support IP/domain queries.',
+            hash: query,
+            hashType: query.length === 32 ? 'MD5' : query.length === 40 ? 'SHA-1' : 'SHA-256',
+          }
+        }
+      });
     }
 
-    const data = await response.json();
+    // Resolve domain to IP if needed
+    let targetIP = query;
+    if (isDomain) {
+      try {
+        const { stdout } = await execAsync(`dig +short A ${query} | head -1`);
+        targetIP = stdout.trim();
+      } catch {}
+    }
+
+    const results = {};
+
+    // AbuseIPDB check
+    if (abuseKey && targetIP && /^(\d{1,3}\.){3}\d{1,3}$/.test(targetIP)) {
+      try {
+        const abuseResp = await fetch(`https://api.abuseipdb.com/api/v2/check?ipAddress=${encodeURIComponent(targetIP)}&maxAgeInDays=90&verbose`, {
+          headers: { 'Key': abuseKey, 'Accept': 'application/json' }
+        });
+        if (abuseResp.ok) {
+          const abuseData = await abuseResp.json();
+          results.abuseipdb = abuseData.data;
+        }
+      } catch {}
+    }
+
+    // Shodan check
+    if (shodanKey && targetIP && /^(\d{1,3}\.){3}\d{1,3}$/.test(targetIP)) {
+      try {
+        const shodanResp = await fetch(`https://api.shodan.io/shodan/host/${encodeURIComponent(targetIP)}?key=${shodanKey}`);
+        if (shodanResp.ok) {
+          const shodanData = await shodanResp.json();
+          results.shodan = {
+            ports: shodanData.ports,
+            hostnames: shodanData.hostnames,
+            os: shodanData.os,
+            vulns: shodanData.vulns || [],
+            tags: shodanData.tags || [],
+            org: shodanData.org,
+            isp: shodanData.isp,
+            lastUpdate: shodanData.last_update,
+          };
+        }
+      } catch {}
+    }
+
+    // Build unified analysis
+    const abuse = results.abuseipdb || {};
+    const shodan = results.shodan || {};
     res.json({
       success: true,
       data: {
         query,
-        type: isIP ? 'ip' : isDomain ? 'domain' : 'hash',
-        analysis: data.data.attributes
+        type: isIP ? 'ip' : 'domain',
+        resolvedIP: targetIP,
+        analysis: {
+          abuseConfidenceScore: abuse.abuseConfidenceScore ?? null,
+          totalReports: abuse.totalReports ?? 0,
+          lastReportedAt: abuse.lastReportedAt || null,
+          isTor: abuse.isTor ?? false,
+          isWhitelisted: abuse.isWhitelisted ?? false,
+          countryCode: abuse.countryCode || shodan.org || '',
+          isp: abuse.isp || shodan.isp || '',
+          usageType: abuse.usageType || '',
+          domain: abuse.domain || '',
+          openPorts: shodan.ports || [],
+          hostnames: shodan.hostnames || [],
+          os: shodan.os || null,
+          vulnerabilities: shodan.vulns || [],
+          recentReports: (abuse.reports || []).slice(0, 5),
+        }
       }
     });
   } catch (error) {
@@ -572,27 +666,97 @@ router.post('/website-categorization', async (req, res) => {
       });
     }
 
-    const apiKey = process.env.WEBSITE_CATEGORIZATION_API_KEY;
+    const shodanKey = process.env.SHODAN_API_KEY;
 
-    if (!apiKey) {
+    if (!shodanKey) {
       return res.status(500).json({
         success: false,
         error: 'Website categorization API key not configured'
       });
     }
 
-    const response = await fetch(`https://website-categorization.whoisxmlapi.com/api/v2?apiKey=${apiKey}&url=${encodeURIComponent(url)}`);
-
-    if (!response.ok) {
-      throw new Error(`Website categorization API returned ${response.status}`);
+    // Extract domain from URL
+    let domain;
+    try {
+      domain = new URL(url.startsWith('http') ? url : `https://${url}`).hostname;
+    } catch {
+      domain = url.replace(/^https?:\/\//, '').split('/')[0];
     }
 
-    const data = await response.json();
+    // Resolve to IP then use Shodan for host info
+    let targetIP = '';
+    try {
+      const { stdout } = await execAsync(`dig +short A ${domain} | head -1`);
+      targetIP = stdout.trim();
+    } catch {}
+
+    const results = {};
+
+    // Shodan host lookup
+    if (targetIP && /^(\d{1,3}\.){3}\d{1,3}$/.test(targetIP)) {
+      try {
+        const shodanResp = await fetch(`https://api.shodan.io/shodan/host/${encodeURIComponent(targetIP)}?key=${shodanKey}`);
+        if (shodanResp.ok) {
+          results.shodan = await shodanResp.json();
+        }
+      } catch {}
+    }
+
+    // Also get HTTP headers for technology detection
+    let headers = {};
+    try {
+      const headerResp = await fetch(url.startsWith('http') ? url : `https://${url}`, {
+        method: 'HEAD',
+        redirect: 'follow',
+        signal: AbortSignal.timeout(10000),
+      });
+      headers = Object.fromEntries(headerResp.headers.entries());
+    } catch {}
+
+    // Build categorization from available data
+    const shodan = results.shodan || {};
+    const technologies = [];
+    const categories = [];
+
+    // Detect from Shodan data
+    if (shodan.data) {
+      for (const service of shodan.data) {
+        if (service.product) technologies.push(service.product);
+        if (service.http?.components) {
+          Object.keys(service.http.components).forEach(c => technologies.push(c));
+        }
+      }
+    }
+
+    // Detect from HTTP headers
+    if (headers['server']) technologies.push(headers['server']);
+    if (headers['x-powered-by']) technologies.push(headers['x-powered-by']);
+    if (headers['x-generator']) technologies.push(headers['x-generator']);
+
+    // Categorize based on detected technologies
+    const techLower = technologies.map(t => t.toLowerCase()).join(' ');
+    if (techLower.includes('wordpress') || techLower.includes('wp')) categories.push('CMS', 'Blog');
+    if (techLower.includes('shopify') || techLower.includes('woocommerce')) categories.push('E-commerce');
+    if (techLower.includes('nginx') || techLower.includes('apache') || techLower.includes('cloudflare')) categories.push('Web Server');
+    if (shodan.ports?.includes(25) || shodan.ports?.includes(587)) categories.push('Mail Server');
+    if (shodan.ports?.includes(21)) categories.push('FTP Server');
+
     res.json({
       success: true,
       data: {
         url,
-        categories: data
+        categories: {
+          domain,
+          ip: targetIP || null,
+          detectedTechnologies: [...new Set(technologies)],
+          categories: [...new Set(categories)],
+          ports: shodan.ports || [],
+          os: shodan.os || null,
+          org: shodan.org || null,
+          isp: shodan.isp || null,
+          hostnames: shodan.hostnames || [],
+          httpHeaders: headers,
+        }
       }
     });
   } catch (error) {
@@ -621,27 +785,56 @@ router.post('/domain-availability', async (req, res) => {
 
     const cleanDomain = domain.trim().toLowerCase();
 
-    const apiKey = process.env.DOMAIN_AVAILABILITY_API_KEY;
+    // Use whois CLI to check domain availability (no API key needed)
+    let whoisData = '';
+    let isAvailable = false;
+    try {
+      const { stdout } = await execAsync(`whois ${cleanDomain}`);
+      whoisData = stdout;
 
-    if (!apiKey) {
-      return res.status(500).json({
-        success: false,
-        error: 'Domain availability API key not configured'
-      });
+      // Check for patterns indicating domain is not registered
+      const notFoundPatterns = [
+        /no match/i,
+        /not found/i,
+        /no entries found/i,
+        /no data found/i,
+        /domain not found/i,
+        /status:\s*free/i,
+        /status:\s*available/i,
+        /^%.*no match/im,
+        /this domain name has not been registered/i,
+      ];
+
+      isAvailable = notFoundPatterns.some(p => p.test(whoisData));
+    } catch (execError) {
+      // If whois command fails entirely, domain is likely available or TLD not supported
+      isAvailable = true;
     }
 
-    const response = await fetch(`https://domain-availability.whoisxmlapi.com/api/v2?apiKey=${apiKey}&domainName=${encodeURIComponent(cleanDomain)}`);
+    // Also try DNS resolution as a secondary check
+    let hasDNS = false;
+    try {
+      const { stdout: dnsOut } = await execAsync(`dig +short A ${cleanDomain}`);
+      hasDNS = dnsOut.trim().length > 0;
+    } catch {}
 
-    if (!response.ok) {
-      throw new Error(`Domain availability API returned ${response.status}`);
+    // If WHOIS says not found but DNS resolves, it's probably registered
+    if (isAvailable && hasDNS) {
+      isAvailable = false;
     }
 
-    const data = await response.json();
     res.json({
       success: true,
       data: {
         domain: cleanDomain,
-        availability: data
+        availability: {
+          domainName: cleanDomain,
+          isAvailable,
+          isDomainAvailable: isAvailable,
+          tld: '.' + (cleanDomain.split('.').pop() || ''),
+          hasDNSRecords: hasDNS,
+          checkedAt: new Date().toISOString(),
+        }
       }
     });
   } catch (error) {
@@ -670,27 +863,61 @@ router.post('/domain-research', async (req, res) => {
 
     const cleanDomain = domain.trim().toLowerCase();
 
-    const apiKey = process.env.DOMAIN_RESEARCH_API_KEY;
+    const whoisJsonKey = process.env.WHOISJSON_API_KEY;
 
-    if (!apiKey) {
-      return res.status(500).json({
-        success: false,
-        error: 'Domain research API key not configured'
-      });
-    }
+    // Gather data from multiple sources in parallel
+    const results = await Promise.allSettled([
+      // 1. WHOIS data via WhoisJSON API or CLI
+      whoisJsonKey
+        ? fetch(`https://whoisjsonapi.com/v1/${encodeURIComponent(cleanDomain)}`, {
+            headers: { 'Authorization': `Bearer ${whoisJsonKey}` }
+          }).then(r => r.ok ? r.json() : null).catch(() => null)
+        : execAsync(`whois ${cleanDomain}`).then(r => r.stdout).catch(() => ''),
 
-    const response = await fetch(`https://domain-research.whoisxmlapi.com/api/v2?apiKey=${apiKey}&domainName=${encodeURIComponent(cleanDomain)}`);
+      // 2. DNS records (multiple types)
+      execAsync(`dig ANY ${cleanDomain} +noall +answer`).then(r => r.stdout).catch(() => ''),
 
-    if (!response.ok) {
-      throw new Error(`Domain research API returned ${response.status}`);
-    }
+      // 3. MX records
+      execAsync(`dig MX ${cleanDomain} +short`).then(r => r.stdout).catch(() => ''),
 
-    const data = await response.json();
+      // 4. NS records
+      execAsync(`dig NS ${cleanDomain} +short`).then(r => r.stdout).catch(() => ''),
+
+      // 5. TXT records
+      execAsync(`dig TXT ${cleanDomain} +short`).then(r => r.stdout).catch(() => ''),
+
+      // 6. A records
+      execAsync(`dig A ${cleanDomain} +short`).then(r => r.stdout).catch(() => ''),
+
+      // 7. SSL cert info
+      execAsync(`echo | openssl s_client -connect ${cleanDomain}:443 -servername ${cleanDomain} 2>/dev/null | openssl x509 -noout -dates -subject -issuer 2>/dev/null`).then(r => r.stdout).catch(() => ''),
+    ]);
+
+    const whoisData = results[0].status === 'fulfilled' ? results[0].value : null;
+    const dnsAll = results[1].status === 'fulfilled' ? results[1].value : '';
+    const mxRecords = results[2].status === 'fulfilled' ? results[2].value : '';
+    const nsRecords = results[3].status === 'fulfilled' ? results[3].value : '';
+    const txtRecords = results[4].status === 'fulfilled' ? results[4].value : '';
+    const aRecords = results[5].status === 'fulfilled' ? results[5].value : '';
+    const sslInfo = results[6].status === 'fulfilled' ? results[6].value : '';
+
     res.json({
       success: true,
       data: {
         domain: cleanDomain,
-        research: data
+        research: {
+          whois: whoisData || 'No WHOIS data available',
+          dns: {
+            allRecords: dnsAll.trim(),
+            a: aRecords.trim().split('\n').filter(Boolean),
+            mx: mxRecords.trim().split('\n').filter(Boolean),
+            ns: nsRecords.trim().split('\n').filter(Boolean),
+            txt: txtRecords.trim().split('\n').filter(Boolean),
+          },
+          ssl: sslInfo.trim() || 'No SSL certificate detected',
+          tld: '.' + (cleanDomain.split('.').pop() || ''),
+          checkedAt: new Date().toISOString(),
+        }
       }
     });
   } catch (error) {
@@ -753,27 +980,56 @@ router.post('/ip-netblocks', async (req, res) => {
       });
     }
 
-    const apiKey = process.env.IP_NETBLOCKS_API_KEY;
-
-    if (!apiKey) {
+    // Use whois CLI to get netblock information (no API key needed)
+    let whoisRaw = '';
+    try {
+      const { stdout } = await execAsync(`whois ${ip}`);
+      whoisRaw = stdout;
+    } catch (execError) {
       return res.status(500).json({
         success: false,
-        error: 'IP Netblocks API key not configured'
+        error: 'Failed to query WHOIS for IP netblock information'
       });
     }
 
-    const response = await fetch(`https://ip-netblocks.whoisxmlapi.com/api/v2?apiKey=${apiKey}&ip=${encodeURIComponent(ip)}`);
+    // Parse netblock-related fields from WHOIS output
+    const parseField = (raw, patterns) => {
+      for (const p of patterns) {
+        const match = raw.match(p);
+        if (match) return match[1].trim();
+      }
+      return '';
+    };
 
-    if (!response.ok) {
-      throw new Error(`IP Netblocks API returned ${response.status}`);
-    }
+    const netRange = parseField(whoisRaw, [/NetRange:\s*(.+)/i, /inetnum:\s*(.+)/i]);
+    const cidr = parseField(whoisRaw, [/CIDR:\s*(.+)/i]);
+    const netName = parseField(whoisRaw, [/NetName:\s*(.+)/i, /netname:\s*(.+)/i]);
+    const orgName = parseField(whoisRaw, [/OrgName:\s*(.+)/i, /org-name:\s*(.+)/i, /Organization:\s*(.+)/i]);
+    const orgId = parseField(whoisRaw, [/OrgId:\s*(.+)/i]);
+    const country = parseField(whoisRaw, [/Country:\s*(.+)/i]);
+    const regDate = parseField(whoisRaw, [/RegDate:\s*(.+)/i, /created:\s*(.+)/i]);
+    const updated = parseField(whoisRaw, [/Updated:\s*(.+)/i, /last-modified:\s*(.+)/i]);
+    const originAS = parseField(whoisRaw, [/OriginAS:\s*(.+)/i, /origin:\s*(.+)/i]);
+    const abuseEmail = parseField(whoisRaw, [/OrgAbuseEmail:\s*(.+)/i, /abuse-mailbox:\s*(.+)/i]);
 
-    const data = await response.json();
     res.json({
       success: true,
       data: {
         ip,
-        netblocks: data
+        netblocks: {
+          ip,
+          netRange: netRange || 'Unknown',
+          cidr: cidr || 'Unknown',
+          netName: netName || 'Unknown',
+          organization: orgName || 'Unknown',
+          orgId: orgId || '',
+          country: country || 'Unknown',
+          registrationDate: regDate || '',
+          lastUpdated: updated || '',
+          asn: originAS || '',
+          abuseContact: abuseEmail || '',
+          raw: whoisRaw,
+        }
       }
     });
   } catch (error) {
@@ -909,14 +1165,23 @@ router.post('/domain-reputation/scan', async (req, res) => {
       .replace(/\/$/, '')
       .split('/')[0];
 
-    const apiKey = process.env.WHOIS_API_KEY;
+    const abuseKey = process.env.ABUSEIPDB_API_KEY;
+
+    // Resolve domain to IP for AbuseIPDB check
+    let targetIP = '';
+    try {
+      const { stdout: ipOut } = await execAsync(`dig +short A ${cleanDomain} | head -1`);
+      targetIP = ipOut.trim();
+    } catch {}
 
     // Gather data from multiple sources in parallel
     const results = await Promise.allSettled([
-      // 1. Domain reputation API
-      apiKey ? fetch(`https://api.apilayer.com/domain_reputation/${encodeURIComponent(cleanDomain)}`, {
-        headers: { 'apikey': apiKey }
-      }).then(r => r.json()) : Promise.resolve(null),
+      // 1. AbuseIPDB reputation check (replaces apilayer domain_reputation)
+      (abuseKey && targetIP && /^(\d{1,3}\.){3}\d{1,3}$/.test(targetIP))
+        ? fetch(`https://api.abuseipdb.com/api/v2/check?ipAddress=${encodeURIComponent(targetIP)}&maxAgeInDays=90&verbose`, {
+            headers: { 'Key': abuseKey, 'Accept': 'application/json' }
+          }).then(r => r.ok ? r.json() : null).catch(() => null)
+        : Promise.resolve(null),
 
       // 2. WHOIS data for technical analysis
       execAsync(`whois ${cleanDomain}`).then(r => r.stdout).catch(() => ''),
@@ -1008,27 +1273,30 @@ router.post('/domain-reputation/scan', async (req, res) => {
       lastChecked: new Date().toISOString(),
     });
 
-    // Reputation from external API
+    // Reputation from AbuseIPDB
     let trustScore = 50;
-    if (reputationData && typeof reputationData === 'object') {
-      // apilayer returns reputation_score or similar
-      const apiScore = reputationData.reputation_score ?? reputationData.score ?? null;
-      if (apiScore !== null) {
-        trustScore = Math.round(Number(apiScore));
-      }
+    if (reputationData && reputationData.data) {
+      const abuse = reputationData.data;
+      // AbuseIPDB abuseConfidenceScore: 0 = clean, 100 = malicious
+      // Convert to trust score: high abuse = low trust
+      const abuseScore = abuse.abuseConfidenceScore ?? 0;
+      trustScore = Math.max(0, 100 - abuseScore);
 
-      // Check for blacklist entries
-      if (reputationData.blacklists) {
-        for (const bl of (Array.isArray(reputationData.blacklists) ? reputationData.blacklists : [])) {
-          blacklists.push({
-            source: bl.source || 'Unknown',
-            name: bl.name || bl.source || 'Unknown',
-            listed: bl.listed || false,
-            category: bl.category || 'general',
-            reason: bl.reason || '',
-            lastChecked: new Date().toISOString(),
-          });
-        }
+      if (abuse.totalReports > 0) {
+        threats.push({
+          type: 'abuse',
+          severity: abuseScore > 50 ? 'high' : abuseScore > 20 ? 'medium' : 'low',
+          confidence: abuseScore,
+          description: `${abuse.totalReports} abuse reports from ${abuse.numDistinctUsers || 0} distinct users`,
+          source: 'AbuseIPDB',
+          detectedAt: abuse.lastReportedAt || new Date().toISOString(),
+          indicators: [
+            `Abuse confidence: ${abuseScore}%`,
+            abuse.isTor ? 'Known Tor exit node' : '',
+            abuse.usageType || '',
+          ].filter(Boolean),
+          mitigations: ['Review IP reputation', 'Consider blocking if score is high'],
+        });
       }
     }
 
@@ -1286,16 +1554,18 @@ router.post('/whois-lookup/domain', async (req, res) => {
       const { stdout } = await execAsync(`whois ${cleanDomain}`);
       whoisRaw = stdout;
     } catch (execError) {
-      // Fallback to API
-      const whoisApiKey = process.env.WHOIS_API_KEY;
-      if (whoisApiKey) {
-        const response = await fetch(`https://api.apilayer.com/whois/query?domain=${encodeURIComponent(cleanDomain)}`, {
-          headers: { 'apikey': whoisApiKey }
-        });
-        if (response.ok) {
-          const data = await response.json();
-          whoisRaw = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
-        }
+      // Fallback to WhoisJSON API
+      const whoisJsonKey = process.env.WHOISJSON_API_KEY;
+      if (whoisJsonKey) {
+        try {
+          const response = await fetch(`https://whoisjsonapi.com/v1/${encodeURIComponent(cleanDomain)}`, {
+            headers: { 'Authorization': `Bearer ${whoisJsonKey}` }
+          });
+          if (response.ok) {
+            const data = await response.json();
+            whoisRaw = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+          }
+        } catch {}
       }
     }
 
