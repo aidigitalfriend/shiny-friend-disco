@@ -12,14 +12,14 @@ const CloudPanel: React.FC<Props> = ({ onClose, onRunTool }) => {
   const runTool = (tool: string, desc: string) => onRunTool?.(`Use the ${tool} tool: ${desc}`);
 
   return (
-    <div className="flex flex-col h-full bg-slate-100 dark:bg-slate-900 text-white">
+    <div className="flex flex-col h-full bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white">
       <div className="flex items-center justify-between px-4 py-3 border-b border-slate-300 dark:border-slate-700">
         <h2 className="text-sm font-semibold flex items-center gap-2">☁️ Cloud Control</h2>
-        <button onClick={onClose} className="text-slate-500 dark:text-slate-400 hover:text-white text-lg">&times;</button>
+        <button onClick={onClose} className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-lg">&times;</button>
       </div>
       <div className="flex border-b border-slate-300 dark:border-slate-700">
         {([['deploy', '🚀'], ['scale', '📊'], ['logs', '📝'], ['cost', '💰']] as const).map(([tab, icon]) => (
-          <button key={tab} onClick={() => setActiveTab(tab as any)} className={`flex-1 py-2 text-xs font-medium ${activeTab === tab ? 'text-sky-400 border-b-2 border-sky-400' : 'text-slate-500 dark:text-slate-400 hover:text-white'}`}>
+          <button key={tab} onClick={() => setActiveTab(tab as any)} className={`flex-1 py-2 text-xs font-medium ${activeTab === tab ? 'text-sky-400 border-b-2 border-sky-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}>
             {icon}
           </button>
         ))}

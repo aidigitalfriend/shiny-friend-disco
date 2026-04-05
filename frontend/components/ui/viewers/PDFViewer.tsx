@@ -365,7 +365,7 @@ export default function PDFViewer({
       
       {/* Mobile page indicator */}
       {showPageNumbers && !showToolbar && (
-        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 px-3 py-1 bg-black/50 rounded-full text-white text-sm">
+        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 px-3 py-1 bg-slate-400 dark:bg-black/50 rounded-full text-slate-900 dark:text-white text-sm">
           {pageNumber} / {numPages}
         </div>
       )}
@@ -428,11 +428,11 @@ export function PDFThumbnail({
       
       {/* Hover overlay */}
       <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-        <ArrowsPointingOutIcon className="w-8 h-8 text-white" />
+        <ArrowsPointingOutIcon className="w-8 h-8 text-slate-900 dark:text-white" />
       </div>
       
       {/* PDF badge */}
-      <div className="absolute top-2 right-2 px-1.5 py-0.5 text-xs font-medium bg-red-500 text-white rounded">
+      <div className="absolute top-2 right-2 px-1.5 py-0.5 text-xs font-medium bg-red-500 text-slate-900 dark:text-white rounded">
         PDF
       </div>
     </div>

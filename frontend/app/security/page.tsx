@@ -120,10 +120,10 @@ export default function Security() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section - matching tools page style */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
-            <Shield className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
+            <Shield className="w-8 h-8 text-slate-900 dark:text-white" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Security & Compliance</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -161,7 +161,7 @@ export default function Security() {
         <div className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
-              <Shield className="w-5 h-5 text-white" />
+              <Shield className="w-5 h-5 text-slate-900 dark:text-white" />
             </div>
             <h2 className="text-2xl font-bold text-neural-800">Security Features</h2>
             <span className="px-3 py-1 bg-blue-100 text-blue-700 text-sm font-medium rounded-full">
@@ -172,7 +172,7 @@ export default function Security() {
             {securityFeatures.map((feature, index) => (
               <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                  <feature.icon className="w-6 h-6 text-white" />
+                  <feature.icon className="w-6 h-6 text-slate-900 dark:text-white" />
                 </div>
                 <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
                   {feature.title}
@@ -197,7 +197,7 @@ export default function Security() {
         <div className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
-              <FileCheck className="w-5 h-5 text-white" />
+              <FileCheck className="w-5 h-5 text-slate-900 dark:text-white" />
             </div>
             <h2 className="text-2xl font-bold text-neural-800">Compliance Standards</h2>
             <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-sm font-medium rounded-full">
@@ -233,7 +233,7 @@ export default function Security() {
         <div className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-              <Key className="w-5 h-5 text-white" />
+              <Key className="w-5 h-5 text-slate-900 dark:text-white" />
             </div>
             <h2 className="text-2xl font-bold text-neural-800">Security Best Practices</h2>
             <span className="px-3 py-1 bg-purple-100 text-purple-700 text-sm font-medium rounded-full">
@@ -244,7 +244,7 @@ export default function Security() {
             {bestPractices.map((practice, index) => (
               <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${practice.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                  <practice.icon className="w-6 h-6 text-white" />
+                  <practice.icon className="w-6 h-6 text-slate-900 dark:text-white" />
                 </div>
                 <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
                   {practice.title}
@@ -261,7 +261,7 @@ export default function Security() {
         <div className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-white" />
+              <AlertTriangle className="w-5 h-5 text-slate-900 dark:text-white" />
             </div>
             <h2 className="text-2xl font-bold text-neural-800">Security FAQ</h2>
           </div>
@@ -302,12 +302,12 @@ export default function Security() {
 
         {/* Report Security Issue CTA */}
         <div className="max-w-4xl mx-auto mt-16 mb-16">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Report a Security Issue</h2>
             <p className="text-lg opacity-90 mb-4">
               If you discover a security vulnerability, please report it responsibly to our security team.
             </p>
-            <div className="bg-white/10 rounded-xl p-6 backdrop-blur-sm inline-block mb-6">
+            <div className="bg-slate-200 dark:bg-white/10 rounded-xl p-6 backdrop-blur-sm inline-block mb-6">
               <p className="text-sm mb-2 opacity-80">Security Email</p>
               <a href="mailto:security@onelastai.co" className="text-xl font-semibold hover:underline">
                 security@onelastai.co
@@ -321,7 +321,7 @@ export default function Security() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-neural-900 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-neural-900 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
             <p className="text-lg text-neural-300 mb-8">
               Your security is guaranteed. Start using our AI platform with confidence today.

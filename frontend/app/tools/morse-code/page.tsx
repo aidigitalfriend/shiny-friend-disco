@@ -176,16 +176,16 @@ export default function MorseCodePage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Radio className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Radio className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Morse Code <span className="text-blue-100">Translator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Morse Code <span className="text-blue-100">Translator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Encode, decode & play Morse code with adjustable speed and frequency</p>
           </div>
         </div>
@@ -197,11 +197,11 @@ export default function MorseCodePage() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
             <div className="flex flex-wrap gap-3 items-center">
               <div className="flex gap-2">
-                <button onClick={() => setMode('encode')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${mode === 'encode' ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
+                <button onClick={() => setMode('encode')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${mode === 'encode' ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
                   Text → Morse
                 </button>
                 <button onClick={swap} className="p-2 text-gray-500 hover:text-brand-600 rounded-lg hover:bg-gray-100"><ArrowRightLeft className="w-4 h-4" /></button>
-                <button onClick={() => setMode('decode')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${mode === 'decode' ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
+                <button onClick={() => setMode('decode')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${mode === 'decode' ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
                   Morse → Text
                 </button>
               </div>
@@ -249,7 +249,7 @@ export default function MorseCodePage() {
                 <div className="flex items-center gap-3 mb-4">
                   <button
                     onClick={isPlaying ? stopMorse : playMorse}
-                    className={`px-6 py-3 rounded-xl font-medium text-white flex items-center gap-2 transition-colors ${isPlaying ? 'bg-red-500 hover:bg-red-600' : 'bg-green-600 hover:bg-green-700'}`}
+                    className={`px-6 py-3 rounded-xl font-medium text-slate-900 dark:text-white flex items-center gap-2 transition-colors ${isPlaying ? 'bg-red-500 hover:bg-red-600' : 'bg-green-600 hover:bg-green-700'}`}
                   >
                     {isPlaying ? <><VolumeX className="w-5 h-5" />Stop</> : <><Volume2 className="w-5 h-5" />Play Morse Audio</>}
                   </button>

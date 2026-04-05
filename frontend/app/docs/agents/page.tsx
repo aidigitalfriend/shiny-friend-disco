@@ -107,10 +107,10 @@ export default function DocsAgents() {
         </div>
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-            <Link href="/docs" className="inline-flex items-center gap-2 text-blue-200 hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <Link href="/docs" className="inline-flex items-center gap-2 text-blue-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Bot className="w-10 h-10 text-white" /></div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">Agent Documentation</h1>
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Bot className="w-10 h-10 text-slate-900 dark:text-white" /></div>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Agent Documentation</h1>
             </div>
             <p className="text-xl text-blue-100 max-w-3xl mx-auto">
               Comprehensive guides and documentation for working with AI agents
@@ -173,11 +173,11 @@ export default function DocsAgents() {
           <h2 className="text-2xl font-bold text-neural-900 mb-4">Quick Actions</h2>
           <p className="text-neural-600 mb-6">Ready to start building with AI agents?</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="https://onelastai.co/agents" className="inline-flex items-center justify-center gap-2 bg-brand-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-brand-700 transition-colors">
+            <Link href="https://onelastai.co/agents" className="inline-flex items-center justify-center gap-2 bg-brand-600 text-slate-900 dark:text-white px-6 py-3 rounded-xl font-medium hover:bg-brand-700 transition-colors">
               View All Agents
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link href="https://chat.onelastai.co/agents/random" className="inline-flex items-center justify-center gap-2 bg-accent-500 text-white px-6 py-3 rounded-xl font-medium hover:bg-accent-600 transition-colors">
+            <Link href="https://chat.onelastai.co/agents/random" className="inline-flex items-center justify-center gap-2 bg-accent-500 text-slate-900 dark:text-white px-6 py-3 rounded-xl font-medium hover:bg-accent-600 transition-colors">
               Try Random Agent
             </Link>
             <Link href="/support" className="inline-flex items-center justify-center gap-2 bg-gray-100 text-neural-700 px-6 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors">

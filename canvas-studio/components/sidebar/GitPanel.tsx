@@ -49,10 +49,10 @@ interface GitPanelProps {
 
 const statusConfig: Record<FileStatus, { label: string; color: string; bg: string }> = {
   modified: { label: 'M', color: 'text-amber-400', bg: 'bg-amber-500/10' },
-  added: { label: 'A', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+  added: { label: 'A', color: 'text-violet-400', bg: 'bg-violet-500/10' },
   deleted: { label: 'D', color: 'text-red-400', bg: 'bg-red-500/10' },
-  renamed: { label: 'R', color: 'text-blue-400', bg: 'bg-blue-500/10' },
-  untracked: { label: 'U', color: 'text-gray-400', bg: 'bg-gray-500/10' },
+  renamed: { label: 'R', color: 'text-indigo-400', bg: 'bg-indigo-500/10' },
+  untracked: { label: 'U', color: 'text-slate-600 dark:text-slate-400', bg: 'bg-slate-500/10' },
 };
 
 const GitPanel: React.FC<GitPanelProps> = ({
@@ -163,14 +163,14 @@ const GitPanel: React.FC<GitPanelProps> = ({
         exit={{ opacity: 0, height: 0 }}
         className="flex items-center px-3 py-1 hover:bg-white/[0.02] group text-[12px]"
       >
-        <FileText className="w-3.5 h-3.5 mr-2 text-gray-500 shrink-0" />
+        <FileText className="w-3.5 h-3.5 mr-2 text-slate-500 shrink-0" />
         <div className="flex-1 truncate">
-          <span className="text-gray-300">{fileName}</span>
-          {dirPath && <span className="text-gray-600 ml-1 text-[10px]">{dirPath}/</span>}
+          <span className="text-slate-700 dark:text-slate-300">{fileName}</span>
+          {dirPath && <span className="text-slate-600 ml-1 text-[10px]">{dirPath}/</span>}
         </div>
 
         {file.additions !== undefined && (
-          <span className="text-emerald-400/60 text-[10px] mr-1">+{file.additions}</span>
+          <span className="text-violet-400/60 text-[10px] mr-1">+{file.additions}</span>
         )}
         {file.deletions !== undefined && (
           <span className="text-red-400/60 text-[10px] mr-1">-{file.deletions}</span>
@@ -189,7 +189,7 @@ const GitPanel: React.FC<GitPanelProps> = ({
                 e.stopPropagation();
                 onSecondaryAction();
               }}
-              className="p-0.5 text-gray-500 hover:text-gray-300 transition-colors"
+              className="p-0.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
             >
               {secondaryIcon}
             </button>
@@ -199,7 +199,7 @@ const GitPanel: React.FC<GitPanelProps> = ({
               e.stopPropagation();
               onAction();
             }}
-            className="p-0.5 text-gray-500 hover:text-gray-300 transition-colors"
+            className="p-0.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
           >
             {actionIcon}
           </button>
@@ -211,15 +211,15 @@ const GitPanel: React.FC<GitPanelProps> = ({
   return (
     <div className={`flex flex-col h-full bg-[#0a0a0c] ${className}`}>
       {/* Branch header */}
-      <div className="px-3 py-2 border-b border-white/[0.06] flex items-center gap-2">
+      <div className="px-3 py-2 border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-2">
         <GitBranch className="w-3.5 h-3.5 text-violet-400" />
-        <span className="text-xs text-gray-300 font-medium">{branch}</span>
+        <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">{branch}</span>
         <div className="flex-1" />
         {loading && <Loader2 className="w-3 h-3 text-violet-400 animate-spin" />}
         <button
           onClick={handlePull}
           disabled={actionLoading === 'pull'}
-          className="p-1 text-gray-500 hover:text-gray-300 transition-colors disabled:opacity-40"
+          className="p-1 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors disabled:opacity-40"
           title="Refresh"
         >
           {actionLoading === 'pull' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
@@ -227,7 +227,7 @@ const GitPanel: React.FC<GitPanelProps> = ({
         <button
           onClick={handlePush}
           disabled={actionLoading === 'push'}
-          className="p-1 text-gray-500 hover:text-gray-300 transition-colors disabled:opacity-40"
+          className="p-1 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors disabled:opacity-40"
           title="Push"
         >
           {actionLoading === 'push' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
@@ -235,13 +235,13 @@ const GitPanel: React.FC<GitPanelProps> = ({
       </div>
 
       {/* View toggle */}
-      <div className="px-2 py-1 border-b border-white/[0.06] flex gap-0.5">
+      <div className="px-2 py-1 border-b border-slate-200 dark:border-white/[0.06] flex gap-0.5">
         {(['changes', 'history'] as const).map((v) => (
           <button
             key={v}
             onClick={() => setView(v)}
             className={`flex-1 px-2 py-1 rounded text-[11px] font-medium capitalize transition-all ${
-              view === v ? 'bg-white/[0.06] text-white' : 'text-gray-500 hover:text-gray-300'
+              view === v ? 'bg-slate-200 dark:bg-white/[0.06] text-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
             {v}
@@ -252,14 +252,14 @@ const GitPanel: React.FC<GitPanelProps> = ({
       {view === 'changes' ? (
         <>
           {/* Commit input */}
-          <div className="px-3 py-2 border-b border-white/[0.06]">
+          <div className="px-3 py-2 border-b border-slate-200 dark:border-white/[0.06]">
             <div className="relative">
               <textarea
                 value={commitMessage}
                 onChange={(e) => setCommitMessage(e.target.value)}
                 placeholder="Commit message..."
                 rows={2}
-                className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2 text-xs text-gray-300 placeholder-gray-600 outline-none resize-none focus:border-violet-500/30 transition-colors"
+                className="w-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] rounded-lg px-3 py-2 text-xs text-slate-700 dark:text-slate-300 placeholder-gray-600 outline-none resize-none focus:border-violet-500/30 transition-colors"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleCommit();
                 }}
@@ -268,7 +268,7 @@ const GitPanel: React.FC<GitPanelProps> = ({
             <button
               onClick={handleCommit}
               disabled={!commitMessage.trim() || staged.length === 0 || actionLoading === 'commit'}
-              className="mt-1.5 w-full py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-cyan-500 text-white disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-90 transition-all"
+              className="mt-1.5 w-full py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-90 transition-all"
             >
               {actionLoading === 'commit' ? <Loader2 className="w-3 h-3 inline mr-1 -mt-px animate-spin" /> : <Check className="w-3 h-3 inline mr-1 -mt-px" />}
               Commit ({staged.length} file{staged.length !== 1 ? 's' : ''})
@@ -280,7 +280,7 @@ const GitPanel: React.FC<GitPanelProps> = ({
             <div>
               <button
                 onClick={() => setShowStaged(!showStaged)}
-                className="w-full flex items-center px-3 py-1.5 text-[11px] font-medium text-gray-400 hover:text-gray-200 transition-colors"
+                className="w-full flex items-center px-3 py-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
               >
                 {showStaged ? (
                   <ChevronDown className="w-3 h-3 mr-1" />
@@ -288,7 +288,7 @@ const GitPanel: React.FC<GitPanelProps> = ({
                   <ChevronRight className="w-3 h-3 mr-1" />
                 )}
                 Staged Changes
-                <span className="ml-1.5 px-1.5 py-0 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px]">
+                <span className="ml-1.5 px-1.5 py-0 rounded-full bg-violet-500/10 text-violet-400 text-[10px]">
                   {staged.length}
                 </span>
                 <div className="flex-1" />
@@ -298,7 +298,7 @@ const GitPanel: React.FC<GitPanelProps> = ({
                       e.stopPropagation();
                       onUnstageAll();
                     }}
-                    className="p-0.5 hover:text-gray-200"
+                    className="p-0.5 hover:text-slate-800 dark:hover:text-slate-200"
                     title="Unstage all"
                   >
                     <Minus className="w-3 h-3" />
@@ -322,7 +322,7 @@ const GitPanel: React.FC<GitPanelProps> = ({
             <div>
               <button
                 onClick={() => setShowChanges(!showChanges)}
-                className="w-full flex items-center px-3 py-1.5 text-[11px] font-medium text-gray-400 hover:text-gray-200 transition-colors"
+                className="w-full flex items-center px-3 py-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
               >
                 {showChanges ? (
                   <ChevronDown className="w-3 h-3 mr-1" />
@@ -342,7 +342,7 @@ const GitPanel: React.FC<GitPanelProps> = ({
                           e.stopPropagation();
                           onStageAll();
                         }}
-                        className="p-0.5 hover:text-gray-200"
+                        className="p-0.5 hover:text-slate-800 dark:hover:text-slate-200"
                         title="Stage all"
                       >
                         <Plus className="w-3 h-3" />
@@ -371,7 +371,7 @@ const GitPanel: React.FC<GitPanelProps> = ({
         /* History view */
         <div className="flex-1 overflow-y-auto">
           {commits.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-gray-600 gap-2">
+            <div className="flex flex-col items-center justify-center h-full text-slate-600 gap-2">
               <GitCommit className="w-6 h-6 opacity-40" />
               <span className="text-xs">No commits yet</span>
             </div>
@@ -386,21 +386,21 @@ const GitPanel: React.FC<GitPanelProps> = ({
               >
                 <div className="flex flex-col items-center mr-3 mt-0.5">
                   <div className="w-2 h-2 rounded-full bg-violet-500 ring-2 ring-violet-500/20" />
-                  {i < commits.length - 1 && <div className="w-px flex-1 bg-white/[0.06] mt-1" />}
+                  {i < commits.length - 1 && <div className="w-px flex-1 bg-slate-200 dark:bg-white/[0.06] mt-1" />}
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-gray-300 truncate">{commit.message}</p>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 truncate">{commit.message}</p>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-[10px] text-gray-600">{commit.author}</span>
-                    <span className="text-[10px] text-gray-600 flex items-center gap-0.5">
+                    <span className="text-[10px] text-slate-600">{commit.author}</span>
+                    <span className="text-[10px] text-slate-600 flex items-center gap-0.5">
                       <Clock className="w-2.5 h-2.5" />
                       {commit.date}
                     </span>
                   </div>
                 </div>
 
-                <span className="text-[10px] text-gray-600 font-mono opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="text-[10px] text-slate-600 font-mono opacity-0 group-hover:opacity-100 transition-opacity">
                   {commit.hash.slice(0, 7)}
                 </span>
               </motion.div>

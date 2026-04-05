@@ -1668,14 +1668,14 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className={`flex flex-col h-screen ${isDarkMode ? 'bg-[#0a0a0a] text-slate-700 dark:text-slate-300 matrix-bg' : 'bg-gray-100 text-gray-800'}`}>
+    <div className={`flex flex-col h-screen ${isDarkMode ? 'bg-white dark:bg-[#0a0a0a] text-slate-700 dark:text-slate-300 matrix-bg' : 'bg-gray-100 text-gray-800'}`}>
       {/* Activation Overlay */}
       <Overlay active={isOverlayActive} onActivate={() => setIsOverlayActive(false)} />
 
       {/* Main Content Area - subtract footer height (32px) */}
       <div className={`flex flex-1 overflow-hidden transition-opacity duration-300 ${isOverlayActive ? 'opacity-0' : 'opacity-100'}`} style={{ height: 'calc(100vh - 32px)', marginBottom: '32px' }}>
         {/* 1. Left Vertical Nav Bar - Neural Style */}
-        <nav className={`w-16 ${isDarkMode ? 'bg-[#111]/95 border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} backdrop-blur-md flex flex-col items-center shrink-0 z-[60] border-r relative`}>
+        <nav className={`w-16 ${isDarkMode ? 'bg-white dark:bg-[#111]/95 border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} backdrop-blur-md flex flex-col items-center shrink-0 z-[60] border-r relative`}>
 
 
           {/* Logo + Analytics Button */}
@@ -1688,7 +1688,7 @@ const App: React.FC = () => {
                 onError={(e) => {
                   // Fallback to text logo if image fails
                   (e.target as HTMLImageElement).style.display = 'none';
-                  (e.target as HTMLImageElement).parentElement!.innerHTML = '<div class="w-full h-full bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-white font-bold text-lg">O</div>';
+                  (e.target as HTMLImageElement).parentElement!.innerHTML = '<div class="w-full h-full bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-slate-900 dark:text-white font-bold text-lg">O</div>';
                 }}
               />
             </div>
@@ -1850,7 +1850,7 @@ const App: React.FC = () => {
               </button>
 
               {/* Open in New Tab */}
-              <button onClick={openInNewTab} className="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-white hover:bg-white/5 transition-all w-full flex justify-center" title="Open in New Tab">
+              <button onClick={openInNewTab} className="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all w-full flex justify-center" title="Open in New Tab">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
@@ -2104,7 +2104,7 @@ const App: React.FC = () => {
               </button>
 
               {/* Dark/Light Mode */}
-              <button onClick={() => setIsDarkMode(!isDarkMode)} className="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-white hover:bg-white/5 transition-all w-full flex justify-center" title={isDarkMode ? 'Light Mode' : 'Dark Mode'}>
+              <button onClick={() => setIsDarkMode(!isDarkMode)} className="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all w-full flex justify-center" title={isDarkMode ? 'Light Mode' : 'Dark Mode'}>
                 {isDarkMode ? (
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -2134,7 +2134,7 @@ const App: React.FC = () => {
         </nav>
 
         {/* 2. Main Content Area - Neural Style */}
-        <div className={`flex-1 flex flex-col relative overflow-hidden ${isDarkMode ? 'bg-[#0a0a0a]' : 'bg-gray-50'}`} style={{ minHeight: 0 }}>
+        <div className={`flex-1 flex flex-col relative overflow-hidden ${isDarkMode ? 'bg-white dark:bg-[#0a0a0a]' : 'bg-gray-50'}`} style={{ minHeight: 0 }}>
           {/* Workspace Content (Preview/Code) - Full Height */}
           <main className="flex-1 relative flex" style={{ minHeight: 0 }}>
             {!isFullscreenPanel && (
@@ -2185,7 +2185,7 @@ const App: React.FC = () => {
               {/* Device Frame Preview */}
               <div className="h-full w-full flex items-center justify-center p-4" style={{ minHeight: 0 }}>
                 <div
-                  className={`${isDarkMode ? 'bg-[#0d0d0d] border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} rounded-lg shadow-2xl overflow-hidden transition-all duration-300 border flex flex-col ${deviceMode === 'desktop' ? 'w-full h-full' : ''}`}
+                  className={`${isDarkMode ? 'bg-slate-50 dark:bg-[#0d0d0d] border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} rounded-lg shadow-2xl overflow-hidden transition-all duration-300 border flex flex-col ${deviceMode === 'desktop' ? 'w-full h-full' : ''}`}
                   style={deviceMode !== 'desktop' ? { width: DEVICE_SIZES[deviceMode].width, height: DEVICE_SIZES[deviceMode].height } : { height: '100%', width: '100%' }}
                 >
                   {/* Preview Mode Toggle */}
@@ -2286,14 +2286,14 @@ const App: React.FC = () => {
 
             {/* 3. Right Toggleable Panels (Drawer-style) - Neural Style */}
             <div
-              className={`h-full max-h-full ${isDarkMode ? 'bg-[#111]/95 border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} backdrop-blur-md border-l transition-all duration-300 ease-in-out flex shrink-0 shadow-2xl ${!activePanel ? 'w-0 border-l-0 opacity-0' : isFullscreenPanel ? 'flex-1' : 'w-80'
+              className={`h-full max-h-full ${isDarkMode ? 'bg-white dark:bg-[#111]/95 border-slate-200 dark:border-slate-800/50' : 'bg-white border-gray-200'} backdrop-blur-md border-l transition-all duration-300 ease-in-out flex shrink-0 shadow-2xl ${!activePanel ? 'w-0 border-l-0 opacity-0' : isFullscreenPanel ? 'flex-1' : 'w-80'
                 }`}
               style={{ height: '100%', maxHeight: '100%' }}
             >
               <div className={`${isFullscreenPanel ? 'w-full' : 'w-80'} flex flex-col`} style={{ height: '100%', maxHeight: '100%', overflow: 'hidden', paddingBottom: '0' }}>
                 {/* Plan gate — redirect to central pricing page */}
                 {!hasPlan ? (
-                  <div className="h-full flex flex-col items-center justify-center px-6 py-8 text-center bg-[#111]/98 backdrop-blur-xl">
+                  <div className="h-full flex flex-col items-center justify-center px-6 py-8 text-center bg-white dark:bg-[#111]/98 backdrop-blur-xl">
                     <div className="relative mb-6">
                       <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-indigo-500/30 flex items-center justify-center shadow-lg shadow-cyan-500/10">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -2301,7 +2301,7 @@ const App: React.FC = () => {
                         </svg>
                       </div>
                     </div>
-                    <h3 className="text-lg font-bold text-white mb-2">Subscription Required</h3>
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Subscription Required</h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed max-w-[240px]">
                       You need an active AI Canvas Pro plan to access premium features.
                     </p>
@@ -2310,14 +2310,14 @@ const App: React.FC = () => {
                         onClick={() => {
                           window.location.href = `https://onelastai.co/auth/login?redirect=${encodeURIComponent(window.location.href)}`;
                         }}
-                        className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm"
+                        className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-900 dark:text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm"
                       >
                         Sign In to Continue
                       </button>
                     ) : (
                       <a
                         href="https://onelastai.co/overview/canvas-pricing"
-                        className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm text-center inline-block"
+                        className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-900 dark:text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm text-center inline-block"
                       >
                         View Plans & Subscribe
                       </a>
@@ -2326,7 +2326,7 @@ const App: React.FC = () => {
                 ) : (
                 <>
                 {activePanel === 'workspace' && (
-                  <div className={`h-full flex flex-col ${isDarkMode ? 'bg-[#111]/95' : 'bg-white'}`}>
+                  <div className={`h-full flex flex-col ${isDarkMode ? 'bg-white dark:bg-[#111]/95' : 'bg-white'}`}>
                     {/* Fixed Header */}
                     <div className={`px-6 py-4 flex items-center justify-between`}>
                       <h3 className={`text-xs font-bold ${isDarkMode ? 'text-cyan-500/80' : 'text-cyan-600'} uppercase tracking-widest`}>
@@ -2367,7 +2367,7 @@ const App: React.FC = () => {
                         <button
                           onClick={() => handleAgentMessage(prompt)}
                           disabled={genState.isGenerating || !prompt.trim()}
-                          className="w-full mt-3 py-3 bg-gradient-to-r from-cyan-600 to-emerald-600 text-white text-xs font-bold rounded-lg hover:from-cyan-500 hover:to-emerald-500 disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-500 flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-900/30 uppercase tracking-widest"
+                          className="w-full mt-3 py-3 bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white text-xs font-bold rounded-lg hover:from-cyan-500 hover:to-emerald-500 disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-500 flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-900/30 uppercase tracking-widest"
                         >
                           {genState.isGenerating ? 'THINKING...' : 'SEND'}
                         </button>
@@ -2433,7 +2433,7 @@ const App: React.FC = () => {
                 )}
 
                 {activePanel === 'assistant' && (
-                  <div className="h-full flex flex-col bg-[#111]/95">
+                  <div className="h-full flex flex-col bg-white dark:bg-[#111]/95">
                     <div className="flex-1 min-h-0 overflow-hidden">
                       <ChatBox
                         messages={conversationHistory}
@@ -2495,7 +2495,7 @@ const App: React.FC = () => {
 
                 {/* Files Panel */}
                 {activePanel === 'files' && (
-                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#111]/95">
+                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
                     {/* Fixed Header */}
                     <div className="p-4 pb-3 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between shrink-0">
                       <h3 className="text-xs font-bold text-cyan-500/80 uppercase tracking-widest">
@@ -2632,7 +2632,7 @@ const App: React.FC = () => {
                             <p className="text-[10px] text-gray-600 mb-4">Choose a template to get started</p>
                             <button
                               onClick={() => setActivePanel('templates')}
-                              className="px-4 py-2 text-[10px] font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-white rounded-lg hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] transition-all uppercase tracking-wider"
+                              className="px-4 py-2 text-[10px] font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white rounded-lg hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] transition-all uppercase tracking-wider"
                             >
                               Browse Templates
                             </button>
@@ -2668,7 +2668,7 @@ const App: React.FC = () => {
 
                 {/* Tools Panel */}
                 {activePanel === 'tools' && (
-                  <div className="h-full flex flex-col bg-[#111]/95">
+                  <div className="h-full flex flex-col bg-white dark:bg-[#111]/95">
                     {/* Fixed Header */}
                     <div className="px-6 py-4 flex items-center justify-between">
                       <h3 className="text-sm font-bold text-cyan-500/80 uppercase tracking-widest">
@@ -2729,7 +2729,7 @@ const App: React.FC = () => {
                               <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
                               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">SSE Streaming</span>
                             </div>
-                            <div className="w-5 h-5 rounded flex items-center justify-center bg-cyan-600 text-white shadow-[0_0_8px_rgba(34,211,238,0.3)]">
+                            <div className="w-5 h-5 rounded flex items-center justify-center bg-cyan-600 text-slate-900 dark:text-white shadow-[0_0_8px_rgba(34,211,238,0.3)]">
                               <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                               </svg>
@@ -2743,7 +2743,7 @@ const App: React.FC = () => {
 
                 {/* Settings Panel - Now just for additional settings */}
                 {activePanel === 'settings' && (
-                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#111]/95">
+                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
                     {/* Fixed Header */}
                     <div className="p-6 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between shrink-0">
                       <h3 className="text-sm font-bold text-cyan-500/80 uppercase tracking-widest">
@@ -2865,7 +2865,7 @@ const App: React.FC = () => {
                         <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-3 uppercase tracking-wider">API Configuration</p>
                         <button
                           onClick={() => setActivePanel('credentials')}
-                          className="w-full py-2 text-xs font-bold bg-gradient-to-r from-violet-600 to-cyan-600 text-white rounded-lg hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all uppercase tracking-wider"
+                          className="w-full py-2 text-xs font-bold bg-gradient-to-r from-violet-600 to-cyan-600 text-slate-900 dark:text-white rounded-lg hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transition-all uppercase tracking-wider"
                         >
                           Manage Deploy Tokens
                         </button>
@@ -2876,7 +2876,7 @@ const App: React.FC = () => {
 
                 {/* History Panel */}
                 {activePanel === 'history' && (
-                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#111]/95">
+                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
                     {/* Fixed Header */}
                     <div className="p-6 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between shrink-0">
                       <h3 className="text-sm font-bold text-cyan-500/80 uppercase tracking-widest">
@@ -3013,7 +3013,7 @@ const App: React.FC = () => {
 
                 {/* Code Templates Panel */}
                 {activePanel === 'templates' && (
-                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#111]/95" style={{ height: '100%' }}>
+                  <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95" style={{ height: '100%' }}>
                     {/* Fixed Header with Search */}
                     <div className="p-3 border-b border-slate-200 dark:border-slate-800/50 shrink-0">
                       <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-lg">
@@ -3027,7 +3027,7 @@ const App: React.FC = () => {
 
                       {/* Category Tabs */}
                       <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
-                        <button className="px-3 py-1.5 text-[10px] font-bold bg-slate-200 dark:bg-slate-700/50 text-white rounded-md whitespace-nowrap">All</button>
+                        <button className="px-3 py-1.5 text-[10px] font-bold bg-slate-200 dark:bg-slate-700/50 text-slate-900 dark:text-white rounded-md whitespace-nowrap">All</button>
                         <button className="px-3 py-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:bg-slate-800/50 rounded-md whitespace-nowrap flex items-center gap-1">
                           <span>🚀</span> Landing Pages
                         </button>
@@ -3051,7 +3051,7 @@ const App: React.FC = () => {
                                 <div className="flex items-start gap-3 mb-3">
                                   <span className="text-3xl">{template.icon}</span>
                                   <div className="flex-1 min-w-0">
-                                    <h4 className="text-sm font-bold text-white">{template.name}</h4>
+                                    <h4 className="text-sm font-bold text-slate-900 dark:text-white">{template.name}</h4>
                                     <p className="text-[10px] text-gray-500 mt-0.5">{template.description}</p>
                                   </div>
                                 </div>
@@ -3095,7 +3095,7 @@ const App: React.FC = () => {
                                       // Route through agent — backend defines tools, model chooses, backend executes
                                       handleTemplateClick(`Build a ${template.name} (${template.language}) — ${template.description}`);
                                     }}
-                                    className="flex-1 py-2 text-[10px] font-bold text-white bg-slate-200 dark:bg-slate-700/50 hover:bg-gray-600/50 rounded-lg transition-all uppercase tracking-wider"
+                                    className="flex-1 py-2 text-[10px] font-bold text-slate-900 dark:text-white bg-slate-200 dark:bg-slate-700/50 hover:bg-gray-600/50 rounded-lg transition-all uppercase tracking-wider"
                                   >
                                     Use
                                   </button>
@@ -3264,7 +3264,7 @@ const App: React.FC = () => {
                                 <div className="flex items-center gap-2">
                                   <span className="text-xl">{selectedTemplate.icon}</span>
                                   <div>
-                                    <p className="text-xs font-bold text-white">{selectedTemplate.name}</p>
+                                    <p className="text-xs font-bold text-slate-900 dark:text-white">{selectedTemplate.name}</p>
                                     <p className="text-[9px] text-gray-500">{selectedTemplate.description}</p>
                                   </div>
                                 </div>
@@ -3308,7 +3308,7 @@ const App: React.FC = () => {
                                     setViewMode(ViewMode.CODE);
                                     setTemplatePreviewMode('list');
                                   }}
-                                  className="px-4 py-2 text-[10px] font-bold bg-gray-600 hover:bg-gray-500 text-white rounded-lg transition-all uppercase tracking-wider"
+                                  className="px-4 py-2 text-[10px] font-bold bg-gray-600 hover:bg-gray-500 text-slate-900 dark:text-white rounded-lg transition-all uppercase tracking-wider"
                                 >
                                   Use
                                 </button>
@@ -3525,7 +3525,7 @@ const App: React.FC = () => {
       </div>
 
       {genState.error && (
-        <div className="fixed bottom-6 right-6 z-[100] max-w-sm p-4 bg-[#111] border border-red-500/30 rounded-lg shadow-[0_0_20px_rgba(239,68,68,0.2)] flex gap-4 items-start animate-slide-up">
+        <div className="fixed bottom-6 right-6 z-[100] max-w-sm p-4 bg-white dark:bg-[#111] border border-red-500/30 rounded-lg shadow-[0_0_20px_rgba(239,68,68,0.2)] flex gap-4 items-start animate-slide-up">
           <div className="p-2 bg-red-500/20 text-red-400 rounded-lg">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -3563,7 +3563,7 @@ const App: React.FC = () => {
       {showTemplatesModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center">
           <div className="absolute inset-0 bg-slate-50 dark:bg-slate-950/80 backdrop-blur-sm" onClick={() => setShowTemplatesModal(false)}></div>
-          <div className="relative w-full max-w-2xl max-h-[80vh] bg-[#111] border border-slate-200 dark:border-slate-800 rounded-lg shadow-[0_0_30px_rgba(34,211,238,0.1)] overflow-hidden">
+          <div className="relative w-full max-w-2xl max-h-[80vh] bg-white dark:bg-[#111] border border-slate-200 dark:border-slate-800 rounded-lg shadow-[0_0_30px_rgba(34,211,238,0.1)] overflow-hidden">
             <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <h2 className="text-lg font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">All Templates</h2>
               <button onClick={() => setShowTemplatesModal(false)} className="text-gray-500 hover:text-indigo-600 dark:text-indigo-400 transition-colors">
@@ -3599,7 +3599,7 @@ const App: React.FC = () => {
       {/* 🚀 Deploy Success Modal */}
       {showDeployModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-50 dark:bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-[#111] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl shadow-cyan-500/10">
+          <div className="bg-white dark:bg-[#111] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl shadow-cyan-500/10">
             {isDeploying ? (
               <div className="text-center">
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-orange-500/20 flex items-center justify-center">
@@ -3608,7 +3608,7 @@ const App: React.FC = () => {
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-2">Deploying Your App...</h3>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Deploying Your App...</h3>
                 <p className="text-gray-500 text-sm">Creating shareable URL</p>
               </div>
             ) : deployedUrl ? (
@@ -3618,7 +3618,7 @@ const App: React.FC = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-2">🎉 Deployed Successfully!</h3>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">🎉 Deployed Successfully!</h3>
                 <p className="text-gray-500 text-sm mb-6">Your app is now live at:</p>
 
                 {/* URL Display */}
@@ -3734,7 +3734,7 @@ const App: React.FC = () => {
                   {/* Save Button */}
                   <button
                     onClick={savePhoto}
-                    className="px-6 py-3 bg-gradient-to-r from-cyan-600 to-emerald-600 rounded-full text-white font-bold hover:shadow-[0_0_20px_rgba(34,211,238,0.3)] transition-all uppercase tracking-wider"
+                    className="px-6 py-3 bg-gradient-to-r from-cyan-600 to-emerald-600 rounded-full text-slate-900 dark:text-white font-bold hover:shadow-[0_0_20px_rgba(34,211,238,0.3)] transition-all uppercase tracking-wider"
                   >
                     Save Photo
                   </button>
@@ -3764,7 +3764,7 @@ const App: React.FC = () => {
       />
 
       {/* Neural Link Footer */}
-      <footer className={`fixed bottom-0 left-0 right-0 h-8 ${isDarkMode ? 'bg-[#0a0a0a]/95 border-slate-200 dark:border-slate-800/50' : 'bg-white/95 border-gray-200'} backdrop-blur-sm border-t flex items-center justify-between px-4 z-50`}>
+      <footer className={`fixed bottom-0 left-0 right-0 h-8 ${isDarkMode ? 'bg-white dark:bg-[#0a0a0a]/95 border-slate-200 dark:border-slate-800/50' : 'bg-white/95 border-gray-200'} backdrop-blur-sm border-t flex items-center justify-between px-4 z-50`}>
         <div className="flex items-center gap-2">
           <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse"></div>
           <span className={`text-[10px] font-bold ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-widest`}>Canvas_Protocol_v2.0</span>

@@ -179,16 +179,16 @@ export default function Rot13Page() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <RotateCw className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <RotateCw className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Cipher <span className="text-blue-100">Toolkit</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Cipher <span className="text-blue-100">Toolkit</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">ROT13, ROT47, Caesar, Atbash, Vigenère & Substitution ciphers with frequency analysis</p>
           </div>
         </div>
@@ -213,8 +213,8 @@ export default function Rot13Page() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 flex flex-wrap gap-4 items-end">
             {!isSelfInverse && (
               <div className="flex gap-2">
-                <button onClick={() => setDirection('encrypt')} className={`px-4 py-2 rounded-lg text-sm font-medium ${direction === 'encrypt' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Encrypt</button>
-                <button onClick={() => setDirection('decrypt')} className={`px-4 py-2 rounded-lg text-sm font-medium ${direction === 'decrypt' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Decrypt</button>
+                <button onClick={() => setDirection('encrypt')} className={`px-4 py-2 rounded-lg text-sm font-medium ${direction === 'encrypt' ? 'bg-green-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Encrypt</button>
+                <button onClick={() => setDirection('decrypt')} className={`px-4 py-2 rounded-lg text-sm font-medium ${direction === 'decrypt' ? 'bg-blue-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Decrypt</button>
               </div>
             )}
             {isSelfInverse && <span className="text-xs text-gray-400 bg-gray-50 px-3 py-2 rounded-lg">Self-inverse: encrypt = decrypt</span>}

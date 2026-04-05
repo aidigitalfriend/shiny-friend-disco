@@ -149,13 +149,13 @@ export default function AgentSidebar({ currentAgentSlug }: AgentSidebarProps) {
       {/* Sidebar Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed right-4 top-1/2 transform -translate-y-1/2 z-40 bg-brand-500 hover:bg-brand-600 text-white p-3 rounded-l-lg shadow-lg transition-all duration-300"
+        className="fixed right-4 top-1/2 transform -translate-y-1/2 z-40 bg-brand-500 hover:bg-brand-600 text-slate-900 dark:text-white p-3 rounded-l-lg shadow-lg transition-all duration-300"
       >
         <div className="flex flex-col items-center gap-1">
           <span className="text-xs font-medium">Other</span>
           <span className="text-xs font-medium">Agents</span>
           <span className="text-lg">{isOpen ? '→' : '←'}</span>
-          <span className="text-xs bg-white/20 rounded px-1">
+          <span className="text-xs bg-slate-300 dark:bg-white/20 rounded px-1">
             {filteredAgents.length}
           </span>
         </div>
@@ -172,7 +172,7 @@ export default function AgentSidebar({ currentAgentSlug }: AgentSidebarProps) {
             <h3 className="text-xl font-bold">Available Agents</h3>
             <button
               onClick={() => setIsOpen(false)}
-              className="text-neutral-400 hover:text-white"
+              className="text-neutral-400 hover:text-slate-900 dark:hover:text-white"
             >
               ✕
             </button>
@@ -185,13 +185,13 @@ export default function AgentSidebar({ currentAgentSlug }: AgentSidebarProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search agents..."
-              className="w-full px-3 py-2 pl-10 bg-neutral-800 border border-neutral-700 rounded-lg text-white placeholder-neutral-400 focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+              className="w-full px-3 py-2 pl-10 bg-neutral-800 border border-neutral-700 rounded-lg text-slate-900 dark:text-white placeholder-neutral-400 focus:ring-2 focus:ring-brand-500 focus:border-transparent"
             />
             <MagnifyingGlassIcon className="absolute left-3 top-2.5 w-4 h-4 text-neutral-400" />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-2.5 text-neutral-400 hover:text-white"
+                className="absolute right-3 top-2.5 text-neutral-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <XMarkIcon className="w-4 h-4" />
               </button>
@@ -234,7 +234,7 @@ export default function AgentSidebar({ currentAgentSlug }: AgentSidebarProps) {
                     <div className="flex items-center gap-3">
                       <span className="text-2xl">{agent.emoji}</span>
                       <div>
-                        <h4 className="font-bold text-white">{agent.name}</h4>
+                        <h4 className="font-bold text-slate-900 dark:text-white">{agent.name}</h4>
                         <p className="text-xs text-neutral-400">
                           {agent.specialty}
                         </p>

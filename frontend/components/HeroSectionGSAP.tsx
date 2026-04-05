@@ -205,7 +205,7 @@ export default function HeroSectionGSAP() {
       <div className="relative z-10 flex items-center justify-center min-h-screen px-4">
         <div className="text-center max-w-5xl mx-auto">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm mb-8">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 backdrop-blur-sm mb-8">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
@@ -246,7 +246,7 @@ export default function HeroSectionGSAP() {
           <div ref={buttonsRef} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link
               href="https://studio.onelastai.co"
-              className="group relative inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-brand-500 to-indigo-500 text-white font-bold rounded-xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-brand-500/25 hover:scale-105"
+              className="group relative inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-brand-500 to-indigo-500 text-slate-900 dark:text-white font-bold rounded-xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-brand-500/25 hover:scale-105"
             >
               <span className="relative z-10">Start Building</span>
               <svg className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -257,7 +257,7 @@ export default function HeroSectionGSAP() {
             
             <Link
               href="/lab"
-              className="group inline-flex items-center gap-3 px-8 py-4 bg-white/5 border border-white/10 text-white font-semibold rounded-xl hover:bg-white/10 hover:border-white/20 backdrop-blur-sm transition-all duration-300"
+              className="group inline-flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-slate-200 dark:hover:bg-white/10 hover:border-white/20 backdrop-blur-sm transition-all duration-300"
             >
               <span>Explore Labs</span>
               <span className="text-lg group-hover:scale-110 transition-transform duration-300">🧪</span>

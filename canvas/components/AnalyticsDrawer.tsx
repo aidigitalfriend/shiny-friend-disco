@@ -47,7 +47,7 @@ function CircularStat({
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div className="flex flex-col items-center gap-3 p-5 bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50 hover:border-indigo-500/20 transition-all group">
+    <div className="flex flex-col items-center gap-3 p-5 bg-white dark:bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50 hover:border-indigo-500/20 transition-all group">
       <div className="flex items-center justify-between w-full">
         <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.15em]">
           {label}
@@ -75,7 +75,7 @@ function CircularStat({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-bold text-white">{value}</span>
+          <span className="text-2xl font-bold text-slate-900 dark:text-white">{value}</span>
           <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">
             {sublabel}
           </span>
@@ -94,7 +94,7 @@ function ActivityChart({
   const maxVal = Math.max(...data.map((d) => d.success + d.failed), 1);
 
   return (
-    <div className="p-5 bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50">
+    <div className="p-5 bg-white dark:bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50">
       <div className="flex items-center justify-between mb-4">
         <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.15em]">
           Live Request Activity
@@ -160,7 +160,7 @@ function BottomStat({
   color: string;
 }) {
   return (
-    <div className="flex-1 flex flex-col items-center gap-2 py-5 px-4 bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50 hover:border-indigo-500/20 transition-all">
+    <div className="flex-1 flex flex-col items-center gap-2 py-5 px-4 bg-white dark:bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50 hover:border-indigo-500/20 transition-all">
       <span className="text-3xl font-bold" style={{ color }}>
         {value}
       </span>
@@ -291,7 +291,7 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
 
         <button
           onClick={onClose}
-          className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-200 dark:border-slate-800/50 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-white hover:bg-white/[0.08] hover:border-indigo-500/30 transition-all"
+          className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-slate-800/50 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/[0.08] hover:border-indigo-500/30 transition-all"
         >
           <X className="w-5 h-5" />
         </button>
@@ -300,10 +300,10 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
       {/* ── Content ─────────────────────────────────────────── */}
       <div className="max-w-[1200px] mx-auto px-6 py-6 space-y-6">
         {/* Agent Banner */}
-        <div className="flex items-center gap-3 p-4 bg-[#111]/80 rounded-2xl border border-indigo-500/20">
+        <div className="flex items-center gap-3 p-4 bg-white dark:bg-[#111]/80 rounded-2xl border border-indigo-500/20">
           <span className="text-2xl">🎨</span>
           <div className="flex-1">
-            <h3 className="text-base font-bold text-white">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
               Canvas Build Agent
             </h3>
             <p className="text-[10px] text-gray-500">

@@ -172,7 +172,7 @@ export default function BillingPage() {
           </h1>
           <Link
             href="/auth/login"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-xl font-semibold transition-colors"
           >
             Log In
             <ArrowRight className="w-4 h-4" />
@@ -197,7 +197,7 @@ export default function BillingPage() {
     <div className="min-h-screen bg-gray-50">
       {/* Cancel Confirmation Modal */}
       {showCancelModal && selectedSub && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-slate-400 dark:bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-xl border border-gray-100">
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -232,7 +232,7 @@ export default function BillingPage() {
               </button>
               <button
                 onClick={handleConfirmCancel}
-                className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-colors"
+                className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-slate-900 dark:text-white font-medium rounded-xl transition-colors"
               >
                 Yes, Cancel Now
               </button>
@@ -242,7 +242,7 @@ export default function BillingPage() {
       )}
 
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -255,11 +255,11 @@ export default function BillingPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <CreditCard className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">Billing & Subscriptions</h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
             Manage your agent subscriptions and billing history
           </p>
           <Link
@@ -383,7 +383,7 @@ export default function BillingPage() {
                           </button>
                           <Link
                             href={getChatUrl(sub.agentId)}
-                            className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl transition-colors"
+                            className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white text-sm font-medium rounded-xl transition-colors"
                           >
                             Chat Now
                           </Link>
@@ -437,7 +437,7 @@ export default function BillingPage() {
 
                       <Link
                         href={getPurchaseUrl(sub.agentId, sub.agentName)}
-                        className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white text-sm font-medium rounded-xl transition-colors"
                       >
                         <RefreshCw className="w-4 h-4" />
                         Purchase Again
@@ -465,7 +465,7 @@ export default function BillingPage() {
               </p>
               <Link
                 href="https://onelastai.co/agents"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-colors"
               >
                 Browse Agents
                 <ArrowRight className="w-4 h-4" />
@@ -482,7 +482,7 @@ export default function BillingPage() {
               <p className="text-red-700 mb-4">{error}</p>
               <button
                 onClick={fetchSubscriptions}
-                className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-colors"
+                className="px-6 py-2 bg-red-600 hover:bg-red-700 text-slate-900 dark:text-white font-medium rounded-xl transition-colors"
               >
                 Try Again
               </button>

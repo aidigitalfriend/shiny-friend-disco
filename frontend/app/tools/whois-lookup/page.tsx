@@ -187,16 +187,16 @@ export default function WhoisLookupPage() {
       {/* Header */}
       <header className="bg-gradient-to-r from-brand-600 to-accent-600">
         <div className="container-custom py-8">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-6 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Network Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <FileText className="w-8 h-8 text-white" />
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <FileText className="w-8 h-8 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl font-bold mb-2 text-white">WHOIS <span className="text-orange-200">Lookup</span></h1>
+            <h1 className="text-4xl font-bold mb-2 text-slate-900 dark:text-white">WHOIS <span className="text-orange-200">Lookup</span></h1>
             <p className="text-lg text-blue-100">Domain, IP &amp; DNS record lookups with history and export</p>
           </div>
         </div>
@@ -238,7 +238,7 @@ export default function WhoisLookupPage() {
                     {['A', 'AAAA', 'MX', 'NS', 'TXT', 'CNAME', 'SOA', 'PTR', 'SRV'].map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 )}
-                <button type="submit" disabled={isQuerying || !input.trim()} className="px-6 py-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 disabled:from-gray-300 disabled:to-gray-300 rounded-xl font-semibold text-white transition-all flex items-center gap-2 disabled:cursor-not-allowed shadow-lg shadow-orange-500/25 whitespace-nowrap">
+                <button type="submit" disabled={isQuerying || !input.trim()} className="px-6 py-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 disabled:from-gray-300 disabled:to-gray-300 rounded-xl font-semibold text-slate-900 dark:text-white transition-all flex items-center gap-2 disabled:cursor-not-allowed shadow-lg shadow-orange-500/25 whitespace-nowrap">
                   {isQuerying ? <><Loader2 className="w-4 h-4 animate-spin" />Looking up...</> : <><Search className="w-4 h-4" />Lookup</>}
                 </button>
               </div>

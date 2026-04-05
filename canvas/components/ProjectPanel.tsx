@@ -119,7 +119,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#111]/95">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
       {/* Header */}
       <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between shrink-0">
         <div>
@@ -137,7 +137,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
             </svg>
           </button>
           {onClose && (
-            <button onClick={onClose} className="p-1.5 rounded text-gray-600 hover:text-white transition-colors">
+            <button onClick={onClose} className="p-1.5 rounded text-gray-600 hover:text-slate-900 dark:hover:text-white transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -162,7 +162,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
               value={newName}
               onChange={e => setNewName(e.target.value)}
               placeholder="Project name"
-              className="w-full bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-teal-500/50 focus:outline-none"
+              className="w-full bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-teal-500/50 focus:outline-none"
               autoFocus
             />
             <input
@@ -170,7 +170,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
               value={newDesc}
               onChange={e => setNewDesc(e.target.value)}
               placeholder="Description (optional)"
-              className="w-full bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-teal-500/50 focus:outline-none"
+              className="w-full bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-teal-500/50 focus:outline-none"
             />
             <div className="flex gap-2">
               <button
@@ -187,7 +187,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
                   } catch { /* ignore */ }
                 }}
                 disabled={!newName.trim()}
-                className="flex-1 py-1.5 bg-teal-600 disabled:opacity-40 text-white text-[10px] font-bold rounded uppercase tracking-wider"
+                className="flex-1 py-1.5 bg-teal-600 disabled:opacity-40 text-slate-900 dark:text-white text-[10px] font-bold rounded uppercase tracking-wider"
               >
                 Create
               </button>

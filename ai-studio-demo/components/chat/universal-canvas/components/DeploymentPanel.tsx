@@ -197,14 +197,14 @@ export default function DeploymentPanel({
   return (
     <div className={`flex flex-col h-full bg-[#0a0a12] overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/5">
         <div className="flex items-center gap-2">
           <RocketLaunchIcon className="w-4 h-4 text-cyan-400" />
-          <span className="text-sm font-semibold text-white">Deploy</span>
+          <span className="text-sm font-semibold text-slate-900 dark:text-white">Deploy</span>
         </div>
         <button
           onClick={onOpenCredentials}
-          className="flex items-center gap-1 px-2 py-1 rounded text-xs text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+          className="flex items-center gap-1 px-2 py-1 rounded text-xs text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
           title="Manage credentials"
         >
           <KeyIcon className="w-3.5 h-3.5" />
@@ -214,7 +214,7 @@ export default function DeploymentPanel({
 
       <div className="flex-1 overflow-y-auto">
         {/* Provider Selection */}
-        <div className="p-4 border-b border-white/5">
+        <div className="p-4 border-b border-slate-200 dark:border-white/5">
           <label className="text-xs font-medium text-gray-400 mb-2 block">Platform</label>
           <div className="grid grid-cols-3 gap-2">
             {availableProviders.map((provider) => (
@@ -224,7 +224,7 @@ export default function DeploymentPanel({
                 className={`flex flex-col items-center gap-1 p-2 rounded-lg border transition-all text-xs ${
                   selectedProvider === provider.provider
                     ? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-300'
-                    : 'border-white/5 bg-white/[0.02] text-gray-400 hover:border-white/15 hover:bg-white/5'
+                    : 'border-slate-200 dark:border-white/5 bg-slate-50 dark:bg-white/[0.02] text-gray-400 hover:border-white/15 hover:bg-slate-100 dark:hover:bg-white/5'
                 }`}
                 disabled={isDeploying}
               >
@@ -237,7 +237,7 @@ export default function DeploymentPanel({
           {credentials.length === 0 && (
             <button
               onClick={onOpenCredentials}
-              className="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-white/10 text-xs text-gray-400 hover:text-cyan-400 hover:border-cyan-500/30 transition-colors"
+              className="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-slate-300 dark:border-white/10 text-xs text-gray-400 hover:text-cyan-400 hover:border-cyan-500/30 transition-colors"
             >
               <KeyIcon className="w-3.5 h-3.5" />
               Add platform credentials for more options
@@ -246,7 +246,7 @@ export default function DeploymentPanel({
         </div>
 
         {/* Subdomain / Project Name */}
-        <div className="p-4 border-b border-white/5 space-y-3">
+        <div className="p-4 border-b border-slate-200 dark:border-white/5 space-y-3">
           {selectedProvider === 'onelastai' && (
             <div>
               <label className="text-xs font-medium text-gray-400 mb-1 block">Subdomain</label>
@@ -256,7 +256,7 @@ export default function DeploymentPanel({
                   value={subdomain}
                   onChange={(e) => setSubdomain(e.target.value.replace(/[^a-z0-9-]/g, ''))}
                   placeholder={projectName?.toLowerCase().replace(/\s+/g, '-') || 'my-app'}
-                  className="flex-1 bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-xs text-white placeholder-gray-500 outline-none focus:border-cyan-500/50 transition-colors"
+                  className="flex-1 bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white placeholder-gray-500 outline-none focus:border-cyan-500/50 transition-colors"
                   disabled={isDeploying}
                 />
                 <span className="text-xs text-gray-500">.apps.onelastai.co</span>
@@ -266,7 +266,7 @@ export default function DeploymentPanel({
         </div>
 
         {/* Env Variables */}
-        <div className="border-b border-white/5">
+        <div className="border-b border-slate-200 dark:border-white/5">
           <button
             onClick={() => setShowEnvVars(!showEnvVars)}
             className="w-full flex items-center justify-between px-4 py-2.5 text-xs text-gray-400 hover:text-gray-200 transition-colors"
@@ -313,14 +313,14 @@ export default function DeploymentPanel({
                   value={envInput.key}
                   onChange={(e) => setEnvInput((p) => ({ ...p, key: e.target.value }))}
                   placeholder="KEY"
-                  className="w-1/3 bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-white font-mono placeholder-gray-500 outline-none focus:border-cyan-500/50"
+                  className="w-1/3 bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded px-2 py-1 text-xs text-slate-900 dark:text-white font-mono placeholder-gray-500 outline-none focus:border-cyan-500/50"
                 />
                 <input
                   type="text"
                   value={envInput.value}
                   onChange={(e) => setEnvInput((p) => ({ ...p, value: e.target.value }))}
                   placeholder="value"
-                  className="flex-1 bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-white font-mono placeholder-gray-500 outline-none focus:border-cyan-500/50"
+                  className="flex-1 bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded px-2 py-1 text-xs text-slate-900 dark:text-white font-mono placeholder-gray-500 outline-none focus:border-cyan-500/50"
                   onKeyDown={(e) => e.key === 'Enter' && addEnvVar()}
                 />
                 <button
@@ -335,7 +335,7 @@ export default function DeploymentPanel({
         </div>
 
         {/* Deploy Button */}
-        <div className="p-4 border-b border-white/5">
+        <div className="p-4 border-b border-slate-200 dark:border-white/5">
           <button
             onClick={handleDeploy}
             disabled={isDeploying || files.length === 0}
@@ -343,8 +343,8 @@ export default function DeploymentPanel({
               isDeploying
                 ? 'bg-purple-500/20 text-purple-300 cursor-wait'
                 : files.length === 0
-                ? 'bg-white/5 text-gray-500 cursor-not-allowed'
-                : 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30'
+                ? 'bg-slate-100 dark:bg-white/5 text-gray-500 cursor-not-allowed'
+                : 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-900 dark:text-white hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30'
             }`}
           >
             {isDeploying ? (
@@ -367,7 +367,7 @@ export default function DeploymentPanel({
                 <span>{statusConfig.label}</span>
                 <span>{Math.round(getStageProgress(activeDeployment.status))}%</span>
               </div>
-              <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+              <div className="h-1.5 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-all duration-500"
                   style={{ width: `${getStageProgress(activeDeployment.status)}%` }}
@@ -414,7 +414,7 @@ export default function DeploymentPanel({
               </a>
               <button
                 onClick={() => copyUrl(activeDeployment.url!)}
-                className="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+                className="p-1 rounded hover:bg-slate-200 dark:hover:bg-white/10 text-gray-400 hover:text-slate-900 dark:hover:text-white transition-colors"
                 title="Copy URL"
               >
                 {copied ? (
@@ -427,7 +427,7 @@ export default function DeploymentPanel({
                 href={activeDeployment.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+                className="p-1 rounded hover:bg-slate-200 dark:hover:bg-white/10 text-gray-400 hover:text-slate-900 dark:hover:text-white transition-colors"
                 title="Open in new tab"
               >
                 <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
@@ -534,7 +534,7 @@ export default function DeploymentPanel({
             </button>
 
             {showLogs && (
-              <div className="bg-black/30 rounded-lg border border-white/5 p-2 max-h-48 overflow-y-auto font-mono text-[10px] leading-relaxed scrollbar-thin scrollbar-thumb-white/10">
+              <div className="bg-black/30 rounded-lg border border-slate-200 dark:border-white/5 p-2 max-h-48 overflow-y-auto font-mono text-[10px] leading-relaxed scrollbar-thin scrollbar-thumb-white/10">
                 {allLogs.map((log, i) => (
                   <div
                     key={i}
@@ -580,7 +580,7 @@ export default function DeploymentPanel({
                   return (
                     <div
                       key={dep.id}
-                      className="flex items-center gap-2 px-2.5 py-1.5 rounded bg-white/[0.02] border border-white/5 text-xs"
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 text-xs"
                     >
                       <span className="text-[11px]">{cfg.icon}</span>
                       <span className="text-gray-400 flex-1 truncate">

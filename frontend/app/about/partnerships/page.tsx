@@ -85,7 +85,7 @@ export default function PartnershipsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <section className="section-padding-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding-lg bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-5xl md:text-6xl font-bold mb-4">Our Partnerships</h1>
           <p className="text-xl opacity-90 mb-2">Strategic alliances driving innovation in AI</p>
@@ -248,7 +248,7 @@ export default function PartnershipsPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/support/contact-us"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-lg transition-all"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white font-bold rounded-lg transition-all"
             >
               Contact Partnership Team
             </Link>

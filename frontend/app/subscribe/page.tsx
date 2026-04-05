@@ -287,15 +287,15 @@ function SubscriptionContent() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 rounded-2xl mb-6">
             <span className="text-4xl">🤖</span>
           </div>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white mb-6">
             {agentName}
           </h1>
-          <p className="text-xl text-white/90 mb-8">
+          <p className="text-xl text-slate-900 dark:text-white/90 mb-8">
             {activeSubscription
               ? `Manage your access to ${agentName}`
               : `Choose a one-time purchase plan for access to ${agentName}`}
@@ -363,7 +363,7 @@ function SubscriptionContent() {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
                   href={agentSlug === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${agentSlug}`}
-                  className="flex-1 text-center py-3 px-6 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-semibold rounded-xl shadow-sm transition-all"
+                  className="flex-1 text-center py-3 px-6 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-slate-900 dark:text-white font-semibold rounded-xl shadow-sm transition-all"
                 >
                   🚀 Start Chatting
                 </Link>
@@ -399,14 +399,14 @@ function SubscriptionContent() {
               >
                 {plan.originalPrice && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm animate-pulse">
+                    <span className="bg-gradient-to-r from-emerald-500 to-green-600 text-slate-900 dark:text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm animate-pulse">
                       🎁 50% OFF
                     </span>
                   </div>
                 )}
                 {plan.recommended && !plan.originalPrice && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-gradient-to-r from-brand-600 to-accent-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm">
+                    <span className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm">
                       Most Popular
                     </span>
                   </div>
@@ -451,8 +451,8 @@ function SubscriptionContent() {
                   disabled={processingPlan !== null}
                   className={`w-full py-3 px-6 rounded-xl font-semibold transition-all ${
                     plan.recommended
-                      ? 'bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white shadow-sm'
-                      : 'bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white'
+                      ? 'bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-slate-900 dark:text-white shadow-sm'
+                      : 'bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-slate-900 dark:text-white'
                   } ${
                     processingPlan !== null
                       ? 'opacity-50 cursor-not-allowed'

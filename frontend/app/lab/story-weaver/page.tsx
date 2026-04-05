@@ -166,11 +166,11 @@ export default function StoryWeaverPage() {
       <div className="relative bg-gradient-to-r from-brand-600 to-accent-600 overflow-hidden">
         <div className="container mx-auto px-4 py-12 relative">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4"><span>←</span> Back to AI Lab</Link>
+            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-4"><span>←</span> Back to AI Lab</Link>
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 shadow-lg"><BookOpen className="w-10 h-10 text-white" /></div>
+              <div className="p-3 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 shadow-lg"><BookOpen className="w-10 h-10 text-slate-900 dark:text-white" /></div>
               <div>
-                <h1 className="text-4xl font-bold text-white">AI Story Weaver</h1>
+                <h1 className="text-4xl font-bold text-slate-900 dark:text-white">AI Story Weaver</h1>
                 <p className="text-blue-100 mt-1">Collaborate with AI to write compelling stories</p>
               </div>
             </div>
@@ -206,7 +206,7 @@ export default function StoryWeaverPage() {
                 <div className="space-y-1.5">
                   {genreOptions.map(g => (
                     <button key={g.id} onClick={() => setGenre(g.id)}
-                      className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all text-sm ${genre === g.id ? 'bg-emerald-600 text-white' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'}`}>
+                      className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all text-sm ${genre === g.id ? 'bg-emerald-600 text-slate-900 dark:text-white' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'}`}>
                       <span>{g.icon}</span>{g.name}
                     </button>
                   ))}
@@ -237,7 +237,7 @@ export default function StoryWeaverPage() {
                   ))}
                 </div>
                 <button onClick={handleGenerate} disabled={isGenerating}
-                  className="w-full py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1.5">
+                  className="w-full py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-slate-900 dark:text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1.5">
                   {isGenerating ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
                   Generate {generationType}
                 </button>
@@ -254,7 +254,7 @@ export default function StoryWeaverPage() {
                 <textarea value={story} onChange={e => setStory(e.target.value)} placeholder="Start typing your story or choose a story starter..." className="w-full h-80 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500 resize-none font-serif text-lg leading-relaxed" />
                 <div className="flex gap-3 mt-4">
                   <button onClick={handleContinue} disabled={!story.trim() || isGenerating}
-                    className="flex-1 py-3 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl font-semibold text-white shadow-lg shadow-green-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
+                    className="flex-1 py-3 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl font-semibold text-slate-900 dark:text-white shadow-lg shadow-green-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
                     {isGenerating ? <><RefreshCw className="w-4 h-4 animate-spin" />AI Writing...</> : <><Sparkles className="w-4 h-4" />Continue with AI</>}
                   </button>
                   <button onClick={handleSaveServer} disabled={!story.trim() || saveStatus === 'saving'}
@@ -332,7 +332,7 @@ export default function StoryWeaverPage() {
                   <option value="supporting">Supporting</option>
                   <option value="minor">Minor</option>
                 </select>
-                <button onClick={handleCreateCharacter} disabled={!newCharName.trim()} className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium disabled:opacity-50 hover:bg-emerald-700">Create</button>
+                <button onClick={handleCreateCharacter} disabled={!newCharName.trim()} className="px-4 py-2 bg-emerald-600 text-slate-900 dark:text-white rounded-lg text-sm font-medium disabled:opacity-50 hover:bg-emerald-700">Create</button>
               </div>
               {/* Name suggestions */}
               <div className="flex flex-wrap gap-1.5 mt-2">
@@ -347,7 +347,7 @@ export default function StoryWeaverPage() {
               {characters.map(c => (
                 <div key={c.id} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-white font-bold text-lg">{c.name[0]}</div>
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-slate-900 dark:text-white font-bold text-lg">{c.name[0]}</div>
                     <div>
                       <div className="font-bold text-gray-900">{c.name}</div>
                       <div className="text-xs text-gray-500 capitalize">{c.role}</div>

@@ -46,7 +46,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessions, onSelect, onCreate, onDelet
   };
 
   return (
-    <aside className={`absolute top-0 left-0 h-full w-[85%] sm:w-64 md:w-72 bg-[#0a0a0a]/98 backdrop-blur-xl border-r border-gray-800/50 p-4 sm:p-6 transition-transform duration-500 ease-out z-[100] flex flex-col shadow-[20px_0_60px_rgba(0,0,0,0.5)] ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+    <aside className={`absolute top-0 left-0 h-full w-[85%] sm:w-64 md:w-72 bg-white dark:bg-[#0a0a0a]/98 backdrop-blur-xl border-r border-gray-800/50 p-4 sm:p-6 transition-transform duration-500 ease-out z-[100] flex flex-col shadow-[20px_0_60px_rgba(0,0,0,0.5)] ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
       <div className="flex items-center gap-3 mb-6">
         <Terminal size={18} className="text-green-500" />
         <h2 className="text-green-400 font-bold glow-green uppercase tracking-tighter text-sm font-mono">
@@ -66,7 +66,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessions, onSelect, onCreate, onDelet
           <input 
             type="text" 
             placeholder="Search logs..." 
-            className="w-full pl-9 pr-3 py-2 text-xs bg-black/60 text-gray-400 border border-gray-800 rounded focus:outline-none focus:border-green-500/50 font-mono transition-all"
+            className="w-full pl-9 pr-3 py-2 text-xs bg-slate-400 dark:bg-black/60 text-gray-400 border border-gray-800 rounded focus:outline-none focus:border-green-500/50 font-mono transition-all"
           />
         </div>
       </div>
@@ -76,7 +76,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessions, onSelect, onCreate, onDelet
           <div key={s.id} className="relative group">
             <button
               onClick={() => onSelect(s.id)}
-              className={`w-full text-left flex items-center justify-between p-4 rounded-lg border transition-all duration-300 ${s.active ? 'bg-green-500/10 border-green-500/40 text-white shadow-[inset_0_0_20px_rgba(34,197,94,0.1)]' : 'border-gray-900 text-gray-600 hover:border-gray-800 hover:bg-gray-800/20 hover:text-gray-400'}`}
+              className={`w-full text-left flex items-center justify-between p-4 rounded-lg border transition-all duration-300 ${s.active ? 'bg-green-500/10 border-green-500/40 text-slate-900 dark:text-white shadow-[inset_0_0_20px_rgba(34,197,94,0.1)]' : 'border-gray-900 text-gray-600 hover:border-gray-800 hover:bg-gray-800/20 hover:text-gray-400'}`}
             >
               <div className="flex flex-col gap-1 overflow-hidden">
                 <span className="text-[11px] font-bold font-mono truncate uppercase tracking-wider">{s.name}</span>
@@ -87,7 +87,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessions, onSelect, onCreate, onDelet
               </div>
               <div 
                 onClick={(e) => { e.stopPropagation(); setActiveMenu(activeMenu === s.id ? null : s.id); }}
-                className="p-1 hover:bg-white/5 rounded transition-colors"
+                className="p-1 hover:bg-slate-100 dark:hover:bg-white/5 rounded transition-colors"
               >
                 <MoreVertical size={14} className="text-gray-700 hover:text-gray-400" />
               </div>
@@ -95,10 +95,10 @@ const Sidebar: React.FC<SidebarProps> = ({ sessions, onSelect, onCreate, onDelet
 
             {/* Session Actions Dropdown */}
             {activeMenu === s.id && (
-              <div className="absolute right-0 top-full mt-1 w-48 bg-[#0d0d0d] border border-gray-800 rounded-md shadow-2xl z-[110] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                <div className="p-2 border-b border-gray-800 flex justify-between items-center bg-black/40">
+              <div className="absolute right-0 top-full mt-1 w-48 bg-slate-50 dark:bg-[#0d0d0d] border border-gray-800 rounded-md shadow-2xl z-[110] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                <div className="p-2 border-b border-gray-800 flex justify-between items-center bg-slate-300 dark:bg-black/40">
                   <span className="text-[8px] text-gray-500 font-mono tracking-widest uppercase">Protocol Actions</span>
-                  <button onClick={() => setActiveMenu(null)} className="text-gray-600 hover:text-white"><X size={10}/></button>
+                  <button onClick={() => setActiveMenu(null)} className="text-gray-600 hover:text-slate-900 dark:hover:text-white"><X size={10}/></button>
                 </div>
                 <div className="p-1">
                   <button onClick={(e) => handleAction(e, s.id, 'share')} className="w-full flex items-center gap-3 px-3 py-2 text-[10px] text-gray-400 hover:bg-emerald-500/10 hover:text-emerald-400 rounded transition-colors uppercase font-mono">

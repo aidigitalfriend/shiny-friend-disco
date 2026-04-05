@@ -108,7 +108,7 @@ export default function CommunityStats({ stats = defaultStats }: CommunityStatsP
           <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-slate-100 via-blue-200 to-cyan-200 bg-clip-text text-transparent mb-4">
             Community Stats
           </h2>
-          <p className="text-lg text-slate-400 max-w-2xl mx-auto">
+          <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
             Join thousands of developers, researchers, and AI enthusiasts
           </p>
         </motion.div>
@@ -160,7 +160,7 @@ export default function CommunityStats({ stats = defaultStats }: CommunityStatsP
                 </div>
 
                 {/* Label */}
-                <p className="text-slate-400 font-medium text-lg">
+                <p className="text-slate-600 dark:text-slate-400 font-medium text-lg">
                   {stat.label}
                 </p>
 

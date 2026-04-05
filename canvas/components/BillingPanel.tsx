@@ -98,12 +98,12 @@ export const BillingPanel: React.FC<BillingPanelProps> = ({ isOpen, onClose, use
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h2 className="text-2xl font-bold text-white">Add Credits</h2>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Add Credits</h2>
             <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Power your Canvas Studio creations</p>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-500 dark:text-slate-400 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-lg"
+            className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors p-2 hover:bg-slate-200 dark:hover:bg-white/10 rounded-lg"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -122,7 +122,7 @@ export const BillingPanel: React.FC<BillingPanelProps> = ({ isOpen, onClose, use
               </div>
               <div>
                 <p className="text-slate-500 dark:text-slate-400 text-sm">Current Balance</p>
-                <p className="text-2xl font-bold text-white">{credits.toLocaleString()} <span className="text-purple-400 text-lg">credits</span></p>
+                <p className="text-2xl font-bold text-slate-900 dark:text-white">{credits.toLocaleString()} <span className="text-purple-400 text-lg">credits</span></p>
               </div>
             </div>
           </div>
@@ -145,16 +145,16 @@ export const BillingPanel: React.FC<BillingPanelProps> = ({ isOpen, onClose, use
                 onClick={() => handlePurchase(pkg.id)}
               >
                 {pkg.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-purple-500 to-pink-500 text-slate-900 dark:text-white text-xs font-bold px-3 py-1 rounded-full">
                     ⭐ BEST VALUE
                   </div>
                 )}
 
                 <div className="text-center pt-2">
-                  <p className="text-3xl font-bold text-white">{pkg.credits}</p>
+                  <p className="text-3xl font-bold text-slate-900 dark:text-white">{pkg.credits}</p>
                   <p className="text-purple-400 text-sm mb-3">credits</p>
 
-                  <p className="text-2xl font-bold text-white mb-1">{pkg.priceDisplay}</p>
+                  <p className="text-2xl font-bold text-slate-900 dark:text-white mb-1">{pkg.priceDisplay}</p>
                   {pkg.savings && (
                     <p className="text-violet-600 dark:text-violet-400 text-sm font-medium">{pkg.savings}</p>
                   )}
@@ -164,8 +164,8 @@ export const BillingPanel: React.FC<BillingPanelProps> = ({ isOpen, onClose, use
                     className={`mt-4 w-full py-2 px-4 rounded-lg font-medium transition-all ${processing === pkg.id
                         ? 'bg-gray-600 text-slate-500 dark:text-slate-400 cursor-not-allowed'
                         : pkg.popular
-                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-400 hover:to-pink-400'
-                          : 'bg-slate-200 dark:bg-slate-700 text-white hover:bg-gray-600'
+                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-slate-900 dark:text-white hover:from-purple-400 hover:to-pink-400'
+                          : 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white hover:bg-gray-600'
                       }`}
                   >
                     {processing === pkg.id ? (

@@ -200,7 +200,7 @@ function RecoveryContent() {
                   className={`w-full py-3 px-4 rounded-lg font-medium transition-all duration-200 ${
                     isSubmitting || !backupCode.trim()
                       ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : 'bg-gradient-to-r from-brand-600 to-accent-500 text-white hover:from-brand-700 hover:to-accent-600'
+                      : 'bg-gradient-to-r from-brand-600 to-accent-500 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-600'
                   }`}
                 >
                   {isSubmitting ? (

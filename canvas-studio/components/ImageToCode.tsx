@@ -101,36 +101,36 @@ const ImageToCode: React.FC<ImageToCodeProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-[#0a0a0a] rounded-3xl shadow-2xl p-8 w-full max-w-lg relative border border-cyan-900/30">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm">
+      <div className="bg-white dark:bg-[#0a0a0a] rounded-3xl shadow-2xl p-8 w-full max-w-lg relative border border-violet-900/30">
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 hover:bg-cyan-500/10 rounded-xl transition-colors"
+          className="absolute top-4 right-4 p-2 hover:bg-violet-500/10 rounded-xl transition-colors"
         >
-          <X className="w-5 h-5 text-gray-500" />
+          <X className="w-5 h-5 text-slate-500" />
         </button>
 
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 bg-gradient-to-br from-cyan-900/50 to-emerald-900/50 rounded-xl">
-            <Image className="w-6 h-6 text-cyan-400" />
+          <div className="p-3 bg-gradient-to-br from-violet-900/50 to-violet-900/50 rounded-xl">
+            <Image className="w-6 h-6 text-violet-400" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-200">Image to Code</h2>
-            <p className="text-sm text-gray-500">Upload a UI mockup to generate code</p>
+            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">Image to Code</h2>
+            <p className="text-sm text-slate-500">Upload a UI mockup to generate code</p>
           </div>
         </div>
 
         {/* Output language selector */}
-        <div className="flex gap-2 p-1 bg-[#111] rounded-xl mb-6 border border-cyan-900/30">
+        <div className="flex gap-2 p-1 bg-white dark:bg-[#111] rounded-xl mb-6 border border-violet-900/30">
           {(['html', 'react'] as const).map((lang) => (
             <button
               key={lang}
               onClick={() => setOutputLanguage(lang)}
               className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 outputLanguage === lang
-                  ? 'bg-cyan-500/20 text-cyan-400 shadow-sm'
-                  : 'text-gray-500 hover:text-cyan-400'
+                  ? 'bg-violet-500/20 text-violet-400 shadow-sm'
+                  : 'text-slate-500 hover:text-violet-400'
               }`}
             >
               {lang === 'html' ? 'HTML/CSS/JS' : 'React + Tailwind'}
@@ -143,29 +143,29 @@ const ImageToCode: React.FC<ImageToCodeProps> = ({
             {...getRootProps()}
             className={`border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all ${
               isDragActive
-                ? 'border-cyan-500 bg-cyan-500/10'
-                : 'border-cyan-900/30 hover:border-cyan-500/50 hover:bg-cyan-500/5'
+                ? 'border-violet-500 bg-violet-500/10'
+                : 'border-violet-900/30 hover:border-violet-500/50 hover:bg-violet-500/5'
             }`}
           >
             <input {...getInputProps()} />
-            <Upload className={`w-12 h-12 mx-auto mb-4 ${isDragActive ? 'text-cyan-400' : 'text-gray-500'}`} />
-            <p className="text-sm font-medium text-gray-300 mb-1">
+            <Upload className={`w-12 h-12 mx-auto mb-4 ${isDragActive ? 'text-violet-400' : 'text-slate-500'}`} />
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               {isDragActive ? 'Drop the image here' : 'Drag & drop a UI screenshot'}
             </p>
-            <p className="text-xs text-gray-500">or click to browse (PNG, JPG, WebP)</p>
+            <p className="text-xs text-slate-500">or click to browse (PNG, JPG, WebP)</p>
           </div>
         ) : (
           <div className="relative">
             <img
               src={preview}
               alt="Preview"
-              className="w-full rounded-2xl border border-cyan-900/30"
+              className="w-full rounded-2xl border border-violet-900/30"
             />
             <button
               onClick={clearImage}
               className="absolute top-2 right-2 p-2 bg-red-500 hover:bg-red-600 rounded-xl transition-colors"
             >
-              <X className="w-4 h-4 text-white" />
+              <X className="w-4 h-4 text-slate-900 dark:text-white" />
             </button>
           </div>
         )}
@@ -178,7 +178,7 @@ const ImageToCode: React.FC<ImageToCodeProps> = ({
           <button
             onClick={handleGenerate}
             disabled={isGenerating}
-            className="w-full mt-6 py-3 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-600 hover:to-emerald-600 disabled:opacity-50 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all"
+            className="w-full mt-6 py-3 bg-gradient-to-r from-violet-500 to-violet-500 hover:from-violet-600 hover:to-violet-600 disabled:opacity-50 text-slate-900 dark:text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all"
           >
             {isGenerating ? (
               <>

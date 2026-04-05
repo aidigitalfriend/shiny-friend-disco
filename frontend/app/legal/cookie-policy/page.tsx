@@ -17,7 +17,7 @@ interface ArticlePopupProps {
 
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
+    <div className="fixed inset-0 bg-slate-400 dark:bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
       <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] shadow-2xl border border-neural-200 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-neural-200 bg-neural-50">
@@ -46,7 +46,7 @@ function ArticlePopup({ article, onClose }: ArticlePopupProps) {
         <div className="p-4 border-t border-neural-200 bg-neural-50">
           <button
             onClick={onClose}
-            className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+            className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-slate-900 dark:text-white font-medium rounded-lg transition-colors"
           >
             Close
           </button>
@@ -109,7 +109,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Cookie Policy</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -795,7 +795,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 <div className="bg-blue-50 rounded-xl p-6 border border-blue-200">
                   <button
                     onClick={() => openCookiePreferences()}
-                    className="w-full md:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+                    className="w-full md:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-slate-900 dark:text-white font-medium rounded-lg transition-colors"
                   >
                     Open Cookie Preferences
                   </button>
@@ -905,18 +905,18 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
 
           {/* Contact */}
           <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-white">
+            <h2 className="text-3xl font-bold mb-6 text-slate-900 dark:text-white">
               9. Contact Us About Cookies
             </h2>
             <div className="space-y-3 text-blue-100">
               <p>
-                <strong className="text-white">Cookie Questions:</strong>
+                <strong className="text-slate-900 dark:text-white">Cookie Questions:</strong>
               </p>
               <p>
                 Privacy:{' '}
                 <a
                   href="mailto:privacy@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   privacy@onelastai.co
                 </a>
@@ -925,7 +925,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 Data Protection Officer:{' '}
                 <a
                   href="mailto:dpo@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   dpo@onelastai.co
                 </a>
@@ -934,7 +934,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 Support:{' '}
                 <a
                   href="mailto:support@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   support@onelastai.co
                 </a>
@@ -943,14 +943,14 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 Websites:{' '}
                 <a
                   href="https://onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   onelastai.co
                 </a>
                 {' '}•{' '}
                 <a
                   href="https://maula.dev"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   maula.dev
                 </a>

@@ -204,16 +204,16 @@ export default function DebateArenaPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-6">
+            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-6">
               <span>←</span> Back to AI Lab
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
               <div className="p-4 rounded-2xl bg-gradient-to-br from-yellow-500 to-orange-500 shadow-lg shadow-yellow-500/25">
-                <MessageSquare className="w-12 h-12 text-white" />
+                <MessageSquare className="w-12 h-12 text-slate-900 dark:text-white" />
               </div>
               <div>
-                <h1 className="text-5xl font-bold text-white">
+                <h1 className="text-5xl font-bold text-slate-900 dark:text-white">
                   AI Debate Arena
                 </h1>
                 <p className="text-xl text-blue-100 mt-2">
@@ -236,7 +236,7 @@ export default function DebateArenaPage() {
               </div>
               <button
                 onClick={loadDebates}
-                className="ml-auto flex items-center gap-2 text-sm text-blue-200 hover:text-white transition-colors"
+                className="ml-auto flex items-center gap-2 text-sm text-blue-200 hover:text-slate-900 dark:hover:text-white transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
@@ -273,7 +273,7 @@ export default function DebateArenaPage() {
                 <button 
                   onClick={handleSubmitTopic}
                   disabled={isSubmitting || !newTopic.trim()}
-                  className="px-8 py-3 bg-gradient-to-r from-yellow-600 to-orange-600 rounded-xl font-semibold text-white hover:shadow-lg shadow-lg shadow-yellow-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  className="px-8 py-3 bg-gradient-to-r from-yellow-600 to-orange-600 rounded-xl font-semibold text-slate-900 dark:text-white hover:shadow-lg shadow-lg shadow-yellow-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                 >
                   {isSubmitting ? (
                     <><Loader2 className="w-4 h-4 animate-spin" /> Creating...</>
@@ -361,7 +361,7 @@ export default function DebateArenaPage() {
 
                       <button
                         onClick={() => handleViewDebate(debate)}
-                        className="w-full py-4 bg-gradient-to-r from-yellow-600 to-orange-600 rounded-xl font-semibold text-lg text-white hover:shadow-lg shadow-lg shadow-yellow-500/25 transition-all flex items-center justify-center gap-3"
+                        className="w-full py-4 bg-gradient-to-r from-yellow-600 to-orange-600 rounded-xl font-semibold text-lg text-slate-900 dark:text-white hover:shadow-lg shadow-lg shadow-yellow-500/25 transition-all flex items-center justify-center gap-3"
                       >
                         <Play className="w-5 h-5" />
                         View Debate & Vote
@@ -400,7 +400,7 @@ export default function DebateArenaPage() {
                   className={`w-full py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 ${
                     hasVotedOnDebate(activeDebate.debateId)
                       ? 'bg-gray-200 text-gray-500 cursor-not-allowed' 
-                      : 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white hover:shadow-lg shadow-lg shadow-blue-500/25'
+                      : 'bg-gradient-to-r from-blue-600 to-cyan-600 text-slate-900 dark:text-white hover:shadow-lg shadow-lg shadow-blue-500/25'
                   }`}
                 >
                   <ThumbsUp className="w-5 h-5" />
@@ -420,7 +420,7 @@ export default function DebateArenaPage() {
                   className={`w-full py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 ${
                     hasVotedOnDebate(activeDebate.debateId)
                       ? 'bg-gray-200 text-gray-500 cursor-not-allowed' 
-                      : 'bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:shadow-lg shadow-lg shadow-purple-500/25'
+                      : 'bg-gradient-to-r from-purple-600 to-pink-600 text-slate-900 dark:text-white hover:shadow-lg shadow-lg shadow-purple-500/25'
                   }`}
                 >
                   <ThumbsUp className="w-5 h-5" />

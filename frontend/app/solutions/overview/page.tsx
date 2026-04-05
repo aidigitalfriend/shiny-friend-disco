@@ -99,7 +99,7 @@ export default function SolutionsOverview() {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 text-white py-16">
+      <div className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white py-16">
         <div className="container-custom text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">
             Ready to Transform Your Business?
@@ -111,7 +111,7 @@ export default function SolutionsOverview() {
             <Link href="https://onelastai.co/agents" className="bg-white text-brand-600 px-8 py-4 rounded-lg font-medium hover:bg-brand-50 transition-colors">
               Explore AI Agents
             </Link>
-            <Link href="/support/contact-us" className="border-2 border-white text-white px-8 py-4 rounded-lg font-medium hover:bg-white hover:text-brand-600 transition-colors">
+            <Link href="/support/contact-us" className="border-2 border-white text-slate-900 dark:text-white px-8 py-4 rounded-lg font-medium hover:bg-white hover:text-brand-600 transition-colors">
               Contact Sales
             </Link>
           </div>

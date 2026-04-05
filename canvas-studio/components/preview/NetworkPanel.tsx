@@ -46,18 +46,18 @@ interface NetworkPanelProps {
 }
 
 const methodColors: Record<RequestMethod, string> = {
-  GET: 'text-emerald-400',
-  POST: 'text-blue-400',
+  GET: 'text-violet-400',
+  POST: 'text-indigo-400',
   PUT: 'text-amber-400',
   DELETE: 'text-red-400',
   PATCH: 'text-violet-400',
-  OPTIONS: 'text-gray-400',
-  HEAD: 'text-gray-400',
+  OPTIONS: 'text-slate-600 dark:text-slate-400',
+  HEAD: 'text-slate-600 dark:text-slate-400',
 };
 
 const statusColor = (s: number | null): string => {
-  if (!s) return 'text-gray-500';
-  if (s < 300) return 'text-emerald-400';
+  if (!s) return 'text-slate-500';
+  if (s < 300) return 'text-violet-400';
   if (s < 400) return 'text-amber-400';
   return 'text-red-400';
 };
@@ -99,7 +99,7 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
   return (
     <div className={`flex flex-col h-full bg-[#0a0a0c] ${className}`}>
       {/* Toolbar */}
-      <div className="h-8 bg-[#111113] border-b border-white/[0.06] flex items-center px-2 gap-1 shrink-0">
+      <div className="h-8 bg-[#111113] border-b border-slate-200 dark:border-white/[0.06] flex items-center px-2 gap-1 shrink-0">
         {/* Type filters */}
         <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-hide">
           {typeFilters.map((t) => (
@@ -108,8 +108,8 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
               onClick={() => setTypeFilter(t)}
               className={`px-2 py-0.5 rounded text-[10px] font-medium capitalize whitespace-nowrap transition-all ${
                 typeFilter === t
-                  ? 'bg-white/[0.08] text-white border border-white/[0.1]'
-                  : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                  ? 'bg-slate-200 dark:bg-white/[0.08] text-slate-900 dark:text-white border border-slate-200 dark:border-white/[0.1]'
+                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 border border-transparent'
               }`}
             >
               {t}
@@ -120,25 +120,25 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
         <div className="flex-1" />
 
         {/* Search */}
-        <div className="flex items-center bg-white/[0.04] border border-white/[0.06] rounded px-1.5 py-0.5 gap-1">
-          <Search className="w-3 h-3 text-gray-500" />
+        <div className="flex items-center bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] rounded px-1.5 py-0.5 gap-1">
+          <Search className="w-3 h-3 text-slate-500" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter URLs..."
-            className="bg-transparent text-[10px] text-gray-300 outline-none w-24 placeholder-gray-600"
+            className="bg-transparent text-[10px] text-slate-700 dark:text-slate-300 outline-none w-24 placeholder-gray-600"
           />
           {searchQuery && (
             <button onClick={() => setSearchQuery('')}>
-              <X className="w-2.5 h-2.5 text-gray-500" />
+              <X className="w-2.5 h-2.5 text-slate-500" />
             </button>
           )}
         </div>
 
         <button
           onClick={onClear}
-          className="p-1 text-gray-500 hover:text-gray-300 transition-colors"
+          className="p-1 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
           title="Clear network log"
         >
           <Ban className="w-3 h-3" />
@@ -147,9 +147,9 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
 
       <div className="flex flex-1 overflow-hidden">
         {/* Requests list */}
-        <div className={`${selected ? 'w-1/2 border-r border-white/[0.06]' : 'w-full'} flex flex-col overflow-hidden`}>
+        <div className={`${selected ? 'w-1/2 border-r border-slate-200 dark:border-white/[0.06]' : 'w-full'} flex flex-col overflow-hidden`}>
           {/* Column headers */}
-          <div className="h-6 bg-[#111113]/50 border-b border-white/[0.06] flex items-center px-2 text-[10px] text-gray-500 font-medium shrink-0">
+          <div className="h-6 bg-[#111113]/50 border-b border-slate-200 dark:border-white/[0.06] flex items-center px-2 text-[10px] text-slate-500 font-medium shrink-0">
             <span className="w-14">Method</span>
             <span className="flex-1 truncate">URL</span>
             <span className="w-12 text-right">Status</span>
@@ -160,7 +160,7 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
           {/* Request rows */}
           <div className="flex-1 overflow-y-auto font-mono">
             {filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-gray-600 gap-2">
+              <div className="flex flex-col items-center justify-center h-full text-slate-600 gap-2">
                 <WifiOff className="w-6 h-6 opacity-40" />
                 <span className="text-xs">No network activity</span>
               </div>
@@ -180,15 +180,15 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
                   <span className={`w-14 font-semibold text-[10px] ${methodColors[req.method]}`}>
                     {req.method}
                   </span>
-                  <span className="flex-1 text-gray-300 truncate">
+                  <span className="flex-1 text-slate-700 dark:text-slate-300 truncate">
                     {req.url.replace(/^https?:\/\/[^/]+/, '')}
                   </span>
                   <span className={`w-12 text-right ${statusColor(req.status)}`}>
                     {req.status || '…'}
                   </span>
-                  <span className="w-16 text-right text-gray-500">{formatSize(req.size)}</span>
+                  <span className="w-16 text-right text-slate-500">{formatSize(req.size)}</span>
                   <span className={`w-16 text-right ${
-                    (req.time || 0) > 1000 ? 'text-amber-400' : 'text-gray-500'
+                    (req.time || 0) > 1000 ? 'text-amber-400' : 'text-slate-500'
                   }`}>
                     {formatTime(req.time)}
                   </span>
@@ -198,7 +198,7 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
           </div>
 
           {/* Summary bar */}
-          <div className="h-6 bg-[#111113] border-t border-white/[0.06] flex items-center px-2 text-[10px] text-gray-500 gap-4 shrink-0">
+          <div className="h-6 bg-[#111113] border-t border-slate-200 dark:border-white/[0.06] flex items-center px-2 text-[10px] text-slate-500 gap-4 shrink-0">
             <span>{filtered.length} request{filtered.length !== 1 ? 's' : ''}</span>
             <span className="flex items-center gap-1">
               <ArrowDown className="w-2.5 h-2.5" />
@@ -222,31 +222,31 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
               className="flex flex-col overflow-hidden"
             >
               {/* Detail header */}
-              <div className="h-8 bg-[#111113] border-b border-white/[0.06] flex items-center px-2 gap-2 shrink-0">
+              <div className="h-8 bg-[#111113] border-b border-slate-200 dark:border-white/[0.06] flex items-center px-2 gap-2 shrink-0">
                 <button
                   onClick={() => setSelectedRequest(null)}
-                  className="text-gray-500 hover:text-gray-300"
+                  className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                 >
                   <X className="w-3 h-3" />
                 </button>
                 <span className={`text-[10px] font-semibold ${methodColors[selected.method]}`}>
                   {selected.method}
                 </span>
-                <span className="text-[10px] text-gray-400 truncate flex-1">
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 truncate flex-1">
                   {selected.url}
                 </span>
               </div>
 
               {/* Detail tabs */}
-              <div className="h-7 bg-[#111113]/50 border-b border-white/[0.06] flex items-center px-2 gap-0.5 shrink-0">
+              <div className="h-7 bg-[#111113]/50 border-b border-slate-200 dark:border-white/[0.06] flex items-center px-2 gap-0.5 shrink-0">
                 {(['headers', 'request', 'response'] as const).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setDetailTab(tab)}
                     className={`px-2 py-0.5 rounded text-[10px] font-medium capitalize transition-all ${
                       detailTab === tab
-                        ? 'bg-white/[0.08] text-white'
-                        : 'text-gray-500 hover:text-gray-300'
+                        ? 'bg-slate-200 dark:bg-white/[0.08] text-slate-900 dark:text-white'
+                        : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                     }`}
                   >
                     {tab}
@@ -259,33 +259,33 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
                 {detailTab === 'headers' && (
                   <div className="space-y-3">
                     <div>
-                      <div className="text-gray-500 uppercase text-[9px] tracking-wider mb-1">
+                      <div className="text-slate-500 uppercase text-[9px] tracking-wider mb-1">
                         General
                       </div>
                       <div className="space-y-0.5">
                         <div className="flex">
-                          <span className="text-gray-500 w-28 shrink-0">Status:</span>
+                          <span className="text-slate-500 w-28 shrink-0">Status:</span>
                           <span className={statusColor(selected.status)}>
                             {selected.status} {selected.statusText}
                           </span>
                         </div>
                         <div className="flex">
-                          <span className="text-gray-500 w-28 shrink-0">Type:</span>
-                          <span className="text-gray-300">{selected.type}</span>
+                          <span className="text-slate-500 w-28 shrink-0">Type:</span>
+                          <span className="text-slate-700 dark:text-slate-300">{selected.type}</span>
                         </div>
                       </div>
                     </div>
 
                     {selected.responseHeaders && Object.keys(selected.responseHeaders).length > 0 && (
                       <div>
-                        <div className="text-gray-500 uppercase text-[9px] tracking-wider mb-1">
+                        <div className="text-slate-500 uppercase text-[9px] tracking-wider mb-1">
                           Response Headers
                         </div>
                         <div className="space-y-0.5">
                           {Object.entries(selected.responseHeaders).map(([k, v]) => (
                             <div key={k} className="flex">
                               <span className="text-violet-400/70 w-28 shrink-0 truncate">{k}:</span>
-                              <span className="text-gray-300 break-all">{v}</span>
+                              <span className="text-slate-700 dark:text-slate-300 break-all">{v}</span>
                             </div>
                           ))}
                         </div>
@@ -294,14 +294,14 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
 
                     {selected.requestHeaders && Object.keys(selected.requestHeaders).length > 0 && (
                       <div>
-                        <div className="text-gray-500 uppercase text-[9px] tracking-wider mb-1">
+                        <div className="text-slate-500 uppercase text-[9px] tracking-wider mb-1">
                           Request Headers
                         </div>
                         <div className="space-y-0.5">
                           {Object.entries(selected.requestHeaders).map(([k, v]) => (
                             <div key={k} className="flex">
-                              <span className="text-cyan-400/70 w-28 shrink-0 truncate">{k}:</span>
-                              <span className="text-gray-300 break-all">{v}</span>
+                              <span className="text-violet-400/70 w-28 shrink-0 truncate">{k}:</span>
+                              <span className="text-slate-700 dark:text-slate-300 break-all">{v}</span>
                             </div>
                           ))}
                         </div>
@@ -313,11 +313,11 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
                 {detailTab === 'request' && (
                   <div>
                     {selected.requestBody ? (
-                      <pre className="text-gray-300 whitespace-pre-wrap break-all">
+                      <pre className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-all">
                         {selected.requestBody}
                       </pre>
                     ) : (
-                      <div className="flex items-center justify-center h-24 text-gray-600 text-xs">
+                      <div className="flex items-center justify-center h-24 text-slate-600 text-xs">
                         No request body
                       </div>
                     )}
@@ -327,11 +327,11 @@ const NetworkPanel: React.FC<NetworkPanelProps> = ({ requests, onClear, classNam
                 {detailTab === 'response' && (
                   <div>
                     {selected.responseBody ? (
-                      <pre className="text-gray-300 whitespace-pre-wrap break-all">
+                      <pre className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-all">
                         {selected.responseBody}
                       </pre>
                     ) : (
-                      <div className="flex items-center justify-center h-24 text-gray-600 text-xs">
+                      <div className="flex items-center justify-center h-24 text-slate-600 text-xs">
                         No response body
                       </div>
                     )}

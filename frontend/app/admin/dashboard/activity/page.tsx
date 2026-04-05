@@ -102,14 +102,14 @@ export default function ActivityPage() {
     <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Activity Log</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Activity Log</h1>
           <p className="text-sm text-gray-500 mt-0.5">Unified timeline of all system activity</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-colors ${autoRefresh ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-white/[0.03] text-gray-400 border border-white/[0.06]'}`}>
+          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-colors ${autoRefresh ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-slate-100 dark:bg-white/[0.03] text-gray-400 border border-slate-200 dark:border-white/[0.06]'}`}>
             {autoRefresh ? '● Live' : '○ Paused'}
           </button>
-          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-white/5 text-gray-400 border border-white/[0.06]">
+          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06]">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
@@ -118,8 +118,8 @@ export default function ActivityPage() {
       {/* Activity Type Breakdown */}
       {items.length > 0 && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5">
-            <h3 className="text-sm font-medium text-white mb-4">Activity Type Distribution</h3>
+          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
+            <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4">Activity Type Distribution</h3>
             <div className="h-52">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -131,8 +131,8 @@ export default function ActivityPage() {
               </ResponsiveContainer>
             </div>
           </div>
-          <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5">
-            <h3 className="text-sm font-medium text-white mb-4">By Type</h3>
+          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
+            <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4">By Type</h3>
             <div className="h-52">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={typeData} margin={{ left: 10, right: 10 }}>
@@ -149,12 +149,12 @@ export default function ActivityPage() {
       )}
 
       {/* Timeline */}
-      <div className="bg-[#111113] border border-white/[0.06] rounded-xl overflow-hidden">
+      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
         {items.length === 0 ? (
           <div className="p-8 text-center text-gray-500 text-sm">No activity recorded yet</div>
         ) : (
           <div className="relative">
-            <div className="absolute left-[27px] top-0 bottom-0 w-px bg-white/[0.06]" />
+            <div className="absolute left-[27px] top-0 bottom-0 w-px bg-slate-200 dark:bg-white/[0.06]" />
             {items.map((item, i) => {
               const cfg = typeConfig[item.type] || typeConfig.event;
               const Icon = cfg.icon;
@@ -165,7 +165,7 @@ export default function ActivityPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs text-white font-medium">{item.type}</span>
+                      <span className="text-xs text-slate-900 dark:text-white font-medium">{item.type}</span>
                       <span className={`px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wide ${cfg.bg} ${cfg.color}`}>{item.type}</span>
                     </div>
                     <p className="text-[11px] text-gray-500 mt-0.5">{item.detail}</p>
@@ -188,10 +188,10 @@ export default function ActivityPage() {
         <div className="flex items-center justify-between">
           <span className="text-xs text-gray-500">Page {page} of {totalPages} ({total.toLocaleString()} activities)</span>
           <div className="flex items-center gap-1">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="p-1.5 rounded-lg bg-white/5 text-gray-400 border border-white/[0.06] disabled:opacity-30">
+            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06] disabled:opacity-30">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="p-1.5 rounded-lg bg-white/5 text-gray-400 border border-white/[0.06] disabled:opacity-30">
+            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06] disabled:opacity-30">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

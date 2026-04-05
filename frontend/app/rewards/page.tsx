@@ -80,10 +80,10 @@ export default function RewardsCenterPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section - matching tools/security brand style */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
-            <Trophy className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
+            <Trophy className="w-8 h-8 text-slate-900 dark:text-white" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Rewards Center</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -96,7 +96,7 @@ export default function RewardsCenterPage() {
               <span className="text-lg font-bold text-yellow-300">Coming Soon!</span>
               <Gift className="w-5 h-5 text-yellow-300" />
             </div>
-            <p className="text-sm text-white/90">
+            <p className="text-sm text-slate-900 dark:text-white/90">
               We&apos;re building an amazing rewards experience for you.
             </p>
           </div>
@@ -153,7 +153,7 @@ export default function RewardsCenterPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 ${
                 activeTab === tab.id
-                  ? 'bg-gradient-to-r from-brand-600 to-accent-500 text-white shadow-lg shadow-brand-500/25'
+                  ? 'bg-gradient-to-r from-brand-600 to-accent-500 text-slate-900 dark:text-white shadow-lg shadow-brand-500/25'
                   : 'bg-white text-neural-600 hover:bg-neural-50 hover:text-neural-900 border border-neural-100'
               }`}
             >
@@ -171,7 +171,7 @@ export default function RewardsCenterPage() {
               <div>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center">
-                    <Crown className="w-5 h-5 text-white" />
+                    <Crown className="w-5 h-5 text-slate-900 dark:text-white" />
                   </div>
                   <h2 className="text-2xl font-bold text-neural-800">Membership Levels</h2>
                   <span className="px-3 py-1 bg-yellow-100 text-yellow-700 text-sm font-medium rounded-full">
@@ -182,15 +182,15 @@ export default function RewardsCenterPage() {
                   {levels.map((level) => {
                     const isCurrent = level.name === getCurrentLevel().name
                     return (
-                      <div key={level.name} className={`rounded-2xl p-5 border transition-all duration-300 ${isCurrent ? 'bg-gradient-to-r ' + level.color + ' border-white/30 text-white shadow-lg' : 'bg-white border-neural-100 hover:shadow-md hover:border-brand-200'}`}>
+                      <div key={level.name} className={`rounded-2xl p-5 border transition-all duration-300 ${isCurrent ? 'bg-gradient-to-r ' + level.color + ' border-white/30 text-slate-900 dark:text-white shadow-lg' : 'bg-white border-neural-100 hover:shadow-md hover:border-brand-200'}`}>
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-3">
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isCurrent ? 'bg-white/20' : 'bg-gradient-to-br ' + level.color}`}>
-                              <level.icon className="w-5 h-5 text-white" />
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isCurrent ? 'bg-slate-300 dark:bg-white/20' : 'bg-gradient-to-br ' + level.color}`}>
+                              <level.icon className="w-5 h-5 text-slate-900 dark:text-white" />
                             </div>
                             <div>
-                              <h3 className={`text-lg font-bold ${isCurrent ? 'text-white' : 'text-neural-800'}`}>{level.name}</h3>
-                              <p className={`text-xs ${isCurrent ? 'text-white/80' : 'text-neural-500'}`}>
+                              <h3 className={`text-lg font-bold ${isCurrent ? 'text-slate-900 dark:text-white' : 'text-neural-800'}`}>{level.name}</h3>
+                              <p className={`text-xs ${isCurrent ? 'text-slate-900 dark:text-white/80' : 'text-neural-500'}`}>
                                 {level.minPoints.toLocaleString()} &ndash; {level.maxPoints === Infinity ? '\u221E' : level.maxPoints.toLocaleString()} pts
                               </p>
                             </div>
@@ -199,7 +199,7 @@ export default function RewardsCenterPage() {
                         </div>
                         <div className="space-y-1">
                           {level.benefits.map((b, i) => (
-                            <div key={i} className={`flex items-center gap-2 text-sm ${isCurrent ? 'text-white/90' : 'text-neural-600'}`}>
+                            <div key={i} className={`flex items-center gap-2 text-sm ${isCurrent ? 'text-slate-900 dark:text-white/90' : 'text-neural-600'}`}>
                               <CheckCircle className={`w-3.5 h-3.5 flex-shrink-0 ${isCurrent ? 'text-green-300' : 'text-green-500'}`} />
                               {b}
                             </div>
@@ -216,7 +216,7 @@ export default function RewardsCenterPage() {
                 <div>
                   <div className="flex items-center gap-3 mb-6">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
-                      <Zap className="w-5 h-5 text-white" />
+                      <Zap className="w-5 h-5 text-slate-900 dark:text-white" />
                     </div>
                     <h2 className="text-2xl font-bold text-neural-800">Quick Actions</h2>
                   </div>
@@ -225,7 +225,7 @@ export default function RewardsCenterPage() {
                       <div key={reward.id} className="group flex items-center justify-between p-4 bg-white rounded-2xl border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300">
                         <div className="flex items-center gap-3">
                           <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${reward.color} flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                            <reward.icon className="w-5 h-5 text-white" />
+                            <reward.icon className="w-5 h-5 text-slate-900 dark:text-white" />
                           </div>
                           <div>
                             <h3 className="text-sm font-bold text-neural-800 group-hover:text-brand-600 transition-colors">{reward.title}</h3>
@@ -245,7 +245,7 @@ export default function RewardsCenterPage() {
                 <div>
                   <div className="flex items-center gap-3 mb-6">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                      <Gift className="w-5 h-5 text-white" />
+                      <Gift className="w-5 h-5 text-slate-900 dark:text-white" />
                     </div>
                     <h2 className="text-2xl font-bold text-neural-800">Redeem Points</h2>
                   </div>
@@ -272,7 +272,7 @@ export default function RewardsCenterPage() {
           <div>
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
-                <Gift className="w-5 h-5 text-white" />
+                <Gift className="w-5 h-5 text-slate-900 dark:text-white" />
               </div>
               <h2 className="text-2xl font-bold text-neural-800">Earn Points Every Day</h2>
               <span className="px-3 py-1 bg-green-100 text-green-700 text-sm font-medium rounded-full">
@@ -283,7 +283,7 @@ export default function RewardsCenterPage() {
               {rewards.map((reward) => (
                 <div key={reward.id} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300">
                   <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${reward.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                    <reward.icon className="w-6 h-6 text-white" />
+                    <reward.icon className="w-6 h-6 text-slate-900 dark:text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-neural-800 mb-1 group-hover:text-brand-600 transition-colors">{reward.title}</h3>
                   <p className="text-sm text-neural-600 leading-relaxed mb-4">{reward.description}</p>
@@ -309,7 +309,7 @@ export default function RewardsCenterPage() {
           <div>
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                <Star className="w-5 h-5 text-white" />
+                <Star className="w-5 h-5 text-slate-900 dark:text-white" />
               </div>
               <h2 className="text-2xl font-bold text-neural-800">Agent Subscription Rewards</h2>
               <span className="px-3 py-1 bg-purple-100 text-purple-700 text-sm font-medium rounded-full">
@@ -352,7 +352,7 @@ export default function RewardsCenterPage() {
           <div>
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
-                <Award className="w-5 h-5 text-white" />
+                <Award className="w-5 h-5 text-slate-900 dark:text-white" />
               </div>
               <h2 className="text-2xl font-bold text-neural-800">Top Performers</h2>
             </div>
@@ -377,9 +377,9 @@ export default function RewardsCenterPage() {
                 >
                   <div className="flex items-center gap-4">
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold ${
-                      user.rank === 1 ? 'bg-gradient-to-br from-yellow-400 to-yellow-500 text-white' :
-                      user.rank === 2 ? 'bg-gradient-to-br from-neural-300 to-neural-400 text-white' :
-                      user.rank === 3 ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-white' :
+                      user.rank === 1 ? 'bg-gradient-to-br from-yellow-400 to-yellow-500 text-slate-900 dark:text-white' :
+                      user.rank === 2 ? 'bg-gradient-to-br from-neural-300 to-neural-400 text-slate-900 dark:text-white' :
+                      user.rank === 3 ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-slate-900 dark:text-white' :
                       'bg-neural-100 text-neural-600'
                     }`}>
                       {user.rank <= 3 ? ['\u{1F947}', '\u{1F948}', '\u{1F949}'][user.rank - 1] : user.rank}
@@ -388,7 +388,7 @@ export default function RewardsCenterPage() {
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-neural-800">{user.name}</span>
                         {user.name === 'You' && (
-                          <span className="text-[10px] bg-brand-600 text-white px-2 py-0.5 rounded-full">You</span>
+                          <span className="text-[10px] bg-brand-600 text-slate-900 dark:text-white px-2 py-0.5 rounded-full">You</span>
                         )}
                       </div>
                       <div className="text-xs text-neural-500">{user.level} Member</div>
@@ -406,7 +406,7 @@ export default function RewardsCenterPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Start Earning Rewards Today</h2>
             <p className="text-lg opacity-90 mb-8">
               Subscribe to your favorite AI agents and start collecting points toward amazing rewards.

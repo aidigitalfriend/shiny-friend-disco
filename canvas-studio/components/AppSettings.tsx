@@ -36,14 +36,14 @@ const Toggle: React.FC<{ label: string; description: string; value: boolean; onC
 }) => (
   <div className="flex items-center justify-between py-3 border-b border-white/[0.04] last:border-0">
     <div>
-      <p className="text-xs font-medium text-gray-200">{label}</p>
-      <p className="text-[10px] text-gray-500 mt-0.5">{description}</p>
+      <p className="text-xs font-medium text-slate-800 dark:text-slate-200">{label}</p>
+      <p className="text-[10px] text-slate-500 mt-0.5">{description}</p>
     </div>
     <button onClick={() => onChange(!value)} className="transition-colors">
       {value ? (
         <ToggleRight className="w-7 h-7 text-violet-400" />
       ) : (
-        <ToggleLeft className="w-7 h-7 text-gray-600" />
+        <ToggleLeft className="w-7 h-7 text-slate-600" />
       )}
     </button>
   </div>
@@ -84,7 +84,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
       }
     >
       {/* Tab Bar */}
-      <div className="flex gap-1 mb-5 bg-white/[0.02] p-1 rounded-lg border border-white/[0.04]">
+      <div className="flex gap-1 mb-5 bg-slate-50 dark:bg-white/[0.02] p-1 rounded-lg border border-white/[0.04]">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -92,7 +92,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
             className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium transition-all ${
               activeTab === tab.id
                 ? 'bg-violet-500/20 text-violet-300 shadow-sm'
-                : 'text-gray-500 hover:text-gray-300 hover:bg-white/[0.04]'
+                : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/[0.04]'
             }`}
           >
             <tab.icon className="w-3.5 h-3.5" />
@@ -107,23 +107,23 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
           <>
             {/* Typography */}
             <div>
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                 <Type className="w-3.5 h-3.5" /> Typography
               </h3>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-300">Font Size</span>
+                  <span className="text-xs text-slate-700 dark:text-slate-300">Font Size</span>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => updateSettings({ fontSize: Math.max(10, settings.fontSize - 1) })}
-                      className="w-7 h-7 rounded-lg bg-white/[0.04] border border-white/[0.06] text-gray-400 hover:text-white hover:bg-white/[0.08] transition-all text-xs font-bold"
+                      className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/[0.08] transition-all text-xs font-bold"
                     >
                       −
                     </button>
-                    <span className="text-xs text-white font-mono w-8 text-center">{settings.fontSize}</span>
+                    <span className="text-xs text-slate-900 dark:text-white font-mono w-8 text-center">{settings.fontSize}</span>
                     <button
                       onClick={() => updateSettings({ fontSize: Math.min(28, settings.fontSize + 1) })}
-                      className="w-7 h-7 rounded-lg bg-white/[0.04] border border-white/[0.06] text-gray-400 hover:text-white hover:bg-white/[0.08] transition-all text-xs font-bold"
+                      className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/[0.08] transition-all text-xs font-bold"
                     >
                       +
                     </button>
@@ -131,7 +131,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-300">Tab Size</span>
+                  <span className="text-xs text-slate-700 dark:text-slate-300">Tab Size</span>
                   <div className="flex items-center gap-1">
                     {[2, 4, 8].map((size) => (
                       <button
@@ -140,7 +140,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
                         className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                           settings.tabSize === size
                             ? 'bg-violet-500/20 text-violet-300 border border-violet-500/30'
-                            : 'bg-white/[0.04] text-gray-500 border border-white/[0.06] hover:text-gray-300'
+                            : 'bg-slate-100 dark:bg-white/[0.04] text-slate-500 border border-slate-200 dark:border-white/[0.06] hover:text-slate-700 dark:hover:text-slate-300'
                         }`}
                       >
                         {size}
@@ -150,7 +150,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-300">Word Wrap</span>
+                  <span className="text-xs text-slate-700 dark:text-slate-300">Word Wrap</span>
                   <div className="flex items-center gap-1">
                     {['on', 'off'].map((mode) => (
                       <button
@@ -159,7 +159,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
                         className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-all ${
                           settings.wordWrap === mode
                             ? 'bg-violet-500/20 text-violet-300 border border-violet-500/30'
-                            : 'bg-white/[0.04] text-gray-500 border border-white/[0.06] hover:text-gray-300'
+                            : 'bg-slate-100 dark:bg-white/[0.04] text-slate-500 border border-slate-200 dark:border-white/[0.06] hover:text-slate-700 dark:hover:text-slate-300'
                         }`}
                       >
                         {mode}
@@ -172,7 +172,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
 
             {/* Display */}
             <div>
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                 <Palette className="w-3.5 h-3.5" /> Display
               </h3>
               <div>
@@ -199,7 +199,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
 
             {/* Behavior */}
             <div>
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                 <Keyboard className="w-3.5 h-3.5" /> Behavior
               </h3>
               <div>
@@ -224,7 +224,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
         {activeTab === 'preview' && (
           <>
             <div>
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                 <Monitor className="w-3.5 h-3.5" /> Preview Behavior
               </h3>
               <div>
@@ -244,7 +244,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
             </div>
 
             <div>
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                 <Terminal className="w-3.5 h-3.5" /> Terminal
               </h3>
               <div>
@@ -263,7 +263,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
         {activeTab === 'general' && (
           <>
             <div>
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                 <Cpu className="w-3.5 h-3.5" /> AI Preferences
               </h3>
               <div className="space-y-3">
@@ -283,7 +283,7 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
             </div>
 
             <div>
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                 <Layout className="w-3.5 h-3.5" /> Interface
               </h3>
               <div>
@@ -302,13 +302,13 @@ const AppSettingsPanel: React.FC<AppSettingsProps> = ({
               </div>
             </div>
 
-            <div className="pt-2 border-t border-white/[0.06]">
+            <div className="pt-2 border-t border-slate-200 dark:border-white/[0.06]">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-gray-200">Version</p>
-                  <p className="text-[10px] text-gray-500 mt-0.5">Canvas Studio v2.0</p>
+                  <p className="text-xs font-medium text-slate-800 dark:text-slate-200">Version</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">Canvas Studio v2.0</p>
                 </div>
-                <span className="text-[10px] text-gray-600 font-mono">Built with ❤️ by One Last AI</span>
+                <span className="text-[10px] text-slate-600 font-mono">Built with ❤️ by One Last AI</span>
               </div>
             </div>
           </>

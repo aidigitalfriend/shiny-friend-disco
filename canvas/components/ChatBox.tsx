@@ -307,9 +307,9 @@ const renderInline = (line: string, kp: string): React.ReactNode => {
     if (match.index > last) result.push(<span key={`${kp}t${idx++}`}>{line.slice(last, match.index)}</span>);
     const m = match[0];
     if (m.startsWith('***')) result.push(<strong key={`${kp}bi${idx++}`}><em>{m.slice(3, -3)}</em></strong>);
-    else if (m.startsWith('**')) result.push(<strong key={`${kp}b${idx++}`} className="text-white font-semibold">{m.slice(2, -2)}</strong>);
+    else if (m.startsWith('**')) result.push(<strong key={`${kp}b${idx++}`} className="text-slate-900 dark:text-white font-semibold">{m.slice(2, -2)}</strong>);
     else if (m.startsWith('*') || (m.startsWith('_') && m.endsWith('_'))) result.push(<em key={`${kp}e${idx++}`} className="italic text-slate-800 dark:text-slate-200">{m.slice(1, -1)}</em>);
-    else if (m.startsWith('`')) result.push(<code key={`${kp}c${idx++}`} className="px-1 py-0.5 bg-black/50 rounded text-cyan-300 font-mono text-[10px]">{m.slice(1, -1)}</code>);
+    else if (m.startsWith('`')) result.push(<code key={`${kp}c${idx++}`} className="px-1 py-0.5 bg-slate-400 dark:bg-black/50 rounded text-cyan-300 font-mono text-[10px]">{m.slice(1, -1)}</code>);
     last = match.index + m.length;
   }
   if (last < line.length) result.push(<span key={`${kp}tail`}>{line.slice(last)}</span>);
@@ -338,7 +338,7 @@ const renderMarkdown = (text: string): React.ReactNode[] => {
         else highlighted = hljs.highlightAuto(code).value;
       } catch { try { highlighted = hljs.highlightAuto(code).value; } catch { highlighted = code; } }
       parts.push(
-        <pre key={parts.length} className="my-2 p-3 bg-black/60 rounded-lg border border-slate-200 dark:border-slate-800 overflow-x-auto">
+        <pre key={parts.length} className="my-2 p-3 bg-slate-400 dark:bg-black/60 rounded-lg border border-slate-200 dark:border-slate-800 overflow-x-auto">
           <code className="text-[11px] font-mono" dangerouslySetInnerHTML={{ __html: highlighted }} />
         </pre>
       );
@@ -349,9 +349,9 @@ const renderMarkdown = (text: string): React.ReactNode[] => {
     const h1 = line.match(/^#\s+(.+)$/);
     const h2 = line.match(/^##\s+(.+)$/);
     const h3 = line.match(/^###\s+(.+)$/);
-    if (h3) { parts.push(<div key={parts.length} className="text-xs font-semibold text-white mt-2 mb-0.5">{renderInline(h3[1], `h3-${parts.length}-`)}</div>); i++; continue; }
-    if (h2) { parts.push(<div key={parts.length} className="text-xs font-bold text-white mt-3 mb-1 border-b border-slate-300 dark:border-slate-700 pb-0.5">{renderInline(h2[1], `h2-${parts.length}-`)}</div>); i++; continue; }
-    if (h1) { parts.push(<div key={parts.length} className="text-sm font-bold text-white mt-3 mb-1">{renderInline(h1[1], `h1-${parts.length}-`)}</div>); i++; continue; }
+    if (h3) { parts.push(<div key={parts.length} className="text-xs font-semibold text-slate-900 dark:text-white mt-2 mb-0.5">{renderInline(h3[1], `h3-${parts.length}-`)}</div>); i++; continue; }
+    if (h2) { parts.push(<div key={parts.length} className="text-xs font-bold text-slate-900 dark:text-white mt-3 mb-1 border-b border-slate-300 dark:border-slate-700 pb-0.5">{renderInline(h2[1], `h2-${parts.length}-`)}</div>); i++; continue; }
+    if (h1) { parts.push(<div key={parts.length} className="text-sm font-bold text-slate-900 dark:text-white mt-3 mb-1">{renderInline(h1[1], `h1-${parts.length}-`)}</div>); i++; continue; }
 
     // Horizontal rule
     if (/^(---+|\*\*\*+|___+)$/.test(line.trim())) {
@@ -618,7 +618,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0a0a0a] w-full relative">
+    <div className="flex flex-col h-full bg-white dark:bg-[#0a0a0a] w-full relative">
       {/* Chat Header */}
       <div className="shrink-0 border-b border-slate-200 dark:border-slate-800/50">
         {/* Title Row */}
@@ -657,7 +657,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 </svg>
               </button>
               {showExportMenu && (
-                <div className="absolute right-0 top-full mt-1 bg-[#1a1a2e] border border-slate-300 dark:border-slate-700 rounded-lg shadow-xl z-20 py-1 min-w-[140px]">
+                <div className="absolute right-0 top-full mt-1 bg-slate-50 dark:bg-[#1a1a2e] border border-slate-300 dark:border-slate-700 rounded-lg shadow-xl z-20 py-1 min-w-[140px]">
                   {(['markdown', 'json', 'pdf', 'image'] as const).map(fmt => (
                     <button key={fmt} onClick={() => { onExportConversation?.(fmt); setShowExportMenu(false); }}
                       className="w-full text-left px-3 py-1.5 text-[10px] text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 transition-all capitalize">
@@ -693,7 +693,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 onNewChat?.();
                 setShowChatHistory(false);
               }}
-              className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-white bg-cyan-500/10 hover:bg-cyan-500/20 border border-indigo-500/30 rounded-lg transition-all uppercase tracking-widest"
+              className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-slate-900 dark:hover:text-white bg-cyan-500/10 hover:bg-cyan-500/20 border border-indigo-500/30 rounded-lg transition-all uppercase tracking-widest"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -735,7 +735,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
       {/* Search Bar */}
       {showSearch && (
-        <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800/50 bg-black/40">
+        <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800/50 bg-slate-300 dark:bg-black/40">
           <div className="flex items-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -762,7 +762,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
       {/* Settings Panel */}
       {showSettings && (
-        <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800/50 bg-black/40 space-y-3">
+        <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800/50 bg-slate-300 dark:bg-black/40 space-y-3">
           {/* Temperature */}
           {onTemperatureChange && (
             <div className="space-y-1">
@@ -833,7 +833,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
       {/* Chat History Panel (slides in) */}
       {showChatHistory && (
-        <div className="absolute inset-0 top-0 bg-[#0a0a0a] z-10 flex flex-col">
+        <div className="absolute inset-0 top-0 bg-white dark:bg-[#0a0a0a] z-10 flex flex-col">
           <div className="p-4 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between">
             <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Recent Conversations</h4>
             <button
@@ -904,7 +904,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               <div className="max-w-[90%] w-full">
                 <input type="text" value={editText} onChange={(e) => setEditText(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') { setEditingMsgIdx(null); setEditText(''); } }}
-                  className="w-full px-3 py-2 text-xs bg-cyan-500/10 border border-indigo-500/30 rounded-lg text-white outline-none" autoFocus />
+                  className="w-full px-3 py-2 text-xs bg-cyan-500/10 border border-indigo-500/30 rounded-lg text-slate-900 dark:text-white outline-none" autoFocus />
                 <div className="flex gap-1 mt-1 justify-end">
                   <button onClick={confirmEdit} className="px-2 py-0.5 text-[9px] text-indigo-600 dark:text-indigo-400 bg-cyan-500/10 border border-indigo-500/30 rounded transition-all hover:bg-cyan-500/20">Save</button>
                   <button onClick={() => { setEditingMsgIdx(null); setEditText(''); }} className="px-2 py-0.5 text-[9px] text-gray-500 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded transition-all hover:text-slate-700 dark:text-slate-300">Cancel</button>
@@ -912,8 +912,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </div>
             ) : (
             <div className={`group relative max-w-[90%] px-4 py-3 rounded-lg text-xs leading-relaxed ${msg.role === 'user'
-              ? 'bg-gradient-to-r from-cyan-600 to-emerald-600 text-white rounded-tr-none shadow-[0_0_15px_rgba(34,211,238,0.2)]'
-              : 'bg-black/40 text-slate-700 dark:text-slate-300 rounded-tl-none border border-slate-200 dark:border-slate-800'
+              ? 'bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white rounded-tr-none shadow-[0_0_15px_rgba(34,211,238,0.2)]'
+              : 'bg-slate-300 dark:bg-black/40 text-slate-700 dark:text-slate-300 rounded-tl-none border border-slate-200 dark:border-slate-800'
               }`}>
               {msg.role === 'model' ? renderMarkdown(msg.text) : msg.text}
               {msg.edited && <span className="text-[8px] text-gray-500 ml-1">(edited)</span>}
@@ -973,7 +973,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         {/* Live streaming text */}
         {streamingText && (
           <div className="flex flex-col items-start">
-            <div className="max-w-[90%] px-4 py-3 rounded-lg rounded-tl-none text-xs leading-relaxed bg-black/40 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+            <div className="max-w-[90%] px-4 py-3 rounded-lg rounded-tl-none text-xs leading-relaxed bg-slate-300 dark:bg-black/40 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
               {renderMarkdown(streamingText)}
               <span className="inline-block w-1.5 h-3.5 bg-cyan-400 animate-pulse ml-0.5 -mb-0.5" />
             </div>
@@ -1014,13 +1014,13 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="px-3 py-1.5 border-t border-slate-200 dark:border-slate-800 bg-[#0a0a0a] shrink-0">
+      <form onSubmit={handleSubmit} className="px-3 py-1.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0a0a0a] shrink-0">
         <div className="flex items-center gap-2">
           {/* Voice Recording Button */}
           <button
             type="button"
             onClick={toggleVoiceRecording}
-            className={`p-2.5 rounded-lg transition-all border ${isRecording ? 'bg-red-500/20 text-red-400 border-red-500/30 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.3)]' : 'bg-black/40 text-gray-500 border-slate-200 dark:border-slate-800 hover:bg-cyan-500/10 hover:text-indigo-600 dark:text-indigo-400 hover:border-indigo-500/30'}`}
+            className={`p-2.5 rounded-lg transition-all border ${isRecording ? 'bg-red-500/20 text-red-400 border-red-500/30 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.3)]' : 'bg-slate-300 dark:bg-black/40 text-gray-500 border-slate-200 dark:border-slate-800 hover:bg-cyan-500/10 hover:text-indigo-600 dark:text-indigo-400 hover:border-indigo-500/30'}`}
             title="Voice Input"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1032,7 +1032,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="p-2.5 bg-black/40 text-gray-500 rounded-lg hover:bg-cyan-500/10 hover:text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 transition-all"
+            className="p-2.5 bg-slate-300 dark:bg-black/40 text-gray-500 rounded-lg hover:bg-cyan-500/10 hover:text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/30 transition-all"
             title="Upload File"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1057,7 +1057,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               disabled={isGenerating}
               placeholder={mode === 'chat' ? "Chat with AI... (Ctrl+Enter)" : "Enter request... (Ctrl+Enter)"}
               maxLength={100000}
-              className="w-full pl-4 pr-4 py-3 text-xs bg-black/40 border border-slate-200 dark:border-slate-800 rounded-lg focus:ring-1 focus:ring-cyan-500/50 focus:border-indigo-500/50 outline-none transition-all placeholder:text-gray-600 text-slate-700 dark:text-slate-300"
+              className="w-full pl-4 pr-4 py-3 text-xs bg-slate-300 dark:bg-black/40 border border-slate-200 dark:border-slate-800 rounded-lg focus:ring-1 focus:ring-cyan-500/50 focus:border-indigo-500/50 outline-none transition-all placeholder:text-gray-600 text-slate-700 dark:text-slate-300"
             />
           </div>
 
@@ -1065,7 +1065,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           <button
             type="submit"
             disabled={!input.trim() || isGenerating}
-            className="p-2.5 bg-gradient-to-r from-cyan-600 to-emerald-600 text-white rounded-lg disabled:bg-white dark:bg-slate-800 disabled:from-gray-700 disabled:to-gray-700 transition-all shadow-[0_0_10px_rgba(34,211,238,0.2)] hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] active:scale-95"
+            className="p-2.5 bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white rounded-lg disabled:bg-white dark:bg-slate-800 disabled:from-gray-700 disabled:to-gray-700 transition-all shadow-[0_0_10px_rgba(34,211,238,0.2)] hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] active:scale-95"
             title="Send Message"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

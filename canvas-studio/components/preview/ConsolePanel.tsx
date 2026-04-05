@@ -42,15 +42,15 @@ const levelConfig: Record<
 > = {
   log: {
     icon: ChevronRight,
-    color: 'text-gray-300',
+    color: 'text-slate-700 dark:text-slate-300',
     bg: 'bg-transparent',
     borderColor: 'border-transparent',
   },
   info: {
     icon: Info,
-    color: 'text-blue-400',
-    bg: 'bg-blue-500/[0.03]',
-    borderColor: 'border-blue-500/10',
+    color: 'text-indigo-400',
+    bg: 'bg-indigo-500/[0.03]',
+    borderColor: 'border-indigo-500/10',
   },
   warn: {
     icon: AlertTriangle,
@@ -128,7 +128,7 @@ const ConsolePanel: React.FC<ConsolePanelProps> = ({ entries, onClear, className
   return (
     <div className={`flex flex-col h-full bg-[#0a0a0c] ${className}`}>
       {/* Toolbar */}
-      <div className="h-8 bg-[#111113] border-b border-white/[0.06] flex items-center px-2 gap-1 shrink-0">
+      <div className="h-8 bg-[#111113] border-b border-slate-200 dark:border-white/[0.06] flex items-center px-2 gap-1 shrink-0">
         {/* Filter pills */}
         <div className="flex items-center gap-0.5">
           {filters.map(({ key, label, count }) => (
@@ -137,13 +137,13 @@ const ConsolePanel: React.FC<ConsolePanelProps> = ({ entries, onClear, className
               onClick={() => setFilter(key)}
               className={`px-2 py-0.5 rounded text-[10px] font-medium transition-all ${
                 filter === key
-                  ? 'bg-white/[0.08] text-white border border-white/[0.1]'
-                  : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                  ? 'bg-slate-200 dark:bg-white/[0.08] text-slate-900 dark:text-white border border-slate-200 dark:border-white/[0.1]'
+                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 border border-transparent'
               }`}
             >
               {label}
               {count ? (
-                <span className={`ml-1 ${filter === key ? 'text-violet-400' : 'text-gray-600'}`}>
+                <span className={`ml-1 ${filter === key ? 'text-violet-400' : 'text-slate-600'}`}>
                   {count}
                 </span>
               ) : null}
@@ -157,7 +157,7 @@ const ConsolePanel: React.FC<ConsolePanelProps> = ({ entries, onClear, className
         <button
           onClick={() => setShowSearch(!showSearch)}
           className={`p-1 rounded transition-colors ${
-            showSearch ? 'text-violet-400 bg-violet-500/10' : 'text-gray-500 hover:text-gray-300'
+            showSearch ? 'text-violet-400 bg-violet-500/10' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
           }`}
         >
           <Search className="w-3 h-3" />
@@ -166,7 +166,7 @@ const ConsolePanel: React.FC<ConsolePanelProps> = ({ entries, onClear, className
         {/* Clear */}
         <button
           onClick={onClear}
-          className="p-1 text-gray-500 hover:text-gray-300 transition-colors"
+          className="p-1 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
           title="Clear console"
         >
           <Ban className="w-3 h-3" />
@@ -180,23 +180,23 @@ const ConsolePanel: React.FC<ConsolePanelProps> = ({ entries, onClear, className
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 32, opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="bg-[#111113] border-b border-white/[0.06] px-2 flex items-center gap-2 overflow-hidden"
+            className="bg-[#111113] border-b border-slate-200 dark:border-white/[0.06] px-2 flex items-center gap-2 overflow-hidden"
           >
-            <Search className="w-3 h-3 text-gray-500" />
+            <Search className="w-3 h-3 text-slate-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter output..."
-              className="flex-1 bg-transparent text-xs text-gray-300 outline-none placeholder-gray-600"
+              className="flex-1 bg-transparent text-xs text-slate-700 dark:text-slate-300 outline-none placeholder-gray-600"
               autoFocus
             />
             {searchQuery && (
-              <button onClick={() => setSearchQuery('')} className="text-gray-500 hover:text-gray-300">
+              <button onClick={() => setSearchQuery('')} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
                 <X className="w-3 h-3" />
               </button>
             )}
-            <span className="text-[10px] text-gray-600">
+            <span className="text-[10px] text-slate-600">
               {filteredEntries.length} result{filteredEntries.length !== 1 ? 's' : ''}
             </span>
           </motion.div>
@@ -210,7 +210,7 @@ const ConsolePanel: React.FC<ConsolePanelProps> = ({ entries, onClear, className
         className="flex-1 overflow-y-auto font-mono text-[11px] leading-5"
       >
         {filteredEntries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-gray-600 gap-2">
+          <div className="flex flex-col items-center justify-center h-full text-slate-600 gap-2">
             <Terminal className="w-6 h-6 opacity-40" />
             <span className="text-xs">No console output</span>
           </div>
@@ -239,12 +239,12 @@ const ConsolePanel: React.FC<ConsolePanelProps> = ({ entries, onClear, className
                   </span>
                 )}
 
-                <span className="ml-2 text-gray-600 text-[10px] shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="ml-2 text-slate-600 text-[10px] shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                   {formatTimestamp(entry.timestamp)}
                 </span>
 
                 {entry.source && (
-                  <span className="ml-2 text-gray-600 text-[10px] shrink-0 opacity-0 group-hover:opacity-100 transition-opacity hover:text-violet-400 cursor-pointer">
+                  <span className="ml-2 text-slate-600 text-[10px] shrink-0 opacity-0 group-hover:opacity-100 transition-opacity hover:text-violet-400 cursor-pointer">
                     {entry.source}
                     {entry.line ? `:${entry.line}` : ''}
                   </span>

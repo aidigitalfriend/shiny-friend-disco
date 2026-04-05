@@ -121,17 +121,17 @@ console.log(result.reply);`
         </div>
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-            <Link href="/docs" className="inline-flex items-center gap-2 text-orange-200 hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <Link href="/docs" className="inline-flex items-center gap-2 text-orange-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><BookOpen className="w-10 h-10 text-white" /></div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">API Reference</h1>
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><BookOpen className="w-10 h-10 text-slate-900 dark:text-white" /></div>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">API Reference</h1>
             </div>
             <p className="text-xl text-orange-100 max-w-3xl mx-auto mb-8">
               Build powerful integrations with our comprehensive REST API. Access real-time agent management, conversation tracking, and webhook capabilities.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a href="#quick-start" className="bg-white text-orange-600 hover:bg-gray-100 px-6 py-3 rounded-lg font-semibold transition-colors">Quick Start</a>
-              <a href="#authentication" className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">View Endpoints</a>
+              <a href="#authentication" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">View Endpoints</a>
             </div>
           </motion.div>
         </div>
@@ -205,21 +205,21 @@ console.log(result.reply);`
             <h3 className="text-xl font-bold text-neural-900 mb-4">Getting Your API Key</h3>
             <ol className="space-y-4 mb-6">
               <li className="flex gap-4">
-                <span className="flex-shrink-0 w-8 h-8 bg-brand-600 text-white rounded-full flex items-center justify-center font-bold">1</span>
+                <span className="flex-shrink-0 w-8 h-8 bg-brand-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold">1</span>
                 <div>
                   <p className="font-semibold text-neural-900">Sign in to your account</p>
                   <p className="text-neural-600 text-sm">Log in to the One Last AI dashboard</p>
                 </div>
               </li>
               <li className="flex gap-4">
-                <span className="flex-shrink-0 w-8 h-8 bg-brand-600 text-white rounded-full flex items-center justify-center font-bold">2</span>
+                <span className="flex-shrink-0 w-8 h-8 bg-brand-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold">2</span>
                 <div>
                   <p className="font-semibold text-neural-900">Navigate to API Settings</p>
                   <p className="text-neural-600 text-sm">Go to Settings → Developer → API Keys</p>
                 </div>
               </li>
               <li className="flex gap-4">
-                <span className="flex-shrink-0 w-8 h-8 bg-brand-600 text-white rounded-full flex items-center justify-center font-bold">3</span>
+                <span className="flex-shrink-0 w-8 h-8 bg-brand-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold">3</span>
                 <div>
                   <p className="font-semibold text-neural-900">Generate a new API key</p>
                   <p className="text-neural-600 text-sm">Click "Create New Key" and copy your key</p>
@@ -477,18 +477,18 @@ console.log(result.reply);`
 
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-brand-600 via-brand-500 to-indigo-600 rounded-2xl p-12 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Build?</h2>
-          <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Ready to Build?</h2>
+          <p className="text-lg text-slate-900 dark:text-white/90 mb-8 max-w-2xl mx-auto">
             Start integrating with our API today. Check out our tutorials and SDKs for different programming languages.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/docs/sdks" className="px-6 py-3 bg-white text-brand-600 font-semibold rounded-xl hover:bg-gray-100 transition">
               View SDKs
             </Link>
-            <Link href="/docs/tutorials" className="px-6 py-3 border-2 border-white text-white font-semibold rounded-xl hover:bg-white hover:text-brand-600 transition">
+            <Link href="/docs/tutorials" className="px-6 py-3 border-2 border-white text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-white hover:text-brand-600 transition">
               See Tutorials
             </Link>
-            <Link href="/support/contact-us" className="px-6 py-3 border-2 border-white/50 text-white font-semibold rounded-xl hover:bg-white hover:text-brand-600 transition">
+            <Link href="/support/contact-us" className="px-6 py-3 border-2 border-white/50 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-white hover:text-brand-600 transition">
               Get Support
             </Link>
           </div>

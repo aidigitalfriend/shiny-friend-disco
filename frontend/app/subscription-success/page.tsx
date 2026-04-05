@@ -155,7 +155,7 @@ function SubscriptionSuccessContent() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-500/20">
-            <Loader2 className="w-8 h-8 text-white animate-spin" />
+            <Loader2 className="w-8 h-8 text-slate-900 dark:text-white animate-spin" />
           </div>
           <h2 className="text-xl font-bold text-neural-800 mb-2">
             Verifying your subscription...
@@ -170,10 +170,10 @@ function SubscriptionSuccessContent() {
   if (verificationStatus === 'error') {
     return (
       <div className="min-h-screen bg-gray-50">
-        <section className="section-padding bg-gradient-to-r from-red-600 to-orange-600 text-white">
+        <section className="section-padding bg-gradient-to-r from-red-600 to-orange-600 text-slate-900 dark:text-white">
           <div className="container-custom text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
-              <AlertTriangle className="w-8 h-8 text-white" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
+              <AlertTriangle className="w-8 h-8 text-slate-900 dark:text-white" />
             </div>
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
               Verification Failed
@@ -190,7 +190,7 @@ function SubscriptionSuccessContent() {
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
                 href={dashboardHref}
-                className="flex-1 py-3 px-6 rounded-xl font-semibold text-white bg-gradient-to-r from-brand-600 to-accent-500 hover:from-brand-700 hover:to-accent-600 transition-all text-center shadow-lg shadow-brand-500/20"
+                className="flex-1 py-3 px-6 rounded-xl font-semibold text-slate-900 dark:text-white bg-gradient-to-r from-brand-600 to-accent-500 hover:from-brand-700 hover:to-accent-600 transition-all text-center shadow-lg shadow-brand-500/20"
               >
                 Go to Dashboard
               </Link>
@@ -211,17 +211,17 @@ function SubscriptionSuccessContent() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/20 mb-6 shadow-lg">
-            <CheckCircle className="w-10 h-10 text-white" />
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6 shadow-lg">
+            <CheckCircle className="w-10 h-10 text-slate-900 dark:text-white" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Subscription Confirmed!
           </h1>
           <p className="text-xl opacity-90 max-w-2xl mx-auto">
             You now have full access to{' '}
-            <span className="font-bold text-white">{agentName}</span>
+            <span className="font-bold text-slate-900 dark:text-white">{agentName}</span>
           </p>
         </div>
       </section>
@@ -233,7 +233,7 @@ function SubscriptionSuccessContent() {
             <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-6">
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
-                  <CreditCard className="w-5 h-5 text-white" />
+                  <CreditCard className="w-5 h-5 text-slate-900 dark:text-white" />
                 </div>
                 <h3 className="text-lg font-bold text-neural-800">
                   Subscription Details
@@ -284,7 +284,7 @@ function SubscriptionSuccessContent() {
           <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-white" />
+                <Sparkles className="w-5 h-5 text-slate-900 dark:text-white" />
               </div>
               <h2 className="text-2xl font-bold text-neural-800">
                 What&apos;s next?
@@ -317,7 +317,7 @@ function SubscriptionSuccessContent() {
                     <div
                       className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}
                     >
-                      <item.icon className="w-5 h-5 text-white" />
+                      <item.icon className="w-5 h-5 text-slate-900 dark:text-white" />
                     </div>
                     <span className="text-neural-700 font-medium">
                       {item.text}
@@ -351,7 +351,7 @@ function SubscriptionSuccessContent() {
                     <div
                       className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}
                     >
-                      <item.icon className="w-5 h-5 text-white" />
+                      <item.icon className="w-5 h-5 text-slate-900 dark:text-white" />
                     </div>
                     <span className="text-neural-700 font-medium">
                       {item.text}
@@ -365,7 +365,7 @@ function SubscriptionSuccessContent() {
 
         {/* Action Buttons */}
         <div className="max-w-2xl mx-auto">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 text-center text-white">
+          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 text-center text-slate-900 dark:text-white">
             <h2 className="text-2xl font-bold mb-2">Ready to get started?</h2>
             <p className="opacity-90 mb-6">
               Jump right in and start using your subscription.
@@ -431,7 +431,7 @@ export default function SubscriptionSuccessPage() {
         <div className="min-h-screen bg-gray-50 flex items-center justify-center">
           <div className="text-center">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-500/20">
-              <Loader2 className="w-8 h-8 text-white animate-spin" />
+              <Loader2 className="w-8 h-8 text-slate-900 dark:text-white animate-spin" />
             </div>
             <h2 className="text-xl font-bold text-neural-800 mb-2">
               Loading subscription details...

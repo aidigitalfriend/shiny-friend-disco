@@ -168,18 +168,18 @@ const VoiceInput: React.FC<VoiceInputProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-[#0a0a0a] rounded-3xl shadow-2xl p-8 w-full max-w-md relative border border-cyan-900/30">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm">
+      <div className="bg-white dark:bg-[#0a0a0a] rounded-3xl shadow-2xl p-8 w-full max-w-md relative border border-violet-900/30">
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 hover:bg-cyan-500/10 rounded-xl transition-colors"
+          className="absolute top-4 right-4 p-2 hover:bg-violet-500/10 rounded-xl transition-colors"
         >
-          <X className="w-5 h-5 text-gray-500" />
+          <X className="w-5 h-5 text-slate-500" />
         </button>
 
-        <h2 className="text-xl font-bold text-gray-200 mb-2">Voice Input</h2>
-        <p className="text-sm text-gray-500 mb-8">Speak your app idea and we'll convert it to code</p>
+        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-2">Voice Input</h2>
+        <p className="text-sm text-slate-500 mb-8">Speak your app idea and we'll convert it to code</p>
 
         <div className="flex flex-col items-center">
           {/* Main button */}
@@ -189,7 +189,7 @@ const VoiceInput: React.FC<VoiceInputProps> = ({
             className={`relative p-6 rounded-full transition-all ${
               isListening
                 ? 'bg-red-500 hover:bg-red-600'
-                : 'bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-600 hover:to-emerald-600'
+                : 'bg-gradient-to-r from-violet-500 to-violet-500 hover:from-violet-600 hover:to-violet-600'
             } ${!SpeechRecognition ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             {/* Pulse effect */}
@@ -207,11 +207,11 @@ const VoiceInput: React.FC<VoiceInputProps> = ({
             {/* Icon */}
             <div className="relative z-10">
               {isProcessing ? (
-                <Loader2 className="w-8 h-8 text-white animate-spin" />
+                <Loader2 className="w-8 h-8 text-slate-900 dark:text-white animate-spin" />
               ) : isListening ? (
-                <MicOff className="w-8 h-8 text-white" />
+                <MicOff className="w-8 h-8 text-slate-900 dark:text-white" />
               ) : (
-                <Mic className="w-8 h-8 text-white" />
+                <Mic className="w-8 h-8 text-slate-900 dark:text-white" />
               )}
             </div>
           </button>
@@ -226,19 +226,19 @@ const VoiceInput: React.FC<VoiceInputProps> = ({
                 <p className="text-sm text-red-400 font-medium">Listening...</p>
               </div>
             ) : (
-              <p className="text-sm text-gray-500">{placeholder}</p>
+              <p className="text-sm text-slate-500">{placeholder}</p>
             )}
           </div>
 
           {/* Transcript preview */}
           {transcript && (
             <div className="mt-6 w-full">
-              <div className="p-4 bg-[#111] rounded-2xl border border-cyan-900/30">
-                <p className="text-sm text-gray-300">{transcript}</p>
+              <div className="p-4 bg-white dark:bg-[#111] rounded-2xl border border-violet-900/30">
+                <p className="text-sm text-slate-700 dark:text-slate-300">{transcript}</p>
               </div>
               <button
                 onClick={handleUseTranscript}
-                className="w-full mt-4 py-3 bg-gradient-to-r from-cyan-500 to-emerald-500 text-white font-bold rounded-xl hover:from-cyan-600 hover:to-emerald-600 transition-all"
+                className="w-full mt-4 py-3 bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white font-bold rounded-xl hover:from-violet-600 hover:to-violet-600 transition-all"
               >
                 Use This Prompt
               </button>

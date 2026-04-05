@@ -105,7 +105,7 @@ const AsciiIdleScreen: React.FC = () => {
   }, []);
 
   return (
-    <div ref={containerRef} className="flex items-center justify-center h-full w-full bg-[#0a0a0a] overflow-hidden">
+    <div ref={containerRef} className="flex items-center justify-center h-full w-full bg-white dark:bg-[#0a0a0a] overflow-hidden">
       <style>{`
         @keyframes rainbow-ascii {
           0% { color: #06b6d4; }
@@ -346,7 +346,7 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
           <LocalCodePane code={safeCode} />
         ) : viewMode === 'split' ? (
           <div className="flex h-full min-h-0">
-            <div className="w-1/2 min-h-0 border-r border-white/[0.06]">
+            <div className="w-1/2 min-h-0 border-r border-slate-200 dark:border-white/[0.06]">
               <LocalCodePane code={safeCode} />
             </div>
             <div className="w-1/2 min-h-0">
@@ -354,11 +354,11 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
             </div>
           </div>
         ) : (
-          <div className="h-full flex items-center justify-center p-4 bg-[#1a1a2e]">
+          <div className="h-full flex items-center justify-center p-4 bg-slate-50 dark:bg-[#1a1a2e]">
             <div
               className={`bg-canvas-dark rounded-lg overflow-hidden shadow-2xl transition-all duration-300 ${
-                viewMode === 'mobile' ? 'rounded-[2rem] border-8 border-gray-800' : ''
-              } ${viewMode === 'tablet' ? 'rounded-2xl border-4 border-gray-700' : ''}`}
+                viewMode === 'mobile' ? 'rounded-[2rem] border-8 border-slate-800' : ''
+              } ${viewMode === 'tablet' ? 'rounded-2xl border-4 border-slate-700' : ''}`}
               style={{
                 width: deviceStyle.width,
                 height: deviceStyle.height,
@@ -367,7 +367,7 @@ const SandpackPreviewComponent: React.FC<SandpackPreviewProps> = ({
               }}
             >
               {viewMode === 'mobile' && (
-                <div className="h-6 bg-gray-800 flex items-center justify-center">
+                <div className="h-6 bg-slate-800 flex items-center justify-center">
                   <div className="w-20 h-4 bg-black rounded-full" />
                 </div>
               )}

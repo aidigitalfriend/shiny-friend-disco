@@ -34,7 +34,7 @@ const CollaboratorsBar: React.FC<CollaboratorsBarProps> = ({
         {visible.map((c) => (
           <div
             key={c.id}
-            className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-white border border-slate-200 dark:border-slate-800"
+            className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800"
             style={{ backgroundColor: c.color || '#6366f1' }}
             title={c.name}
           >

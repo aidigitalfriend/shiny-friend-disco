@@ -270,14 +270,14 @@ export default function AdminSupportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-void-950 text-white">
+    <div className="min-h-screen bg-void-950 text-slate-900 dark:text-white">
       {/* Header */}
       <div className="border-b border-neural-700 bg-void-900/50 backdrop-blur-sm sticky top-0 z-40">
         <div className="max-w-screen-2xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="p-3 rounded-xl bg-gradient-to-br from-primary-500 to-accent-500">
-                <TicketIcon className="w-6 h-6 text-white" />
+                <TicketIcon className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <div>
                 <h1 className="text-2xl font-bold">Support Admin</h1>

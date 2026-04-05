@@ -49,7 +49,7 @@ export default function CaseStudies() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Case Studies</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -67,7 +67,7 @@ export default function CaseStudies() {
               key={index}
               className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
                 index === 0 
-                  ? 'bg-brand-600 text-white' 
+                  ? 'bg-brand-600 text-slate-900 dark:text-white' 
                   : 'bg-white text-neural-600 hover:bg-brand-50 hover:text-brand-600'
               }`}
             >
@@ -124,7 +124,7 @@ export default function CaseStudies() {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-8 text-white text-center">
+        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-8 text-slate-900 dark:text-white text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to Write Your Success Story?</h2>
           <p className="text-lg mb-6 opacity-90">
             Join hundreds of organizations already transforming their operations with AI agents.
@@ -133,7 +133,7 @@ export default function CaseStudies() {
             <Link href="/support/book-consultation" className="px-6 py-3 bg-white text-brand-600 font-semibold rounded-lg hover:bg-neural-50 transition-colors">
               Schedule a Consultation
             </Link>
-            <Link href="/overview/pricing" className="px-6 py-3 border border-white text-white font-semibold rounded-lg hover:bg-white hover:text-brand-600 transition-colors">
+            <Link href="/overview/pricing" className="px-6 py-3 border border-white text-slate-900 dark:text-white font-semibold rounded-lg hover:bg-white hover:text-brand-600 transition-colors">
               View Pricing
             </Link>
           </div>

@@ -16,7 +16,7 @@ function CancelContent() {
           <div className="mb-8">
             <div className="w-24 h-24 mx-auto bg-orange-500 rounded-full flex items-center justify-center">
               <svg
-                className="w-12 h-12 text-white"
+                className="w-12 h-12 text-slate-900 dark:text-white"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -55,7 +55,7 @@ function CancelContent() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href={`/subscribe?agent=${encodeURIComponent(agentName)}`}
-              className="px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold transition-colors"
+              className="px-8 py-4 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-semibold transition-colors"
             >
               Try Again
             </Link>

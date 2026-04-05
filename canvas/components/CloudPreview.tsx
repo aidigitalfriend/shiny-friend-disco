@@ -227,7 +227,7 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
   // Render idle state
   if (status === 'idle') {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-black/40 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-lg m-4">
+      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-slate-300 dark:bg-black/40 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-lg m-4">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className="h-16 w-16 mb-4 opacity-30 text-purple-500"
@@ -243,7 +243,7 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
         </p>
         <button
           onClick={startSession}
-          className="px-6 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-medium transition-all flex items-center gap-2"
+          className="px-6 py-2 bg-purple-600 hover:bg-purple-500 text-slate-900 dark:text-white rounded-lg font-medium transition-all flex items-center gap-2"
         >
           <span>☁️</span> Start Cloud Sandbox
         </button>
@@ -265,11 +265,11 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
     };
 
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-black/60">
+      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-slate-400 dark:bg-black/60">
         <div className="animate-spin rounded-full h-12 w-12 border-2 border-purple-500 border-t-transparent mb-4"></div>
         <p className="text-sm font-bold text-purple-400 uppercase tracking-widest">{messages[status]}</p>
         <div className="mt-6 max-w-md w-full px-8">
-          <div className="bg-black/40 rounded border border-slate-200 dark:border-slate-800 p-3 max-h-40 overflow-y-auto font-mono text-[10px]">
+          <div className="bg-slate-300 dark:bg-black/40 rounded border border-slate-200 dark:border-slate-800 p-3 max-h-40 overflow-y-auto font-mono text-[10px]">
             {consoleOutput.slice(-10).map((line, i) => (
               <div key={i} className={`${line.type === 'error' ? 'text-red-400' :
                 line.type === 'info' ? 'text-blue-400' : 'text-slate-500 dark:text-slate-400'
@@ -286,14 +286,14 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
   // Render error state
   if (status === 'error') {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-black/40 m-4">
+      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-slate-300 dark:bg-black/40 m-4">
         <div className="text-4xl mb-4">❌</div>
         <p className="text-sm font-bold text-red-500 uppercase tracking-widest mb-2">Sandbox Error</p>
         <p className="text-xs text-red-400/80 mb-6 max-w-sm text-center">{error}</p>
         <div className="flex gap-3">
           <button
             onClick={startSession}
-            className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded font-medium transition-all text-sm"
+            className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-slate-900 dark:text-white rounded font-medium transition-all text-sm"
           >
             Try Again
           </button>
@@ -310,9 +310,9 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
 
   // Render running state with preview
   return (
-    <div className="w-full h-full bg-[#0a0a0a] flex flex-col">
+    <div className="w-full h-full bg-white dark:bg-[#0a0a0a] flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
+      <div className="flex items-center justify-between px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="flex gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
@@ -338,14 +338,14 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={refreshPreview}
-            className="px-2 py-1 text-[10px] rounded bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-white transition-all"
+            className="px-2 py-1 text-[10px] rounded bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all"
             title="Refresh Preview"
           >
             🔄
           </button>
           <button
             onClick={() => setShowConsole(!showConsole)}
-            className={`px-2 py-1 text-[10px] rounded transition-all ${showConsole ? 'bg-cyan-500 text-white' : 'bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
+            className={`px-2 py-1 text-[10px] rounded transition-all ${showConsole ? 'bg-cyan-500 text-slate-900 dark:text-white' : 'bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
               }`}
           >
             📋 Console
@@ -353,13 +353,13 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
           <button
             onClick={deployProject}
             disabled={status === 'deploying'}
-            className="px-3 py-1 text-[10px] rounded bg-emerald-600 hover:bg-emerald-500 text-white transition-all uppercase tracking-wider font-medium disabled:opacity-50"
+            className="px-3 py-1 text-[10px] rounded bg-emerald-600 hover:bg-emerald-500 text-slate-900 dark:text-white transition-all uppercase tracking-wider font-medium disabled:opacity-50"
           >
             🚀 Deploy
           </button>
           <button
             onClick={stopSession}
-            className="px-2 py-1 text-[10px] rounded bg-red-600/80 hover:bg-red-500 text-white transition-all"
+            className="px-2 py-1 text-[10px] rounded bg-red-600/80 hover:bg-red-500 text-slate-900 dark:text-white transition-all"
             title="Stop Sandbox"
           >
             ⏹️

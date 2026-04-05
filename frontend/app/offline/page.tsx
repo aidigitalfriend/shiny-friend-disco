@@ -2,7 +2,7 @@
 
 export default function OfflinePage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white px-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-slate-900 dark:text-white px-4">
       <div className="max-w-md w-full text-center space-y-8">
         {/* Offline icon */}
         <div className="relative mx-auto w-24 h-24">
@@ -28,7 +28,7 @@ export default function OfflinePage() {
           <h1 className="text-3xl font-bold tracking-tight">
             You&apos;re Offline
           </h1>
-          <p className="text-slate-400 text-lg">
+          <p className="text-slate-600 dark:text-slate-400 text-lg">
             It looks like you&apos;ve lost your internet connection. Don&apos;t
             worry — your data is safe.
           </p>
@@ -36,7 +36,7 @@ export default function OfflinePage() {
 
         <div className="bg-slate-800/60 rounded-xl border border-slate-700/50 p-6 space-y-4">
           <h2 className="font-semibold text-indigo-300">While you wait:</h2>
-          <ul className="text-sm text-slate-400 space-y-2 text-left">
+          <ul className="text-sm text-slate-600 dark:text-slate-400 space-y-2 text-left">
             <li className="flex items-start gap-2">
               <span className="text-indigo-400 mt-0.5">•</span>
               <span>Previously viewed pages are cached and may still load</span>

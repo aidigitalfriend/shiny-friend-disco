@@ -95,18 +95,18 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
       return (
         <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4">
-          <div className="max-w-lg w-full bg-[#111113] rounded-2xl border border-white/10 overflow-hidden">
+          <div className="max-w-lg w-full bg-[#111113] rounded-2xl border border-slate-300 dark:border-white/10 overflow-hidden">
             {/* Header */}
-            <div className="px-6 py-5 bg-gradient-to-r from-red-500/10 to-orange-500/10 border-b border-white/[0.06]">
+            <div className="px-6 py-5 bg-gradient-to-r from-red-500/10 to-orange-500/10 border-b border-slate-200 dark:border-white/[0.06]">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center">
                   <AlertTriangle className="w-6 h-6 text-red-400" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-white">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                     Something went wrong
                   </h2>
-                  <p className="text-sm text-white/50">
+                  <p className="text-sm text-slate-900 dark:text-white/50">
                     {isRecurring
                       ? 'This error keeps occurring. Try reloading.'
                       : 'An unexpected error occurred in Canvas Studio.'}
@@ -118,12 +118,12 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             {/* Error details */}
             <div className="px-6 py-4">
               {this.state.error && (
-                <div className="mb-4 p-3 bg-white/[0.03] rounded-lg border border-white/[0.06]">
+                <div className="mb-4 p-3 bg-slate-100 dark:bg-white/[0.03] rounded-lg border border-slate-200 dark:border-white/[0.06]">
                   <div className="flex items-center gap-1.5 mb-1.5">
                     <Bug className="w-3.5 h-3.5 text-red-400" />
                     <span className="text-xs text-red-400 font-medium">Error Details</span>
                   </div>
-                  <p className="text-xs text-gray-400 font-mono break-all">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 font-mono break-all">
                     {this.state.error.message}
                   </p>
                 </div>
@@ -134,7 +134,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
                 {!isRecurring && (
                   <button
                     onClick={this.handleRetry}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-sm font-medium hover:opacity-90 transition-opacity"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white text-sm font-medium hover:opacity-90 transition-opacity"
                   >
                     <RefreshCw className="w-4 h-4" />
                     Try Again
@@ -143,7 +143,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
                 <button
                   onClick={this.handleReload}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/5 text-white/70 text-sm font-medium hover:bg-white/10 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white/70 text-sm font-medium hover:bg-slate-200 dark:hover:bg-white/10 transition-colors"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Reload Page
@@ -151,7 +151,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
                 <button
                   onClick={this.handleGoHome}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/5 text-white/50 text-sm font-medium hover:bg-white/10 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white/50 text-sm font-medium hover:bg-slate-200 dark:hover:bg-white/10 transition-colors"
                 >
                   <Home className="w-4 h-4" />
                   Go to Homepage
@@ -160,8 +160,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-3 border-t border-white/[0.06] text-center">
-              <p className="text-[10px] text-white/30">
+            <div className="px-6 py-3 border-t border-slate-200 dark:border-white/[0.06] text-center">
+              <p className="text-[10px] text-slate-900 dark:text-white/30">
                 One Last AI Canvas Studio • Error #{this.state.errorCount}
               </p>
             </div>

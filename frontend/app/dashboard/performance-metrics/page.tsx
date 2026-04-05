@@ -106,7 +106,7 @@ export default function PerformanceMetricsPage() {
             <button
               onClick={fetchMetrics}
               disabled={loading}
-              className="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50 transition-colors text-sm"
+              className="px-4 py-2 bg-brand-600 text-slate-900 dark:text-white rounded-lg hover:bg-brand-700 disabled:opacity-50 transition-colors text-sm"
             >
               {loading ? 'Loading...' : 'Refresh'}
             </button>

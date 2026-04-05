@@ -312,12 +312,12 @@ export default function DocumentationPage() {
             </p>
           </div>
 
-          <div className="bg-gradient-to-r from-purple-500 to-fuchsia-600 p-6 rounded-xl text-white">
+          <div className="bg-gradient-to-r from-purple-500 to-fuchsia-600 p-6 rounded-xl text-slate-900 dark:text-white">
             <div className="flex items-center gap-4">
               <span className="text-5xl">🎨</span>
               <div>
                 <h4 className="text-xl font-bold">AI-Powered App Generation</h4>
-                <p className="text-white/90 mt-1">201 built-in tools • 8 AI models • Live preview • One-click deploy</p>
+                <p className="text-slate-900 dark:text-white/90 mt-1">201 built-in tools • 8 AI models • Live preview • One-click deploy</p>
               </div>
             </div>
           </div>
@@ -375,7 +375,7 @@ export default function DocumentationPage() {
             </div>
           </div>
 
-          <Link href="https://build.onelastai.co" className="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-700 hover:to-fuchsia-700 text-white rounded-xl font-semibold transition shadow-lg shadow-purple-500/25">
+          <Link href="https://build.onelastai.co" className="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-700 hover:to-fuchsia-700 text-slate-900 dark:text-white rounded-xl font-semibold transition shadow-lg shadow-purple-500/25">
             Open Canvas Builder
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -396,12 +396,12 @@ export default function DocumentationPage() {
             </p>
           </div>
 
-          <div className="bg-gradient-to-r from-violet-500 to-purple-600 p-6 rounded-xl text-white">
+          <div className="bg-gradient-to-r from-violet-500 to-purple-600 p-6 rounded-xl text-slate-900 dark:text-white">
             <div className="flex items-center gap-4">
               <span className="text-5xl">🖥️</span>
               <div>
                 <h4 className="text-xl font-bold">Full Online IDE</h4>
-                <p className="text-white/90 mt-1">17 templates • Multi-file editor • Sandbox runner • 6 preview modes</p>
+                <p className="text-slate-900 dark:text-white/90 mt-1">17 templates • Multi-file editor • Sandbox runner • 6 preview modes</p>
               </div>
             </div>
           </div>
@@ -491,7 +491,7 @@ export default function DocumentationPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
-            <Link href="https://studio.onelastai.co" className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white rounded-xl font-semibold transition shadow-lg shadow-violet-500/25">
+            <Link href="https://studio.onelastai.co" className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-slate-900 dark:text-white rounded-xl font-semibold transition shadow-lg shadow-violet-500/25">
               Open Canvas Studio
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -523,12 +523,12 @@ export default function DocumentationPage() {
       icon: agent.avatar,
       content: (
         <div className="space-y-6">
-          <div className={`bg-gradient-to-r ${agent.color} p-6 rounded-xl text-white`}>
+          <div className={`bg-gradient-to-r ${agent.color} p-6 rounded-xl text-slate-900 dark:text-white`}>
             <div className="flex items-center gap-4">
               <span className="text-5xl">{agent.avatar}</span>
               <div>
                 <h3 className="text-2xl font-bold">{agent.name}</h3>
-                <p className="text-white/90 leading-relaxed mt-1">
+                <p className="text-slate-900 dark:text-white/90 leading-relaxed mt-1">
                   {agent.description}
                 </p>
               </div>
@@ -601,7 +601,7 @@ export default function DocumentationPage() {
             </ul>
           </div>
 
-          <Link href={`https://chat.onelastai.co/agents/${agentId}`} className="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition shadow-lg shadow-blue-500/25">
+          <Link href={`https://chat.onelastai.co/agents/${agentId}`} className="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-slate-900 dark:text-white rounded-xl font-semibold transition shadow-lg shadow-blue-500/25">
             Try {agent.name} Now
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -619,7 +619,7 @@ export default function DocumentationPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Documentation & Agents</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">Learn everything about One Last AI and explore our 18 specialized AI agents</p>
@@ -656,7 +656,7 @@ export default function DocumentationPage() {
                     onClick={() => setActiveSection(item.id)}
                     className={`w-full text-left px-3 py-2.5 rounded-xl transition flex items-center gap-2 ${
                       activeSection === item.id
-                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25'
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-slate-900 dark:text-white shadow-lg shadow-blue-500/25'
                         : 'text-neural-600 hover:bg-neural-100 hover:text-neural-900'
                     }`}
                   >
@@ -682,7 +682,7 @@ export default function DocumentationPage() {
                     onClick={() => setActiveSection(`agent-${agent.id}`)}
                     className={`w-full text-left px-3 py-2 rounded-lg transition flex items-center gap-2 ${
                       activeSection === `agent-${agent.id}`
-                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md'
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-slate-900 dark:text-white shadow-md'
                         : 'text-neural-600 hover:bg-neural-100 hover:text-neural-900'
                     }`}
                   >
@@ -716,7 +716,7 @@ export default function DocumentationPage() {
             Browse our collection of 18 specialized AI agents or dive into our API documentation to start building.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="https://onelastai.co/agents" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition shadow-lg shadow-blue-500/25">
+            <Link href="https://onelastai.co/agents" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-slate-900 dark:text-white rounded-xl font-semibold transition shadow-lg shadow-blue-500/25">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>

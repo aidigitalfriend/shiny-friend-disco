@@ -545,7 +545,7 @@ Quick networking tip: Your IP address is like your home address for the internet
       <div className="fixed bottom-6 right-6 z-50">
         <button
           onClick={() => setIsOpen(true)}
-          className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-full px-5 py-3 shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl flex items-center gap-2 animate-bounce-gentle"
+          className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-slate-900 dark:text-white rounded-full px-5 py-3 shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl flex items-center gap-2 animate-bounce-gentle"
           title="Ask Doctor Network"
         >
           <div className="relative">
@@ -595,7 +595,7 @@ Quick networking tip: Your IP address is like your home address for the internet
       }`}>
         
         {/* Header */}
-        <div className="bg-blue-600 text-white p-4 rounded-t-lg flex items-center justify-between">
+        <div className="bg-blue-600 text-slate-900 dark:text-white p-4 rounded-t-lg flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
               <HelpCircle className="w-5 h-5" />
@@ -754,7 +754,7 @@ Quick networking tip: Your IP address is like your home address for the internet
                     <div
                       className={`p-3 rounded-lg ${
                         message.type === 'user'
-                          ? 'bg-blue-600 text-white rounded-br-sm'
+                          ? 'bg-blue-600 text-slate-900 dark:text-white rounded-br-sm'
                           : 'bg-gray-100 text-gray-900 rounded-bl-sm'
                       }`}
                     >
@@ -848,7 +848,7 @@ Quick networking tip: Your IP address is like your home address for the internet
                 <button
                   onClick={sendMessage}
                   disabled={!currentMessage.trim() || isLoading}
-                  className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="p-2 bg-blue-600 text-slate-900 dark:text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   title="Send message"
                 >
                   <Send className="w-5 h-5" />

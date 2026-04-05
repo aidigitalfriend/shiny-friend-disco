@@ -28,7 +28,7 @@ const SkeletonLine: React.FC<{ width?: string; height?: string }> = ({
   height = '8px',
 }) => (
   <div
-    className="relative overflow-hidden rounded bg-white/[0.04]"
+    className="relative overflow-hidden rounded bg-slate-100 dark:bg-white/[0.04]"
     style={{ width, height }}
   >
     <motion.div
@@ -72,7 +72,7 @@ export const CardSkeleton: React.FC<{ count?: number; className?: string }> = ({
     {Array.from({ length: count }).map((_, i) => (
       <div
         key={i}
-        className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 space-y-2"
+        className="rounded-xl border border-slate-200 dark:border-white/[0.06] bg-slate-50 dark:bg-white/[0.02] p-3 space-y-2"
       >
         <div className="flex items-center gap-2">
           <SkeletonLine width="24px" height="24px" />

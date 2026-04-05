@@ -88,7 +88,7 @@ const AsciiIdleScreen: React.FC = () => {
   }, []);
 
   return (
-    <div ref={containerRef} className="flex items-center justify-center h-full w-full bg-[#0a0a0a] overflow-hidden">
+    <div ref={containerRef} className="flex items-center justify-center h-full w-full bg-white dark:bg-[#0a0a0a] overflow-hidden">
       <style>{`
         @keyframes rainbow-ascii {
           0% { color: #06b6d4; }
@@ -141,14 +141,14 @@ const Preview: React.FC<PreviewProps> = ({ code }) => {
   }
 
   return (
-    <div className="w-full h-full bg-[#0a0a0a] shadow-sm overflow-hidden flex flex-col">
-      <div className="flex items-center gap-2 px-4 py-2 bg-[#111] border-b border-cyan-900/30 text-xs text-gray-500">
+    <div className="w-full h-full bg-white dark:bg-[#0a0a0a] shadow-sm overflow-hidden flex flex-col">
+      <div className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#111] border-b border-violet-900/30 text-xs text-slate-500">
         <div className="flex gap-1.5">
           <div className="w-3 h-3 rounded-full bg-red-400"></div>
           <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
-          <div className="w-3 h-3 rounded-full bg-green-400"></div>
+          <div className="w-3 h-3 rounded-full bg-indigo-400"></div>
         </div>
-        <div className="flex-1 text-center font-mono opacity-60 truncate text-cyan-400/60">
+        <div className="flex-1 text-center font-mono opacity-60 truncate text-violet-400/60">
           localhost:3000/generated-app
         </div>
       </div>

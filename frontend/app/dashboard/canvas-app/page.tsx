@@ -136,10 +136,10 @@ function UsageMeter({ label, icon: Icon, percent, usedFormatted, limitFormatted 
     <div className="bg-white rounded-xl border border-slate-200 p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Icon className="h-4 w-4 text-slate-400" />
+          <Icon className="h-4 w-4 text-slate-600 dark:text-slate-400" />
           <span className="text-sm font-medium text-slate-700">{label}</span>
         </div>
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-600 dark:text-slate-400">
           {percent >= 90 && <AlertCircle className="inline h-3 w-3 text-red-500 mr-1" />}
           {percent}%
         </span>
@@ -199,21 +199,21 @@ export default function CanvasAppDashboard() {
     <ProtectedRoute>
       <div className="min-h-screen bg-slate-50">
         {/* Hero */}
-        <section className="bg-gradient-to-br from-cyan-600 via-teal-600 to-emerald-700 text-white">
+        <section className="bg-gradient-to-br from-cyan-600 via-teal-600 to-emerald-700 text-slate-900 dark:text-white">
           <div className="max-w-6xl mx-auto px-6 py-10">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div>
-                <Link href="/dashboard" className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-3 text-sm transition-colors">
+                <Link href="/dashboard" className="inline-flex items-center gap-2 text-slate-900 dark:text-white/70 hover:text-slate-900 dark:hover:text-white mb-3 text-sm transition-colors">
                   <ArrowLeft className="w-4 h-4" />
                   Back to Dashboard
                 </Link>
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                  <div className="w-10 h-10 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                     <Palette className="w-5 h-5" />
                   </div>
                   <h1 className="text-2xl md:text-3xl font-bold">Canvas App Dashboard</h1>
                 </div>
-                <p className="text-white/80 text-sm max-w-lg">
+                <p className="text-slate-900 dark:text-white/80 text-sm max-w-lg">
                   AI-powered code builder — track your projects, hosting plan, and usage in one place.
                 </p>
               </div>
@@ -230,7 +230,7 @@ export default function CanvasAppDashboard() {
                 <button
                   onClick={handleRefresh}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/30 text-white font-medium rounded-xl hover:bg-white/20 disabled:opacity-50 transition text-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 dark:bg-white/10 border border-white/30 text-slate-900 dark:text-white font-medium rounded-xl hover:bg-white/20 disabled:opacity-50 transition text-sm"
                 >
                   <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
                   Refresh
@@ -247,7 +247,7 @@ export default function CanvasAppDashboard() {
             </div>
           ) : !dashboard ? (
             <div className="text-center py-24">
-              <AlertCircle className="h-12 w-12 text-slate-300 mx-auto mb-4" />
+              <AlertCircle className="h-12 w-12 text-slate-700 dark:text-slate-300 mx-auto mb-4" />
               <p className="text-slate-500 mb-4">Failed to load dashboard data.</p>
               <button onClick={handleRefresh} className="text-teal-600 font-medium hover:underline">Retry</button>
             </div>
@@ -290,7 +290,7 @@ export default function CanvasAppDashboard() {
                           /{activeSub.plan === 'yearly' ? 'year' : activeSub.plan === 'monthly' ? 'month' : activeSub.plan}
                         </span>
                         <span className="flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5 text-slate-400" />
+                          <Clock className="h-3.5 w-3.5 text-slate-600 dark:text-slate-400" />
                           Renews {new Date(activeSub.expiryDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </span>
                       </div>
@@ -304,12 +304,12 @@ export default function CanvasAppDashboard() {
                       </div>
                     )}
                     {!isActive && (
-                      <p className="text-sm text-slate-400">Purchase a plan to unlock app hosting and deployments.</p>
+                      <p className="text-sm text-slate-600 dark:text-slate-400">Purchase a plan to unlock app hosting and deployments.</p>
                     )}
                   </div>
                   <div className="flex items-center gap-3">
                     {!isActive ? (
-                      <Link href="/overview/canvas-pricing" className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-xl hover:bg-teal-700 transition">
+                      <Link href="/overview/canvas-pricing" className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-900 dark:text-white bg-teal-600 rounded-xl hover:bg-teal-700 transition">
                         <ArrowUpRight className="h-4 w-4" />
                         Get a Plan
                       </Link>
@@ -338,12 +338,12 @@ export default function CanvasAppDashboard() {
                   const Icon = stat.icon;
                   return (
                     <div key={stat.label} className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-                      <div className="flex items-center gap-2 text-slate-400 mb-2">
+                      <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 mb-2">
                         <Icon className="h-4 w-4" />
                         <span className="text-xs font-medium">{stat.label}</span>
                       </div>
                       <p className="text-2xl font-bold text-slate-900">{stat.value}</p>
-                      <p className="text-xs text-slate-400 mt-1">{stat.sub}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{stat.sub}</p>
                     </div>
                   );
                 })}
@@ -381,7 +381,7 @@ export default function CanvasAppDashboard() {
                   <h3 className="text-base font-semibold text-slate-800 flex items-center gap-2">
                     <Code className="h-4 w-4 text-teal-500" />
                     Your Projects
-                    <span className="ml-1 text-xs font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                    <span className="ml-1 text-xs font-medium text-slate-600 dark:text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
                       {dashboard.projects.length}
                     </span>
                   </h3>
@@ -396,9 +396,9 @@ export default function CanvasAppDashboard() {
                 </div>
                 {dashboard.projects.length === 0 ? (
                   <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-                    <Palette className="h-12 w-12 text-slate-300 mx-auto mb-4" />
+                    <Palette className="h-12 w-12 text-slate-700 dark:text-slate-300 mx-auto mb-4" />
                     <p className="text-slate-500 font-medium mb-1">No projects yet</p>
-                    <p className="text-slate-400 text-sm mb-4">Start building your first AI-powered app in Canvas.</p>
+                    <p className="text-slate-600 dark:text-slate-400 text-sm mb-4">Start building your first AI-powered app in Canvas.</p>
                     <a
                       href="https://build.onelastai.co"
                       target="_blank"
@@ -438,7 +438,7 @@ export default function CanvasAppDashboard() {
                               <span key={t} className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-md">{t}</span>
                             ))}
                           </div>
-                          <div className="flex items-center gap-3 text-xs text-slate-400 mb-4">
+                          <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 mb-4">
                             <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{fmtRelative(project.updatedAt)}</span>
                             {project.viewCount > 0 && (
                               <span>{project.viewCount.toLocaleString()} views</span>
@@ -460,7 +460,7 @@ export default function CanvasAppDashboard() {
                               href={`https://build.onelastai.co`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="mt-auto inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-teal-600 font-medium transition-colors"
+                              className="mt-auto inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-teal-600 font-medium transition-colors"
                             >
                               <ExternalLink className="h-3 w-3" />
                               Open in Builder

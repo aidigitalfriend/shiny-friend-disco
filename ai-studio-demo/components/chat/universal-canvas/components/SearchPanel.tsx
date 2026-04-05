@@ -65,7 +65,7 @@ export default function SearchPanel({ onSearch, onNavigate, onClose }: SearchPan
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#1e1e2e]">
+    <div className="flex flex-col h-full bg-slate-100 dark:bg-[#1e1e2e]">
       {/* Search Header */}
       <div className="p-3 border-b border-zinc-800 space-y-2">
         <div className="flex items-center gap-2">
@@ -81,7 +81,7 @@ export default function SearchPanel({ onSearch, onNavigate, onClose }: SearchPan
           />
           <button
             onClick={handleSearch}
-            className="px-2 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors"
+            className="px-2 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-slate-900 dark:text-white text-xs font-medium transition-colors"
           >
             Search
           </button>

@@ -49,7 +49,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
       <p className="text-sm text-zinc-200 flex-1">{toast.text}</p>
       <button
         onClick={handleDismiss}
-        className="flex-shrink-0 p-0.5 rounded hover:bg-white/10 text-zinc-500 hover:text-zinc-300 transition-colors"
+        className="flex-shrink-0 p-0.5 rounded hover:bg-slate-200 dark:hover:bg-white/10 text-zinc-500 hover:text-zinc-300 transition-colors"
       >
         <X className="w-3.5 h-3.5" />
       </button>

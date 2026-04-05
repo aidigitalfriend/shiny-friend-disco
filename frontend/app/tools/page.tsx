@@ -121,10 +121,10 @@ export default function ToolsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
-            <Wrench className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
+            <Wrench className="w-8 h-8 text-slate-900 dark:text-white" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Developer & Network Tools</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -163,7 +163,7 @@ export default function ToolsPage() {
           <div key={cat.title} className="mb-16">
             <div className="flex items-center gap-3 mb-6">
               <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center`}>
-                <cat.icon className="w-5 h-5 text-white" />
+                <cat.icon className="w-5 h-5 text-slate-900 dark:text-white" />
               </div>
               <h2 className="text-2xl font-bold text-neural-800">{cat.title}</h2>
               <span className={`px-3 py-1 ${cat.bg} ${cat.text} text-sm font-medium rounded-full`}>
@@ -178,7 +178,7 @@ export default function ToolsPage() {
                     className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300 block h-full"
                   >
                     <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${tool.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                      <tool.icon className="w-6 h-6 text-white" />
+                      <tool.icon className="w-6 h-6 text-slate-900 dark:text-white" />
                     </div>
                     <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
                       {tool.name}
@@ -196,7 +196,7 @@ export default function ToolsPage() {
 
         {/* CTA */}
         <div className="max-w-4xl mx-auto mt-4">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Need AI-Powered Assistance?</h2>
             <p className="text-lg opacity-90 mb-8">
               Explore our intelligent AI agents for coding, analysis, and automation tasks.

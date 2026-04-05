@@ -54,9 +54,9 @@ export default function WebinarRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neural-900 to-neural-800 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-neural-900 to-neural-800 text-slate-900 dark:text-white">
       {/* Header */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-purple-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-purple-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Webinar Registration</h1>
           <p className="text-xl opacity-90">Register for our upcoming webinars and enhance your AI knowledge</p>
@@ -76,7 +76,7 @@ export default function WebinarRegisterPage() {
               <p className="text-neural-300 mb-6">
                 You'll receive webinar details and access links shortly.
               </p>
-              <Link href="/resources/webinars" className="inline-block px-6 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition">
+              <Link href="/resources/webinars" className="inline-block px-6 py-2 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-medium transition">
                 Back to Webinars
               </Link>
             </div>
@@ -95,7 +95,7 @@ export default function WebinarRegisterPage() {
                       value={formData.firstName}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
+                      className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-slate-900 dark:text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
                       placeholder="John"
                     />
                   </div>
@@ -107,7 +107,7 @@ export default function WebinarRegisterPage() {
                       value={formData.lastName}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
+                      className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-slate-900 dark:text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
                       placeholder="Doe"
                     />
                   </div>
@@ -122,7 +122,7 @@ export default function WebinarRegisterPage() {
                     value={formData.email}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
+                    className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-slate-900 dark:text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
                     placeholder="john@example.com"
                   />
                 </div>
@@ -136,7 +136,7 @@ export default function WebinarRegisterPage() {
                       name="company"
                       value={formData.company}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
+                      className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-slate-900 dark:text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
                       placeholder="Your Company"
                     />
                   </div>
@@ -147,7 +147,7 @@ export default function WebinarRegisterPage() {
                       name="jobTitle"
                       value={formData.jobTitle}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
+                      className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-slate-900 dark:text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
                       placeholder="Product Manager"
                     />
                   </div>
@@ -161,7 +161,7 @@ export default function WebinarRegisterPage() {
                     name="phoneNumber"
                     value={formData.phoneNumber}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
+                    className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-slate-900 dark:text-white placeholder-neural-400 focus:outline-none focus:border-brand-500"
                     placeholder="+1 (555) 123-4567"
                   />
                 </div>
@@ -173,7 +173,7 @@ export default function WebinarRegisterPage() {
                     name="webinarTopic"
                     value={formData.webinarTopic}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-white focus:outline-none focus:border-brand-500"
+                    className="w-full px-4 py-2 bg-neural-700 border border-neural-600 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-brand-500"
                   >
                     {webinarOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -198,7 +198,7 @@ export default function WebinarRegisterPage() {
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className="w-full px-6 py-3 bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-700 hover:to-purple-700 text-white rounded-lg font-semibold transition-all transform hover:scale-105"
+                  className="w-full px-6 py-3 bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-700 hover:to-purple-700 text-slate-900 dark:text-white rounded-lg font-semibold transition-all transform hover:scale-105"
                 >
                   Complete Registration →
                 </button>

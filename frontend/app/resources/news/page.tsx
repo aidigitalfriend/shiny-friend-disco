@@ -205,7 +205,7 @@ export default function NewsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Latest News</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -253,7 +253,7 @@ export default function NewsPage() {
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-5 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 ${
                     selectedCategory === cat.id
-                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-slate-900 dark:text-white shadow-lg shadow-blue-500/25'
                       : 'bg-neural-100 text-neural-700 hover:bg-neural-200 border border-neural-200'
                   }`}
                 >
@@ -270,7 +270,7 @@ export default function NewsPage() {
         <section className="py-12">
           <div className="container-custom">
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center text-white">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center text-slate-900 dark:text-white">
                 <Zap className="w-5 h-5" />
               </div>
               <h2 className="text-2xl md:text-3xl font-bold text-neural-900">Featured News</h2>
@@ -320,7 +320,7 @@ export default function NewsPage() {
       <section className="py-12 bg-white border-t border-neural-200">
         <div className="container-custom">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white">
+            <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-slate-900 dark:text-white">
               <Newspaper className="w-5 h-5" />
             </div>
             <h2 className="text-2xl md:text-3xl font-bold text-neural-900">
@@ -380,7 +380,7 @@ export default function NewsPage() {
       {showArticleModal && selectedArticle && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/50" onClick={() => setShowArticleModal(false)} />
+          <div className="absolute inset-0 bg-slate-400 dark:bg-black/50" onClick={() => setShowArticleModal(false)} />
 
           {/* Modal */}
           <div className="relative bg-white border border-neural-200 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden">
@@ -420,7 +420,7 @@ export default function NewsPage() {
       <section className="py-12 border-t border-neural-200">
         <div className="container-custom">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center text-white">
+            <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center text-slate-900 dark:text-white">
               <MessageSquare className="w-5 h-5" />
             </div>
             <h2 className="text-2xl md:text-3xl font-bold text-neural-900">Available Agents</h2>
@@ -432,7 +432,7 @@ export default function NewsPage() {
                 <h3 className="text-xl font-bold text-neural-900 mb-2 group-hover:text-blue-600 transition">{agent.name}</h3>
                 <p className="text-neural-600 text-sm mb-6">{agent.description}</p>
                 <div className="flex gap-2">
-                  <Link href={agent.path} className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2 rounded-xl font-semibold text-center transition flex items-center justify-center gap-2 text-sm shadow-lg shadow-blue-500/25">
+                  <Link href={agent.path} className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-slate-900 dark:text-white px-4 py-2 rounded-xl font-semibold text-center transition flex items-center justify-center gap-2 text-sm shadow-lg shadow-blue-500/25">
                     <MessageSquare className="w-4 h-4" />
                     Launch Agent
                   </Link>
@@ -453,7 +453,7 @@ export default function NewsPage() {
       <section className="py-12 bg-white border-t border-neural-200">
         <div className="container-custom">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white">
+            <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-slate-900 dark:text-white">
               <Zap className="w-5 h-5" />
             </div>
             <h2 className="text-2xl md:text-3xl font-bold text-neural-900">Coming Soon Agents</h2>
@@ -485,7 +485,7 @@ export default function NewsPage() {
       {showAgentDetails && selectedAgent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/50" onClick={() => setShowAgentDetails(false)} />
+          <div className="absolute inset-0 bg-slate-400 dark:bg-black/50" onClick={() => setShowAgentDetails(false)} />
 
           {/* Modal */}
           <div className="relative bg-white border border-neural-200 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden">
@@ -558,7 +558,7 @@ export default function NewsPage() {
                       <li>Choose a subscription to unlock full features. You can manage or cancel anytime.</li>
                     </ol>
                     <div className="mt-3 flex gap-3">
-                      <Link href="/overview/pricing" className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-sm font-semibold shadow-lg shadow-blue-500/25">View Plans</Link>
+                      <Link href="/overview/pricing" className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-slate-900 dark:text-white rounded-xl text-sm font-semibold shadow-lg shadow-blue-500/25">View Plans</Link>
                       <Link href={selectedAgent.path} className="px-4 py-2 bg-neural-100 hover:bg-neural-200 border border-neural-200 rounded-xl text-sm text-neural-700">Launch Agent</Link>
                     </div>
                     <p className="text-amber-600 text-sm mt-3 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">💡 Pro tip: Our lowest subscription is just $1 — test an agent before committing to a larger plan.</p>
@@ -569,7 +569,7 @@ export default function NewsPage() {
                       This agent is currently in development and will be available soon! Stay tuned for updates.
                     </p>
                     <div className="flex gap-3">
-                      <Link href="/overview/pricing" className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-xl text-sm font-semibold shadow-lg shadow-purple-500/25">View Current Plans</Link>
+                      <Link href="/overview/pricing" className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-slate-900 dark:text-white rounded-xl text-sm font-semibold shadow-lg shadow-purple-500/25">View Current Plans</Link>
                       <Link href="https://onelastai.co/agents" className="px-4 py-2 bg-neural-100 hover:bg-neural-200 border border-neural-200 rounded-xl text-sm text-neural-700">Browse Available Agents</Link>
                     </div>
                     <p className="text-purple-600 text-sm mt-3">🔔 Sign up for our newsletter to be notified when new agents launch!</p>
@@ -584,11 +584,11 @@ export default function NewsPage() {
       {/* Newsletter Section */}
       <section className="py-12 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700">
         <div className="container-custom max-w-2xl mx-auto text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl mb-4">
+          <div className="inline-flex items-center justify-center w-14 h-14 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-4">
             <span className="text-2xl">📧</span>
           </div>
-          <h2 className="text-3xl font-bold mb-4 text-white">Stay Updated</h2>
-          <p className="text-white/90 mb-6">
+          <h2 className="text-3xl font-bold mb-4 text-slate-900 dark:text-white">Stay Updated</h2>
+          <p className="text-slate-900 dark:text-white/90 mb-6">
             Subscribe to our newsletter to get the latest news, product updates, and industry insights delivered directly to your inbox.
           </p>
           <div className="flex gap-3">
@@ -601,7 +601,7 @@ export default function NewsPage() {
               Subscribe
             </button>
           </div>
-          <p className="text-white/70 text-sm mt-3">No spam, just quality news and updates.</p>
+          <p className="text-slate-900 dark:text-white/70 text-sm mt-3">No spam, just quality news and updates.</p>
         </div>
       </section>
 
@@ -609,7 +609,7 @@ export default function NewsPage() {
       <section className="py-12">
         <div className="container-custom max-w-4xl mx-auto">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center text-white">
+            <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center text-slate-900 dark:text-white">
               <TrendingUp className="w-5 h-5" />
             </div>
             <h2 className="text-2xl md:text-3xl font-bold text-neural-900">Explore More</h2>

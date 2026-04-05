@@ -8,7 +8,7 @@ export default function AgentsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Meet Our AI Personalities
@@ -21,7 +21,7 @@ export default function AgentsPage() {
             <Link href="/agents/random" className="bg-white text-brand-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
               Surprise Me
             </Link>
-            <Link href="/docs/agents" className="border-2 border-white text-white hover:bg-white/10 font-semibold py-3 px-6 rounded-lg transition-colors">
+            <Link href="/docs/agents" className="border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 font-semibold py-3 px-6 rounded-lg transition-colors">
               How It Works
             </Link>
           </div>

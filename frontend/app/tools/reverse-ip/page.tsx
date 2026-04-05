@@ -65,10 +65,10 @@ export default function ReverseIpPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><ArrowLeftRight className="w-10 h-10 text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Reverse IP <span className="text-blue-100">Lookup</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><ArrowLeftRight className="w-10 h-10 text-slate-900 dark:text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Reverse IP <span className="text-blue-100">Lookup</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Find hostnames associated with an IP address</p>
           </div>
         </div>
@@ -78,15 +78,15 @@ export default function ReverseIpPage() {
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Mode Toggle */}
           <div className="flex gap-2">
-            <button onClick={() => setBatchMode(false)} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${!batchMode ? 'bg-brand-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Single Lookup</button>
-            <button onClick={() => setBatchMode(true)} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${batchMode ? 'bg-brand-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Batch Lookup</button>
+            <button onClick={() => setBatchMode(false)} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${!batchMode ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Single Lookup</button>
+            <button onClick={() => setBatchMode(true)} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${batchMode ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Batch Lookup</button>
           </div>
 
           {!batchMode ? (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
               <div className="flex gap-3">
                 <input type="text" value={ip} onChange={e => setIp(e.target.value)} onKeyDown={e => e.key === 'Enter' && lookup()} placeholder="8.8.8.8" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-                <button onClick={() => lookup()} disabled={loading || !ip.trim()} className="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
+                <button onClick={() => lookup()} disabled={loading || !ip.trim()} className="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}Lookup
                 </button>
               </div>
@@ -101,7 +101,7 @@ export default function ReverseIpPage() {
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
               <label className="block text-sm font-medium text-gray-700 mb-1">IP Addresses (one per line, max 10)</label>
               <textarea value={batchInput} onChange={e => setBatchInput(e.target.value)} rows={5} placeholder="8.8.8.8\n1.1.1.1\n208.67.222.222" className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-              <button onClick={batchLookup} disabled={batchLoading || !batchInput.trim()} className="mt-3 w-full py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center justify-center gap-2 transition-colors">
+              <button onClick={batchLookup} disabled={batchLoading || !batchInput.trim()} className="mt-3 w-full py-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-semibold disabled:opacity-50 flex items-center justify-center gap-2 transition-colors">
                 {batchLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}Lookup All
               </button>
             </div>

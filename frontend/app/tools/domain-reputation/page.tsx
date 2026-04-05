@@ -189,7 +189,7 @@ function ThreatCard({ threat }: { threat: ThreatDetection }) {
     <div className={`p-4 border rounded-lg ${sevColor[threat.severity] || sevColor.low}`}>
       <div className="flex items-start justify-between mb-1">
         <span className="font-medium text-gray-900 capitalize">{threat.type}</span>
-        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold uppercase ${threat.severity === 'critical' ? 'bg-red-500 text-white' : threat.severity === 'high' ? 'bg-red-100 text-red-700' : threat.severity === 'medium' ? 'bg-orange-100 text-orange-700' : 'bg-yellow-100 text-yellow-700'}`}>{threat.severity}</span>
+        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold uppercase ${threat.severity === 'critical' ? 'bg-red-500 text-slate-900 dark:text-white' : threat.severity === 'high' ? 'bg-red-100 text-red-700' : threat.severity === 'medium' ? 'bg-orange-100 text-orange-700' : 'bg-yellow-100 text-yellow-700'}`}>{threat.severity}</span>
       </div>
       <p className="text-sm text-gray-600">{threat.description}</p>
       {threat.mitigations.length > 0 && (
@@ -227,15 +227,15 @@ export default function DomainReputationPage() {
       {/* Header */}
       <div className="bg-gradient-to-r from-brand-600 to-accent-600">
         <div className="container mx-auto px-4 py-6">
-          <Link href="/tools" className="inline-flex items-center text-blue-100 hover:text-white transition-colors mb-4">
+          <Link href="/tools" className="inline-flex items-center text-blue-100 hover:text-slate-900 dark:hover:text-white transition-colors mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" />Back to Network Tools
           </Link>
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-white/20 backdrop-blur-sm rounded-xl shadow-lg">
-              <Shield className="w-8 h-8 text-white" />
+            <div className="p-3 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-xl shadow-lg">
+              <Shield className="w-8 h-8 text-slate-900 dark:text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-white">Domain Reputation Scanner</h1>
+              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Domain Reputation Scanner</h1>
               <p className="text-blue-100 mt-1">Deep security analysis, threat detection &amp; reputation scoring</p>
             </div>
           </div>
@@ -266,7 +266,7 @@ export default function DomainReputationPage() {
             <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg mb-6">
               <form onSubmit={handleScan} className="flex gap-3">
                 <input type="text" value={domain} onChange={e => setDomain(e.target.value)} placeholder="Enter domain (e.g., google.com)" className="flex-1 px-4 py-3 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400" />
-                <button type="submit" disabled={state.isScanning || !domain.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg font-medium shadow-lg shadow-blue-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                <button type="submit" disabled={state.isScanning || !domain.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-slate-900 dark:text-white rounded-lg font-medium shadow-lg shadow-blue-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                   {state.isScanning ? <><Loader2 className="w-5 h-5 animate-spin" />Scanning...</> : <><Shield className="w-5 h-5" />Scan Domain</>}
                 </button>
               </form>
@@ -285,31 +285,31 @@ export default function DomainReputationPage() {
                 <div className={`bg-gradient-to-r ${riskColors[report.riskLevel] || riskColors.medium} rounded-2xl p-8 shadow-xl`}>
                   <div className="flex flex-col md:flex-row items-center gap-8">
                     <div className="flex-shrink-0">
-                      <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+                      <div className="bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl p-4">
                         <ScoreRing score={report.overallScore} />
                       </div>
                     </div>
                     <div className="text-center md:text-left flex-1">
-                      <h2 className="text-2xl font-bold text-white mb-1">{report.domain}</h2>
-                      <div className="text-white/90 text-lg capitalize mb-2">Risk Level: {report.riskLevel.replace('-', ' ')}</div>
+                      <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">{report.domain}</h2>
+                      <div className="text-slate-900 dark:text-white/90 text-lg capitalize mb-2">Risk Level: {report.riskLevel.replace('-', ' ')}</div>
                       <div className="flex items-center gap-1 md:justify-start justify-center mb-4">
                         {[...Array(5)].map((_, i) => (
-                          <Star key={i} className={`w-5 h-5 ${i < Math.round(report.overallScore / 20) ? 'text-yellow-300 fill-yellow-300' : 'text-white/30'}`} />
+                          <Star key={i} className={`w-5 h-5 ${i < Math.round(report.overallScore / 20) ? 'text-yellow-300 fill-yellow-300' : 'text-slate-900 dark:text-white/30'}`} />
                         ))}
                       </div>
                       <div className="flex flex-wrap gap-2 md:justify-start justify-center">
-                        <button onClick={() => toggleWatchlist(report.domain)} className="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white rounded-lg text-sm transition-colors flex items-center gap-1">
+                        <button onClick={() => toggleWatchlist(report.domain)} className="px-3 py-1.5 bg-slate-300 dark:bg-white/20 hover:bg-white/30 text-slate-900 dark:text-white rounded-lg text-sm transition-colors flex items-center gap-1">
                           {state.watchlist.includes(report.domain) ? <><BookmarkMinus className="w-4 h-4" />Remove from Watchlist</> : <><BookmarkPlus className="w-4 h-4" />Add to Watchlist</>}
                         </button>
-                        <button onClick={() => exportResults('json')} className="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white rounded-lg text-sm transition-colors flex items-center gap-1">
+                        <button onClick={() => exportResults('json')} className="px-3 py-1.5 bg-slate-300 dark:bg-white/20 hover:bg-white/30 text-slate-900 dark:text-white rounded-lg text-sm transition-colors flex items-center gap-1">
                           <Download className="w-4 h-4" />Export JSON
                         </button>
-                        <button onClick={() => exportResults('csv')} className="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white rounded-lg text-sm transition-colors flex items-center gap-1">
+                        <button onClick={() => exportResults('csv')} className="px-3 py-1.5 bg-slate-300 dark:bg-white/20 hover:bg-white/30 text-slate-900 dark:text-white rounded-lg text-sm transition-colors flex items-center gap-1">
                           <Download className="w-4 h-4" />Export CSV
                         </button>
                       </div>
                     </div>
-                    <div className="text-white/80 text-sm text-right hidden md:block">
+                    <div className="text-slate-900 dark:text-white/80 text-sm text-right hidden md:block">
                       <div>Scanned: {new Date(report.lastScanned).toLocaleString()}</div>
                       <div>Duration: {report.scanDuration}ms</div>
                       <div>Threats: {report.threats.length}</div>
@@ -462,7 +462,7 @@ export default function DomainReputationPage() {
               state.scanHistory.map(record => (
                 <div key={record.id} className="bg-white rounded-xl p-4 border border-gray-200 shadow-lg flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold ${record.score >= 60 ? 'bg-green-500' : record.score >= 40 ? 'bg-yellow-500' : 'bg-red-500'}`}>
+                    <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-slate-900 dark:text-white font-bold ${record.score >= 60 ? 'bg-green-500' : record.score >= 40 ? 'bg-yellow-500' : 'bg-red-500'}`}>
                       {record.score}
                     </div>
                     <div>

@@ -45,16 +45,16 @@ export default function DomainResearchPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600">
         <div className="container mx-auto px-4 py-6">
-          <Link href="/tools" className="inline-flex items-center text-blue-100 hover:text-white transition-colors mb-4">
+          <Link href="/tools" className="inline-flex items-center text-blue-100 hover:text-slate-900 dark:hover:text-white transition-colors mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Network Tools
           </Link>
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-white/20 backdrop-blur-sm rounded-xl shadow-lg">
-              <Search className="w-8 h-8 text-white" />
+            <div className="p-3 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-xl shadow-lg">
+              <Search className="w-8 h-8 text-slate-900 dark:text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-white">
+              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
                 Domain Research Suite
               </h1>
               <p className="text-blue-100 mt-1">Comprehensive domain history and analysis</p>
@@ -80,7 +80,7 @@ export default function DomainResearchPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg font-medium shadow-lg shadow-blue-500/25 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
+              className="w-full px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-slate-900 dark:text-white rounded-lg font-medium shadow-lg shadow-blue-500/25 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
             >
               {loading ? <><Loader2 className="w-5 h-5 animate-spin" />Researching...</> : <><Search className="w-5 h-5" />Research Domain</>}
             </button>

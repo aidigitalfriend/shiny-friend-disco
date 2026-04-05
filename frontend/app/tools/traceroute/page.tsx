@@ -70,7 +70,7 @@ export default function TraceroutePage() {
         <div className="container-custom py-8">
           <Link 
             href="/tools"
-            className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Network Tools
@@ -78,11 +78,11 @@ export default function TraceroutePage() {
 
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <RouteIcon className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <RouteIcon className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">
               <span className="text-yellow-200">Traceroute</span>
             </h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">
@@ -110,7 +110,7 @@ export default function TraceroutePage() {
               <button
                 type="submit"
                 disabled={loading || !host.trim()}
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 disabled:from-gray-300 disabled:to-gray-300 rounded-lg font-semibold text-white transition-all flex items-center gap-2 disabled:cursor-not-allowed shadow-lg shadow-yellow-500/25"
+                className="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 disabled:from-gray-300 disabled:to-gray-300 rounded-lg font-semibold text-slate-900 dark:text-white transition-all flex items-center gap-2 disabled:cursor-not-allowed shadow-lg shadow-yellow-500/25"
               >
                 {loading ? (
                   <>

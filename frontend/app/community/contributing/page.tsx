@@ -101,7 +101,7 @@ export default function ContributingPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header Section */}
-      <section className="py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white relative overflow-hidden">
+      <section className="py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white relative overflow-hidden">
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -114,12 +114,12 @@ export default function ContributingPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <Heart className="w-8 h-8" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Contributing to One Last AI</h1>
-          <p className="text-xl text-white/90 mb-4">Help us build a thriving community of AI enthusiasts and innovators</p>
-          <p className="text-lg text-white/75">Every contribution matters. Help shape the future of One Last AI.</p>
+          <p className="text-xl text-slate-900 dark:text-white/90 mb-4">Help us build a thriving community of AI enthusiasts and innovators</p>
+          <p className="text-lg text-slate-900 dark:text-white/75">Every contribution matters. Help shape the future of One Last AI.</p>
         </div>
       </section>
 
@@ -152,7 +152,7 @@ export default function ContributingPage() {
         <div className="container-custom max-w-5xl">
           <div className="mb-10">
             <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl mb-3">
-              <Star className="w-6 h-6 text-white" />
+              <Star className="w-6 h-6 text-slate-900 dark:text-white" />
             </div>
             <h2 className="text-3xl font-bold text-neural-900 mb-2">Ways to Contribute</h2>
             <p className="text-neural-600">Choose how you'd like to contribute to One Last AI</p>
@@ -402,7 +402,7 @@ export default function ContributingPage() {
       </section>
 
       {/* Getting Started */}
-      <section className="py-20 md:py-28 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-white relative overflow-hidden">
+      <section className="py-20 md:py-28 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-slate-900 dark:text-white relative overflow-hidden">
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -415,11 +415,11 @@ export default function ContributingPage() {
           </svg>
         </div>
         <div className="container-custom max-w-4xl text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <Users className="w-8 h-8" />
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Get Started?</h2>
-          <p className="text-white/90 mb-8 text-lg max-w-xl mx-auto">
+          <p className="text-slate-900 dark:text-white/90 mb-8 text-lg max-w-xl mx-auto">
             Join our community and start making an impact today. Your contributions help everyone in the One Last AI ecosystem.
           </p>
           <Link

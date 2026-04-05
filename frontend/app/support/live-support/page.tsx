@@ -465,7 +465,7 @@ export default function LiveSupportPage() {
             </p>
             <Link
               href="/auth/login"
-              className="block w-full px-5 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-semibold rounded-xl shadow-lg shadow-violet-500/20 transition-all text-center"
+              className="block w-full px-5 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-slate-900 dark:text-white font-semibold rounded-xl shadow-lg shadow-violet-500/20 transition-all text-center"
             >
               Sign In
             </Link>
@@ -493,7 +493,7 @@ export default function LiveSupportPage() {
       {/* Mobile sidebar overlay backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-300 dark:bg-black/40 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -562,7 +562,7 @@ export default function LiveSupportPage() {
               )}
               <div className={`max-w-[75%] lg:max-w-xl ${
                 message.role === 'user'
-                  ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white rounded-2xl rounded-br-md shadow-md shadow-violet-500/10'
+                  ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-slate-900 dark:text-white rounded-2xl rounded-br-md shadow-md shadow-violet-500/10'
                   : message.role === 'system'
                   ? 'bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl'
                   : 'bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-bl-md shadow-sm'
@@ -573,7 +573,7 @@ export default function LiveSupportPage() {
                     components={{
                       p: ({ children }) => <p className="mb-1.5 last:mb-0">{children}</p>,
                       a: ({ href, children }) => (
-                        <a href={href} target="_blank" rel="noopener noreferrer" className={`underline underline-offset-2 ${message.role === 'user' ? 'text-white/90 hover:text-white' : 'text-violet-600 hover:text-violet-800'}`}>
+                        <a href={href} target="_blank" rel="noopener noreferrer" className={`underline underline-offset-2 ${message.role === 'user' ? 'text-slate-900 dark:text-white/90 hover:text-slate-900 dark:hover:text-white' : 'text-violet-600 hover:text-violet-800'}`}>
                           {children}
                         </a>
                       ),
@@ -588,7 +588,7 @@ export default function LiveSupportPage() {
                     {message.content}
                   </ReactMarkdown>
                 </div>
-                <p className={`text-[10px] mt-1.5 ${message.role === 'user' ? 'text-white/60' : 'text-gray-400'}`}>
+                <p className={`text-[10px] mt-1.5 ${message.role === 'user' ? 'text-slate-900 dark:text-white/60' : 'text-gray-400'}`}>
                   {formatTime(message.timestamp)}
                   {message.isStreaming && <span className="ml-1 inline-block w-1 h-3 bg-violet-500 animate-pulse rounded-sm" />}
                 </p>
@@ -621,7 +621,7 @@ export default function LiveSupportPage() {
               <Ticket size={18} className="text-violet-600" />
               <span className="text-sm text-violet-800">Want to escalate this to our human support team?</span>
             </div>
-            <button onClick={createTicket} className="px-4 py-1.5 bg-violet-600 hover:bg-violet-700 rounded-lg text-sm font-medium text-white transition-colors">
+            <button onClick={createTicket} className="px-4 py-1.5 bg-violet-600 hover:bg-violet-700 rounded-lg text-sm font-medium text-slate-900 dark:text-white transition-colors">
               Create Ticket
             </button>
           </div>
@@ -643,7 +643,7 @@ export default function LiveSupportPage() {
             <button
               onClick={() => sendMessage()}
               disabled={isLoading || !inputText.trim()}
-              className="px-4 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-md shadow-violet-500/20"
+              className="px-4 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed text-slate-900 dark:text-white shadow-md shadow-violet-500/20"
             >
               {isLoading ? <Loader size={18} className="animate-spin" /> : <Send size={18} />}
             </button>
@@ -676,7 +676,7 @@ export default function LiveSupportPage() {
             <div className="flex-shrink-0 px-4 pt-3 pb-2">
               <div className="bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-xl p-3 border border-violet-100">
                 <div className="flex items-center gap-2.5 mb-2">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-slate-900 dark:text-white font-bold text-xs flex-shrink-0">
                     {(userProfile.name || 'U').charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
@@ -732,7 +732,7 @@ export default function LiveSupportPage() {
               </div>
               <Link
                 href="/dashboard/support-tickets"
-                className="flex items-center justify-center gap-1 w-full px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 rounded-md text-[11px] font-medium text-white transition-colors"
+                className="flex items-center justify-center gap-1 w-full px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 rounded-md text-[11px] font-medium text-slate-900 dark:text-white transition-colors"
               >
                 View My Tickets <ArrowRight size={11} />
               </Link>

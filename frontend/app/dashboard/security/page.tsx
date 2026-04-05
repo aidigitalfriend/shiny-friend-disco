@@ -641,7 +641,7 @@ use one of these codes to sign in.
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -654,11 +654,11 @@ use one of these codes to sign in.
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <ShieldCheckIcon className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">Security Settings</h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
             Manage your account security and privacy settings
           </p>
           <Link
@@ -1076,7 +1076,7 @@ use one of these codes to sign in.
                               <div className="flex gap-3">
                                 <button
                                   onClick={handleDownloadBackupCodes}
-                                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors font-medium"
+                                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-brand-600 text-slate-900 dark:text-white rounded-lg hover:bg-brand-700 transition-colors font-medium"
                                 >
                                   <ArrowDownTrayIcon className="w-5 h-5" />
                                   Download Codes

@@ -68,17 +68,17 @@ export default function DocsTutorials() {
         </div>
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-            <Link href="/docs" className="inline-flex items-center gap-2 text-indigo-200 hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <Link href="/docs" className="inline-flex items-center gap-2 text-indigo-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><GraduationCap className="w-10 h-10 text-white" /></div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">Tutorials & Guides</h1>
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><GraduationCap className="w-10 h-10 text-slate-900 dark:text-white" /></div>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Tutorials & Guides</h1>
             </div>
             <p className="text-xl text-indigo-100 max-w-3xl mx-auto mb-8">
               Learn how to build, configure, and deploy AI agents. From beginner guides to advanced techniques.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a href="#getting-started" className="bg-white text-indigo-600 hover:bg-gray-100 px-6 py-3 rounded-lg font-semibold transition-colors">Start Learning</a>
-              <a href="#browse" className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">Browse All Tutorials</a>
+              <a href="#browse" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">Browse All Tutorials</a>
             </div>
           </motion.div>
         </div>
@@ -146,21 +146,21 @@ export default function DocsTutorials() {
               <h3 className="text-2xl font-bold text-neural-900 mb-6">Step 1: Sign Up & Get API Key</h3>
               <div className="space-y-4">
                 <div className="flex gap-4">
-                  <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">1</span>
+                  <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold">1</span>
                   <div>
                     <p className="font-semibold text-neural-900">Create an account on One Last AI</p>
                     <p className="text-neural-600 text-sm">Visit the dashboard and sign up with your email</p>
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">2</span>
+                  <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold">2</span>
                   <div>
                     <p className="font-semibold text-neural-900">Navigate to API Settings</p>
                     <p className="text-neural-600 text-sm">Go to Settings → Developer → API Keys</p>
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">3</span>
+                  <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold">3</span>
                   <div>
                     <p className="font-semibold text-neural-900">Generate your API key</p>
                     <p className="text-neural-600 text-sm">Click "Create New Key" and keep it secure</p>
@@ -617,7 +617,7 @@ const client = new One Last AI({
           <div className="space-y-4">
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200">
               <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">1</div>
+                <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold">1</div>
                 <div className="flex-grow">
                   <h4 className="font-bold text-neural-900 mb-2">Beginner (Week 1-2)</h4>
                   <p className="text-neural-600 text-sm">Start with Getting Started guide, create first bot, explore basic features</p>
@@ -627,7 +627,7 @@ const client = new One Last AI({
 
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200">
               <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">2</div>
+                <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold">2</div>
                 <div className="flex-grow">
                   <h4 className="font-bold text-neural-900 mb-2">Intermediate (Week 3-4)</h4>
                   <p className="text-neural-600 text-sm">Learn integrations, SDKs, and build your first real application</p>
@@ -637,7 +637,7 @@ const client = new One Last AI({
 
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200">
               <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">3</div>
+                <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold">3</div>
                 <div className="flex-grow">
                   <h4 className="font-bold text-neural-900 mb-2">Advanced (Week 5-6)</h4>
                   <p className="text-neural-600 text-sm">Master workflows, custom actions, and deployment strategies</p>
@@ -647,7 +647,7 @@ const client = new One Last AI({
 
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200">
               <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">4</div>
+                <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold">4</div>
                 <div className="flex-grow">
                   <h4 className="font-bold text-neural-900 mb-2">Production (Week 7+)</h4>
                   <p className="text-neural-600 text-sm">Deploy to production, monitor performance, and optimize</p>
@@ -659,7 +659,7 @@ const client = new One Last AI({
 
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-12 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Build?</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Ready to Build?</h2>
           <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
             Start with the Getting Started guide and create your first AI agent today. Our team is here to help every step of the way.
           </p>
@@ -667,10 +667,10 @@ const client = new One Last AI({
             <Link href="/docs/sdks" className="bg-white text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-semibold transition-colors">
               Choose Your SDK
             </Link>
-            <Link href="/docs/api" className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
+            <Link href="/docs/api" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
               API Reference
             </Link>
-            <Link href="/support/contact-us" className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
+            <Link href="/support/contact-us" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
               Get Support
             </Link>
           </div>

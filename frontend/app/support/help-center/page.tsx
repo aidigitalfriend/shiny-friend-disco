@@ -136,7 +136,7 @@ export default function SupportHelpCenter() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Help Center</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -199,7 +199,7 @@ export default function SupportHelpCenter() {
                   <div
                     className={`w-12 h-12 rounded-xl bg-gradient-to-br ${card.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}
                   >
-                    <card.icon className="w-6 h-6 text-white" />
+                    <card.icon className="w-6 h-6 text-slate-900 dark:text-white" />
                   </div>
 
                   <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
@@ -234,7 +234,7 @@ export default function SupportHelpCenter() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Still Need Help?</h2>
             <p className="text-lg opacity-90 mb-8">
               Can't find what you're looking for? Our dedicated support team is

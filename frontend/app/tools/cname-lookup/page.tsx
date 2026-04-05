@@ -76,10 +76,10 @@ export default function CnameLookupPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Server className="w-10 h-10 text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">DNS Record <span className="text-blue-100">Lookup</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Server className="w-10 h-10 text-slate-900 dark:text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">DNS Record <span className="text-blue-100">Lookup</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Look up CNAME, NS, A, AAAA, SOA, TXT, and MX records</p>
           </div>
         </div>
@@ -90,7 +90,7 @@ export default function CnameLookupPage() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5 space-y-4">
             <div className="flex gap-3">
               <input type="text" value={domain} onChange={e => setDomain(e.target.value)} onKeyDown={e => e.key === 'Enter' && lookup()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-              <button onClick={() => lookup()} disabled={loading || !domain.trim()} className="px-5 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
+              <button onClick={() => lookup()} disabled={loading || !domain.trim()} className="px-5 py-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}Lookup
               </button>
               <button onClick={lookupAll} disabled={bulkLoading || !domain.trim()} className="px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium disabled:opacity-50 flex items-center gap-2 transition-colors text-sm">
@@ -99,7 +99,7 @@ export default function CnameLookupPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               {RECORD_TYPES.map(t => (
-                <button key={t} onClick={() => setRecordType(t)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${recordType === t ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{t}</button>
+                <button key={t} onClick={() => setRecordType(t)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${recordType === t ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{t}</button>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">

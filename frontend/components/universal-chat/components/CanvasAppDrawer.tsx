@@ -57,7 +57,7 @@ const CanvasAppDrawer: React.FC<CanvasAppDrawerProps> = ({ isOpen, onClose }) =>
       className={`fixed inset-0 z-[300] transition-transform duration-700 ease-out ${isOpen ? 'translate-y-0' : 'translate-y-full'}`}
     >
       {isLoading && (
-        <div className="w-full h-full bg-[#0a0a0a] flex items-center justify-center">
+        <div className="w-full h-full bg-white dark:bg-[#0a0a0a] flex items-center justify-center">
           <div className="text-center">
             <div className="flex items-center gap-2 text-cyan-400 mb-4">
               <div className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></div>
@@ -70,7 +70,7 @@ const CanvasAppDrawer: React.FC<CanvasAppDrawerProps> = ({ isOpen, onClose }) =>
       )}
       
       {error && (
-        <div className="w-full h-full bg-[#0a0a0a] flex items-center justify-center">
+        <div className="w-full h-full bg-white dark:bg-[#0a0a0a] flex items-center justify-center">
           <div className="text-center max-w-md">
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/20 flex items-center justify-center">
               <svg className="w-8 h-8 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -94,7 +94,7 @@ const CanvasAppDrawer: React.FC<CanvasAppDrawerProps> = ({ isOpen, onClose }) =>
         <iframe
           ref={iframeRef}
           src={canvasAppUrl}
-          className="w-full h-full border-0 bg-[#0a0a0a]"
+          className="w-full h-full border-0 bg-white dark:bg-[#0a0a0a]"
           title="Canvas Studio"
           allow="camera; microphone; clipboard-write"
         />

@@ -306,7 +306,7 @@ export default function SupportTicketsPage() {
       <div className="min-h-screen bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 flex items-center justify-center p-4">
         <div className="bg-neural-800 rounded-2xl p-8 border border-neural-700 text-center max-w-md">
           <TicketIcon className="w-16 h-16 mx-auto mb-4 text-brand-400" />
-          <h1 className="text-2xl font-bold text-white mb-4">Support Tickets</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Support Tickets</h1>
           <p className="text-neural-400 mb-6">Please log in to view your support tickets.</p>
           <Link href="/auth/login" className="btn-primary">
             Sign In
@@ -317,7 +317,7 @@ export default function SupportTicketsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 text-slate-900 dark:text-white">
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
@@ -370,7 +370,7 @@ export default function SupportTicketsPage() {
               placeholder="Search tickets..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-neural-800 border border-neural-700 rounded-xl focus:outline-none focus:border-brand-500 text-white placeholder-neural-500"
+              className="w-full pl-10 pr-4 py-3 bg-neural-800 border border-neural-700 rounded-xl focus:outline-none focus:border-brand-500 text-slate-900 dark:text-white placeholder-neural-500"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -378,7 +378,7 @@ export default function SupportTicketsPage() {
             <select
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="bg-neural-800 border border-neural-700 rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-white"
+              className="bg-neural-800 border border-neural-700 rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-slate-900 dark:text-white"
             >
               <option value="all">All Tickets</option>
               <option value="open">Open</option>
@@ -441,7 +441,7 @@ export default function SupportTicketsPage() {
                       {statusLabels[ticket.status]}
                     </span>
                   </div>
-                  <h3 className="font-medium text-white mb-2 line-clamp-2">
+                  <h3 className="font-medium text-slate-900 dark:text-white mb-2 line-clamp-2">
                     {ticket.subject}
                   </h3>
                   <div className="flex items-center justify-between text-xs text-neural-400">
@@ -537,7 +537,7 @@ export default function SupportTicketsPage() {
                         onChange={(e) => setReplyText(e.target.value)}
                         placeholder="Type your reply..."
                         rows={3}
-                        className="w-full p-3 bg-neural-900 border border-neural-700 rounded-xl focus:outline-none focus:border-brand-500 text-white placeholder-neural-500 resize-none"
+                        className="w-full p-3 bg-neural-900 border border-neural-700 rounded-xl focus:outline-none focus:border-brand-500 text-slate-900 dark:text-white placeholder-neural-500 resize-none"
                       />
                       <div className="flex items-center justify-between">
                         <button

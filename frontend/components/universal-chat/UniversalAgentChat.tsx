@@ -477,7 +477,7 @@ try{${code}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script></bod
     <div className="my-3 rounded-xl border border-neural-200 overflow-hidden shadow-sm bg-[#0f0f0f]">
       {/* Header bar — always visible */}
       <div
-        className="flex items-center justify-between px-3 py-2 cursor-pointer select-none bg-[#1a1a2e] border-b border-white/10"
+        className="flex items-center justify-between px-3 py-2 cursor-pointer select-none bg-slate-50 dark:bg-[#1a1a2e] border-b border-slate-300 dark:border-white/10"
         onClick={() => setExpanded(!expanded)}
       >
         <div className="flex items-center gap-2">
@@ -497,7 +497,7 @@ try{${code}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script></bod
             <button
               onClick={(e) => { e.stopPropagation(); setExpanded(true); setShowPreview(!showPreview); }}
               className={`px-2 py-0.5 rounded text-[11px] font-medium flex items-center gap-1 transition-colors ${
-                showPreview ? 'text-cyan-400 bg-cyan-400/10' : 'text-gray-400 hover:text-white hover:bg-white/10'
+                showPreview ? 'text-cyan-400 bg-cyan-400/10' : 'text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10'
               }`}
               title={showPreview ? 'Show code' : 'Preview'}
             >
@@ -521,7 +521,7 @@ try{${code}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script></bod
           )}
           <button
             onClick={handleCopy}
-            className="px-2 py-0.5 rounded text-[11px] font-medium flex items-center gap-1 transition-colors text-gray-400 hover:text-white hover:bg-white/10"
+            className="px-2 py-0.5 rounded text-[11px] font-medium flex items-center gap-1 transition-colors text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10"
             title="Copy code"
           >
             {copied ? (
@@ -573,7 +573,7 @@ try{${code}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script></bod
             style={{ minHeight: '200px', maxHeight: '500px', height: '300px' }}
             title="Code preview"
           />
-          <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 text-[10px] text-cyan-400 font-mono">
+          <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-slate-400 dark:bg-black/60 text-[10px] text-cyan-400 font-mono">
             LIVE PREVIEW
           </div>
         </div>
@@ -3688,7 +3688,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               <div
                 className={`max-w-[80%] rounded-2xl px-4 py-3 shadow-sm ${
                   message.role === 'user'
-                    ? 'bg-gradient-to-r from-brand-600 to-accent-600 text-white'
+                    ? 'bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white'
                     : 'bg-white border border-neural-100 text-neural-800'
                 } ${pinnedMessages.has(message.id) ? 'ring-1 ring-brand-300' : ''} ${highlightedMessageId === message.id ? 'ring-2 ring-brand-400 shadow-lg shadow-brand-200/50' : ''}`}
               >
@@ -3732,7 +3732,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                   window.open(attachment.url, '_blank')
                                 }
                               />
-                              <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs p-1 rounded-b-lg opacity-0 group-hover:opacity-100 transition-opacity truncate">
+                              <div className="absolute bottom-0 left-0 right-0 bg-slate-400 dark:bg-black/50 text-slate-900 dark:text-white text-xs p-1 rounded-b-lg opacity-0 group-hover:opacity-100 transition-opacity truncate">
                                 {attachment.name}
                               </div>
                             </div>
@@ -3851,7 +3851,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                     window.open(image.src, '_blank');
                                   }
                                 }}
-                                className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
+                                className="bg-slate-500 dark:bg-black/70 hover:bg-black/90 text-slate-900 dark:text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
                                 title="Download image"
                               >
                                 <svg
@@ -3877,7 +3877,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                     alt: image.alt,
                                   });
                                 }}
-                                className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
+                                className="bg-slate-500 dark:bg-black/70 hover:bg-black/90 text-slate-900 dark:text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
                                 title="Open full size"
                               >
                                 <svg
@@ -4012,7 +4012,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
                                 <button
                                   onClick={handleDownload}
-                                  className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
+                                  className="bg-slate-500 dark:bg-black/70 hover:bg-black/90 text-slate-900 dark:text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
                                   title="Download image"
                                 >
                                   <svg
@@ -4039,7 +4039,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                       alt: alt || '',
                                     });
                                   }}
-                                  className="bg-black/70 hover:bg-black/90 text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
+                                  className="bg-slate-500 dark:bg-black/70 hover:bg-black/90 text-slate-900 dark:text-white px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-lg"
                                   title="View full size"
                                 >
                                   <svg
@@ -4080,7 +4080,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               0;
                             return (
                               <li className="flex items-start gap-3" {...props}>
-                                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-r from-brand-600 to-accent-600 text-white font-bold text-sm flex items-center justify-center shadow-lg">
+                                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white font-bold text-sm flex items-center justify-center shadow-lg">
                                   {num}
                                 </span>
                                 <div className="flex-1 pt-0.5">{children}</div>
@@ -4103,7 +4103,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         strong({ children, ...props }) {
                           return (
                             <strong
-                              className={`font-semibold ${isDarkMode ? 'text-white' : 'text-brand-600'}`}
+                              className={`font-semibold ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-brand-600'}`}
                               {...props}
                             >
                               {children}
@@ -4150,7 +4150,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                     console.error('Download failed:', err);
                                   }
                                 }}
-                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium text-sm transition cursor-pointer border-none"
+                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-medium text-sm transition cursor-pointer border-none"
                                 title={`Download ${filename}`}
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4385,7 +4385,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 <div
                   className={`text-xs mt-2 ${
                     message.role === 'user'
-                      ? 'text-white/60'
+                      ? 'text-slate-900 dark:text-white/60'
                       : 'text-neural-400'
                   }`}
                 >
@@ -4445,7 +4445,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       onClick={() =>
                         handleListenMessage(message.content, message.id)
                       }
-                      className={`p-1.5 rounded-lg transition-all ${speakingMessageId === message.id ? 'bg-gradient-to-r from-brand-600 to-accent-600 text-white' : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'}`}
+                      className={`p-1.5 rounded-lg transition-all ${speakingMessageId === message.id ? 'bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white' : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'}`}
                       title={
                         speakingMessageId === message.id
                           ? 'Stop speaking'
@@ -4514,31 +4514,31 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           value={editingContent}
                           onChange={(e) => setEditingContent(e.target.value)}
                           placeholder="Edit your message..."
-                          className="w-full p-2 rounded-lg bg-white/10 text-white text-sm resize-none border border-white/20 focus:border-indigo-400 focus:outline-none"
+                          className="w-full p-2 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white text-sm resize-none border border-white/20 focus:border-indigo-400 focus:outline-none"
                           rows={3}
                           autoFocus
                         />
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={handleCancelEdit}
-                            className="px-3 py-1 text-xs text-white/70 hover:text-white transition-colors"
+                            className="px-3 py-1 text-xs text-slate-900 dark:text-white/70 hover:text-slate-900 dark:hover:text-white transition-colors"
                           >
                             Cancel
                           </button>
                           <button
                             onClick={() => handleSaveEdit(message.id)}
                             disabled={isLoading || !editingContent.trim()}
-                            className="px-3 py-1 text-xs bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg transition-colors disabled:opacity-50"
+                            className="px-3 py-1 text-xs bg-indigo-500 hover:bg-indigo-600 text-slate-900 dark:text-white rounded-lg transition-colors disabled:opacity-50"
                           >
                             Save & Regenerate
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-end space-x-1 mt-2 pt-2 border-t border-white/10 relative">
+                      <div className="flex items-center justify-end space-x-1 mt-2 pt-2 border-t border-slate-300 dark:border-white/10 relative">
                         <button
                           onClick={() => handleCopyUserMessage(message.content)}
-                          className="p-1.5 rounded-lg transition-all text-white/60 hover:text-white hover:bg-white/10"
+                          className="p-1.5 rounded-lg transition-all text-slate-900 dark:text-white/60 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10"
                           title="Copy message"
                         >
                           <ClipboardDocumentIcon className="w-4 h-4" />
@@ -4548,18 +4548,18 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                             handleStartEdit(message.id, message.content)
                           }
                           disabled={isLoading}
-                          className={`p-1.5 rounded-lg transition-all text-white/60 hover:text-white hover:bg-white/10 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                          className={`p-1.5 rounded-lg transition-all text-slate-900 dark:text-white/60 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                           title="Edit message"
                         >
                           <PencilIcon className="w-4 h-4" />
                         </button>
-                        <div className="w-px h-4 mx-0.5 bg-white/20" />
+                        <div className="w-px h-4 mx-0.5 bg-slate-300 dark:bg-white/20" />
                         <button
                           onClick={() => handleTogglePinMessage(message.id)}
                           className={`p-1.5 rounded-lg transition-all ${
                             pinnedMessages.has(message.id)
-                              ? 'text-white bg-white/20'
-                              : 'text-white/60 hover:text-white hover:bg-white/10'
+                              ? 'text-slate-900 dark:text-white bg-slate-300 dark:bg-white/20'
+                              : 'text-slate-900 dark:text-white/60 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10'
                           }`}
                           title={pinnedMessages.has(message.id) ? 'Unpin message' : 'Pin message'}
                         >
@@ -4573,8 +4573,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           onClick={() => handleToggleSaveMessage(message.id)}
                           className={`p-1.5 rounded-lg transition-all ${
                             savedMessages.has(message.id)
-                              ? 'text-amber-300 bg-white/20'
-                              : 'text-white/60 hover:text-white hover:bg-white/10'
+                              ? 'text-amber-300 bg-slate-300 dark:bg-white/20'
+                              : 'text-slate-900 dark:text-white/60 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10'
                           }`}
                           title={savedMessages.has(message.id) ? 'Unsave message' : 'Save message'}
                         >
@@ -4826,7 +4826,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 <button
                   type="button"
                   onClick={handleStopGeneration}
-                  className="absolute right-2 bottom-2 p-2 rounded-lg bg-gradient-to-r from-red-500 to-rose-600 text-white transition-all hover:from-red-600 hover:to-rose-700"
+                  className="absolute right-2 bottom-2 p-2 rounded-lg bg-gradient-to-r from-red-500 to-rose-600 text-slate-900 dark:text-white transition-all hover:from-red-600 hover:to-rose-700"
                   title="Stop generating"
                 >
                   <StopIcon className="w-5 h-5" />
@@ -4835,7 +4835,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 <button
                   type="submit"
                   disabled={!inputValue.trim()}
-                  className="absolute right-2 bottom-2 p-2 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:from-brand-700 hover:to-accent-700 shadow-sm"
+                  className="absolute right-2 bottom-2 p-2 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:from-brand-700 hover:to-accent-700 shadow-sm"
                   title="Send message"
                 >
                   <PaperAirplaneIcon className="w-5 h-5" />
@@ -4978,7 +4978,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 </svg>
               </button>
             </div>
-            <p className="text-center text-white/70 text-sm mt-3">
+            <p className="text-center text-slate-900 dark:text-white/70 text-sm mt-3">
               Click outside or press close to exit preview
             </p>
           </div>
@@ -4992,7 +4992,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           ? new URLSearchParams(pendingLink.url.split('?')[1] || '').get('path')?.split('/').pop() || 'file'
           : '';
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm">
             <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4 shadow-2xl border border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900 mb-3">
                 {isFileDownload ? '📥 Download File?' : '🔗 Open External Link?'}
@@ -5033,7 +5033,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       }
                       setPendingLink(null);
                     }}
-                    className="flex-1 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition"
+                    className="flex-1 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-medium transition"
                   >
                     📥 Download File
                   </button>
@@ -5045,7 +5045,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       }
                       setPendingLink(null);
                     }}
-                    className="flex-1 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition"
+                    className="flex-1 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-medium transition"
                   >
                     Open Link
                   </button>
@@ -5058,13 +5058,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
       {/* Voice Chat Upgrade Modal */}
       {showVoiceUpgradeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm">
           <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 border border-gray-700 shadow-2xl">
             <div className="text-center">
               <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
-                <PhoneIcon className="w-10 h-10 text-white" />
+                <PhoneIcon className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-white mb-3">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
                 🎤 Real-time Voice Chat
               </h2>
               <p className="text-gray-300 mb-6">
@@ -5073,7 +5073,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               </p>
 
               <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
-                <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                <h3 className="text-slate-900 dark:text-white font-semibold mb-3 flex items-center gap-2">
                   <SparklesIcon className="w-5 h-5 text-yellow-400" />
                   Premium Features Include:
                 </h3>
@@ -5106,7 +5106,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 </button>
                 <a
                   href="https://onelastai.co/pricing"
-                  className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center"
+                  className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-slate-900 dark:text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center"
                 >
                   View Plans 🚀
                 </a>
@@ -5115,7 +5115,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
             <button
               onClick={() => setShowVoiceUpgradeModal(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
+              className="absolute top-4 right-4 text-gray-400 hover:text-slate-900 dark:hover:text-white transition-colors"
               title="Close"
               aria-label="Close modal"
             >

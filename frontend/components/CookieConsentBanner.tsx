@@ -194,7 +194,7 @@ export default function CookieConsentBanner() {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/20 backdrop-blur-[2px] z-[9998] transition-opacity duration-500 animate-fade-in"
+        className="fixed inset-0 bg-slate-200 dark:bg-black/20 backdrop-blur-[2px] z-[9998] transition-opacity duration-500 animate-fade-in"
         onClick={rejectOptional}
         aria-hidden
       />
@@ -298,7 +298,7 @@ export default function CookieConsentBanner() {
               <button
                 onClick={acceptAll}
                 disabled={saving}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-brand-500 to-accent-500 hover:from-brand-600 hover:to-accent-600 rounded-xl shadow-medium hover:shadow-large focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 transition-all duration-300 transform hover:scale-[1.01]"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-slate-900 dark:text-white bg-gradient-to-r from-brand-500 to-accent-500 hover:from-brand-600 hover:to-accent-600 rounded-xl shadow-medium hover:shadow-large focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 transition-all duration-300 transform hover:scale-[1.01]"
               >
                 <Shield className="w-4 h-4" />
                 {saving ? 'Saving…' : 'Accept All Cookies'}

@@ -13,23 +13,23 @@ interface EditorTabsProps {
 }
 
 const fileIconMap: Record<string, { icon: React.ElementType; color: string }> = {
-  tsx: { icon: FileCode, color: 'text-blue-400' },
-  ts: { icon: FileCode, color: 'text-blue-400' },
+  tsx: { icon: FileCode, color: 'text-indigo-400' },
+  ts: { icon: FileCode, color: 'text-indigo-400' },
   jsx: { icon: FileCode, color: 'text-yellow-400' },
   js: { icon: FileCode, color: 'text-yellow-400' },
   html: { icon: FileCode, color: 'text-orange-400' },
   css: { icon: FileCode, color: 'text-purple-400' },
   scss: { icon: FileCode, color: 'text-pink-400' },
   json: { icon: FileJson, color: 'text-amber-400' },
-  md: { icon: FileText, color: 'text-gray-400' },
-  svg: { icon: Image, color: 'text-emerald-400' },
-  png: { icon: Image, color: 'text-emerald-400' },
-  config: { icon: Settings, color: 'text-gray-500' },
+  md: { icon: FileText, color: 'text-slate-600 dark:text-slate-400' },
+  svg: { icon: Image, color: 'text-violet-400' },
+  png: { icon: Image, color: 'text-violet-400' },
+  config: { icon: Settings, color: 'text-slate-500' },
 };
 
 const getFileIcon = (name: string) => {
   const ext = name.split('.').pop()?.toLowerCase() || '';
-  return fileIconMap[ext] || { icon: FileText, color: 'text-gray-500' };
+  return fileIconMap[ext] || { icon: FileText, color: 'text-slate-500' };
 };
 
 const EditorTabs: React.FC<EditorTabsProps> = ({ onTabSelect, onTabClose }) => {
@@ -59,7 +59,7 @@ const EditorTabs: React.FC<EditorTabsProps> = ({ onTabSelect, onTabClose }) => {
   if (tabs.length === 0) return null;
 
   return (
-    <div className="flex items-center bg-[#0a0a0a] border-b border-white/[0.06] overflow-x-auto custom-scrollbar h-[38px] shrink-0">
+    <div className="flex items-center bg-white dark:bg-[#0a0a0a] border-b border-slate-200 dark:border-white/[0.06] overflow-x-auto custom-scrollbar h-[38px] shrink-0">
       <AnimatePresence initial={false}>
         {tabs.map((tab) => {
           const isActive = tab.path === activeTabPath;
@@ -77,8 +77,8 @@ const EditorTabs: React.FC<EditorTabsProps> = ({ onTabSelect, onTabClose }) => {
               className={`
                 group relative flex items-center gap-1.5 px-3 h-full text-xs font-medium whitespace-nowrap border-r border-white/[0.04] transition-colors shrink-0
                 ${isActive
-                  ? 'bg-[#111113] text-gray-200'
-                  : 'bg-transparent text-gray-500 hover:text-gray-300 hover:bg-white/[0.02]'
+                  ? 'bg-[#111113] text-slate-800 dark:text-slate-200'
+                  : 'bg-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/[0.02]'
                 }
               `}
             >
@@ -86,7 +86,7 @@ const EditorTabs: React.FC<EditorTabsProps> = ({ onTabSelect, onTabClose }) => {
               {isActive && (
                 <motion.div
                   layoutId="activeTabAccent"
-                  className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-violet-500 to-cyan-500"
+                  className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-violet-500 to-violet-500"
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}
@@ -99,7 +99,7 @@ const EditorTabs: React.FC<EditorTabsProps> = ({ onTabSelect, onTabClose }) => {
               )}
 
               {/* File icon */}
-              <FileIcon className={`w-3.5 h-3.5 ${isActive ? color : 'text-gray-600'} shrink-0 transition-colors`} />
+              <FileIcon className={`w-3.5 h-3.5 ${isActive ? color : 'text-slate-600'} shrink-0 transition-colors`} />
 
               {/* File name */}
               <span className="max-w-[120px] truncate">{tab.name}</span>
@@ -113,7 +113,7 @@ const EditorTabs: React.FC<EditorTabsProps> = ({ onTabSelect, onTabClose }) => {
               {!tab.isPinned && (
                 <button
                   onClick={(e) => handleClose(e, tab.path)}
-                  className="p-0.5 rounded opacity-0 group-hover:opacity-100 hover:bg-white/10 transition-all ml-0.5 shrink-0"
+                  className="p-0.5 rounded opacity-0 group-hover:opacity-100 hover:bg-slate-200 dark:hover:bg-white/10 transition-all ml-0.5 shrink-0"
                 >
                   <X className="w-3 h-3" />
                 </button>

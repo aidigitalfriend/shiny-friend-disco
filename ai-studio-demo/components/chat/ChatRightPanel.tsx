@@ -50,7 +50,7 @@ export default function ChatRightPanel({
               className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group bg-gradient-to-r from-brand-600 to-accent-600 shadow-sm hover:shadow-md hover:scale-105"
               title="Open Canvas"
             >
-              <CodeBracketIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-white" />
+              <CodeBracketIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-slate-900 dark:text-white" />
             </button>
             <span className="mt-1 text-[9px] text-neural-400">Canvas</span>
           </div>
@@ -89,7 +89,7 @@ export default function ChatRightPanel({
                 }
               >
                 {isDarkMode ? (
-                  <MoonIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-white" />
+                  <MoonIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-slate-900 dark:text-white" />
                 ) : (
                   <SunIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-brand-600" />
                 )}
@@ -115,7 +115,7 @@ export default function ChatRightPanel({
                 <Cog6ToothIcon
                   className={`w-5 h-5 transition-transform group-hover:scale-110 ${
                     isSettingsActive
-                      ? 'text-white'
+                      ? 'text-slate-900 dark:text-white'
                       : 'text-neural-500 group-hover:text-brand-600'
                   }`}
                 />

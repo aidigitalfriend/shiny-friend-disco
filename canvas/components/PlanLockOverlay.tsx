@@ -45,7 +45,7 @@ const PlanLockOverlay: React.FC<PlanLockOverlayProps> = ({
   };
 
   return (
-    <div className="h-full flex flex-col items-center justify-center px-6 py-8 text-center bg-[#111]/98 backdrop-blur-xl">
+    <div className="h-full flex flex-col items-center justify-center px-6 py-8 text-center bg-white dark:bg-[#111]/98 backdrop-blur-xl">
       {/* Lock Icon */}
       <div className="relative mb-6">
         <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-indigo-500/30 flex items-center justify-center shadow-lg shadow-cyan-500/10">
@@ -65,14 +65,14 @@ const PlanLockOverlay: React.FC<PlanLockOverlayProps> = ({
           </svg>
         </div>
         <div className="absolute -top-1 -right-1 w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center shadow-lg shadow-amber-500/30">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-white" viewBox="0 0 20 20" fill="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-slate-900 dark:text-white" viewBox="0 0 20 20" fill="currentColor">
             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
           </svg>
         </div>
       </div>
 
       {/* Title */}
-      <h3 className="text-lg font-bold text-white mb-2">
+      <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
         Unlock All Features
       </h3>
       <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed max-w-[240px]">
@@ -82,7 +82,7 @@ const PlanLockOverlay: React.FC<PlanLockOverlayProps> = ({
       {!isAuthenticated ? (
         <button
           onClick={onLogin}
-          className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm"
+          className="w-full max-w-[220px] py-3 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-900 dark:text-white font-semibold rounded-xl hover:from-cyan-400 hover:to-blue-400 transition-all shadow-lg shadow-cyan-500/25 text-sm"
         >
           Sign In to Continue
         </button>
@@ -95,14 +95,14 @@ const PlanLockOverlay: React.FC<PlanLockOverlayProps> = ({
               disabled={loading !== null}
               className={`w-full py-2.5 px-4 rounded-xl font-semibold text-sm transition-all flex items-center justify-between ${
                 p.popular
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/25 hover:from-cyan-400 hover:to-blue-400'
-                  : 'bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:border-indigo-500/40 hover:bg-cyan-500/10'
+                  ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-900 dark:text-white shadow-lg shadow-cyan-500/25 hover:from-cyan-400 hover:to-blue-400'
+                  : 'bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:border-indigo-500/40 hover:bg-cyan-500/10'
               } ${loading === p.id ? 'opacity-60' : ''}`}
             >
               <span className="flex items-center gap-2">
                 {p.label}
                 {p.popular && (
-                  <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="text-[10px] bg-slate-300 dark:bg-white/20 px-1.5 py-0.5 rounded-full uppercase tracking-wider">
                     Best
                   </span>
                 )}

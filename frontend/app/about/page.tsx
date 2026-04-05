@@ -35,7 +35,7 @@ export default function About() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             About Us
@@ -97,7 +97,7 @@ export default function About() {
         </div>
 
         {/* Values */}
-        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-8 text-white">
+        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-8 text-slate-900 dark:text-white">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl font-bold mb-8 text-center">Our Core Values</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

@@ -54,11 +54,11 @@ const statusConfig: Record<
   DeployStepStatus,
   { color: string; bg: string; border: string }
 > = {
-  pending: { color: 'text-gray-500', bg: 'bg-gray-500/10', border: 'border-gray-500/20' },
+  pending: { color: 'text-slate-500', bg: 'bg-slate-500/10', border: 'border-slate-500/20' },
   running: { color: 'text-violet-400', bg: 'bg-violet-500/10', border: 'border-violet-500/30' },
-  success: { color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
+  success: { color: 'text-violet-400', bg: 'bg-violet-500/10', border: 'border-violet-500/20' },
   error: { color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20' },
-  skipped: { color: 'text-gray-600', bg: 'bg-gray-500/5', border: 'border-gray-500/10' },
+  skipped: { color: 'text-slate-600', bg: 'bg-slate-500/5', border: 'border-slate-500/10' },
 };
 
 const DeployStatus: React.FC<DeployStatusProps> = ({
@@ -89,21 +89,21 @@ const DeployStatus: React.FC<DeployStatusProps> = ({
   };
 
   return (
-    <div className={`flex flex-col bg-[#0a0a0c] rounded-xl border border-white/[0.06] overflow-hidden ${className}`}>
+    <div className={`flex flex-col bg-[#0a0a0c] rounded-xl border border-slate-200 dark:border-white/[0.06] overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="px-4 py-3 bg-[#111113] border-b border-white/[0.06]">
+      <div className="px-4 py-3 bg-[#111113] border-b border-slate-200 dark:border-white/[0.06]">
         <div className="flex items-center gap-2">
           <div
             className={`w-8 h-8 rounded-lg flex items-center justify-center ${
               isComplete
-                ? 'bg-emerald-500/10'
+                ? 'bg-violet-500/10'
                 : hasError
                   ? 'bg-red-500/10'
                   : 'bg-violet-500/10'
             }`}
           >
             {isComplete ? (
-              <Check className="w-4 h-4 text-emerald-400" />
+              <Check className="w-4 h-4 text-violet-400" />
             ) : hasError ? (
               <X className="w-4 h-4 text-red-400" />
             ) : isDeploying ? (
@@ -114,7 +114,7 @@ const DeployStatus: React.FC<DeployStatusProps> = ({
           </div>
 
           <div className="flex-1">
-            <h3 className="text-sm text-gray-200 font-medium">
+            <h3 className="text-sm text-slate-800 dark:text-slate-200 font-medium">
               {isComplete
                 ? 'Deployed Successfully'
                 : hasError
@@ -124,12 +124,12 @@ const DeployStatus: React.FC<DeployStatusProps> = ({
                     : 'Ready to Deploy'}
             </h3>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-[10px] text-gray-500">{platform}</span>
+              <span className="text-[10px] text-slate-500">{platform}</span>
               {deployId && (
-                <span className="text-[10px] text-gray-600 font-mono">#{deployId.slice(0, 8)}</span>
+                <span className="text-[10px] text-slate-600 font-mono">#{deployId.slice(0, 8)}</span>
               )}
               {startedAt && (
-                <span className="text-[10px] text-gray-600 flex items-center gap-0.5">
+                <span className="text-[10px] text-slate-600 flex items-center gap-0.5">
                   <Clock className="w-2.5 h-2.5" />
                   {(elapsedMs / 1000).toFixed(0)}s
                 </span>
@@ -140,14 +140,14 @@ const DeployStatus: React.FC<DeployStatusProps> = ({
 
         {/* Progress bar */}
         {(isDeploying || isComplete) && (
-          <div className="mt-3 h-1 bg-white/[0.04] rounded-full overflow-hidden">
+          <div className="mt-3 h-1 bg-slate-100 dark:bg-white/[0.04] rounded-full overflow-hidden">
             <motion.div
               className={`h-full rounded-full ${
                 hasError
                   ? 'bg-red-500'
                   : isComplete
-                    ? 'bg-gradient-to-r from-emerald-500 to-cyan-500'
-                    : 'bg-gradient-to-r from-violet-500 to-cyan-500'
+                    ? 'bg-gradient-to-r from-violet-500 to-violet-500'
+                    : 'bg-gradient-to-r from-violet-500 to-violet-500'
               }`}
               initial={{ width: '0%' }}
               animate={{ width: `${overallProgress * 100}%` }}
@@ -180,13 +180,13 @@ const DeployStatus: React.FC<DeployStatusProps> = ({
                 {step.status === 'running' ? (
                   <Loader2 className="w-3 h-3 text-violet-400 animate-spin" />
                 ) : step.status === 'success' ? (
-                  <Check className="w-3 h-3 text-emerald-400" />
+                  <Check className="w-3 h-3 text-violet-400" />
                 ) : step.status === 'error' ? (
                   <X className="w-3 h-3 text-red-400" />
                 ) : step.status === 'skipped' ? (
-                  <span className="text-[8px] text-gray-600">—</span>
+                  <span className="text-[8px] text-slate-600">—</span>
                 ) : (
-                  <span className="w-1.5 h-1.5 rounded-full bg-gray-600" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-600" />
                 )}
               </div>
 
@@ -194,7 +194,7 @@ const DeployStatus: React.FC<DeployStatusProps> = ({
               {i < steps.length - 1 && (
                 <div
                   className={`absolute left-[29px] w-px h-3 ${
-                    step.status === 'success' ? 'bg-emerald-500/30' : 'bg-white/[0.06]'
+                    step.status === 'success' ? 'bg-violet-500/30' : 'bg-slate-200 dark:bg-white/[0.06]'
                   }`}
                   style={{ transform: `translateY(16px)` }}
                 />
@@ -203,19 +203,19 @@ const DeployStatus: React.FC<DeployStatusProps> = ({
               <span
                 className={`text-xs flex-1 ${
                   step.status === 'running'
-                    ? 'text-gray-200'
+                    ? 'text-slate-800 dark:text-slate-200'
                     : step.status === 'success'
-                      ? 'text-gray-400'
+                      ? 'text-slate-600 dark:text-slate-400'
                       : step.status === 'error'
                         ? 'text-red-400'
-                        : 'text-gray-600'
+                        : 'text-slate-600'
                 }`}
               >
                 {step.label}
               </span>
 
               {step.duration !== undefined && step.status === 'success' && (
-                <span className="text-[10px] text-gray-600 font-mono">
+                <span className="text-[10px] text-slate-600 font-mono">
                   {(step.duration / 1000).toFixed(1)}s
                 </span>
               )}
@@ -248,25 +248,25 @@ const DeployStatus: React.FC<DeployStatusProps> = ({
 
       {/* Deploy URL */}
       {deployUrl && isComplete && (
-        <div className="mx-4 mb-3 p-2 bg-emerald-500/[0.05] border border-emerald-500/10 rounded-lg">
+        <div className="mx-4 mb-3 p-2 bg-violet-500/[0.05] border border-violet-500/10 rounded-lg">
           <div className="flex items-center gap-2">
-            <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <Globe className="w-3.5 h-3.5 text-violet-400 shrink-0" />
             <a
               href={deployUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-emerald-400 hover:text-emerald-300 truncate flex-1 font-mono"
+              className="text-xs text-violet-400 hover:text-violet-300 truncate flex-1 font-mono"
             >
               {deployUrl}
             </a>
-            <button onClick={copyUrl} className="p-1 text-emerald-400/60 hover:text-emerald-400">
+            <button onClick={copyUrl} className="p-1 text-violet-400/60 hover:text-violet-400">
               <Copy className="w-3 h-3" />
             </button>
             <a
               href={deployUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-1 text-emerald-400/60 hover:text-emerald-400"
+              className="p-1 text-violet-400/60 hover:text-violet-400"
             >
               <ExternalLink className="w-3 h-3" />
             </a>
@@ -275,11 +275,11 @@ const DeployStatus: React.FC<DeployStatusProps> = ({
       )}
 
       {/* Actions */}
-      <div className="px-4 py-3 bg-[#111113] border-t border-white/[0.06] flex items-center gap-2">
+      <div className="px-4 py-3 bg-[#111113] border-t border-slate-200 dark:border-white/[0.06] flex items-center gap-2">
         {onViewLogs && (
           <button
             onClick={onViewLogs}
-            className="px-3 py-1.5 rounded-lg text-xs text-gray-400 hover:text-gray-200 bg-white/[0.04] hover:bg-white/[0.06] transition-colors"
+            className="px-3 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-white/[0.04] hover:bg-white/[0.06] transition-colors"
           >
             View Logs
           </button>
@@ -296,7 +296,7 @@ const DeployStatus: React.FC<DeployStatusProps> = ({
         {hasError && onRetry && (
           <button
             onClick={onRetry}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-cyan-500 text-white hover:opacity-90 transition-opacity"
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white hover:opacity-90 transition-opacity"
           >
             Retry Deploy
           </button>

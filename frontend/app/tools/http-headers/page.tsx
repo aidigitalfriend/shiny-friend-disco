@@ -184,16 +184,16 @@ export default function HttpHeadersPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <FileText className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <FileText className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">HTTP Headers <span className="text-blue-100">Analyzer</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">HTTP Headers <span className="text-blue-100">Analyzer</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Deep-inspect HTTP response headers with security scoring, performance analysis, and remediation tips</p>
           </div>
         </div>
@@ -205,7 +205,7 @@ export default function HttpHeadersPage() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
             <div className="flex gap-3">
               <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="https://example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-              <button onClick={check} disabled={loading || !url.trim()} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-white rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2">
+              <button onClick={check} disabled={loading || !url.trim()} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}Analyze
               </button>
             </div>

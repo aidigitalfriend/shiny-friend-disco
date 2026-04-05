@@ -95,7 +95,7 @@ export default function APIStatusPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             API Status
@@ -113,17 +113,17 @@ export default function APIStatusPage() {
             </Link>
             <Link
               href="/status/analytics"
-              className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-white text-white hover:bg-white/10 font-semibold rounded-lg transition-all w-full sm:w-auto"
+              className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 font-semibold rounded-lg transition-all w-full sm:w-auto"
             >
               <BarChart3 className="w-5 h-5" />
               Analytics
             </Link>
           </div>
           {/* Overall Status */}
-          <div className="inline-flex flex-col sm:flex-row items-center gap-3 md:gap-4 bg-white/20 backdrop-blur-sm rounded-xl md:rounded-full px-5 md:px-6 py-3">
-            <span className="text-white font-medium">Overall API Health:</span>
+          <div className="inline-flex flex-col sm:flex-row items-center gap-3 md:gap-4 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-xl md:rounded-full px-5 md:px-6 py-3">
+            <span className="text-slate-900 dark:text-white font-medium">Overall API Health:</span>
             <StatusBadge status={operationalAPIs === totalAPIs ? 'operational' : 'degraded'} />
-            <span className="text-white/80">
+            <span className="text-slate-900 dark:text-white/80">
               {operationalAPIs}/{totalAPIs} APIs Operational
             </span>
           </div>

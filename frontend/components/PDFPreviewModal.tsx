@@ -68,7 +68,7 @@ export default function PDFPreviewModal({ file, isOpen, onClose }: PDFPreviewMod
               <a
                 href={file.data}
                 download={file.name}
-                className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-slate-900 dark:text-white rounded-lg hover:bg-blue-700 transition-colors"
                 title="Download PDF"
               >
                 <ArrowDownTrayIcon className="w-4 h-4" />

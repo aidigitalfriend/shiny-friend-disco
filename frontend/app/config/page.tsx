@@ -214,20 +214,20 @@ export default function ConfigSetupPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom">
           <div className="mb-6">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors text-sm"
+              className="inline-flex items-center gap-2 text-slate-900 dark:text-white/80 hover:text-slate-900 dark:hover:text-white transition-colors text-sm"
             >
               <ChevronLeft className="w-4 h-4" />
               Back to Home
             </Link>
           </div>
           <div className="text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
-              <Settings className="w-8 h-8 text-white" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
+              <Settings className="w-8 h-8 text-slate-900 dark:text-white" />
             </div>
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
               Environment Configuration
@@ -278,7 +278,7 @@ export default function ConfigSetupPage() {
           <div className="bg-white rounded-2xl shadow-sm border border-neural-100 overflow-hidden">
             <div className="flex items-center gap-3 p-6 border-b border-neural-100">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
-                <Zap className="w-5 h-5 text-white" />
+                <Zap className="w-5 h-5 text-slate-900 dark:text-white" />
               </div>
               <div>
                 <h2 className="text-lg font-bold text-neural-800">
@@ -311,7 +311,7 @@ export default function ConfigSetupPage() {
               <div
                 className={`w-10 h-10 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center`}
               >
-                <section.icon className="w-5 h-5 text-white" />
+                <section.icon className="w-5 h-5 text-slate-900 dark:text-white" />
               </div>
               <h2 className="text-2xl font-bold text-neural-800">
                 {section.title}
@@ -337,7 +337,7 @@ export default function ConfigSetupPage() {
                       <div
                         className={`w-8 h-8 rounded-lg bg-gradient-to-br ${section.color} flex items-center justify-center group-hover:scale-110 transition-transform`}
                       >
-                        <KeyRound className="w-4 h-4 text-white" />
+                        <KeyRound className="w-4 h-4 text-slate-900 dark:text-white" />
                       </div>
                       {envVar.required && (
                         <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full font-medium">
@@ -385,7 +385,7 @@ export default function ConfigSetupPage() {
           <div className="bg-white rounded-2xl shadow-sm border border-neural-100 overflow-hidden">
             <div className="flex items-center gap-3 p-6 border-b border-neural-100">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-500 flex items-center justify-center">
-                <AlertTriangle className="w-5 h-5 text-white" />
+                <AlertTriangle className="w-5 h-5 text-slate-900 dark:text-white" />
               </div>
               <h2 className="text-lg font-bold text-neural-800">
                 Important Notes
@@ -453,7 +453,7 @@ export default function ConfigSetupPage() {
           <div className="bg-white rounded-2xl shadow-sm border border-neural-100 overflow-hidden">
             <div className="flex items-center gap-3 p-6 border-b border-neural-100">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
-                <FolderOpen className="w-5 h-5 text-white" />
+                <FolderOpen className="w-5 h-5 text-slate-900 dark:text-white" />
               </div>
               <h2 className="text-lg font-bold text-neural-800">
                 File Structure
@@ -511,7 +511,7 @@ export default function ConfigSetupPage() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
             <p className="text-lg opacity-90 mb-8">
               Once configured, explore our AI agents and powerful developer

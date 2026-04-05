@@ -47,7 +47,7 @@ export default function Navigation() {
           <div className="flex items-center">
             <Link href="/" className="flex items-center space-x-2 group">
               <div className="w-8 h-8 bg-brand-gradient rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-                <CpuChipIcon className="w-5 h-5 text-white" />
+                <CpuChipIcon className="w-5 h-5 text-slate-900 dark:text-white" />
               </div>
               <span className="text-xl font-bold bg-gradient-to-r from-brand-600 to-accent-500 bg-clip-text text-transparent">
                 AI Platform

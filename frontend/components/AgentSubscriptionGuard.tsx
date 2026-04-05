@@ -87,10 +87,10 @@ function AgentSubscriptionGuardInner({
       <div className="min-h-screen bg-gradient-to-br from-neural-900 to-neural-800 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-neural-800/50 rounded-2xl p-8 border border-neural-700 text-center">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full mb-6">
-            <Lock className="w-10 h-10 text-white" />
+            <Lock className="w-10 h-10 text-slate-900 dark:text-white" />
           </div>
 
-          <h1 className="text-2xl font-bold text-white mb-4">Login Required</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Login Required</h1>
 
           <p className="text-neural-300 mb-8">
             Please log in to chat with {agentName}.
@@ -99,7 +99,7 @@ function AgentSubscriptionGuardInner({
           <div className="flex flex-col gap-3">
             <Link
               href={`/auth/login?redirect=https://chat.onelastai.co/agents/${agentId}`}
-              className="w-full px-6 py-3 bg-gradient-to-r from-brand-500 to-accent-500 rounded-xl font-semibold text-white hover:shadow-lg hover:shadow-brand-500/50 transition-all transform hover:scale-105"
+              className="w-full px-6 py-3 bg-gradient-to-r from-brand-500 to-accent-500 rounded-xl font-semibold text-slate-900 dark:text-white hover:shadow-lg hover:shadow-brand-500/50 transition-all transform hover:scale-105"
             >
               Log In
             </Link>
@@ -132,10 +132,10 @@ function AgentSubscriptionGuardInner({
       <div className="min-h-screen bg-gradient-to-br from-neural-900 to-neural-800 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-neural-800/50 rounded-2xl p-8 border border-neural-700 text-center">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full mb-6">
-            <Crown className="w-10 h-10 text-white" />
+            <Crown className="w-10 h-10 text-slate-900 dark:text-white" />
           </div>
 
-          <h1 className="text-2xl font-bold text-white mb-4">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
             Subscribe to {agentName}
           </h1>
 

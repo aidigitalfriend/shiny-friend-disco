@@ -47,7 +47,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         <div className="mt-8 relative">
           <button
             onClick={onActivate}
-            className="relative group bg-black/40 overflow-hidden border border-indigo-500/50 px-10 sm:px-14 py-4 sm:py-5 rounded-sm transition-all hover:border-cyan-400 hover:shadow-[0_0_40px_rgba(34,211,238,0.25)] active:scale-95"
+            className="relative group bg-slate-300 dark:bg-black/40 overflow-hidden border border-indigo-500/50 px-10 sm:px-14 py-4 sm:py-5 rounded-sm transition-all hover:border-cyan-400 hover:shadow-[0_0_40px_rgba(34,211,238,0.25)] active:scale-95"
           >
             <div className="absolute inset-0 bg-cyan-500/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
             <span className="relative text-indigo-600 dark:text-indigo-400 font-bold tracking-[0.4em] group-hover:text-white transition-colors text-sm sm:text-base flex items-center gap-3">

@@ -62,7 +62,7 @@ const SEVERITY_STYLES: Record<string, { bg: string; text: string; icon: React.Re
   critical: { bg: 'bg-red-600/20', text: 'text-red-300', icon: <XCircle size={12} /> },
   error:    { bg: 'bg-red-500/15', text: 'text-red-400', icon: <Bug size={12} /> },
   warning:  { bg: 'bg-yellow-500/15', text: 'text-yellow-400', icon: <AlertTriangle size={12} /> },
-  info:     { bg: 'bg-blue-500/10', text: 'text-blue-400', icon: <Activity size={12} /> },
+  info:     { bg: 'bg-indigo-500/10', text: 'text-indigo-400', icon: <Activity size={12} /> },
   debug:    { bg: 'bg-zinc-500/10', text: 'text-zinc-500', icon: <FileText size={12} /> },
 };
 
@@ -136,36 +136,36 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
   return (
     <div className={`flex flex-col h-full bg-zinc-900/90 ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-300 dark:border-white/10">
         <div className="flex items-center gap-2">
-          <Activity size={16} className="text-emerald-400" />
-          <span className="text-sm font-semibold text-white">Monitoring</span>
+          <Activity size={16} className="text-violet-400" />
+          <span className="text-sm font-semibold text-slate-900 dark:text-white">Monitoring</span>
         </div>
         <button
           onClick={fetchData}
           disabled={isLoading}
-          className="p-1.5 rounded-md hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
+          className="p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-white/10 text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors"
         >
           <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-white/5">
+      <div className="flex border-b border-slate-200 dark:border-white/5">
         {tabs.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition-colors relative ${
               activeTab === tab.id
-                ? 'text-white border-b-2 border-violet-500'
+                ? 'text-slate-900 dark:text-white border-b-2 border-violet-500'
                 : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
             {tab.icon}
             {tab.label}
             {tab.badge && tab.badge > 0 && (
-              <span className="px-1 py-0.5 bg-red-500 rounded-full text-[9px] text-white min-w-[16px] text-center">
+              <span className="px-1 py-0.5 bg-red-500 rounded-full text-[9px] text-slate-900 dark:text-white min-w-[16px] text-center">
                 {tab.badge}
               </span>
             )}
@@ -179,20 +179,20 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
         {activeTab === 'logs' && (
           <div>
             {/* Filters */}
-            <div className="flex items-center gap-2 px-3 py-2 border-b border-white/5">
-              <div className="flex items-center gap-1 flex-1 bg-white/5 rounded-md px-2">
+            <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-200 dark:border-white/5">
+              <div className="flex items-center gap-1 flex-1 bg-slate-100 dark:bg-white/5 rounded-md px-2">
                 <Search size={12} className="text-zinc-500" />
                 <input
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search logs..."
-                  className="bg-transparent text-xs text-white w-full py-1.5 outline-none placeholder:text-zinc-600"
+                  className="bg-transparent text-xs text-slate-900 dark:text-white w-full py-1.5 outline-none placeholder:text-zinc-600"
                 />
               </div>
               <select
                 value={logLevel}
                 onChange={e => setLogLevel(e.target.value)}
-                className="bg-white/5 text-xs text-zinc-300 rounded-md px-2 py-1.5 outline-none border border-white/10"
+                className="bg-slate-100 dark:bg-white/5 text-xs text-zinc-300 rounded-md px-2 py-1.5 outline-none border border-slate-300 dark:border-white/10"
               >
                 <option value="all">All</option>
                 <option value="error">Error</option>
@@ -236,17 +236,17 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
           <div className="p-4 space-y-3">
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: 'CPU Usage', value: '—', icon: <Cpu size={16} />, color: 'text-blue-400' },
+                { label: 'CPU Usage', value: '—', icon: <Cpu size={16} />, color: 'text-indigo-400' },
                 { label: 'Memory', value: '—', icon: <MemoryStick size={16} />, color: 'text-purple-400' },
-                { label: 'Requests', value: '—', icon: <TrendingUp size={16} />, color: 'text-emerald-400' },
-                { label: 'Uptime', value: '—', icon: <Clock size={16} />, color: 'text-cyan-400' },
+                { label: 'Requests', value: '—', icon: <TrendingUp size={16} />, color: 'text-violet-400' },
+                { label: 'Uptime', value: '—', icon: <Clock size={16} />, color: 'text-violet-400' },
               ].map(metric => (
-                <div key={metric.label} className="bg-white/[0.03] rounded-xl p-3 border border-white/5">
+                <div key={metric.label} className="bg-slate-100 dark:bg-white/[0.03] rounded-xl p-3 border border-slate-200 dark:border-white/5">
                   <div className="flex items-center gap-2 mb-2">
                     <span className={metric.color}>{metric.icon}</span>
                     <span className="text-[10px] text-zinc-500 uppercase tracking-wide">{metric.label}</span>
                   </div>
-                  <span className="text-lg font-bold text-white">{metric.value}</span>
+                  <span className="text-lg font-bold text-slate-900 dark:text-white">{metric.value}</span>
                 </div>
               ))}
             </div>
@@ -261,7 +261,7 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
           <div>
             {errors.length === 0 ? (
               <div className="px-4 py-8 text-center">
-                <CheckCircle2 size={24} className="text-emerald-400 mx-auto mb-2" />
+                <CheckCircle2 size={24} className="text-violet-400 mx-auto mb-2" />
                 <p className="text-xs text-zinc-400">No unresolved errors 🎉</p>
               </div>
             ) : (
@@ -280,7 +280,7 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
                       </div>
                       <button
                         onClick={() => resolveError(err.fingerprint)}
-                        className="shrink-0 px-2 py-1 bg-emerald-600/20 hover:bg-emerald-600/30 rounded text-[10px] text-emerald-300 transition-colors"
+                        className="shrink-0 px-2 py-1 bg-violet-600/20 hover:bg-violet-600/30 rounded text-[10px] text-violet-300 transition-colors"
                       >
                         Resolve
                       </button>
@@ -298,16 +298,16 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
             {/* Overall status */}
             <div className={`flex items-center gap-3 p-4 rounded-xl border ${
               health?.status === 'healthy'
-                ? 'bg-emerald-500/10 border-emerald-500/20'
+                ? 'bg-violet-500/10 border-violet-500/20'
                 : 'bg-red-500/10 border-red-500/20'
             }`}>
               {health?.status === 'healthy' ? (
-                <CheckCircle2 size={24} className="text-emerald-400" />
+                <CheckCircle2 size={24} className="text-violet-400" />
               ) : (
                 <XCircle size={24} className="text-red-400" />
               )}
               <div>
-                <p className="text-sm font-semibold text-white capitalize">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white capitalize">
                   {health?.status || 'Unknown'}
                 </p>
                 <p className="text-[10px] text-zinc-400">
@@ -322,10 +322,10 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">Sandboxes</p>
                 <div className="space-y-1">
                   {health.sandboxes.map(sb => (
-                    <div key={sb.id} className="flex items-center gap-2 px-3 py-2 bg-white/[0.03] rounded-lg">
-                      <Server size={12} className={sb.healthy ? 'text-emerald-400' : 'text-red-400'} />
+                    <div key={sb.id} className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-white/[0.03] rounded-lg">
+                      <Server size={12} className={sb.healthy ? 'text-violet-400' : 'text-red-400'} />
                       <span className="text-xs text-zinc-300">{sb.id.slice(0, 12)}</span>
-                      <span className={`ml-auto text-[10px] ${sb.healthy ? 'text-emerald-400' : 'text-red-400'}`}>
+                      <span className={`ml-auto text-[10px] ${sb.healthy ? 'text-violet-400' : 'text-red-400'}`}>
                         {sb.healthy ? 'Healthy' : 'Unhealthy'}
                       </span>
                     </div>
@@ -340,10 +340,10 @@ const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({ projectId, cl
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-2">Deployments</p>
                 <div className="space-y-1">
                   {health.deployments.map(dep => (
-                    <div key={dep.id} className="flex items-center gap-2 px-3 py-2 bg-white/[0.03] rounded-lg">
-                      <Heart size={12} className={dep.healthy ? 'text-emerald-400' : 'text-red-400'} />
+                    <div key={dep.id} className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-white/[0.03] rounded-lg">
+                      <Heart size={12} className={dep.healthy ? 'text-violet-400' : 'text-red-400'} />
                       <span className="text-xs text-zinc-300 truncate">{dep.url || dep.id.slice(0, 12)}</span>
-                      <span className={`ml-auto text-[10px] ${dep.healthy ? 'text-emerald-400' : 'text-red-400'}`}>
+                      <span className={`ml-auto text-[10px] ${dep.healthy ? 'text-violet-400' : 'text-red-400'}`}>
                         {dep.healthy ? 'Live' : 'Down'}
                       </span>
                     </div>

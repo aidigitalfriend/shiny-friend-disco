@@ -181,14 +181,14 @@ export default function ToolsDocsPage() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <Link href="/docs" className="inline-flex items-center gap-2 text-orange-200 hover:text-white mb-6 transition-colors">
+            <Link href="/docs" className="inline-flex items-center gap-2 text-orange-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Docs
             </Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <Wrench className="w-10 h-10 text-white" />
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <Wrench className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">Tools & Utilities</h1>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Tools & Utilities</h1>
             </div>
             <p className="text-xl text-orange-100 max-w-3xl mx-auto mb-8">
               389 powerful tools across 46 categories — from file operations and image processing
@@ -205,7 +205,7 @@ export default function ToolsDocsPage() {
                   transition={{ delay: 0.3 + i * 0.1 }}
                   className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
                 >
-                  <div className="text-2xl font-bold text-white">{stat.value}</div>
+                  <div className="text-2xl font-bold text-slate-900 dark:text-white">{stat.value}</div>
                   <div className="text-xs text-orange-100">{stat.label}</div>
                 </motion.div>
               ))}
@@ -226,14 +226,14 @@ export default function ToolsDocsPage() {
             <h2 className="text-2xl font-bold text-neural-800 mb-6 text-center">Where to Find Tools</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-neural-50 rounded-xl p-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center text-white mb-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center text-slate-900 dark:text-white mb-3">
                   <Bot className="w-5 h-5" />
                 </div>
                 <h3 className="font-bold text-neural-800 mb-2">Agent Chat Tools (188)</h3>
                 <p className="text-sm text-neural-600">Available in Universal Chat when talking to any AI agent. Tools are invoked automatically based on your request.</p>
               </div>
               <div className="bg-neural-50 rounded-xl p-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-lg flex items-center justify-center text-white mb-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-lg flex items-center justify-center text-slate-900 dark:text-white mb-3">
                   <Code className="w-5 h-5" />
                 </div>
                 <h3 className="font-bold text-neural-800 mb-2">Canvas Studio Tools (201)</h3>
@@ -256,7 +256,7 @@ export default function ToolsDocsPage() {
               className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg transition group"
             >
               <div className="flex items-start gap-4">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-white flex-shrink-0`}>
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-slate-900 dark:text-white flex-shrink-0`}>
                   {cat.icon}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -301,7 +301,7 @@ export default function ToolsDocsPage() {
                 className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100"
               >
                 <div className="flex items-start gap-6">
-                  <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
+                  <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center text-slate-900 dark:text-white font-bold text-xl flex-shrink-0">
                     {step.step}
                   </div>
                   <div>
@@ -316,7 +316,7 @@ export default function ToolsDocsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-amber-600 to-orange-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-amber-600 to-orange-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Try the Tools</h2>
             <p className="text-lg opacity-90 mb-8">
               Start a chat with any agent or open Canvas Studio to access all 389 tools.

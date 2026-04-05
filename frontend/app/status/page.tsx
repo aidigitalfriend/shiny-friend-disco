@@ -271,7 +271,7 @@ export default function StatusPage() {
               setError(null);
               fetchStatus();
             }}
-            className="w-full px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg transition-all"
+            className="w-full px-6 py-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white font-semibold rounded-lg transition-all"
           >
             Retry
           </button>
@@ -403,7 +403,7 @@ export default function StatusPage() {
                   className="rounded-t-md"
                   style={{ height: `${h}%`, background: color }}
                 />
-                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-neural-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100">
+                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-neural-900 text-slate-900 dark:text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100">
                   {v}
                 </div>
               </div>
@@ -461,7 +461,7 @@ export default function StatusPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             System Status
@@ -471,7 +471,7 @@ export default function StatusPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4">
             <StatusBadge status={overallStatus} />
-            <span className="text-white/80 text-sm">
+            <span className="text-slate-900 dark:text-white/80 text-sm">
               Last updated: {lastUpdate.toLocaleTimeString()}
             </span>
           </div>
@@ -485,7 +485,7 @@ export default function StatusPage() {
             </a>
             <a
               href="/status/api-status"
-              className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-white text-white hover:bg-white/10 font-semibold rounded-lg transition-all w-full sm:w-auto"
+              className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 font-semibold rounded-lg transition-all w-full sm:w-auto"
             >
               <Zap className="w-5 h-5" />
               API Status

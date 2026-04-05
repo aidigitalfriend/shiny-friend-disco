@@ -129,16 +129,16 @@ export default function BinaryTextPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Binary className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Binary className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Number Base <span className="text-blue-100">Converter</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Number Base <span className="text-blue-100">Converter</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Convert between text and Binary, Hex, Octal, Decimal & Base64 with bit visualization</p>
           </div>
         </div>
@@ -151,15 +151,15 @@ export default function BinaryTextPage() {
             <div className="flex flex-wrap gap-3 items-center">
               <div className="flex gap-2">
                 {modes.map(m => (
-                  <button key={m.id} onClick={() => setMode(m.id)} className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${mode === m.id ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
+                  <button key={m.id} onClick={() => setMode(m.id)} className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${mode === m.id ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
                     {m.prefix && <span className="font-mono mr-1 opacity-60">{m.prefix}</span>}{m.label}
                   </button>
                 ))}
               </div>
               <div className="flex gap-2 ml-auto">
-                <button onClick={() => setDirection('encode')} className={`px-3 py-2 rounded-lg text-sm font-medium ${direction === 'encode' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Text → {mode}</button>
+                <button onClick={() => setDirection('encode')} className={`px-3 py-2 rounded-lg text-sm font-medium ${direction === 'encode' ? 'bg-green-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Text → {mode}</button>
                 <button onClick={swap} className="p-2 text-gray-500 hover:text-brand-600 rounded-lg hover:bg-gray-100"><ArrowRightLeft className="w-4 h-4" /></button>
-                <button onClick={() => setDirection('decode')} className={`px-3 py-2 rounded-lg text-sm font-medium ${direction === 'decode' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{mode} → Text</button>
+                <button onClick={() => setDirection('decode')} className={`px-3 py-2 rounded-lg text-sm font-medium ${direction === 'decode' ? 'bg-blue-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{mode} → Text</button>
               </div>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">

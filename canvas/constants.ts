@@ -142,7 +142,7 @@ python-dotenv==1.0.0` },
     <title>Flask API</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 dark:bg-slate-900 text-white p-8">
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white p-8">
     <h1 class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">Flask API Dashboard</h1>
     <div id="items" class="mt-8 grid grid-cols-3 gap-4"></div>
     <script>
@@ -248,7 +248,7 @@ function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-white">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white">
       <Header title="My React App" />
       <main className="container mx-auto p-8">
         {loading ? (
@@ -324,7 +324,7 @@ const ItemList: React.FC<ItemListProps> = ({ items }) => {
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {items.map(item => (
         <div key={item.id} className="bg-white dark:bg-slate-800 rounded-lg p-6 hover:bg-gray-750 transition">
-          <h3 className="text-xl font-bold text-white mb-2">{item.name}</h3>
+          <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{item.name}</h3>
           <p className="text-slate-500 dark:text-slate-400 mb-4">{item.description}</p>
           <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">\${item.price}</p>
           <button className="mt-4 w-full bg-cyan-600 hover:bg-cyan-500 py-2 rounded font-bold transition">
@@ -477,7 +477,7 @@ export default router;` }
     <link rel="stylesheet" href="css/styles.css">
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 dark:bg-slate-900 text-white">
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white">
     <nav class="fixed w-full bg-slate-100 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 z-50">
         <div class="container mx-auto px-4 py-4 flex justify-between items-center">
             <h1 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">Brand</h1>
@@ -592,7 +592,7 @@ console.log('Landing page loaded!');` }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-slate-100 dark:bg-slate-900 text-white">{children}</body>
+      <body className="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white">{children}</body>
     </html>
   );
 }` },
@@ -645,7 +645,7 @@ export async function POST(request: Request) {
 export default function Button({ children, onClick, variant = 'primary' }: ButtonProps) {
   const base = 'px-4 py-2 rounded-lg font-bold transition';
   const variants = {
-    primary: 'bg-cyan-500 hover:bg-cyan-600 text-white',
+    primary: 'bg-cyan-500 hover:bg-cyan-600 text-slate-900 dark:text-white',
     secondary: 'bg-slate-200 dark:bg-slate-700 hover:bg-gray-600 text-slate-800 dark:text-slate-200'
   };
   
@@ -983,7 +983,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-white p-8">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white p-8">
       <div className="max-w-4xl mx-auto">
         <h1 className="text-4xl font-bold text-indigo-600 dark:text-indigo-400 mb-8">🚀 MERN Full Stack</h1>
         
@@ -1360,7 +1360,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-white">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white">
       <div className="max-w-6xl mx-auto p-8">
         <header className="mb-12 text-center">
           <h1 className="text-5xl font-bold bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent mb-4">

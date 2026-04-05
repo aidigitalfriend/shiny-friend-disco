@@ -80,10 +80,10 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-6 bg-slate-100 dark:bg-slate-900 text-white rounded-lg border border-indigo-500/30 h-full overflow-auto">
+    <div className="flex flex-col gap-4 p-6 bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white rounded-lg border border-indigo-500/30 h-full overflow-auto">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-bold text-indigo-600 dark:text-indigo-400">🤖 AI Code Analysis</h2>
-        {onClose && <button onClick={onClose} className="text-slate-500 dark:text-slate-400 hover:text-white">✕</button>}
+        {onClose && <button onClick={onClose} className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">✕</button>}
       </div>
 
       {/* Mode Selection */}
@@ -119,7 +119,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
         value={code}
         onChange={(e) => setCode(e.target.value)}
         placeholder="Paste your code here..."
-        className="p-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded font-mono text-sm text-white resize-none h-32"
+        className="p-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded font-mono text-sm text-slate-900 dark:text-white resize-none h-32"
       />
 
       {/* Mode-specific inputs */}
@@ -128,7 +128,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
           value={error}
           onChange={(e) => setError(e.target.value)}
           placeholder="Paste the error message here..."
-          className="p-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded font-mono text-sm text-white resize-none h-24"
+          className="p-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded font-mono text-sm text-slate-900 dark:text-white resize-none h-24"
         />
       )}
 
@@ -136,7 +136,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
         <select
           value={testFramework}
           onChange={(e) => setTestFramework(e.target.value)}
-          className="p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-white text-sm"
+          className="p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-slate-900 dark:text-white text-sm"
         >
           <option>jest</option>
           <option>vitest</option>
@@ -155,7 +155,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
             : handleRefactoring
         }
         disabled={loading}
-        className="py-2 px-4 bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-200 dark:bg-slate-700 text-white rounded font-semibold transition"
+        className="py-2 px-4 bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white rounded font-semibold transition"
       >
         {loading ? '⏳ Processing...' : 'Analyze with AI'}
       </button>

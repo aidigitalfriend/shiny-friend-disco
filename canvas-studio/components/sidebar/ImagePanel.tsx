@@ -79,7 +79,7 @@ const ResultBlock: React.FC<{ result: Record<string, unknown> | null; loading: b
   }, []);
 
   if (loading) return (
-    <div className="flex items-center gap-2 p-3 text-xs text-gray-400">
+    <div className="flex items-center gap-2 p-3 text-xs text-slate-600 dark:text-slate-400">
       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Processing…
     </div>
   );
@@ -99,7 +99,7 @@ const ResultBlock: React.FC<{ result: Record<string, unknown> | null; loading: b
     <div className="space-y-2">
       {outputUrl && (
         <div className="space-y-1.5">
-          <img src={outputUrl} alt="result" className="w-full rounded-md max-h-48 object-contain bg-white/[0.02]" />
+          <img src={outputUrl} alt="result" className="w-full rounded-md max-h-48 object-contain bg-slate-50 dark:bg-white/[0.02]" />
           <div className="flex gap-1">
             <button
               onClick={() => copy(outputUrl)}
@@ -112,7 +112,7 @@ const ResultBlock: React.FC<{ result: Record<string, unknown> | null; loading: b
               href={outputUrl}
               target="_blank"
               rel="noreferrer"
-              className="p-1.5 rounded-md bg-white/[0.04] hover:bg-white/[0.07] text-gray-400 hover:text-gray-200 border border-white/[0.06] transition-all"
+              className="p-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] hover:bg-white/[0.07] text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-slate-200 dark:border-white/[0.06] transition-all"
             >
               <ExternalLink className="w-3 h-3" />
             </a>
@@ -120,19 +120,19 @@ const ResultBlock: React.FC<{ result: Record<string, unknown> | null; loading: b
         </div>
       )}
       {text && (
-        <div className="rounded-md bg-white/[0.03] border border-white/[0.06] p-2.5">
-          <p className="text-xs text-gray-300 leading-relaxed whitespace-pre-wrap">{text}</p>
-          <button onClick={() => copy(text)} className="mt-1.5 text-[10px] text-gray-500 hover:text-gray-300 flex items-center gap-1">
+        <div className="rounded-md bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] p-2.5">
+          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">{text}</p>
+          <button onClick={() => copy(text)} className="mt-1.5 text-[10px] text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center gap-1">
             {copied ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />} Copy text
           </button>
         </div>
       )}
       {metadata && !outputUrl && !text && (
-        <div className="rounded-md bg-white/[0.03] border border-white/[0.06] p-2.5 space-y-1">
+        <div className="rounded-md bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] p-2.5 space-y-1">
           {Object.entries(metadata).slice(0, 15).map(([k, v]) => (
             <div key={k} className="flex justify-between text-[11px]">
-              <span className="text-gray-500">{k}</span>
-              <span className="text-gray-300 font-mono">{String(v)}</span>
+              <span className="text-slate-500">{k}</span>
+              <span className="text-slate-700 dark:text-slate-300 font-mono">{String(v)}</span>
             </div>
           ))}
         </div>
@@ -145,13 +145,13 @@ const ResultBlock: React.FC<{ result: Record<string, unknown> | null; loading: b
 
 const UrlInput: React.FC<{ value: string; onChange: (v: string) => void; label?: string }> = ({ value, onChange, label = 'Image URL' }) => (
   <div>
-    <label className="block text-[10px] text-gray-500 mb-1 uppercase tracking-wide">{label}</label>
+    <label className="block text-[10px] text-slate-500 mb-1 uppercase tracking-wide">{label}</label>
     <input
       type="url"
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder="https://… or data:image/…"
-      className="w-full px-2.5 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-violet-500/50"
+      className="w-full px-2.5 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 placeholder-gray-600 focus:outline-none focus:border-violet-500/50"
     />
   </div>
 );
@@ -241,15 +241,15 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
   }, [activeTab, url, transformOp, width, height, angle, flipDir, filterName, filterIntensity, bgOp, bgSigma, composeOp, overlayText, overlayUrl, gravity, aiOp, aiQuestion, projectId]);
 
   return (
-    <div className={`flex flex-col h-full text-gray-200 ${className}`}>
+    <div className={`flex flex-col h-full text-slate-800 dark:text-slate-200 ${className}`}>
       {/* Header */}
-      <div className="px-3 py-2.5 border-b border-white/[0.06] flex items-center gap-2 shrink-0">
+      <div className="px-3 py-2.5 border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-2 shrink-0">
         <ImageIcon className="w-3.5 h-3.5 text-violet-400" />
-        <span className="text-xs font-semibold text-gray-200">Image Tools</span>
+        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">Image Tools</span>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-white/[0.06] shrink-0 overflow-x-auto scrollbar-hide">
+      <div className="flex border-b border-slate-200 dark:border-white/[0.06] shrink-0 overflow-x-auto scrollbar-hide">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -257,7 +257,7 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
             className={`flex items-center gap-1 px-2.5 py-2 text-[11px] font-medium whitespace-nowrap transition-all shrink-0 ${
               activeTab === t.id
                 ? 'text-violet-300 border-b-2 border-violet-500'
-                : 'text-gray-500 hover:text-gray-300'
+                : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
             {t.icon}
@@ -275,11 +275,11 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
         {activeTab === 'transform' && (
           <div className="space-y-2.5">
             <div>
-              <label className="block text-[10px] text-gray-500 mb-1 uppercase tracking-wide">Operation</label>
+              <label className="block text-[10px] text-slate-500 mb-1 uppercase tracking-wide">Operation</label>
               <select
                 value={transformOp}
                 onChange={(e) => setTransformOp(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50"
+                className="w-full px-2.5 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50"
               >
                 <option value="resize">Resize</option>
                 <option value="crop">Crop</option>
@@ -291,29 +291,29 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
             {transformOp === 'resize' && (
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[10px] text-gray-500 mb-1">Width px</label>
+                  <label className="block text-[10px] text-slate-500 mb-1">Width px</label>
                   <input type="number" value={width} onChange={(e) => setWidth(e.target.value)} placeholder="auto"
-                    className="w-full px-2 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50" />
+                    className="w-full px-2 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50" />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-gray-500 mb-1">Height px</label>
+                  <label className="block text-[10px] text-slate-500 mb-1">Height px</label>
                   <input type="number" value={height} onChange={(e) => setHeight(e.target.value)} placeholder="auto"
-                    className="w-full px-2 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50" />
+                    className="w-full px-2 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50" />
                 </div>
               </div>
             )}
             {transformOp === 'rotate' && (
               <div>
-                <label className="block text-[10px] text-gray-500 mb-1">Angle °</label>
+                <label className="block text-[10px] text-slate-500 mb-1">Angle °</label>
                 <input type="number" value={angle} onChange={(e) => setAngle(e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50" />
+                  className="w-full px-2 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50" />
               </div>
             )}
             {transformOp === 'flip' && (
               <div>
-                <label className="block text-[10px] text-gray-500 mb-1">Direction</label>
+                <label className="block text-[10px] text-slate-500 mb-1">Direction</label>
                 <select value={flipDir} onChange={(e) => setFlipDir(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50">
+                  className="w-full px-2.5 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50">
                   <option value="horizontal">Horizontal</option>
                   <option value="vertical">Vertical</option>
                 </select>
@@ -326,7 +326,7 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
         {activeTab === 'filter' && (
           <div className="space-y-2.5">
             <div>
-              <label className="block text-[10px] text-gray-500 mb-1 uppercase tracking-wide">Filter</label>
+              <label className="block text-[10px] text-slate-500 mb-1 uppercase tracking-wide">Filter</label>
               <div className="grid grid-cols-2 gap-1">
                 {FILTERS.map((f) => (
                   <button
@@ -335,7 +335,7 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
                     className={`px-2 py-1.5 rounded-md text-xs capitalize transition-all ${
                       filterName === f
                         ? 'bg-violet-600/30 text-violet-300 border border-violet-500/40'
-                        : 'bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-white/[0.06]'
+                        : 'bg-slate-100 dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.06] hover:bg-white/[0.06]'
                     }`}
                   >
                     {f}
@@ -344,9 +344,9 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
               </div>
             </div>
             <div>
-              <label className="block text-[10px] text-gray-500 mb-1">Intensity / Sigma</label>
+              <label className="block text-[10px] text-slate-500 mb-1">Intensity / Sigma</label>
               <input type="number" step="0.1" value={filterIntensity} onChange={(e) => setFilterIntensity(e.target.value)}
-                className="w-full px-2 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50" />
+                className="w-full px-2 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50" />
             </div>
           </div>
         )}
@@ -355,7 +355,7 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
         {activeTab === 'background' && (
           <div className="space-y-2.5">
             <div>
-              <label className="block text-[10px] text-gray-500 mb-1 uppercase tracking-wide">Operation</label>
+              <label className="block text-[10px] text-slate-500 mb-1 uppercase tracking-wide">Operation</label>
               <div className="grid grid-cols-3 gap-1">
                 {['blur', 'remove', 'replace'].map((op) => (
                   <button
@@ -364,7 +364,7 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
                     className={`px-2 py-1.5 rounded-md text-xs capitalize transition-all ${
                       bgOp === op
                         ? 'bg-violet-600/30 text-violet-300 border border-violet-500/40'
-                        : 'bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-white/[0.06]'
+                        : 'bg-slate-100 dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.06] hover:bg-white/[0.06]'
                     }`}
                   >
                     {op}
@@ -374,9 +374,9 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
             </div>
             {bgOp === 'blur' && (
               <div>
-                <label className="block text-[10px] text-gray-500 mb-1">Blur strength</label>
+                <label className="block text-[10px] text-slate-500 mb-1">Blur strength</label>
                 <input type="number" value={bgSigma} onChange={(e) => setBgSigma(e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50" />
+                  className="w-full px-2 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50" />
               </div>
             )}
           </div>
@@ -386,18 +386,18 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
         {activeTab === 'compose' && (
           <div className="space-y-2.5">
             <div>
-              <label className="block text-[10px] text-gray-500 mb-1 uppercase tracking-wide">Operation</label>
+              <label className="block text-[10px] text-slate-500 mb-1 uppercase tracking-wide">Operation</label>
               <select value={composeOp} onChange={(e) => setComposeOp(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50">
+                className="w-full px-2.5 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50">
                 <option value="text_overlay">Text Overlay</option>
                 <option value="watermark">Watermark</option>
                 <option value="composite">Composite</option>
               </select>
             </div>
             <div>
-              <label className="block text-[10px] text-gray-500 mb-1">Gravity / Position</label>
+              <label className="block text-[10px] text-slate-500 mb-1">Gravity / Position</label>
               <select value={gravity} onChange={(e) => setGravity(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50">
+                className="w-full px-2.5 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50">
                 {['center', 'north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest'].map((g) => (
                   <option key={g} value={g}>{g}</option>
                 ))}
@@ -405,9 +405,9 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
             </div>
             {composeOp === 'text_overlay' && (
               <div>
-                <label className="block text-[10px] text-gray-500 mb-1">Text</label>
+                <label className="block text-[10px] text-slate-500 mb-1">Text</label>
                 <input type="text" value={overlayText} onChange={(e) => setOverlayText(e.target.value)} placeholder="Your text…"
-                  className="w-full px-2 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50" />
+                  className="w-full px-2 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50" />
               </div>
             )}
             {(composeOp === 'watermark' || composeOp === 'composite') && (
@@ -420,7 +420,7 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
         {activeTab === 'ai' && (
           <div className="space-y-2.5">
             <div>
-              <label className="block text-[10px] text-gray-500 mb-1 uppercase tracking-wide">Operation</label>
+              <label className="block text-[10px] text-slate-500 mb-1 uppercase tracking-wide">Operation</label>
               <div className="grid grid-cols-2 gap-1">
                 {['describe', 'ocr', 'classify', 'qa', 'analyze'].map((op) => (
                   <button
@@ -429,7 +429,7 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
                     className={`px-2 py-1.5 rounded-md text-xs capitalize transition-all ${
                       aiOp === op
                         ? 'bg-violet-600/30 text-violet-300 border border-violet-500/40'
-                        : 'bg-white/[0.03] text-gray-400 border border-white/[0.06] hover:bg-white/[0.06]'
+                        : 'bg-slate-100 dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.06] hover:bg-white/[0.06]'
                     }`}
                   >
                     {op === 'ocr' ? 'OCR' : op}
@@ -439,9 +439,9 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
             </div>
             {aiOp === 'qa' && (
               <div>
-                <label className="block text-[10px] text-gray-500 mb-1">Question</label>
+                <label className="block text-[10px] text-slate-500 mb-1">Question</label>
                 <input type="text" value={aiQuestion} onChange={(e) => setAiQuestion(e.target.value)} placeholder="What is in this image?"
-                  className="w-full px-2 py-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs text-gray-200 focus:outline-none focus:border-violet-500/50" />
+                  className="w-full px-2 py-1.5 rounded-md bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-violet-500/50" />
               </div>
             )}
           </div>
@@ -449,14 +449,14 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ projectId, className = '' }) =>
 
         {/* ── Analyze ── */}
         {activeTab === 'analyze' && (
-          <p className="text-xs text-gray-500">Extracts metadata, dimensions, dominant colors, file size, format, and EXIF data from any image URL.</p>
+          <p className="text-xs text-slate-500">Extracts metadata, dimensions, dominant colors, file size, format, and EXIF data from any image URL.</p>
         )}
 
         {/* Run button */}
         <button
           onClick={run}
           disabled={loading || !url.trim()}
-          className="w-full py-2 rounded-md bg-violet-600 hover:bg-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-white transition-all flex items-center justify-center gap-1.5"
+          className="w-full py-2 rounded-md bg-violet-600 hover:bg-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-900 dark:text-white transition-all flex items-center justify-center gap-1.5"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wand2 className="w-3.5 h-3.5" />}
           {loading ? 'Processing…' : 'Run'}

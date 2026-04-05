@@ -50,7 +50,7 @@ const SEVERITY_COLORS: Record<string, string> = {
   critical: 'bg-red-500/20 text-red-400 border-red-500/30',
   high: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
   moderate: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-  low: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+  low: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30',
   info: 'bg-zinc-500/20 text-zinc-400 border-zinc-500/30',
 };
 
@@ -175,13 +175,13 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
         className="flex flex-col px-3 py-1.5 hover:bg-white/[0.02] group"
       >
         <div className="flex items-center">
-          <Package className="w-3 h-3 text-gray-600 mr-2 shrink-0" />
+          <Package className="w-3 h-3 text-slate-600 mr-2 shrink-0" />
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-gray-300 truncate">{dep.name}</span>
+              <span className="text-xs text-slate-700 dark:text-slate-300 truncate">{dep.name}</span>
               {dep.hasUpdate && (
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" title="Update available" />
+                <span className="w-1.5 h-1.5 rounded-full bg-violet-400 shrink-0" title="Update available" />
               )}
               {hasVulns && worstSeverity && (
                 <span className={`text-[9px] px-1 py-0.5 rounded border font-semibold shrink-0 ${SEVERITY_COLORS[worstSeverity]}`}>
@@ -191,10 +191,10 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
             </div>
           </div>
 
-          <span className="text-[10px] text-gray-600 font-mono mr-1">{dep.version}</span>
+          <span className="text-[10px] text-slate-600 font-mono mr-1">{dep.version}</span>
 
           {dep.hasUpdate && dep.latestVersion && (
-            <span className="text-[10px] text-cyan-400/60 font-mono mr-2">
+            <span className="text-[10px] text-violet-400/60 font-mono mr-2">
               → {dep.latestVersion}
             </span>
           )}
@@ -203,7 +203,7 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
             {dep.hasUpdate && (
               <button
                 onClick={() => handleUpdate(dep.name)}
-                className="p-0.5 text-cyan-400/60 hover:text-cyan-400 transition-colors"
+                className="p-0.5 text-violet-400/60 hover:text-violet-400 transition-colors"
                 title="Update"
               >
                 <ArrowUp className="w-3 h-3" />
@@ -213,14 +213,14 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
               href={`https://npmjs.com/package/${encodeURIComponent(dep.name)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-0.5 text-gray-500 hover:text-gray-300 transition-colors"
+              className="p-0.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
               title="View on npm"
             >
               <ExternalLink className="w-3 h-3" />
             </a>
             <button
               onClick={() => handleRemove(dep.name)}
-              className="p-0.5 text-gray-500 hover:text-red-400 transition-colors"
+              className="p-0.5 text-slate-500 hover:text-red-400 transition-colors"
               title="Remove"
             >
               <Trash2 className="w-3 h-3" />
@@ -243,10 +243,10 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
   return (
     <div className={`flex flex-col h-full bg-[#0a0a0c] ${className}`}>
       {/* Header */}
-      <div className="px-3 py-2 border-b border-white/[0.06] flex items-center gap-2">
+      <div className="px-3 py-2 border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-2">
         <Package className="w-3.5 h-3.5 text-violet-400" />
-        <span className="text-xs text-gray-300 font-medium">Dependencies</span>
-        <span className="text-[10px] text-gray-600">({dependencies.length})</span>
+        <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">Dependencies</span>
+        <span className="text-[10px] text-slate-600">({dependencies.length})</span>
         <div className="flex-1" />
 
         {isInstalling && (
@@ -256,7 +256,7 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
         {updatable.length > 0 && (
           <button
             onClick={handleUpdateAll}
-            className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 transition-colors"
+            className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] text-violet-400 bg-violet-500/10 hover:bg-violet-500/20 transition-colors"
           >
             <ArrowUp className="w-2.5 h-2.5" />
             {updatable.length}
@@ -275,7 +275,7 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
 
         <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="p-1 text-gray-500 hover:text-violet-400 transition-colors"
+          className="p-1 text-slate-500 hover:text-violet-400 transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
         </button>
@@ -291,9 +291,9 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
         }), { critical: 0, high: 0, moderate: 0, low: 0 });
         const total = totals.critical + totals.high + totals.moderate + totals.low;
         if (total === 0) return (
-          <div className="px-3 py-1.5 bg-emerald-500/5 border-b border-emerald-500/10 flex items-center gap-1.5">
-            <ShieldCheck className="w-3 h-3 text-emerald-500/60 shrink-0" />
-            <span className="text-[10px] text-emerald-500/70">No vulnerabilities found</span>
+          <div className="px-3 py-1.5 bg-violet-500/5 border-b border-violet-500/10 flex items-center gap-1.5">
+            <ShieldCheck className="w-3 h-3 text-violet-500/60 shrink-0" />
+            <span className="text-[10px] text-violet-500/70">No vulnerabilities found</span>
           </div>
         );
         return (
@@ -303,21 +303,21 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
             {totals.critical > 0 && <span className="text-[9px] px-1 py-0.5 rounded border border-red-500/30 bg-red-500/10 text-red-400">{totals.critical} critical</span>}
             {totals.high > 0 && <span className="text-[9px] px-1 py-0.5 rounded border border-orange-500/30 bg-orange-500/10 text-orange-400">{totals.high} high</span>}
             {totals.moderate > 0 && <span className="text-[9px] px-1 py-0.5 rounded border border-yellow-500/30 bg-yellow-500/10 text-yellow-400">{totals.moderate} mod</span>}
-            {totals.low > 0 && <span className="text-[9px] px-1 py-0.5 rounded border border-blue-500/30 bg-blue-500/10 text-blue-400">{totals.low} low</span>}
+            {totals.low > 0 && <span className="text-[9px] px-1 py-0.5 rounded border border-indigo-500/30 bg-indigo-500/10 text-indigo-400">{totals.low} low</span>}
           </div>
         );
       })()}
 
       {/* Search */}
-      <div className="px-3 py-1.5 border-b border-white/[0.06]">
-        <div className="flex items-center bg-white/[0.04] border border-white/[0.06] rounded-lg px-2 py-1 gap-1.5">
-          <Search className="w-3 h-3 text-gray-500" />
+      <div className="px-3 py-1.5 border-b border-slate-200 dark:border-white/[0.06]">
+        <div className="flex items-center bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] rounded-lg px-2 py-1 gap-1.5">
+          <Search className="w-3 h-3 text-slate-500" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search packages..."
-            className="flex-1 bg-transparent text-xs text-gray-300 outline-none placeholder-gray-600"
+            className="flex-1 bg-transparent text-xs text-slate-700 dark:text-slate-300 outline-none placeholder-gray-600"
           />
         </div>
       </div>
@@ -329,7 +329,7 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="border-b border-white/[0.06] overflow-hidden"
+            className="border-b border-slate-200 dark:border-white/[0.06] overflow-hidden"
           >
             <div className="p-3 space-y-2">
               <input
@@ -337,7 +337,7 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
                 value={newPackage}
                 onChange={(e) => setNewPackage(e.target.value)}
                 placeholder="package-name or package@version"
-                className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-1.5 text-xs text-gray-300 font-mono placeholder-gray-600 outline-none focus:border-violet-500/30"
+                className="w-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] rounded-lg px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 font-mono placeholder-gray-600 outline-none focus:border-violet-500/30"
                 onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
                 autoFocus
               />
@@ -353,25 +353,25 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
                     className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
                       isDev
                         ? 'bg-violet-500/20 border-violet-500/40'
-                        : 'bg-white/[0.04] border-white/[0.06]'
+                        : 'bg-slate-100 dark:bg-white/[0.04] border-slate-200 dark:border-white/[0.06]'
                     }`}
                   >
                     {isDev && <Check className="w-2.5 h-2.5 text-violet-400" />}
                   </div>
-                  <span className="text-[10px] text-gray-500">Dev dependency</span>
+                  <span className="text-[10px] text-slate-500">Dev dependency</span>
                 </label>
 
                 <div className="flex gap-1.5">
                   <button
                     onClick={() => setShowAddForm(false)}
-                    className="px-3 py-1 rounded-lg text-[10px] text-gray-400 hover:text-gray-200 bg-white/[0.04]"
+                    className="px-3 py-1 rounded-lg text-[10px] text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-white/[0.04]"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleAdd}
                     disabled={!newPackage.trim()}
-                    className="px-3 py-1 rounded-lg text-[10px] font-medium bg-gradient-to-r from-violet-500 to-cyan-500 text-white disabled:opacity-30"
+                    className="px-3 py-1 rounded-lg text-[10px] font-medium bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white disabled:opacity-30"
                   >
                     Install
                   </button>
@@ -388,11 +388,11 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
         <div>
           <button
             onClick={() => setShowDeps(!showDeps)}
-            className="w-full flex items-center px-3 py-1.5 text-[11px] font-medium text-gray-400 hover:text-gray-200"
+            className="w-full flex items-center px-3 py-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
           >
             {showDeps ? <ChevronDown className="w-3 h-3 mr-1" /> : <ChevronRight className="w-3 h-3 mr-1" />}
             dependencies
-            <span className="ml-1.5 text-[10px] text-gray-600">({filteredProd.length})</span>
+            <span className="ml-1.5 text-[10px] text-slate-600">({filteredProd.length})</span>
           </button>
           <AnimatePresence>
             {showDeps && filteredProd.map((dep) => <DepRow key={dep.name} dep={dep} />)}
@@ -403,11 +403,11 @@ const DependenciesPanel: React.FC<DependenciesPanelProps> = ({
         <div>
           <button
             onClick={() => setShowDevDeps(!showDevDeps)}
-            className="w-full flex items-center px-3 py-1.5 text-[11px] font-medium text-gray-400 hover:text-gray-200"
+            className="w-full flex items-center px-3 py-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
           >
             {showDevDeps ? <ChevronDown className="w-3 h-3 mr-1" /> : <ChevronRight className="w-3 h-3 mr-1" />}
             devDependencies
-            <span className="ml-1.5 text-[10px] text-gray-600">({filteredDev.length})</span>
+            <span className="ml-1.5 text-[10px] text-slate-600">({filteredDev.length})</span>
           </button>
           <AnimatePresence>
             {showDevDeps && filteredDev.map((dep) => <DepRow key={dep.name} dep={dep} />)}

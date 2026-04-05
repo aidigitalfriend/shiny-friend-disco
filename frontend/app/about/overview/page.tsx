@@ -7,7 +7,7 @@ export default function AboutOverviewPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-50">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -20,11 +20,11 @@ export default function AboutOverviewPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <Users className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">About One Last AI</h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto">
+          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto">
             Transforming businesses with emotionally intelligent, human-centric AI agents
           </p>
         </div>
@@ -48,19 +48,19 @@ export default function AboutOverviewPage() {
                 </p>
                 <ul className="space-y-2 text-amber-700 ml-4">
                   <li className="flex items-center gap-2">
-                    <span className="w-5 h-5 bg-amber-500 text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
+                    <span className="w-5 h-5 bg-amber-500 text-slate-900 dark:text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
                     Significant improvements to our core services and platform architecture
                   </li>
                   <li className="flex items-center gap-2">
-                    <span className="w-5 h-5 bg-amber-500 text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
+                    <span className="w-5 h-5 bg-amber-500 text-slate-900 dark:text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
                     Development and provision of essential tools that accelerate innovation
                   </li>
                   <li className="flex items-center gap-2">
-                    <span className="w-5 h-5 bg-amber-500 text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
+                    <span className="w-5 h-5 bg-amber-500 text-slate-900 dark:text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
                     Financial support that enabled critical growth and expansion
                   </li>
                   <li className="flex items-center gap-2">
-                    <span className="w-5 h-5 bg-amber-500 text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
+                    <span className="w-5 h-5 bg-amber-500 text-slate-900 dark:text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
                     Unwavering overall support across all aspects of our mission
                   </li>
                 </ul>
@@ -78,7 +78,7 @@ export default function AboutOverviewPage() {
         <div className="container-custom max-w-4xl">
           <div className="mb-12 text-center">
             <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-2xl mb-4">
-              <Lightbulb className="w-7 h-7 text-white" />
+              <Lightbulb className="w-7 h-7 text-slate-900 dark:text-white" />
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-3 text-neural-900">
               About AI Digital Friend
@@ -107,7 +107,7 @@ export default function AboutOverviewPage() {
             <div className="bg-white rounded-2xl p-8 border border-purple-200 shadow-lg">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl flex items-center justify-center">
-                  <Zap className="w-6 h-6 text-white" />
+                  <Zap className="w-6 h-6 text-slate-900 dark:text-white" />
                 </div>
                 <h3 className="text-2xl font-bold text-neural-900">Our Mission</h3>
               </div>
@@ -152,7 +152,7 @@ export default function AboutOverviewPage() {
             <div className="bg-white rounded-2xl p-8 border border-green-200 shadow-lg">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center">
-                  <Lightbulb className="w-6 h-6 text-white" />
+                  <Lightbulb className="w-6 h-6 text-slate-900 dark:text-white" />
                 </div>
                 <h3 className="text-2xl font-bold text-neural-900">Why AI Digital Friend?</h3>
               </div>
@@ -196,21 +196,21 @@ export default function AboutOverviewPage() {
           </div>
 
           {/* Royal AI Vision */}
-          <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 rounded-2xl p-8 md:p-10 text-white mb-8 shadow-xl">
+          <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 rounded-2xl p-8 md:p-10 text-slate-900 dark:text-white mb-8 shadow-xl">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                 <Star className="w-6 h-6" />
               </div>
               <h3 className="text-2xl md:text-3xl font-bold">The Road Ahead: Royal AI™</h3>
             </div>
-            <p className="text-lg mb-6 text-white/95">
+            <p className="text-lg mb-6 text-slate-900 dark:text-white/95">
               Long-term vision: Royal AI™, a next-generation ecosystem to push the boundaries of AI–human collaboration.
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-white/15 rounded-xl p-6 backdrop-blur-sm border border-white/20">
                 <h4 className="text-xl font-bold mb-3">Red Teaming Academy</h4>
-                <ul className="space-y-2 text-sm text-white/90">
+                <ul className="space-y-2 text-sm text-slate-900 dark:text-white/90">
                   <li className="flex items-center gap-2">
                     <span>▸</span>
                     <span>Secure, invite-only platform for ethical hacking education</span>
@@ -227,7 +227,7 @@ export default function AboutOverviewPage() {
               </div>
               <div className="bg-white/15 rounded-xl p-6 backdrop-blur-sm border border-white/20">
                 <h4 className="text-xl font-bold mb-3">One Last AI Master</h4>
-                <ul className="space-y-2 text-sm text-white/90">
+                <ul className="space-y-2 text-sm text-slate-900 dark:text-white/90">
                   <li className="flex items-center gap-2">
                     <span>▸</span>
                     <span>Immersive AI multiverse with 50+ intelligent agents</span>
@@ -249,7 +249,7 @@ export default function AboutOverviewPage() {
           <div className="bg-white rounded-2xl p-8 border border-blue-200 shadow-lg mb-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
-                <Globe className="w-6 h-6 text-white" />
+                <Globe className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <h3 className="text-2xl font-bold text-neural-900">Our Vision</h3>
             </div>
@@ -265,7 +265,7 @@ export default function AboutOverviewPage() {
           <div className="mb-8">
             <div className="text-center mb-8">
               <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl mb-3">
-                <Shield className="w-6 h-6 text-white" />
+                <Shield className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <h3 className="text-2xl md:text-3xl font-bold text-neural-900">Strategic Platforms Overview</h3>
             </div>
@@ -273,7 +273,7 @@ export default function AboutOverviewPage() {
               <div className="bg-white rounded-2xl p-8 shadow-lg border border-neural-200 hover:shadow-xl hover:border-orange-300 transition-all">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center">
-                    <Shield className="w-5 h-5 text-white" />
+                    <Shield className="w-5 h-5 text-slate-900 dark:text-white" />
                   </div>
                   <h4 className="text-xl font-bold text-neural-900">OneManArmy.ai</h4>
                 </div>
@@ -299,7 +299,7 @@ export default function AboutOverviewPage() {
               <div className="bg-white rounded-2xl p-8 shadow-lg border border-neural-200 hover:shadow-xl hover:border-purple-300 transition-all">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
-                    <Users className="w-5 h-5 text-white" />
+                    <Users className="w-5 h-5 text-slate-900 dark:text-white" />
                   </div>
                   <h4 className="text-xl font-bold text-neural-900">OneLast.ai</h4>
                 </div>
@@ -328,7 +328,7 @@ export default function AboutOverviewPage() {
           <div className="bg-white rounded-2xl p-8 border border-pink-200 shadow-lg mb-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl flex items-center justify-center">
-                <Heart className="w-6 h-6 text-white" />
+                <Heart className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <h3 className="text-2xl font-bold text-neural-900">Public Manifesto</h3>
             </div>
@@ -377,7 +377,7 @@ export default function AboutOverviewPage() {
           <div className="bg-white rounded-2xl p-8 border border-amber-200 shadow-lg">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-yellow-500 rounded-xl flex items-center justify-center">
-                <Award className="w-6 h-6 text-white" />
+                <Award className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <h3 className="text-2xl font-bold text-neural-900">Acknowledgments</h3>
             </div>
@@ -392,7 +392,7 @@ export default function AboutOverviewPage() {
       </section>
 
       {/* Core Values */}
-      <section className="py-20 md:py-28 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-white relative overflow-hidden">
+      <section className="py-20 md:py-28 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-slate-900 dark:text-white relative overflow-hidden">
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -406,36 +406,36 @@ export default function AboutOverviewPage() {
         </div>
         <div className="container-custom relative z-10">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-4">
               <Star className="w-8 h-8" />
             </div>
             <h2 className="text-3xl md:text-4xl font-bold">Our Core Values</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            <div className="text-center bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 hover:bg-white/15 transition-all">
-              <div className="w-16 h-16 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <div className="text-center bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 hover:bg-white/15 transition-all">
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-4">
                 <Heart className="w-8 h-8" />
               </div>
               <h3 className="text-xl font-bold mb-3">Innovation</h3>
-              <p className="text-white/90">
+              <p className="text-slate-900 dark:text-white/90">
                 Continuously pushing the boundaries of what's possible with AI technology.
               </p>
             </div>
-            <div className="text-center bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 hover:bg-white/15 transition-all">
-              <div className="w-16 h-16 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <div className="text-center bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 hover:bg-white/15 transition-all">
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-4">
                 <Shield className="w-8 h-8" />
               </div>
               <h3 className="text-xl font-bold mb-3">Trust</h3>
-              <p className="text-white/90">
+              <p className="text-slate-900 dark:text-white/90">
                 Building secure, reliable, and transparent AI solutions you can depend on.
               </p>
             </div>
-            <div className="text-center bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 hover:bg-white/15 transition-all">
-              <div className="w-16 h-16 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <div className="text-center bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 hover:bg-white/15 transition-all">
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-4">
                 <Zap className="w-8 h-8" />
               </div>
               <h3 className="text-xl font-bold mb-3">Excellence</h3>
-              <p className="text-white/90">
+              <p className="text-slate-900 dark:text-white/90">
                 Delivering exceptional experiences that exceed expectations every time.
               </p>
             </div>
@@ -448,13 +448,13 @@ export default function AboutOverviewPage() {
         <div className="container-custom max-w-3xl">
           <div className="bg-white rounded-3xl p-10 md:p-12 text-center shadow-2xl border border-neural-200">
             <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <Users className="w-10 h-10 text-white" />
+              <Users className="w-10 h-10 text-slate-900 dark:text-white" />
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-neural-900">Join Our Growing Team</h2>
             <p className="text-lg text-neural-600 mb-8 max-w-xl mx-auto">
               We're hiring talented people who share our passion for AI innovation and human-centric technology.
             </p>
-            <Link href="/resources/careers" className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl hover:shadow-xl shadow-lg shadow-blue-500/25 transition-all transform hover:scale-105">
+            <Link href="/resources/careers" className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-slate-900 dark:text-white font-bold rounded-xl hover:shadow-xl shadow-lg shadow-blue-500/25 transition-all transform hover:scale-105">
               View Careers
             </Link>
           </div>

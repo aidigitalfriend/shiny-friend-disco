@@ -16,8 +16,8 @@ interface ApprovalModalProps {
 
 export default function ApprovalModal({ approval, onApprove, onReject }: ApprovalModalProps) {
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-[#1e1e2e] border border-zinc-700 rounded-xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm">
+      <div className="bg-slate-100 dark:bg-[#1e1e2e] border border-zinc-700 rounded-xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
         {/* Header */}
         <div className={`flex items-center gap-3 px-5 py-4 ${approval.destructive ? 'bg-red-500/10 border-b border-red-500/20' : 'bg-blue-500/10 border-b border-blue-500/20'}`}>
           {approval.destructive ? (
@@ -53,7 +53,7 @@ export default function ApprovalModal({ approval, onApprove, onReject }: Approva
           </button>
           <button
             onClick={onApprove}
-            className={`px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors ${
+            className={`px-4 py-2 rounded-lg text-sm font-medium text-slate-900 dark:text-white transition-colors ${
               approval.destructive
                 ? 'bg-red-600 hover:bg-red-500'
                 : 'bg-green-600 hover:bg-green-500'

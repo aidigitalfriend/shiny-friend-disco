@@ -35,7 +35,7 @@ export default function AgentDetailsModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 flex items-center justify-center"
+            className="fixed inset-0 bg-slate-400 dark:bg-black/50 backdrop-blur-sm z-40 flex items-center justify-center"
           />
 
           {/* Modal - Centered on Screen with Light Beige Theme */}
@@ -125,7 +125,7 @@ export default function AgentDetailsModal({
               <div className="border-t-2 border-gray-300 bg-gradient-to-r from-amber-50 to-yellow-50 p-6">
                 <button
                   onClick={onClose}
-                  className="w-full px-8 py-3 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white font-bold rounded-lg transition-all duration-200 hover:shadow-lg text-lg"
+                  className="w-full px-8 py-3 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-slate-900 dark:text-white font-bold rounded-lg transition-all duration-200 hover:shadow-lg text-lg"
                 >
                   Close
                 </button>

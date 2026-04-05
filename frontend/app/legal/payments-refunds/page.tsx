@@ -7,7 +7,7 @@ export default function PaymentsRefundsPage() {
   return (
     <div className="min-h-screen bg-gray-50 text-neural-900">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Payments & Refunds Policy</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -380,7 +380,7 @@ export default function PaymentsRefundsPage() {
                 <h2 className="text-3xl font-bold mb-2 text-red-400">
                   5. NO REFUND POLICY
                 </h2>
-                <p className="text-lg font-semibold text-white">
+                <p className="text-lg font-semibold text-slate-900 dark:text-white">
                   All Payments Are Final and Non-Refundable
                 </p>
               </div>
@@ -777,18 +777,18 @@ export default function PaymentsRefundsPage() {
 
           {/* Contact */}
           <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-white">
+            <h2 className="text-3xl font-bold mb-6 text-slate-900 dark:text-white">
               9. Contact Billing Support
             </h2>
             <div className="space-y-3 text-blue-100">
               <p>
-                <strong className="text-white">Billing Questions:</strong>
+                <strong className="text-slate-900 dark:text-white">Billing Questions:</strong>
               </p>
               <p>
                 Email:{' '}
                 <a
                   href="mailto:billing@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   billing@onelastai.co
                 </a>
@@ -797,7 +797,7 @@ export default function PaymentsRefundsPage() {
                 Support:{' '}
                 <a
                   href="mailto:support@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   support@onelastai.co
                 </a>
@@ -806,7 +806,7 @@ export default function PaymentsRefundsPage() {
                 Website:{' '}
                 <a
                   href="https://onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   https://onelastai.co
                 </a>
@@ -814,7 +814,7 @@ export default function PaymentsRefundsPage() {
 
               <div className="mt-6 pt-6 border-t border-blue-400/30">
                 <p className="text-sm text-blue-200">
-                  <strong className="text-white">Response Time:</strong> We
+                  <strong className="text-slate-900 dark:text-white">Response Time:</strong> We
                   respond to all billing inquiries within 24-48 hours
                   (Monday-Friday, excluding holidays).
                 </p>

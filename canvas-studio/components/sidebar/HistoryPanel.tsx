@@ -62,8 +62,8 @@ const actionConfig: Record<
   },
   edit: {
     icon: Code2,
-    color: 'text-blue-400',
-    gradient: 'from-blue-500 to-cyan-500',
+    color: 'text-indigo-400',
+    gradient: 'from-indigo-500 to-violet-500',
   },
   fix: {
     icon: Bug,
@@ -77,18 +77,18 @@ const actionConfig: Record<
   },
   refactor: {
     icon: Zap,
-    color: 'text-emerald-400',
-    gradient: 'from-emerald-500 to-teal-500',
+    color: 'text-violet-400',
+    gradient: 'from-violet-500 to-teal-500',
   },
   deploy: {
     icon: GitCommit,
-    color: 'text-cyan-400',
-    gradient: 'from-cyan-500 to-blue-500',
+    color: 'text-violet-400',
+    gradient: 'from-violet-500 to-indigo-500',
   },
   custom: {
     icon: FileText,
-    color: 'text-gray-400',
-    gradient: 'from-gray-500 to-gray-600',
+    color: 'text-slate-600 dark:text-slate-400',
+    gradient: 'from-slate-500 to-slate-600',
   },
 };
 
@@ -136,21 +136,21 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
   return (
     <div className={`flex flex-col h-full bg-[#0a0a0c] ${className}`}>
       {/* Header */}
-      <div className="px-3 py-2 border-b border-white/[0.06] flex items-center gap-2">
+      <div className="px-3 py-2 border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-2">
         <Clock className="w-3.5 h-3.5 text-violet-400" />
-        <span className="text-xs text-gray-300 font-medium">History</span>
-        <span className="text-[10px] text-gray-600">({entries.length})</span>
+        <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">History</span>
+        <span className="text-[10px] text-slate-600">({entries.length})</span>
         <div className="flex-1" />
       </div>
 
       {/* Filter */}
-      <div className="px-2 py-1 border-b border-white/[0.06] flex gap-0.5">
+      <div className="px-2 py-1 border-b border-slate-200 dark:border-white/[0.06] flex gap-0.5">
         {(['all', 'bookmarked'] as const).map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
             className={`flex-1 flex items-center justify-center gap-1 px-2 py-1 rounded text-[11px] font-medium capitalize transition-all ${
-              filter === f ? 'bg-white/[0.06] text-white' : 'text-gray-500 hover:text-gray-300'
+              filter === f ? 'bg-slate-200 dark:bg-white/[0.06] text-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
             {f === 'bookmarked' && <Bookmark className="w-3 h-3" />}
@@ -162,7 +162,7 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
       {/* Timeline */}
       <div className="flex-1 overflow-y-auto">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-gray-600 gap-2">
+          <div className="flex flex-col items-center justify-center h-full text-slate-600 gap-2">
             <Clock className="w-6 h-6 opacity-40" />
             <span className="text-xs">
               {filter === 'bookmarked' ? 'No bookmarked entries' : 'No history yet'}
@@ -172,7 +172,7 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
           Object.entries(groupedByDate).map(([date, dateEntries]) => (
             <div key={date}>
               {/* Date header */}
-              <div className="px-3 py-1.5 text-[10px] text-gray-600 font-medium sticky top-0 bg-[#0a0a0c]/90 backdrop-blur-sm border-b border-white/[0.04] z-10">
+              <div className="px-3 py-1.5 text-[10px] text-slate-600 font-medium sticky top-0 bg-[#0a0a0c]/90 backdrop-blur-sm border-b border-white/[0.04] z-10">
                 {date}
               </div>
 
@@ -190,7 +190,7 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
                     className="relative"
                   >
                     {/* Timeline connector */}
-                    <div className="absolute left-5 top-0 bottom-0 w-px bg-white/[0.04]" />
+                    <div className="absolute left-5 top-0 bottom-0 w-px bg-slate-100 dark:bg-white/[0.04]" />
 
                     <div
                       className="flex items-start px-3 py-2 hover:bg-white/[0.02] cursor-pointer group"
@@ -201,13 +201,13 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
                         <div
                           className={`w-4 h-4 rounded-full bg-gradient-to-br ${config.gradient} flex items-center justify-center shadow-lg`}
                         >
-                          <Icon className="w-2.5 h-2.5 text-white" />
+                          <Icon className="w-2.5 h-2.5 text-slate-900 dark:text-white" />
                         </div>
                       </div>
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs text-gray-300 font-medium truncate">
+                          <span className="text-xs text-slate-700 dark:text-slate-300 font-medium truncate">
                             {entry.title}
                           </span>
                           {entry.isBookmarked && (
@@ -215,10 +215,10 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
                           )}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[10px] text-gray-600">
+                          <span className="text-[10px] text-slate-600">
                             {formatTime(entry.timestamp)}
                           </span>
-                          <span className="text-[10px] text-gray-600">
+                          <span className="text-[10px] text-slate-600">
                             {entry.filesChanged.length} file
                             {entry.filesChanged.length !== 1 ? 's' : ''}
                           </span>
@@ -235,7 +235,7 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
                           className={`p-0.5 transition-colors ${
                             entry.isBookmarked
                               ? 'text-amber-400'
-                              : 'text-gray-500 hover:text-amber-400'
+                              : 'text-slate-500 hover:text-amber-400'
                           }`}
                         >
                           <Bookmark className={`w-3 h-3 ${entry.isBookmarked ? 'fill-current' : ''}`} />
@@ -245,7 +245,7 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
                             e.stopPropagation();
                             onPreview(entry);
                           }}
-                          className="p-0.5 text-gray-500 hover:text-gray-300 transition-colors"
+                          className="p-0.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
                         >
                           <Eye className="w-3 h-3" />
                         </button>
@@ -254,7 +254,7 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
                             e.stopPropagation();
                             onRestore(entry);
                           }}
-                          className="p-0.5 text-gray-500 hover:text-violet-400 transition-colors"
+                          className="p-0.5 text-slate-500 hover:text-violet-400 transition-colors"
                         >
                           <RotateCcw className="w-3 h-3" />
                         </button>
@@ -270,13 +270,13 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
                           exit={{ height: 0, opacity: 0 }}
                           className="overflow-hidden"
                         >
-                          <div className="ml-10 mr-3 mb-2 p-2 bg-white/[0.02] rounded-lg border border-white/[0.06] space-y-2">
+                          <div className="ml-10 mr-3 mb-2 p-2 bg-slate-50 dark:bg-white/[0.02] rounded-lg border border-slate-200 dark:border-white/[0.06] space-y-2">
                             {entry.prompt && (
                               <div>
-                                <span className="text-[10px] text-gray-500 uppercase tracking-wider">
+                                <span className="text-[10px] text-slate-500 uppercase tracking-wider">
                                   Prompt
                                 </span>
-                                <p className="text-[11px] text-gray-400 mt-0.5 line-clamp-3">
+                                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-3">
                                   {entry.prompt}
                                 </p>
                               </div>
@@ -284,26 +284,26 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
 
                             {entry.description && (
                               <div>
-                                <span className="text-[10px] text-gray-500 uppercase tracking-wider">
+                                <span className="text-[10px] text-slate-500 uppercase tracking-wider">
                                   Description
                                 </span>
-                                <p className="text-[11px] text-gray-400 mt-0.5">
+                                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                                   {entry.description}
                                 </p>
                               </div>
                             )}
 
                             <div>
-                              <span className="text-[10px] text-gray-500 uppercase tracking-wider">
+                              <span className="text-[10px] text-slate-500 uppercase tracking-wider">
                                 Files Changed
                               </span>
                               <div className="mt-0.5 space-y-0.5">
                                 {entry.filesChanged.map((file) => (
                                   <div
                                     key={file}
-                                    className="text-[11px] text-gray-500 font-mono flex items-center gap-1"
+                                    className="text-[11px] text-slate-500 font-mono flex items-center gap-1"
                                   >
-                                    <FileText className="w-3 h-3 text-gray-600" />
+                                    <FileText className="w-3 h-3 text-slate-600" />
                                     {file}
                                   </div>
                                 ))}
@@ -312,7 +312,7 @@ const HistoryPanel: React.FC<HistoryPanelProps> = ({
 
                             <button
                               onClick={() => onRestore(entry)}
-                              className="w-full py-1.5 rounded-lg text-[11px] font-medium bg-gradient-to-r from-violet-500/20 to-cyan-500/20 text-violet-300 border border-violet-500/20 hover:border-violet-500/40 transition-colors flex items-center justify-center gap-1.5"
+                              className="w-full py-1.5 rounded-lg text-[11px] font-medium bg-gradient-to-r from-violet-500/20 to-violet-500/20 text-violet-300 border border-violet-500/20 hover:border-violet-500/40 transition-colors flex items-center justify-center gap-1.5"
                             >
                               <RotateCcw className="w-3 h-3" />
                               Restore this version

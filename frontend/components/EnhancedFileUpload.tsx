@@ -325,7 +325,7 @@ const EnhancedFileUpload: React.FC<EnhancedFileUploadProps> = ({
                             className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-40 
                                      transition-all duration-200 rounded-lg flex items-center justify-center"
                           >
-                            <EyeIcon className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <EyeIcon className="w-5 h-5 text-slate-900 dark:text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                           </button>
                         </div>
                       ) : (

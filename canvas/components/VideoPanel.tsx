@@ -419,7 +419,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
   }) || [];
 
   return (
-    <div className="h-full flex flex-col bg-[#111]/95">
+    <div className="h-full flex flex-col bg-white dark:bg-[#111]/95">
       {/* Header */}
       <div className="px-6 py-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800/50">
         <div>
@@ -539,7 +539,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
                 <select
                   value={ratio}
                   onChange={e => setRatio(e.target.value)}
-                  className="w-full px-2 py-1.5 text-[10px] bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 outline-none"
+                  className="w-full px-2 py-1.5 text-[10px] bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 outline-none"
                 >
                   <option value="1280:720">16:9 Landscape</option>
                   <option value="720:1280">9:16 Portrait</option>
@@ -552,7 +552,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
                   <select
                     value={duration}
                     onChange={e => setDuration(Number(e.target.value))}
-                    className="w-full px-2 py-1.5 text-[10px] bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 outline-none"
+                    className="w-full px-2 py-1.5 text-[10px] bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 outline-none"
                   >
                     <option value={5}>5 seconds</option>
                     <option value={10}>10 seconds</option>
@@ -571,7 +571,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
                 value={imageUrl}
                 onChange={e => setImageUrl(e.target.value)}
                 placeholder="https://example.com/image.jpg"
-                className="w-full px-3 py-2 text-[10px] bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-pink-500/50 outline-none"
+                className="w-full px-3 py-2 text-[10px] bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-pink-500/50 outline-none"
               />
             </div>
           )}
@@ -600,12 +600,12 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
             }
             rows={3}
             maxLength={2000}
-            className="w-full px-4 py-3 text-xs bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-pink-500/50 focus:ring-1 focus:ring-pink-500/20 outline-none transition-all resize-none"
+            className="w-full px-4 py-3 text-xs bg-slate-400 dark:bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-pink-500/50 focus:ring-1 focus:ring-pink-500/20 outline-none transition-all resize-none"
           />
           <button
             onClick={handleGenerate}
             disabled={!prompt.trim() || isGenerating || (mode === 'image-to-video' && !imageUrl)}
-            className="absolute bottom-3 right-3 px-3 py-1.5 text-[10px] font-bold bg-gradient-to-r from-pink-600 to-purple-600 text-white rounded-lg hover:from-pink-500 hover:to-purple-500 disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-500 transition-all uppercase tracking-wider"
+            className="absolute bottom-3 right-3 px-3 py-1.5 text-[10px] font-bold bg-gradient-to-r from-pink-600 to-purple-600 text-slate-900 dark:text-white rounded-lg hover:from-pink-500 hover:to-purple-500 disabled:from-gray-700 disabled:to-gray-700 disabled:text-gray-500 transition-all uppercase tracking-wider"
           >
             {isGenerating ? (
               <span className="flex items-center gap-1">

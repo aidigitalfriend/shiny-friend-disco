@@ -180,7 +180,7 @@ function EnhancedChatLayoutContent({
         {/* Mobile Overlay */}
         {isMobile && isSidebarOpen && (
           <div
-            className="absolute inset-0 bg-black/50 z-40 md:hidden"
+            className="absolute inset-0 bg-slate-400 dark:bg-black/50 z-40 md:hidden"
             onClick={() => { setIsSidebarOpen(false); saveUiFlag('chatSidebarOpen', false); }}
           />
         )}
@@ -268,7 +268,7 @@ function EnhancedChatLayoutContent({
                     }
                   >
                     {theme === 'neural' ? (
-                      <MoonIcon className="w-5 h-5 text-white" />
+                      <MoonIcon className="w-5 h-5 text-slate-900 dark:text-white" />
                     ) : (
                       <SunIcon className="w-5 h-5 text-neural-500" />
                     )}

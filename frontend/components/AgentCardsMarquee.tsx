@@ -244,7 +244,7 @@ export default function AgentCardsMarquee() {
             <span className="text-lg">🤖</span>
             Meet Our AI Agents
           </span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-4">
             18+ Unique AI
             <span className="bg-gradient-to-r from-brand-400 via-accent-400 to-brand-500 bg-clip-text text-transparent"> Personalities</span>
           </h2>
@@ -267,7 +267,7 @@ export default function AgentCardsMarquee() {
             onMouseEnter={() => setHoveredId(`${agent.id}-${index}`)}
             onMouseLeave={() => setHoveredId(null)}
           >
-            <div className="relative h-[380px] md:h-[420px] rounded-2xl overflow-hidden bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 backdrop-blur-sm transition-all duration-500 hover:scale-[1.02] hover:border-white/20 hover:shadow-2xl hover:shadow-brand-500/20">
+            <div className="relative h-[380px] md:h-[420px] rounded-2xl overflow-hidden bg-gradient-to-br from-white/5 to-white/[0.02] border border-slate-300 dark:border-white/10 backdrop-blur-sm transition-all duration-500 hover:scale-[1.02] hover:border-white/20 hover:shadow-2xl hover:shadow-brand-500/20">
               {/* Gradient Overlay */}
               <div className={`absolute inset-0 bg-gradient-to-br ${agent.color} opacity-0 group-hover:opacity-15 transition-opacity duration-500`}></div>
               
@@ -275,8 +275,8 @@ export default function AgentCardsMarquee() {
               <div className="absolute top-4 left-4 z-10">
                 <span className={`px-3 py-1.5 backdrop-blur-md rounded-full text-xs font-medium border transition-all duration-300 ${
                   hoveredId === `${agent.id}-${index}` 
-                    ? `bg-gradient-to-r ${agent.color} text-white border-white/40 shadow-lg` 
-                    : 'bg-white/10 text-white border-white/20'
+                    ? `bg-gradient-to-r ${agent.color} text-slate-900 dark:text-white border-white/40 shadow-lg` 
+                    : 'bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white border-white/20'
                 }`}>
                   {hoveredId === `${agent.id}-${index}` ? `✨ ${agent.hoverBadge}` : `${agent.emoji} ${agent.specialty}`}
                 </span>
@@ -297,13 +297,13 @@ export default function AgentCardsMarquee() {
                   </div>
                 </div>
                 {/* Decorative Elements */}
-                <div className="absolute top-4 right-4 w-16 h-16 bg-white/5 rounded-full blur-xl group-hover:bg-white/10 transition-all"></div>
-                <div className="absolute bottom-4 left-4 w-12 h-12 bg-white/5 rounded-full blur-lg group-hover:bg-white/10 transition-all"></div>
+                <div className="absolute top-4 right-4 w-16 h-16 bg-slate-100 dark:bg-white/5 rounded-full blur-xl group-hover:bg-white/10 transition-all"></div>
+                <div className="absolute bottom-4 left-4 w-12 h-12 bg-slate-100 dark:bg-white/5 rounded-full blur-lg group-hover:bg-white/10 transition-all"></div>
               </div>
 
               {/* Content */}
               <div className="p-5 md:p-6">
-                <h3 className="text-xl md:text-2xl font-bold text-white mb-2 group-hover:text-brand-300 transition-colors">
+                <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-brand-300 transition-colors">
                   {agent.name}
                 </h3>
                 <p className="text-sm text-neural-400 mb-4 line-clamp-2 group-hover:text-neural-300 transition-colors">

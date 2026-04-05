@@ -110,14 +110,14 @@ const Dropdown: React.FC<DropdownProps> = ({
             className={`absolute top-full mt-1.5 ${align === 'right' ? 'right-0' : 'left-0'} z-[100]`}
             style={{ width }}
           >
-            <div className="bg-[#131316]/95 backdrop-blur-2xl border border-white/[0.08] rounded-xl shadow-2xl shadow-black/40 overflow-hidden">
+            <div className="bg-[#131316]/95 backdrop-blur-2xl border border-slate-200 dark:border-white/[0.08] rounded-xl shadow-2xl shadow-black/40 overflow-hidden">
               {/* Top glow */}
               <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-violet-500/30 to-transparent" />
 
               <div className="p-1 max-h-[320px] overflow-y-auto custom-scrollbar">
                 {items.map((item, i) => {
                   if (item.divider) {
-                    return <div key={`div-${i}`} className="my-1 mx-2 h-[1px] bg-white/[0.06]" />;
+                    return <div key={`div-${i}`} className="my-1 mx-2 h-[1px] bg-slate-200 dark:bg-white/[0.06]" />;
                   }
 
                   selectableIndex++;
@@ -136,18 +136,18 @@ const Dropdown: React.FC<DropdownProps> = ({
                       className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 transition-all text-xs group
                         ${isCurrentFocused ? 'bg-violet-500/15 text-violet-300' : ''}
                         ${item.disabled ? 'opacity-30 cursor-not-allowed' : 'hover:bg-white/[0.06]'}
-                        ${item.danger ? 'text-red-400 hover:bg-red-500/10' : 'text-gray-300'}
+                        ${item.danger ? 'text-red-400 hover:bg-red-500/10' : 'text-slate-700 dark:text-slate-300'}
                       `}
                     >
                       {item.icon && (
-                        <span className={`w-4 h-4 shrink-0 ${item.danger ? 'text-red-400' : 'text-gray-500 group-hover:text-gray-300'} transition-colors`}>
+                        <span className={`w-4 h-4 shrink-0 ${item.danger ? 'text-red-400' : 'text-slate-500 group-hover:text-slate-300'} transition-colors`}>
                           {item.icon}
                         </span>
                       )}
                       <span className="flex-1 truncate">{item.label}</span>
                       {item.checked && <Check className="w-3.5 h-3.5 text-violet-400 shrink-0" />}
                       {item.shortcut && (
-                        <span className="text-[10px] text-gray-600 font-mono shrink-0">{item.shortcut}</span>
+                        <span className="text-[10px] text-slate-600 font-mono shrink-0">{item.shortcut}</span>
                       )}
                     </button>
                   );

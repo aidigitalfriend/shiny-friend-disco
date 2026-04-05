@@ -207,15 +207,15 @@ const Terminal: React.FC<TerminalProps> = ({ sessionId, className = '' }) => {
   }, []);
 
   return (
-    <div className={`h-full w-full bg-[#0a0a0a] relative ${className}`}>
+    <div className={`h-full w-full bg-white dark:bg-[#0a0a0a] relative ${className}`}>
       {/* Top glow */}
       <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent z-10" />
 
       {!isInitialized && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#0a0a0a] z-20">
+        <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-[#0a0a0a] z-20">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-2 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin" />
-            <p className="text-xs text-gray-600">Initializing terminal...</p>
+            <div className="w-8 h-8 border-2 border-violet-500/30 border-t-cyan-400 rounded-full animate-spin" />
+            <p className="text-xs text-slate-600">Initializing terminal...</p>
           </div>
         </div>
       )}

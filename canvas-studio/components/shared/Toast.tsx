@@ -56,10 +56,10 @@ const iconMap: Record<ToastType, React.ElementType> = {
 };
 
 const colorMap: Record<ToastType, { bg: string; border: string; icon: string; glow: string }> = {
-  success: { bg: 'from-emerald-500/10 to-emerald-600/5', border: 'border-emerald-500/20', icon: 'text-emerald-400', glow: 'shadow-emerald-500/10' },
+  success: { bg: 'from-violet-500/10 to-violet-600/5', border: 'border-violet-500/20', icon: 'text-violet-400', glow: 'shadow-emerald-500/10' },
   error: { bg: 'from-red-500/10 to-red-600/5', border: 'border-red-500/20', icon: 'text-red-400', glow: 'shadow-red-500/10' },
   warning: { bg: 'from-amber-500/10 to-amber-600/5', border: 'border-amber-500/20', icon: 'text-amber-400', glow: 'shadow-amber-500/10' },
-  info: { bg: 'from-violet-500/10 to-cyan-500/5', border: 'border-violet-500/20', icon: 'text-violet-400', glow: 'shadow-violet-500/10' },
+  info: { bg: 'from-violet-500/10 to-violet-500/5', border: 'border-violet-500/20', icon: 'text-violet-400', glow: 'shadow-violet-500/10' },
 };
 
 const SingleToast: React.FC<{ item: ToastItem }> = ({ item }) => {
@@ -89,13 +89,13 @@ const SingleToast: React.FC<{ item: ToastItem }> = ({ item }) => {
       }} />
 
       <div className="flex items-start gap-3 relative z-10">
-        <div className={`w-9 h-9 rounded-xl bg-white/5 border border-white/[0.06] flex items-center justify-center shrink-0 ${colors.icon}`}>
+        <div className={`w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/[0.06] flex items-center justify-center shrink-0 ${colors.icon}`}>
           <Icon className="w-4.5 h-4.5" />
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-semibold text-white/90 leading-tight">{item.title}</h4>
+          <h4 className="text-sm font-semibold text-slate-900 dark:text-white/90 leading-tight">{item.title}</h4>
           {item.message && (
-            <p className="text-xs text-white/50 mt-1 leading-relaxed">{item.message}</p>
+            <p className="text-xs text-slate-900 dark:text-white/50 mt-1 leading-relaxed">{item.message}</p>
           )}
           {item.action && (
             <button
@@ -108,23 +108,23 @@ const SingleToast: React.FC<{ item: ToastItem }> = ({ item }) => {
         </div>
         <button
           onClick={() => removeToast(item.id)}
-          className="p-1 rounded-lg text-white/20 hover:text-white/60 hover:bg-white/5 transition-all shrink-0"
+          className="p-1 rounded-lg text-slate-900 dark:text-white/20 hover:text-slate-900 dark:hover:text-white/60 hover:bg-slate-100 dark:hover:bg-white/5 transition-all shrink-0"
         >
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
 
       {/* Progress bar */}
-      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/5">
+      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-slate-100 dark:bg-white/5">
         <motion.div
           initial={{ width: '100%' }}
           animate={{ width: '0%' }}
           transition={{ duration: (item.duration || 4000) / 1000, ease: 'linear' }}
           className={`h-full bg-gradient-to-r ${
-            item.type === 'success' ? 'from-emerald-400 to-cyan-400' :
+            item.type === 'success' ? 'from-violet-400 to-violet-400' :
             item.type === 'error' ? 'from-red-400 to-pink-400' :
             item.type === 'warning' ? 'from-amber-400 to-orange-400' :
-            'from-violet-400 to-cyan-400'
+            'from-violet-400 to-violet-400'
           } rounded-full`}
         />
       </div>

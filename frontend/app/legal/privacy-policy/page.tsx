@@ -16,7 +16,7 @@ interface ArticlePopupProps {
 
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
+    <div className="fixed inset-0 bg-slate-400 dark:bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
       <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] shadow-2xl border border-neural-200 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-neural-200 bg-neural-50">
@@ -45,7 +45,7 @@ function ArticlePopup({ article, onClose }: ArticlePopupProps) {
         <div className="p-4 border-t border-neural-200 bg-neural-50">
           <button
             onClick={onClose}
-            className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+            className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-slate-900 dark:text-white font-medium rounded-lg transition-colors"
           >
             Close
           </button>
@@ -363,7 +363,7 @@ Enforcement & Penalties:
   return (
     <div className="min-h-screen bg-gray-50">
       {/* ═══════════════════════ Hero Section ═══════════════════════ */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Privacy Policy</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto mb-6">
@@ -2200,43 +2200,43 @@ Enforcement & Penalties:
 
           {/* ───────────────── 19. Contact Us ───────────────── */}
           <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-white">19. Contact Us</h2>
+            <h2 className="text-3xl font-bold mb-6 text-slate-900 dark:text-white">19. Contact Us</h2>
             <div className="space-y-4 text-blue-100">
               <div>
-                <p className="text-white font-semibold mb-1">Data Controller / Business:</p>
+                <p className="text-slate-900 dark:text-white font-semibold mb-1">Data Controller / Business:</p>
                 <p>One Last AI</p>
               </div>
               <div>
-                <p className="text-white font-semibold mb-1">Data Protection Officer (GDPR):</p>
+                <p className="text-slate-900 dark:text-white font-semibold mb-1">Data Protection Officer (GDPR):</p>
                 <p>
                   Email:{' '}
-                  <a href="mailto:dpo@onelastai.co" className="text-white hover:text-blue-200 underline">
+                  <a href="mailto:dpo@onelastai.co" className="text-slate-900 dark:text-white hover:text-blue-200 underline">
                     dpo@onelastai.co
                   </a>
                 </p>
               </div>
               <div>
-                <p className="text-white font-semibold mb-1">Privacy Team (General / CCPA Requests):</p>
+                <p className="text-slate-900 dark:text-white font-semibold mb-1">Privacy Team (General / CCPA Requests):</p>
                 <p>
                   Email:{' '}
-                  <a href="mailto:privacy@onelastai.co" className="text-white hover:text-blue-200 underline">
+                  <a href="mailto:privacy@onelastai.co" className="text-slate-900 dark:text-white hover:text-blue-200 underline">
                     privacy@onelastai.co
                   </a>
                 </p>
               </div>
               <div>
-                <p className="text-white font-semibold mb-1">General Support:</p>
+                <p className="text-slate-900 dark:text-white font-semibold mb-1">General Support:</p>
                 <p>
                   Email:{' '}
-                  <a href="mailto:support@onelastai.co" className="text-white hover:text-blue-200 underline">
+                  <a href="mailto:support@onelastai.co" className="text-slate-900 dark:text-white hover:text-blue-200 underline">
                     support@onelastai.co
                   </a>
                 </p>
               </div>
               <div>
-                <p className="text-white font-semibold mb-1">Website:</p>
+                <p className="text-slate-900 dark:text-white font-semibold mb-1">Website:</p>
                 <p>
-                  <a href="https://onelastai.co" className="text-white hover:text-blue-200 underline">
+                  <a href="https://onelastai.co" className="text-slate-900 dark:text-white hover:text-blue-200 underline">
                     https://onelastai.co
                   </a>
                 </p>
@@ -2244,38 +2244,38 @@ Enforcement & Penalties:
 
               <div className="mt-6 pt-6 border-t border-white/20 space-y-3">
                 <p className="text-sm text-blue-100">
-                  <strong className="text-white">EU/EEA Representative (GDPR Art. 27):</strong>{' '}
+                  <strong className="text-slate-900 dark:text-white">EU/EEA Representative (GDPR Art. 27):</strong>{' '}
                   For users in the European Union / EEA, you may contact our EU
                   representative regarding data protection matters at{' '}
-                  <a href="mailto:eu-rep@onelastai.co" className="text-white underline">eu-rep@onelastai.co</a>.
+                  <a href="mailto:eu-rep@onelastai.co" className="text-slate-900 dark:text-white underline">eu-rep@onelastai.co</a>.
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-white">UK Representative (UK GDPR):</strong>{' '}
+                  <strong className="text-slate-900 dark:text-white">UK Representative (UK GDPR):</strong>{' '}
                   For users in the United Kingdom, please contact{' '}
-                  <a href="mailto:uk-rep@onelastai.co" className="text-white underline">uk-rep@onelastai.co</a>.
+                  <a href="mailto:uk-rep@onelastai.co" className="text-slate-900 dark:text-white underline">uk-rep@onelastai.co</a>.
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-white">California Residents:</strong>{' '}
+                  <strong className="text-slate-900 dark:text-white">California Residents:</strong>{' '}
                   To exercise CCPA/CPRA rights, email{' '}
-                  <a href="mailto:privacy@onelastai.co" className="text-white underline">privacy@onelastai.co</a>{' '}
+                  <a href="mailto:privacy@onelastai.co" className="text-slate-900 dark:text-white underline">privacy@onelastai.co</a>{' '}
                   with subject &quot;CCPA Request&quot; or use in-app Privacy Controls.
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-white">Thailand PDPA Representative:</strong>{' '}
+                  <strong className="text-slate-900 dark:text-white">Thailand PDPA Representative:</strong>{' '}
                   For users in Thailand, please contact our PDPA representative at{' '}
-                  <a href="mailto:pdpa-th@onelastai.co" className="text-white underline">pdpa-th@onelastai.co</a>{' '}
+                  <a href="mailto:pdpa-th@onelastai.co" className="text-slate-900 dark:text-white underline">pdpa-th@onelastai.co</a>{' '}
                   with subject &quot;PDPA Thailand Request&quot;.
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-white">Singapore PDPA Representative:</strong>{' '}
+                  <strong className="text-slate-900 dark:text-white">Singapore PDPA Representative:</strong>{' '}
                   For users in Singapore, please contact our Data Protection Officer at{' '}
-                  <a href="mailto:pdpa-sg@onelastai.co" className="text-white underline">pdpa-sg@onelastai.co</a>{' '}
+                  <a href="mailto:pdpa-sg@onelastai.co" className="text-slate-900 dark:text-white underline">pdpa-sg@onelastai.co</a>{' '}
                   with subject &quot;PDPA Singapore Request&quot;.
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-white">UAE PDPL Representative:</strong>{' '}
+                  <strong className="text-slate-900 dark:text-white">UAE PDPL Representative:</strong>{' '}
                   For users in the United Arab Emirates, please contact our UAE data protection representative at{' '}
-                  <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>{' '}
+                  <a href="mailto:pdpl-uae@onelastai.co" className="text-slate-900 dark:text-white underline">pdpl-uae@onelastai.co</a>{' '}
                   with subject &quot;UAE PDPL Request&quot;.
                 </p>
               </div>

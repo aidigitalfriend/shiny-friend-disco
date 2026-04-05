@@ -345,12 +345,12 @@ const HistoryCard: React.FC<{
   const [menuOpen, setMenuOpen] = React.useState(false);
   const actionColors: Record<string, string> = {
     generate: 'from-violet-500 to-purple-500',
-    edit: 'from-blue-500 to-cyan-500',
+    edit: 'from-indigo-500 to-violet-500',
     fix: 'from-amber-500 to-orange-500',
     style: 'from-pink-500 to-rose-500',
-    refactor: 'from-emerald-500 to-teal-500',
-    deploy: 'from-cyan-500 to-blue-500',
-    custom: 'from-gray-500 to-gray-600',
+    refactor: 'from-violet-500 to-teal-500',
+    deploy: 'from-violet-500 to-indigo-500',
+    custom: 'from-slate-500 to-slate-600',
   };
   const gradient = actionColors[entry.action] || actionColors.custom;
   const formatTime = (ts: number) => {
@@ -361,24 +361,24 @@ const HistoryCard: React.FC<{
     return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
   return (
-    <div className="group relative bg-white/[0.03] border border-white/[0.06] rounded-xl p-3 hover:border-violet-500/20 transition-all">
+    <div className="group relative bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] rounded-xl p-3 hover:border-violet-500/20 transition-all">
       <div className="flex items-start gap-2.5">
         {/* Gradient dot */}
         <div className={`w-6 h-6 rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center shrink-0 mt-0.5`}>
-          <Sparkles className="w-3 h-3 text-white" />
+          <Sparkles className="w-3 h-3 text-slate-900 dark:text-white" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 mb-0.5">
-            <span className="text-xs font-semibold text-gray-300 truncate flex-1">{entry.title}</span>
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate flex-1">{entry.title}</span>
             {entry.isBookmarked && <Star className="w-3 h-3 text-amber-400 fill-amber-400 shrink-0" />}
           </div>
           {entry.prompt && (
-            <p className="text-[10px] text-gray-500 line-clamp-1 mb-1">{entry.prompt}</p>
+            <p className="text-[10px] text-slate-500 line-clamp-1 mb-1">{entry.prompt}</p>
           )}
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-gray-600">{formatTime(entry.timestamp)}</span>
-            <span className="text-[10px] text-gray-700">·</span>
-            <span className="text-[10px] text-gray-600">{entry.filesChanged.length} file{entry.filesChanged.length !== 1 ? 's' : ''}</span>
+            <span className="text-[10px] text-slate-600">{formatTime(entry.timestamp)}</span>
+            <span className="text-[10px] text-slate-700">·</span>
+            <span className="text-[10px] text-slate-600">{entry.filesChanged.length} file{entry.filesChanged.length !== 1 ? 's' : ''}</span>
             <span className="text-[10px] px-1.5 py-0.5 rounded capitalize" style={{ background: 'rgba(255,255,255,0.05)', color: '#888' }}>{entry.action}</span>
           </div>
         </div>
@@ -386,27 +386,27 @@ const HistoryCard: React.FC<{
         <div className="relative">
           <button
             onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
-            className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-white/[0.08] transition-all"
+            className="p-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/[0.08] transition-all"
           >
             <MoreVertical className="w-3.5 h-3.5" />
           </button>
           {menuOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
-              <div className="absolute right-0 top-6 z-50 w-40 bg-[#1a1a1d] border border-white/[0.10] rounded-xl shadow-2xl shadow-black/50 py-1 overflow-hidden">
-                <button onClick={() => { onPreview(); setMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-gray-300 hover:bg-violet-500/10 hover:text-violet-300 transition-colors">
+              <div className="absolute right-0 top-6 z-50 w-40 bg-slate-50 dark:bg-[#1a1a1d] border border-slate-200 dark:border-white/[0.10] rounded-xl shadow-2xl shadow-black/50 py-1 overflow-hidden">
+                <button onClick={() => { onPreview(); setMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 dark:text-slate-300 hover:bg-violet-500/10 hover:text-violet-300 transition-colors">
                   <Eye className="w-3.5 h-3.5" /> Preview
                 </button>
-                <button onClick={() => { onRestore(); setMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-gray-300 hover:bg-violet-500/10 hover:text-violet-300 transition-colors">
+                <button onClick={() => { onRestore(); setMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 dark:text-slate-300 hover:bg-violet-500/10 hover:text-violet-300 transition-colors">
                   <RotateCcw className="w-3.5 h-3.5" /> Restore
                 </button>
-                <button onClick={() => { onBookmark(); setMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-gray-300 hover:bg-amber-500/10 hover:text-amber-300 transition-colors">
+                <button onClick={() => { onBookmark(); setMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 dark:text-slate-300 hover:bg-amber-500/10 hover:text-amber-300 transition-colors">
                   <Bookmark className={`w-3.5 h-3.5 ${entry.isBookmarked ? 'fill-current text-amber-400' : ''}`} /> {entry.isBookmarked ? 'Unpin' : 'Pin'}
                 </button>
-                <button onClick={() => { onDownload(); setMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-gray-300 hover:bg-cyan-500/10 hover:text-cyan-300 transition-colors">
+                <button onClick={() => { onDownload(); setMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 dark:text-slate-300 hover:bg-violet-500/10 hover:text-violet-300 transition-colors">
                   <Download className="w-3.5 h-3.5" /> Download
                 </button>
-                <div className="mx-2 my-1 border-t border-white/[0.06]" />
+                <div className="mx-2 my-1 border-t border-slate-200 dark:border-white/[0.06]" />
                 <button onClick={() => { onDelete(); setMenuOpen(false); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 transition-colors">
                   <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>
@@ -1857,58 +1857,58 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-[#0a0a0a] text-gray-300 overflow-hidden">
+    <div className="flex flex-col h-screen bg-white dark:bg-[#0a0a0a] text-slate-700 dark:text-slate-300 overflow-hidden">
       <Overlay active={showOverlay} onActivate={() => setShowOverlay(false)} />
 
       {/* ============================================================ */}
       {/* APP FRAME — 4 border strips that define the viewport boundary */}
       {/* ============================================================ */}
       {/* Top border — same height as toolbar header (h-13 = 52px) */}
-      <div className="fixed top-0 left-0 right-0 h-13 z-[65] bg-[#0a0a0a] border-b border-white/[0.06]" />
+      <div className="fixed top-0 left-0 right-0 h-13 z-[65] bg-white dark:bg-[#0a0a0a] border-b border-slate-200 dark:border-white/[0.06]" />
       {/* Bottom border — slim footer strip */}
-      <div className="fixed bottom-0 left-0 right-0 h-7 z-[65] bg-[#0a0a0a] border-t border-white/[0.06] flex items-center justify-between px-4">
-        <span className="text-[10px] text-gray-500 tracking-wide">Canvas Studio <span className="text-white/20 mx-1">·</span> Powered by One Last AI</span>
+      <div className="fixed bottom-0 left-0 right-0 h-7 z-[65] bg-white dark:bg-[#0a0a0a] border-t border-slate-200 dark:border-white/[0.06] flex items-center justify-between px-4">
+        <span className="text-[10px] text-slate-500 tracking-wide">Canvas Studio <span className="text-slate-900 dark:text-white/20 mx-1">·</span> Powered by One Last AI</span>
         {activePlan && <PlanStatusBar plan={activePlan} />}
       </div>
       {/* Left border — slim vertical strip */}
-      <div className="fixed top-0 bottom-0 left-0 w-[3px] z-[65] bg-[#0a0a0a]" />
+      <div className="fixed top-0 bottom-0 left-0 w-[3px] z-[65] bg-white dark:bg-[#0a0a0a]" />
       {/* Right border — slim vertical strip */}
-      <div className="fixed top-0 bottom-0 right-0 w-[3px] z-[65] bg-[#0a0a0a]" />
+      <div className="fixed top-0 bottom-0 right-0 w-[3px] z-[65] bg-white dark:bg-[#0a0a0a]" />
 
       {/* ===== AUTH PROMPT POPUP — shown when unauthenticated user tries to use a feature ===== */}
       {showAuthPrompt && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" onClick={() => setShowAuthPrompt(false)}>
           {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-slate-400 dark:bg-black/60 backdrop-blur-sm" />
           {/* Modal */}
           <div className="relative max-w-sm w-full animate-in zoom-in-95 fade-in duration-200" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-[#111] border border-white/[0.1] rounded-2xl p-7 shadow-2xl shadow-black/50">
+            <div className="bg-white dark:bg-[#111] border border-slate-200 dark:border-white/[0.1] rounded-2xl p-7 shadow-2xl shadow-black/50">
               {/* Close button */}
               <button
                 onClick={() => setShowAuthPrompt(false)}
-                className="absolute top-3 right-3 p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-white/[0.08] transition-all"
+                className="absolute top-3 right-3 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/[0.08] transition-all"
               >
                 <X className="w-4 h-4" />
               </button>
               <div className="flex flex-col items-center text-center">
-                <div className="w-14 h-14 bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center mb-5 border border-emerald-500/20">
-                  <Sparkles className="w-7 h-7 text-emerald-400" />
+                <div className="w-14 h-14 bg-gradient-to-br from-violet-500/20 to-violet-500/20 rounded-2xl flex items-center justify-center mb-5 border border-violet-500/20">
+                  <Sparkles className="w-7 h-7 text-violet-400" />
                 </div>
-                <h2 className="text-xl font-bold text-white mb-1.5">Sign in to continue</h2>
-                <p className="text-gray-400 text-xs mb-6 leading-relaxed">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1.5">Sign in to continue</h2>
+                <p className="text-slate-600 dark:text-slate-400 text-xs mb-6 leading-relaxed">
                   Create a free account or log in to start building with AI.
                 </p>
                 <div className="flex flex-col gap-2.5 w-full">
                   <a
                     href={`https://onelastai.co/auth/login?redirect=${authRedirect}`}
-                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-semibold text-sm hover:from-emerald-400 hover:to-cyan-400 transition-all shadow-lg shadow-emerald-500/20"
+                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white font-semibold text-sm hover:from-violet-400 hover:to-violet-400 transition-all shadow-lg shadow-emerald-500/20"
                   >
                     <LogIn className="w-4 h-4" />
                     Log In
                   </a>
                   <a
                     href={`https://onelastai.co/auth/signup?redirect=${authRedirect}`}
-                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-white/[0.12] text-gray-300 font-semibold text-sm hover:bg-white/[0.05] hover:border-white/[0.2] transition-all"
+                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-white/[0.12] text-slate-700 dark:text-slate-300 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-white/[0.05] hover:border-white/[0.2] transition-all"
                   >
                     <UserPlus className="w-4 h-4" />
                     Create Free Account
@@ -1918,7 +1918,7 @@ const App: React.FC = () => {
             </div>
             <button
               onClick={() => setShowAuthPrompt(false)}
-              className="w-full text-center mt-4 text-gray-500 text-xs hover:text-gray-300 transition-colors"
+              className="w-full text-center mt-4 text-slate-500 text-xs hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
             >
               Maybe later — just looking around
             </button>
@@ -1932,24 +1932,24 @@ const App: React.FC = () => {
       {/* Thank You Toast — shows after successful Stripe checkout */}
       {showThankYou && (
         <div className="fixed top-6 right-6 z-[200] animate-in slide-in-from-top-4 fade-in duration-300">
-          <div className="bg-[#1a1a2e] border border-emerald-500/30 rounded-2xl p-5 shadow-2xl shadow-emerald-500/10 max-w-sm">
+          <div className="bg-slate-50 dark:bg-[#1a1a2e] border border-violet-500/30 rounded-2xl p-5 shadow-2xl shadow-emerald-500/10 max-w-sm">
             <div className="flex items-start gap-4">
-              <div className="w-11 h-11 bg-gradient-to-br from-emerald-400 to-cyan-500 rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
-                <CheckCircle className="w-6 h-6 text-white" />
+              <div className="w-11 h-11 bg-gradient-to-br from-violet-400 to-violet-500 rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
+                <CheckCircle className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <div>
-                <h3 className="text-white font-bold text-sm mb-1">
+                <h3 className="text-slate-900 dark:text-white font-bold text-sm mb-1">
                   🎉 Welcome to One Last AI Studio!
                 </h3>
-                <p className="text-gray-400 text-xs leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">
                   Your plan is now active. Start building amazing apps with AI —
                   describe what you want below!
                 </p>
               </div>
             </div>
-            <div className="mt-3 w-full bg-white/5 rounded-full h-1 overflow-hidden">
+            <div className="mt-3 w-full bg-slate-100 dark:bg-white/5 rounded-full h-1 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-emerald-400 to-cyan-500 rounded-full animate-[shrink_6s_linear_forwards]"
+                className="h-full bg-gradient-to-r from-violet-400 to-violet-500 rounded-full animate-[shrink_6s_linear_forwards]"
                 style={{ width: '100%' }}
               />
             </div>
@@ -1964,7 +1964,7 @@ const App: React.FC = () => {
       {/* LEFT CORNER — Company logo */}
       <div className="fixed top-2 left-3 z-[80] flex items-center transition-opacity duration-300">
         <div
-          className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#111]/90 backdrop-blur-md border border-white/[0.08] shadow-lg"
+          className="w-9 h-9 rounded-lg flex items-center justify-center bg-white dark:bg-[#111]/90 backdrop-blur-md border border-slate-200 dark:border-white/[0.08] shadow-lg"
           title="One Last AI"
         >
           <img src="/icons/icon-96x96.png" alt="One Last AI" className="w-5 h-5 rounded-sm" />
@@ -1987,13 +1987,13 @@ const App: React.FC = () => {
             }}
             className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300 shadow-md ${
               leftToolbarOpen
-                ? 'bg-gradient-to-br from-violet-500 to-cyan-500 shadow-violet-500/25 scale-95'
-                : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
+                ? 'bg-gradient-to-br from-violet-500 to-violet-500 shadow-violet-500/25 scale-95'
+                : 'bg-white dark:bg-[#111]/90 backdrop-blur-md border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
             }`}
             title="Create"
           >
             <Sparkles
-              className={`w-[18px] h-[18px] transition-all duration-300 ${leftToolbarOpen ? 'text-white rotate-180' : 'text-violet-400'}`}
+              className={`w-[18px] h-[18px] transition-all duration-300 ${leftToolbarOpen ? 'text-slate-900 dark:text-white rotate-180' : 'text-violet-400'}`}
             />
           </button>
         </div>
@@ -2012,13 +2012,13 @@ const App: React.FC = () => {
             }}
             className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300 shadow-md ${
               devToolbarOpen
-                ? 'bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-emerald-500/25 scale-95'
-                : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-emerald-500/30 hover:shadow-emerald-500/15 hover:scale-105'
+                ? 'bg-gradient-to-br from-violet-500 to-violet-500 shadow-emerald-500/25 scale-95'
+                : 'bg-white dark:bg-[#111]/90 backdrop-blur-md border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/30 hover:shadow-emerald-500/15 hover:scale-105'
             }`}
             title="Dev Tools"
           >
             <Code2
-              className={`w-[18px] h-[18px] transition-all duration-300 ${devToolbarOpen ? 'text-white rotate-180' : 'text-emerald-400'}`}
+              className={`w-[18px] h-[18px] transition-all duration-300 ${devToolbarOpen ? 'text-slate-900 dark:text-white rotate-180' : 'text-violet-400'}`}
             />
           </button>
         </div>
@@ -2038,12 +2038,12 @@ const App: React.FC = () => {
             className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300 shadow-md ${
               canvasToolbarOpen
                 ? 'bg-gradient-to-br from-violet-500 to-pink-500 shadow-violet-500/25 scale-95'
-                : 'bg-[#111]/90 backdrop-blur-md border border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
+                : 'bg-white dark:bg-[#111]/90 backdrop-blur-md border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/30 hover:shadow-violet-500/15 hover:scale-105'
             }`}
             title="Canvas Tools"
           >
             <Paintbrush
-              className={`w-[18px] h-[18px] transition-all duration-300 ${canvasToolbarOpen ? 'text-white rotate-12' : 'text-violet-400'}`}
+              className={`w-[18px] h-[18px] transition-all duration-300 ${canvasToolbarOpen ? 'text-slate-900 dark:text-white rotate-12' : 'text-violet-400'}`}
             />
           </button>
         </div>
@@ -2059,17 +2059,17 @@ const App: React.FC = () => {
             : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
-        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-2 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
+        <div className="h-full bg-white dark:bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-2 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
           {/* Brand */}
-          <div className="flex items-center gap-2 pr-3 border-r border-white/[0.06] mr-1">
-            <div className="w-8 h-8 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-md flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-white" />
+          <div className="flex items-center gap-2 pr-3 border-r border-slate-200 dark:border-white/[0.06] mr-1">
+            <div className="w-8 h-8 bg-gradient-to-br from-violet-500 to-violet-500 rounded-md flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-slate-900 dark:text-white" />
             </div>
             <div className="hidden lg:block">
-              <h1 className="text-xs font-bold text-white leading-none">
+              <h1 className="text-xs font-bold text-slate-900 dark:text-white leading-none">
                 Canvas
               </h1>
-              <p className="text-[9px] text-gray-500">Studio</p>
+              <p className="text-[9px] text-slate-500">Studio</p>
             </div>
           </div>
 
@@ -2107,7 +2107,7 @@ const App: React.FC = () => {
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
                 sidebarTab === tab.id && leftPanelOpen && (!tab.mode || chatMode === tab.mode)
                   ? 'bg-violet-500/20 text-violet-300 ring-1 ring-violet-500/25'
-                  : 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.06]'
               }`}
             >
               <tab.icon className="w-4 h-4 shrink-0" />
@@ -2128,7 +2128,7 @@ const App: React.FC = () => {
                 }
               }}
               placeholder="Describe app..."
-              className="flex-1 px-3 py-1.5 text-xs border border-white/[0.08] rounded-lg focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none bg-white/[0.03] text-gray-300 placeholder-gray-600 min-w-0"
+              className="flex-1 px-3 py-1.5 text-xs border border-slate-200 dark:border-white/[0.08] rounded-lg focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none bg-slate-100 dark:bg-white/[0.03] text-slate-700 dark:text-slate-300 placeholder-gray-600 min-w-0"
             />
             <button
               onClick={() => {
@@ -2137,7 +2137,7 @@ const App: React.FC = () => {
                 setLeftPanelOpen(true);
               }}
               disabled={genState.isGenerating || !prompt.trim()}
-              className="w-8 h-8 bg-gradient-to-r from-violet-500 to-cyan-500 text-white rounded-lg flex items-center justify-center hover:from-violet-600 hover:to-cyan-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm shrink-0"
+              className="w-8 h-8 bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white rounded-lg flex items-center justify-center hover:from-violet-600 hover:to-violet-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm shrink-0"
               title="Generate"
             >
               <Play className="w-4 h-4 ml-0.5" />
@@ -2156,15 +2156,15 @@ const App: React.FC = () => {
             : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
-        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-2 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
+        <div className="h-full bg-white dark:bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-2 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
           {/* Brand */}
-          <div className="flex items-center gap-2 pr-3 border-r border-white/[0.06] mr-1">
-            <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-cyan-500 rounded-md flex items-center justify-center">
-              <Code2 className="w-4 h-4 text-white" />
+          <div className="flex items-center gap-2 pr-3 border-r border-slate-200 dark:border-white/[0.06] mr-1">
+            <div className="w-8 h-8 bg-gradient-to-br from-violet-500 to-violet-500 rounded-md flex items-center justify-center">
+              <Code2 className="w-4 h-4 text-slate-900 dark:text-white" />
             </div>
             <div className="hidden lg:block">
-              <h1 className="text-xs font-bold text-white leading-none">Dev</h1>
-              <p className="text-[9px] text-gray-500">Tools</p>
+              <h1 className="text-xs font-bold text-slate-900 dark:text-white leading-none">Dev</h1>
+              <p className="text-[9px] text-slate-500">Tools</p>
             </div>
           </div>
 
@@ -2196,8 +2196,8 @@ const App: React.FC = () => {
               }}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
                 sidebarTab === tab.id && leftPanelOpen
-                  ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/25'
-                  : 'text-gray-400 hover:text-white hover:bg-white/[0.06]'
+                  ? 'bg-violet-500/20 text-violet-300 ring-1 ring-violet-500/25'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.06]'
               }`}
             >
               <tab.icon className="w-4 h-4 shrink-0" />
@@ -2217,22 +2217,22 @@ const App: React.FC = () => {
             : 'opacity-0 translate-x-full pointer-events-none'
         }`}
       >
-        <div className="h-full bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-white/[0.06] flex items-center gap-3 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
+        <div className="h-full bg-white dark:bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-3 px-4 rounded-xl shadow-2xl shadow-black/30 overflow-x-auto scrollbar-hide">
           {/* Canvas label */}
-          <div className="flex items-center gap-2 pr-3 border-r border-white/[0.06] mr-1">
+          <div className="flex items-center gap-2 pr-3 border-r border-slate-200 dark:border-white/[0.06] mr-1">
             <div className="w-8 h-8 bg-gradient-to-br from-violet-500 to-pink-500 rounded-md flex items-center justify-center">
-              <Paintbrush className="w-4 h-4 text-white" />
+              <Paintbrush className="w-4 h-4 text-slate-900 dark:text-white" />
             </div>
             <div className="hidden lg:block">
-              <h1 className="text-xs font-bold text-white leading-none">Canvas</h1>
-              <p className="text-[9px] text-gray-500">Tools</p>
+              <h1 className="text-xs font-bold text-slate-900 dark:text-white leading-none">Canvas</h1>
+              <p className="text-[9px] text-slate-500">Tools</p>
             </div>
           </div>
 
           {/* Voice Input */}
           <button
             onClick={() => setShowVoiceInput(true)}
-            className="p-2 rounded-lg text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
+            className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
             title="Voice Input"
           >
             <Mic className="w-4 h-4" />
@@ -2241,7 +2241,7 @@ const App: React.FC = () => {
           {/* Image to Code */}
           <button
             onClick={() => setShowImageToCode(true)}
-            className="p-2 rounded-lg text-gray-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
+            className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-violet-300 hover:bg-violet-500/10 transition-all"
             title="Image to Code"
           >
             <Image className="w-4 h-4" />
@@ -2257,7 +2257,7 @@ const App: React.FC = () => {
               setLeftPanelOpen(true);
               setCanvasToolbarOpen(false);
             }}
-            className="px-3 py-2 bg-[#111] border border-white/[0.08] text-gray-400 text-xs font-bold rounded-lg hover:border-violet-500/30 hover:text-violet-300 transition-all active:scale-95 flex items-center gap-1.5"
+            className="px-3 py-2 bg-white dark:bg-[#111] border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-400 text-xs font-bold rounded-lg hover:border-violet-500/30 hover:text-violet-300 transition-all active:scale-95 flex items-center gap-1.5"
             title="Hosting Dashboard"
           >
             <Globe className="w-3.5 h-3.5" />
@@ -2270,7 +2270,7 @@ const App: React.FC = () => {
               setShowRollbackPanel(true);
               setCanvasToolbarOpen(false);
             }}
-            className="px-3 py-2 bg-[#111] border border-white/[0.08] text-gray-400 text-xs font-bold rounded-lg hover:border-orange-500/30 hover:text-orange-300 transition-all active:scale-95 flex items-center gap-1.5"
+            className="px-3 py-2 bg-white dark:bg-[#111] border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-400 text-xs font-bold rounded-lg hover:border-orange-500/30 hover:text-orange-300 transition-all active:scale-95 flex items-center gap-1.5"
             title="Rollback Deployments"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -2283,7 +2283,7 @@ const App: React.FC = () => {
               setShowAnalytics(true);
               setCanvasToolbarOpen(false);
             }}
-            className="px-4 py-2 bg-[#111] border border-cyan-500/30 text-cyan-400 text-xs font-bold rounded-lg hover:border-cyan-400/60 hover:text-cyan-300 transition-all active:scale-95 flex items-center gap-2"
+            className="px-4 py-2 bg-white dark:bg-[#111] border border-violet-500/30 text-violet-400 text-xs font-bold rounded-lg hover:border-violet-400/60 hover:text-violet-300 transition-all active:scale-95 flex items-center gap-2"
             title="Usage Analytics"
           >
             <Activity className="w-4 h-4" />
@@ -2293,7 +2293,7 @@ const App: React.FC = () => {
           {/* Intro Button */}
           <button
             onClick={() => setShowOverlay(true)}
-            className="px-4 py-2 bg-[#111] border border-emerald-500/30 text-emerald-400 text-xs font-bold rounded-lg hover:border-emerald-400/60 hover:text-emerald-300 transition-all active:scale-95 flex items-center gap-2"
+            className="px-4 py-2 bg-white dark:bg-[#111] border border-violet-500/30 text-violet-400 text-xs font-bold rounded-lg hover:border-violet-400/60 hover:text-violet-300 transition-all active:scale-95 flex items-center gap-2"
           >
             <Sparkles className="w-4 h-4" />
             INTRO
@@ -2302,7 +2302,7 @@ const App: React.FC = () => {
           {/* Deploy Button */}
           <button
             onClick={() => setShowDeployPanel(true)}
-            className="px-4 py-2 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-xs font-bold rounded-lg hover:from-violet-600 hover:to-cyan-600 transition-all shadow-lg shadow-violet-500/15 active:scale-95 flex items-center gap-2"
+            className="px-4 py-2 bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white text-xs font-bold rounded-lg hover:from-violet-600 hover:to-violet-600 transition-all shadow-lg shadow-violet-500/15 active:scale-95 flex items-center gap-2"
           >
             <Rocket className="w-4 h-4" />
             DEPLOY
@@ -2316,7 +2316,7 @@ const App: React.FC = () => {
       <div className="flex-1 flex min-h-0 overflow-hidden pt-[52px] pb-7 px-[3px]">
         {/* LEFT PANEL — Opens when a tab is selected from left header bar */}
         <aside
-          className={`shrink-0 flex flex-col bg-[#0d0d0d]/95 backdrop-blur-xl border-r border-white/[0.06] transition-all duration-300 ease-in-out overflow-hidden ${
+          className={`shrink-0 flex flex-col bg-slate-50 dark:bg-[#0d0d0d]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/[0.06] transition-all duration-300 ease-in-out overflow-hidden ${
             leftPanelOpen
               ? FULLSCREEN_TABS.has(sidebarTab)
                 ? 'flex-1'
@@ -2326,7 +2326,7 @@ const App: React.FC = () => {
         >
           <div className={`${FULLSCREEN_TABS.has(sidebarTab) ? 'w-full' : 'w-[320px]'} h-full flex flex-col`}>
             {/* Panel Header */}
-            <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.06] shrink-0">
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-white/[0.06] shrink-0">
               <div className="flex items-center gap-2">
                 {sidebarTab === 'chat' && chatMode === 'agent' && (
                   <Bot className="w-3.5 h-3.5 text-violet-400" />
@@ -2385,20 +2385,20 @@ const App: React.FC = () => {
                 {sidebarTab === 'billing' && (
                   <Receipt className="w-3.5 h-3.5 text-violet-400" />
                 )}
-                <span className="text-xs font-semibold text-gray-200 capitalize">
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 capitalize">
                   {sidebarTab === 'chat' ? (chatMode === 'agent' ? 'Agent' : 'Chat') : sidebarTab === 'quickstart' ? 'Quick Start' : sidebarTab === 'database' ? 'Database' : sidebarTab === 'deps' ? 'Dependencies' : sidebarTab === 'env' ? 'Environment' : sidebarTab === 'ai' ? 'AI Tools' : sidebarTab}
                 </span>
                 {sidebarTab === 'chat' && (
-                  <div className="flex items-center ml-2 bg-white/[0.04] rounded-md p-0.5">
+                  <div className="flex items-center ml-2 bg-slate-100 dark:bg-white/[0.04] rounded-md p-0.5">
                     <button
                       onClick={() => setChatMode('agent')}
-                      className={`px-2 py-0.5 rounded text-[10px] font-medium transition-all ${chatMode === 'agent' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
+                      className={`px-2 py-0.5 rounded text-[10px] font-medium transition-all ${chatMode === 'agent' ? 'bg-violet-500/20 text-violet-300' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                     >
                       Agent
                     </button>
                     <button
                       onClick={() => setChatMode('chat')}
-                      className={`px-2 py-0.5 rounded text-[10px] font-medium transition-all ${chatMode === 'chat' ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300'}`}
+                      className={`px-2 py-0.5 rounded text-[10px] font-medium transition-all ${chatMode === 'chat' ? 'bg-violet-500/20 text-violet-300' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                     >
                       Chat
                     </button>
@@ -2408,7 +2408,7 @@ const App: React.FC = () => {
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setLeftPanelOpen(false)}
-                  className="p-1 rounded-md text-gray-500 hover:text-gray-300 hover:bg-white/[0.04] transition-all"
+                  className="p-1 rounded-md text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/[0.04] transition-all"
                   title="Close panel"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -2472,7 +2472,7 @@ const App: React.FC = () => {
               {sidebarTab === 'quickstart' && (
                 <div className="flex-1 overflow-y-auto custom-scrollbar">
                   {/* Prompt Input Box */}
-                  <div className="p-3 border-b border-white/[0.06]">
+                  <div className="p-3 border-b border-slate-200 dark:border-white/[0.06]">
                     <div className="relative mb-2">
                       <textarea
                         value={prompt}
@@ -2487,7 +2487,7 @@ const App: React.FC = () => {
                         }}
                         placeholder="Describe the app you want to build... (Enter to generate)"
                         rows={3}
-                        className="w-full px-3 py-2.5 text-xs bg-[#111] border border-white/[0.08] rounded-xl focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none text-gray-300 placeholder-gray-600 resize-none leading-relaxed"
+                        className="w-full px-3 py-2.5 text-xs bg-white dark:bg-[#111] border border-slate-200 dark:border-white/[0.08] rounded-xl focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none text-slate-700 dark:text-slate-300 placeholder-gray-600 resize-none leading-relaxed"
                       />
                     </div>
                     <button
@@ -2499,7 +2499,7 @@ const App: React.FC = () => {
                         }
                       }}
                       disabled={genState.isGenerating || !prompt.trim()}
-                      className="w-full py-2.5 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-xs font-bold rounded-xl hover:from-violet-600 hover:to-cyan-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 shadow-lg shadow-violet-500/20"
+                      className="w-full py-2.5 bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white text-xs font-bold rounded-xl hover:from-violet-600 hover:to-violet-600 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 shadow-lg shadow-violet-500/20"
                     >
                       <Play className="w-3.5 h-3.5" />
                       {genState.isGenerating ? 'Generating...' : 'Generate App'}
@@ -2512,8 +2512,8 @@ const App: React.FC = () => {
                     return categories.map((cat) => (
                       <div key={cat}>
                         <div className="px-3 pt-3 pb-1.5 flex items-center gap-2">
-                          <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{cat}</span>
-                          <div className="flex-1 h-px bg-white/[0.04]" />
+                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{cat}</span>
+                          <div className="flex-1 h-px bg-slate-100 dark:bg-white/[0.04]" />
                         </div>
                         <div className="px-2 space-y-1 pb-1">
                           {PRESET_TEMPLATES.filter((t) => t.category === cat).map((tpl) => (
@@ -2522,7 +2522,7 @@ const App: React.FC = () => {
                               className={`group flex items-center gap-2.5 px-2.5 py-2 rounded-lg border cursor-pointer transition-all ${
                                 prompt === tpl.prompt
                                   ? 'bg-violet-500/10 border-violet-500/30 text-violet-300'
-                                  : 'bg-white/[0.02] border-white/[0.05] hover:bg-violet-500/8 hover:border-violet-500/20 text-gray-400 hover:text-gray-200'
+                                  : 'bg-slate-50 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.05] hover:bg-violet-500/8 hover:border-violet-500/20 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                               }`}
                             >
                               <span className="text-base shrink-0 leading-none">{tpl.icon}</span>
@@ -2530,14 +2530,14 @@ const App: React.FC = () => {
                                 <p className="text-xs font-medium truncate">{tpl.name}</p>
                                 <div className="flex flex-wrap gap-1 mt-0.5">
                                   {tpl.tags.map((tag) => (
-                                    <span key={tag} className="text-[9px] text-gray-600 bg-white/[0.04] px-1.5 py-0.5 rounded">#{tag}</span>
+                                    <span key={tag} className="text-[9px] text-slate-600 bg-slate-100 dark:bg-white/[0.04] px-1.5 py-0.5 rounded">#{tag}</span>
                                   ))}
                                 </div>
                               </div>
                               <div className="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                                 <button
                                   onClick={() => setPrompt(tpl.prompt)}
-                                  className="px-2 py-1 text-[10px] font-semibold bg-white/[0.06] hover:bg-white/[0.10] text-gray-300 rounded transition-all"
+                                  className="px-2 py-1 text-[10px] font-semibold bg-slate-200 dark:bg-white/[0.06] hover:bg-white/[0.10] text-slate-700 dark:text-slate-300 rounded transition-all"
                                   title="Load prompt"
                                 >
                                   Load
@@ -2550,7 +2550,7 @@ const App: React.FC = () => {
                                     setLeftPanelOpen(true);
                                   }}
                                   disabled={genState.isGenerating}
-                                  className="px-2 py-1 text-[10px] font-bold bg-gradient-to-r from-violet-500 to-cyan-500 text-white rounded transition-all disabled:opacity-40"
+                                  className="px-2 py-1 text-[10px] font-bold bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white rounded transition-all disabled:opacity-40"
                                   title="Generate now"
                                 >
                                   ▶ Build
@@ -2568,27 +2568,27 @@ const App: React.FC = () => {
               {sidebarTab === 'templates' && (
                 <div className="flex-1 flex flex-col overflow-hidden">
                   {/* Search */}
-                  <div className="p-3 border-b border-white/[0.06]">
+                  <div className="p-3 border-b border-slate-200 dark:border-white/[0.06]">
                     <div className="relative">
-                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500" />
+                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
                       <input
                         type="text"
                         placeholder="Search templates..."
                         value={templateSearch}
                         onChange={(e) => setTemplateSearch(e.target.value)}
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#111] border border-white/[0.08] rounded-lg focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none text-gray-300 placeholder-gray-600"
+                        className="w-full pl-8 pr-3 py-2 text-xs bg-white dark:bg-[#111] border border-slate-200 dark:border-white/[0.08] rounded-lg focus:ring-1 focus:ring-violet-500/50 focus:border-violet-500/30 outline-none text-slate-700 dark:text-slate-300 placeholder-gray-600"
                       />
                     </div>
                   </div>
                   {/* Language chips */}
-                  <div className="px-3 py-2 border-b border-white/[0.06] overflow-x-auto scrollbar-hide">
+                  <div className="px-3 py-2 border-b border-slate-200 dark:border-white/[0.06] overflow-x-auto scrollbar-hide">
                     <div className="flex gap-1.5">
                       <button
                         onClick={() => setSelectedLanguage('all')}
                         className={`px-2 py-1 rounded-md text-[10px] font-semibold whitespace-nowrap transition-all ${
                           selectedLanguage === 'all'
-                            ? 'bg-violet-500 text-white'
-                            : 'bg-white/[0.04] text-gray-500 hover:text-gray-300 hover:bg-white/[0.08]'
+                            ? 'bg-violet-500 text-slate-900 dark:text-white'
+                            : 'bg-slate-100 dark:bg-white/[0.04] text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.08]'
                         }`}
                       >
                         All
@@ -2599,8 +2599,8 @@ const App: React.FC = () => {
                           onClick={() => setSelectedLanguage(lang.id)}
                           className={`px-2 py-1 rounded-md text-[10px] font-semibold whitespace-nowrap transition-all flex items-center gap-1 ${
                             selectedLanguage === lang.id
-                              ? 'text-white'
-                              : 'bg-white/[0.04] text-gray-500 hover:text-gray-300 hover:bg-white/[0.08]'
+                              ? 'text-slate-900 dark:text-white'
+                              : 'bg-slate-100 dark:bg-white/[0.04] text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/[0.08]'
                           }`}
                           style={selectedLanguage === lang.id ? { backgroundColor: lang.color } : {}}
                         >
@@ -2625,36 +2625,36 @@ const App: React.FC = () => {
                       if (filtered.length === 0) {
                         return (
                           <div className="flex flex-col items-center justify-center py-8 text-center">
-                            <LayoutTemplate className="w-8 h-8 text-gray-600 mb-2" />
-                            <p className="text-xs text-gray-500">No templates found</p>
-                            <p className="text-[10px] text-gray-600 mt-1">Try a different filter or search</p>
+                            <LayoutTemplate className="w-8 h-8 text-slate-600 mb-2" />
+                            <p className="text-xs text-slate-500">No templates found</p>
+                            <p className="text-[10px] text-slate-600 mt-1">Try a different filter or search</p>
                           </div>
                         );
                       }
                       return filtered.map((template) => (
                         <div
                           key={template.id}
-                          className="bg-white/[0.03] border border-white/[0.06] rounded-lg p-3 hover:border-violet-500/20 transition-all"
+                          className="bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] rounded-lg p-3 hover:border-violet-500/20 transition-all"
                         >
                           <div className="flex items-center gap-2 mb-2.5">
                             <span className="text-sm shrink-0">
                               {LANGUAGES.find((l) => l.id === template.language)?.icon || '📄'}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-gray-300 truncate">{template.name}</p>
-                              <p className="text-[10px] text-gray-500 truncate">{template.description}</p>
+                              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">{template.name}</p>
+                              <p className="text-[10px] text-slate-500 truncate">{template.description}</p>
                             </div>
                           </div>
                           <div className="flex gap-1.5">
                             <button
                               onClick={() => handleUseTemplate(template)}
-                              className="flex-1 py-1.5 bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-600 hover:to-cyan-600 text-white text-[10px] font-bold rounded-md transition-all"
+                              className="flex-1 py-1.5 bg-gradient-to-r from-violet-500 to-violet-500 hover:from-violet-600 hover:to-violet-600 text-slate-900 dark:text-white text-[10px] font-bold rounded-md transition-all"
                             >
                               Use
                             </button>
                             <button
                               onClick={() => { setViewOverlayTemplate(template); setTemplatesPanelOpen(true); }}
-                              className="flex-1 py-1.5 bg-white/[0.04] hover:bg-violet-500/10 border border-white/[0.08] hover:border-violet-500/30 text-gray-400 hover:text-violet-300 text-[10px] font-bold rounded-md transition-all"
+                              className="flex-1 py-1.5 bg-slate-100 dark:bg-white/[0.04] hover:bg-violet-500/10 border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/30 text-slate-600 dark:text-slate-400 hover:text-violet-300 text-[10px] font-bold rounded-md transition-all"
                             >
                               View
                             </button>
@@ -2664,8 +2664,8 @@ const App: React.FC = () => {
                     })()}
                   </div>
                   {/* Footer count */}
-                  <div className="px-3 py-2 border-t border-white/[0.06] text-center">
-                    <span className="text-[10px] text-gray-600">
+                  <div className="px-3 py-2 border-t border-slate-200 dark:border-white/[0.06] text-center">
+                    <span className="text-[10px] text-slate-600">
                       {TEMPLATES.filter((t) => {
                         const matchLang = selectedLanguage === 'all' || t.language === selectedLanguage;
                         const matchSearch =
@@ -2681,19 +2681,19 @@ const App: React.FC = () => {
               {sidebarTab === 'drafts' && (
                 <div className="flex-1 flex flex-col overflow-hidden">
                   {/* Header with count */}
-                  <div className="px-3 py-2 border-b border-white/[0.06] flex items-center justify-between shrink-0">
-                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Saved Drafts</span>
+                  <div className="px-3 py-2 border-b border-slate-200 dark:border-white/[0.06] flex items-center justify-between shrink-0">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Saved Drafts</span>
                     <span className="text-[10px] bg-violet-500/20 text-violet-300 px-2 py-0.5 rounded-full font-semibold">{drafts.length}</span>
                   </div>
                   <div className="flex-1 overflow-y-auto p-3 custom-scrollbar">
                     {drafts.length === 0 ? (
                       <div className="flex flex-col items-center justify-center h-full text-center p-4 gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center">
-                          <Archive className="w-6 h-6 text-gray-600" />
+                        <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center">
+                          <Archive className="w-6 h-6 text-slate-600" />
                         </div>
                         <div>
-                          <p className="text-xs font-semibold text-gray-400 mb-1">No Drafts Yet</p>
-                          <p className="text-[10px] text-gray-600 leading-relaxed">Start a new chat to auto-save your current work as a draft.</p>
+                          <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">No Drafts Yet</p>
+                          <p className="text-[10px] text-slate-600 leading-relaxed">Start a new chat to auto-save your current work as a draft.</p>
                         </div>
                       </div>
                     ) : (
@@ -2701,7 +2701,7 @@ const App: React.FC = () => {
                         {drafts.map((draft) => (
                           <div
                             key={draft.id}
-                            className="group bg-white/[0.03] border border-white/[0.06] rounded-xl p-3 hover:border-violet-500/25 hover:bg-violet-500/5 transition-all cursor-pointer"
+                            className="group bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] rounded-xl p-3 hover:border-violet-500/25 hover:bg-violet-500/5 transition-all cursor-pointer"
                             onClick={() => {
                               handleRestoreDraft(draft.id);
                               setViewMode('desktop');
@@ -2712,19 +2712,19 @@ const App: React.FC = () => {
                                 <div className="w-6 h-6 rounded-md bg-violet-500/20 border border-violet-500/20 flex items-center justify-center shrink-0">
                                   <Archive className="w-3 h-3 text-violet-400" />
                                 </div>
-                                <h4 className="text-xs font-semibold text-gray-300 truncate">{draft.name}</h4>
+                                <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">{draft.name}</h4>
                               </div>
                               <button
                                 onClick={(e) => { e.stopPropagation(); removeDraft(draft.id); }}
-                                className="p-1 text-gray-600 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100 rounded hover:bg-red-400/10"
+                                className="p-1 text-slate-600 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100 rounded hover:bg-red-400/10"
                                 title="Delete draft"
                               >
                                 <X className="w-3 h-3" />
                               </button>
                             </div>
-                            <p className="text-[10px] text-gray-500 line-clamp-2 mb-2 ml-8 leading-relaxed">{draft.prompt || 'No prompt'}</p>
+                            <p className="text-[10px] text-slate-500 line-clamp-2 mb-2 ml-8 leading-relaxed">{draft.prompt || 'No prompt'}</p>
                             <div className="flex items-center justify-between ml-8">
-                              <span className="text-[9px] text-gray-600">
+                              <span className="text-[9px] text-slate-600">
                                 {new Date(draft.savedAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                               </span>
                               <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -2741,14 +2741,14 @@ const App: React.FC = () => {
               {sidebarTab === 'history' && (
                 <div className="flex-1 flex flex-col overflow-hidden">
                   {/* History header */}
-                  <div className="px-3 py-2 border-b border-white/[0.06] flex items-center justify-between shrink-0">
-                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">History</span>
+                  <div className="px-3 py-2 border-b border-slate-200 dark:border-white/[0.06] flex items-center justify-between shrink-0">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">History</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] bg-white/[0.06] text-gray-400 px-2 py-0.5 rounded-full">{historyEntries.length}</span>
+                      <span className="text-[10px] bg-slate-200 dark:bg-white/[0.06] text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded-full">{historyEntries.length}</span>
                       {historyEntries.length > 0 && (
                         <button
                           onClick={() => setHistoryEntries([])}
-                          className="text-[10px] text-gray-600 hover:text-red-400 transition-colors px-1.5 py-0.5 rounded hover:bg-red-400/10"
+                          className="text-[10px] text-slate-600 hover:text-red-400 transition-colors px-1.5 py-0.5 rounded hover:bg-red-400/10"
                           title="Clear all history"
                         >
                           Clear
@@ -2759,12 +2759,12 @@ const App: React.FC = () => {
                   <div className="flex-1 overflow-y-auto p-3 custom-scrollbar space-y-2">
                     {historyEntries.length === 0 ? (
                       <div className="flex flex-col items-center justify-center h-full text-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center">
-                          <Clock className="w-6 h-6 text-gray-600" />
+                        <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center">
+                          <Clock className="w-6 h-6 text-slate-600" />
                         </div>
                         <div>
-                          <p className="text-xs font-semibold text-gray-400 mb-1">No History Yet</p>
-                          <p className="text-[10px] text-gray-600">Generated apps will appear here.</p>
+                          <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">No History Yet</p>
+                          <p className="text-[10px] text-slate-600">Generated apps will appear here.</p>
                         </div>
                       </div>
                     ) : (
@@ -2845,7 +2845,7 @@ const App: React.FC = () => {
               {sidebarTab === 'ai' && (
                 <div className="flex-1 overflow-hidden flex flex-col">
                   {/* AI sub-tabs */}
-                  <div className="flex border-b border-white/[0.06] shrink-0">
+                  <div className="flex border-b border-slate-200 dark:border-white/[0.06] shrink-0">
                     {([
                       { id: 'autofix' as AiSubTab, label: 'Autofix', icon: Zap },
                       { id: 'explain' as AiSubTab, label: 'Explain', icon: MessageSquare },
@@ -2858,7 +2858,7 @@ const App: React.FC = () => {
                         className={`flex-1 px-2 py-2 text-[10px] font-medium transition-all ${
                           aiSubTab === tab.id
                             ? 'text-violet-300 border-b-2 border-violet-500'
-                            : 'text-gray-500 hover:text-gray-300'
+                            : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                         }`}
                       >
                         <tab.icon className="w-3 h-3 mx-auto mb-0.5" />
@@ -3004,17 +3004,17 @@ const App: React.FC = () => {
               {/* ── Billing Panel ── */}
               {sidebarTab === 'billing' && (
                 <div className="flex-1 overflow-hidden flex flex-col">
-                  <div className="flex border-b border-white/[0.06] shrink-0">
+                  <div className="flex border-b border-slate-200 dark:border-white/[0.06] shrink-0">
                     <button
                       onClick={() => setBillingSubTab('usage')}
-                      className={`flex-1 px-3 py-2 text-xs font-medium transition-all ${billingSubTab === 'usage' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                      className={`flex-1 px-3 py-2 text-xs font-medium transition-all ${billingSubTab === 'usage' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                     >
                       <BarChart3 className="w-3 h-3 inline mr-1" />
                       Usage
                     </button>
                     <button
                       onClick={() => setBillingSubTab('invoices')}
-                      className={`flex-1 px-3 py-2 text-xs font-medium transition-all ${billingSubTab === 'invoices' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                      className={`flex-1 px-3 py-2 text-xs font-medium transition-all ${billingSubTab === 'invoices' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                     >
                       <Receipt className="w-3 h-3 inline mr-1" />
                       Invoices
@@ -3048,7 +3048,7 @@ const App: React.FC = () => {
         {/* CENTER — Full-screen Preview / Code Area (hidden when full-screen tab is open) */}
         {/* ============================================================ */}
         <main
-          className={`flex-1 relative overflow-hidden bg-[#0a0a0a] min-w-0 ${
+          className={`flex-1 relative overflow-hidden bg-white dark:bg-[#0a0a0a] min-w-0 ${
             leftPanelOpen && FULLSCREEN_TABS.has(sidebarTab) ? 'hidden' : ''
           }`}
           onClick={() => {
@@ -3057,12 +3057,12 @@ const App: React.FC = () => {
           }}
         >
           {genState.isGenerating && (
-            <div className="absolute inset-0 z-40 bg-[#0a0a0a]/80 backdrop-blur-md flex flex-col items-center justify-center">
+            <div className="absolute inset-0 z-40 bg-white dark:bg-[#0a0a0a]/80 backdrop-blur-md flex flex-col items-center justify-center">
               <div className="w-14 h-14 border-[3px] border-violet-900/30 border-t-violet-400 rounded-full animate-spin mb-6" />
-              <p className="text-base font-semibold text-gray-200">
+              <p className="text-base font-semibold text-slate-800 dark:text-slate-200">
                 {genState.progressMessage}
               </p>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Refining UI components and logic...
               </p>
             </div>
@@ -3136,7 +3136,7 @@ const App: React.FC = () => {
                 />
                 <div className="flex-1 flex min-h-0">
                   {viewMode === 'split' && (
-                    <div className="w-1/2 border-r border-white/[0.06]">
+                    <div className="w-1/2 border-r border-slate-200 dark:border-white/[0.06]">
                       <SandpackPreview
                         code={typeof currentApp?.code === 'string' ? currentApp.code : ''}
                         language={currentLanguage}
@@ -3239,10 +3239,10 @@ const App: React.FC = () => {
                 <div className="flex-1 flex min-h-0 overflow-hidden bg-[#0d0d10]">
                   {/* Inline File Explorer — visible when app exists */}
                   {currentApp && projectFiles.length > 0 && (
-                    <div className="w-[200px] shrink-0 bg-[#0d0d0d] border-r border-white/[0.06] flex flex-col overflow-hidden">
-                      <div className="px-3 py-2 border-b border-white/[0.06] flex items-center gap-1.5">
+                    <div className="w-[200px] shrink-0 bg-slate-50 dark:bg-[#0d0d0d] border-r border-slate-200 dark:border-white/[0.06] flex flex-col overflow-hidden">
+                      <div className="px-3 py-2 border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-1.5">
                         <FolderTree className="w-3 h-3 text-violet-400" />
-                        <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Files</span>
+                        <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Files</span>
                       </div>
                       <div className="flex-1 overflow-y-auto">
                         <FileTree
@@ -3300,12 +3300,12 @@ const App: React.FC = () => {
                 </div>
                 {/* Console / Network Panels below preview */}
                 {(showConsole || showNetwork) && (
-                  <div className="h-48 border-t border-white/[0.06] flex flex-col shrink-0">
-                    <div className="flex border-b border-white/[0.06] shrink-0">
+                  <div className="h-48 border-t border-slate-200 dark:border-white/[0.06] flex flex-col shrink-0">
+                    <div className="flex border-b border-slate-200 dark:border-white/[0.06] shrink-0">
                       {showConsole && (
                         <button
                           onClick={() => { setShowConsole(true); setShowNetwork(false); }}
-                          className={`px-3 py-1.5 text-[10px] font-medium ${!showNetwork ? 'text-violet-300 border-b border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                          className={`px-3 py-1.5 text-[10px] font-medium ${!showNetwork ? 'text-violet-300 border-b border-violet-500' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                         >
                           Console ({consoleEntries.length})
                         </button>
@@ -3313,7 +3313,7 @@ const App: React.FC = () => {
                       {showNetwork && (
                         <button
                           onClick={() => { setShowNetwork(true); setShowConsole(false); }}
-                          className={`px-3 py-1.5 text-[10px] font-medium ${!showConsole ? 'text-violet-300 border-b border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                          className={`px-3 py-1.5 text-[10px] font-medium ${!showConsole ? 'text-violet-300 border-b border-violet-500' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                         >
                           Network ({networkRequests.length})
                         </button>
@@ -3340,18 +3340,18 @@ const App: React.FC = () => {
 
             {/* Bottom Panel — Terminal / Problems */}
             {bottomPanelOpen && chatMode === 'agent' && (
-              <div className="h-56 border-t border-white/[0.06] flex flex-col shrink-0 bg-[#0a0a0a]">
-                <div className="flex items-center border-b border-white/[0.06] shrink-0 px-2">
+              <div className="h-56 border-t border-slate-200 dark:border-white/[0.06] flex flex-col shrink-0 bg-white dark:bg-[#0a0a0a]">
+                <div className="flex items-center border-b border-slate-200 dark:border-white/[0.06] shrink-0 px-2">
                   <button
                     onClick={() => setBottomPanelTab('terminal')}
-                    className={`px-3 py-1.5 text-[10px] font-medium transition-all ${bottomPanelTab === 'terminal' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                    className={`px-3 py-1.5 text-[10px] font-medium transition-all ${bottomPanelTab === 'terminal' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                   >
                     <TerminalIcon className="w-3 h-3 inline mr-1" />
                     Terminal
                   </button>
                   <button
                     onClick={() => setBottomPanelTab('problems')}
-                    className={`px-3 py-1.5 text-[10px] font-medium transition-all ${bottomPanelTab === 'problems' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-gray-500 hover:text-gray-300'}`}
+                    className={`px-3 py-1.5 text-[10px] font-medium transition-all ${bottomPanelTab === 'problems' ? 'text-violet-300 border-b-2 border-violet-500' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                   >
                     <AlertTriangle className="w-3 h-3 inline mr-1" />
                     Problems
@@ -3359,7 +3359,7 @@ const App: React.FC = () => {
                   <div className="flex-1" />
                   <button
                     onClick={() => setBottomPanelOpen(false)}
-                    className="p-1 text-gray-500 hover:text-gray-300 transition-all"
+                    className="p-1 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-all"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -3383,7 +3383,7 @@ const App: React.FC = () => {
 
       {/* Error Toast */}
       {genState.error && (
-        <div className="fixed bottom-6 right-6 z-[100] max-w-sm p-4 bg-[#1a1a1a] border border-red-500/20 rounded-xl shadow-2xl flex gap-3 items-start">
+        <div className="fixed bottom-6 right-6 z-[100] max-w-sm p-4 bg-slate-100 dark:bg-[#1a1a1a] border border-red-500/20 rounded-xl shadow-2xl flex gap-3 items-start">
           <div className="p-2 bg-red-500/10 text-red-400 rounded-lg shrink-0">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -3399,8 +3399,8 @@ const App: React.FC = () => {
             </svg>
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-semibold text-gray-200">Error</h4>
-            <p className="text-xs text-gray-400 mt-1 leading-relaxed">
+            <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Error</h4>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
               {genState.error}
             </p>
             <button
@@ -3415,24 +3415,24 @@ const App: React.FC = () => {
 
       {/* Subscription Required Modal */}
       {showPricingPaywall && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="max-w-sm w-full bg-[#111] border border-white/[0.08] rounded-2xl p-8 shadow-2xl text-center">
-            <div className="w-14 h-14 mx-auto mb-5 bg-gradient-to-br from-violet-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center border border-violet-500/20">
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-slate-500 dark:bg-black/70 backdrop-blur-sm p-4">
+          <div className="max-w-sm w-full bg-white dark:bg-[#111] border border-slate-200 dark:border-white/[0.08] rounded-2xl p-8 shadow-2xl text-center">
+            <div className="w-14 h-14 mx-auto mb-5 bg-gradient-to-br from-violet-500/20 to-violet-500/20 rounded-2xl flex items-center justify-center border border-violet-500/20">
               <CreditCard className="w-7 h-7 text-violet-400" />
             </div>
-            <h2 className="text-xl font-bold text-white mb-2">Subscription Required</h2>
-            <p className="text-gray-400 text-sm leading-relaxed mb-6">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Subscription Required</h2>
+            <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
               You need an active plan to use AI features. Choose a plan to get started.
             </p>
             <a
               href="https://onelastai.co/overview/pricing"
-              className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-semibold text-sm hover:from-violet-400 hover:to-cyan-400 transition-all shadow-lg shadow-violet-500/20"
+              className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white font-semibold text-sm hover:from-violet-400 hover:to-violet-400 transition-all shadow-lg shadow-violet-500/20"
             >
               View Plans
             </a>
             <button
               onClick={() => setShowPricingPaywall(false)}
-              className="mt-3 text-gray-500 text-xs hover:text-gray-300 transition-colors"
+              className="mt-3 text-slate-500 text-xs hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
             >
               Maybe later
             </button>
@@ -3520,15 +3520,15 @@ const App: React.FC = () => {
 
       {/* Rollback Panel Modal */}
       {showRollbackPanel && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setShowRollbackPanel(false)}>
+        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm p-4" onClick={() => setShowRollbackPanel(false)}>
           <div className="max-w-md w-full max-h-[80vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-[#0d0d0d] border border-white/[0.08] rounded-2xl overflow-hidden shadow-2xl">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
+            <div className="bg-slate-50 dark:bg-[#0d0d0d] border border-slate-200 dark:border-white/[0.08] rounded-2xl overflow-hidden shadow-2xl">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
                 <div className="flex items-center gap-2">
                   <RotateCcw className="w-4 h-4 text-orange-400" />
-                  <span className="text-sm font-semibold text-white">Rollback</span>
+                  <span className="text-sm font-semibold text-slate-900 dark:text-white">Rollback</span>
                 </div>
-                <button onClick={() => setShowRollbackPanel(false)} className="p-1 text-gray-500 hover:text-white transition-colors">
+                <button onClick={() => setShowRollbackPanel(false)} className="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>

@@ -66,8 +66,8 @@ export default function ThemeToggle() {
         relative inline-flex items-center justify-center w-12 h-12 rounded-full
         transition-all duration-300 transform hover:scale-110
         ${isDark 
-          ? 'bg-gradient-to-br from-yellow-400 via-orange-400 to-yellow-500 text-white shadow-lg hover:shadow-xl' 
-          : 'bg-gradient-to-br from-indigo-500 via-purple-500 to-indigo-600 text-white shadow-lg hover:shadow-xl'
+          ? 'bg-gradient-to-br from-yellow-400 via-orange-400 to-yellow-500 text-slate-900 dark:text-white shadow-lg hover:shadow-xl' 
+          : 'bg-gradient-to-br from-indigo-500 via-purple-500 to-indigo-600 text-slate-900 dark:text-white shadow-lg hover:shadow-xl'
         }
         focus:outline-none focus:ring-2 focus:ring-offset-2 
         ${isDark ? 'focus:ring-yellow-400' : 'focus:ring-indigo-500'}

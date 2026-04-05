@@ -23,7 +23,7 @@ export default function TeamPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
             <defs>
@@ -36,19 +36,19 @@ export default function TeamPage() {
         </div>
         <div className="container-custom text-center relative z-10">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">Meet Our Team</h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto">The people behind One Last AI — united by a shared mission to build human-centric AI</p>
+          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto">The people behind One Last AI — united by a shared mission to build human-centric AI</p>
           <div className="flex justify-center gap-8 mt-8">
             <div className="text-center">
               <div className="text-3xl font-bold">{leadership.length + team.length}</div>
-              <div className="text-sm text-white/80">Team Members</div>
+              <div className="text-sm text-slate-900 dark:text-white/80">Team Members</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold">3</div>
-              <div className="text-sm text-white/80">Countries</div>
+              <div className="text-sm text-slate-900 dark:text-white/80">Countries</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold">1</div>
-              <div className="text-sm text-white/80">Mission</div>
+              <div className="text-sm text-slate-900 dark:text-white/80">Mission</div>
             </div>
           </div>
         </div>
@@ -66,7 +66,7 @@ export default function TeamPage() {
               <div key={idx} className="bg-white rounded-2xl shadow-lg border border-neural-100 overflow-hidden hover:shadow-xl transition-all group">
                 <div className={`h-2 bg-gradient-to-r ${member.color}`} />
                 <div className="p-8 text-center">
-                  <div className={`w-20 h-20 mx-auto mb-5 bg-gradient-to-br ${member.color} rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-lg`}>
+                  <div className={`w-20 h-20 mx-auto mb-5 bg-gradient-to-br ${member.color} rounded-2xl flex items-center justify-center text-slate-900 dark:text-white text-2xl font-bold shadow-lg`}>
                     {member.name.split(' ').filter(n => n !== 'Miss' && n !== 'Professor').map(n => n[0]).join('')}
                   </div>
                   <h3 className="text-xl font-bold text-neural-900 mb-1">{member.name}</h3>
@@ -95,7 +95,7 @@ export default function TeamPage() {
               <div key={idx} className="bg-gray-50 rounded-2xl shadow-lg border border-neural-100 overflow-hidden hover:shadow-xl transition-all group">
                 <div className={`h-2 bg-gradient-to-r ${member.color}`} />
                 <div className="p-8 text-center">
-                  <div className={`w-20 h-20 mx-auto mb-5 bg-gradient-to-br ${member.color} rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-lg`}>
+                  <div className={`w-20 h-20 mx-auto mb-5 bg-gradient-to-br ${member.color} rounded-2xl flex items-center justify-center text-slate-900 dark:text-white text-2xl font-bold shadow-lg`}>
                     {member.name.split(' ').map(n => n[0]).join('')}
                   </div>
                   <h3 className="text-xl font-bold text-neural-900 mb-1">{member.name}</h3>
@@ -114,9 +114,9 @@ export default function TeamPage() {
 
       {/* CTA */}
       <section className="py-16 bg-gradient-to-r from-brand-600 to-accent-600">
-        <div className="container-custom max-w-3xl text-center text-white">
+        <div className="container-custom max-w-3xl text-center text-slate-900 dark:text-white">
           <h2 className="text-3xl font-bold mb-4">We&apos;re Growing</h2>
-          <p className="text-lg text-white/90 mb-8">
+          <p className="text-lg text-slate-900 dark:text-white/90 mb-8">
             We&apos;re actively hiring talented people to join our mission. Check out our open positions.
           </p>
           <Link

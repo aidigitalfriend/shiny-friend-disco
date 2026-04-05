@@ -1278,10 +1278,10 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
   return (
     <>
       {/* Fullscreen backdrop */}
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" onClick={onClose} />
+      <div className="fixed inset-0 bg-slate-400 dark:bg-black/60 backdrop-blur-sm z-50" onClick={onClose} />
 
       {/* Fullscreen panel */}
-      <div className="fixed inset-4 bg-[#0a0a0a] rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden border border-cyan-900/20">
+      <div className="fixed inset-4 bg-white dark:bg-[#0a0a0a] rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden border border-violet-900/20">
 
         {/* ─────────────────────────────────────────────
             DETAIL VIEW — with live preview
@@ -1289,36 +1289,36 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
         {viewingTemplate ? (
           <div className="flex flex-col h-full">
             {/* Top bar */}
-            <div className="flex items-center justify-between px-5 py-3 border-b border-cyan-900/30 bg-gradient-to-r from-[#0d0d0d] to-[#0a0a0a] shrink-0">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-violet-900/30 bg-gradient-to-r from-[#0d0d0d] to-[#0a0a0a] shrink-0">
               <div className="flex items-center gap-3">
                 <span className="text-sm">🔲</span>
-                <span className="text-sm font-semibold text-gray-300">Browse</span>
+                <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Browse</span>
               </div>
               <button onClick={onClose} className="p-1.5 hover:bg-white/[0.06] rounded-lg transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
 
             {/* Sub-bar with Back + Preview/Code toggle */}
-            <div className="flex items-center justify-between px-5 py-2.5 border-b border-cyan-900/20 shrink-0">
+            <div className="flex items-center justify-between px-5 py-2.5 border-b border-violet-900/20 shrink-0">
               <button
                 onClick={closeView}
-                className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-cyan-400 transition-colors"
+                className="flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400 hover:text-violet-400 transition-colors"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                 </svg>
                 Back
               </button>
-              <div className="flex bg-[#111] rounded-lg border border-cyan-900/30 overflow-hidden">
+              <div className="flex bg-white dark:bg-[#111] rounded-lg border border-violet-900/30 overflow-hidden">
                 <button
                   onClick={() => setViewTab('preview')}
                   className={`px-4 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                     viewTab === 'preview'
-                      ? 'bg-cyan-500/20 text-cyan-400'
-                      : 'text-gray-500 hover:text-gray-300'
+                      ? 'bg-violet-500/20 text-violet-400'
+                      : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                   }`}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1331,8 +1331,8 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                   onClick={() => { setViewTab('code'); setSelectedFile(null); }}
                   className={`px-4 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                     viewTab === 'code'
-                      ? 'bg-cyan-500/20 text-cyan-400'
-                      : 'text-gray-500 hover:text-gray-300'
+                      ? 'bg-violet-500/20 text-violet-400'
+                      : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                   }`}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1347,11 +1347,11 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
             <div className="flex-1 overflow-hidden">
               {viewTab === 'preview' ? (
                 /* Live Preview iframe */
-                <div className="h-full w-full bg-[#111] relative">
+                <div className="h-full w-full bg-white dark:bg-[#111] relative">
                   {previewLoading ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                      <div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
-                      <p className="text-xs text-gray-500">Generating preview...</p>
+                      <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                      <p className="text-xs text-slate-500">Generating preview...</p>
                     </div>
                   ) : previewHtml ? (
                     <iframe
@@ -1361,7 +1361,7 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                       title={`Preview: ${viewingTemplate.name}`}
                     />
                   ) : (
-                    <div className="flex items-center justify-center h-full text-gray-600 text-sm">
+                    <div className="flex items-center justify-center h-full text-slate-600 text-sm">
                       No preview available
                     </div>
                   )}
@@ -1370,23 +1370,23 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                 /* Code view */
                 <div className="flex flex-col h-full">
                   {/* File tabs */}
-                  <div className="flex border-b border-cyan-900/30 shrink-0 overflow-x-auto bg-[#0d0d0d]">
+                  <div className="flex border-b border-violet-900/30 shrink-0 overflow-x-auto bg-slate-50 dark:bg-[#0d0d0d]">
                     {getTemplateFiles(viewingTemplate).map((file, idx) => (
                       <button
                         key={file.name}
                         onClick={() => setSelectedFile(file)}
                         className={`px-4 py-2.5 text-xs font-mono whitespace-nowrap transition-colors border-b-2 ${
                           (selectedFile?.name === file.name || (!selectedFile && idx === 0))
-                            ? 'text-cyan-400 border-cyan-500 bg-cyan-500/5'
-                            : 'text-gray-500 border-transparent hover:text-gray-300 hover:bg-white/[0.02]'
+                            ? 'text-violet-400 border-violet-500 bg-violet-500/5'
+                            : 'text-slate-500 border-transparent hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/[0.02]'
                         }`}
                       >
                         {file.name}
                       </button>
                     ))}
                   </div>
-                  <div className="flex-1 overflow-y-auto custom-scrollbar bg-[#0d0d0d]">
-                    <pre className="p-6 text-sm text-gray-300 font-mono whitespace-pre-wrap leading-relaxed">
+                  <div className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50 dark:bg-[#0d0d0d]">
+                    <pre className="p-6 text-sm text-slate-700 dark:text-slate-300 font-mono whitespace-pre-wrap leading-relaxed">
                       {(selectedFile || getTemplateFiles(viewingTemplate)[0])?.content || ''}
                     </pre>
                   </div>
@@ -1395,20 +1395,20 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
             </div>
 
             {/* Bottom bar with template info + Use button */}
-            <div className="px-5 py-3 border-t border-cyan-900/30 bg-[#0d0d0d] flex items-center gap-4 shrink-0">
+            <div className="px-5 py-3 border-t border-violet-900/30 bg-slate-50 dark:bg-[#0d0d0d] flex items-center gap-4 shrink-0">
               <span
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm shrink-0"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-900 dark:text-white text-sm shrink-0"
                 style={{ backgroundColor: getLanguageColor(viewingTemplate.language) }}
               >
                 {getLanguageIcon(viewingTemplate.language)}
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-gray-200 truncate">{viewingTemplate.name}</h3>
-                <p className="text-xs text-gray-500 truncate">{viewingTemplate.description}</p>
+                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">{viewingTemplate.name}</h3>
+                <p className="text-xs text-slate-500 truncate">{viewingTemplate.description}</p>
               </div>
               <button
                 onClick={() => { onUseTemplate(viewingTemplate); onClose(); }}
-                className="shrink-0 px-6 py-2.5 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-600 hover:to-emerald-600 text-white text-sm font-bold rounded-xl transition-all shadow-lg hover:shadow-xl active:scale-95 flex items-center gap-2"
+                className="shrink-0 px-6 py-2.5 bg-gradient-to-r from-violet-500 to-violet-500 hover:from-violet-600 hover:to-violet-600 text-slate-900 dark:text-white text-sm font-bold rounded-xl transition-all shadow-lg hover:shadow-xl active:scale-95 flex items-center gap-2"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -1423,13 +1423,13 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
           ───────────────────────────────────────────── */
           <div className="flex flex-col h-full">
             {/* Top bar */}
-            <div className="flex items-center justify-between px-5 py-3 border-b border-cyan-900/30 bg-gradient-to-r from-[#0d0d0d] to-[#0a0a0a] shrink-0">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-violet-900/30 bg-gradient-to-r from-[#0d0d0d] to-[#0a0a0a] shrink-0">
               <div className="flex items-center gap-3">
                 <span className="text-sm">🔲</span>
-                <span className="text-sm font-semibold text-gray-300">Browse</span>
+                <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Browse</span>
               </div>
               <button onClick={onClose} className="p-1.5 hover:bg-white/[0.06] rounded-lg transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -1437,11 +1437,11 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
 
             {/* Stats + Search */}
             <div className="px-5 pt-4 pb-3 shrink-0">
-              <p className="text-xs text-gray-500 mb-3">
+              <p className="text-xs text-slate-500 mb-3">
                 {filteredTemplates.length} template{filteredTemplates.length !== 1 ? 's' : ''} available
               </p>
               <div className="relative">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 <input
@@ -1449,7 +1449,7 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                   placeholder="Search templates..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#111] border border-cyan-900/30 rounded-xl text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-[#111] border border-violet-900/30 rounded-xl text-sm text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
                 />
               </div>
             </div>
@@ -1461,8 +1461,8 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                   onClick={() => setSelectedCategory('all')}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                     selectedCategory === 'all'
-                      ? 'bg-cyan-500 text-white'
-                      : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border border-cyan-900/30'
+                      ? 'bg-violet-500 text-slate-900 dark:text-white'
+                      : 'text-slate-500 hover:text-violet-400 hover:bg-violet-500/10 border border-violet-900/30'
                   }`}
                 >
                   All
@@ -1473,8 +1473,8 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
                       selectedCategory === cat.id
-                        ? 'bg-cyan-500 text-white'
-                        : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border border-cyan-900/30'
+                        ? 'bg-violet-500 text-slate-900 dark:text-white'
+                        : 'text-slate-500 hover:text-violet-400 hover:bg-violet-500/10 border border-violet-900/30'
                     }`}
                   >
                     {cat.name}
@@ -1490,8 +1490,8 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                   onClick={() => onLanguageChange('all')}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                     selectedLanguage === 'all'
-                      ? 'bg-cyan-500 text-white'
-                      : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border border-cyan-900/30'
+                      ? 'bg-violet-500 text-slate-900 dark:text-white'
+                      : 'text-slate-500 hover:text-violet-400 hover:bg-violet-500/10 border border-violet-900/30'
                   }`}
                 >
                   All
@@ -1504,8 +1504,8 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                     onClick={() => onLanguageChange(lang.id)}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                       selectedLanguage === lang.id
-                        ? 'text-white'
-                        : 'text-gray-500 hover:text-cyan-400 hover:bg-cyan-500/10 border border-cyan-900/30'
+                        ? 'text-slate-900 dark:text-white'
+                        : 'text-slate-500 hover:text-violet-400 hover:bg-violet-500/10 border border-violet-900/30'
                     }`}
                     style={selectedLanguage === lang.id ? { backgroundColor: lang.color } : {}}
                   >
@@ -1518,7 +1518,7 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
             {/* Templates Grid */}
             <div className="flex-1 overflow-y-auto px-5 pb-5 custom-scrollbar">
               {filteredTemplates.length === 0 ? (
-                <div className="text-center py-16 text-gray-500">
+                <div className="text-center py-16 text-slate-500">
                   <p className="text-sm">No templates found</p>
                   <p className="text-xs mt-1">Try a different filter or search</p>
                 </div>
@@ -1527,25 +1527,25 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                   {filteredTemplates.map((template) => (
                     <div
                       key={template.id}
-                      className="bg-[#111] border border-cyan-900/30 rounded-xl overflow-hidden hover:border-cyan-500/30 hover:shadow-lg transition-all duration-200 flex flex-col"
+                      className="bg-white dark:bg-[#111] border border-violet-900/30 rounded-xl overflow-hidden hover:border-violet-500/30 hover:shadow-lg transition-all duration-200 flex flex-col"
                     >
                       {/* Card header */}
                       <div className="p-4 flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           <span
-                            className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs shrink-0"
+                            className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-900 dark:text-white text-xs shrink-0"
                             style={{ backgroundColor: getLanguageColor(template.language) }}
                           >
                             {getLanguageIcon(template.language)}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <h3 className="font-semibold text-gray-200 text-sm truncate">{template.name}</h3>
+                            <h3 className="font-semibold text-slate-800 dark:text-slate-200 text-sm truncate">{template.name}</h3>
                           </div>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase text-emerald-400 bg-emerald-500/15 shrink-0">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase text-violet-400 bg-violet-500/15 shrink-0">
                             {TEMPLATE_FILES[template.id] ? 'Built-in' : 'AI Gen'}
                           </span>
                         </div>
-                        <p className="text-xs text-gray-500 mb-2 line-clamp-2">{template.description}</p>
+                        <p className="text-xs text-slate-500 mb-2 line-clamp-2">{template.description}</p>
                         <span
                           className="inline-block px-2 py-0.5 rounded text-[10px] font-semibold"
                           style={{
@@ -1558,10 +1558,10 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                       </div>
 
                       {/* Card buttons */}
-                      <div className="flex border-t border-cyan-900/20">
+                      <div className="flex border-t border-violet-900/20">
                         <button
                           onClick={() => openView(template)}
-                          className="flex-1 py-2.5 text-xs font-semibold text-gray-400 hover:text-cyan-400 hover:bg-cyan-500/5 transition-colors flex items-center justify-center gap-1.5 border-r border-cyan-900/20"
+                          className="flex-1 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-violet-400 hover:bg-violet-500/5 transition-colors flex items-center justify-center gap-1.5 border-r border-violet-900/20"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1571,7 +1571,7 @@ const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
                         </button>
                         <button
                           onClick={() => { onUseTemplate(template); onClose(); }}
-                          className="flex-1 py-2.5 text-xs font-bold bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-600 hover:to-emerald-600 text-white transition-all flex items-center justify-center gap-1.5"
+                          className="flex-1 py-2.5 text-xs font-bold bg-gradient-to-r from-violet-500 to-violet-500 hover:from-violet-600 hover:to-violet-600 text-slate-900 dark:text-white transition-all flex items-center justify-center gap-1.5"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />

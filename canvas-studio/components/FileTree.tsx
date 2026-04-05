@@ -34,18 +34,18 @@ interface FileTreeItemProps {
 const getFileIconColor = (language?: string): string => {
   const colors: Record<string, string> = {
     html: 'text-orange-400',
-    css: 'text-blue-400',
+    css: 'text-indigo-400',
     scss: 'text-pink-400',
     javascript: 'text-yellow-400',
-    typescript: 'text-blue-500',
-    json: 'text-green-400',
-    markdown: 'text-gray-400',
-    python: 'text-green-500',
+    typescript: 'text-indigo-500',
+    json: 'text-indigo-400',
+    markdown: 'text-slate-600 dark:text-slate-400',
+    python: 'text-indigo-500',
     java: 'text-red-400',
-    go: 'text-cyan-400',
+    go: 'text-violet-400',
     rust: 'text-orange-500',
   };
-  return colors[language || ''] || 'text-gray-400';
+  return colors[language || ''] || 'text-slate-600 dark:text-slate-400';
 };
 
 const FileTreeItem: React.FC<FileTreeItemProps> = ({
@@ -105,11 +105,11 @@ const FileTreeItem: React.FC<FileTreeItemProps> = ({
         className={`flex items-center gap-2 px-2 py-1.5 cursor-pointer transition-all rounded-md mx-1 ${
           isActive 
             ? darkMode 
-              ? 'bg-cyan-500/20 text-cyan-400' 
-              : 'bg-cyan-100 text-cyan-700'
+              ? 'bg-violet-500/20 text-violet-400' 
+              : 'bg-violet-100 text-violet-700'
             : darkMode
-              ? 'text-gray-400 hover:bg-cyan-900/20 hover:text-gray-200'
-              : 'text-gray-600 hover:bg-gray-100 hover:text-gray-800'
+              ? 'text-slate-600 dark:text-slate-400 hover:bg-violet-900/20 hover:text-slate-800 dark:hover:text-slate-200'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-800'
         }`}
         style={{ paddingLeft: `${depth * 12 + 8}px` }}
         onClick={handleClick}
@@ -144,7 +144,7 @@ const FileTreeItem: React.FC<FileTreeItemProps> = ({
             onBlur={handleRename}
             onKeyDown={(e) => e.key === 'Enter' && handleRename()}
             className={`flex-1 text-xs px-1 py-0.5 rounded outline-none ${
-              darkMode ? 'bg-gray-800 text-white' : 'bg-white text-gray-800'
+              darkMode ? 'bg-slate-800 text-slate-900 dark:text-white' : 'bg-white text-slate-800'
             }`}
             autoFocus
             onClick={(e) => e.stopPropagation()}
@@ -161,7 +161,7 @@ const FileTreeItem: React.FC<FileTreeItemProps> = ({
             {node.type === 'folder' && onFileCreate && (
               <button
                 onClick={handleCreateFile}
-                className={`p-0.5 rounded ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-200'}`}
+                className={`p-0.5 rounded ${darkMode ? 'hover:bg-slate-700' : 'hover:bg-slate-200'}`}
                 title="New File"
               >
                 <FilePlus className="h-3 w-3" />
@@ -170,7 +170,7 @@ const FileTreeItem: React.FC<FileTreeItemProps> = ({
             {onFileRename && (
               <button
                 onClick={(e) => { e.stopPropagation(); setIsRenaming(true); }}
-                className={`p-0.5 rounded ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-200'}`}
+                className={`p-0.5 rounded ${darkMode ? 'hover:bg-slate-700' : 'hover:bg-slate-200'}`}
                 title="Rename"
               >
                 <Edit2 className="h-3 w-3" />
@@ -235,23 +235,23 @@ const FileTree: React.FC<FileTreeProps> = ({
   };
 
   return (
-    <div className={`h-full flex flex-col ${darkMode ? 'bg-[#0a0a0a]' : 'bg-white'}`}>
+    <div className={`h-full flex flex-col ${darkMode ? 'bg-white dark:bg-[#0a0a0a]' : 'bg-white'}`}>
       {/* Header */}
-      <div className={`flex items-center justify-between px-4 py-3 border-b ${darkMode ? 'border-cyan-900/30' : 'border-gray-200'}`}>
-        <span className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+      <div className={`flex items-center justify-between px-4 py-3 border-b ${darkMode ? 'border-violet-900/30' : 'border-slate-200'}`}>
+        <span className={`text-xs font-bold uppercase tracking-wider ${darkMode ? 'text-slate-500' : 'text-slate-600 dark:text-slate-400'}`}>
           Explorer
         </span>
         <div className="flex items-center gap-1">
           <button
             onClick={handleNewFile}
-            className={`p-1.5 rounded transition-all ${darkMode ? 'hover:bg-cyan-900/30 text-gray-500 hover:text-cyan-400' : 'hover:bg-gray-100 text-gray-400 hover:text-cyan-600'}`}
+            className={`p-1.5 rounded transition-all ${darkMode ? 'hover:bg-violet-900/30 text-slate-500 hover:text-violet-400' : 'hover:bg-slate-100 text-slate-600 dark:text-slate-400 hover:text-violet-600'}`}
             title="New File"
           >
             <FilePlus className="h-4 w-4" />
           </button>
           <button
             onClick={handleNewFolder}
-            className={`p-1.5 rounded transition-all ${darkMode ? 'hover:bg-cyan-900/30 text-gray-500 hover:text-cyan-400' : 'hover:bg-gray-100 text-gray-400 hover:text-cyan-600'}`}
+            className={`p-1.5 rounded transition-all ${darkMode ? 'hover:bg-violet-900/30 text-slate-500 hover:text-violet-400' : 'hover:bg-slate-100 text-slate-600 dark:text-slate-400 hover:text-violet-600'}`}
             title="New Folder"
           >
             <FolderPlus className="h-4 w-4" />
@@ -262,7 +262,7 @@ const FileTree: React.FC<FileTreeProps> = ({
       {/* File Tree */}
       <div className="flex-1 overflow-y-auto py-2">
         {files.length === 0 ? (
-          <div className={`text-center py-8 ${darkMode ? 'text-gray-600' : 'text-gray-400'}`}>
+          <div className={`text-center py-8 ${darkMode ? 'text-slate-600' : 'text-slate-600 dark:text-slate-400'}`}>
             <Folder className="h-8 w-8 mx-auto mb-2 opacity-50" />
             <p className="text-xs">No files yet</p>
           </div>
@@ -284,9 +284,9 @@ const FileTree: React.FC<FileTreeProps> = ({
       </div>
 
       {/* Footer with stats */}
-      <div className={`px-4 py-2 border-t ${darkMode ? 'border-cyan-900/30' : 'border-gray-200'}`}>
+      <div className={`px-4 py-2 border-t ${darkMode ? 'border-violet-900/30' : 'border-slate-200'}`}>
         <div className="flex items-center justify-between">
-          <span className={`text-xs ${darkMode ? 'text-gray-600' : 'text-gray-400'}`}>
+          <span className={`text-xs ${darkMode ? 'text-slate-600' : 'text-slate-600 dark:text-slate-400'}`}>
             {editorBridge.getAllFilePaths().length} files
           </span>
           {editorBridge.hasUnsavedChanges() && (

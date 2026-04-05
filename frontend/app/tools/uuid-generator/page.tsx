@@ -198,15 +198,15 @@ export default function UuidGeneratorPage() {
       {/* Header */}
       <header className="bg-gradient-to-r from-brand-600 to-accent-600">
         <div className="container-custom py-6">
-          <Link href="/tools" className="inline-flex items-center text-blue-100 hover:text-white gap-1 mb-3">
+          <Link href="/tools" className="inline-flex items-center text-blue-100 hover:text-slate-900 dark:hover:text-white gap-1 mb-3">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg">
-              <Key className="w-6 h-6 text-white" />
+            <div className="w-12 h-12 rounded-xl bg-slate-300 dark:bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg">
+              <Key className="w-6 h-6 text-slate-900 dark:text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">UUID Generator</h1>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">UUID Generator</h1>
               <p className="text-blue-100">Generate, validate &amp; convert UUIDs (v1, v4, v7)</p>
             </div>
           </div>
@@ -268,7 +268,7 @@ export default function UuidGeneratorPage() {
                 <button onClick={handleRegenerate} className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center gap-1 text-sm">
                   <RefreshCcw className="w-4 h-4" />Regenerate
                 </button>
-                <button onClick={copyAll} className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg shadow-lg shadow-blue-500/25 transition-all flex items-center gap-1 text-sm">
+                <button onClick={copyAll} className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-slate-900 dark:text-white rounded-lg shadow-lg shadow-blue-500/25 transition-all flex items-center gap-1 text-sm">
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   {copied ? 'Copied!' : 'Copy All'}
                 </button>
@@ -306,7 +306,7 @@ export default function UuidGeneratorPage() {
                   <input type="text" value={validateInput} onChange={e => { setValidateInput(e.target.value); setValidationResult(null) }}
                     placeholder="Paste a UUID to validate..."
                     className="flex-1 px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono" />
-                  <button onClick={handleValidate} disabled={!validateInput.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                  <button onClick={handleValidate} disabled={!validateInput.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-slate-900 dark:text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all">
                     Validate
                   </button>
                 </div>

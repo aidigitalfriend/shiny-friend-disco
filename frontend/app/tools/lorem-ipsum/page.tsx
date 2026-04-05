@@ -121,16 +121,16 @@ export default function LoremIpsumPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Type className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Type className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Lorem Ipsum <span className="text-blue-100">Generator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Lorem Ipsum <span className="text-blue-100">Generator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Generate placeholder text in 4 styles with HTML, Markdown & plain text output</p>
           </div>
         </div>
@@ -179,7 +179,7 @@ export default function LoremIpsumPage() {
                   <span className="text-sm text-gray-700">Start with &quot;Lorem ipsum...&quot;</span>
                 </label>
               </div>
-              <button onClick={generate} className="px-6 py-2.5 bg-gradient-to-r from-brand-600 to-accent-600 hover:opacity-90 text-white rounded-lg transition-all font-semibold flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25">
+              <button onClick={generate} className="px-6 py-2.5 bg-gradient-to-r from-brand-600 to-accent-600 hover:opacity-90 text-slate-900 dark:text-white rounded-lg transition-all font-semibold flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25">
                 <RefreshCw className="w-4 h-4" />Generate
               </button>
             </div>

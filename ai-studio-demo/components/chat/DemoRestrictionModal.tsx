@@ -20,11 +20,11 @@ export default function DemoRestrictionModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm">
       <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 border border-gray-700 shadow-2xl relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"
+          className="absolute top-4 right-4 text-gray-400 hover:text-slate-900 dark:hover:text-white transition-colors"
           title="Close"
           aria-label="Close modal"
         >
@@ -38,7 +38,7 @@ export default function DemoRestrictionModal({
             </div>
           )}
 
-          <h2 className="text-2xl font-bold text-white mb-3">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
             🚫 {feature}
           </h2>
 
@@ -70,7 +70,7 @@ export default function DemoRestrictionModal({
               href="https://www.onelastai.co"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center"
+              className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-slate-900 dark:text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center"
             >
               Sign Up Free 🚀
             </a>

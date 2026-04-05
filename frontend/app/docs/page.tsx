@@ -119,10 +119,10 @@ export default function Docs() {
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <BookOpen className="w-10 h-10 text-white" />
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <BookOpen className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">Documentation</h1>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Documentation</h1>
             </div>
             <p className="text-xl text-blue-100 max-w-3xl mx-auto">
               Everything you need to build amazing AI experiences — agents, app builders, 389 tools, and 13 experiments
@@ -146,7 +146,7 @@ export default function Docs() {
                 transition={{ delay: 0.2 + i * 0.1 }}
                 className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
               >
-                <div className={`text-2xl font-bold text-white`}>{stat.value}</div>
+                <div className={`text-2xl font-bold text-slate-900 dark:text-white`}>{stat.value}</div>
                 <div className="text-xs text-blue-100">{stat.label}</div>
               </motion.div>
             ))}
@@ -166,7 +166,7 @@ export default function Docs() {
               transition={{ duration: 0.5, delay: index * 0.05 }}
             >
               <Link href={section.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300 block h-full">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform text-white`}>
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform text-slate-900 dark:text-white`}>
                   {section.icon}
                 </div>
                 <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
@@ -197,21 +197,21 @@ export default function Docs() {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="text-center p-4 bg-brand-50 rounded-xl">
-                <div className="w-12 h-12 bg-brand-600 rounded-full flex items-center justify-center mx-auto mb-3 text-white font-bold">
+                <div className="w-12 h-12 bg-brand-600 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-900 dark:text-white font-bold">
                   1
                 </div>
                 <h3 className="font-bold text-neural-800 mb-2">Choose a Feature</h3>
                 <p className="text-sm text-neural-600">Pick from agents, canvas builder, studio, or tools</p>
               </div>
               <div className="text-center p-4 bg-accent-50 rounded-xl">
-                <div className="w-12 h-12 bg-accent-600 rounded-full flex items-center justify-center mx-auto mb-3 text-white font-bold">
+                <div className="w-12 h-12 bg-accent-600 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-900 dark:text-white font-bold">
                   2
                 </div>
                 <h3 className="font-bold text-neural-800 mb-2">Configure</h3>
                 <p className="text-sm text-neural-600">Customize settings, choose AI models, or select templates</p>
               </div>
               <div className="text-center p-4 bg-green-50 rounded-xl">
-                <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-3 text-white font-bold">
+                <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-900 dark:text-white font-bold">
                   3
                 </div>
                 <h3 className="font-bold text-neural-800 mb-2">Build & Deploy</h3>
@@ -290,7 +290,7 @@ export default function Docs() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Ready to Build?</h2>
             <p className="text-lg opacity-90 mb-8">
               Start creating powerful AI experiences with our comprehensive documentation.

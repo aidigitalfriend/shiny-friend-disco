@@ -376,7 +376,7 @@ function DashboardContent() {
     <ProtectedRoute>
       <div className="min-h-screen bg-gray-50">
         {/* Hero Section */}
-        <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white overflow-hidden">
+        <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
           {/* Decorative Pattern */}
           <div className="absolute inset-0 opacity-10">
             <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -389,17 +389,17 @@ function DashboardContent() {
             </svg>
           </div>
           <div className="container-custom text-center relative z-10">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
               <Activity className="w-10 h-10" />
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
               Your Dashboard
             </h1>
-            <p className="text-xl text-white/90 max-w-2xl mx-auto mb-4">
+            <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-4">
               Monitor your AI agents, track usage, and manage your subscription in real-time.
             </p>
             {lastUpdated && (
-              <p className="text-sm text-white/70">
+              <p className="text-sm text-slate-900 dark:text-white/70">
                 Last updated {lastUpdated.toLocaleTimeString()}
               </p>
             )}
@@ -440,7 +440,7 @@ function DashboardContent() {
                     </p>
                     <Link
                       href={subscriptionSuccess.slug === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${subscriptionSuccess.slug}`}
-                      className="inline-flex items-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                      className="inline-flex items-center bg-green-600 text-slate-900 dark:text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
                     >
                       Start Chatting <ArrowRight className="w-4 h-4 ml-2" />
                     </Link>
@@ -471,28 +471,28 @@ function DashboardContent() {
                 href="/dashboard/apps"
                 className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all group relative overflow-hidden"
               >
-                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="absolute inset-0 bg-slate-200 dark:bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <div className="relative z-10">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <div className="w-10 h-10 rounded-lg bg-slate-300 dark:bg-white/20 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
                         </svg>
                       </div>
-                      <p className="text-sm text-white/80">AI App Hosting</p>
+                      <p className="text-sm text-slate-900 dark:text-white/80">AI App Hosting</p>
                     </div>
-                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-white/20 text-white uppercase">
+                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-slate-300 dark:bg-white/20 text-slate-900 dark:text-white uppercase">
                       New
                     </span>
                   </div>
-                  <p className="text-2xl font-bold text-white mb-2">
+                  <p className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
                     Build & Deploy
                   </p>
-                  <p className="text-sm text-white/80 mb-4">
+                  <p className="text-sm text-slate-900 dark:text-white/80 mb-4">
                     Create AI-powered apps and launch them instantly with free hosting on onelastai.co
                   </p>
-                  <div className="flex items-center gap-2 text-white font-semibold text-sm group-hover:gap-3 transition-all">
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm group-hover:gap-3 transition-all">
                     Open AI Builder
                     <ArrowRight className="w-4 h-4" />
                   </div>
@@ -504,26 +504,26 @@ function DashboardContent() {
                 href="/dashboard/canvas-app"
                 className="bg-gradient-to-br from-cyan-600 via-teal-600 to-emerald-500 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all group relative overflow-hidden"
               >
-                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="absolute inset-0 bg-slate-200 dark:bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <div className="relative z-10">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-lg bg-slate-300 dark:bg-white/20 flex items-center justify-center">
                         <span className="text-xl">🎨</span>
                       </div>
-                      <p className="text-sm text-white/80">Canvas App</p>
+                      <p className="text-sm text-slate-900 dark:text-white/80">Canvas App</p>
                     </div>
-                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-white/20 text-white uppercase">
+                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-slate-300 dark:bg-white/20 text-slate-900 dark:text-white uppercase">
                       New
                     </span>
                   </div>
-                  <p className="text-2xl font-bold text-white mb-2">
+                  <p className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
                     Canvas Build
                   </p>
-                  <p className="text-sm text-white/80 mb-4">
+                  <p className="text-sm text-slate-900 dark:text-white/80 mb-4">
                     AI-powered code generation with live preview — build, edit, and deploy instantly.
                   </p>
-                  <div className="flex items-center gap-2 text-white font-semibold text-sm group-hover:gap-3 transition-all">
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm group-hover:gap-3 transition-all">
                     View Dashboard
                     <ArrowRight className="w-4 h-4" />
                   </div>
@@ -700,7 +700,7 @@ function DashboardContent() {
                               }}
                             >
                               {/* Tooltip */}
-                              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-neural-900 text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-10">
+                              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-neural-900 text-slate-900 dark:text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-10">
                                 <p className="font-semibold">
                                   {day.conversations} conversations
                                 </p>
@@ -997,7 +997,7 @@ function DashboardContent() {
                 className="group relative bg-white rounded-2xl p-8 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300"
               >
                 {section.badge && (
-                  <div className="absolute top-4 right-4 bg-brand-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                  <div className="absolute top-4 right-4 bg-brand-500 text-slate-900 dark:text-white text-xs font-bold px-3 py-1 rounded-full">
                     {section.badge}
                   </div>
                 )}
@@ -1127,7 +1127,7 @@ export default function Dashboard() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-neural-900 flex items-center justify-center">
-          <div className="text-white">Loading...</div>
+          <div className="text-slate-900 dark:text-white">Loading...</div>
         </div>
       }
     >

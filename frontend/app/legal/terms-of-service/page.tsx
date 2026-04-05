@@ -16,7 +16,7 @@ interface ArticlePopupProps {
 
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
+    <div className="fixed inset-0 bg-slate-400 dark:bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
       <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] shadow-2xl border border-neural-200 flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-neural-200 bg-neural-50">
@@ -45,7 +45,7 @@ function ArticlePopup({ article, onClose }: ArticlePopupProps) {
         <div className="p-4 border-t border-neural-200 bg-neural-50">
           <button
             onClick={onClose}
-            className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+            className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-slate-900 dark:text-white font-medium rounded-lg transition-colors"
           >
             Close
           </button>
@@ -129,7 +129,7 @@ Many services allow users to opt out of arbitration within a specified period (t
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Terms of Service</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -1030,12 +1030,12 @@ Many services allow users to opt out of arbitration within a specified period (t
 
           {/* Contact */}
           <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-white">
+            <h2 className="text-3xl font-bold mb-6 text-slate-900 dark:text-white">
               10. Contact Information
             </h2>
             <div className="space-y-3 text-blue-100">
               <p>
-                <strong className="text-white">
+                <strong className="text-slate-900 dark:text-white">
                   One Last AI Legal Department
                 </strong>
               </p>
@@ -1043,7 +1043,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Legal:{' '}
                 <a
                   href="mailto:legal@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   legal@onelastai.co
                 </a>
@@ -1052,7 +1052,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Privacy:{' '}
                 <a
                   href="mailto:privacy@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   privacy@onelastai.co
                 </a>
@@ -1061,7 +1061,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Data Protection Officer:{' '}
                 <a
                   href="mailto:dpo@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   dpo@onelastai.co
                 </a>
@@ -1070,7 +1070,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Support:{' '}
                 <a
                   href="mailto:support@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   support@onelastai.co
                 </a>
@@ -1079,7 +1079,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 DMCA:{' '}
                 <a
                   href="mailto:dmca@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   dmca@onelastai.co
                 </a>
@@ -1088,14 +1088,14 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Websites:{' '}
                 <a
                   href="https://onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   onelastai.co
                 </a>
                 {' '}•{' '}
                 <a
                   href="https://maula.dev"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
                 >
                   maula.dev
                 </a>
@@ -1103,16 +1103,16 @@ Many services allow users to opt out of arbitration within a specified period (t
 
               <div className="mt-6 pt-6 border-t border-white/20 space-y-3">
                 <p className="text-sm text-blue-100">
-                  <strong className="text-white">Thailand PDPA:</strong>{' '}
-                  <a href="mailto:pdpa-th@onelastai.co" className="text-white underline">pdpa-th@onelastai.co</a>
+                  <strong className="text-slate-900 dark:text-white">Thailand PDPA:</strong>{' '}
+                  <a href="mailto:pdpa-th@onelastai.co" className="text-slate-900 dark:text-white underline">pdpa-th@onelastai.co</a>
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-white">Singapore PDPA:</strong>{' '}
-                  <a href="mailto:pdpa-sg@onelastai.co" className="text-white underline">pdpa-sg@onelastai.co</a>
+                  <strong className="text-slate-900 dark:text-white">Singapore PDPA:</strong>{' '}
+                  <a href="mailto:pdpa-sg@onelastai.co" className="text-slate-900 dark:text-white underline">pdpa-sg@onelastai.co</a>
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-white">UAE PDPL:</strong>{' '}
-                  <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>
+                  <strong className="text-slate-900 dark:text-white">UAE PDPL:</strong>{' '}
+                  <a href="mailto:pdpl-uae@onelastai.co" className="text-slate-900 dark:text-white underline">pdpl-uae@onelastai.co</a>
                 </p>
               </div>
             </div>

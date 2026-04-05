@@ -6,9 +6,9 @@ export default function NotFound() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Hero Banner */}
-      <section className="bg-gradient-to-r from-brand-600 to-accent-600 text-white py-10 md:py-14">
+      <section className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white py-10 md:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white/20 mb-3">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-slate-300 dark:bg-white/20 mb-3">
             <span className="text-3xl">🔍</span>
           </div>
           <div className="text-5xl md:text-6xl font-extrabold tracking-tight mb-2 font-mono opacity-90">
@@ -43,7 +43,7 @@ export default function NotFound() {
             <div className="flex flex-col gap-2.5 mt-5">
               <Link
                 href="/"
-                className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center text-white bg-gradient-to-r from-brand-600 to-accent-500 hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md transition-all duration-200"
+                className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center text-slate-900 dark:text-white bg-gradient-to-r from-brand-600 to-accent-500 hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md transition-all duration-200"
               >
                 Back to Home
               </Link>

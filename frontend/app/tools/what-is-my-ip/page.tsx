@@ -83,10 +83,10 @@ export default function WhatIsMyIpPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Globe className="w-10 h-10 text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">What Is <span className="text-blue-100">My IP</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Globe className="w-10 h-10 text-slate-900 dark:text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">What Is <span className="text-blue-100">My IP</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Your public IP address, location, ISP, and browser details</p>
           </div>
         </div>
@@ -112,7 +112,7 @@ export default function WhatIsMyIpPage() {
                 <p className="text-4xl md:text-5xl font-bold text-gray-900 font-mono mb-2">{ipInfo.ip}</p>
                 <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium mb-4 ${ipVersion === 'IPv6' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>{ipVersion}</span>
                 <div className="flex items-center justify-center gap-3">
-                  <button onClick={() => copy(ipInfo.ip, 'ip')} className="px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors inline-flex items-center gap-2">
+                  <button onClick={() => copy(ipInfo.ip, 'ip')} className="px-5 py-2 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg transition-colors inline-flex items-center gap-2">
                     {copied === 'ip' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied === 'ip' ? 'Copied!' : 'Copy IP'}
                   </button>
                   <button onClick={copyAll} className="px-5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors inline-flex items-center gap-2">

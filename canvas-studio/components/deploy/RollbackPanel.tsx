@@ -58,12 +58,12 @@ const RollbackPanel: React.FC<RollbackPanelProps> = ({
   };
 
   return (
-    <div className={`flex flex-col bg-[#0a0a0c] rounded-xl border border-white/[0.06] overflow-hidden ${className}`}>
+    <div className={`flex flex-col bg-[#0a0a0c] rounded-xl border border-slate-200 dark:border-white/[0.06] overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="px-4 py-3 bg-[#111113] border-b border-white/[0.06] flex items-center gap-2">
+      <div className="px-4 py-3 bg-[#111113] border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-2">
         <RotateCcw className="w-4 h-4 text-violet-400" />
-        <h3 className="text-sm text-gray-200 font-medium">Deployment History</h3>
-        <span className="text-[10px] text-gray-600">({versions.length} versions)</span>
+        <h3 className="text-sm text-slate-800 dark:text-slate-200 font-medium">Deployment History</h3>
+        <span className="text-[10px] text-slate-600">({versions.length} versions)</span>
       </div>
 
       {/* Version list */}
@@ -83,7 +83,7 @@ const RollbackPanel: React.FC<RollbackPanelProps> = ({
               <div
                 className={`px-4 py-3 cursor-pointer group transition-colors ${
                   version.isCurrent
-                    ? 'bg-emerald-500/[0.03] border-l-2 border-l-emerald-500'
+                    ? 'bg-violet-500/[0.03] border-l-2 border-l-emerald-500'
                     : 'hover:bg-white/[0.02]'
                 }`}
                 onClick={() => setExpandedId(isExpanded ? null : version.id)}
@@ -93,20 +93,20 @@ const RollbackPanel: React.FC<RollbackPanelProps> = ({
                   <div
                     className={`w-2 h-2 rounded-full shrink-0 ${
                       version.isCurrent
-                        ? 'bg-emerald-400 ring-2 ring-emerald-400/20'
+                        ? 'bg-violet-400 ring-2 ring-violet-400/20'
                         : version.status === 'failed'
                           ? 'bg-red-400'
-                          : 'bg-gray-600'
+                          : 'bg-slate-600'
                     }`}
                   />
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-200 font-mono font-medium">
+                      <span className="text-xs text-slate-800 dark:text-slate-200 font-mono font-medium">
                         v{version.version}
                       </span>
                       {version.isCurrent && (
-                        <span className="px-1.5 py-0 rounded text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <span className="px-1.5 py-0 rounded text-[9px] font-semibold bg-violet-500/10 text-violet-400 border border-violet-500/20">
                           LIVE
                         </span>
                       )}
@@ -118,12 +118,12 @@ const RollbackPanel: React.FC<RollbackPanelProps> = ({
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
                       {version.commitHash && (
-                        <span className="text-[10px] text-gray-600 font-mono flex items-center gap-0.5">
+                        <span className="text-[10px] text-slate-600 font-mono flex items-center gap-0.5">
                           <GitCommit className="w-2.5 h-2.5" />
                           {version.commitHash.slice(0, 7)}
                         </span>
                       )}
-                      <span className="text-[10px] text-gray-600 flex items-center gap-0.5">
+                      <span className="text-[10px] text-slate-600 flex items-center gap-0.5">
                         <Clock className="w-2.5 h-2.5" />
                         {version.deployedAt}
                       </span>
@@ -155,7 +155,7 @@ const RollbackPanel: React.FC<RollbackPanelProps> = ({
                               e.stopPropagation();
                               setConfirmingId(null);
                             }}
-                            className="p-0.5 text-gray-500 hover:text-gray-300"
+                            className="p-0.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                           >
                             <X className="w-3 h-3" />
                           </button>
@@ -166,7 +166,7 @@ const RollbackPanel: React.FC<RollbackPanelProps> = ({
                             e.stopPropagation();
                             setConfirmingId(version.id);
                           }}
-                          className="px-2 py-0.5 rounded text-[10px] text-gray-500 hover:text-violet-400 hover:bg-violet-500/10 transition-colors flex items-center gap-1"
+                          className="px-2 py-0.5 rounded text-[10px] text-slate-500 hover:text-violet-400 hover:bg-violet-500/10 transition-colors flex items-center gap-1"
                         >
                           <RotateCcw className="w-3 h-3" />
                           Rollback
@@ -176,9 +176,9 @@ const RollbackPanel: React.FC<RollbackPanelProps> = ({
                   )}
 
                   {isExpanded ? (
-                    <ChevronDown className="w-3 h-3 text-gray-600" />
+                    <ChevronDown className="w-3 h-3 text-slate-600" />
                   ) : (
-                    <ChevronRight className="w-3 h-3 text-gray-600" />
+                    <ChevronRight className="w-3 h-3 text-slate-600" />
                   )}
                 </div>
               </div>
@@ -192,13 +192,13 @@ const RollbackPanel: React.FC<RollbackPanelProps> = ({
                     exit={{ height: 0, opacity: 0 }}
                     className="overflow-hidden"
                   >
-                    <div className="mx-4 mb-3 p-3 bg-white/[0.02] rounded-lg border border-white/[0.06] space-y-2">
+                    <div className="mx-4 mb-3 p-3 bg-slate-50 dark:bg-white/[0.02] rounded-lg border border-slate-200 dark:border-white/[0.06] space-y-2">
                       {version.commitMessage && (
                         <div>
-                          <span className="text-[10px] text-gray-500 uppercase tracking-wider">
+                          <span className="text-[10px] text-slate-500 uppercase tracking-wider">
                             Commit
                           </span>
-                          <p className="text-[11px] text-gray-400 mt-0.5">
+                          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                             {version.commitMessage}
                           </p>
                         </div>
@@ -206,13 +206,13 @@ const RollbackPanel: React.FC<RollbackPanelProps> = ({
 
                       <div className="grid grid-cols-2 gap-2 text-[11px]">
                         <div>
-                          <span className="text-gray-600">Deployed by:</span>{' '}
-                          <span className="text-gray-400">{version.deployedBy}</span>
+                          <span className="text-slate-600">Deployed by:</span>{' '}
+                          <span className="text-slate-600 dark:text-slate-400">{version.deployedBy}</span>
                         </div>
                         {version.size && (
                           <div>
-                            <span className="text-gray-600">Size:</span>{' '}
-                            <span className="text-gray-400">{version.size}</span>
+                            <span className="text-slate-600">Size:</span>{' '}
+                            <span className="text-slate-600 dark:text-slate-400">{version.size}</span>
                           </div>
                         )}
                       </div>

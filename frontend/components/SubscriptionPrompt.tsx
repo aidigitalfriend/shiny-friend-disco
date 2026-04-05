@@ -19,11 +19,11 @@ export default function SubscriptionPrompt({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-slate-400 dark:bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="card-dark max-w-lg w-full p-8 relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-neutral-400 hover:text-white"
+          className="absolute top-4 right-4 text-neutral-400 hover:text-slate-900 dark:hover:text-white"
         >
           ✕
         </button>
@@ -55,7 +55,7 @@ export default function SubscriptionPrompt({
                 <span className="font-bold text-lg text-brand-400">$5</span>
                 <span className="text-neutral-400 ml-2">per week</span>
               </div>
-              <span className="text-sm bg-brand-500 text-white px-2 py-1 rounded">
+              <span className="text-sm bg-brand-500 text-slate-900 dark:text-white px-2 py-1 rounded">
                 Popular
               </span>
             </div>

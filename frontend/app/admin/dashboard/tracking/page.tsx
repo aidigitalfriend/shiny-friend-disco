@@ -292,7 +292,7 @@ export default function TrackingAdminPage() {
       <div className="flex-shrink-0 px-6 py-4 border-b border-gray-800 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <MapPin className="w-5 h-5 text-cyan-400" />
-          <h1 className="text-lg font-bold tracking-tight text-white">SecureTrace — Device Tracker</h1>
+          <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">SecureTrace — Device Tracker</h1>
           <span className="text-xs text-gray-500 font-mono">{devices.length} devices</span>
         </div>
         <div className="flex items-center gap-4 text-xs font-mono">
@@ -311,7 +311,7 @@ export default function TrackingAdminPage() {
             className={`px-2 py-1.5 rounded text-xs transition-colors ${
               autoRefresh
                 ? 'bg-green-500/10 text-green-400 border border-green-500/20'
-                : 'bg-white/[0.03] text-gray-400 border border-white/[0.06]'
+                : 'bg-slate-100 dark:bg-white/[0.03] text-gray-400 border border-slate-200 dark:border-white/[0.06]'
             }`}
           >
             {autoRefresh ? '● Live (30s)' : '○ Paused'}
@@ -356,7 +356,7 @@ export default function TrackingAdminPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className={`w-2 h-2 flex-shrink-0 rounded-full ${statusDot(device)}`}></span>
-                      <span className="text-sm font-medium text-white truncate">
+                      <span className="text-sm font-medium text-slate-900 dark:text-white truncate">
                         {device.deviceName || device.deviceModel || `Device ${device.id.slice(0, 8)}`}
                       </span>
                     </div>
@@ -407,16 +407,16 @@ export default function TrackingAdminPage() {
 
           {/* Stats overlay top-right */}
           <div className="absolute top-3 right-3 flex gap-2">
-            <div className="px-3 py-2 bg-black/70 backdrop-blur border border-gray-700 rounded text-xs font-mono">
+            <div className="px-3 py-2 bg-slate-500 dark:bg-black/70 backdrop-blur border border-gray-700 rounded text-xs font-mono">
               <div className="text-gray-400">Total</div>
-              <div className="text-white font-bold text-lg leading-none">{devices.length}</div>
+              <div className="text-slate-900 dark:text-white font-bold text-lg leading-none">{devices.length}</div>
             </div>
-            <div className="px-3 py-2 bg-black/70 backdrop-blur border border-green-800 rounded text-xs font-mono">
+            <div className="px-3 py-2 bg-slate-500 dark:bg-black/70 backdrop-blur border border-green-800 rounded text-xs font-mono">
               <div className="text-gray-400">Online</div>
               <div className="text-green-400 font-bold text-lg leading-none">{activeCount}</div>
             </div>
             {lostCount > 0 && (
-              <div className="px-3 py-2 bg-black/70 backdrop-blur border border-red-800 rounded text-xs font-mono animate-pulse">
+              <div className="px-3 py-2 bg-slate-500 dark:bg-black/70 backdrop-blur border border-red-800 rounded text-xs font-mono animate-pulse">
                 <div className="text-gray-400">Lost</div>
                 <div className="text-red-400 font-bold text-lg leading-none">{lostCount}</div>
               </div>

@@ -36,8 +36,8 @@ class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-8">
-          <div className="max-w-lg w-full bg-[#111] border border-red-500/30 rounded-2xl p-8 shadow-[0_0_40px_rgba(239,68,68,0.1)]">
+        <div className="min-h-screen bg-white dark:bg-[#0a0a0a] flex items-center justify-center p-8">
+          <div className="max-w-lg w-full bg-white dark:bg-[#111] border border-red-500/30 rounded-2xl p-8 shadow-[0_0_40px_rgba(239,68,68,0.1)]">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -45,12 +45,12 @@ class ErrorBoundary extends Component<Props, State> {
                 </svg>
               </div>
               <div>
-                <h2 className="text-lg font-bold text-white uppercase tracking-widest">System Error</h2>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white uppercase tracking-widest">System Error</h2>
                 <p className="text-xs text-gray-500">Canvas Studio encountered an unexpected error</p>
               </div>
             </div>
 
-            <div className="bg-black/50 border border-slate-200 dark:border-slate-800 rounded-lg p-4 mb-6">
+            <div className="bg-slate-400 dark:bg-black/50 border border-slate-200 dark:border-slate-800 rounded-lg p-4 mb-6">
               <p className="text-sm text-red-400 font-mono break-all">
                 {this.state.error?.message || 'Unknown error'}
               </p>
@@ -69,13 +69,13 @@ class ErrorBoundary extends Component<Props, State> {
             <div className="flex gap-3">
               <button
                 onClick={this.handleReload}
-                className="flex-1 py-3 bg-gradient-to-r from-cyan-600 to-emerald-600 text-white text-sm font-bold rounded-lg hover:from-cyan-500 hover:to-emerald-500 transition-all uppercase tracking-wider"
+                className="flex-1 py-3 bg-gradient-to-r from-cyan-600 to-emerald-600 text-slate-900 dark:text-white text-sm font-bold rounded-lg hover:from-cyan-500 hover:to-emerald-500 transition-all uppercase tracking-wider"
               >
                 Reload App
               </button>
               <button
                 onClick={this.handleDismiss}
-                className="flex-1 py-3 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-sm font-bold rounded-lg hover:bg-slate-200 dark:bg-slate-700 hover:text-white transition-all uppercase tracking-wider"
+                className="flex-1 py-3 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-sm font-bold rounded-lg hover:bg-slate-200 dark:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-all uppercase tracking-wider"
               >
                 Try Again
               </button>

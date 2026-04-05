@@ -77,7 +77,7 @@ export default function AnalyticsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Real-Time Analytics
@@ -95,7 +95,7 @@ export default function AnalyticsPage() {
             </Link>
             <Link
               href="/status/api-status"
-              className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-white text-white hover:bg-white/10 font-semibold rounded-lg transition-all w-full sm:w-auto"
+              className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 font-semibold rounded-lg transition-all w-full sm:w-auto"
             >
               <Zap className="w-5 h-5" />
               API Status
@@ -110,7 +110,7 @@ export default function AnalyticsPage() {
                 className={`px-4 py-2 rounded-lg font-semibold transition-all ${
                   timeRange === range
                     ? 'bg-white text-brand-600 shadow-md'
-                    : 'bg-white/20 text-white hover:bg-white/30'
+                    : 'bg-slate-300 dark:bg-white/20 text-slate-900 dark:text-white hover:bg-white/30'
                 }`}
               >
                 {range === '24h' ? 'Last 24 Hours' : range === '7d' ? 'Last 7 Days' : 'Last 30 Days'}
@@ -169,7 +169,7 @@ export default function AnalyticsPage() {
                       className="w-full bg-gradient-to-t from-brand-600 to-brand-400 rounded-t-lg transition-all hover:opacity-80 cursor-pointer"
                       style={{ height: `${height * 3}px` }}
                     />
-                    <div className="absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 bg-neural-900 text-white px-3 py-2 rounded-lg text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-lg z-10">
+                    <div className="absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 bg-neural-900 text-slate-900 dark:text-white px-3 py-2 rounded-lg text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-lg z-10">
                       <div className="font-bold mb-1">{hour.hour}</div>
                       <div>{hour.requests.toLocaleString()} requests</div>
                       <div className="text-brand-300">{hour.users} users</div>

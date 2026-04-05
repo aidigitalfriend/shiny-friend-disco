@@ -290,10 +290,10 @@ function UsageMeter({
     <div className="bg-white rounded-xl border border-slate-200 p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Icon className="h-4 w-4 text-slate-400" />
+          <Icon className="h-4 w-4 text-slate-600 dark:text-slate-400" />
           <span className="text-sm font-medium text-slate-700">{label}</span>
         </div>
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-600 dark:text-slate-400">
           {percent >= 90 && (
             <AlertCircle className="inline h-3 w-3 text-red-500 mr-1" />
           )}
@@ -451,18 +451,18 @@ export default function AppsDashboardPage() {
           </div>
         )}
         {/* Hero */}
-        <section className="bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-700 text-white">
+        <section className="bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-700 text-slate-900 dark:text-white">
           <div className="max-w-6xl mx-auto px-6 py-12">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div>
-                <div className="flex items-center gap-3 text-sm text-white/80 mb-3">
+                <div className="flex items-center gap-3 text-sm text-slate-900 dark:text-white/80 mb-3">
                   <BadgeCheck className="h-4 w-4" />
                   <span>GenCraft — AI App Builder &amp; Hosting</span>
                 </div>
                 <h1 className="text-3xl md:text-4xl font-semibold leading-tight">
                   App Hosting Dashboard
                 </h1>
-                <p className="text-white/80 mt-2 max-w-lg">
+                <p className="text-slate-900 dark:text-white/80 mt-2 max-w-lg">
                   Build, deploy, and manage your apps. Monitor usage
                   and hosting — all in one place.
                 </p>
@@ -478,7 +478,7 @@ export default function AppsDashboardPage() {
                 <button
                   onClick={handleRefresh}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/10 border border-white/30 text-white font-medium rounded-xl hover:bg-white/20 disabled:opacity-50 transition text-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-200 dark:bg-white/10 border border-white/30 text-slate-900 dark:text-white font-medium rounded-xl hover:bg-white/20 disabled:opacity-50 transition text-sm"
                 >
                   <RefreshCw
                     className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`}
@@ -520,7 +520,7 @@ export default function AppsDashboardPage() {
             </div>
           ) : !dashboard ? (
             <div className="text-center py-24">
-              <AlertCircle className="h-12 w-12 text-slate-300 mx-auto mb-4" />
+              <AlertCircle className="h-12 w-12 text-slate-700 dark:text-slate-300 mx-auto mb-4" />
               <p className="text-slate-500">
                 Failed to load dashboard data. Please try again.
               </p>
@@ -566,7 +566,7 @@ export default function AppsDashboardPage() {
                             return (
                               <Link
                                 href="/overview/pricing"
-                                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition"
+                                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-900 dark:text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition"
                               >
                                 <ArrowUpRight className="h-4 w-4" />
                                 Get a Plan
@@ -592,48 +592,48 @@ export default function AppsDashboardPage() {
                   {/* Stats Row */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="bg-white rounded-xl border border-slate-200 p-5">
-                      <div className="flex items-center gap-2 text-slate-400 mb-2">
+                      <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 mb-2">
                         <Layers className="h-4 w-4" />
                         <span className="text-xs font-medium">Total Apps</span>
                       </div>
                       <p className="text-2xl font-bold text-slate-900">
                         {dashboard.projectStats.total}
                       </p>
-                      <p className="text-xs text-slate-400 mt-1">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                         {dashboard.projectStats.deployed} deployed
                       </p>
                     </div>
                     <div className="bg-white rounded-xl border border-slate-200 p-5">
-                      <div className="flex items-center gap-2 text-slate-400 mb-2">
+                      <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 mb-2">
                         <Globe className="h-4 w-4" />
                         <span className="text-xs font-medium">Live Sites</span>
                       </div>
                       <p className="text-2xl font-bold text-emerald-600">
                         {dashboard.deployments.live}
                       </p>
-                      <p className="text-xs text-slate-400 mt-1">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                         of {dashboard.deployments.total} deployments
                       </p>
                     </div>
                     <div className="bg-white rounded-xl border border-slate-200 p-5">
-                      <div className="flex items-center gap-2 text-slate-400 mb-2">
+                      <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 mb-2">
                         <Activity className="h-4 w-4" />
                         <span className="text-xs font-medium">Requests</span>
                       </div>
                       <p className="text-2xl font-bold text-slate-900">
                         {formatNumber(dashboard.deployments.totalRequests)}
                       </p>
-                      <p className="text-xs text-slate-400 mt-1">all-time</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">all-time</p>
                     </div>
                     <div className="bg-white rounded-xl border border-slate-200 p-5">
-                      <div className="flex items-center gap-2 text-slate-400 mb-2">
+                      <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 mb-2">
                         <CreditCard className="h-4 w-4" />
                         <span className="text-xs font-medium">Total Spent</span>
                       </div>
                       <p className="text-2xl font-bold text-slate-900">
                         ${dashboard.billing.totalSpent.toFixed(2)}
                       </p>
-                      <p className="text-xs text-slate-400 mt-1">lifetime</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">lifetime</p>
                     </div>
                   </div>
 
@@ -682,7 +682,7 @@ export default function AppsDashboardPage() {
                         color="brand"
                       />
                     </div>
-                    <p className="text-xs text-slate-400 mt-3">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-3">
                       Usage period:{' '}
                       {new Date(
                         dashboard.usage.currentPeriod.start
@@ -722,7 +722,7 @@ export default function AppsDashboardPage() {
                                   {dep.subdomain}.apps.onelastai.co
                                 </span>
                               </div>
-                              <div className="flex items-center gap-4 text-xs text-slate-400 flex-shrink-0">
+                              <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-slate-400 flex-shrink-0">
                                 <span>
                                   {formatNumber(dep.requestCount)} reqs
                                 </span>
@@ -810,7 +810,7 @@ export default function AppsDashboardPage() {
                         {dashboard.projectStats.total !== 1 ? 's' : ''}
                         {dashboard.projectStats.deployed > 0 &&
                           ` · ${dashboard.projectStats.deployed} deployed`}
-                        <span className="text-slate-400 ml-2">
+                        <span className="text-slate-600 dark:text-slate-400 ml-2">
                           ({dashboard.usage.apps.used}/
                           {dashboard.usage.apps.limit} app slots used)
                         </span>
@@ -818,7 +818,7 @@ export default function AppsDashboardPage() {
                     </div>
                     <Link
                       href="https://studio.onelastai.co/"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 text-white font-semibold rounded-xl hover:bg-brand-700 transition text-sm"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-brand-700 transition text-sm"
                     >
                       <Sparkles className="h-4 w-4" />
                       New Project
@@ -827,17 +827,17 @@ export default function AppsDashboardPage() {
 
                   {dashboard.projects.length === 0 ? (
                     <div className="text-center py-16 border border-dashed border-slate-200 rounded-xl bg-white">
-                      <Code2 className="h-14 w-14 text-slate-300 mx-auto mb-4" />
+                      <Code2 className="h-14 w-14 text-slate-700 dark:text-slate-300 mx-auto mb-4" />
                       <h3 className="text-lg font-semibold text-slate-600">
                         No projects yet
                       </h3>
-                      <p className="text-slate-400 mt-2 mb-6 max-w-md mx-auto">
+                      <p className="text-slate-600 dark:text-slate-400 mt-2 mb-6 max-w-md mx-auto">
                         Open the AI canvas builder, describe your app, and the
                         agent will create, edit, and deploy it.
                       </p>
                       <Link
                         href="https://studio.onelastai.co/"
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 text-white font-semibold rounded-xl hover:bg-brand-700 transition"
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-brand-700 transition"
                       >
                         <Sparkles className="h-4 w-4" />
                         Create with AI
@@ -874,7 +874,7 @@ export default function AppsDashboardPage() {
                                     )}
                                     {cfg.label}
                                   </span>
-                                  <span className="text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
+                                  <span className="text-xs text-slate-600 dark:text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
                                     {frameworkLabels[project.framework] ||
                                       project.framework}
                                   </span>

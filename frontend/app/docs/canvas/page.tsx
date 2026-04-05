@@ -98,14 +98,14 @@ export default function CanvasDocsPage() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <Link href="/docs" className="inline-flex items-center gap-2 text-purple-200 hover:text-white mb-6 transition-colors">
+            <Link href="/docs" className="inline-flex items-center gap-2 text-purple-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Docs
             </Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <Palette className="w-10 h-10 text-white" />
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <Palette className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">Canvas Builder</h1>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Canvas Builder</h1>
             </div>
             <p className="text-xl text-purple-100 max-w-3xl mx-auto mb-8">
               Build complete web applications with AI-powered code generation.
@@ -126,7 +126,7 @@ export default function CanvasDocsPage() {
                   transition={{ delay: 0.3 + i * 0.1 }}
                   className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
                 >
-                  <div className="text-2xl font-bold text-white">{stat.value}</div>
+                  <div className="text-2xl font-bold text-slate-900 dark:text-white">{stat.value}</div>
                   <div className="text-xs text-purple-100">{stat.label}</div>
                 </motion.div>
               ))}
@@ -138,7 +138,7 @@ export default function CanvasDocsPage() {
       <div className="container mx-auto px-4 py-16">
         {/* Quick Start CTA */}
         <div className="max-w-4xl mx-auto mb-16">
-          <div className="bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 rounded-2xl p-8 text-center text-white relative overflow-hidden">
+          <div className="bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 rounded-2xl p-8 text-center text-slate-900 dark:text-white relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl"></div>
             <div className="relative z-10">
               <h2 className="text-2xl font-bold mb-4">Ready to Build?</h2>
@@ -157,7 +157,7 @@ export default function CanvasDocsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {features.map((feature, idx) => (
               <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg transition">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-white mb-4`}>
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-slate-900 dark:text-white mb-4`}>
                   {feature.icon}
                 </div>
                 <h3 className="text-xl font-bold text-neural-800 mb-2">{feature.title}</h3>
@@ -174,7 +174,7 @@ export default function CanvasDocsPage() {
             {steps.map((step, idx) => (
               <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
                 <div className="flex items-start gap-6">
-                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-xl flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
+                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-xl flex items-center justify-center text-slate-900 dark:text-white font-bold text-xl flex-shrink-0">
                     {step.step}
                   </div>
                   <div className="flex-1">
@@ -267,7 +267,7 @@ export default function CanvasDocsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-purple-600 to-fuchsia-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-purple-600 to-fuchsia-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Start Building Now</h2>
             <p className="text-lg opacity-90 mb-8">
               Transform your ideas into working applications in minutes.

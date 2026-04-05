@@ -23,10 +23,10 @@ const positionStyles = {
 };
 
 const arrowStyles = {
-  top: 'absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#1a1a1e] border-r border-b border-white/[0.08] rotate-45',
-  bottom: 'absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#1a1a1e] border-l border-t border-white/[0.08] rotate-45',
-  left: 'absolute -right-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-[#1a1a1e] border-r border-t border-white/[0.08] rotate-45',
-  right: 'absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-[#1a1a1e] border-l border-b border-white/[0.08] rotate-45',
+  top: 'absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#1a1a1e] border-r border-b border-slate-200 dark:border-white/[0.08] rotate-45',
+  bottom: 'absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#1a1a1e] border-l border-t border-slate-200 dark:border-white/[0.08] rotate-45',
+  left: 'absolute -right-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-[#1a1a1e] border-r border-t border-slate-200 dark:border-white/[0.08] rotate-45',
+  right: 'absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-[#1a1a1e] border-l border-b border-slate-200 dark:border-white/[0.08] rotate-45',
 };
 
 const Tooltip: React.FC<TooltipProps> = ({
@@ -72,11 +72,11 @@ const Tooltip: React.FC<TooltipProps> = ({
             style={{ transformOrigin: pos.origin }}
             className={`absolute ${pos.className} z-[9999] pointer-events-none`}
           >
-            <div className="relative bg-[#1a1a1e]/95 backdrop-blur-xl border border-white/[0.08] rounded-lg px-3 py-1.5 shadow-xl shadow-black/30 whitespace-nowrap">
+            <div className="relative bg-[#1a1a1e]/95 backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] rounded-lg px-3 py-1.5 shadow-xl shadow-black/30 whitespace-nowrap">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-gray-200 font-medium">{content}</span>
+                <span className="text-[11px] text-slate-800 dark:text-slate-200 font-medium">{content}</span>
                 {shortcut && (
-                  <span className="text-[10px] text-gray-500 font-mono bg-white/[0.06] px-1.5 py-0.5 rounded border border-white/[0.06]">
+                  <span className="text-[10px] text-slate-500 font-mono bg-slate-200 dark:bg-white/[0.06] px-1.5 py-0.5 rounded border border-slate-200 dark:border-white/[0.06]">
                     {shortcut}
                   </span>
                 )}

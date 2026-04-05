@@ -56,27 +56,27 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({
         animate={{ opacity: 1, y: 0, height: 'auto' }}
         exit={{ opacity: 0, y: -10, height: 0 }}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-        className={`bg-[#111113] border-b border-white/[0.06] overflow-hidden ${className}`}
+        className={`bg-[#111113] border-b border-slate-200 dark:border-white/[0.06] overflow-hidden ${className}`}
       >
         <div className="p-2 space-y-2">
           {/* Search row */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowReplace(!showReplace)}
-              className="p-1 rounded text-gray-500 hover:text-gray-300 transition-colors shrink-0"
+              className="p-1 rounded text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors shrink-0"
             >
               {showReplace ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5 rotate-90" />}
             </button>
 
             <div className="flex-1 relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" />
               <input
                 ref={inputRef}
                 type="text"
                 value={search.query}
                 onChange={(e) => handleSearch(e.target.value)}
                 placeholder="Search..."
-                className="w-full pl-8 pr-3 py-1.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-xs text-gray-200 placeholder-gray-600 focus:border-violet-500/30 focus:ring-1 focus:ring-violet-500/20 outline-none transition-all"
+                className="w-full pl-8 pr-3 py-1.5 bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] rounded-lg text-xs text-slate-800 dark:text-slate-200 placeholder-gray-600 focus:border-violet-500/30 focus:ring-1 focus:ring-violet-500/20 outline-none transition-all"
               />
             </div>
 
@@ -84,21 +84,21 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({
             <div className="flex items-center gap-0.5 shrink-0">
               <button
                 onClick={() => updateSearchFlags({ isCaseSensitive: !search.isCaseSensitive })}
-                className={`p-1.5 rounded-md transition-all ${search.isCaseSensitive ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300 hover:bg-white/[0.04]'}`}
+                className={`p-1.5 rounded-md transition-all ${search.isCaseSensitive ? 'bg-violet-500/20 text-violet-300' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/[0.04]'}`}
                 title="Match Case"
               >
                 <CaseSensitive className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => updateSearchFlags({ isWholeWord: !search.isWholeWord })}
-                className={`p-1.5 rounded-md transition-all ${search.isWholeWord ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300 hover:bg-white/[0.04]'}`}
+                className={`p-1.5 rounded-md transition-all ${search.isWholeWord ? 'bg-violet-500/20 text-violet-300' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/[0.04]'}`}
                 title="Whole Word"
               >
                 <WholeWord className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => updateSearchFlags({ isRegex: !search.isRegex })}
-                className={`p-1.5 rounded-md transition-all ${search.isRegex ? 'bg-violet-500/20 text-violet-300' : 'text-gray-500 hover:text-gray-300 hover:bg-white/[0.04]'}`}
+                className={`p-1.5 rounded-md transition-all ${search.isRegex ? 'bg-violet-500/20 text-violet-300' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/[0.04]'}`}
                 title="Regular Expression"
               >
                 <Regex className="w-3.5 h-3.5" />
@@ -107,22 +107,22 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({
 
             {/* Match count */}
             {search.matchCount > 0 && (
-              <span className="text-[10px] text-gray-500 font-mono shrink-0">
+              <span className="text-[10px] text-slate-500 font-mono shrink-0">
                 {search.currentMatch + 1}/{search.matchCount}
               </span>
             )}
 
             {/* Navigation */}
             <div className="flex items-center gap-0.5 shrink-0">
-              <button onClick={prevMatch} className="p-1 rounded text-gray-500 hover:text-gray-300 hover:bg-white/[0.04] transition-all">
+              <button onClick={prevMatch} className="p-1 rounded text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/[0.04] transition-all">
                 <ChevronUp className="w-3.5 h-3.5" />
               </button>
-              <button onClick={nextMatch} className="p-1 rounded text-gray-500 hover:text-gray-300 hover:bg-white/[0.04] transition-all">
+              <button onClick={nextMatch} className="p-1 rounded text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/[0.04] transition-all">
                 <ChevronDown className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <button onClick={toggleSearch} className="p-1 rounded text-gray-500 hover:text-gray-300 hover:bg-white/[0.04] transition-all shrink-0">
+            <button onClick={toggleSearch} className="p-1 rounded text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/[0.04] transition-all shrink-0">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -137,19 +137,19 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({
                 className="flex items-center gap-2 pl-7"
               >
                 <div className="flex-1 relative">
-                  <Replace className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-500" />
+                  <Replace className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" />
                   <input
                     type="text"
                     value={search.replaceWith}
                     onChange={(e) => setReplaceWith(e.target.value)}
                     placeholder="Replace..."
-                    className="w-full pl-8 pr-3 py-1.5 bg-white/[0.04] border border-white/[0.08] rounded-lg text-xs text-gray-200 placeholder-gray-600 focus:border-violet-500/30 focus:ring-1 focus:ring-violet-500/20 outline-none transition-all"
+                    className="w-full pl-8 pr-3 py-1.5 bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] rounded-lg text-xs text-slate-800 dark:text-slate-200 placeholder-gray-600 focus:border-violet-500/30 focus:ring-1 focus:ring-violet-500/20 outline-none transition-all"
                   />
                 </div>
 
                 <button
                   onClick={() => onReplace?.(search.query, search.replaceWith)}
-                  className="px-3 py-1.5 text-[10px] font-medium bg-white/[0.04] border border-white/[0.06] rounded-lg text-gray-400 hover:text-gray-200 hover:bg-white/[0.08] transition-all shrink-0"
+                  className="px-3 py-1.5 text-[10px] font-medium bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/[0.08] transition-all shrink-0"
                 >
                   Replace
                 </button>
@@ -171,13 +171,13 @@ const SearchReplace: React.FC<SearchReplaceProps> = ({
               <button
                 key={`${result.path}-${result.line}-${i}`}
                 onClick={() => onNavigateResult?.(result.path, result.line, result.column)}
-                className={`w-full flex items-center gap-2 px-3 py-1 hover:bg-white/[0.03] transition-colors text-left ${
+                className={`w-full flex items-center gap-2 px-3 py-1 hover:bg-slate-100 dark:hover:bg-white/[0.03] transition-colors text-left ${
                   i === search.currentMatch ? 'bg-violet-500/10' : ''
                 }`}
               >
-                <FileCode className="w-3 h-3 text-gray-600 shrink-0" />
-                <span className="text-[10px] text-gray-400 truncate flex-1">{result.text}</span>
-                <span className="text-[10px] text-gray-600 font-mono shrink-0">
+                <FileCode className="w-3 h-3 text-slate-600 shrink-0" />
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 truncate flex-1">{result.text}</span>
+                <span className="text-[10px] text-slate-600 font-mono shrink-0">
                   {result.path.split('/').pop()}:{result.line}
                 </span>
               </button>

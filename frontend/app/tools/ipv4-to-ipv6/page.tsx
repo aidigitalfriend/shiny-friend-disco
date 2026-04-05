@@ -92,16 +92,16 @@ export default function Ipv4ToIpv6Page() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Network className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Network className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">IPv4 to <span className="text-blue-100">IPv6 Converter</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">IPv4 to <span className="text-blue-100">IPv6 Converter</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Convert IPv4 addresses to all IPv6 notations with batch support</p>
           </div>
         </div>
@@ -130,7 +130,7 @@ export default function Ipv4ToIpv6Page() {
               <>
                 <div className="flex gap-3">
                   <input type="text" value={ipv4} onChange={(e) => setIpv4(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && convert()} placeholder="192.168.1.1" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-                  <button onClick={convert} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-white rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center gap-2">
+                  <button onClick={convert} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center gap-2">
                     <ArrowLeftRight className="w-5 h-5" />Convert
                   </button>
                 </div>
@@ -143,7 +143,7 @@ export default function Ipv4ToIpv6Page() {
             ) : (
               <>
                 <textarea value={batchInput} onChange={(e) => setBatchInput(e.target.value)} rows={5} placeholder="Enter one IPv4 per line (up to 20):&#10;192.168.1.1&#10;10.0.0.1&#10;8.8.8.8" className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none" />
-                <button onClick={convertBatch} className="w-full mt-3 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-white rounded-lg font-semibold hover:opacity-90 transition-opacity">Convert All</button>
+                <button onClick={convertBatch} className="w-full mt-3 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 transition-opacity">Convert All</button>
               </>
             )}
             {error && <p className="text-red-500 text-sm mt-2">{error}</p>}

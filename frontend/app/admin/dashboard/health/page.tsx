@@ -116,14 +116,14 @@ export default function HealthPage() {
     <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">System Health</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">System Health</h1>
           <p className="text-sm text-gray-500 mt-0.5">Server monitoring & diagnostics</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${autoRefresh ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-white/[0.03] text-gray-400 border border-white/[0.06]'}`}>
+          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${autoRefresh ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-slate-100 dark:bg-white/[0.03] text-gray-400 border border-slate-200 dark:border-white/[0.06]'}`}>
             {autoRefresh ? '● Live (10s)' : '○ Paused'}
           </button>
-          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-white/5 text-gray-400 border border-white/[0.06]">
+          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06]">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
@@ -146,11 +146,11 @@ export default function HealthPage() {
 
           {/* Key Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5">
+            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
               <div className="flex items-center gap-2 mb-3"><Clock className="w-4 h-4 text-blue-400" /><span className="text-xs text-gray-500">Uptime</span></div>
-              <p className="text-xl font-bold text-white">{formatUptime(data.uptime)}</p>
+              <p className="text-xl font-bold text-slate-900 dark:text-white">{formatUptime(data.uptime)}</p>
             </div>
-            <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5">
+            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
               <div className="flex items-center gap-2 mb-3">
                 {(() => { const s = dbLatencyStatus(data.database.latency); return <s.icon className={`w-4 h-4 ${s.color}`} />; })()}
                 <span className="text-xs text-gray-500">DB Latency</span>
@@ -158,14 +158,14 @@ export default function HealthPage() {
               <p className={`text-xl font-bold ${data.database.latency < 50 ? 'text-green-400' : data.database.latency < 200 ? 'text-yellow-400' : 'text-red-400'}`}>{data.database.latency}ms</p>
               <p className="text-[10px] text-gray-600 mt-0.5">{dbLatencyStatus(data.database.latency).label}</p>
             </div>
-            <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5">
+            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
               <div className="flex items-center gap-2 mb-3"><Cpu className="w-4 h-4 text-yellow-400" /><span className="text-xs text-gray-500">Node.js</span></div>
-              <p className="text-xl font-bold text-white">{data.nodeVersion}</p>
+              <p className="text-xl font-bold text-slate-900 dark:text-white">{data.nodeVersion}</p>
               <p className="text-[10px] text-gray-600 mt-0.5">{data.platform}</p>
             </div>
-            <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5">
+            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
               <div className="flex items-center gap-2 mb-3"><Activity className="w-4 h-4 text-pink-400" /><span className="text-xs text-gray-500">Heap Usage</span></div>
-              <p className="text-xl font-bold text-white">{((data.memory.heapUsed / data.memory.heapTotal) * 100).toFixed(1)}%</p>
+              <p className="text-xl font-bold text-slate-900 dark:text-white">{((data.memory.heapUsed / data.memory.heapTotal) * 100).toFixed(1)}%</p>
               <p className="text-[10px] text-gray-600 mt-0.5">{data.memory.heapUsed} MB / {data.memory.heapTotal} MB</p>
             </div>
           </div>
@@ -173,8 +173,8 @@ export default function HealthPage() {
           {/* Memory & Latency History Charts */}
           {history.length > 1 && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5">
-                <h3 className="text-sm font-medium text-white mb-4 flex items-center gap-2">
+              <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
+                <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                   <HardDrive className="w-4 h-4 text-cyan-400" /> Memory Usage Over Time (MB)
                 </h3>
                 <div className="h-56">
@@ -200,8 +200,8 @@ export default function HealthPage() {
                   </ResponsiveContainer>
                 </div>
               </div>
-              <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5">
-                <h3 className="text-sm font-medium text-white mb-4 flex items-center gap-2">
+              <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
+                <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                   <Database className="w-4 h-4 text-green-400" /> DB Latency Over Time (ms)
                 </h3>
                 <div className="h-56">
@@ -220,8 +220,8 @@ export default function HealthPage() {
           )}
 
           {/* Memory Breakdown */}
-          <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5">
-            <h3 className="text-sm font-medium text-white flex items-center gap-2 mb-4">
+          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
+            <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2 mb-4">
               <HardDrive className="w-4 h-4 text-cyan-400" /> Memory Breakdown
             </h3>
             <div className="h-48">

@@ -28,9 +28,9 @@ const PlanStatusBar: React.FC<PlanStatusBarProps> = ({ plan }) => {
       <div className="flex items-center gap-1.5">
         <Crown className="w-3 h-3 text-amber-400" />
         <span className="text-amber-300 text-[10px] font-medium">Yearly Plan</span>
-        <span className="text-white/20 text-[10px]">•</span>
-        <Clock className="w-2.5 h-2.5 text-white/40" />
-        <span className="text-white/40 text-[10px]">{plan.daysRemaining}d left</span>
+        <span className="text-slate-900 dark:text-white/20 text-[10px]">•</span>
+        <Clock className="w-2.5 h-2.5 text-slate-900 dark:text-white/40" />
+        <span className="text-slate-900 dark:text-white/40 text-[10px]">{plan.daysRemaining}d left</span>
       </div>
     );
   }
@@ -53,9 +53,9 @@ const PlanStatusBar: React.FC<PlanStatusBarProps> = ({ plan }) => {
       <span className="text-violet-300 text-[10px] font-medium">
         {plan.type.charAt(0).toUpperCase() + plan.type.slice(1)} Plan
       </span>
-      <span className="text-white/20 text-[10px]">•</span>
-      <Clock className="w-2.5 h-2.5 text-white/40" />
-      <span className="text-white/40 text-[10px]">
+      <span className="text-slate-900 dark:text-white/20 text-[10px]">•</span>
+      <Clock className="w-2.5 h-2.5 text-slate-900 dark:text-white/40" />
+      <span className="text-slate-900 dark:text-white/40 text-[10px]">
         {plan.daysRemaining}d left
       </span>
     </div>

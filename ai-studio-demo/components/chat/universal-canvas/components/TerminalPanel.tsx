@@ -166,7 +166,7 @@ export default function TerminalPanel({ history, onRunCommand, onClear, onClose 
         <button
           onClick={handleRun}
           disabled={running || !input.trim()}
-          className="p-1.5 rounded bg-green-600 hover:bg-green-500 disabled:bg-zinc-800 disabled:text-zinc-600 text-white transition-colors"
+          className="p-1.5 rounded bg-green-600 hover:bg-green-500 disabled:bg-zinc-800 disabled:text-zinc-600 text-slate-900 dark:text-white transition-colors"
         >
           <Play className="w-3.5 h-3.5" />
         </button>

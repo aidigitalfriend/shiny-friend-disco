@@ -182,10 +182,10 @@ const MonacoEditorComponent: React.FC<MonacoEditorProps> = ({
         onChange={handleChange}
         onMount={handleMount}
         loading={
-          <div className="h-full w-full bg-[#0a0a0a] flex items-center justify-center">
+          <div className="h-full w-full bg-white dark:bg-[#0a0a0a] flex items-center justify-center">
             <div className="flex flex-col items-center gap-3">
               <div className="w-8 h-8 border-2 border-violet-500/30 border-t-violet-400 rounded-full animate-spin" />
-              <p className="text-xs text-gray-600">Loading editor...</p>
+              <p className="text-xs text-slate-600">Loading editor...</p>
             </div>
           </div>
         }

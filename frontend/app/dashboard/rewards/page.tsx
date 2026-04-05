@@ -76,7 +76,7 @@ export default function RewardsCenterPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -89,11 +89,11 @@ export default function RewardsCenterPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <TrophyIcon className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">My Rewards</h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
             Track your progress, earn rewards, and unlock achievements
           </p>
           <Link
@@ -110,13 +110,13 @@ export default function RewardsCenterPage() {
         <div className="container-custom max-w-6xl">
           {/* Stats Overview */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-gradient-to-br from-brand-500 to-brand-600 rounded-2xl p-6 text-white">
+            <div className="bg-gradient-to-br from-brand-500 to-brand-600 rounded-2xl p-6 text-slate-900 dark:text-white">
               <div className="flex items-center justify-between mb-4">
                 <TrophyIcon className="w-8 h-8" />
                 <span className="text-2xl font-bold">Lv.{currentLevel}</span>
               </div>
               <h3 className="text-lg font-semibold mb-2">Current Level</h3>
-              <div className="w-full bg-white/20 rounded-full h-2 mb-2">
+              <div className="w-full bg-slate-300 dark:bg-white/20 rounded-full h-2 mb-2">
                 <div
                   className="bg-white rounded-full h-2 transition-all duration-300"
                   style={{ width: `${levelProgress}%` }}
@@ -256,7 +256,7 @@ export default function RewardsCenterPage() {
                           className="text-center p-4 bg-neural-50 rounded-lg"
                         >
                           <div className="w-12 h-12 bg-gradient-to-br from-brand-400 to-brand-600 rounded-full mx-auto mb-2 flex items-center justify-center">
-                            <SparklesIcon className="w-6 h-6 text-white" />
+                            <SparklesIcon className="w-6 h-6 text-slate-900 dark:text-white" />
                           </div>
                           <h5 className="font-medium text-neural-900 text-sm">
                             {badge.name}

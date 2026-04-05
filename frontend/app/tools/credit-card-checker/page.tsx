@@ -98,16 +98,16 @@ export default function CreditCardCheckerPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <CreditCard className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <CreditCard className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Credit Card <span className="text-blue-100">Validator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Credit Card <span className="text-blue-100">Validator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Luhn algorithm validation with card type detection, BIN info & batch checking</p>
           </div>
         </div>
@@ -122,7 +122,7 @@ export default function CreditCardCheckerPage() {
               { id: 'batch' as Tab, label: 'Batch Validate' },
               { id: 'testCards' as Tab, label: 'Test Cards' },
             ]).map(t => (
-              <button key={t.id} onClick={() => setTab(t.id)} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === t.id ? 'bg-brand-600 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'}`}>{t.label}</button>
+              <button key={t.id} onClick={() => setTab(t.id)} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === t.id ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'}`}>{t.label}</button>
             ))}
           </div>
 
@@ -133,12 +133,12 @@ export default function CreditCardCheckerPage() {
                 <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Card Number</label>
                   <input type="text" placeholder="4111 1111 1111 1111" value={cardNumber} onChange={e => setCardNumber(e.target.value)} onKeyDown={e => e.key === 'Enter' && addToHistory()} maxLength={23} className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-                  <button onClick={addToHistory} disabled={!clean} className="mt-3 w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium text-sm disabled:opacity-50 transition-colors">Validate</button>
+                  <button onClick={addToHistory} disabled={!clean} className="mt-3 w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-medium text-sm disabled:opacity-50 transition-colors">Validate</button>
                 </div>
 
                 {/* Visual Card */}
                 {clean.length >= 4 && (
-                  <div className={`rounded-2xl p-6 text-white shadow-xl bg-gradient-to-br ${card?.color || 'from-gray-500 to-gray-700'} aspect-[1.6/1] flex flex-col justify-between`}>
+                  <div className={`rounded-2xl p-6 text-slate-900 dark:text-white shadow-xl bg-gradient-to-br ${card?.color || 'from-gray-500 to-gray-700'} aspect-[1.6/1] flex flex-col justify-between`}>
                     <div className="flex items-center justify-between">
                       <div className="w-10 h-7 bg-yellow-300/80 rounded-sm" />
                       <span className="text-lg font-bold tracking-wider">{card?.logo || '???'}</span>

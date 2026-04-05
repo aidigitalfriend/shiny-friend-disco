@@ -7,7 +7,7 @@ export default function DiscordPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <section className="py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white relative overflow-hidden">
+      <section className="py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white relative overflow-hidden">
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -20,12 +20,12 @@ export default function DiscordPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <MessageCircle className="w-8 h-8" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">Join Our Discord</h1>
-          <p className="text-xl text-white/90 mb-2">Connect with the One Last AI community</p>
-          <p className="text-lg text-white/75">10,000+ members sharing knowledge and building together</p>
+          <p className="text-xl text-slate-900 dark:text-white/90 mb-2">Connect with the One Last AI community</p>
+          <p className="text-lg text-slate-900 dark:text-white/75">10,000+ members sharing knowledge and building together</p>
         </div>
       </section>
 
@@ -42,7 +42,7 @@ export default function DiscordPage() {
               href="https://discord.gg/EXH6w9CH"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-10 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold rounded-xl transition-all transform hover:scale-105 shadow-lg shadow-purple-500/25"
+              className="inline-flex items-center gap-2 px-10 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-slate-900 dark:text-white font-bold rounded-xl transition-all transform hover:scale-105 shadow-lg shadow-purple-500/25"
             >
               <MessageCircle className="w-5 h-5" />
               Join Discord Community
@@ -78,7 +78,7 @@ export default function DiscordPage() {
         <div className="container-custom max-w-4xl">
           <div className="text-center mb-10">
             <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl mb-3">
-              <Star className="w-6 h-6 text-white" />
+              <Star className="w-6 h-6 text-slate-900 dark:text-white" />
             </div>
             <h2 className="text-3xl font-bold text-neural-900">Why Join Our Discord?</h2>
           </div>
@@ -86,7 +86,7 @@ export default function DiscordPage() {
           <div className="space-y-4">
             <div className="bg-white rounded-2xl p-6 shadow-lg border border-neural-200 flex gap-4 hover:border-purple-300 hover:shadow-xl transition-all">
               <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Zap className="w-6 h-6 text-white" />
+                <Zap className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-neural-900 mb-1">Real-Time Support</h3>
@@ -96,7 +96,7 @@ export default function DiscordPage() {
 
             <div className="bg-white rounded-2xl p-6 shadow-lg border border-neural-200 flex gap-4 hover:border-indigo-300 hover:shadow-xl transition-all">
               <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Users className="w-6 h-6 text-white" />
+                <Users className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-neural-900 mb-1">Network & Collaborate</h3>
@@ -106,7 +106,7 @@ export default function DiscordPage() {
 
             <div className="bg-white rounded-2xl p-6 shadow-lg border border-neural-200 flex gap-4 hover:border-pink-300 hover:shadow-xl transition-all">
               <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                <TrendingUp className="w-6 h-6 text-white" />
+                <TrendingUp className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-neural-900 mb-1">Learn & Grow</h3>
@@ -116,7 +116,7 @@ export default function DiscordPage() {
 
             <div className="bg-white rounded-2xl p-6 shadow-lg border border-neural-200 flex gap-4 hover:border-green-300 hover:shadow-xl transition-all">
               <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Award className="w-6 h-6 text-white" />
+                <Award className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-neural-900 mb-1">Exclusive Opportunities</h3>
@@ -126,7 +126,7 @@ export default function DiscordPage() {
 
             <div className="bg-white rounded-2xl p-6 shadow-lg border border-neural-200 flex gap-4 hover:border-amber-300 hover:shadow-xl transition-all">
               <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Flame className="w-6 h-6 text-white" />
+                <Flame className="w-6 h-6 text-slate-900 dark:text-white" />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-neural-900 mb-1">Active Channels</h3>
@@ -269,7 +269,7 @@ export default function DiscordPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20 md:py-28 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-white relative overflow-hidden">
+      <section className="py-20 md:py-28 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-slate-900 dark:text-white relative overflow-hidden">
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -282,11 +282,11 @@ export default function DiscordPage() {
           </svg>
         </div>
         <div className="container-custom max-w-3xl text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <MessageCircle className="w-8 h-8" />
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Join the Community?</h2>
-          <p className="text-white/90 mb-8 text-lg max-w-xl mx-auto">
+          <p className="text-slate-900 dark:text-white/90 mb-8 text-lg max-w-xl mx-auto">
             Don't miss out! Join our Discord server now and connect with thousands of AI enthusiasts and developers.
           </p>
           <a
@@ -299,7 +299,7 @@ export default function DiscordPage() {
             Join Discord Server
             <span className="text-lg">→</span>
           </a>
-          <p className="text-white/60 mt-6 text-sm">
+          <p className="text-slate-900 dark:text-white/60 mt-6 text-sm">
             By joining, you agree to follow our community guidelines and Discord's terms of service.
           </p>
         </div>

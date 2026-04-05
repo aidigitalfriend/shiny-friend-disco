@@ -316,7 +316,7 @@ const AsciiIdleScreen: React.FC = () => {
   }, []);
 
   return (
-    <div ref={containerRef} className="flex items-center justify-center h-full w-full bg-black/40 overflow-hidden">
+    <div ref={containerRef} className="flex items-center justify-center h-full w-full bg-slate-300 dark:bg-black/40 overflow-hidden">
       <style>{`
         @keyframes rainbow-ascii {
           0% { color: #06b6d4; }
@@ -345,7 +345,7 @@ const AsciiIdleScreen: React.FC = () => {
 const BuildingCommentary: React.FC<{ title: string }> = ({ title }) => {
   const commentary = useCommentary();
   return (
-    <div className="flex flex-col items-center justify-center h-full bg-black/60 gap-6 p-8">
+    <div className="flex flex-col items-center justify-center h-full bg-slate-400 dark:bg-black/60 gap-6 p-8">
       <style>{`
         @keyframes spin-glow {
           0% { box-shadow: 0 0 20px #06b6d4, 0 0 40px transparent; }
@@ -580,7 +580,7 @@ body {
     };
 
     return (
-      <div className="w-full bg-[#0a0a0a] flex flex-col" style={{ height: '100%', minHeight: 0, maxHeight: '100%' }}>
+      <div className="w-full bg-white dark:bg-[#0a0a0a] flex flex-col" style={{ height: '100%', minHeight: 0, maxHeight: '100%' }}>
         {/* Sandpack CSS Override */}
         <style>{`
           .sp-wrapper { height: 100% !important; }
@@ -592,7 +592,7 @@ body {
           .sp-code-editor { height: 100% !important; }
         `}</style>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
@@ -607,7 +607,7 @@ body {
             <button
               onClick={() => setShowEditor(!showEditor)}
               className={`px-3 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showEditor
-                  ? 'bg-cyan-500 text-white'
+                  ? 'bg-cyan-500 text-slate-900 dark:text-white'
                   : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/20 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
                 }`}
             >
@@ -715,8 +715,8 @@ body {
     };
 
     return (
-      <div className="w-full h-full bg-[#0a0a0a] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800">
+      <div className="w-full h-full bg-white dark:bg-[#0a0a0a] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
@@ -731,7 +731,7 @@ body {
             <button
               onClick={() => setShowEditor(!showEditor)}
               className={`px-3 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showEditor
-                  ? 'bg-cyan-500 text-white'
+                  ? 'bg-cyan-500 text-slate-900 dark:text-white'
                   : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/20 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
                 }`}
             >
@@ -818,7 +818,7 @@ body {
     };
 
     return (
-      <div className="w-full bg-[#0a0a0a] flex flex-col" style={{ height: '100%', minHeight: 0, maxHeight: '100%' }}>
+      <div className="w-full bg-white dark:bg-[#0a0a0a] flex flex-col" style={{ height: '100%', minHeight: 0, maxHeight: '100%' }}>
         {/* Sandpack CSS Override */}
         <style>{`
           .sp-wrapper { height: 100% !important; }
@@ -830,7 +830,7 @@ body {
           .sp-code-editor { height: 100% !important; }
         `}</style>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
@@ -845,7 +845,7 @@ body {
             <button
               onClick={() => setShowEditor(!showEditor)}
               className={`px-3 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showEditor
-                  ? 'bg-cyan-500 text-white'
+                  ? 'bg-cyan-500 text-slate-900 dark:text-white'
                   : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/20 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
                 }`}
             >
@@ -1009,7 +1009,7 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
   }, [code]);
 
   return (
-    <div className="w-full h-full flex flex-col bg-[#0a0a0a] overflow-hidden">
+    <div className="w-full h-full flex flex-col bg-white dark:bg-[#0a0a0a] overflow-hidden">
       {/* Header Bar */}
       <div className="flex items-center justify-between px-4 py-2 bg-black/80 border-b border-slate-200 dark:border-slate-800 shrink-0">
         <div className="flex items-center gap-2">
@@ -1059,14 +1059,14 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
 
       {/* Stdin input area */}
       {showStdin && (
-        <div className="px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800 shrink-0">
+        <div className="px-4 py-2 bg-slate-400 dark:bg-black/60 border-b border-slate-200 dark:border-slate-800 shrink-0">
           <label className="text-[9px] text-purple-400 uppercase tracking-widest font-bold mb-1 block">Standard Input (stdin)</label>
           <textarea
             value={stdinInput}
             onChange={(e) => setStdinInput(e.target.value)}
             placeholder="Enter input for your program..."
             rows={3}
-            className="w-full px-3 py-2 text-xs font-mono bg-black/60 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-purple-500/50 outline-none resize-none"
+            className="w-full px-3 py-2 text-xs font-mono bg-slate-400 dark:bg-black/60 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-purple-500/50 outline-none resize-none"
           />
         </div>
       )}
@@ -1076,7 +1076,7 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
         {/* Code panel (toggleable) */}
         {showCode && (
           <div className="w-1/2 border-r border-slate-200 dark:border-slate-800 overflow-auto">
-            <div className="px-3 py-1.5 bg-black/40 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
+            <div className="px-3 py-1.5 bg-slate-300 dark:bg-black/40 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
               <span className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Source Code</span>
               <span className="text-[9px] text-gray-600 ml-2">{code.split('\n').length} lines</span>
             </div>
@@ -1093,7 +1093,7 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
 
         {/* Output terminal */}
         <div className={`${showCode ? 'w-1/2' : 'w-full'} flex flex-col overflow-hidden`}>
-          <div className="px-3 py-1.5 bg-black/40 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+          <div className="px-3 py-1.5 bg-slate-300 dark:bg-black/40 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <span className="text-[9px] text-emerald-400 uppercase tracking-widest font-bold">Output</span>
               {output && (

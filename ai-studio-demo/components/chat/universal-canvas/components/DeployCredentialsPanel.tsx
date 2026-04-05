@@ -94,7 +94,7 @@ export default function DeployCredentialsPanel({
           <h2 className="text-sm font-semibold">Deploy Credentials</h2>
         </div>
         {onClose && (
-          <button onClick={onClose} className="text-gray-500 hover:text-white transition">
+          <button onClick={onClose} className="text-gray-500 hover:text-slate-900 dark:hover:text-white transition">
             ✕
           </button>
         )}
@@ -212,7 +212,7 @@ export default function DeployCredentialsPanel({
                   <span className="text-lg">{getProviderConfig(addingProvider)?.icon}</span>
                   <p className="text-sm font-medium">{getProviderConfig(addingProvider)?.name}</p>
                 </div>
-                <button onClick={() => { setAddingProvider(null); setError(null); }} className="text-gray-500 hover:text-white">
+                <button onClick={() => { setAddingProvider(null); setError(null); }} className="text-gray-500 hover:text-slate-900 dark:hover:text-white">
                   ✕
                 </button>
               </div>
@@ -284,7 +284,7 @@ export default function DeployCredentialsPanel({
               <button
                 onClick={handleSave}
                 disabled={saving || !tokenInput.trim()}
-                className="w-full py-2 px-3 text-sm rounded-md bg-gradient-to-r from-cyan-500 to-purple-500 hover:from-cyan-400 hover:to-purple-400 text-white font-medium transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full py-2 px-3 text-sm rounded-md bg-gradient-to-r from-cyan-500 to-purple-500 hover:from-cyan-400 hover:to-purple-400 text-slate-900 dark:text-white font-medium transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {saving ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

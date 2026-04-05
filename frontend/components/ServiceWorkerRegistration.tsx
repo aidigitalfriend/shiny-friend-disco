@@ -75,7 +75,7 @@ export default function ServiceWorkerRegistration() {
 
   return (
     <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] animate-in slide-in-from-top duration-300">
-      <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-600 text-white shadow-2xl shadow-indigo-500/30 border border-indigo-400/20">
+      <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-600 text-slate-900 dark:text-white shadow-2xl shadow-indigo-500/30 border border-indigo-400/20">
         <RefreshCw size={16} className="animate-spin-slow flex-shrink-0" />
         <span className="text-sm font-medium">New version available</span>
         <button

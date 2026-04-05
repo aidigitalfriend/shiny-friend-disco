@@ -27,9 +27,9 @@ const sizeMap: Record<SpinnerSize, { container: string; text: string; dot: strin
 // Gradient Spin
 const SpinVariant: React.FC<{ size: SpinnerSize }> = ({ size }) => (
   <div className={`${sizeMap[size].container} relative`}>
-    <div className={`${sizeMap[size].container} border-2 border-white/[0.06] rounded-full`} />
+    <div className={`${sizeMap[size].container} border-2 border-slate-200 dark:border-white/[0.06] rounded-full`} />
     <div className={`${sizeMap[size].container} absolute inset-0 border-2 border-transparent border-t-violet-400 border-r-cyan-400 rounded-full animate-spin`} />
-    <div className="absolute inset-[3px] rounded-full bg-gradient-to-br from-violet-500/5 to-cyan-500/5" />
+    <div className="absolute inset-[3px] rounded-full bg-gradient-to-br from-violet-500/5 to-violet-500/5" />
   </div>
 );
 
@@ -44,9 +44,9 @@ const PulseVariant: React.FC<{ size: SpinnerSize }> = ({ size }) => (
     <motion.div
       animate={{ scale: [1, 1.3, 1], opacity: [0.7, 0.1, 0.7] }}
       transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
-      className={`absolute ${sizeMap[size].container} rounded-full bg-cyan-500/20`}
+      className={`absolute ${sizeMap[size].container} rounded-full bg-violet-500/20`}
     />
-    <div className="w-2 h-2 rounded-full bg-gradient-to-r from-violet-400 to-cyan-400" />
+    <div className="w-2 h-2 rounded-full bg-gradient-to-r from-violet-400 to-violet-400" />
   </div>
 );
 
@@ -58,7 +58,7 @@ const DotsVariant: React.FC<{ size: SpinnerSize }> = ({ size }) => (
         key={i}
         animate={{ y: [0, -6, 0], opacity: [0.4, 1, 0.4] }}
         transition={{ duration: 0.8, repeat: Infinity, ease: 'easeInOut', delay: i * 0.15 }}
-        className={`${sizeMap[size].dot} rounded-full bg-gradient-to-r from-violet-400 to-cyan-400`}
+        className={`${sizeMap[size].dot} rounded-full bg-gradient-to-r from-violet-400 to-violet-400`}
       />
     ))}
   </div>
@@ -79,7 +79,7 @@ const OrbitVariant: React.FC<{ size: SpinnerSize }> = ({ size }) => (
       transition={{ duration: 1.8, repeat: Infinity, ease: 'linear' }}
       className={`${sizeMap[size].container} absolute inset-0`}
     >
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-lg shadow-cyan-500/50" />
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-violet-400 shadow-lg shadow-cyan-500/50" />
     </motion.div>
     <div className="absolute inset-0 flex items-center justify-center">
       <div className="w-1.5 h-1.5 rounded-full bg-white/30" />
@@ -95,7 +95,7 @@ const BarsVariant: React.FC<{ size: SpinnerSize }> = ({ size }) => (
         key={i}
         animate={{ height: ['30%', '100%', '30%'] }}
         transition={{ duration: 0.8, repeat: Infinity, ease: 'easeInOut', delay: i * 0.1 }}
-        className="w-1 rounded-full bg-gradient-to-t from-violet-500 to-cyan-400"
+        className="w-1 rounded-full bg-gradient-to-t from-violet-500 to-violet-400"
         style={{ minHeight: 3 }}
       />
     ))}
@@ -122,7 +122,7 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
     <div className={`inline-flex flex-col items-center gap-3 ${className}`}>
       <VariantComponent size={size} />
       {label && (
-        <p className={`${sizeMap[size].text} text-gray-500 font-medium animate-pulse`}>{label}</p>
+        <p className={`${sizeMap[size].text} text-slate-500 font-medium animate-pulse`}>{label}</p>
       )}
     </div>
   );
@@ -136,7 +136,7 @@ export const Skeleton: React.FC<{
   className?: string;
 }> = ({ width = '100%', height = 16, rounded = 'rounded-lg', className = '' }) => (
   <div
-    className={`bg-white/[0.04] ${rounded} relative overflow-hidden ${className}`}
+    className={`bg-slate-100 dark:bg-white/[0.04] ${rounded} relative overflow-hidden ${className}`}
     style={{ width, height }}
   >
     <motion.div

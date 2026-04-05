@@ -102,7 +102,7 @@ const renderMarkdown = (text: string): string => {
       // Code: `text`
       .replace(
         /`([^`]+)`/g,
-        '<code class="bg-white/10 px-1 py-0.5 rounded text-cyan-300">$1</code>'
+        '<code class="bg-slate-200 dark:bg-white/10 px-1 py-0.5 rounded text-cyan-300">$1</code>'
       )
       // Links: [text](url)
       .replace(
@@ -285,9 +285,9 @@ const BUILTIN_TEMPLATES = [
     .glass { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); }
   </style>
 </head>
-<body class="bg-gray-900 text-white">
+<body class="bg-gray-900 text-slate-900 dark:text-white">
   <!-- Navigation -->
-  <nav class="fixed w-full z-50 glass border-b border-white/10">
+  <nav class="fixed w-full z-50 glass border-b border-slate-300 dark:border-white/10">
     <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
       <div class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">Brand</div>
       <div class="hidden md:flex gap-8">
@@ -316,7 +316,7 @@ const BUILTIN_TEMPLATES = [
         <button class="gradient-bg px-8 py-4 rounded-full font-semibold text-lg hover:opacity-90 transition shadow-lg shadow-purple-500/25">
           Start Free Trial
         </button>
-        <button class="px-8 py-4 rounded-full font-semibold text-lg border border-white/20 hover:bg-white/5 transition">
+        <button class="px-8 py-4 rounded-full font-semibold text-lg border border-white/20 hover:bg-slate-100 dark:hover:bg-white/5 transition">
           Watch Demo →
         </button>
       </div>
@@ -331,17 +331,17 @@ const BUILTIN_TEMPLATES = [
         <p class="text-gray-400 text-lg">Everything you need to succeed</p>
       </div>
       <div class="grid md:grid-cols-3 gap-8">
-        <div class="p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/50 transition group">
+        <div class="p-8 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 hover:border-purple-500/50 transition group">
           <div class="w-14 h-14 rounded-xl gradient-bg flex items-center justify-center mb-6 text-2xl">⚡</div>
           <h3 class="text-xl font-semibold mb-3">Lightning Fast</h3>
           <p class="text-gray-400">Optimized performance for the best user experience. Load times under 100ms.</p>
         </div>
-        <div class="p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/50 transition group">
+        <div class="p-8 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 hover:border-purple-500/50 transition group">
           <div class="w-14 h-14 rounded-xl gradient-bg flex items-center justify-center mb-6 text-2xl">🔒</div>
           <h3 class="text-xl font-semibold mb-3">Secure by Default</h3>
           <p class="text-gray-400">Enterprise-grade security with end-to-end encryption and compliance.</p>
         </div>
-        <div class="p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/50 transition group">
+        <div class="p-8 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 hover:border-purple-500/50 transition group">
           <div class="w-14 h-14 rounded-xl gradient-bg flex items-center justify-center mb-6 text-2xl">🎨</div>
           <h3 class="text-xl font-semibold mb-3">Beautiful Design</h3>
           <p class="text-gray-400">Modern, responsive designs that look great on any device.</p>
@@ -354,7 +354,7 @@ const BUILTIN_TEMPLATES = [
   <section class="py-24 px-6">
     <div class="max-w-4xl mx-auto text-center gradient-bg rounded-3xl p-12">
       <h2 class="text-4xl font-bold mb-4">Ready to Get Started?</h2>
-      <p class="text-white/80 text-lg mb-8">Join thousands of users already building amazing things.</p>
+      <p class="text-slate-900 dark:text-white/80 text-lg mb-8">Join thousands of users already building amazing things.</p>
       <button class="bg-white text-purple-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-100 transition">
         Start Your Free Trial
       </button>
@@ -362,7 +362,7 @@ const BUILTIN_TEMPLATES = [
   </section>
 
   <!-- Footer -->
-  <footer class="border-t border-white/10 py-12 px-6">
+  <footer class="border-t border-slate-300 dark:border-white/10 py-12 px-6">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
       <div class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">Brand</div>
       <p class="text-gray-500">© 2024 Brand. All rights reserved.</p>
@@ -392,7 +392,7 @@ const BUILTIN_TEMPLATES = [
     .gradient-card { background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%); }
   </style>
 </head>
-<body class="bg-gray-950 text-white min-h-screen">
+<body class="bg-gray-950 text-slate-900 dark:text-white min-h-screen">
   <div class="flex">
     <!-- Sidebar -->
     <aside class="w-64 min-h-screen bg-gray-900 border-r border-gray-800 p-6 fixed">
@@ -401,16 +401,16 @@ const BUILTIN_TEMPLATES = [
         <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-indigo-500/20 text-indigo-400">
           <span>📊</span> Overview
         </a>
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-gray-400">
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 text-gray-400">
           <span>📈</span> Analytics
         </a>
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-gray-400">
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 text-gray-400">
           <span>👥</span> Users
         </a>
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-gray-400">
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 text-gray-400">
           <span>💳</span> Billing
         </a>
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-gray-400">
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 text-gray-400">
           <span>⚙️</span> Settings
         </a>
       </nav>
@@ -510,7 +510,7 @@ const BUILTIN_TEMPLATES = [
       <div class="p-6 rounded-2xl bg-gray-900 border border-gray-800">
         <h3 class="text-lg font-semibold mb-4">Recent Activity</h3>
         <div class="space-y-4">
-          <div class="flex items-center gap-4 p-4 rounded-lg hover:bg-white/5">
+          <div class="flex items-center gap-4 p-4 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5">
             <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">💰</div>
             <div class="flex-1">
               <p class="font-medium">New sale completed</p>
@@ -518,7 +518,7 @@ const BUILTIN_TEMPLATES = [
             </div>
             <span class="text-gray-500 text-sm">2 min ago</span>
           </div>
-          <div class="flex items-center gap-4 p-4 rounded-lg hover:bg-white/5">
+          <div class="flex items-center gap-4 p-4 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5">
             <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">👤</div>
             <div class="flex-1">
               <p class="font-medium">New user registered</p>
@@ -526,7 +526,7 @@ const BUILTIN_TEMPLATES = [
             </div>
             <span class="text-gray-500 text-sm">15 min ago</span>
           </div>
-          <div class="flex items-center gap-4 p-4 rounded-lg hover:bg-white/5">
+          <div class="flex items-center gap-4 p-4 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5">
             <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">📊</div>
             <div class="flex-1">
               <p class="font-medium">Report generated</p>
@@ -563,9 +563,9 @@ const BUILTIN_TEMPLATES = [
     .card-hover:hover { transform: translateY(-8px); }
   </style>
 </head>
-<body class="bg-black text-white">
+<body class="bg-black text-slate-900 dark:text-white">
   <!-- Navigation -->
-  <nav class="fixed w-full z-50 bg-black/80 backdrop-blur-lg border-b border-white/10">
+  <nav class="fixed w-full z-50 bg-black/80 backdrop-blur-lg border-b border-slate-300 dark:border-white/10">
     <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
       <div class="text-2xl font-bold gradient-text">JD.</div>
       <div class="hidden md:flex gap-8">
@@ -589,7 +589,7 @@ const BUILTIN_TEMPLATES = [
       </p>
       <div class="flex gap-4">
         <a href="#work" class="px-8 py-4 bg-white text-black rounded-full font-semibold hover:bg-gray-200 transition">View Work</a>
-        <a href="#contact" class="px-8 py-4 border border-white/30 rounded-full font-semibold hover:bg-white/10 transition">Get in Touch</a>
+        <a href="#contact" class="px-8 py-4 border border-white/30 rounded-full font-semibold hover:bg-slate-200 dark:hover:bg-white/10 transition">Get in Touch</a>
       </div>
     </div>
   </section>
@@ -600,28 +600,28 @@ const BUILTIN_TEMPLATES = [
       <h2 class="text-4xl font-bold mb-12">Featured <span class="gradient-text">Work</span></h2>
       <div class="grid md:grid-cols-2 gap-8">
         <div class="group card-hover transition-all duration-300">
-          <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-orange-500/20 to-pink-500/20 border border-white/10 overflow-hidden mb-4">
+          <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-orange-500/20 to-pink-500/20 border border-slate-300 dark:border-white/10 overflow-hidden mb-4">
             <div class="w-full h-full flex items-center justify-center text-6xl">🎨</div>
           </div>
           <h3 class="text-xl font-semibold group-hover:text-orange-400 transition">Brand Identity Design</h3>
           <p class="text-gray-500">Branding, UI/UX</p>
         </div>
         <div class="group card-hover transition-all duration-300">
-          <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-purple-500/20 to-blue-500/20 border border-white/10 overflow-hidden mb-4">
+          <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-purple-500/20 to-blue-500/20 border border-slate-300 dark:border-white/10 overflow-hidden mb-4">
             <div class="w-full h-full flex items-center justify-center text-6xl">📱</div>
           </div>
           <h3 class="text-xl font-semibold group-hover:text-orange-400 transition">Mobile App Design</h3>
           <p class="text-gray-500">UI/UX, Prototyping</p>
         </div>
         <div class="group card-hover transition-all duration-300">
-          <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-cyan-500/20 to-green-500/20 border border-white/10 overflow-hidden mb-4">
+          <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-cyan-500/20 to-green-500/20 border border-slate-300 dark:border-white/10 overflow-hidden mb-4">
             <div class="w-full h-full flex items-center justify-center text-6xl">🌐</div>
           </div>
           <h3 class="text-xl font-semibold group-hover:text-orange-400 transition">E-commerce Website</h3>
           <p class="text-gray-500">Web Design, Development</p>
         </div>
         <div class="group card-hover transition-all duration-300">
-          <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-pink-500/20 to-red-500/20 border border-white/10 overflow-hidden mb-4">
+          <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-pink-500/20 to-red-500/20 border border-slate-300 dark:border-white/10 overflow-hidden mb-4">
             <div class="w-full h-full flex items-center justify-center text-6xl">📊</div>
           </div>
           <h3 class="text-xl font-semibold group-hover:text-orange-400 transition">Dashboard UI Kit</h3>
@@ -632,23 +632,23 @@ const BUILTIN_TEMPLATES = [
   </section>
 
   <!-- Skills -->
-  <section id="skills" class="py-24 px-6 bg-white/5">
+  <section id="skills" class="py-24 px-6 bg-slate-100 dark:bg-white/5">
     <div class="max-w-6xl mx-auto">
       <h2 class="text-4xl font-bold mb-12">My <span class="gradient-text">Skills</span></h2>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <div class="p-6 rounded-2xl bg-black border border-white/10 text-center hover:border-orange-500/50 transition">
+        <div class="p-6 rounded-2xl bg-black border border-slate-300 dark:border-white/10 text-center hover:border-orange-500/50 transition">
           <div class="text-4xl mb-3">🎨</div>
           <p class="font-medium">UI/UX Design</p>
         </div>
-        <div class="p-6 rounded-2xl bg-black border border-white/10 text-center hover:border-orange-500/50 transition">
+        <div class="p-6 rounded-2xl bg-black border border-slate-300 dark:border-white/10 text-center hover:border-orange-500/50 transition">
           <div class="text-4xl mb-3">⚛️</div>
           <p class="font-medium">React</p>
         </div>
-        <div class="p-6 rounded-2xl bg-black border border-white/10 text-center hover:border-orange-500/50 transition">
+        <div class="p-6 rounded-2xl bg-black border border-slate-300 dark:border-white/10 text-center hover:border-orange-500/50 transition">
           <div class="text-4xl mb-3">🎭</div>
           <p class="font-medium">Figma</p>
         </div>
-        <div class="p-6 rounded-2xl bg-black border border-white/10 text-center hover:border-orange-500/50 transition">
+        <div class="p-6 rounded-2xl bg-black border border-slate-300 dark:border-white/10 text-center hover:border-orange-500/50 transition">
           <div class="text-4xl mb-3">💻</div>
           <p class="font-medium">TypeScript</p>
         </div>
@@ -662,16 +662,16 @@ const BUILTIN_TEMPLATES = [
       <h2 class="text-4xl font-bold mb-4">Let's <span class="gradient-text">Connect</span></h2>
       <p class="text-gray-400 mb-8">Have a project in mind? Let's create something amazing together.</p>
       <form class="space-y-4">
-        <input type="text" placeholder="Your Name" class="w-full px-6 py-4 rounded-xl bg-white/5 border border-white/10 focus:border-orange-500 outline-none transition">
-        <input type="email" placeholder="Your Email" class="w-full px-6 py-4 rounded-xl bg-white/5 border border-white/10 focus:border-orange-500 outline-none transition">
-        <textarea placeholder="Your Message" rows="4" class="w-full px-6 py-4 rounded-xl bg-white/5 border border-white/10 focus:border-orange-500 outline-none transition resize-none"></textarea>
+        <input type="text" placeholder="Your Name" class="w-full px-6 py-4 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 focus:border-orange-500 outline-none transition">
+        <input type="email" placeholder="Your Email" class="w-full px-6 py-4 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 focus:border-orange-500 outline-none transition">
+        <textarea placeholder="Your Message" rows="4" class="w-full px-6 py-4 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 focus:border-orange-500 outline-none transition resize-none"></textarea>
         <button type="submit" class="w-full py-4 bg-gradient-to-r from-orange-500 to-pink-500 rounded-xl font-semibold hover:opacity-90 transition">Send Message</button>
       </form>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer class="py-8 border-t border-white/10 text-center text-gray-500">
+  <footer class="py-8 border-t border-slate-300 dark:border-white/10 text-center text-gray-500">
     <p>© 2024 John Designer. Built with ❤️</p>
   </footer>
 </body>
@@ -697,7 +697,7 @@ const BUILTIN_TEMPLATES = [
     .popular-glow { box-shadow: 0 0 60px rgba(99, 102, 241, 0.3); }
   </style>
 </head>
-<body class="bg-gray-950 text-white min-h-screen py-20 px-6">
+<body class="bg-gray-950 text-slate-900 dark:text-white min-h-screen py-20 px-6">
   <div class="max-w-6xl mx-auto">
     <!-- Header -->
     <div class="text-center mb-16">
@@ -711,7 +711,7 @@ const BUILTIN_TEMPLATES = [
         <button class="w-14 h-8 bg-indigo-500 rounded-full relative">
           <div class="w-6 h-6 bg-white rounded-full absolute right-1 top-1"></div>
         </button>
-        <span class="text-white font-medium">Yearly <span class="text-green-400 text-sm">Save 20%</span></span>
+        <span class="text-slate-900 dark:text-white font-medium">Yearly <span class="text-green-400 text-sm">Save 20%</span></span>
       </div>
     </div>
 
@@ -725,7 +725,7 @@ const BUILTIN_TEMPLATES = [
           <span class="text-gray-500">/month</span>
         </div>
         <p class="text-gray-400 mb-8">Perfect for individuals and small projects.</p>
-        <button class="w-full py-4 rounded-xl border border-gray-700 font-semibold hover:bg-white/5 transition">Get Started</button>
+        <button class="w-full py-4 rounded-xl border border-gray-700 font-semibold hover:bg-slate-100 dark:hover:bg-white/5 transition">Get Started</button>
         <div class="mt-8 space-y-4">
           <div class="flex items-center gap-3 text-gray-300">
             <span class="text-green-400">✓</span> 5 Projects
@@ -782,7 +782,7 @@ const BUILTIN_TEMPLATES = [
           <span class="text-gray-500">/month</span>
         </div>
         <p class="text-gray-400 mb-8">For large teams with advanced needs.</p>
-        <button class="w-full py-4 rounded-xl border border-gray-700 font-semibold hover:bg-white/5 transition">Contact Sales</button>
+        <button class="w-full py-4 rounded-xl border border-gray-700 font-semibold hover:bg-slate-100 dark:hover:bg-white/5 transition">Contact Sales</button>
         <div class="mt-8 space-y-4">
           <div class="flex items-center gap-3 text-gray-300">
             <span class="text-green-400">✓</span> Unlimited Everything
@@ -845,17 +845,17 @@ const BUILTIN_TEMPLATES = [
         <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 mb-4">
           <span class="text-3xl">✨</span>
         </div>
-        <h1 class="text-2xl font-bold text-white">Welcome Back</h1>
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Welcome Back</h1>
         <p class="text-gray-400 mt-2">Sign in to continue to your account</p>
       </div>
 
       <!-- Social Login -->
       <div class="flex gap-4 mb-6">
-        <button class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition text-white">
+        <button class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10 transition text-slate-900 dark:text-white">
           <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
           Google
         </button>
-        <button class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition text-white">
+        <button class="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10 transition text-slate-900 dark:text-white">
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
           GitHub
         </button>
@@ -863,29 +863,29 @@ const BUILTIN_TEMPLATES = [
 
       <!-- Divider -->
       <div class="flex items-center gap-4 mb-6">
-        <div class="flex-1 h-px bg-white/10"></div>
+        <div class="flex-1 h-px bg-slate-200 dark:bg-white/10"></div>
         <span class="text-gray-500 text-sm">or continue with email</span>
-        <div class="flex-1 h-px bg-white/10"></div>
+        <div class="flex-1 h-px bg-slate-200 dark:bg-white/10"></div>
       </div>
 
       <!-- Form -->
       <form class="space-y-4">
         <div>
           <label class="text-sm text-gray-400 block mb-2">Email Address</label>
-          <input type="email" placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-indigo-500 outline-none text-white placeholder-gray-500 transition">
+          <input type="email" placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 focus:border-indigo-500 outline-none text-slate-900 dark:text-white placeholder-gray-500 transition">
         </div>
         <div>
           <div class="flex justify-between items-center mb-2">
             <label class="text-sm text-gray-400">Password</label>
             <a href="#" class="text-sm text-indigo-400 hover:text-indigo-300">Forgot password?</a>
           </div>
-          <input type="password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-indigo-500 outline-none text-white placeholder-gray-500 transition">
+          <input type="password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 focus:border-indigo-500 outline-none text-slate-900 dark:text-white placeholder-gray-500 transition">
         </div>
         <div class="flex items-center gap-2">
-          <input type="checkbox" id="remember" class="w-4 h-4 rounded bg-white/5 border-white/10 text-indigo-500 focus:ring-indigo-500">
+          <input type="checkbox" id="remember" class="w-4 h-4 rounded bg-slate-100 dark:bg-white/5 border-slate-300 dark:border-white/10 text-indigo-500 focus:ring-indigo-500">
           <label for="remember" class="text-sm text-gray-400">Remember me for 30 days</label>
         </div>
-        <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 font-semibold text-white hover:opacity-90 transition">
+        <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 font-semibold text-slate-900 dark:text-white hover:opacity-90 transition">
           Sign In
         </button>
       </form>
@@ -1250,7 +1250,7 @@ export default function CanvasMode({
     accentCyan: 'text-cyan-400',
     accentPurple: 'text-purple-400',
     btnPrimary:
-      'bg-gradient-to-r from-cyan-500 to-purple-500 hover:from-cyan-400 hover:to-purple-400 text-white shadow-lg shadow-cyan-500/25',
+      'bg-gradient-to-r from-cyan-500 to-purple-500 hover:from-cyan-400 hover:to-purple-400 text-slate-900 dark:text-white shadow-lg shadow-cyan-500/25',
     btnSecondary: 'bg-[#2a2a3a] hover:bg-[#353545] text-gray-200',
   };
 
@@ -2055,7 +2055,7 @@ export default function CanvasMode({
           {/* Small dismiss arrow at top right */}
           <button
             onClick={() => setShowRotatePrompt(false)}
-            className="absolute top-6 right-6 p-2 text-gray-500 hover:text-white transition"
+            className="absolute top-6 right-6 p-2 text-gray-500 hover:text-slate-900 dark:hover:text-white transition"
             aria-label="Dismiss"
           >
             <svg
@@ -2090,8 +2090,8 @@ export default function CanvasMode({
                     {/* Screen content lines */}
                     <div className="mt-4 mx-2 space-y-2">
                       <div className="h-2 bg-white/30 rounded w-3/4" />
-                      <div className="h-2 bg-white/20 rounded w-1/2" />
-                      <div className="h-2 bg-white/20 rounded w-2/3" />
+                      <div className="h-2 bg-slate-300 dark:bg-white/20 rounded w-1/2" />
+                      <div className="h-2 bg-slate-300 dark:bg-white/20 rounded w-2/3" />
                     </div>
                   </div>
                   {/* Top notch/speaker */}
@@ -2131,7 +2131,7 @@ export default function CanvasMode({
             </div>
 
             {/* Simple text */}
-            <p className="text-xl text-white font-medium mb-2">
+            <p className="text-xl text-slate-900 dark:text-white font-medium mb-2">
               Rotate for best experience
             </p>
             <p className="text-gray-500 text-sm">📱 ➡️ 📱</p>
@@ -2145,7 +2145,7 @@ export default function CanvasMode({
       >
         <button
           onClick={() => setShowNavOverlay((v) => !v)}
-          className={`p-1.5 rounded-lg bg-white/10 ${showNavOverlay ? 'ml-2' : ''} hover:bg-white/20 hover:scale-105 transition-all duration-300 flex items-center gap-2 flex-shrink-0 ${getSidebarHighlightClass(0)}`}
+          className={`p-1.5 rounded-lg bg-slate-200 dark:bg-white/10 ${showNavOverlay ? 'ml-2' : ''} hover:bg-white/20 hover:scale-105 transition-all duration-300 flex items-center gap-2 flex-shrink-0 ${getSidebarHighlightClass(0)}`}
           title={showNavOverlay ? 'Close navigation' : 'Open navigation'}
         >
           <Image
@@ -2174,7 +2174,7 @@ export default function CanvasMode({
               <span className={`text-sm ${brandColors.text}`}>New</span>
             )}
           </button>
-          <div className="h-px w-full bg-white/10 my-1" />
+          <div className="h-px w-full bg-slate-200 dark:bg-white/10 my-1" />
           <button
             onClick={() =>
               setActivePane((prev) => (prev === 'chat' ? 'preview' : 'chat'))
@@ -2248,7 +2248,7 @@ export default function CanvasMode({
               <span className={`text-sm ${brandColors.text}`}>Preview</span>
             )}
           </button>
-          <div className="h-px w-full bg-white/5 my-1" />
+          <div className="h-px w-full bg-slate-100 dark:bg-white/5 my-1" />
           <button
             onClick={() => {
               setActivePane('preview');
@@ -2331,7 +2331,7 @@ export default function CanvasMode({
               <span className={`text-sm ${brandColors.text}`}>Split</span>
             )}
           </button>
-          <div className="h-px w-full bg-white/10 my-1" />
+          <div className="h-px w-full bg-slate-200 dark:bg-white/10 my-1" />
           <button
             onClick={() =>
               setActivePane((prev) =>
@@ -2368,7 +2368,7 @@ export default function CanvasMode({
               <span className={`text-sm ${brandColors.text}`}>Settings</span>
             )}
           </button>
-          <div className="h-px w-full bg-white/5 my-1" />
+          <div className="h-px w-full bg-slate-100 dark:bg-white/5 my-1" />
           {/* Deploy Button */}
           <button
             onClick={() =>
@@ -2378,7 +2378,7 @@ export default function CanvasMode({
             }
             className={`p-2 rounded-lg flex items-center ${showNavOverlay ? 'justify-start gap-3 px-3' : 'justify-center'} transition-all duration-300 ${
               activePane === 'deploy'
-                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white'
+                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-900 dark:text-white'
                 : `${brandColors.bgSecondary} ${brandColors.textSecondary} ${brandColors.bgHover}`
             } ${getSidebarHighlightClass(13)}`}
             title="Deploy"
@@ -2413,7 +2413,7 @@ export default function CanvasMode({
               <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-500" />
             )}
           </button>
-          <div className="h-px w-full bg-white/5 my-1" />
+          <div className="h-px w-full bg-slate-100 dark:bg-white/5 my-1" />
           {/* Search Button */}
           <button
             onClick={() =>
@@ -2466,9 +2466,9 @@ export default function CanvasMode({
         {showChatPanel && (
           <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm p-6">
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
-              <ChatBubbleLeftRightIcon className="w-8 h-8 text-white" />
+              <ChatBubbleLeftRightIcon className="w-8 h-8 text-slate-900 dark:text-white" />
             </div>
-            <h3 className="text-lg font-bold text-white mb-2 text-center">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 text-center">
               🚫 Agent Chat Panel is not available in the demo
             </h3>
             <p className="text-gray-300 text-sm text-center mb-4 leading-relaxed">
@@ -2490,7 +2490,7 @@ export default function CanvasMode({
               href="https://www.onelastai.co"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center text-sm"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-slate-900 dark:text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center text-sm"
             >
               Sign Up Free 🚀
             </a>
@@ -2502,7 +2502,7 @@ export default function CanvasMode({
         >
           <div className="flex items-center gap-2">
             <div className={`p-1.5 rounded-lg ${brandColors.gradientPrimary}`}>
-              <SparklesIcon className="w-4 h-4 text-white" />
+              <SparklesIcon className="w-4 h-4 text-slate-900 dark:text-white" />
             </div>
             {showChatPanel && (
               <span className={`font-semibold ${brandColors.gradientText}`}>
@@ -2633,7 +2633,7 @@ export default function CanvasMode({
                       {msg.attachments.map((file) => (
                         <span
                           key={file.id}
-                          className="text-xs bg-white/20 px-2 py-0.5 rounded"
+                          className="text-xs bg-slate-300 dark:bg-white/20 px-2 py-0.5 rounded"
                         >
                           📎 {file.name}
                         </span>
@@ -2774,7 +2774,7 @@ export default function CanvasMode({
         >
           <div className="flex items-center gap-2">
             <div className={`p-1.5 rounded-lg ${brandColors.gradientPrimary}`}>
-              <RectangleGroupIcon className="w-4 h-4 text-white" />
+              <RectangleGroupIcon className="w-4 h-4 text-slate-900 dark:text-white" />
             </div>
             <span className={`font-semibold ${brandColors.gradientText}`}>
               Templates
@@ -2905,7 +2905,7 @@ export default function CanvasMode({
             showFilesPanel &&
             activePane !== 'history' && (
               <span
-                className={`text-xs px-1.5 py-0.5 rounded-full ${brandColors.gradientPrimary} text-white`}
+                className={`text-xs px-1.5 py-0.5 rounded-full ${brandColors.gradientPrimary} text-slate-900 dark:text-white`}
               >
                 {generatedFiles.length}
               </span>
@@ -3277,7 +3277,7 @@ export default function CanvasMode({
                         {FILE_ICONS[file.language] || FILE_ICONS.plaintext}
                       </span>
                       <span
-                        className={`text-xs truncate ${selectedFile?.id === file.id ? 'text-white' : brandColors.text}`}
+                        className={`text-xs truncate ${selectedFile?.id === file.id ? 'text-slate-900 dark:text-white' : brandColors.text}`}
                       >
                         {file.name}
                       </span>

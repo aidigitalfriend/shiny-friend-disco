@@ -593,7 +593,7 @@ export default function IPInfoPage() {
           {ipData && (
             <>
               {/* IP Address Header */}
-              <div className="rounded-lg p-6 mb-8 text-white btn-primary !w-full !justify-between">
+              <div className="rounded-lg p-6 mb-8 text-slate-900 dark:text-white btn-primary !w-full !justify-between">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-2xl font-bold mb-2">IP Address: {ipData.ip}</h2>
@@ -615,7 +615,7 @@ export default function IPInfoPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => copyToClipboard(ipData.ip, 'ip')}
-                      className="p-2 bg-black/20 hover:bg-black/30 rounded-lg transition-colors"
+                      className="p-2 bg-slate-200 dark:bg-black/20 hover:bg-black/30 rounded-lg transition-colors"
                       title="Copy IP address"
                     >
                       {copiedField === 'ip' ? (
@@ -626,7 +626,7 @@ export default function IPInfoPage() {
                     </button>
                     <button
                       onClick={downloadReport}
-                      className="p-2 bg-black/20 hover:bg-black/30 rounded-lg transition-colors"
+                      className="p-2 bg-slate-200 dark:bg-black/20 hover:bg-black/30 rounded-lg transition-colors"
                       title="Download report"
                     >
                       <Download className="w-5 h-5" />
@@ -773,19 +773,19 @@ export default function IPInfoPage() {
 
                     {showQuickInfo && (
                       <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="rounded-lg bg-neutral-900 text-white p-4">
+                        <div className="rounded-lg bg-neutral-900 text-slate-900 dark:text-white p-4">
                           <div className="text-sm opacity-80 mb-1">Coordinates</div>
                           <div className="font-semibold text-lg">
                             {ipData.location.coordinates.lat.toFixed(6)}, {ipData.location.coordinates.lng.toFixed(6)}
                           </div>
                         </div>
-                        <div className="rounded-lg bg-neutral-900 text-white p-4">
+                        <div className="rounded-lg bg-neutral-900 text-slate-900 dark:text-white p-4">
                           <div className="text-sm opacity-80 mb-1">Location</div>
                           <div className="font-semibold text-lg">
                             {formattedAddress || getFallbackAddress() || 'Unknown'}
                           </div>
                         </div>
-                        <div className="rounded-lg bg-neutral-900 text-white p-4">
+                        <div className="rounded-lg bg-neutral-900 text-slate-900 dark:text-white p-4">
                           <div className="text-sm opacity-80 mb-1">Network</div>
                           <div className="font-semibold text-lg">
                             {ipData.network.organization || ipData.network.isp || 'Unknown'}
@@ -929,7 +929,7 @@ export default function IPInfoPage() {
                     </div>
                     <button
                       onClick={() => copyToClipboard(JSON.stringify(rawData, null, 2), 'rawData')}
-                      className="mt-2 px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors flex items-center gap-2"
+                      className="mt-2 px-4 py-2 bg-gray-600 text-slate-900 dark:text-white rounded hover:bg-gray-700 transition-colors flex items-center gap-2"
                     >
                       {copiedField === 'rawData' ? (
                         <CheckCircle className="w-4 h-4" />

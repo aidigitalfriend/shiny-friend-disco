@@ -18,7 +18,7 @@ export default function AuthPage() {
           <div className="mb-12">
             <div className="flex justify-center mb-6">
               <div className="p-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full">
-                <SparklesIcon className="w-12 h-12 text-white" />
+                <SparklesIcon className="w-12 h-12 text-slate-900 dark:text-white" />
               </div>
             </div>
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
@@ -37,7 +37,7 @@ export default function AuthPage() {
             <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
               <div className="flex justify-center mb-6">
                 <div className="p-3 bg-gradient-to-r from-green-400 to-blue-500 rounded-full">
-                  <UserIcon className="w-8 h-8 text-white" />
+                  <UserIcon className="w-8 h-8 text-slate-900 dark:text-white" />
                 </div>
               </div>
               <h2 className="text-2xl font-bold text-gray-900 mb-4">
@@ -49,7 +49,7 @@ export default function AuthPage() {
               </p>
               <Link
                 href="/auth/signup"
-                className="group w-full inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-green-500 to-blue-600 text-white font-semibold rounded-lg hover:from-green-600 hover:to-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+                className="group w-full inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-green-500 to-blue-600 text-slate-900 dark:text-white font-semibold rounded-lg hover:from-green-600 hover:to-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl"
               >
                 Get Started
                 <ArrowRightIcon className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -63,7 +63,7 @@ export default function AuthPage() {
             <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
               <div className="flex justify-center mb-6">
                 <div className="p-3 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full">
-                  <LockClosedIcon className="w-8 h-8 text-white" />
+                  <LockClosedIcon className="w-8 h-8 text-slate-900 dark:text-white" />
                 </div>
               </div>
               <h2 className="text-2xl font-bold text-gray-900 mb-4">
@@ -75,7 +75,7 @@ export default function AuthPage() {
               </p>
               <Link
                 href="/auth/login"
-                className="group w-full inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white font-semibold rounded-lg hover:from-purple-600 hover:to-pink-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+                className="group w-full inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-slate-900 dark:text-white font-semibold rounded-lg hover:from-purple-600 hover:to-pink-700 transition-all duration-200 shadow-lg hover:shadow-xl"
               >
                 Sign In
                 <ArrowRightIcon className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />

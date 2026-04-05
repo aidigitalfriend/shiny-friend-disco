@@ -175,10 +175,10 @@ export default function ChatSettingsPanel({
   const panelContent = (
     <>
       {/* ── AI ENGINE STATUS ──────────────────────────────── */}
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-5 text-white">
+      <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-5 text-slate-900 dark:text-white">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center">
-            <CpuChipIcon className="w-6 h-6 text-white" />
+          <div className="w-11 h-11 rounded-xl bg-slate-300 dark:bg-white/20 flex items-center justify-center">
+            <CpuChipIcon className="w-6 h-6 text-slate-900 dark:text-white" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-base font-bold truncate">One Last AI</div>
@@ -295,7 +295,7 @@ export default function ChatSettingsPanel({
                 <div
                   className={`w-8 h-8 rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center flex-shrink-0 ${isActive ? 'scale-110' : 'group-hover:scale-105'} transition-transform`}
                 >
-                  <Icon className="w-4 h-4 text-white" />
+                  <Icon className="w-4 h-4 text-slate-900 dark:text-white" />
                 </div>
                 <span
                   className={`text-xs font-semibold ${isActive ? 'text-brand-600' : 'text-neural-700 group-hover:text-brand-600'} transition-colors`}
@@ -444,7 +444,7 @@ export default function ChatSettingsPanel({
         <div className="px-5 py-4 flex items-center justify-between flex-shrink-0 border-b border-neural-200 bg-white">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
-              <Cog6ToothIcon className="w-4 h-4 text-white" />
+              <Cog6ToothIcon className="w-4 h-4 text-slate-900 dark:text-white" />
             </div>
             <span className="text-sm font-bold text-neural-800">Settings</span>
           </div>
@@ -477,7 +477,7 @@ export default function ChatSettingsPanel({
       <div className="px-5 py-4 flex items-center justify-between bg-white border-b border-neural-200">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
-            <Cog6ToothIcon className="w-4.5 h-4.5 text-white" />
+            <Cog6ToothIcon className="w-4.5 h-4.5 text-slate-900 dark:text-white" />
           </div>
           <div>
             <h3 className="text-sm font-bold text-neural-800">Settings</h3>

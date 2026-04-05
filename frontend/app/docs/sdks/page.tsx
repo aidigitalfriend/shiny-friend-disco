@@ -284,17 +284,17 @@ for await (const chunk of stream) {
         </div>
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-            <Link href="/docs" className="inline-flex items-center gap-2 text-teal-200 hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <Link href="/docs" className="inline-flex items-center gap-2 text-teal-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Terminal className="w-10 h-10 text-white" /></div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">SDKs & Libraries</h1>
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Terminal className="w-10 h-10 text-slate-900 dark:text-white" /></div>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">SDKs & Libraries</h1>
             </div>
             <p className="text-xl text-teal-100 max-w-3xl mx-auto mb-8">
               Official SDKs for popular programming languages. Simplify your integration with production-ready libraries.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a href="#quickstart" className="bg-white text-teal-600 hover:bg-gray-100 px-6 py-3 rounded-lg font-semibold transition-colors">Quick Start</a>
-              <a href="#available" className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">View All SDKs</a>
+              <a href="#available" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">View All SDKs</a>
             </div>
           </motion.div>
         </div>
@@ -550,18 +550,18 @@ for await (const chunk of stream) {
 
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-brand-600 via-brand-700 to-indigo-800 rounded-2xl p-12 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Start Coding?</h2>
-          <p className="text-lg text-white/80 mb-8 max-w-2xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Ready to Start Coding?</h2>
+          <p className="text-lg text-slate-900 dark:text-white/80 mb-8 max-w-2xl mx-auto">
             Choose your SDK, follow the installation guide, and start building powerful AI agent applications today.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/docs/tutorials" className="bg-white text-brand-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
               View Tutorials
             </Link>
-            <Link href="/docs/api" className="border-2 border-white/30 text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors">
+            <Link href="/docs/api" className="border-2 border-white/30 text-slate-900 dark:text-white px-6 py-3 rounded-lg font-semibold hover:bg-slate-200 dark:hover:bg-white/10 transition-colors">
               API Reference
             </Link>
-            <Link href="/support/contact-us" className="border-2 border-white/30 text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors">
+            <Link href="/support/contact-us" className="border-2 border-white/30 text-slate-900 dark:text-white px-6 py-3 rounded-lg font-semibold hover:bg-slate-200 dark:hover:bg-white/10 transition-colors">
               Get Help
             </Link>
           </div>

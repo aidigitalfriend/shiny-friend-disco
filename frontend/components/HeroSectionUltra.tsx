@@ -245,12 +245,12 @@ export default function HeroSectionUltra() {
           </h1>
           
           {/* Subheading */}
-          <p className="text-xl md:text-2xl lg:text-3xl text-white/90 mb-8 font-light">
+          <p className="text-xl md:text-2xl lg:text-3xl text-slate-900 dark:text-white/90 mb-8 font-light">
             Create powerful AI agents with our visual canvas builder
           </p>
           
           {/* Description */}
-          <p className="text-base md:text-lg text-white/70 mb-12 max-w-2xl mx-auto">
+          <p className="text-base md:text-lg text-slate-900 dark:text-white/70 mb-12 max-w-2xl mx-auto">
             No code required. Drag, drop, and deploy intelligent agents that solve real problems.
           </p>
 
@@ -265,7 +265,7 @@ export default function HeroSectionUltra() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
               <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <span className="absolute inset-0 z-10 flex items-center justify-center gap-2 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 font-bold">
+              <span className="absolute inset-0 z-10 flex items-center justify-center gap-2 text-slate-900 dark:text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 font-bold">
                 Start Building
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -275,7 +275,7 @@ export default function HeroSectionUltra() {
             
             <Link
               href="/lab"
-              className="group inline-flex items-center gap-2 px-8 py-4 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/5 hover:border-white/40 transition-all duration-300"
+              className="group inline-flex items-center gap-2 px-8 py-4 border border-white/20 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 hover:border-white/40 transition-all duration-300"
             >
               <span>Explore Labs</span>
               <span className="text-lg group-hover:animate-bounce">🧪</span>
@@ -289,7 +289,7 @@ export default function HeroSectionUltra() {
 
       {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce z-40">
-        <svg className="w-6 h-6 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-6 h-6 text-slate-900 dark:text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
         </svg>
       </div>

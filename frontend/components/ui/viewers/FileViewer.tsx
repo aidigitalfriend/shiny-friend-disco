@@ -248,7 +248,7 @@ export default function FileViewer({
               <a
                 href={url}
                 download={filename}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 bg-blue-600 text-slate-900 dark:text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Download
               </a>
@@ -275,7 +275,7 @@ export default function FileViewer({
         {onClose && (
           <button
             onClick={onClose}
-            className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+            className="mt-4 px-4 py-2 bg-red-600 text-slate-900 dark:text-white rounded-lg hover:bg-red-700 transition-colors"
           >
             Close
           </button>

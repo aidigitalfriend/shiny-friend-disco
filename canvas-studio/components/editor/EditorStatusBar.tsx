@@ -37,7 +37,7 @@ const EditorStatusBar: React.FC<EditorStatusBarProps> = ({
       {/* Left side */}
       <div className="flex items-center gap-3">
         {/* Git branch */}
-        <div className="flex items-center gap-1 text-gray-500 hover:text-gray-300 cursor-pointer transition-colors">
+        <div className="flex items-center gap-1 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer transition-colors">
           <GitBranch className="w-3 h-3" />
           <span>{gitBranch}</span>
           {gitStatus === 'dirty' && <span className="text-amber-400">*</span>}
@@ -46,7 +46,7 @@ const EditorStatusBar: React.FC<EditorStatusBarProps> = ({
         {/* Problems */}
         <button
           onClick={toggleProblems}
-          className="flex items-center gap-2 text-gray-500 hover:text-gray-300 cursor-pointer transition-colors"
+          className="flex items-center gap-2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer transition-colors"
         >
           {errors > 0 && (
             <span className="flex items-center gap-0.5 text-red-400">
@@ -59,7 +59,7 @@ const EditorStatusBar: React.FC<EditorStatusBarProps> = ({
             </span>
           )}
           {errors === 0 && warnings === 0 && (
-            <span className="flex items-center gap-0.5 text-emerald-400/60">
+            <span className="flex items-center gap-0.5 text-violet-400/60">
               <Check className="w-3 h-3" /> 0
             </span>
           )}
@@ -79,28 +79,28 @@ const EditorStatusBar: React.FC<EditorStatusBarProps> = ({
       </div>
 
       {/* Right side */}
-      <div className="flex items-center gap-3 text-gray-500">
+      <div className="flex items-center gap-3 text-slate-500">
         {/* Cursor position */}
-        <span className="hover:text-gray-300 cursor-pointer transition-colors">
+        <span className="hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer transition-colors">
           Ln {cursor.line}, Col {cursor.column}
         </span>
 
         {/* Tab size */}
-        <span className="hover:text-gray-300 cursor-pointer transition-colors flex items-center gap-1">
+        <span className="hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer transition-colors flex items-center gap-1">
           <Braces className="w-3 h-3" />
           Spaces: {settings.tabSize}
         </span>
 
         {/* Encoding */}
-        <span className="hover:text-gray-300 cursor-pointer transition-colors">{encoding}</span>
+        <span className="hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer transition-colors">{encoding}</span>
 
         {/* Language */}
-        <span className="hover:text-gray-300 cursor-pointer transition-colors px-1.5 py-0.5 rounded bg-white/[0.03] border border-white/[0.04]">
+        <span className="hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer transition-colors px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.03] border border-white/[0.04]">
           {language}
         </span>
 
         {/* Connection status */}
-        <span className={`flex items-center gap-1 ${isConnected ? 'text-emerald-400/60' : 'text-red-400/60'}`}>
+        <span className={`flex items-center gap-1 ${isConnected ? 'text-violet-400/60' : 'text-red-400/60'}`}>
           {isConnected ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
         </span>
       </div>

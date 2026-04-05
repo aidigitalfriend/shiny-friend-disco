@@ -81,7 +81,7 @@ interface QueryResult {
 
 const STATUS_STYLES: Record<string, { icon: React.ReactNode; color: string }> = {
   provisioning: { icon: <Loader2 size={14} className="animate-spin" />, color: 'text-amber-400 bg-amber-500/10' },
-  active: { icon: <CheckCircle2 size={14} />, color: 'text-emerald-400 bg-emerald-500/10' },
+  active: { icon: <CheckCircle2 size={14} />, color: 'text-violet-400 bg-violet-500/10' },
   suspended: { icon: <Clock size={14} />, color: 'text-zinc-400 bg-zinc-500/10' },
   error: { icon: <AlertTriangle size={14} />, color: 'text-red-400 bg-red-500/10' },
 };
@@ -255,7 +255,7 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
           <Database size={24} className="text-violet-400" />
         </div>
         <div className="text-center">
-          <h3 className="text-sm font-semibold text-white mb-1">No Database</h3>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">No Database</h3>
           <p className="text-xs text-zinc-500 max-w-[200px]">
             Provision a PostgreSQL database for this project
           </p>
@@ -263,7 +263,7 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
         <button
           onClick={provision}
           disabled={actionLoading === 'provision'}
-          className="flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-500 rounded-lg text-sm text-white disabled:opacity-50 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-500 rounded-lg text-sm text-slate-900 dark:text-white disabled:opacity-50 transition-colors"
         >
           {actionLoading === 'provision' ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
           Provision Database
@@ -279,11 +279,11 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
   return (
     <div className={`flex flex-col h-full bg-zinc-900/90 ${className}`}>
       {/* Header */}
-      <div className="px-4 py-3 border-b border-white/10">
+      <div className="px-4 py-3 border-b border-slate-300 dark:border-white/10">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <Database size={16} className="text-violet-400" />
-            <span className="text-sm font-semibold text-white">{db.dbName || 'Database'}</span>
+            <span className="text-sm font-semibold text-slate-900 dark:text-white">{db.dbName || 'Database'}</span>
           </div>
           <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] ${statusStyle.color}`}>
             {statusStyle.icon}
@@ -298,15 +298,15 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
               {db.connectionUrl.replace(/:[^:@]+@/, ':***@')}
             </code>
             <button onClick={copyConnectionUrl}
-              className="p-0.5 rounded hover:bg-white/10 shrink-0">
-              {copiedUrl ? <Check size={10} className="text-emerald-400" /> : <Copy size={10} className="text-zinc-500" />}
+              className="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-white/10 shrink-0">
+              {copiedUrl ? <Check size={10} className="text-violet-400" /> : <Copy size={10} className="text-zinc-500" />}
             </button>
           </div>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-white/5 overflow-x-auto scrollbar-hide">
+      <div className="flex border-b border-slate-200 dark:border-white/5 overflow-x-auto scrollbar-hide">
         {(['overview', 'query', 'tables', 'migrations', 'backups'] as Tab[]).map(t => (
           <button
             key={t}
@@ -330,23 +330,23 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
             <div className="grid grid-cols-2 gap-2">
               {[
                 { label: 'Engine', value: db.engine?.toUpperCase() || 'POSTGRESQL', icon: <Zap size={14} className="text-amber-400" /> },
-                { label: 'Size', value: db.sizeBytes ? formatSize(db.sizeBytes) : '—', icon: <HardDrive size={14} className="text-blue-400" /> },
-                { label: 'Connections', value: `${db.connections ?? 0}/${db.maxConnections ?? 5}`, icon: <Activity size={14} className="text-emerald-400" /> },
+                { label: 'Size', value: db.sizeBytes ? formatSize(db.sizeBytes) : '—', icon: <HardDrive size={14} className="text-indigo-400" /> },
+                { label: 'Connections', value: `${db.connections ?? 0}/${db.maxConnections ?? 5}`, icon: <Activity size={14} className="text-violet-400" /> },
                 { label: 'Created', value: new Date(db.createdAt).toLocaleDateString(), icon: <Clock size={14} className="text-zinc-400" /> },
               ].map(stat => (
-                <div key={stat.label} className="bg-white/[0.03] rounded-lg p-3 border border-white/5">
+                <div key={stat.label} className="bg-slate-100 dark:bg-white/[0.03] rounded-lg p-3 border border-slate-200 dark:border-white/5">
                   <div className="flex items-center gap-1.5 mb-1">
                     {stat.icon}
                     <span className="text-[10px] text-zinc-500">{stat.label}</span>
                   </div>
-                  <span className="text-sm font-medium text-white">{stat.value}</span>
+                  <span className="text-sm font-medium text-slate-900 dark:text-white">{stat.value}</span>
                 </div>
               ))}
             </div>
 
             <div className="flex gap-2 pt-2">
               <button onClick={loadStatus}
-                className="flex items-center gap-1 px-3 py-1.5 bg-white/5 hover:bg-white/10 rounded-md text-xs text-zinc-300">
+                className="flex items-center gap-1 px-3 py-1.5 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 rounded-md text-xs text-zinc-300">
                 <RefreshCw size={12} /> Refresh
               </button>
               <button onClick={destroy}
@@ -365,7 +365,7 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
             <div className="flex gap-2">
               <button onClick={runMigration}
                 disabled={actionLoading === 'migrate'}
-                className="flex items-center gap-1 px-3 py-1.5 bg-violet-600 hover:bg-violet-500 rounded-md text-xs text-white disabled:opacity-50">
+                className="flex items-center gap-1 px-3 py-1.5 bg-violet-600 hover:bg-violet-500 rounded-md text-xs text-slate-900 dark:text-white disabled:opacity-50">
                 {actionLoading === 'migrate' ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} />}
                 Run Migrations
               </button>
@@ -380,10 +380,10 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
                     key={m.id || i}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-2 px-3 py-2 bg-white/[0.03] rounded-lg border border-white/5"
+                    className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-white/[0.03] rounded-lg border border-slate-200 dark:border-white/5"
                   >
                     {m.status === 'applied' ? (
-                      <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+                      <CheckCircle2 size={14} className="text-violet-400 shrink-0" />
                     ) : m.status === 'failed' ? (
                       <AlertTriangle size={14} className="text-red-400 shrink-0" />
                     ) : (
@@ -407,7 +407,7 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
           <div className="space-y-3">
             <button onClick={createBackup}
               disabled={actionLoading === 'backup'}
-              className="flex items-center gap-1 px-3 py-1.5 bg-violet-600 hover:bg-violet-500 rounded-md text-xs text-white disabled:opacity-50">
+              className="flex items-center gap-1 px-3 py-1.5 bg-violet-600 hover:bg-violet-500 rounded-md text-xs text-slate-900 dark:text-white disabled:opacity-50">
               {actionLoading === 'backup' ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
               Create Backup
             </button>
@@ -421,9 +421,9 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
                     key={b.id || i}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-2 px-3 py-2 bg-white/[0.03] rounded-lg border border-white/5 group"
+                    className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-white/[0.03] rounded-lg border border-slate-200 dark:border-white/5 group"
                   >
-                    <Shield size={14} className="text-blue-400 shrink-0" />
+                    <Shield size={14} className="text-indigo-400 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-zinc-300">{new Date(b.createdAt).toLocaleString()}</p>
                       <p className="text-[10px] text-zinc-600">{formatSize(b.sizeBytes)} · {b.type}</p>
@@ -431,7 +431,7 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
                     <button
                       onClick={() => restoreBackup(b.key)}
                       disabled={actionLoading === 'restore'}
-                      className="p-1.5 rounded hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="p-1.5 rounded hover:bg-slate-200 dark:hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"
                       title="Restore this backup"
                     >
                       {actionLoading === 'restore' ? (
@@ -459,9 +459,9 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.03 }}
-                  className="flex items-center gap-2 px-3 py-2 bg-white/[0.03] rounded-lg border border-white/5"
+                  className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-white/[0.03] rounded-lg border border-slate-200 dark:border-white/5"
                 >
-                  <Table2 size={14} className="text-cyan-400 shrink-0" />
+                  <Table2 size={14} className="text-violet-400 shrink-0" />
                   <div className="flex-1">
                     <p className="text-xs text-zinc-300 font-mono">{t.name}</p>
                     <p className="text-[10px] text-zinc-600">
@@ -470,7 +470,7 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
                   </div>
                   <button
                     onClick={() => { setTab('query'); setQueryText(`SELECT * FROM "${t.name}" LIMIT 25;`); }}
-                    className="p-1 rounded hover:bg-white/[0.08] text-zinc-600 hover:text-cyan-400 transition-colors"
+                    className="p-1 rounded hover:bg-slate-200 dark:hover:bg-white/[0.08] text-zinc-600 hover:text-violet-400 transition-colors"
                     title="Query this table"
                   >
                     <Play size={11} />
@@ -498,14 +498,14 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
                 spellCheck={false}
                 rows={5}
                 placeholder="SELECT * FROM users LIMIT 10;"
-                className="w-full bg-black/40 border border-white/[0.08] rounded-lg px-3 py-2 text-[11px] font-mono text-emerald-300 placeholder-zinc-700 outline-none focus:border-violet-500/40 resize-none leading-relaxed"
+                className="w-full bg-slate-300 dark:bg-black/40 border border-slate-200 dark:border-white/[0.08] rounded-lg px-3 py-2 text-[11px] font-mono text-violet-300 placeholder-zinc-700 outline-none focus:border-violet-500/40 resize-none leading-relaxed"
               />
               <div className="absolute bottom-2 right-2 flex items-center gap-1.5">
                 <span className="text-[9px] text-zinc-600">⌘↵ Run</span>
                 <button
                   onClick={runQuery}
                   disabled={queryLoading || !queryText.trim()}
-                  className="flex items-center gap-1 px-2 py-0.5 bg-violet-600 hover:bg-violet-500 disabled:opacity-40 rounded text-[10px] text-white transition-colors"
+                  className="flex items-center gap-1 px-2 py-0.5 bg-violet-600 hover:bg-violet-500 disabled:opacity-40 rounded text-[10px] text-slate-900 dark:text-white transition-colors"
                 >
                   {queryLoading ? <Loader2 size={10} className="animate-spin" /> : <Play size={10} />}
                   Run
@@ -523,7 +523,7 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
                 <button
                   key={q}
                   onClick={() => setQueryText(q)}
-                  className="px-2 py-0.5 bg-white/[0.04] hover:bg-violet-500/10 border border-white/[0.06] hover:border-violet-500/20 rounded text-[9px] text-zinc-400 hover:text-violet-300 font-mono transition-colors truncate max-w-[120px]"
+                  className="px-2 py-0.5 bg-slate-100 dark:bg-white/[0.04] hover:bg-violet-500/10 border border-slate-200 dark:border-white/[0.06] hover:border-violet-500/20 rounded text-[9px] text-zinc-400 hover:text-violet-300 font-mono transition-colors truncate max-w-[120px]"
                   title={q}
                 >
                   {q.slice(0, 18)}…
@@ -562,15 +562,15 @@ const DatabasePanel: React.FC<DatabasePanelProps> = ({ projectId, className = ''
                         <Copy size={9} /> CSV
                       </button>
                     </div>
-                    <div className="overflow-auto flex-1 border border-white/[0.06] rounded-lg">
+                    <div className="overflow-auto flex-1 border border-slate-200 dark:border-white/[0.06] rounded-lg">
                       {queryResult.columns.length === 0 ? (
                         <div className="p-4 text-center text-xs text-zinc-500">Query executed (no rows returned)</div>
                       ) : (
                         <table className="w-full text-[10px] border-collapse">
                           <thead>
-                            <tr className="bg-white/[0.04]">
+                            <tr className="bg-slate-100 dark:bg-white/[0.04]">
                               {queryResult.columns.map(col => (
-                                <th key={col} className="px-2 py-1.5 text-left text-zinc-400 font-semibold border-b border-white/[0.06] whitespace-nowrap">{col}</th>
+                                <th key={col} className="px-2 py-1.5 text-left text-zinc-400 font-semibold border-b border-slate-200 dark:border-white/[0.06] whitespace-nowrap">{col}</th>
                               ))}
                             </tr>
                           </thead>

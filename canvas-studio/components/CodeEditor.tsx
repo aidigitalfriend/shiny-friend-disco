@@ -177,14 +177,14 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
   };
 
   return (
-    <div className={`h-full flex flex-col ${darkMode ? 'bg-[#0d0d0d]' : 'bg-white'}`}>
+    <div className={`h-full flex flex-col ${darkMode ? 'bg-slate-50 dark:bg-[#0d0d0d]' : 'bg-white'}`}>
       {/* Editor content */}
       <div className="flex-1 relative overflow-hidden">
         {/* Line numbers */}
         <div
           ref={lineNumbersRef}
           className={`absolute left-0 top-0 bottom-0 w-12 overflow-hidden select-none ${
-            darkMode ? 'bg-[#0a0a0a] border-r border-gray-800' : 'bg-gray-50 border-r border-gray-200'
+            darkMode ? 'bg-white dark:bg-[#0a0a0a] border-r border-slate-800' : 'bg-slate-50 border-r border-slate-200'
           }`}
         >
           <div className="py-4 pr-2 text-right">
@@ -194,11 +194,11 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
                 className={`text-xs leading-relaxed px-2 ${
                   num === cursorInfo.line
                     ? darkMode
-                      ? 'text-cyan-400 bg-gray-800/50'
-                      : 'text-cyan-600 bg-cyan-50'
+                      ? 'text-violet-400 bg-slate-800/50'
+                      : 'text-violet-600 bg-violet-50'
                     : darkMode
-                      ? 'text-gray-600'
-                      : 'text-gray-400'
+                      ? 'text-slate-600'
+                      : 'text-slate-600 dark:text-slate-400'
                 }`}
                 style={{ height: '1.5rem' }}
               >
@@ -224,8 +224,8 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
           title="Code editor - Edit your code here"
           className={`absolute inset-0 pl-14 pr-4 py-4 font-mono text-sm leading-relaxed resize-none outline-none ${
             darkMode 
-              ? 'bg-transparent text-gray-200 caret-cyan-400' 
-              : 'bg-transparent text-gray-800 caret-cyan-600'
+              ? 'bg-transparent text-slate-800 dark:text-slate-200 caret-cyan-400' 
+              : 'bg-transparent text-slate-800 caret-cyan-600'
           } ${readOnly ? 'cursor-default' : ''}`}
           style={{ 
             tabSize: 2,
@@ -237,11 +237,11 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
       {/* Status bar */}
       <div className={`flex items-center justify-between px-4 py-1.5 text-xs border-t ${
         darkMode 
-          ? 'bg-[#0a0a0a] border-gray-800 text-gray-500' 
-          : 'bg-gray-50 border-gray-200 text-gray-500'
+          ? 'bg-white dark:bg-[#0a0a0a] border-slate-800 text-slate-500' 
+          : 'bg-slate-50 border-slate-200 text-slate-500'
       }`}>
         <div className="flex items-center gap-4">
-          <span className={darkMode ? 'text-cyan-400' : 'text-cyan-600'}>
+          <span className={darkMode ? 'text-violet-400' : 'text-violet-600'}>
             {getLanguageLabel(filePath)}
           </span>
           <span>Ln {cursorInfo.line}, Col {cursorInfo.column}</span>

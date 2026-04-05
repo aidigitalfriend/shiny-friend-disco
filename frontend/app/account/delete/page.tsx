@@ -77,12 +77,12 @@ export default function DeleteAccountPage() {
   if (!state.isAuthenticated) return null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="min-h-screen bg-slate-950 text-slate-900 dark:text-white">
       <div className="max-w-lg mx-auto px-4 py-16 sm:py-24">
         {/* Back link */}
         <Link
           href="/dashboard/overview"
-          className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors mb-8"
+          className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors mb-8"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Dashboard
@@ -106,10 +106,10 @@ export default function DeleteAccountPage() {
 
         {/* What gets deleted */}
         <div className="bg-slate-900/80 border border-slate-700/50 rounded-xl p-6 mb-8">
-          <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4">
+          <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-4">
             Data that will be permanently deleted
           </h2>
-          <ul className="space-y-2.5 text-sm text-slate-400">
+          <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
             {[
               'Your profile, email, and login credentials',
               'All chat sessions and conversation history',
@@ -134,7 +134,7 @@ export default function DeleteAccountPage() {
             {/* Password field (for password-based accounts) */}
             {state.user?.authMethod === 'password' && (
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-slate-300 mb-1.5">
+                <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Enter your password
                 </label>
                 <input
@@ -143,7 +143,7 @@ export default function DeleteAccountPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full px-4 py-2.5 bg-slate-800 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                  className="w-full px-4 py-2.5 bg-slate-800 border border-slate-600 rounded-lg text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
                   placeholder="Your current password"
                 />
               </div>
@@ -151,7 +151,7 @@ export default function DeleteAccountPage() {
 
             {/* Type confirmation */}
             <div>
-              <label htmlFor="confirmation" className="block text-sm font-medium text-slate-300 mb-1.5">
+              <label htmlFor="confirmation" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Type <span className="font-mono text-red-400">DELETE MY ACCOUNT</span> to confirm
               </label>
               <input
@@ -159,7 +159,7 @@ export default function DeleteAccountPage() {
                 type="text"
                 value={confirmation}
                 onChange={(e) => setConfirmation(e.target.value)}
-                className="w-full px-4 py-2.5 bg-slate-800 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                className="w-full px-4 py-2.5 bg-slate-800 border border-slate-600 rounded-lg text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
                 placeholder="DELETE MY ACCOUNT"
                 autoComplete="off"
               />
@@ -174,7 +174,7 @@ export default function DeleteAccountPage() {
             <button
               type="submit"
               disabled={confirmation !== 'DELETE MY ACCOUNT'}
-              className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 disabled:bg-slate-700 disabled:text-slate-500 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 disabled:bg-slate-700 disabled:text-slate-500 text-slate-900 dark:text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
             >
               <ShieldAlert className="w-5 h-5" />
               Continue to Delete Account
@@ -204,14 +204,14 @@ export default function DeleteAccountPage() {
               <button
                 onClick={() => setShowFinalConfirm(false)}
                 disabled={isDeleting}
-                className="flex-1 py-3 px-4 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-lg transition-colors"
+                className="flex-1 py-3 px-4 bg-slate-700 hover:bg-slate-600 text-slate-900 dark:text-white font-semibold rounded-lg transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="flex-1 py-3 px-4 bg-red-600 hover:bg-red-700 disabled:bg-red-800 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+                className="flex-1 py-3 px-4 bg-red-600 hover:bg-red-700 disabled:bg-red-800 text-slate-900 dark:text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
               >
                 {isDeleting ? (
                   <>

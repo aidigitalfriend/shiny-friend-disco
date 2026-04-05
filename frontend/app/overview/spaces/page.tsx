@@ -267,14 +267,14 @@ export default function SpacesPage() {
   return (
     <div className="min-h-screen bg-neural-50">
       {/* Hero */}
-      <section className="py-20 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white relative overflow-hidden">
+      <section className="py-20 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-slate-900 dark:text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-30" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full text-sm font-medium mb-6 backdrop-blur-sm border border-white/20">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 dark:bg-white/10 rounded-full text-sm font-medium mb-6 backdrop-blur-sm border border-white/20">
               <Globe className="w-4 h-4" />
               4 AI Apps &mdash; maula.onelastai.co
             </div>
@@ -295,16 +295,16 @@ export default function SpacesPage() {
               has its own credit balance.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-              <span className="flex items-center gap-2 bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
                 <Layers className="w-4 h-4" /> 4 Apps
               </span>
-              <span className="flex items-center gap-2 bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
                 <Wrench className="w-4 h-4" /> 268 AI Tools
               </span>
-              <span className="flex items-center gap-2 bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
                 <CreditCard className="w-4 h-4" /> Credit System
               </span>
-              <span className="flex items-center gap-2 bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
                 <Shield className="w-4 h-4" /> No Subscriptions
               </span>
             </div>
@@ -345,7 +345,7 @@ export default function SpacesPage() {
                       <div
                         className={`w-12 h-12 rounded-xl bg-gradient-to-br ${app.color} flex items-center justify-center flex-shrink-0`}
                       >
-                        <Icon className="w-6 h-6 text-white" />
+                        <Icon className="w-6 h-6 text-slate-900 dark:text-white" />
                       </div>
                       <div>
                         <h3 className="text-xl font-bold text-neural-800">
@@ -383,7 +383,7 @@ export default function SpacesPage() {
                       href={app.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-white bg-gradient-to-r ${app.color} hover:opacity-90 transition`}
+                      className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-slate-900 dark:text-white bg-gradient-to-r ${app.color} hover:opacity-90 transition`}
                     >
                       Open {app.name}
                       <ExternalLink className="w-4 h-4" />
@@ -483,7 +483,7 @@ export default function SpacesPage() {
                 } overflow-hidden`}
               >
                 {pack.popular && (
-                  <div className="absolute top-0 left-0 right-0 bg-emerald-500 text-white text-xs font-bold text-center py-1.5">
+                  <div className="absolute top-0 left-0 right-0 bg-emerald-500 text-slate-900 dark:text-white text-xs font-bold text-center py-1.5">
                     BEST VALUE
                   </div>
                 )}
@@ -540,7 +540,7 @@ export default function SpacesPage() {
                     rel="noopener noreferrer"
                     className={`w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition ${
                       pack.popular
-                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        ? 'bg-emerald-600 text-slate-900 dark:text-white hover:bg-emerald-700'
                         : 'bg-neural-100 text-neural-700 hover:bg-neural-200'
                     }`}
                   >
@@ -841,7 +841,7 @@ export default function SpacesPage() {
       {/* CTA */}
       <section className="py-16 px-4">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 rounded-2xl p-10 text-center text-white shadow-2xl">
+          <div className="bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 rounded-2xl p-10 text-center text-slate-900 dark:text-white shadow-2xl">
             <h2 className="text-3xl font-bold mb-4">
               Start Using AI Apps Today
             </h2>
@@ -862,7 +862,7 @@ export default function SpacesPage() {
               </a>
               <Link
                 href="/overview"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white/10 text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
               >
                 All Plans
                 <ArrowRight className="w-5 h-5" />

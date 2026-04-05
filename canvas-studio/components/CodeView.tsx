@@ -10,42 +10,42 @@ interface CodeViewProps {
 // Simple syntax highlighting rules
 const syntaxRules: Record<string, { pattern: RegExp; className: string }[]> = {
   html: [
-    { pattern: /(&lt;!DOCTYPE[^&]*&gt;)/gi, className: 'text-gray-500' },
+    { pattern: /(&lt;!DOCTYPE[^&]*&gt;)/gi, className: 'text-slate-500' },
     { pattern: /(&lt;\/?[\w-]+)/g, className: 'text-pink-400' },
     { pattern: /(\s[\w-]+)(?==)/g, className: 'text-yellow-300' },
-    { pattern: /(="[^"]*")/g, className: 'text-green-400' },
+    { pattern: /(="[^"]*")/g, className: 'text-indigo-400' },
     { pattern: /(&gt;)/g, className: 'text-pink-400' },
-    { pattern: /(&lt;!--[\s\S]*?--&gt;)/g, className: 'text-gray-500 italic' },
+    { pattern: /(&lt;!--[\s\S]*?--&gt;)/g, className: 'text-slate-500 italic' },
   ],
   javascript: [
     { pattern: /\b(const|let|var|function|return|if|else|for|while|class|import|export|from|async|await|try|catch|throw|new|this|typeof|instanceof)\b/g, className: 'text-purple-400' },
     { pattern: /\b(true|false|null|undefined|NaN|Infinity)\b/g, className: 'text-orange-400' },
-    { pattern: /(["'`])((?:[^\\]|\\.)*?)\1/g, className: 'text-green-400' },
+    { pattern: /(["'`])((?:[^\\]|\\.)*?)\1/g, className: 'text-indigo-400' },
     { pattern: /\b(\d+\.?\d*)\b/g, className: 'text-orange-400' },
-    { pattern: /(\/\/.*$)/gm, className: 'text-gray-500 italic' },
-    { pattern: /(\/\*[\s\S]*?\*\/)/g, className: 'text-gray-500 italic' },
+    { pattern: /(\/\/.*$)/gm, className: 'text-slate-500 italic' },
+    { pattern: /(\/\*[\s\S]*?\*\/)/g, className: 'text-slate-500 italic' },
     { pattern: /(\.\w+)\s*\(/g, className: 'text-yellow-300' },
   ],
   python: [
     { pattern: /\b(def|class|return|if|elif|else|for|while|import|from|as|try|except|finally|raise|with|lambda|yield|pass|break|continue|and|or|not|in|is|True|False|None)\b/g, className: 'text-purple-400' },
-    { pattern: /(["']{3}[\s\S]*?["']{3})/g, className: 'text-green-400' },
-    { pattern: /(["'])((?:[^\\]|\\.)*?)\1/g, className: 'text-green-400' },
+    { pattern: /(["']{3}[\s\S]*?["']{3})/g, className: 'text-indigo-400' },
+    { pattern: /(["'])((?:[^\\]|\\.)*?)\1/g, className: 'text-indigo-400' },
     { pattern: /\b(\d+\.?\d*)\b/g, className: 'text-orange-400' },
-    { pattern: /(#.*$)/gm, className: 'text-gray-500 italic' },
+    { pattern: /(#.*$)/gm, className: 'text-slate-500 italic' },
     { pattern: /(@\w+)/g, className: 'text-yellow-300' },
     { pattern: /\b(self|cls)\b/g, className: 'text-pink-400' },
   ],
   sql: [
     { pattern: /\b(SELECT|FROM|WHERE|AND|OR|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|ALTER|DROP|INDEX|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP BY|ORDER BY|HAVING|LIMIT|OFFSET|AS|DISTINCT|COUNT|SUM|AVG|MIN|MAX|PRIMARY KEY|FOREIGN KEY|REFERENCES|NOT NULL|UNIQUE|DEFAULT|AUTO_INCREMENT|CASCADE)\b/gi, className: 'text-purple-400' },
-    { pattern: /('(?:[^']|'')*')/g, className: 'text-green-400' },
+    { pattern: /('(?:[^']|'')*')/g, className: 'text-indigo-400' },
     { pattern: /\b(\d+\.?\d*)\b/g, className: 'text-orange-400' },
-    { pattern: /(--.*$)/gm, className: 'text-gray-500 italic' },
+    { pattern: /(--.*$)/gm, className: 'text-slate-500 italic' },
   ],
   bash: [
     { pattern: /\b(if|then|else|elif|fi|for|while|do|done|case|esac|function|return|exit|echo|read|export|source|alias|cd|pwd|ls|mkdir|rm|cp|mv|cat|grep|sed|awk|chmod|chown|sudo|apt|yum|npm|pip|git)\b/g, className: 'text-purple-400' },
     { pattern: /(\$[\w{}]+)/g, className: 'text-yellow-300' },
-    { pattern: /(["'])((?:[^\\]|\\.)*?)\1/g, className: 'text-green-400' },
-    { pattern: /(#.*$)/gm, className: 'text-gray-500 italic' },
+    { pattern: /(["'])((?:[^\\]|\\.)*?)\1/g, className: 'text-indigo-400' },
+    { pattern: /(#.*$)/gm, className: 'text-slate-500 italic' },
   ],
 };
 
@@ -113,8 +113,8 @@ const CodeView: React.FC<CodeViewProps> = ({ code: rawCode, language = 'html' })
 
   if (!code) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-[#0a0a0a] border-2 border-dashed border-cyan-900/30 rounded-xl m-4">
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mb-4 opacity-20 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div className="flex flex-col items-center justify-center h-full text-slate-500 bg-white dark:bg-[#0a0a0a] border-2 border-dashed border-violet-900/30 rounded-xl m-4">
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mb-4 opacity-20 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
         </svg>
         <p className="text-lg font-medium">No code generated yet</p>
@@ -123,23 +123,23 @@ const CodeView: React.FC<CodeViewProps> = ({ code: rawCode, language = 'html' })
   }
 
   return (
-    <div className="relative h-full w-full bg-[#0a0a0a] group flex flex-col">
+    <div className="relative h-full w-full bg-white dark:bg-[#0a0a0a] group flex flex-col">
       {/* File tab */}
-      <div className="flex items-center justify-between px-4 py-2 bg-[#111] border-b border-cyan-900/30">
+      <div className="flex items-center justify-between px-4 py-2 bg-white dark:bg-[#111] border-b border-violet-900/30">
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0a0a0a] rounded-t border-t-2 border-t-cyan-500">
-            <span className="text-xs text-gray-400">{getFileExtension()}</span>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#0a0a0a] rounded-t border-t-2 border-t-cyan-500">
+            <span className="text-xs text-slate-600 dark:text-slate-400">{getFileExtension()}</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-gray-500 uppercase tracking-wider">{language}</span>
+          <span className="text-[10px] text-slate-500 uppercase tracking-wider">{language}</span>
           <button
             onClick={handleCopy}
-            className="px-3 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 text-xs rounded-md flex items-center gap-2 transition-all border border-cyan-500/30"
+            className="px-3 py-1.5 bg-violet-500/20 hover:bg-violet-500/30 text-violet-400 text-xs rounded-md flex items-center gap-2 transition-all border border-violet-500/30"
           >
             {copied ? (
               <>
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-violet-400" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                 </svg>
                 Copied!
@@ -160,14 +160,14 @@ const CodeView: React.FC<CodeViewProps> = ({ code: rawCode, language = 'html' })
       <div className="flex-1 overflow-auto custom-scrollbar">
         <div className="flex min-h-full">
           {/* Line numbers */}
-          <div className="sticky left-0 bg-[#0a0a0a] text-gray-600 text-right pr-4 pl-4 py-4 font-mono text-sm select-none border-r border-cyan-900/30">
+          <div className="sticky left-0 bg-white dark:bg-[#0a0a0a] text-slate-600 text-right pr-4 pl-4 py-4 font-mono text-sm select-none border-r border-violet-900/30">
             {String(code ?? '').split('\n').map((_, i) => (
               <div key={i} className="leading-6">{i + 1}</div>
             ))}
           </div>
           {/* Code content */}
           <pre 
-            className="flex-1 p-4 font-mono text-sm text-gray-300 leading-6"
+            className="flex-1 p-4 font-mono text-sm text-slate-700 dark:text-slate-300 leading-6"
             dangerouslySetInnerHTML={{ __html: highlightedCode }}
           />
         </div>

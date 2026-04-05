@@ -100,16 +100,16 @@ export default function UrlRewriteGeneratorPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Replace className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Replace className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">URL Rewrite <span className="text-blue-100">Generator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">URL Rewrite <span className="text-blue-100">Generator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Generate Apache and Nginx URL rewrite rules with presets</p>
           </div>
         </div>
@@ -123,7 +123,7 @@ export default function UrlRewriteGeneratorPage() {
               <label className="block text-sm font-semibold text-gray-700 mb-2">Server Engine</label>
               <div className="flex gap-2 mb-4">
                 {(['apache', 'nginx'] as const).map(e => (
-                  <button key={e} onClick={() => setEngine(e)} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${engine === e ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
+                  <button key={e} onClick={() => setEngine(e)} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${engine === e ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
                     {e === 'apache' ? 'Apache (.htaccess)' : 'Nginx'}
                   </button>
                 ))}
@@ -187,7 +187,7 @@ export default function UrlRewriteGeneratorPage() {
                 <button onClick={copy} className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center gap-1.5 text-sm">
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}{copied ? 'Copied!' : 'Copy'}
                 </button>
-                <button onClick={download} className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors flex items-center gap-1.5 text-sm">
+                <button onClick={download} className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg transition-colors flex items-center gap-1.5 text-sm">
                   <Download className="w-3.5 h-3.5" />Download
                 </button>
               </div>

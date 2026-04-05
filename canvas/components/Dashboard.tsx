@@ -129,7 +129,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
 
   if (isLoading || authLoading) {
     return (
-      <div className={`flex flex-col items-center justify-center h-full ${isDarkMode ? 'bg-[#111]/95' : 'bg-white'}`}>
+      <div className={`flex flex-col items-center justify-center h-full ${isDarkMode ? 'bg-white dark:bg-[#111]/95' : 'bg-white'}`}>
         <div className="w-10 h-10 border-3 border-cyan-900 border-t-cyan-400 rounded-full animate-spin mb-4" />
         <p className={`text-xs ${isDarkMode ? 'text-gray-500' : 'text-slate-500 dark:text-slate-400'}`}>Loading dashboard...</p>
       </div>
@@ -138,16 +138,16 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
 
   if (!isAuthenticated) {
     return (
-      <div className={`flex flex-col items-center justify-center h-full ${isDarkMode ? 'bg-[#111]/95' : 'bg-white'} p-6`}>
+      <div className={`flex flex-col items-center justify-center h-full ${isDarkMode ? 'bg-white dark:bg-[#111]/95' : 'bg-white'} p-6`}>
         <div className={`w-16 h-16 rounded-2xl ${isDarkMode ? 'bg-cyan-500/10 border border-indigo-500/20' : 'bg-cyan-50 border border-cyan-200'} flex items-center justify-center mb-4`}>
           <span className="text-3xl">\U0001f3a8</span>
         </div>
-        <h3 className={`text-base font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Welcome to Canvas Build</h3>
+        <h3 className={`text-base font-bold mb-2 ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-gray-900'}`}>Welcome to Canvas Build</h3>
         <p className={`text-xs text-center mb-6 max-w-xs ${isDarkMode ? 'text-slate-500 dark:text-slate-400' : 'text-gray-500'}`}>
           Sign in to access your dashboard and track usage analytics.
         </p>
         <div className="flex flex-col gap-2 w-full max-w-[200px]">
-          <a href="https://onelastai.co/auth/login" className={`w-full py-2.5 text-xs font-bold rounded-lg text-center transition-all ${isDarkMode ? 'bg-cyan-500 hover:bg-cyan-400 text-black' : 'bg-cyan-600 hover:bg-cyan-700 text-white'}`}>Sign In</a>
+          <a href="https://onelastai.co/auth/login" className={`w-full py-2.5 text-xs font-bold rounded-lg text-center transition-all ${isDarkMode ? 'bg-cyan-500 hover:bg-cyan-400 text-black' : 'bg-cyan-600 hover:bg-cyan-700 text-slate-900 dark:text-white'}`}>Sign In</a>
           <a href="https://onelastai.co/auth/signup" className={`w-full py-2.5 text-xs font-bold rounded-lg text-center border transition-all ${isDarkMode ? 'border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10' : 'border-cyan-300 text-cyan-700 hover:bg-cyan-50'}`}>Create Account</a>
         </div>
       </div>
@@ -155,7 +155,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
   }
 
   return (
-    <div className={`flex flex-col ${isDarkMode ? 'bg-[#111]/95' : 'bg-white'}`} style={{ height: '100%', maxHeight: '100%', overflow: 'hidden' }}>
+    <div className={`flex flex-col ${isDarkMode ? 'bg-white dark:bg-[#111]/95' : 'bg-white'}`} style={{ height: '100%', maxHeight: '100%', overflow: 'hidden' }}>
       <style>{scrollbarStyles}</style>
 
       {/* Header */}
@@ -228,7 +228,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
                       <span className="text-sm">{s.icon}</span>
                       <span className={`text-[8px] font-bold ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider`}>{s.label}</span>
                     </div>
-                    <div className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>{s.value}</div>
+                    <div className={`text-lg font-bold ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-gray-800'}`}>{s.value}</div>
                   </div>
                 ))}
               </div>
@@ -281,7 +281,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
                           <span className="text-sm">{t.icon}</span>
                           <span className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-700 dark:text-slate-300' : 'text-gray-700'}`}>{t.label}</span>
                         </div>
-                        <span className={`text-[10px] font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>{t.count}</span>
+                        <span className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-gray-800'}`}>{t.count}</span>
                       </div>
                       <div className={`h-1.5 rounded-full ${isDarkMode ? 'bg-white dark:bg-slate-800' : 'bg-gray-200'} overflow-hidden`}>
                         <div className="h-full rounded-full transition-all" style={{ width: `${pct(t.count, totalRequests)}%`, backgroundColor: TYPE_COLORS[t.type] }} />
@@ -348,7 +348,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <span className="text-xl">\u2728</span>
-                    <span className={`text-xs font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Canvas Build</span>
+                    <span className={`text-xs font-bold ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-gray-900'}`}>Canvas Build</span>
                   </div>
                   <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/20 border border-emerald-500/30 rounded-lg">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -359,7 +359,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
                 <div className="grid grid-cols-3 gap-2 mt-3">
                   {[{ l: 'Models', v: '7+' }, { l: 'Builds', v: '\u221e' }, { l: 'Projects', v: '\u221e' }].map(c => (
                     <div key={c.l} className={`p-2 rounded-lg text-center ${isDarkMode ? 'bg-black/30 border border-slate-200 dark:border-slate-800' : 'bg-white border border-gray-200'}`}>
-                      <div className={`text-lg font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>{c.v}</div>
+                      <div className={`text-lg font-bold ${isDarkMode ? 'text-slate-900 dark:text-white' : 'text-gray-800'}`}>{c.v}</div>
                       <div className={`text-[8px] ${isDarkMode ? 'text-gray-600' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider`}>{c.l}</div>
                     </div>
                   ))}
@@ -379,7 +379,7 @@ const Dashboard: React.FC<DashboardProps> = ({ isDarkMode, onClose }) => {
                     { icon: '\U0001f9e0', text: '7+ AI Providers' },
                     { icon: '\U0001f4ca', text: 'Usage Analytics' },
                   ].map(f => (
-                    <div key={f.text} className={`flex items-center gap-2 p-2 rounded-lg ${isDarkMode ? 'bg-black/20' : 'bg-gray-50'}`}>
+                    <div key={f.text} className={`flex items-center gap-2 p-2 rounded-lg ${isDarkMode ? 'bg-slate-200 dark:bg-black/20' : 'bg-gray-50'}`}>
                       <span className="text-sm">{f.icon}</span>
                       <span className={`text-[10px] ${isDarkMode ? 'text-slate-500 dark:text-slate-400' : 'text-gray-600'}`}>{f.text}</span>
                     </div>

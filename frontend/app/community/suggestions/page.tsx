@@ -143,15 +143,15 @@ export default function SuggestionsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Header */}
-      <section className="py-16 md:py-20 bg-gradient-to-r from-brand-600 to-accent-600 text-white relative overflow-hidden">
+      <section className="py-16 md:py-20 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzRjMC0yLjIwOS0xLjc5MS00LTQtNHMtNCAxLjc5MS00IDQgMS43OTEgNCA0IDQgNC0xLjc5MSA0LTR6bTAtMjBjMC0yLjIwOS0xLjc5MS00LTQtNHMtNCAxLjc5MS00IDQgMS43OTEgNCA0IDQgNC0xLjc5MSA0LTR6bTIwIDBjMC0yLjIwOS0xLjc5MS00LTQtNHMtNCAxLjc5MS00IDQgMS43OTEgNCA0IDQgNC0xLjc5MSA0LTR6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-30"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-sm font-medium mb-6">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-full text-sm font-medium mb-6">
             <Lightbulb className="w-5 h-5" />
             Community Ideas
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">Share Your Ideas</h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto">
+          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto">
             Help shape the future of One Last AI. Submit your feature requests, improvements, and ideas to make our platform even better.
           </p>
         </div>
@@ -163,21 +163,21 @@ export default function SuggestionsPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-white rounded-2xl border border-neural-200 shadow-lg p-6 text-center hover:shadow-xl transition">
               <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                <MessageSquare className="w-7 h-7 text-white" />
+                <MessageSquare className="w-7 h-7 text-slate-900 dark:text-white" />
               </div>
               <h3 className="text-lg font-bold text-neural-900 mb-2">Your Voice Matters</h3>
               <p className="text-neural-600 text-sm">Every suggestion is reviewed by our team and helps prioritize future development.</p>
             </div>
             <div className="bg-white rounded-2xl border border-neural-200 shadow-lg p-6 text-center hover:shadow-xl transition">
               <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                <Users className="w-7 h-7 text-white" />
+                <Users className="w-7 h-7 text-slate-900 dark:text-white" />
               </div>
               <h3 className="text-lg font-bold text-neural-900 mb-2">Community Driven</h3>
               <p className="text-neural-600 text-sm">Vote on and discuss ideas with other community members to show your support.</p>
             </div>
             <div className="bg-white rounded-2xl border border-neural-200 shadow-lg p-6 text-center hover:shadow-xl transition">
               <div className="w-14 h-14 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                <Zap className="w-7 h-7 text-white" />
+                <Zap className="w-7 h-7 text-slate-900 dark:text-white" />
               </div>
               <h3 className="text-lg font-bold text-neural-900 mb-2">Quick Updates</h3>
               <p className="text-neural-600 text-sm">Receive notifications when your suggested feature is implemented or discussed.</p>
@@ -192,12 +192,12 @@ export default function SuggestionsPage() {
           {submitted ? (
             <div className="bg-white rounded-2xl border border-neural-200 shadow-lg overflow-hidden">
               {/* Success Header */}
-              <div className="bg-gradient-to-r from-green-500 to-emerald-600 p-8 text-white text-center">
-                <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="bg-gradient-to-r from-green-500 to-emerald-600 p-8 text-slate-900 dark:text-white text-center">
+                <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
                   <CheckCircle className="w-12 h-12" />
                 </div>
                 <h2 className="text-3xl font-bold mb-2">Thank You for Your Suggestion!</h2>
-                <p className="text-white/90 text-lg">
+                <p className="text-slate-900 dark:text-white/90 text-lg">
                   Your idea has been submitted successfully. Our team will review it and get back to you soon.
                 </p>
               </div>
@@ -234,21 +234,21 @@ export default function SuggestionsPage() {
                   <h3 className="text-xl font-bold text-neural-900 mb-4">What Happens Next?</h3>
                   <div className="space-y-4">
                     <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-lg">1</div>
+                      <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-slate-900 dark:text-white text-sm font-bold shadow-lg">1</div>
                       <div>
                         <p className="font-semibold text-neural-900">Review & Assessment</p>
                         <p className="text-neural-600 text-sm">Our team evaluates your suggestion for feasibility and alignment with our roadmap.</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-lg">2</div>
+                      <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-slate-900 dark:text-white text-sm font-bold shadow-lg">2</div>
                       <div>
                         <p className="font-semibold text-neural-900">Community Voting</p>
                         <p className="text-neural-600 text-sm">The idea appears in our community board where members can vote and discuss it.</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-lg">3</div>
+                      <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-slate-900 dark:text-white text-sm font-bold shadow-lg">3</div>
                       <div>
                         <p className="font-semibold text-neural-900">Roadmap Integration</p>
                         <p className="text-neural-600 text-sm">Popular ideas get added to our product roadmap and you receive updates on progress.</p>
@@ -262,10 +262,10 @@ export default function SuggestionsPage() {
                   <Link href="/community/roadmap" className="flex-1 px-6 py-3 bg-neural-100 hover:bg-gray-200 text-neural-700 rounded-xl font-semibold transition text-center">
                     View Roadmap
                   </Link>
-                  <button onClick={handleSubmitAnother} className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition shadow-lg shadow-blue-500/25">
+                  <button onClick={handleSubmitAnother} className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-slate-900 dark:text-white rounded-xl font-semibold transition shadow-lg shadow-blue-500/25">
                     Submit Another
                   </button>
-                  <Link href="/community" className="flex-1 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-semibold transition text-center shadow-lg">
+                  <Link href="/community" className="flex-1 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-slate-900 dark:text-white rounded-xl font-semibold transition text-center shadow-lg">
                     Explore Community
                   </Link>
                 </div>
@@ -508,7 +508,7 @@ export default function SuggestionsPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl font-semibold transition-all transform hover:scale-[1.02] flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25"
+                  className="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-slate-900 dark:text-white rounded-xl font-semibold transition-all transform hover:scale-[1.02] flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25"
                 >
                   {isSubmitting ? (
                     <>

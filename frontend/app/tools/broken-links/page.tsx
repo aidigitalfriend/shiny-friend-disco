@@ -52,10 +52,10 @@ export default function BrokenLinksPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><LinkIcon className="w-10 h-10 text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Broken Links <span className="text-blue-100">Checker</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><LinkIcon className="w-10 h-10 text-slate-900 dark:text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Broken Links <span className="text-blue-100">Checker</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Scan any web page for broken and dead links</p>
           </div>
         </div>
@@ -67,7 +67,7 @@ export default function BrokenLinksPage() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
             <div className="flex gap-3">
               <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="https://example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-brand-500 focus:border-transparent" />
-              <button onClick={() => check()} disabled={loading || !url.trim()} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
+              <button onClick={() => check()} disabled={loading || !url.trim()} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LinkIcon className="w-4 h-4" />}Scan
               </button>
             </div>
@@ -95,7 +95,7 @@ export default function BrokenLinksPage() {
                 {/* Progress Bar */}
                 <div className="relative h-6 bg-gray-200 rounded-full overflow-hidden mb-4">
                   <div className={`h-full rounded-full transition-all duration-500 ${healthPct === 100 ? 'bg-green-500' : healthPct >= 80 ? 'bg-blue-500' : healthPct >= 50 ? 'bg-amber-500' : 'bg-red-500'}`} style={{ width: `${healthPct}%` }} />
-                  <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">{healthPct}% Healthy</span>
+                  <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-900 dark:text-white drop-shadow">{healthPct}% Healthy</span>
                 </div>
 
                 {/* Stats Grid */}

@@ -81,13 +81,13 @@ export default function Header() {
     const isActive = pathname === item.href || pathname?.startsWith(item.href + '/');
     const className = `group relative flex items-center gap-3 px-5 py-3.5 rounded-xl transition-all duration-300 active:scale-[0.97] overflow-hidden ${
       isActive
-        ? 'border-2 border-white text-white bg-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.2)]'
-        : 'border border-transparent bg-[#1e2a3a] text-white/80 hover:bg-[#243044] hover:text-white hover:shadow-[0_2px_12px_rgba(0,0,0,0.25)]'
+        ? 'border-2 border-white text-slate-900 dark:text-white bg-slate-200 dark:bg-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.2)]'
+        : 'border border-transparent bg-[#1e2a3a] text-slate-900 dark:text-white/80 hover:bg-[#243044] hover:text-slate-900 dark:hover:text-white hover:shadow-[0_2px_12px_rgba(0,0,0,0.25)]'
     }`;
 
     const content = (
       <>
-        {isActive && <div className="absolute inset-0 bg-white/[0.04] rounded-xl" />}
+        {isActive && <div className="absolute inset-0 bg-slate-100 dark:bg-white/[0.04] rounded-xl" />}
         <span className="text-sm opacity-40">{item.icon}</span>
         <span className="text-sm font-semibold tracking-wide relative">{item.name}</span>
         {item.external && (
@@ -120,7 +120,7 @@ export default function Header() {
         className={`fixed top-4 left-4 z-[200] w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group overflow-hidden ${
           menuOpen
             ? 'bg-[#0284c7] border-2 border-white/40 shadow-[0_4px_20px_rgba(0,0,0,0.3)] scale-110'
-            : 'bg-[#1e2a3a] border border-white/10 shadow-lg hover:border-white/20 hover:scale-105'
+            : 'bg-[#1e2a3a] border border-slate-300 dark:border-white/10 shadow-lg hover:border-white/20 hover:scale-105'
         }`}
         aria-label="Toggle menu"
       >
@@ -148,7 +148,7 @@ export default function Header() {
         {/* Close button */}
         <button
           onClick={() => setMenuOpen(false)}
-          className="absolute top-5 right-5 z-[200] w-11 h-11 rounded-xl bg-[#1e2a3a] text-white/80 flex items-center justify-center hover:bg-[#243044] hover:text-white hover:rotate-90 transition-all duration-500"
+          className="absolute top-5 right-5 z-[200] w-11 h-11 rounded-xl bg-[#1e2a3a] text-slate-900 dark:text-white/80 flex items-center justify-center hover:bg-[#243044] hover:text-slate-900 dark:hover:text-white hover:rotate-90 transition-all duration-500"
           aria-label="Close menu"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -165,15 +165,15 @@ export default function Header() {
               <Image src="/images/logos/company-logo.png" alt="Logo" width={40} height={40} className="w-10 h-10 object-contain rounded-lg" />
             </div>
             <div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
                 One Last AI
               </h2>
-              <p className="text-white/60 text-[11px] font-medium tracking-[0.2em] uppercase mt-0.5">Intelligence Platform</p>
+              <p className="text-slate-900 dark:text-white/60 text-[11px] font-medium tracking-[0.2em] uppercase mt-0.5">Intelligence Platform</p>
             </div>
           </div>
 
           {/* Divider */}
-          <div className="w-full max-w-lg h-px bg-white/20 my-8" />
+          <div className="w-full max-w-lg h-px bg-slate-300 dark:bg-white/20 my-8" />
 
           {/* Nav Grid — charcoal buttons like "Surprise Me" */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full max-w-lg">
@@ -184,7 +184,7 @@ export default function Header() {
 
           {/* Auth Section */}
           <div className="mt-8 flex flex-col items-center gap-4 w-full max-w-lg">
-            <div className="w-full h-px bg-white/20" />
+            <div className="w-full h-px bg-slate-300 dark:bg-white/20" />
 
             {!state.isLoading && (
               state.isAuthenticated ? (
@@ -198,7 +198,7 @@ export default function Header() {
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#1e2a3a] text-white/70 text-sm font-semibold hover:text-red-200 hover:bg-[#243044] transition-all duration-300 active:scale-95"
+                    className="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#1e2a3a] text-slate-900 dark:text-white/70 text-sm font-semibold hover:text-red-200 hover:bg-[#243044] transition-all duration-300 active:scale-95"
                   >
                     Logout
                   </button>
@@ -209,7 +209,7 @@ export default function Header() {
                   <Link
                     href="/auth/login"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl bg-[#1e2a3a] text-white/80 text-sm font-semibold hover:bg-[#243044] hover:text-white transition-all duration-300 active:scale-95"
+                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl bg-[#1e2a3a] text-slate-900 dark:text-white/80 text-sm font-semibold hover:bg-[#243044] hover:text-slate-900 dark:hover:text-white transition-all duration-300 active:scale-95"
                   >
                     Sign In
                   </Link>
@@ -217,7 +217,7 @@ export default function Header() {
                   <Link
                     href="/auth/signup"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl border-2 border-white text-white text-sm font-semibold hover:bg-white/10 transition-all duration-300 active:scale-95"
+                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl border-2 border-white text-slate-900 dark:text-white text-sm font-semibold hover:bg-slate-200 dark:hover:bg-white/10 transition-all duration-300 active:scale-95"
                   >
                     Get Started
                   </Link>
@@ -229,7 +229,7 @@ export default function Header() {
           {/* Theme toggle */}
           <button
             onClick={toggleTheme}
-            className="mt-6 flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#1e2a3a] text-white/60 text-xs font-medium tracking-wide hover:bg-[#243044] hover:text-white/80 transition-all duration-300"
+            className="mt-6 flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#1e2a3a] text-slate-900 dark:text-white/60 text-xs font-medium tracking-wide hover:bg-[#243044] hover:text-slate-900 dark:hover:text-white/80 transition-all duration-300"
           >
             {mounted && (
               <>
@@ -247,23 +247,23 @@ export default function Header() {
         </div>
 
         {/* Bottom status bar */}
-        <div className="bg-gradient-to-r from-brand-600 to-accent-600 border-t border-white/10 py-3 flex justify-center relative z-10">
-          <div className="flex items-center gap-6 text-[10px] text-white/60 font-medium tracking-widest uppercase">
+        <div className="bg-gradient-to-r from-brand-600 to-accent-600 border-t border-slate-300 dark:border-white/10 py-3 flex justify-center relative z-10">
+          <div className="flex items-center gap-6 text-[10px] text-slate-900 dark:text-white/60 font-medium tracking-widest uppercase">
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
               Online
             </div>
-            <span className="w-px h-3 bg-white/20" />
+            <span className="w-px h-3 bg-slate-300 dark:bg-white/20" />
             <div className="flex items-center gap-1.5">
-              <svg className="w-3 h-3 text-white/80" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
+              <svg className="w-3 h-3 text-slate-900 dark:text-white/80" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
               Cloudflare Protected
             </div>
-            <span className="w-px h-3 bg-white/20" />
+            <span className="w-px h-3 bg-slate-300 dark:bg-white/20" />
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
               Secure
             </div>
-            <span className="w-px h-3 bg-white/20" />
+            <span className="w-px h-3 bg-slate-300 dark:bg-white/20" />
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
               v2.0

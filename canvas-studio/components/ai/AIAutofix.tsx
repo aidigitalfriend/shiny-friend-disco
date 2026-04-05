@@ -77,15 +77,15 @@ const AIAutofix: React.FC<AIAutofixProps> = ({
   };
 
   return (
-    <div className={`flex flex-col bg-[#0a0a0c] rounded-xl border border-white/[0.06] overflow-hidden ${className}`}>
+    <div className={`flex flex-col bg-[#0a0a0c] rounded-xl border border-slate-200 dark:border-white/[0.06] overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="px-4 py-3 bg-[#111113] border-b border-white/[0.06]">
+      <div className="px-4 py-3 bg-[#111113] border-b border-slate-200 dark:border-white/[0.06]">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500/20 to-cyan-500/20 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500/20 to-violet-500/20 flex items-center justify-center">
             <Wand2 className="w-4 h-4 text-violet-400" />
           </div>
           <div className="flex-1">
-            <h3 className="text-sm text-gray-200 font-medium">AI Autofix</h3>
+            <h3 className="text-sm text-slate-800 dark:text-slate-200 font-medium">AI Autofix</h3>
             <div className="flex items-center gap-2 mt-0.5">
               {errorCount > 0 && (
                 <span className="text-[10px] text-red-400 flex items-center gap-0.5">
@@ -109,7 +109,7 @@ const AIAutofix: React.FC<AIAutofixProps> = ({
             <button
               onClick={handleFixAll}
               disabled={fixingAll}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-cyan-500 text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
             >
               {fixingAll ? (
                 <Loader2 className="w-3 h-3 animate-spin" />
@@ -125,10 +125,10 @@ const AIAutofix: React.FC<AIAutofixProps> = ({
       {/* Error list */}
       <div className="divide-y divide-white/[0.04] max-h-80 overflow-y-auto">
         {errors.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 text-gray-600 gap-2">
-            <Check className="w-8 h-8 text-emerald-400/30" />
-            <span className="text-xs text-gray-500">No issues found</span>
-            <span className="text-[10px] text-gray-600">Your code looks clean ✨</span>
+          <div className="flex flex-col items-center justify-center py-8 text-slate-600 gap-2">
+            <Check className="w-8 h-8 text-violet-400/30" />
+            <span className="text-xs text-slate-500">No issues found</span>
+            <span className="text-[10px] text-slate-600">Your code looks clean ✨</span>
           </div>
         ) : (
           errors.map((error, i) => {
@@ -142,7 +142,7 @@ const AIAutofix: React.FC<AIAutofixProps> = ({
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: isFixed ? 0.4 : 1, x: 0 }}
                 transition={{ delay: i * 0.03 }}
-                className={`${isFixed ? 'bg-emerald-500/[0.02]' : ''}`}
+                className={`${isFixed ? 'bg-violet-500/[0.02]' : ''}`}
               >
                 <div
                   className="px-4 py-2.5 hover:bg-white/[0.02] cursor-pointer group"
@@ -158,7 +158,7 @@ const AIAutofix: React.FC<AIAutofixProps> = ({
                     <div className="flex-1 min-w-0">
                       <p
                         className={`text-xs ${
-                          isFixed ? 'text-gray-500 line-through' : 'text-gray-300'
+                          isFixed ? 'text-slate-500 line-through' : 'text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         {error.message}
@@ -168,7 +168,7 @@ const AIAutofix: React.FC<AIAutofixProps> = ({
                           e.stopPropagation();
                           onNavigate(error.file, error.line);
                         }}
-                        className="text-[10px] text-gray-600 hover:text-violet-400 font-mono mt-0.5 flex items-center gap-0.5"
+                        className="text-[10px] text-slate-600 hover:text-violet-400 font-mono mt-0.5 flex items-center gap-0.5"
                       >
                         <FileText className="w-2.5 h-2.5" />
                         {error.file}:{error.line}:{error.column}
@@ -176,7 +176,7 @@ const AIAutofix: React.FC<AIAutofixProps> = ({
                     </div>
 
                     {isFixed ? (
-                      <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <Check className="w-4 h-4 text-violet-400 shrink-0" />
                     ) : error.fixable ? (
                       <button
                         onClick={(e) => {
@@ -206,14 +206,14 @@ const AIAutofix: React.FC<AIAutofixProps> = ({
                       exit={{ height: 0, opacity: 0 }}
                       className="overflow-hidden"
                     >
-                      <div className="mx-4 mb-2 p-2 bg-white/[0.02] rounded-lg border border-white/[0.06]">
+                      <div className="mx-4 mb-2 p-2 bg-slate-50 dark:bg-white/[0.02] rounded-lg border border-slate-200 dark:border-white/[0.06]">
                         <div className="flex items-center gap-1 mb-1">
                           <Sparkles className="w-3 h-3 text-violet-400" />
                           <span className="text-[10px] text-violet-400 font-medium">
                             Suggested Fix
                           </span>
                         </div>
-                        <pre className="text-[11px] text-gray-400 font-mono whitespace-pre-wrap">
+                        <pre className="text-[11px] text-slate-600 dark:text-slate-400 font-mono whitespace-pre-wrap">
                           {error.suggestedFix}
                         </pre>
                       </div>

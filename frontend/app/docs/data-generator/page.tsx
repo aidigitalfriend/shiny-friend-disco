@@ -123,10 +123,10 @@ const { data } = await response.json();
         </div>
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-            <Link href="/docs" className="inline-flex items-center gap-2 text-blue-200 hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <Link href="/docs" className="inline-flex items-center gap-2 text-blue-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Database className="w-10 h-10 text-white" /></div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">AI Data Generator</h1>
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Database className="w-10 h-10 text-slate-900 dark:text-white" /></div>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">AI Data Generator</h1>
             </div>
             <p className="text-xl text-blue-100 max-w-3xl mx-auto">
               Generate realistic test data instantly. Perfect for development, testing, demos, and prototyping.
@@ -161,7 +161,7 @@ const { data } = await response.json();
             {dataTypes.map((type, idx) => (
               <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg transition">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${type.color} flex items-center justify-center text-white`}>
+                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${type.color} flex items-center justify-center text-slate-900 dark:text-white`}>
                     {type.icon}
                   </div>
                   <h3 className="text-lg font-bold text-neural-800">{type.title}</h3>
@@ -189,7 +189,7 @@ const { data } = await response.json();
                 <span className="text-sm text-neural-400">API Request</span>
                 <button 
                   onClick={() => copyToClipboard(exampleCode, 'request')}
-                  className="text-neural-400 hover:text-white transition flex items-center gap-1 text-sm"
+                  className="text-neural-400 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1 text-sm"
                 >
                   <Copy className="w-4 h-4" />
                   {copiedExample === 'request' ? 'Copied!' : 'Copy'}
@@ -206,7 +206,7 @@ const { data } = await response.json();
                 <span className="text-sm text-neural-400">Sample Response</span>
                 <button 
                   onClick={() => copyToClipboard(sampleOutput, 'response')}
-                  className="text-neural-400 hover:text-white transition flex items-center gap-1 text-sm"
+                  className="text-neural-400 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1 text-sm"
                 >
                   <Copy className="w-4 h-4" />
                   {copiedExample === 'response' ? 'Copied!' : 'Copy'}
@@ -286,8 +286,8 @@ const { data } = await response.json();
 
         {/* Try It CTA */}
         <div className="max-w-4xl mx-auto mb-16">
-          <div className="bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl p-8 text-center text-white relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+          <div className="bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl p-8 text-center text-slate-900 dark:text-white relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-slate-200 dark:bg-white/10 rounded-full blur-3xl"></div>
             <div className="relative z-10">
               <h2 className="text-2xl font-bold mb-4">Try It Now</h2>
               <p className="text-blue-100 mb-6">Generate sample data instantly with our interactive tool.</p>
@@ -301,7 +301,7 @@ const { data } = await response.json();
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Need Custom Data?</h2>
             <p className="text-lg opacity-90 mb-8">
               Our AI can generate custom data schemas tailored to your specific needs.

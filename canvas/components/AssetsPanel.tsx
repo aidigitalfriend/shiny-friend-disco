@@ -115,7 +115,7 @@ const AssetsPanel: React.FC<{ onClose?: () => void; onPreviewContent?: (c: Previ
   const filtered = filter === 'all' ? assets : assets.filter(a => a.type === filter);
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#111]/95">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
       {/* Fixed Header */}
       <div className="px-6 py-4 flex items-center justify-between shrink-0">
         <h3 className="text-xs font-bold text-cyan-500/80 uppercase tracking-widest">Assets Library</h3>
@@ -191,7 +191,7 @@ const AssetsPanel: React.FC<{ onClose?: () => void; onPreviewContent?: (c: Previ
                   : 'border border-slate-200 dark:border-slate-800 hover:border-gray-600'
                   }`}
               >
-                <div className="aspect-square bg-black/50 rounded flex items-center justify-center mb-1.5 overflow-hidden">
+                <div className="aspect-square bg-slate-400 dark:bg-black/50 rounded flex items-center justify-center mb-1.5 overflow-hidden">
                   {asset.type === 'image' ? (
                     <img src={asset.url} alt={asset.name} className="w-full h-full object-cover" />
                   ) : (

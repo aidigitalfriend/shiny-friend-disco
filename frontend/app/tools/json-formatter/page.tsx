@@ -53,11 +53,11 @@ export default function JsonFormatterPage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-gradient-to-r from-brand-600 to-accent-600">
         <div className="container-custom py-6">
-          <Link href="/tools" className="text-blue-100 hover:text-white">← Back to Tools</Link>
+          <Link href="/tools" className="text-blue-100 hover:text-slate-900 dark:hover:text-white">← Back to Tools</Link>
           <div className="mt-3 flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg"><FileJson className="w-6 h-6 text-white"/></div>
+            <div className="w-12 h-12 rounded-xl bg-slate-300 dark:bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg"><FileJson className="w-6 h-6 text-slate-900 dark:text-white"/></div>
             <div>
-              <h1 className="text-2xl font-bold text-white">JSON Formatter</h1>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">JSON Formatter</h1>
               <p className="text-blue-100">Format, validate, minify, and pretty-print JSON in real-time</p>
             </div>
           </div>
@@ -98,7 +98,7 @@ export default function JsonFormatterPage() {
                 <button className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center disabled:opacity-50" disabled={!minified} onClick={()=>copy(minified)}>
                   <Minimize2 className="w-4 h-4 mr-1"/>Copy Minified
                 </button>
-                <button className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg shadow-lg shadow-blue-500/25 transition-all flex items-center disabled:opacity-50" disabled={!input.trim() || !!error} onClick={()=>setInput(formatted)}>
+                <button className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-slate-900 dark:text-white rounded-lg shadow-lg shadow-blue-500/25 transition-all flex items-center disabled:opacity-50" disabled={!input.trim() || !!error} onClick={()=>setInput(formatted)}>
                   <Wand2 className="w-4 h-4 mr-1"/>Apply
                 </button>
               </div>

@@ -123,20 +123,20 @@ export default function VideoEditorPanel({
   ];
 
   return (
-    <div className="flex flex-col h-full bg-[#0e0e10] text-white">
+    <div className="flex flex-col h-full bg-[#0e0e10] text-slate-900 dark:text-white">
       {/* Header */}
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10">
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-300 dark:border-white/10">
         <MonitorPlay size={18} className="text-violet-400" />
         <span className="font-semibold text-sm">AI Video Editor</span>
         {editor.project && (
-          <span className="ml-auto text-xs text-white/40 truncate max-w-[150px]">
+          <span className="ml-auto text-xs text-slate-900 dark:text-white/40 truncate max-w-[150px]">
             {editor.project.name}
           </span>
         )}
       </div>
 
       {/* Tab bar */}
-      <div className="flex border-b border-white/10">
+      <div className="flex border-b border-slate-300 dark:border-white/10">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -145,10 +145,10 @@ export default function VideoEditorPanel({
             className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition-colors
               ${
                 editor.activeTab === tab.id
-                  ? 'text-violet-400 border-b-2 border-violet-400 bg-white/5'
+                  ? 'text-violet-400 border-b-2 border-violet-400 bg-slate-100 dark:bg-white/5'
                   : tab.disabled
-                    ? 'text-white/20 cursor-not-allowed'
-                    : 'text-white/50 hover:text-white/80 hover:bg-white/5'
+                    ? 'text-slate-900 dark:text-white/20 cursor-not-allowed'
+                    : 'text-slate-900 dark:text-white/50 hover:text-slate-900 dark:hover:text-white/80 hover:bg-slate-100 dark:hover:bg-white/5'
               }`}
           >
             <tab.icon size={14} />
@@ -355,11 +355,11 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
   return (
     <div className="p-4 space-y-4">
       {/* Mode toggle */}
-      <div className="flex gap-1 bg-white/5 rounded-lg p-1">
+      <div className="flex gap-1 bg-slate-100 dark:bg-white/5 rounded-lg p-1">
         <button
           onClick={() => setMode('text')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-xs font-medium transition-colors
-            ${mode === 'text' ? 'bg-violet-600 text-white' : 'text-white/50 hover:text-white/80'}`}
+            ${mode === 'text' ? 'bg-violet-600 text-slate-900 dark:text-white' : 'text-slate-900 dark:text-white/50 hover:text-slate-900 dark:hover:text-white/80'}`}
         >
           <Type size={14} />
           Text → Video
@@ -367,7 +367,7 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
         <button
           onClick={() => setMode('image')}
           className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-xs font-medium transition-colors
-            ${mode === 'image' ? 'bg-violet-600 text-white' : 'text-white/50 hover:text-white/80'}`}
+            ${mode === 'image' ? 'bg-violet-600 text-slate-900 dark:text-white' : 'text-slate-900 dark:text-white/50 hover:text-slate-900 dark:hover:text-white/80'}`}
         >
           <ImageIcon size={14} />
           Image → Video
@@ -376,7 +376,7 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
 
       {/* Prompt */}
       <div className="space-y-2">
-        <label className="text-xs text-white/50 flex items-center gap-1">
+        <label className="text-xs text-slate-900 dark:text-white/50 flex items-center gap-1">
           <Sparkles size={12} className="text-violet-400" />
           {mode === 'text' ? 'Describe your video' : 'Describe the motion'}
         </label>
@@ -387,20 +387,20 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
             ? 'e.g. A cinematic drone shot over a futuristic city at sunset...'
             : 'e.g. Slowly zoom in while the subject looks toward the camera...'}
           rows={3}
-          className="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-400 resize-none"
+          className="w-full bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-white/30 focus:outline-none focus:border-violet-400 resize-none"
         />
       </div>
 
       {/* Image URL (for image-to-video mode) */}
       {mode === 'image' && (
         <div className="space-y-2">
-          <label className="text-xs text-white/50">Source Image URL</label>
+          <label className="text-xs text-slate-900 dark:text-white/50">Source Image URL</label>
           <input
             type="text"
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
             placeholder="https://example.com/image.jpg"
-            className="w-full bg-white/5 border border-white/10 rounded px-3 py-1.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-400"
+            className="w-full bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded px-3 py-1.5 text-sm text-slate-900 dark:text-white placeholder-white/30 focus:outline-none focus:border-violet-400"
           />
         </div>
       )}
@@ -409,7 +409,7 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
 
       {/* Ratio selector */}
       <div className="space-y-2">
-        <label className="text-xs text-white/50">Aspect Ratio</label>
+        <label className="text-xs text-slate-900 dark:text-white/50">Aspect Ratio</label>
         <div className="flex flex-wrap gap-1.5">
           {ratios.map((r) => (
             <button
@@ -417,10 +417,10 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
               onClick={() => setSelectedRatio(r.name)}
               className={`px-3 py-1.5 rounded text-xs font-medium border transition-colors
                 ${selectedRatio === r.name
-                  ? 'bg-violet-600 border-violet-500 text-white'
-                  : 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/30'}`}
+                  ? 'bg-violet-600 border-violet-500 text-slate-900 dark:text-white'
+                  : 'bg-slate-100 dark:bg-white/5 border-slate-300 dark:border-white/10 text-slate-900 dark:text-white/60 hover:text-slate-900 dark:hover:text-white hover:border-white/30'}`}
             >
-              {r.label} <span className="text-white/30 ml-1">{r.value}</span>
+              {r.label} <span className="text-slate-900 dark:text-white/30 ml-1">{r.value}</span>
             </button>
           ))}
         </div>
@@ -428,7 +428,7 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
 
       {/* Duration slider */}
       <div className="space-y-2">
-        <label className="text-xs text-white/50 flex items-center justify-between">
+        <label className="text-xs text-slate-900 dark:text-white/50 flex items-center justify-between">
           <span>Duration</span>
           <span className="text-violet-400 font-medium">{duration}s</span>
         </label>
@@ -441,7 +441,7 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
           onChange={(e) => setDuration(Number(e.target.value))}
           className="w-full accent-violet-500"
         />
-        <div className="flex justify-between text-xs text-white/25">
+        <div className="flex justify-between text-xs text-slate-900 dark:text-white/25">
           <span>{config?.durationRange.min || 2}s</span>
           <span>{config?.durationRange.max || 10}s</span>
         </div>
@@ -470,11 +470,11 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
       {/* Generation status */}
       {taskStatus && (
         <div className={`rounded-lg p-3 border space-y-2
-          ${taskStatus === 'SUCCEEDED' ? 'bg-green-500/10 border-green-400/20' :
+          ${taskStatus === 'SUCCEEDED' ? 'bg-indigo-500/10 border-indigo-400/20' :
             taskStatus === 'FAILED' || taskStatus === 'CANCELLED' ? 'bg-red-500/10 border-red-400/20' :
             'bg-violet-500/10 border-violet-400/20'}`}>
           <div className="flex items-center gap-2">
-            {taskStatus === 'SUCCEEDED' ? <Check size={14} className="text-green-400" /> :
+            {taskStatus === 'SUCCEEDED' ? <Check size={14} className="text-indigo-400" /> :
              taskStatus === 'FAILED' || taskStatus === 'CANCELLED' ? <X size={14} className="text-red-400" /> :
              <Loader2 size={14} className="text-violet-400 animate-spin" />}
             <span className="text-xs font-medium">
@@ -487,7 +487,7 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
             </span>
           </div>
           {(taskStatus === 'RUNNING' || taskStatus === 'PENDING') && (
-            <div className="w-full bg-white/10 rounded-full h-1.5">
+            <div className="w-full bg-slate-200 dark:bg-white/10 rounded-full h-1.5">
               <div
                 className="bg-violet-500 h-1.5 rounded-full transition-all duration-500"
                 style={{ width: `${Math.max(progress, taskStatus === 'PENDING' ? 5 : 0)}%` }}
@@ -508,7 +508,7 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
       {/* Generated video preview */}
       {generatedUrl && (
         <div className="space-y-2">
-          <div className="rounded-lg overflow-hidden bg-black border border-white/10">
+          <div className="rounded-lg overflow-hidden bg-black border border-slate-300 dark:border-white/10">
             <video
               src={generatedUrl}
               controls
@@ -530,7 +530,7 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
               download="ai-generated-video.mp4"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-2 bg-white/10 hover:bg-white/15 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2"
+              className="flex-1 py-2 bg-slate-200 dark:bg-white/10 hover:bg-white/15 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2"
             >
               <Download size={14} />
               Download
@@ -542,13 +542,13 @@ function GenerateTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) 
       {/* Prompt suggestions */}
       {!isGenerating && !generatedUrl && (
         <div className="space-y-2">
-          <span className="text-xs text-white/40">Try these prompts</span>
+          <span className="text-xs text-slate-900 dark:text-white/40">Try these prompts</span>
           <div className="flex flex-wrap gap-1.5">
             {promptSuggestions.map((s) => (
               <button
                 key={s}
                 onClick={() => setGenPrompt(s)}
-                className="px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-xs text-white/60 hover:text-white transition-colors"
+                className="px-2.5 py-1 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 rounded-full text-xs text-slate-900 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-colors"
               >
                 {s.length > 50 ? s.slice(0, 50) + '...' : s}
               </button>
@@ -596,7 +596,7 @@ function UploadTab({
           ${
             dragOver
               ? 'border-violet-400 bg-violet-500/10'
-              : 'border-white/20 hover:border-white/40 hover:bg-white/5'
+              : 'border-white/20 hover:border-white/40 hover:bg-slate-100 dark:hover:bg-white/5'
           }
           ${editor.isUploading ? 'pointer-events-none opacity-60' : ''}`}
       >
@@ -606,10 +606,10 @@ function UploadTab({
               size={32}
               className="mx-auto animate-spin text-violet-400"
             />
-            <p className="text-sm text-white/60">
+            <p className="text-sm text-slate-900 dark:text-white/60">
               Uploading... {editor.uploadProgress}%
             </p>
-            <div className="w-full bg-white/10 rounded-full h-1.5">
+            <div className="w-full bg-slate-200 dark:bg-white/10 rounded-full h-1.5">
               <div
                 className="bg-violet-500 h-1.5 rounded-full transition-all"
                 style={{ width: `${editor.uploadProgress}%` }}
@@ -618,11 +618,11 @@ function UploadTab({
           </div>
         ) : (
           <>
-            <FileVideo size={40} className="mx-auto text-white/30 mb-3" />
-            <p className="text-sm font-medium text-white/70">
+            <FileVideo size={40} className="mx-auto text-slate-900 dark:text-white/30 mb-3" />
+            <p className="text-sm font-medium text-slate-900 dark:text-white/70">
               Drop video here or click to browse
             </p>
-            <p className="text-xs text-white/40 mt-1">
+            <p className="text-xs text-slate-900 dark:text-white/40 mt-1">
               MP4, WebM, MOV, AVI — up to 500MB
             </p>
           </>
@@ -638,14 +638,14 @@ function UploadTab({
 
       {/* URL import */}
       <div className="space-y-2">
-        <label className="text-xs text-white/50">Or import from URL</label>
+        <label className="text-xs text-slate-900 dark:text-white/50">Or import from URL</label>
         <div className="flex gap-2">
           <input
             type="text"
             value={urlInput}
             onChange={(e) => setUrlInput(e.target.value)}
             placeholder="https://example.com/video.mp4"
-            className="flex-1 bg-white/5 border border-white/10 rounded px-3 py-1.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-400"
+            className="flex-1 bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded px-3 py-1.5 text-sm text-slate-900 dark:text-white placeholder-white/30 focus:outline-none focus:border-violet-400"
           />
           <button
             onClick={() => {
@@ -663,13 +663,13 @@ function UploadTab({
 
       {/* Current project info */}
       {editor.project && (
-        <div className="bg-white/5 rounded-lg p-3 space-y-2">
+        <div className="bg-slate-100 dark:bg-white/5 rounded-lg p-3 space-y-2">
           <div className="flex items-center gap-2">
-            <Check size={14} className="text-green-400" />
+            <Check size={14} className="text-indigo-400" />
             <span className="text-sm font-medium">{editor.project.name}</span>
           </div>
           {editor.project.sourceMetadata && (
-            <div className="grid grid-cols-2 gap-1 text-xs text-white/50">
+            <div className="grid grid-cols-2 gap-1 text-xs text-slate-900 dark:text-white/50">
               <span>
                 Duration: {editor.project.sourceMetadata.durationFormatted}
               </span>
@@ -769,7 +769,7 @@ function EditTab({
     <div className="p-4 space-y-4">
       {/* Prompt input */}
       <form onSubmit={onSubmit} className="space-y-2">
-        <label className="text-xs text-white/50 flex items-center gap-1">
+        <label className="text-xs text-slate-900 dark:text-white/50 flex items-center gap-1">
           <Sparkles size={12} className="text-violet-400" />
           Describe what you want
         </label>
@@ -785,7 +785,7 @@ function EditTab({
             }}
             placeholder="e.g. Make this cinematic, add captions, and crop for TikTok..."
             rows={3}
-            className="flex-1 bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-violet-400 resize-none"
+            className="flex-1 bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-white/30 focus:outline-none focus:border-violet-400 resize-none"
           />
         </div>
         <button
@@ -809,13 +809,13 @@ function EditTab({
 
       {/* Quick suggestions */}
       <div className="space-y-2">
-        <span className="text-xs text-white/40">Quick actions</span>
+        <span className="text-xs text-slate-900 dark:text-white/40">Quick actions</span>
         <div className="flex flex-wrap gap-1.5">
           {suggestions.map((s) => (
             <button
               key={s}
               onClick={() => setPrompt(s)}
-              className="px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-xs text-white/60 hover:text-white transition-colors"
+              className="px-2.5 py-1 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 rounded-full text-xs text-slate-900 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               {s}
             </button>
@@ -825,12 +825,12 @@ function EditTab({
 
       {/* Video metadata summary */}
       {editor.project?.sourceMetadata && (
-        <div className="bg-white/5 rounded-lg p-3">
-          <div className="text-xs text-white/40 mb-2 flex items-center gap-1">
+        <div className="bg-slate-100 dark:bg-white/5 rounded-lg p-3">
+          <div className="text-xs text-slate-900 dark:text-white/40 mb-2 flex items-center gap-1">
             <Film size={12} />
             Source Video
           </div>
-          <div className="grid grid-cols-2 gap-1 text-xs text-white/60">
+          <div className="grid grid-cols-2 gap-1 text-xs text-slate-900 dark:text-white/60">
             <span>{editor.project.sourceMetadata.durationFormatted}</span>
             <span>
               {editor.project.sourceMetadata.width}×
@@ -869,7 +869,7 @@ function PresetsTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) {
 
   return (
     <div className="p-4 space-y-2">
-      <p className="text-xs text-white/40 mb-3">
+      <p className="text-xs text-slate-900 dark:text-white/40 mb-3">
         One-click AI pipelines — select and execute
       </p>
       {VIDEO_PRESETS.map((preset) => (
@@ -878,26 +878,26 @@ function PresetsTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) {
           onClick={() => {
             editor.applyPreset(preset);
           }}
-          className="w-full flex items-start gap-3 p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-violet-400/30 rounded-lg transition-all text-left group"
+          className="w-full flex items-start gap-3 p-3 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 hover:border-violet-400/30 rounded-lg transition-all text-left group"
         >
           <div className="mt-0.5 text-violet-400 opacity-70 group-hover:opacity-100">
             {iconMap[preset.icon] || <Sparkles size={18} />}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-white/90">
+            <div className="text-sm font-medium text-slate-900 dark:text-white/90">
               {preset.name}
             </div>
-            <div className="text-xs text-white/40 mt-0.5">
+            <div className="text-xs text-slate-900 dark:text-white/40 mt-0.5">
               {preset.description}
             </div>
-            <div className="text-xs text-white/25 mt-1">
+            <div className="text-xs text-slate-900 dark:text-white/25 mt-1">
               {preset.steps.length} steps:{' '}
               {preset.steps.map((s) => s.action).join(' → ')}
             </div>
           </div>
           <ChevronRight
             size={14}
-            className="text-white/20 group-hover:text-violet-400 mt-1"
+            className="text-slate-900 dark:text-white/20 group-hover:text-violet-400 mt-1"
           />
         </button>
       ))}
@@ -929,24 +929,24 @@ function TimelineTab({
   };
 
   const statusIcons: Record<string, React.ReactNode> = {
-    pending: <Clock size={12} className="text-white/30" />,
+    pending: <Clock size={12} className="text-slate-900 dark:text-white/30" />,
     running: <Loader2 size={12} className="text-violet-400 animate-spin" />,
-    completed: <Check size={12} className="text-green-400" />,
+    completed: <Check size={12} className="text-indigo-400" />,
     failed: <X size={12} className="text-red-400" />,
-    skipped: <SkipForward size={12} className="text-white/20" />,
+    skipped: <SkipForward size={12} className="text-slate-900 dark:text-white/20" />,
   };
 
   return (
     <div className="p-4 space-y-4">
       {/* Plan header */}
-      <div className="bg-white/5 rounded-lg p-3 space-y-2">
+      <div className="bg-slate-100 dark:bg-white/5 rounded-lg p-3 space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-white/40">AI Plan</span>
+          <span className="text-xs text-slate-900 dark:text-white/40">AI Plan</span>
           <StatusBadge status={plan.status} />
         </div>
-        <p className="text-sm text-white/80">{plan.interpretation}</p>
+        <p className="text-sm text-slate-900 dark:text-white/80">{plan.interpretation}</p>
         {plan.userPrompt && (
-          <p className="text-xs text-white/30 italic">"{plan.userPrompt}"</p>
+          <p className="text-xs text-slate-900 dark:text-white/30 italic">"{plan.userPrompt}"</p>
         )}
       </div>
 
@@ -960,20 +960,20 @@ function TimelineTab({
                 step.status === 'running'
                   ? 'bg-violet-500/10 border-violet-400/30'
                   : step.status === 'completed'
-                    ? 'bg-green-500/5 border-green-400/20'
+                    ? 'bg-indigo-500/5 border-indigo-400/20'
                     : step.status === 'failed'
                       ? 'bg-red-500/5 border-red-400/20'
-                      : 'bg-white/[0.02] border-white/5'
+                      : 'bg-slate-50 dark:bg-white/[0.02] border-slate-200 dark:border-white/5'
               }`}
           >
             <div className="flex-shrink-0 w-5 h-5 flex items-center justify-center">
               {statusIcons[step.status]}
             </div>
-            <div className="flex-shrink-0 text-white/40">
+            <div className="flex-shrink-0 text-slate-900 dark:text-white/40">
               {toolIcons[step.tool] || <Film size={14} />}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-medium text-white/80">
+              <div className="text-xs font-medium text-slate-900 dark:text-white/80">
                 {step.tool.replace('video_', '')} → {step.action}
               </div>
               {step.error && (
@@ -982,12 +982,12 @@ function TimelineTab({
                 </div>
               )}
               {step.result && step.status === 'completed' && (
-                <div className="text-xs text-green-400/60 mt-0.5 truncate">
+                <div className="text-xs text-indigo-400/60 mt-0.5 truncate">
                   {summarizeResult(step)}
                 </div>
               )}
             </div>
-            <span className="text-xs text-white/20">
+            <span className="text-xs text-slate-900 dark:text-white/20">
               {i + 1}/{plan.steps.length}
             </span>
           </div>
@@ -1018,7 +1018,7 @@ function TimelineTab({
           <>
             <button
               onClick={() => editor.setActiveTab('edit')}
-              className="flex-1 py-2.5 bg-white/10 hover:bg-white/15 rounded-lg text-sm font-medium transition-colors"
+              className="flex-1 py-2.5 bg-slate-200 dark:bg-white/10 hover:bg-white/15 rounded-lg text-sm font-medium transition-colors"
             >
               New Edit
             </button>
@@ -1052,21 +1052,21 @@ function ExportTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) {
 
   return (
     <div className="p-4 space-y-3">
-      <p className="text-xs text-white/40">
+      <p className="text-xs text-slate-900 dark:text-white/40">
         {outputs.length} output file{outputs.length > 1 ? 's' : ''}
       </p>
 
       {outputs.map((file, i) => (
         <div
           key={i}
-          className="flex items-center gap-3 p-3 bg-white/5 rounded-lg border border-white/10"
+          className="flex items-center gap-3 p-3 bg-slate-100 dark:bg-white/5 rounded-lg border border-slate-300 dark:border-white/10"
         >
           <FileVideo size={16} className="text-violet-400 flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <div className="text-sm text-white/80 truncate">
+            <div className="text-sm text-slate-900 dark:text-white/80 truncate">
               {file.filename}
             </div>
-            <div className="text-xs text-white/40">
+            <div className="text-xs text-slate-900 dark:text-white/40">
               {file.label} • {file.format?.toUpperCase()}
               {file.size ? ` • ${formatBytes(file.size)}` : ''}
             </div>
@@ -1074,20 +1074,20 @@ function ExportTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) {
           <div className="flex gap-1">
             <button
               onClick={() => editor.setPreviewUrl(file.url)}
-              className="p-1.5 hover:bg-white/10 rounded transition-colors"
+              className="p-1.5 hover:bg-slate-200 dark:hover:bg-white/10 rounded transition-colors"
               title="Preview"
             >
-              <Eye size={14} className="text-white/50" />
+              <Eye size={14} className="text-slate-900 dark:text-white/50" />
             </button>
             <a
               href={file.url}
               download={file.filename}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-1.5 hover:bg-white/10 rounded transition-colors"
+              className="p-1.5 hover:bg-slate-200 dark:hover:bg-white/10 rounded transition-colors"
               title="Download"
             >
-              <Download size={14} className="text-white/50" />
+              <Download size={14} className="text-slate-900 dark:text-white/50" />
             </a>
           </div>
         </div>
@@ -1095,7 +1095,7 @@ function ExportTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) {
 
       {/* Preview */}
       {editor.previewUrl && (
-        <div className="rounded-lg overflow-hidden bg-black border border-white/10">
+        <div className="rounded-lg overflow-hidden bg-black border border-slate-300 dark:border-white/10">
           <video
             src={editor.previewUrl}
             controls
@@ -1108,7 +1108,7 @@ function ExportTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) {
       {/* Back to edit */}
       <button
         onClick={() => editor.setActiveTab('edit')}
-        className="w-full py-2 bg-white/10 hover:bg-white/15 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2"
+        className="w-full py-2 bg-slate-200 dark:bg-white/10 hover:bg-white/15 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2"
       >
         <Wand2 size={14} />
         Continue Editing
@@ -1123,7 +1123,7 @@ function ExportTab({ editor }: { editor: ReturnType<typeof useVideoEditor> }) {
 
 function EmptyState({ icon: Icon, text }: { icon: any; text: string }) {
   return (
-    <div className="flex flex-col items-center justify-center h-48 text-white/30">
+    <div className="flex flex-col items-center justify-center h-48 text-slate-900 dark:text-white/30">
       <Icon size={32} className="mb-2" />
       <p className="text-sm">{text}</p>
     </div>
@@ -1134,14 +1134,14 @@ function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     planning: 'bg-yellow-500/20 text-yellow-400',
     executing: 'bg-violet-500/20 text-violet-400',
-    completed: 'bg-green-500/20 text-green-400',
+    completed: 'bg-indigo-500/20 text-indigo-400',
     failed: 'bg-red-500/20 text-red-400',
-    cancelled: 'bg-white/10 text-white/40',
+    cancelled: 'bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white/40',
   };
 
   return (
     <span
-      className={`px-2 py-0.5 rounded-full text-xs font-medium ${styles[status] || 'bg-white/10 text-white/40'}`}
+      className={`px-2 py-0.5 rounded-full text-xs font-medium ${styles[status] || 'bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white/40'}`}
     >
       {status}
     </span>

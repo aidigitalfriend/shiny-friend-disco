@@ -204,7 +204,7 @@ export default function ProjectFileTree({
         className={`group flex items-center gap-1.5 px-2 py-1 cursor-pointer text-xs transition-colors rounded-sm ${
           isActive
             ? 'bg-cyan-500/20 text-cyan-300 border-l-2 border-cyan-400'
-            : 'text-gray-400 hover:bg-white/5 hover:text-gray-200 border-l-2 border-transparent'
+            : 'text-gray-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-gray-200 border-l-2 border-transparent'
         }`}
         style={{ paddingLeft: `${depth * 16 + 8}px` }}
         onClick={() => !isRenaming && onFileSelect(file)}
@@ -216,7 +216,7 @@ export default function ProjectFileTree({
         {isRenaming ? (
           <input
             ref={renameInputRef}
-            className="flex-1 bg-white/10 border border-cyan-500/50 rounded px-1 py-0.5 text-xs text-white outline-none"
+            className="flex-1 bg-slate-200 dark:bg-white/10 border border-cyan-500/50 rounded px-1 py-0.5 text-xs text-slate-900 dark:text-white outline-none"
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
             onKeyDown={(e) => {
@@ -247,7 +247,7 @@ export default function ProjectFileTree({
     return (
       <div key={folder.path}>
         <div
-          className="group flex items-center gap-1.5 px-2 py-1 cursor-pointer text-xs text-gray-300 hover:bg-white/5 hover:text-gray-100 transition-colors rounded-sm"
+          className="group flex items-center gap-1.5 px-2 py-1 cursor-pointer text-xs text-gray-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-gray-100 transition-colors rounded-sm"
           style={{ paddingLeft: `${depth * 16 + 4}px` }}
           onClick={() => toggleFolder(folder.path)}
           onContextMenu={(e) => handleContextMenu(e, 'folder', folder)}
@@ -279,7 +279,7 @@ export default function ProjectFileTree({
                 <span className="text-[11px]">{creating.type === 'file' ? '📄' : '📁'}</span>
                 <input
                   ref={createInputRef}
-                  className="flex-1 bg-white/10 border border-cyan-500/50 rounded px-1.5 py-0.5 text-xs text-white outline-none placeholder-gray-500"
+                  className="flex-1 bg-slate-200 dark:bg-white/10 border border-cyan-500/50 rounded px-1.5 py-0.5 text-xs text-slate-900 dark:text-white outline-none placeholder-gray-500"
                   value={createValue}
                   placeholder={creating.type === 'file' ? 'filename.ext' : 'folder-name'}
                   onChange={(e) => setCreateValue(e.target.value)}
@@ -320,7 +320,7 @@ export default function ProjectFileTree({
       onContextMenu={(e) => handleContextMenu(e, 'root')}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-white/5">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 dark:border-white/5">
         <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
           Files
         </span>
@@ -328,14 +328,14 @@ export default function ProjectFileTree({
           <div className="flex items-center gap-1">
             <button
               onClick={() => startCreate('/', 'file')}
-              className="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-cyan-400 transition-colors"
+              className="p-1 rounded hover:bg-slate-200 dark:hover:bg-white/10 text-gray-400 hover:text-cyan-400 transition-colors"
               title="New file"
             >
               <DocumentPlusIcon className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => startCreate('/', 'folder')}
-              className="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-cyan-400 transition-colors"
+              className="p-1 rounded hover:bg-slate-200 dark:hover:bg-white/10 text-gray-400 hover:text-cyan-400 transition-colors"
               title="New folder"
             >
               <FolderPlusIcon className="w-3.5 h-3.5" />
@@ -352,7 +352,7 @@ export default function ProjectFileTree({
             <span className="text-[11px]">{creating.type === 'file' ? '📄' : '📁'}</span>
             <input
               ref={createInputRef}
-              className="flex-1 bg-white/10 border border-cyan-500/50 rounded px-1.5 py-0.5 text-xs text-white outline-none placeholder-gray-500"
+              className="flex-1 bg-slate-200 dark:bg-white/10 border border-cyan-500/50 rounded px-1.5 py-0.5 text-xs text-slate-900 dark:text-white outline-none placeholder-gray-500"
               value={createValue}
               placeholder={creating.type === 'file' ? 'filename.ext' : 'folder-name'}
               onChange={(e) => setCreateValue(e.target.value)}
@@ -384,7 +384,7 @@ export default function ProjectFileTree({
       </div>
 
       {/* File count footer */}
-      <div className="px-3 py-1.5 border-t border-white/5 text-[10px] text-gray-600">
+      <div className="px-3 py-1.5 border-t border-slate-200 dark:border-white/5 text-[10px] text-gray-600">
         {files.length} file{files.length !== 1 ? 's' : ''}
         {files.filter(f => f.isModified).length > 0 && (
           <span className="text-amber-500 ml-2">
@@ -396,13 +396,13 @@ export default function ProjectFileTree({
       {/* Context Menu */}
       {contextMenu.visible && (
         <div
-          className="fixed z-[9999] min-w-[160px] bg-[#1a1a2e] border border-white/10 rounded-lg shadow-2xl py-1 backdrop-blur-xl"
+          className="fixed z-[9999] min-w-[160px] bg-slate-50 dark:bg-[#1a1a2e] border border-slate-300 dark:border-white/10 rounded-lg shadow-2xl py-1 backdrop-blur-xl"
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onClick={(e) => e.stopPropagation()}
         >
           {/* New File */}
           <button
-            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/10 hover:text-white transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:bg-slate-200 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors"
             onClick={() => {
               const parentPath =
                 contextMenu.target.type === 'folder'
@@ -422,7 +422,7 @@ export default function ProjectFileTree({
 
           {/* New Folder */}
           <button
-            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/10 hover:text-white transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:bg-slate-200 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors"
             onClick={() => {
               const parentPath =
                 contextMenu.target.type === 'folder'
@@ -443,12 +443,12 @@ export default function ProjectFileTree({
           {/* Divider */}
           {contextMenu.target.type !== 'root' && (
             <>
-              <div className="my-1 border-t border-white/5" />
+              <div className="my-1 border-t border-slate-200 dark:border-white/5" />
 
               {/* Rename (file only) */}
               {contextMenu.target.type === 'file' && (
                 <button
-                  className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/10 hover:text-white transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:bg-slate-200 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors"
                   onClick={() => {
                     const file = contextMenu.target.item as ProjectFile;
                     startRename(file.id, file.name);

@@ -44,18 +44,18 @@ interface AIRefactorProps {
 }
 
 const typeConfig: Record<RefactorType, { icon: React.FC<any>; color: string; label: string }> = {
-  extract: { icon: Code2, color: 'text-blue-400', label: 'Extract' },
+  extract: { icon: Code2, color: 'text-indigo-400', label: 'Extract' },
   rename: { icon: FileText, color: 'text-amber-400', label: 'Rename' },
   simplify: { icon: Sparkles, color: 'text-violet-400', label: 'Simplify' },
-  optimize: { icon: Zap, color: 'text-emerald-400', label: 'Optimize' },
-  modernize: { icon: ArrowRight, color: 'text-cyan-400', label: 'Modernize' },
+  optimize: { icon: Zap, color: 'text-violet-400', label: 'Optimize' },
+  modernize: { icon: ArrowRight, color: 'text-violet-400', label: 'Modernize' },
   pattern: { icon: Wand2, color: 'text-pink-400', label: 'Pattern' },
 };
 
 const impactColor: Record<string, string> = {
-  high: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+  high: 'bg-violet-500/10 text-violet-400 border-violet-500/20',
   medium: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  low: 'bg-gray-500/10 text-gray-400 border-gray-500/20',
+  low: 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20',
 };
 
 const AIRefactor: React.FC<AIRefactorProps> = ({
@@ -84,22 +84,22 @@ const AIRefactor: React.FC<AIRefactorProps> = ({
   const active = suggestions.filter((s) => !appliedIds.has(s.id));
 
   return (
-    <div className={`flex flex-col bg-[#0a0a0c] rounded-xl border border-white/[0.06] overflow-hidden ${className}`}>
+    <div className={`flex flex-col bg-[#0a0a0c] rounded-xl border border-slate-200 dark:border-white/[0.06] overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="px-4 py-3 bg-[#111113] border-b border-white/[0.06] flex items-center gap-2">
+      <div className="px-4 py-3 bg-[#111113] border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-2">
         <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500/20 to-pink-500/20 flex items-center justify-center">
           <Wand2 className="w-4 h-4 text-violet-400" />
         </div>
         <div className="flex-1">
-          <h3 className="text-sm text-gray-200 font-medium">AI Refactor</h3>
-          <span className="text-[10px] text-gray-500">
+          <h3 className="text-sm text-slate-800 dark:text-slate-200 font-medium">AI Refactor</h3>
+          <span className="text-[10px] text-slate-500">
             {active.length} suggestion{active.length !== 1 ? 's' : ''}
           </span>
         </div>
         <button
           onClick={onRefresh}
           disabled={isAnalyzing}
-          className="p-1.5 text-gray-500 hover:text-gray-300 transition-colors"
+          className="p-1.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
         >
           {isAnalyzing ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -112,9 +112,9 @@ const AIRefactor: React.FC<AIRefactorProps> = ({
       {/* Suggestions */}
       <div className="divide-y divide-white/[0.04] max-h-96 overflow-y-auto">
         {active.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 text-gray-600 gap-2">
+          <div className="flex flex-col items-center justify-center py-8 text-slate-600 gap-2">
             <Sparkles className="w-8 h-8 text-violet-400/20" />
-            <span className="text-xs text-gray-500">No refactoring suggestions</span>
+            <span className="text-xs text-slate-500">No refactoring suggestions</span>
             <button
               onClick={onRefresh}
               className="text-[10px] text-violet-400 hover:text-violet-300"
@@ -145,7 +145,7 @@ const AIRefactor: React.FC<AIRefactorProps> = ({
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-gray-200 font-medium">
+                        <span className="text-xs text-slate-800 dark:text-slate-200 font-medium">
                           {suggestion.title}
                         </span>
                         <span
@@ -154,7 +154,7 @@ const AIRefactor: React.FC<AIRefactorProps> = ({
                           {suggestion.impact}
                         </span>
                       </div>
-                      <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">
+                      <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
                         {suggestion.description}
                       </p>
                       <button
@@ -162,7 +162,7 @@ const AIRefactor: React.FC<AIRefactorProps> = ({
                           e.stopPropagation();
                           onNavigate(suggestion.file, suggestion.lineRange[0]);
                         }}
-                        className="text-[10px] text-gray-600 hover:text-violet-400 font-mono mt-0.5 flex items-center gap-0.5"
+                        className="text-[10px] text-slate-600 hover:text-violet-400 font-mono mt-0.5 flex items-center gap-0.5"
                       >
                         <FileText className="w-2.5 h-2.5" />
                         {suggestion.file}:{suggestion.lineRange[0]}-{suggestion.lineRange[1]}
@@ -170,9 +170,9 @@ const AIRefactor: React.FC<AIRefactorProps> = ({
                     </div>
 
                     {isExpanded ? (
-                      <ChevronDown className="w-3 h-3 text-gray-600" />
+                      <ChevronDown className="w-3 h-3 text-slate-600" />
                     ) : (
-                      <ChevronRight className="w-3 h-3 text-gray-600" />
+                      <ChevronRight className="w-3 h-3 text-slate-600" />
                     )}
                   </div>
                 </div>
@@ -192,22 +192,22 @@ const AIRefactor: React.FC<AIRefactorProps> = ({
                           <div className="px-2 py-1 bg-red-500/[0.05] text-[10px] text-red-400 flex items-center gap-1">
                             <span className="font-medium">Before</span>
                           </div>
-                          <pre className="p-2 text-[11px] text-gray-400 font-mono bg-red-500/[0.02] overflow-x-auto">
+                          <pre className="p-2 text-[11px] text-slate-600 dark:text-slate-400 font-mono bg-red-500/[0.02] overflow-x-auto">
                             {suggestion.originalCode}
                           </pre>
                         </div>
 
                         {/* Arrow */}
                         <div className="flex justify-center">
-                          <ArrowRight className="w-4 h-4 text-gray-600 rotate-90" />
+                          <ArrowRight className="w-4 h-4 text-slate-600 rotate-90" />
                         </div>
 
                         {/* After */}
-                        <div className="rounded-lg border border-emerald-500/10 overflow-hidden">
-                          <div className="px-2 py-1 bg-emerald-500/[0.05] text-[10px] text-emerald-400 flex items-center gap-1">
+                        <div className="rounded-lg border border-violet-500/10 overflow-hidden">
+                          <div className="px-2 py-1 bg-violet-500/[0.05] text-[10px] text-violet-400 flex items-center gap-1">
                             <span className="font-medium">After</span>
                           </div>
-                          <pre className="p-2 text-[11px] text-gray-400 font-mono bg-emerald-500/[0.02] overflow-x-auto">
+                          <pre className="p-2 text-[11px] text-slate-600 dark:text-slate-400 font-mono bg-violet-500/[0.02] overflow-x-auto">
                             {suggestion.refactoredCode}
                           </pre>
                         </div>
@@ -217,7 +217,7 @@ const AIRefactor: React.FC<AIRefactorProps> = ({
                           <button
                             onClick={() => handleApply(suggestion.id)}
                             disabled={isApplying}
-                            className="flex-1 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-cyan-500 text-white disabled:opacity-50 hover:opacity-90 transition-opacity flex items-center justify-center gap-1"
+                            className="flex-1 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white disabled:opacity-50 hover:opacity-90 transition-opacity flex items-center justify-center gap-1"
                           >
                             {isApplying ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
@@ -228,7 +228,7 @@ const AIRefactor: React.FC<AIRefactorProps> = ({
                           </button>
                           <button
                             onClick={() => onDismiss(suggestion.id)}
-                            className="px-3 py-1.5 rounded-lg text-xs text-gray-500 hover:text-gray-300 bg-white/[0.04] hover:bg-white/[0.06] transition-colors"
+                            className="px-3 py-1.5 rounded-lg text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 bg-slate-100 dark:bg-white/[0.04] hover:bg-white/[0.06] transition-colors"
                           >
                             Dismiss
                           </button>

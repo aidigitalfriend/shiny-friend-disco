@@ -75,7 +75,7 @@ export default function WebinarsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Webinars & Workshops</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -172,7 +172,7 @@ export default function WebinarsPage() {
 
       {/* CTA */}
       <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600">
-        <div className="container-custom max-w-3xl text-center text-white">
+        <div className="container-custom max-w-3xl text-center text-slate-900 dark:text-white">
           <h2 className="text-3xl font-bold mb-4">Never Miss a Session</h2>
           <p className="text-lg opacity-90 mb-8">
             All webinars are free. Register for upcoming sessions to get calendar invites and Q&A access.
@@ -181,7 +181,7 @@ export default function WebinarsPage() {
             <Link href="/webinars/register-now" className="inline-block px-8 py-3 bg-white hover:bg-gray-100 text-brand-600 rounded-lg font-semibold transition-colors">
               Register for Next Session
             </Link>
-            <Link href="/resources" className="inline-block px-8 py-3 border-2 border-white text-white hover:bg-white/10 rounded-lg font-semibold transition-colors">
+            <Link href="/resources" className="inline-block px-8 py-3 border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 rounded-lg font-semibold transition-colors">
               Browse All Resources
             </Link>
           </div>

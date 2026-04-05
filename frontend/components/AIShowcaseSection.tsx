@@ -104,7 +104,7 @@ export default function AIShowcaseSection() {
   const currentSrc = imageSources[currentIndex];
 
   return (
-    <section className="section-padding bg-gradient-to-br from-neural-900 via-purple-900 to-neural-800 text-white overflow-hidden relative">
+    <section className="section-padding bg-gradient-to-br from-neural-900 via-purple-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
       {/* Background Effects */}
       <div className="absolute inset-0 opacity-20">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -135,9 +135,9 @@ export default function AIShowcaseSection() {
           {/* Left - Animated Image Showcase */}
           <div className="relative">
             {/* Main Image Container */}
-            <div className="relative rounded-2xl shadow-2xl border border-white/10 overflow-hidden bg-neural-800/50 backdrop-blur-sm">
+            <div className="relative rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 overflow-hidden bg-neural-800/50 backdrop-blur-sm">
               {/* Browser Chrome */}
-              <div className="flex items-center gap-2 px-4 py-3 bg-neural-900/80 border-b border-white/5">
+              <div className="flex items-center gap-2 px-4 py-3 bg-neural-900/80 border-b border-slate-200 dark:border-white/5">
                 <div className="flex gap-1.5">
                   <div className="w-3 h-3 rounded-full bg-red-400"></div>
                   <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
@@ -166,7 +166,7 @@ export default function AIShowcaseSection() {
                 
                 {/* Image Info Overlay */}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-neural-900 via-neural-900/80 to-transparent p-6">
-                  <h3 className={`text-xl font-bold text-white mb-1 transition-all duration-500 ${
+                  <h3 className={`text-xl font-bold text-slate-900 dark:text-white mb-1 transition-all duration-500 ${
                     isAnimating ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'
                   }`}>
                     {currentImage.title}
@@ -204,8 +204,8 @@ export default function AIShowcaseSection() {
 
             {/* Floating Badge */}
             <div className="absolute -top-4 -right-4 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl px-4 py-3 shadow-xl shadow-purple-500/30 hidden lg:block">
-              <div className="text-2xl font-bold text-white">AI</div>
-              <div className="text-xs text-white/80">Powered</div>
+              <div className="text-2xl font-bold text-slate-900 dark:text-white">AI</div>
+              <div className="text-xs text-slate-900 dark:text-white/80">Powered</div>
             </div>
           </div>
 
@@ -215,12 +215,12 @@ export default function AIShowcaseSection() {
               {features.map((feature, idx) => (
                 <div
                   key={idx}
-                  className="bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/10 hover:bg-white/10 hover:border-purple-500/30 transition-all duration-300 group"
+                  className="bg-slate-100 dark:bg-white/5 backdrop-blur-sm rounded-xl p-4 border border-slate-300 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10 hover:border-purple-500/30 transition-all duration-300 group"
                 >
                   <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">
                     {feature.icon}
                   </div>
-                  <h3 className="font-semibold text-white mb-1">{feature.title}</h3>
+                  <h3 className="font-semibold text-slate-900 dark:text-white mb-1">{feature.title}</h3>
                   <p className="text-sm text-neural-400">{feature.description}</p>
                 </div>
               ))}
@@ -249,7 +249,7 @@ export default function AIShowcaseSection() {
             <div className="flex flex-wrap gap-4">
               <Link
                 href="https://onelastai.co/agents"
-                className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-purple-500/30 group"
+                className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-purple-500/30 group"
               >
                 Explore All Agents
                 <svg
@@ -268,7 +268,7 @@ export default function AIShowcaseSection() {
               </Link>
               <Link
                 href="https://studio.onelastai.co"
-                className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-white/10 text-white font-semibold rounded-xl transition-all"
+                className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-900 dark:text-white font-semibold rounded-xl transition-all"
               >
                 <span>✨</span>
                 Try Canvas Builder

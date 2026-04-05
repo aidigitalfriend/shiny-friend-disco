@@ -41,7 +41,7 @@ const PLANS: PricingPlan[] = [
     ],
     badge: '50% OFF',
     color: '#3B82F6',
-    gradient: 'from-blue-500 to-cyan-500',
+    gradient: 'from-indigo-500 to-violet-500',
   },
   {
     id: 'monthly',
@@ -152,7 +152,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
       {isOverlay && onClose && (
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/60 hover:text-white transition-all z-10"
+          className="absolute top-4 right-4 p-2 rounded-full bg-slate-200 dark:bg-white/10 hover:bg-white/20 text-slate-900 dark:text-white/60 hover:text-slate-900 dark:hover:text-white transition-all z-10"
         >
           <X className="w-5 h-5" />
         </button>
@@ -164,10 +164,10 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
           <Sparkles className="w-4 h-4" />
           Canvas Studio Pro
         </div>
-        <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
+        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-3">
           Build Websites with AI
         </h2>
-        <p className="text-white/60 text-lg max-w-xl mx-auto">
+        <p className="text-slate-900 dark:text-white/60 text-lg max-w-xl mx-auto">
           Choose your plan. No auto-renewal — buy once, use for the full duration.
           Cancel anytime, purchase again when ready.
         </p>
@@ -175,15 +175,15 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
 
       {/* Trust badges */}
       <div className="flex items-center justify-center gap-6 mb-8">
-        <div className="flex items-center gap-1.5 text-white/40 text-xs">
+        <div className="flex items-center gap-1.5 text-slate-900 dark:text-white/40 text-xs">
           <Shield className="w-3.5 h-3.5" />
           <span>Secure Payment</span>
         </div>
-        <div className="flex items-center gap-1.5 text-white/40 text-xs">
+        <div className="flex items-center gap-1.5 text-slate-900 dark:text-white/40 text-xs">
           <Clock className="w-3.5 h-3.5" />
           <span>No Auto-Renewal</span>
         </div>
-        <div className="flex items-center gap-1.5 text-white/40 text-xs">
+        <div className="flex items-center gap-1.5 text-slate-900 dark:text-white/40 text-xs">
           <Check className="w-3.5 h-3.5" />
           <span>Instant Access</span>
         </div>
@@ -197,13 +197,13 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
             className={`relative rounded-2xl border transition-all duration-300 cursor-pointer overflow-hidden ${
               selectedPlan === plan.id
                 ? 'border-violet-500 ring-2 ring-violet-500/30 scale-[1.02]'
-                : 'border-white/10 hover:border-white/20'
+                : 'border-slate-300 dark:border-white/10 hover:border-white/20'
             } ${plan.popular ? 'md:-translate-y-2' : ''}`}
             onClick={() => setSelectedPlan(plan.id)}
           >
             {/* Popular badge */}
             {plan.badge && (
-              <div className={`absolute top-0 left-0 right-0 py-1.5 text-center text-xs font-bold text-white bg-gradient-to-r ${plan.gradient}`}>
+              <div className={`absolute top-0 left-0 right-0 py-1.5 text-center text-xs font-bold text-slate-900 dark:text-white bg-gradient-to-r ${plan.gradient}`}>
                 {plan.badge}
               </div>
             )}
@@ -211,12 +211,12 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
             <div className={`p-6 ${plan.badge ? 'pt-10' : ''}`} style={{ background: 'rgba(15, 15, 25, 0.8)' }}>
               {/* Plan icon & name */}
               <div className="flex items-center gap-3 mb-4">
-                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${plan.gradient} flex items-center justify-center text-white`}>
+                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${plan.gradient} flex items-center justify-center text-slate-900 dark:text-white`}>
                   {plan.icon}
                 </div>
                 <div>
-                  <h3 className="text-white font-semibold text-lg">{plan.name}</h3>
-                  <p className="text-white/40 text-xs">{plan.description}</p>
+                  <h3 className="text-slate-900 dark:text-white font-semibold text-lg">{plan.name}</h3>
+                  <p className="text-slate-900 dark:text-white/40 text-xs">{plan.description}</p>
                 </div>
               </div>
 
@@ -224,22 +224,22 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
               <div className="mb-5">
                 {plan.originalPrice && (
                   <div className="mb-1">
-                    <span className="text-lg text-white/30 line-through">${plan.originalPrice}</span>
+                    <span className="text-lg text-slate-900 dark:text-white/30 line-through">${plan.originalPrice}</span>
                   </div>
                 )}
                 <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-bold text-white">${plan.price}</span>
-                  <span className="text-white/40 text-sm">/ {plan.period}</span>
+                  <span className="text-4xl font-bold text-slate-900 dark:text-white">${plan.price}</span>
+                  <span className="text-slate-900 dark:text-white/40 text-sm">/ {plan.period}</span>
                 </div>
                 {plan.originalPrice && (
                   <div className="mt-1.5">
-                    <span className="inline-block bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full">
+                    <span className="inline-block bg-violet-500/20 text-violet-400 text-xs font-bold px-2.5 py-1 rounded-full">
                       🎁 50% OFF
                     </span>
                   </div>
                 )}
                 {plan.id !== 'yearly' && (
-                  <p className="text-white/30 text-xs mt-1">One-time payment • No auto-renew</p>
+                  <p className="text-slate-900 dark:text-white/30 text-xs mt-1">One-time payment • No auto-renew</p>
                 )}
                 {plan.id === 'yearly' && (
                   <p className="text-amber-400/70 text-xs mt-1">One-time payment • 365 days access</p>
@@ -251,7 +251,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
                 {plan.features.map((feature, i) => (
                   <li key={i} className="flex items-start gap-2 text-sm">
                     <Check className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: plan.color }} />
-                    <span className="text-white/70">{feature}</span>
+                    <span className="text-slate-900 dark:text-white/70">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -265,8 +265,8 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
                 disabled={isLoading}
                 className={`w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
                   selectedPlan === plan.id
-                    ? `bg-gradient-to-r ${plan.gradient} text-white shadow-lg hover:shadow-xl`
-                    : 'bg-white/5 text-white/70 hover:bg-white/10'
+                    ? `bg-gradient-to-r ${plan.gradient} text-slate-900 dark:text-white shadow-lg hover:shadow-xl`
+                    : 'bg-slate-100 dark:bg-white/5 text-slate-900 dark:text-white/70 hover:bg-slate-200 dark:hover:bg-white/10'
                 }`}
               >
                 {isLoading ? (
@@ -292,7 +292,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
 
       {/* Footer */}
       <div className="text-center">
-        <p className="text-white/30 text-xs">
+        <p className="text-slate-900 dark:text-white/30 text-xs">
           Powered by Stripe • SSL encrypted • No auto-renewal • One Last AI Canvas Studio
         </p>
       </div>

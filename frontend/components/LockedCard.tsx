@@ -21,13 +21,13 @@ export function LockedCard({ children, isLocked, title }: LockedCardProps) {
       <div className="blur-sm pointer-events-none opacity-60">{children}</div>
 
       {/* Lock overlay - contained within card bounds */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm rounded-2xl flex items-center justify-center overflow-hidden">
+      <div className="absolute inset-0 bg-slate-300 dark:bg-black/40 backdrop-blur-sm rounded-2xl flex items-center justify-center overflow-hidden">
         <div className="text-center p-4 max-w-full">
           <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full mb-3">
-            <Lock className="w-6 h-6 text-white" />
+            <Lock className="w-6 h-6 text-slate-900 dark:text-white" />
           </div>
 
-          <h3 className="text-sm font-bold text-white mb-1 line-clamp-2">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1 line-clamp-2">
             {title ? `${title} Requires Subscription` : 'Premium Feature'}
           </h3>
 

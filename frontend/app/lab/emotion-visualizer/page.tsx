@@ -137,11 +137,11 @@ export default function EmotionVisualizerPage() {
       <div className="relative bg-gradient-to-r from-brand-600 to-accent-600 overflow-hidden">
         <div className="container mx-auto px-4 py-12 relative">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4"><span>←</span> Back to AI Lab</Link>
+            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-4"><span>←</span> Back to AI Lab</Link>
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-red-500 to-pink-500 shadow-lg"><Heart className="w-10 h-10 text-white" /></div>
+              <div className="p-3 rounded-2xl bg-gradient-to-br from-red-500 to-pink-500 shadow-lg"><Heart className="w-10 h-10 text-slate-900 dark:text-white" /></div>
               <div>
-                <h1 className="text-4xl font-bold text-white">Emotion Visualizer</h1>
+                <h1 className="text-4xl font-bold text-slate-900 dark:text-white">Emotion Visualizer</h1>
                 <p className="text-blue-100 mt-1">AI-powered emotion analysis &amp; visualization</p>
               </div>
             </div>
@@ -182,7 +182,7 @@ export default function EmotionVisualizerPage() {
                 <label className="font-bold mb-3 flex items-center gap-2 text-gray-900"><Heart className="w-5 h-5 text-pink-500" />Text Analysis</label>
                 <textarea value={text} onChange={e => setText(e.target.value)} placeholder="Paste text, a social media post, email, or your thoughts..." className="w-full h-48 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-pink-500 resize-none" />
                 <button onClick={handleAnalyze} disabled={!text.trim() || isAnalyzing}
-                  className="w-full mt-3 py-3 bg-gradient-to-r from-pink-600 to-purple-600 rounded-xl font-semibold text-white shadow-lg shadow-pink-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
+                  className="w-full mt-3 py-3 bg-gradient-to-r from-pink-600 to-purple-600 rounded-xl font-semibold text-slate-900 dark:text-white shadow-lg shadow-pink-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
                   {isAnalyzing ? <><RefreshCw className="w-4 h-4 animate-spin" />Analyzing...</> : <><Heart className="w-4 h-4" />Analyze Emotions</>}
                 </button>
               </div>
@@ -192,7 +192,7 @@ export default function EmotionVisualizerPage() {
                 <label className="font-bold mb-3 flex items-center gap-2 text-gray-900"><Mic className="w-5 h-5 text-blue-500" />Voice Analysis</label>
                 <p className="text-sm text-gray-500 mb-3">Record your voice to analyze emotional tone</p>
                 <button onClick={toggleVoiceRecording}
-                  className={`w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-colors ${isRecording ? 'bg-red-500 text-white animate-pulse' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}>
+                  className={`w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-colors ${isRecording ? 'bg-red-500 text-slate-900 dark:text-white animate-pulse' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}>
                   {isRecording ? <><MicOff className="w-4 h-4" />Stop Recording</> : <><Mic className="w-4 h-4" />Start Recording</>}
                 </button>
               </div>
@@ -290,7 +290,7 @@ export default function EmotionVisualizerPage() {
                 <h3 className="font-bold text-gray-900 mb-2">Generate Emotional Insights</h3>
                 <p className="text-gray-500 text-sm mb-4">Analyze your emotion history to discover patterns, triggers, and get personalized recommendations.</p>
                 <button onClick={generateInsights} disabled={isLoadingInsights}
-                  className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold disabled:opacity-50 flex items-center gap-2 mx-auto">
+                  className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-slate-900 dark:text-white rounded-xl font-semibold disabled:opacity-50 flex items-center gap-2 mx-auto">
                   {isLoadingInsights ? <><RefreshCw className="w-4 h-4 animate-spin" />Generating...</> : <><Lightbulb className="w-4 h-4" />Generate Insights</>}
                 </button>
               </div>

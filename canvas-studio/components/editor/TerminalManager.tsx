@@ -29,7 +29,7 @@ const TerminalManager: React.FC<TerminalManagerProps> = ({ className = '' }) => 
   }, [closeSession]);
 
   return (
-    <div className={`flex flex-col h-full bg-[#0a0a0a] ${className}`}>
+    <div className={`flex flex-col h-full bg-white dark:bg-[#0a0a0a] ${className}`}>
       {/* Terminal tab bar */}
       <div className="flex items-center h-[32px] bg-[#0d0d10] border-b border-white/[0.04] px-1 shrink-0">
         <div className="flex items-center gap-0.5 flex-1 overflow-x-auto custom-scrollbar">
@@ -39,18 +39,18 @@ const TerminalManager: React.FC<TerminalManagerProps> = ({ className = '' }) => 
               onClick={() => setActiveSession(session.id)}
               className={`group flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-medium whitespace-nowrap transition-all ${
                 activeSessionId === session.id
-                  ? 'bg-white/[0.06] text-gray-200'
-                  : 'text-gray-500 hover:text-gray-300 hover:bg-white/[0.03]'
+                  ? 'bg-slate-200 dark:bg-white/[0.06] text-slate-800 dark:text-slate-200'
+                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.03]'
               }`}
             >
               <TerminalIcon className="w-3 h-3" />
               <span>{session.name}</span>
               {session.isActive && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/60" />
+                <span className="w-1.5 h-1.5 rounded-full bg-violet-400/60" />
               )}
               <button
                 onClick={(e) => handleClose(e, session.id)}
-                className="p-0.5 rounded opacity-0 group-hover:opacity-100 hover:bg-white/10 transition-all"
+                className="p-0.5 rounded opacity-0 group-hover:opacity-100 hover:bg-slate-200 dark:hover:bg-white/10 transition-all"
               >
                 <X className="w-2.5 h-2.5" />
               </button>
@@ -61,7 +61,7 @@ const TerminalManager: React.FC<TerminalManagerProps> = ({ className = '' }) => 
         {/* New terminal button */}
         <button
           onClick={handleCreate}
-          className="p-1.5 rounded-md text-gray-500 hover:text-violet-400 hover:bg-violet-500/10 transition-all shrink-0 ml-1"
+          className="p-1.5 rounded-md text-slate-500 hover:text-violet-400 hover:bg-violet-500/10 transition-all shrink-0 ml-1"
           title="New Terminal"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -86,7 +86,7 @@ const TerminalManager: React.FC<TerminalManagerProps> = ({ className = '' }) => 
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="h-full flex flex-col items-center justify-center text-gray-600"
+              className="h-full flex flex-col items-center justify-center text-slate-600"
             >
               <TerminalIcon className="w-8 h-8 mb-3 opacity-30" />
               <p className="text-xs mb-3">No terminal sessions</p>

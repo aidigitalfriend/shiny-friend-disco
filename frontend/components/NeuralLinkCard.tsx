@@ -42,7 +42,7 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
         onClick={handleLaunch}
         disabled={isLoading}
         className={`flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-purple-600 
-                   text-white rounded-lg hover:from-cyan-600 hover:to-purple-700 
+                   text-slate-900 dark:text-white rounded-lg hover:from-cyan-600 hover:to-purple-700 
                    transition-all disabled:opacity-50 ${className}`}
       >
         {isLoading ? (
@@ -63,17 +63,17 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-gradient-to-br from-cyan-500 to-purple-600">
-              <Brain className="w-5 h-5 text-white" />
+              <Brain className="w-5 h-5 text-slate-900 dark:text-white" />
             </div>
             <div>
-              <h3 className="font-semibold text-white">Neural Link</h3>
+              <h3 className="font-semibold text-slate-900 dark:text-white">Neural Link</h3>
               <p className="text-xs text-gray-400">Multi-Provider AI Platform</p>
             </div>
           </div>
           <button
             onClick={handleLaunch}
             disabled={isLoading}
-            className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm 
+            className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-slate-900 dark:text-white text-sm 
                        rounded-lg transition-colors flex items-center gap-1.5"
           >
             {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Launch'}
@@ -103,10 +103,10 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 shadow-lg shadow-purple-500/25">
-              <Brain className="w-8 h-8 text-white" />
+              <Brain className="w-8 h-8 text-slate-900 dark:text-white" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-white flex items-center gap-2">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 Neural Link
                 <span className="px-2 py-0.5 text-[10px] font-semibold bg-cyan-500/20 text-cyan-400 rounded-full border border-cyan-500/30">
                   BETA
@@ -145,7 +145,7 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
           disabled={isLoading}
           className="w-full py-3 px-4 bg-gradient-to-r from-cyan-500 to-purple-600 
                      hover:from-cyan-600 hover:to-purple-700
-                     text-white font-semibold rounded-xl 
+                     text-slate-900 dark:text-white font-semibold rounded-xl 
                      transition-all duration-200 transform hover:scale-[1.02]
                      shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40
                      disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none

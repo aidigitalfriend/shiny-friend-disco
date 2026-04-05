@@ -42,9 +42,9 @@ const iconMap: Record<string, React.FC<any>> = {
 
 const colorMap: Record<string, { bar: string; text: string; bg: string }> = {
   tokens: { bar: 'from-violet-500 to-purple-500', text: 'text-violet-400', bg: 'bg-violet-500/10' },
-  generations: { bar: 'from-cyan-500 to-blue-500', text: 'text-cyan-400', bg: 'bg-cyan-500/10' },
+  generations: { bar: 'from-violet-500 to-indigo-500', text: 'text-violet-400', bg: 'bg-violet-500/10' },
   storage: { bar: 'from-amber-500 to-orange-500', text: 'text-amber-400', bg: 'bg-amber-500/10' },
-  compute: { bar: 'from-emerald-500 to-teal-500', text: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+  compute: { bar: 'from-violet-500 to-teal-500', text: 'text-violet-400', bg: 'bg-violet-500/10' },
 };
 
 const formatNumber = (n: number): string => {
@@ -65,23 +65,23 @@ const UsageDashboard: React.FC<UsageDashboardProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Plan info */}
-      <div className="bg-[#111113] rounded-xl border border-white/[0.06] p-4">
+      <div className="bg-[#111113] rounded-xl border border-slate-200 dark:border-white/[0.06] p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500/20 to-cyan-500/20 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500/20 to-violet-500/20 flex items-center justify-center">
               <Crown className="w-4 h-4 text-violet-400" />
             </div>
             <div>
-              <h3 className="text-sm text-gray-200 font-semibold capitalize">{plan} Plan</h3>
+              <h3 className="text-sm text-slate-800 dark:text-slate-200 font-semibold capitalize">{plan} Plan</h3>
               {billingCycle && (
-                <span className="text-[10px] text-gray-600">Billing: {billingCycle}</span>
+                <span className="text-[10px] text-slate-600">Billing: {billingCycle}</span>
               )}
             </div>
           </div>
           {onUpgrade && plan !== 'enterprise' && (
             <button
               onClick={onUpgrade}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-cyan-500 text-white hover:opacity-90 transition-opacity"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white hover:opacity-90 transition-opacity"
             >
               Upgrade
               <ArrowRight className="w-3 h-3" />
@@ -106,7 +106,7 @@ const UsageDashboard: React.FC<UsageDashboardProps> = ({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               className={`bg-[#111113] rounded-xl border ${
-                isAtLimit ? 'border-red-500/20' : isNearLimit ? 'border-amber-500/20' : 'border-white/[0.06]'
+                isAtLimit ? 'border-red-500/20' : isNearLimit ? 'border-amber-500/20' : 'border-slate-200 dark:border-white/[0.06]'
               } p-4 hover:border-white/[0.1] transition-colors`}
             >
               <div className="flex items-center justify-between mb-3">
@@ -114,7 +114,7 @@ const UsageDashboard: React.FC<UsageDashboardProps> = ({
                   <div className={`w-6 h-6 rounded-lg ${colors.bg} flex items-center justify-center`}>
                     <Icon className={`w-3.5 h-3.5 ${colors.text}`} />
                   </div>
-                  <span className="text-xs text-gray-400">{metric.label}</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-400">{metric.label}</span>
                 </div>
 
                 {isNearLimit && (
@@ -124,16 +124,16 @@ const UsageDashboard: React.FC<UsageDashboardProps> = ({
 
               {/* Usage numbers */}
               <div className="flex items-baseline gap-1 mb-2">
-                <span className="text-lg text-gray-200 font-semibold">
+                <span className="text-lg text-slate-800 dark:text-slate-200 font-semibold">
                   {formatNumber(metric.used)}
                 </span>
-                <span className="text-xs text-gray-600">
+                <span className="text-xs text-slate-600">
                   / {formatNumber(metric.limit)} {metric.unit}
                 </span>
               </div>
 
               {/* Progress bar */}
-              <div className="h-1.5 bg-white/[0.04] rounded-full overflow-hidden">
+              <div className="h-1.5 bg-slate-100 dark:bg-white/[0.04] rounded-full overflow-hidden">
                 <motion.div
                   className={`h-full rounded-full bg-gradient-to-r ${
                     isAtLimit
@@ -149,11 +149,11 @@ const UsageDashboard: React.FC<UsageDashboardProps> = ({
               </div>
 
               <div className="flex items-center justify-between mt-1.5">
-                <span className={`text-[10px] ${isAtLimit ? 'text-red-400' : isNearLimit ? 'text-amber-400' : 'text-gray-600'}`}>
+                <span className={`text-[10px] ${isAtLimit ? 'text-red-400' : isNearLimit ? 'text-amber-400' : 'text-slate-600'}`}>
                   {percentage.toFixed(0)}% used
                 </span>
                 {metric.resetDate && (
-                  <span className="text-[10px] text-gray-600 flex items-center gap-0.5">
+                  <span className="text-[10px] text-slate-600 flex items-center gap-0.5">
                     <Clock className="w-2.5 h-2.5" />
                     Resets {metric.resetDate}
                   </span>

@@ -91,17 +91,17 @@ export default function DocsIntegrations() {
         </div>
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-            <Link href="/docs" className="inline-flex items-center gap-2 text-green-200 hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <Link href="/docs" className="inline-flex items-center gap-2 text-green-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Link2 className="w-10 h-10 text-white" /></div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">Integrations</h1>
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Link2 className="w-10 h-10 text-slate-900 dark:text-white" /></div>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Integrations</h1>
             </div>
             <p className="text-xl text-green-100 max-w-3xl mx-auto mb-8">
               Connect your AI agents to the tools and platforms you already use. From Slack and Discord to enterprise solutions.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a href="#setup" className="bg-white text-green-600 hover:bg-gray-100 px-6 py-3 rounded-lg font-semibold transition-colors">Get Started</a>
-              <a href="#available" className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">Browse Integrations</a>
+              <a href="#available" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">Browse Integrations</a>
             </div>
           </motion.div>
         </div>
@@ -190,7 +190,7 @@ export default function DocsIntegrations() {
               </div>
 
               <div className="bg-gray-900 p-6 rounded-lg mb-6">
-                <h4 className="font-bold text-white mb-3">Example: Slack Command</h4>
+                <h4 className="font-bold text-slate-900 dark:text-white mb-3">Example: Slack Command</h4>
                 <code className="text-gray-200 text-sm">
                   {`/agent ask Help me debug this error in my code`}
                 </code>
@@ -221,7 +221,7 @@ export default function DocsIntegrations() {
               </div>
 
               <div className="bg-gray-900 p-6 rounded-lg mb-6">
-                <h4 className="font-bold text-white mb-3">Example: Discord Slash Command</h4>
+                <h4 className="font-bold text-slate-900 dark:text-white mb-3">Example: Discord Slash Command</h4>
                 <code className="text-gray-200 text-sm">
                   {`/help [topic]\n/agent ask [question]\n/support ticket [issue]`}
                 </code>
@@ -276,7 +276,7 @@ export default function DocsIntegrations() {
               </div>
 
               <div className="bg-gray-900 p-6 rounded-lg">
-                <h4 className="font-bold text-white mb-3">Example: Webhook Payload</h4>
+                <h4 className="font-bold text-slate-900 dark:text-white mb-3">Example: Webhook Payload</h4>
                 <code className="text-gray-200 text-sm">
                   {`{
   "event": "message.received",
@@ -349,7 +349,7 @@ export default function DocsIntegrations() {
               <ol className="space-y-4">
                 {guide.steps.map((step, stepIndex) => (
                   <li key={stepIndex} className="flex gap-4">
-                    <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-sm">
+                    <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold text-sm">
                       {stepIndex + 1}
                     </span>
                     <span className="pt-1 text-neural-700">{step}</span>
@@ -457,7 +457,7 @@ export default function DocsIntegrations() {
 
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-12 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Need More Integrations?</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Need More Integrations?</h2>
           <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
             Our team is constantly adding new integrations. Can't find what you need? Build a custom integration with our API.
           </p>
@@ -465,10 +465,10 @@ export default function DocsIntegrations() {
             <Link href="/docs/api" className="bg-white text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-semibold transition-colors">
               View API Docs
             </Link>
-            <Link href="/docs/tutorials" className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
+            <Link href="/docs/tutorials" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
               Build Custom Integration
             </Link>
-            <Link href="/support/contact-us" className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
+            <Link href="/support/contact-us" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
               Request Integration
             </Link>
           </div>

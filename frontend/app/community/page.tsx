@@ -331,7 +331,7 @@ export default function CommunityPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header Section */}
-      <section className="py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white relative overflow-hidden">
+      <section className="py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white relative overflow-hidden">
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -344,13 +344,13 @@ export default function CommunityPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <Users className="w-8 h-8" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">
             One Last AI Community
           </h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto">
+          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto">
             Join real-time discussions with thousands of developers, AI
             enthusiasts, and innovators
           </p>
@@ -387,7 +387,7 @@ export default function CommunityPage() {
               <div className="bg-white rounded-2xl shadow-lg border border-neural-200 p-6">
                 <h3 className="text-lg font-bold text-neural-900 mb-4 flex items-center gap-2">
                   <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
-                    <Filter size={16} className="text-white" />
+                    <Filter size={16} className="text-slate-900 dark:text-white" />
                   </div>
                   Categories
                 </h3>
@@ -398,7 +398,7 @@ export default function CommunityPage() {
                       onClick={() => setSelectedCategory(cat.id as any)}
                       className={`w-full text-left px-4 py-3 rounded-xl transition-all ${
                         selectedCategory === cat.id
-                          ? `bg-gradient-to-r ${cat.color} text-white shadow-lg`
+                          ? `bg-gradient-to-r ${cat.color} text-slate-900 dark:text-white shadow-lg`
                           : 'bg-neural-50 text-neural-700 hover:bg-gray-100 border border-neural-200'
                       }`}
                     >
@@ -413,7 +413,7 @@ export default function CommunityPage() {
               <div className="bg-white rounded-2xl shadow-lg border border-neural-200 p-6">
                 <h3 className="text-lg font-bold text-neural-900 mb-4 flex items-center gap-2">
                   <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-                    <Users size={16} className="text-white" />
+                    <Users size={16} className="text-slate-900 dark:text-white" />
                   </div>
                   Top Members
                 </h3>
@@ -495,7 +495,7 @@ export default function CommunityPage() {
                             <div className="font-bold text-neural-900 flex items-center gap-2">
                               {message.author}
                               {message.isPinned && (
-                                <span className="text-xs bg-blue-600 text-white px-2 py-1 rounded-full">
+                                <span className="text-xs bg-blue-600 text-slate-900 dark:text-white px-2 py-1 rounded-full">
                                   📌 Pinned
                                 </span>
                               )}
@@ -593,7 +593,7 @@ export default function CommunityPage() {
                   />
                   <button
                     type="submit"
-                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl font-medium transition-all flex items-center gap-2 whitespace-nowrap text-white shadow-lg shadow-blue-500/25"
+                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl font-medium transition-all flex items-center gap-2 whitespace-nowrap text-slate-900 dark:text-white shadow-lg shadow-blue-500/25"
                   >
                     <Send size={18} /> Post
                   </button>

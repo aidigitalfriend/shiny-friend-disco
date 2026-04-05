@@ -240,7 +240,7 @@ export default function CareersPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Join Our Team</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -331,7 +331,7 @@ export default function CareersPage() {
                   </div>
                   <Link
                     href={`/resources/apply-job?position=${encodeURIComponent(job.title)}&id=${job.id}`}
-                    className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-white font-bold rounded-lg hover:shadow-lg transition-all transform hover:scale-105 whitespace-nowrap"
+                    className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white font-bold rounded-lg hover:shadow-lg transition-all transform hover:scale-105 whitespace-nowrap"
                   >
                     Apply Now
                   </Link>
@@ -367,7 +367,7 @@ export default function CareersPage() {
                 <div className="flex gap-3">
                   <Link
                     href={`/resources/apply-job?position=${encodeURIComponent(job.title)}&id=${job.id}`}
-                    className="flex-1 px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-white font-bold rounded-lg hover:shadow-lg transition-all text-center"
+                    className="flex-1 px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white font-bold rounded-lg hover:shadow-lg transition-all text-center"
                   >
                     Apply Now
                   </Link>
@@ -382,7 +382,7 @@ export default function CareersPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom max-w-2xl text-center">
           <h2 className="text-3xl font-bold mb-4">Don't see your role?</h2>
           <p className="text-lg opacity-90 mb-8">

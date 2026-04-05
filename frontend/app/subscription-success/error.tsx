@@ -38,7 +38,7 @@ export default function SubscriptionSuccessError({
         <div className="flex flex-col md:flex-row gap-4 justify-center w-full max-w-xl">
           <button
             onClick={reset}
-            className="flex-1 py-3 px-6 rounded-lg font-semibold text-white bg-brand-600 hover:bg-brand-700 transition-colors"
+            className="flex-1 py-3 px-6 rounded-lg font-semibold text-slate-900 dark:text-white bg-brand-600 hover:bg-brand-700 transition-colors"
           >
             Try Again
           </button>

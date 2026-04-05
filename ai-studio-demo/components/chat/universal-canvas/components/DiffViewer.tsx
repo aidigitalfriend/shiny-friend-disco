@@ -13,7 +13,7 @@ const MonacoEditor = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-full bg-[#1e1e2e] flex items-center justify-center text-zinc-500">
+      <div className="w-full h-full bg-slate-100 dark:bg-[#1e1e2e] flex items-center justify-center text-zinc-500">
         Loading Diff…
       </div>
     ),
@@ -46,7 +46,7 @@ export default function DiffViewer({
   ).length;
 
   return (
-    <div className="flex flex-col h-full bg-[#1e1e2e]">
+    <div className="flex flex-col h-full bg-slate-100 dark:bg-[#1e1e2e]">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-2 bg-[#181825] border-b border-zinc-800">
         <div className="flex items-center gap-2 min-w-0">
@@ -75,7 +75,7 @@ export default function DiffViewer({
           </button>
           <button
             onClick={onApply}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium bg-green-600 hover:bg-green-500 text-white transition-colors"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium bg-green-600 hover:bg-green-500 text-slate-900 dark:text-white transition-colors"
           >
             <Check className="w-3.5 h-3.5" />
             Apply

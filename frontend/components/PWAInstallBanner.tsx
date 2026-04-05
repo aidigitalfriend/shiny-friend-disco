@@ -44,12 +44,12 @@ export default function PWAInstallBanner() {
               className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-white/20 transition-colors"
               aria-label="Dismiss install banner"
             >
-              <X size={16} className="text-white/70" />
+              <X size={16} className="text-slate-900 dark:text-white/70" />
             </button>
 
             <div className="flex items-center gap-3">
               {/* App icon */}
-              <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center border border-white/20">
+              <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-slate-200 dark:bg-white/10 backdrop-blur-sm flex items-center justify-center border border-white/20">
                 <img
                   src="/icon-192x192.png"
                   alt="One Last AI"
@@ -61,7 +61,7 @@ export default function PWAInstallBanner() {
 
               {/* Text */}
               <div className="flex-1 min-w-0">
-                <h3 className="text-white font-semibold text-sm leading-tight">
+                <h3 className="text-slate-900 dark:text-white font-semibold text-sm leading-tight">
                   Install One Last AI
                 </h3>
                 <p className="text-indigo-200 text-xs mt-0.5 leading-snug">
@@ -96,7 +96,7 @@ export default function PWAInstallBanner() {
       {/* iOS Instructions Modal */}
       {showIOSInstructions && (
         <div
-          className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm"
           onClick={() => setShowIOSInstructions(false)}
         >
           <div
@@ -171,7 +171,7 @@ export default function PWAInstallBanner() {
                 setShowIOSInstructions(false);
                 dismissBanner();
               }}
-              className="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-500 transition-colors"
+              className="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 text-slate-900 dark:text-white font-semibold text-sm hover:bg-indigo-500 transition-colors"
             >
               Got it!
             </button>

@@ -97,7 +97,7 @@ function StatCard({
   const isPositive = change && !change.startsWith('-');
   const sparkData = sparkline?.map((v, i) => ({ v, i }));
   return (
-    <div className="bg-[#111113] border border-white/[0.06] rounded-xl p-5 hover:border-white/[0.1] transition-colors relative overflow-hidden">
+    <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5 hover:border-white/[0.1] transition-colors relative overflow-hidden">
       {sparkData && sparkData.length > 1 && (
         <div className="absolute bottom-0 left-0 right-0 h-12 opacity-20">
           <ResponsiveContainer width="100%" height="100%">
@@ -130,7 +130,7 @@ function StatCard({
           </div>
         )}
       </div>
-      <p className="text-2xl font-bold text-white mb-0.5 relative z-10">
+      <p className="text-2xl font-bold text-slate-900 dark:text-white mb-0.5 relative z-10">
         {typeof value === 'number' ? value.toLocaleString() : value}
       </p>
       <p className="text-xs text-gray-500 relative z-10">{title}</p>
@@ -157,9 +157,9 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
       {/* Active Sessions */}
-      <div className="bg-[#111113] border border-white/[0.06] rounded-xl overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-          <h3 className="text-sm font-medium text-white flex items-center gap-2">
+      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
+          <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
             <Wifi className="w-4 h-4 text-green-400" />
             Active Sessions
           </h3>
@@ -178,7 +178,7 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
               >
                 <div className="w-2 h-2 rounded-full bg-green-500 shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-white truncate font-mono">
+                  <p className="text-xs text-slate-900 dark:text-white truncate font-mono">
                     {sess.userId
                       ? `User: ${sess.userId.slice(0, 8)}...`
                       : `Visitor: ${sess.visitorId.slice(0, 8)}...`}
@@ -198,9 +198,9 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
       </div>
 
       {/* Recent Page Views */}
-      <div className="bg-[#111113] border border-white/[0.06] rounded-xl overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-          <h3 className="text-sm font-medium text-white flex items-center gap-2">
+      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
+          <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
             <Eye className="w-4 h-4 text-blue-400" />
             Live Page Views
           </h3>
@@ -231,9 +231,9 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
       </div>
 
       {/* Recent API Calls */}
-      <div className="bg-[#111113] border border-white/[0.06] rounded-xl overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-          <h3 className="text-sm font-medium text-white flex items-center gap-2">
+      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
+          <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
             <Server className="w-4 h-4 text-purple-400" />
             Live API Traffic
           </h3>
@@ -283,14 +283,14 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
       </div>
 
       {/* Quick Stats */}
-      <div className="bg-[#111113] border border-white/[0.06] rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-white/[0.06]">
-          <h3 className="text-sm font-medium text-white flex items-center gap-2">
+      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
+          <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
             <Zap className="w-4 h-4 text-yellow-400" />
             Real-time Pulse
           </h3>
         </div>
-        <div className="grid grid-cols-2 gap-px bg-white/[0.03]">
+        <div className="grid grid-cols-2 gap-px bg-slate-100 dark:bg-white/[0.03]">
           {[
             { label: 'Active Sessions', value: data.activeSessions, color: '#22c55e', history: historyRef.current.sessions },
             { label: 'Active Visitors', value: data.activeVisitors, color: '#3b82f6', history: historyRef.current.visitors },
@@ -389,7 +389,7 @@ export default function AdminDashboardOverview() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Dashboard Overview</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Dashboard Overview</h1>
           <p className="text-sm text-gray-500 mt-0.5">
             Real-time platform analytics & monitoring
           </p>
@@ -400,7 +400,7 @@ export default function AdminDashboardOverview() {
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors ${
               autoRefresh
                 ? 'bg-green-500/10 text-green-400 border border-green-500/20'
-                : 'bg-white/5 text-gray-400 border border-white/[0.06]'
+                : 'bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06]'
             }`}
           >
             {autoRefresh ? (
@@ -413,7 +413,7 @@ export default function AdminDashboardOverview() {
           <button
             onClick={refreshAll}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-white/5 text-gray-400 hover:text-white border border-white/[0.06] hover:border-white/[0.1] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-white/5 text-gray-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/[0.06] hover:border-white/[0.1] transition-colors"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -510,7 +510,7 @@ export default function AdminDashboardOverview() {
 
       {/* Real-time feeds */}
       <div>
-        <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
           <Activity className="w-5 h-5 text-green-400" />
           Real-time Activity
           <span className="relative flex h-2 w-2 ml-1">

@@ -204,15 +204,15 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
   return (
     <div className={`flex flex-col h-full bg-[#0a0a0c] ${className}`}>
       {/* Header */}
-      <div className="px-3 py-2 border-b border-white/[0.06] flex items-center gap-2">
+      <div className="px-3 py-2 border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-2">
         <Key className="w-3.5 h-3.5 text-violet-400" />
-        <span className="text-xs text-gray-300 font-medium">Environment Variables</span>
-        <span className="text-[10px] text-gray-600">({variables.length})</span>
+        <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">Environment Variables</span>
+        <span className="text-[10px] text-slate-600">({variables.length})</span>
         <div className="flex-1" />
         {variables.length > 0 && (
           <button
             onClick={exportEnv}
-            className="p-1 text-gray-500 hover:text-cyan-400 transition-colors"
+            className="p-1 text-slate-500 hover:text-violet-400 transition-colors"
             title="Export .env file"
           >
             <Download className="w-3.5 h-3.5" />
@@ -220,7 +220,7 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
         )}
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="p-1 text-gray-500 hover:text-emerald-400 transition-colors"
+          className="p-1 text-slate-500 hover:text-violet-400 transition-colors"
           title="Import .env file"
         >
           <Upload className="w-3.5 h-3.5" />
@@ -234,7 +234,7 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
         />
         <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="p-1 text-gray-500 hover:text-violet-400 transition-colors"
+          className="p-1 text-slate-500 hover:text-violet-400 transition-colors"
           title="Add variable"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -242,19 +242,19 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
       </div>
 
       {/* Search */}
-      <div className="px-3 py-1.5 border-b border-white/[0.06]">
-        <div className="flex items-center bg-white/[0.04] border border-white/[0.06] rounded-lg px-2 py-1 gap-1.5">
-          <Search className="w-3 h-3 text-gray-500" />
+      <div className="px-3 py-1.5 border-b border-slate-200 dark:border-white/[0.06]">
+        <div className="flex items-center bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] rounded-lg px-2 py-1 gap-1.5">
+          <Search className="w-3 h-3 text-slate-500" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search variables..."
-            className="flex-1 bg-transparent text-xs text-gray-300 outline-none placeholder-gray-600"
+            className="flex-1 bg-transparent text-xs text-slate-700 dark:text-slate-300 outline-none placeholder-gray-600"
           />
           {searchQuery && (
             <button onClick={() => setSearchQuery('')}>
-              <X className="w-3 h-3 text-gray-500" />
+              <X className="w-3 h-3 text-slate-500" />
             </button>
           )}
         </div>
@@ -267,7 +267,7 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="border-b border-white/[0.06] overflow-hidden"
+            className="border-b border-slate-200 dark:border-white/[0.06] overflow-hidden"
           >
             <div className="p-3 space-y-2">
               <input
@@ -275,14 +275,14 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
                 value={newKey}
                 onChange={(e) => setNewKey(e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, ''))}
                 placeholder="VARIABLE_NAME"
-                className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-1.5 text-xs text-gray-300 font-mono placeholder-gray-600 outline-none focus:border-violet-500/30"
+                className="w-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] rounded-lg px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 font-mono placeholder-gray-600 outline-none focus:border-violet-500/30"
               />
               <input
                 type={newIsSecret ? 'password' : 'text'}
                 value={newValue}
                 onChange={(e) => setNewValue(e.target.value)}
                 placeholder="Value..."
-                className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-1.5 text-xs text-gray-300 font-mono placeholder-gray-600 outline-none focus:border-violet-500/30"
+                className="w-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] rounded-lg px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 font-mono placeholder-gray-600 outline-none focus:border-violet-500/30"
               />
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-1.5 cursor-pointer">
@@ -296,26 +296,26 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
                     className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
                       newIsSecret
                         ? 'bg-violet-500/20 border-violet-500/40'
-                        : 'bg-white/[0.04] border-white/[0.06]'
+                        : 'bg-slate-100 dark:bg-white/[0.04] border-slate-200 dark:border-white/[0.06]'
                     }`}
                   >
                     {newIsSecret && <Check className="w-2.5 h-2.5 text-violet-400" />}
                   </div>
-                  <Lock className="w-3 h-3 text-gray-500" />
-                  <span className="text-[10px] text-gray-500">Secret</span>
+                  <Lock className="w-3 h-3 text-slate-500" />
+                  <span className="text-[10px] text-slate-500">Secret</span>
                 </label>
 
                 <div className="flex gap-1.5">
                   <button
                     onClick={() => setShowAddForm(false)}
-                    className="px-3 py-1 rounded-lg text-[10px] text-gray-400 hover:text-gray-200 bg-white/[0.04] transition-colors"
+                    className="px-3 py-1 rounded-lg text-[10px] text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-white/[0.04] transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleAdd}
                     disabled={!newKey.trim()}
-                    className="px-3 py-1 rounded-lg text-[10px] font-medium bg-gradient-to-r from-violet-500 to-cyan-500 text-white disabled:opacity-30 transition-opacity"
+                    className="px-3 py-1 rounded-lg text-[10px] font-medium bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white disabled:opacity-30 transition-opacity"
                   >
                     Add
                   </button>
@@ -329,7 +329,7 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
       {/* Variables list */}
       <div className="flex-1 overflow-y-auto">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-gray-600 gap-2 p-4">
+          <div className="flex flex-col items-center justify-center h-full text-slate-600 gap-2 p-4">
             <Key className="w-6 h-6 opacity-40" />
             <span className="text-xs">
               {searchQuery ? 'No matching variables' : 'No environment variables'}
@@ -362,7 +362,7 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
                     {variable.isSecret ? (
                       <Lock className="w-3 h-3 text-amber-500/60 shrink-0" />
                     ) : (
-                      <Key className="w-3 h-3 text-gray-500 shrink-0" />
+                      <Key className="w-3 h-3 text-slate-500 shrink-0" />
                     )}
 
                     <span className="text-xs text-violet-400 font-mono font-medium flex-1 truncate">
@@ -373,7 +373,7 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
                       {variable.isSecret && (
                         <button
                           onClick={() => toggleReveal(variable.key)}
-                          className="p-0.5 text-gray-500 hover:text-gray-300 transition-colors"
+                          className="p-0.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
                         >
                           {isRevealed ? (
                             <EyeOff className="w-3 h-3" />
@@ -384,17 +384,17 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
                       )}
                       <button
                         onClick={() => copyValue(variable.key, variable.value)}
-                        className="p-0.5 text-gray-500 hover:text-gray-300 transition-colors"
+                        className="p-0.5 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
                       >
                         {isCopied ? (
-                          <Check className="w-3 h-3 text-emerald-400" />
+                          <Check className="w-3 h-3 text-violet-400" />
                         ) : (
                           <Copy className="w-3 h-3" />
                         )}
                       </button>
                       <button
                         onClick={() => handleDelete(variable.key)}
-                        className="p-0.5 text-gray-500 hover:text-red-400 transition-colors"
+                        className="p-0.5 text-slate-500 hover:text-red-400 transition-colors"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -402,7 +402,7 @@ const EnvironmentVars: React.FC<EnvironmentVarsProps> = ({ projectId, className 
                   </div>
 
                   <div className="mt-1 ml-5">
-                    <span className="text-[11px] text-gray-500 font-mono">
+                    <span className="text-[11px] text-slate-500 font-mono">
                       {variable.isSecret && !isRevealed
                         ? maskValue(variable.value)
                         : variable.value || '(empty)'}

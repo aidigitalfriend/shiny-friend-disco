@@ -270,7 +270,7 @@ function ApplyJobPageContent() {
           </p>
           <Link
             href="/resources/careers"
-            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-white font-bold rounded-lg hover:shadow-lg transition-all"
+            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white font-bold rounded-lg hover:shadow-lg transition-all"
           >
             Back to Careers
           </Link>
@@ -297,7 +297,7 @@ function ApplyJobPageContent() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Apply for {position}</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">Complete the form below to submit your application</p>
@@ -455,7 +455,7 @@ function ApplyJobPageContent() {
                       onClick={() => handleExpertiseToggle(skill)}
                       className={`px-4 py-2 rounded-lg font-semibold transition-all ${
                         formData.expertise.includes(skill)
-                          ? 'bg-brand-600 text-white'
+                          ? 'bg-brand-600 text-slate-900 dark:text-white'
                           : 'bg-neural-100 text-neural-700 hover:bg-neural-200'
                       }`}
                     >
@@ -665,7 +665,7 @@ function ApplyJobPageContent() {
               <button
                 type="button"
                 onClick={handleNext}
-                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-white font-bold rounded-lg hover:shadow-lg transition-all"
+                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white font-bold rounded-lg hover:shadow-lg transition-all"
               >
                 Next
                 <ChevronRight className="w-4 h-4" />
@@ -674,7 +674,7 @@ function ApplyJobPageContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold rounded-lg hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-slate-900 dark:text-white font-bold rounded-lg hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? 'Submitting...' : 'Submit Application'}
               </button>

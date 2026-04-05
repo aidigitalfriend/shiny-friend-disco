@@ -62,7 +62,7 @@ try{${codeText}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script><
   };
 
   return (
-    <div className="my-3 rounded-lg border border-gray-700/60 overflow-hidden bg-[#0d0d0d]">
+    <div className="my-3 rounded-lg border border-gray-700/60 overflow-hidden bg-slate-50 dark:bg-[#0d0d0d]">
       <div
         className="flex items-center justify-between px-3 py-1.5 bg-[#151515] border-b border-gray-800/50 cursor-pointer select-none"
         onClick={() => setCollapsed(!collapsed)}
@@ -104,7 +104,7 @@ try{${codeText}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script><
             style={{ minHeight: '200px', maxHeight: '500px', height: '300px' }}
             title="Code preview"
           />
-          <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 text-[10px] text-cyan-400 font-mono">
+          <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-slate-400 dark:bg-black/60 text-[10px] text-cyan-400 font-mono">
             LIVE PREVIEW
           </div>
         </div>
@@ -121,7 +121,7 @@ function CollapsibleImage({ src, alt }: { src?: string; alt?: string }) {
   if (!src) return null;
 
   return (
-    <div className="my-3 rounded-lg border border-gray-700/40 overflow-hidden bg-[#0d0d0d]">
+    <div className="my-3 rounded-lg border border-gray-700/40 overflow-hidden bg-slate-50 dark:bg-[#0d0d0d]">
       <div
         className="flex items-center justify-between px-3 py-1.5 bg-[#151515] border-b border-gray-800/50 cursor-pointer select-none"
         onClick={() => setCollapsed(!collapsed)}
@@ -157,7 +157,7 @@ function CollapsibleVideo({ src, type }: { src: string; type?: string }) {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="my-3 rounded-lg border border-gray-700/40 overflow-hidden bg-[#0d0d0d]">
+    <div className="my-3 rounded-lg border border-gray-700/40 overflow-hidden bg-slate-50 dark:bg-[#0d0d0d]">
       <div
         className="flex items-center justify-between px-3 py-1.5 bg-[#151515] border-b border-gray-800/50 cursor-pointer select-none"
         onClick={() => setCollapsed(!collapsed)}
@@ -187,7 +187,7 @@ function CollapsibleYouTube({ videoId, url }: { videoId: string; url: string }) 
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="my-3 rounded-lg border border-gray-700/40 overflow-hidden bg-[#0d0d0d]">
+    <div className="my-3 rounded-lg border border-gray-700/40 overflow-hidden bg-slate-50 dark:bg-[#0d0d0d]">
       <div
         className="flex items-center justify-between px-3 py-1.5 bg-[#151515] border-b border-gray-800/50 cursor-pointer select-none"
         onClick={() => setCollapsed(!collapsed)}
@@ -243,7 +243,7 @@ function URLPreviewCard({ url }: { url: string }) {
 
   if (og.loading) {
     return (
-      <div className="my-2 flex items-center gap-2 px-3 py-2 rounded border border-gray-800/50 bg-[#111] animate-pulse">
+      <div className="my-2 flex items-center gap-2 px-3 py-2 rounded border border-gray-800/50 bg-white dark:bg-[#111] animate-pulse">
         <Globe size={12} className="text-gray-600" />
         <span className="text-[10px] text-gray-600 font-mono truncate">{url}</span>
       </div>
@@ -259,10 +259,10 @@ function URLPreviewCard({ url }: { url: string }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="my-2 flex gap-3 rounded-lg border border-gray-700/40 bg-[#111] hover:bg-[#161616] hover:border-cyan-500/30 transition-all overflow-hidden group/og no-underline"
+      className="my-2 flex gap-3 rounded-lg border border-gray-700/40 bg-white dark:bg-[#111] hover:bg-[#161616] hover:border-cyan-500/30 transition-all overflow-hidden group/og no-underline"
     >
       {og.image && (
-        <div className="flex-shrink-0 w-24 h-24 sm:w-28 sm:h-20 bg-black/40 overflow-hidden">
+        <div className="flex-shrink-0 w-24 h-24 sm:w-28 sm:h-20 bg-slate-300 dark:bg-black/40 overflow-hidden">
           <img src={og.image} alt="" className="w-full h-full object-cover transition-transform duration-300 group-hover/og:scale-105" />
         </div>
       )}

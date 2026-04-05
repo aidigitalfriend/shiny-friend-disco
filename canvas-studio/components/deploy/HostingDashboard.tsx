@@ -95,27 +95,27 @@ const MetricCard: React.FC<{
     initial={{ opacity: 0, y: 8 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay, type: 'spring', stiffness: 300, damping: 25 }}
-    className="bg-[#111113] rounded-xl border border-white/[0.06] p-3 hover:border-white/[0.1] transition-colors group"
+    className="bg-[#111113] rounded-xl border border-slate-200 dark:border-white/[0.06] p-3 hover:border-white/[0.1] transition-colors group"
   >
     <div className="flex items-start justify-between">
       <div>
         <div className="flex items-center gap-1.5 mb-1">
           <Icon className={`w-3.5 h-3.5 ${color}`} />
-          <span className="text-[10px] text-gray-500 uppercase tracking-wider font-medium">
+          <span className="text-[10px] text-slate-500 uppercase tracking-wider font-medium">
             {metric.label}
           </span>
         </div>
-        <div className="text-lg text-gray-200 font-semibold tracking-tight">{metric.value}</div>
+        <div className="text-lg text-slate-800 dark:text-slate-200 font-semibold tracking-tight">{metric.value}</div>
         {metric.change !== undefined && (
           <div className="flex items-center gap-0.5 mt-0.5">
             {metric.change >= 0 ? (
-              <ArrowUp className="w-3 h-3 text-emerald-400" />
+              <ArrowUp className="w-3 h-3 text-violet-400" />
             ) : (
               <ArrowDown className="w-3 h-3 text-red-400" />
             )}
             <span
               className={`text-[10px] font-medium ${
-                metric.change >= 0 ? 'text-emerald-400' : 'text-red-400'
+                metric.change >= 0 ? 'text-violet-400' : 'text-red-400'
               }`}
             >
               {Math.abs(metric.change).toFixed(1)}%
@@ -146,17 +146,17 @@ const HostingDashboard: React.FC<HostingDashboardProps> = ({
     sparkColor: string;
   }[] = [
     { metric: stats.totalRequests, icon: Activity, color: 'text-violet-400', sparkColor: '#8b5cf6' },
-    { metric: stats.bandwidth, icon: BarChart3, color: 'text-cyan-400', sparkColor: '#06b6d4' },
+    { metric: stats.bandwidth, icon: BarChart3, color: 'text-violet-400', sparkColor: '#06b6d4' },
     { metric: stats.avgResponseTime, icon: Clock, color: 'text-amber-400', sparkColor: '#f59e0b' },
-    { metric: stats.uniqueVisitors, icon: Users, color: 'text-blue-400', sparkColor: '#3b82f6' },
-    { metric: stats.uptimePercent, icon: Zap, color: 'text-emerald-400', sparkColor: '#10b981' },
+    { metric: stats.uniqueVisitors, icon: Users, color: 'text-indigo-400', sparkColor: '#3b82f6' },
+    { metric: stats.uptimePercent, icon: Zap, color: 'text-violet-400', sparkColor: '#10b981' },
     { metric: stats.errorRate, icon: TrendingUp, color: 'text-pink-400', sparkColor: '#ec4899' },
   ];
 
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Top info bar */}
-      <div className="flex items-center gap-4 text-[11px] text-gray-500">
+      <div className="flex items-center gap-4 text-[11px] text-slate-500">
         {region && (
           <span className="flex items-center gap-1">
             <Server className="w-3 h-3" />

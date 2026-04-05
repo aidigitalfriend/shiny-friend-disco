@@ -220,7 +220,7 @@ export default function DashboardOverviewPage() {
   return (
     <div className="min-h-screen bg-neural-50">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -233,13 +233,13 @@ export default function DashboardOverviewPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <UserIcon className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
             Dashboard Overview
           </h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
             Get started with your analytics and insights
           </p>
           <Link
@@ -277,7 +277,7 @@ export default function DashboardOverviewPage() {
               <div className="p-8 bg-white rounded-2xl border border-neural-100 shadow-lg hover:shadow-xl hover:border-blue-300 transition-all h-full flex flex-col">
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-blue-500/25">
-                    <UserIcon className="w-6 h-6 text-white" />
+                    <UserIcon className="w-6 h-6 text-slate-900 dark:text-white" />
                   </div>
                   <div>
                     <h3 className="text-xl font-bold text-neural-900">
@@ -292,7 +292,7 @@ export default function DashboardOverviewPage() {
                 {userProfile && (
                   <div className="space-y-3">
                     <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full flex items-center justify-center text-white font-semibold shadow-lg shadow-blue-500/25">
+                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full flex items-center justify-center text-slate-900 dark:text-white font-semibold shadow-lg shadow-blue-500/25">
                         {userProfile.name.charAt(0)}
                       </div>
                       <div>
@@ -328,7 +328,7 @@ export default function DashboardOverviewPage() {
               <div className="p-8 bg-white rounded-2xl border border-neural-100 shadow-lg hover:shadow-xl hover:border-green-300 transition-all h-full flex flex-col">
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-green-500/25">
-                    <ShieldCheckIcon className="w-6 h-6 text-white" />
+                    <ShieldCheckIcon className="w-6 h-6 text-slate-900 dark:text-white" />
                   </div>
                   <div>
                     <h3 className="text-xl font-bold text-neural-900">
@@ -384,7 +384,7 @@ export default function DashboardOverviewPage() {
               <div className="p-8 bg-white rounded-2xl border border-neural-100 shadow-lg hover:shadow-xl hover:border-purple-300 transition-all h-full flex flex-col">
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-purple-500/25">
-                    <CogIcon className="w-6 h-6 text-white" />
+                    <CogIcon className="w-6 h-6 text-slate-900 dark:text-white" />
                   </div>
                   <div>
                     <h3 className="text-xl font-bold text-neural-900">
@@ -432,7 +432,7 @@ export default function DashboardOverviewPage() {
 
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-yellow-500/25">
-                    <GiftIcon className="w-6 h-6 text-white" />
+                    <GiftIcon className="w-6 h-6 text-slate-900 dark:text-white" />
                   </div>
                   <div>
                     <h3 className="text-xl font-bold text-neural-900">

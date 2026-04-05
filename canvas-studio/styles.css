@@ -27,7 +27,7 @@ body {
   font-family: 'JetBrains Mono', monospace;
 }
 
-/* Custom scrollbar - Neural cyan theme */
+/* Custom scrollbar - Neural violet theme */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -70,7 +70,7 @@ body {
 /* Device frames - Neural theme */
 .device-frame {
   @apply relative mx-auto bg-[#111] rounded-[2rem] shadow-2xl;
-  box-shadow: 0 0 30px rgba(34, 211, 238, 0.1);
+  box-shadow: 0 0 30px rgba(139, 92, 246, 0.1);
 }
 
 .device-frame-mobile {
@@ -85,51 +85,51 @@ body {
   @apply absolute top-4 left-1/2 -translate-x-1/2 w-24 h-6 bg-black rounded-full;
 }
 
-/* Glow effects - Neural cyan/green */
-.glow-cyan {
-  box-shadow: 0 0 20px rgba(34, 211, 238, 0.3);
+/* Glow effects - Neural violet/indigo */
+.glow-violet {
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
 }
 
-.glow-green {
+.glow-indigo {
   box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
 }
 
 .glow-indigo {
-  box-shadow: 0 0 20px rgba(34, 211, 238, 0.3);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
 }
 
 /* Neural card styles */
 .neural-card {
   background: linear-gradient(135deg, #111 0%, #0a0a0a 100%);
-  border: 1px solid rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.1);
 }
 
 .neural-card:hover {
-  border-color: rgba(34, 211, 238, 0.3);
-  box-shadow: 0 0 15px rgba(34, 211, 238, 0.1);
+  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
 }
 
 /* Neural button */
 .neural-btn {
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.1) 0%, rgba(74, 222, 128, 0.1) 100%);
-  border: 1px solid rgba(34, 211, 238, 0.3);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(74, 222, 128, 0.1) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.3);
   transition: all 0.2s;
 }
 
 .neural-btn:hover {
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.2) 0%, rgba(74, 222, 128, 0.2) 100%);
-  border-color: rgba(34, 211, 238, 0.5);
-  box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(74, 222, 128, 0.2) 100%);
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
 }
 
 /* Code syntax highlighting overrides */
 .syntax-keyword { @apply text-purple-400; }
-.syntax-string { @apply text-emerald-400; }
+.syntax-string { @apply text-violet-400; }
 .syntax-number { @apply text-orange-400; }
-.syntax-comment { @apply text-gray-500 italic; }
-.syntax-function { @apply text-cyan-400; }
+.syntax-comment { @apply text-slate-500 italic; }
+.syntax-function { @apply text-violet-400; }
 .syntax-tag { @apply text-pink-400; }
-.syntax-attribute { @apply text-cyan-300; }
+.syntax-attribute { @apply text-violet-300; }
 
 /* ── Canvas Studio Design System ── */
 
@@ -183,7 +183,7 @@ body {
   background-clip: text;
 }
 
-/* Violet-cyan gradient border */
+/* Violet-violet gradient border */
 .gradient-border {
   position: relative;
 }

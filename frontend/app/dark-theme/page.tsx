@@ -75,7 +75,7 @@ export default function DarkThemeShowcase() {
               return (
                 <div key={index} className="stats-card text-center group hover:scale-105 transition-all duration-300">
                   <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-brand-500 to-accent-500 rounded-lg">
-                    <Icon className="w-6 h-6 text-white" />
+                    <Icon className="w-6 h-6 text-slate-900 dark:text-white" />
                   </div>
                   <div className="text-3xl font-bold text-neutral-900 mb-2">{stat.value}</div>
                   <div className="text-sm font-medium text-neutral-600">{stat.label}</div>
@@ -103,7 +103,7 @@ export default function DarkThemeShowcase() {
                 <div key={index} className="card card-padding group interactive-glow">
                   <div className="flex items-center mb-4">
                     <div className="w-10 h-10 bg-gradient-to-br from-brand-500 to-accent-600 rounded-lg flex items-center justify-center mr-4">
-                      <Icon className="w-5 h-5 text-white" />
+                      <Icon className="w-5 h-5 text-slate-900 dark:text-white" />
                     </div>
                     <h3 className="font-semibold">{feature.title}</h3>
                   </div>
@@ -163,9 +163,9 @@ export default function DarkThemeShowcase() {
       </section>
 
       {/* Call to Action */}
-      <section className="section-padding-lg bg-gradient-to-br from-brand-600 via-accent-500 to-brand-700 text-white">
+      <section className="section-padding-lg bg-gradient-to-br from-brand-600 via-accent-500 to-brand-700 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
-          <h2 className="text-white mb-4">Ready to Experience Dark Mode?</h2>
+          <h2 className="text-slate-900 dark:text-white mb-4">Ready to Experience Dark Mode?</h2>
           <p className="text-xl mb-8 text-brand-100">
             Toggle the theme switch in the navigation to see the transformation
           </p>

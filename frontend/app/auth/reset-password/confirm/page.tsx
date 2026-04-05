@@ -79,10 +79,10 @@ function ConfirmResetForm() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Hero Banner – compact */}
-      <section className="bg-gradient-to-r from-brand-600 to-accent-600 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/20 mb-2">
-            <ShieldCheck className="w-5 h-5 text-white" />
+          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-300 dark:bg-white/20 mb-2">
+            <ShieldCheck className="w-5 h-5 text-slate-900 dark:text-white" />
           </div>
           <h1 className="text-2xl md:text-3xl font-bold mb-1">Create New Password</h1>
           <p className="text-sm opacity-90">Enter your new password below</p>
@@ -184,7 +184,7 @@ function ConfirmResetForm() {
                 className={`w-full py-2.5 px-4 rounded-xl font-semibold transition-all duration-200 text-sm ${
                   loading || !token || !email
                     ? 'bg-neural-200 text-neural-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-brand-600 to-accent-500 text-white hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md'
+                    : 'bg-gradient-to-r from-brand-600 to-accent-500 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md'
                 }`}
               >
                 {loading ? (

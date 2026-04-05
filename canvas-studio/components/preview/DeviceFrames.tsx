@@ -31,16 +31,16 @@ const DeviceFrames: React.FC<DeviceFramesProps> = ({ device, children, className
                 {/* Outer glow */}
                 <div className="absolute -inset-1 rounded-2xl bg-gradient-to-b from-violet-500/10 to-transparent opacity-50 blur-xl" />
 
-                <div className="relative bg-[#1a1a1e] rounded-xl border border-white/[0.08] shadow-2xl shadow-black/60 overflow-hidden" style={{ width: 960, height: 600 }}>
+                <div className="relative bg-[#1a1a1e] rounded-xl border border-slate-200 dark:border-white/[0.08] shadow-2xl shadow-black/60 overflow-hidden" style={{ width: 960, height: 600 }}>
                   {/* Browser chrome */}
-                  <div className="h-8 bg-[#111113] border-b border-white/[0.06] flex items-center px-3 gap-2 shrink-0">
+                  <div className="h-8 bg-[#111113] border-b border-slate-200 dark:border-white/[0.06] flex items-center px-3 gap-2 shrink-0">
                     <div className="flex items-center gap-1.5">
                       <div className="w-3 h-3 rounded-full bg-red-500/80" />
                       <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
+                      <div className="w-3 h-3 rounded-full bg-violet-500/80" />
                     </div>
                     <div className="flex-1 mx-8">
-                      <div className="bg-white/[0.04] border border-white/[0.06] rounded-md px-3 py-0.5 text-[10px] text-gray-500 font-mono max-w-md mx-auto text-center">
+                      <div className="bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] rounded-md px-3 py-0.5 text-[10px] text-slate-500 font-mono max-w-md mx-auto text-center">
                         localhost:5173
                       </div>
                     </div>
@@ -55,7 +55,7 @@ const DeviceFrames: React.FC<DeviceFramesProps> = ({ device, children, className
 
               {/* Stand */}
               <div className="w-20 h-8 bg-gradient-to-b from-[#1a1a1e] to-[#111] border-x border-white/[0.04]" />
-              <div className="w-40 h-2 bg-[#1a1a1e] rounded-b-lg border border-t-0 border-white/[0.06] shadow-lg" />
+              <div className="w-40 h-2 bg-[#1a1a1e] rounded-b-lg border border-t-0 border-slate-200 dark:border-white/[0.06] shadow-lg" />
             </div>
           )}
 
@@ -63,9 +63,9 @@ const DeviceFrames: React.FC<DeviceFramesProps> = ({ device, children, className
             <div className="relative">
               <div className="absolute -inset-1 rounded-[2rem] bg-gradient-to-b from-violet-500/10 to-transparent opacity-50 blur-xl" />
 
-              <div className="relative bg-[#1a1a1e] rounded-[1.5rem] border-2 border-white/[0.08] shadow-2xl shadow-black/60 p-3 overflow-hidden" style={{ width: 520, height: 700 }}>
+              <div className="relative bg-[#1a1a1e] rounded-[1.5rem] border-2 border-slate-200 dark:border-white/[0.08] shadow-2xl shadow-black/60 p-3 overflow-hidden" style={{ width: 520, height: 700 }}>
                 {/* Camera */}
-                <div className="absolute top-2 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#0a0a0a] border border-white/[0.06]" />
+                <div className="absolute top-2 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/[0.06]" />
 
                 {/* Screen */}
                 <div className="w-full h-full rounded-xl overflow-hidden bg-white mt-1">
@@ -79,10 +79,10 @@ const DeviceFrames: React.FC<DeviceFramesProps> = ({ device, children, className
             <div className="relative">
               <div className="absolute -inset-1 rounded-[2.5rem] bg-gradient-to-b from-violet-500/10 to-transparent opacity-50 blur-xl" />
 
-              <div className="relative bg-[#1a1a1e] rounded-[2rem] border-2 border-white/[0.08] shadow-2xl shadow-black/60 p-2 overflow-hidden" style={{ width: 290, height: 620 }}>
+              <div className="relative bg-[#1a1a1e] rounded-[2rem] border-2 border-slate-200 dark:border-white/[0.08] shadow-2xl shadow-black/60 p-2 overflow-hidden" style={{ width: 290, height: 620 }}>
                 {/* Notch */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-6 bg-[#1a1a1e] rounded-b-2xl z-10 flex items-center justify-center">
-                  <div className="w-2 h-2 rounded-full bg-[#0a0a0a] border border-white/[0.06]" />
+                  <div className="w-2 h-2 rounded-full bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/[0.06]" />
                 </div>
 
                 {/* Screen */}
@@ -91,7 +91,7 @@ const DeviceFrames: React.FC<DeviceFramesProps> = ({ device, children, className
                 </div>
 
                 {/* Home indicator */}
-                <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-28 h-1 bg-white/20 rounded-full" />
+                <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-28 h-1 bg-slate-300 dark:bg-white/20 rounded-full" />
               </div>
             </div>
           )}

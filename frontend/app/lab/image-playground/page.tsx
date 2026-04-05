@@ -183,16 +183,16 @@ export default function ImagePlaygroundPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-6">
+            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-6">
               <span>←</span> Back to AI Lab
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
               <div className="p-4 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 shadow-lg shadow-pink-500/25">
-                <Sparkles className="w-12 h-12 text-white" />
+                <Sparkles className="w-12 h-12 text-slate-900 dark:text-white" />
               </div>
               <div>
-                <h1 className="text-5xl font-bold text-white">
+                <h1 className="text-5xl font-bold text-slate-900 dark:text-white">
                   AI Image Playground
                 </h1>
                 <p className="text-xl text-blue-100 mt-2">
@@ -284,7 +284,7 @@ export default function ImagePlaygroundPage() {
               whileTap={{ scale: 0.98 }}
               onClick={handleGenerate}
               disabled={!prompt.trim() || isGenerating}
-              className="w-full py-4 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl font-semibold text-lg text-white hover:shadow-lg shadow-lg shadow-purple-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+              className="w-full py-4 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl font-semibold text-lg text-slate-900 dark:text-white hover:shadow-lg shadow-lg shadow-purple-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
             >
               {isGenerating ? (
                 <>

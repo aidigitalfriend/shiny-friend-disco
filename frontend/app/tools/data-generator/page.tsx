@@ -528,14 +528,14 @@ export default function DataGeneratorPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             ← Back to Tools
           </Link>
           <div className="flex items-center gap-4 mb-4">
-            <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center">
-              <Database className="w-8 h-8 text-white" />
+            <div className="w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 flex items-center justify-center">
+              <Database className="w-8 h-8 text-slate-900 dark:text-white" />
             </div>
             <div>
               <h1 className="text-3xl md:text-4xl font-bold">
@@ -546,7 +546,7 @@ export default function DataGeneratorPage() {
               </p>
             </div>
           </div>
-          <p className="text-white/80 max-w-2xl">
+          <p className="text-slate-900 dark:text-white/80 max-w-2xl">
             Choose a template, set the number of records, and generate realistic
             test data for your databases, APIs, and applications. Export as
             JSON, CSV, or SQL.
@@ -576,12 +576,12 @@ export default function DataGeneratorPage() {
                         isSelected
                           ? 'bg-gradient-to-br ' +
                             template.color +
-                            ' text-white shadow-lg'
+                            ' text-slate-900 dark:text-white shadow-lg'
                           : 'bg-gray-50 text-neural-700 hover:bg-gray-100 border border-neural-100'
                       }`}
                     >
                       <Icon
-                        className={`w-5 h-5 mb-1 ${isSelected ? 'text-white' : 'text-neural-500'}`}
+                        className={`w-5 h-5 mb-1 ${isSelected ? 'text-slate-900 dark:text-white' : 'text-neural-500'}`}
                       />
                       <div className="text-sm font-medium">{template.name}</div>
                     </button>
@@ -630,7 +630,7 @@ export default function DataGeneratorPage() {
                     onClick={() => setRecordCount(num)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       recordCount === num
-                        ? 'bg-brand-500 text-white'
+                        ? 'bg-brand-500 text-slate-900 dark:text-white'
                         : 'bg-gray-100 text-neural-600 hover:bg-gray-200 border border-neural-100'
                     }`}
                   >
@@ -651,7 +651,7 @@ export default function DataGeneratorPage() {
                       onClick={() => setOutputFormat(format)}
                       className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium uppercase transition-all ${
                         outputFormat === format
-                          ? 'bg-brand-600 text-white'
+                          ? 'bg-brand-600 text-slate-900 dark:text-white'
                           : 'bg-gray-100 text-neural-600 hover:bg-gray-200 border border-neural-100'
                       }`}
                     >
@@ -678,7 +678,7 @@ export default function DataGeneratorPage() {
               {/* Generate Button */}
               <button
                 onClick={handleGenerate}
-                className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-brand-500 to-accent-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-brand-500/25 transition-all"
+                className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-brand-500 to-accent-600 text-slate-900 dark:text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-brand-500/25 transition-all"
               >
                 <RefreshCw className="w-5 h-5" />
                 Generate {recordCount} Records
@@ -705,7 +705,7 @@ export default function DataGeneratorPage() {
 
           {/* Right Panel - Terminal Output */}
           <div className="lg:col-span-2">
-            <div className="bg-[#1e1e2e] rounded-2xl border border-gray-300 overflow-hidden shadow-xl">
+            <div className="bg-slate-100 dark:bg-[#1e1e2e] rounded-2xl border border-gray-300 overflow-hidden shadow-xl">
               {/* Terminal Title Bar */}
               <div className="flex items-center justify-between px-4 py-3 bg-[#313244] border-b border-[#45475a]">
                 <div className="flex items-center gap-3">
@@ -748,7 +748,7 @@ export default function DataGeneratorPage() {
               </div>
 
               {/* Terminal Content - Fixed Height with Scroll */}
-              <div className="h-[500px] overflow-y-auto bg-[#1e1e2e] custom-scrollbar">
+              <div className="h-[500px] overflow-y-auto bg-slate-100 dark:bg-[#1e1e2e] custom-scrollbar">
                 {generatedData.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center p-6">
                     <div className="w-16 h-16 rounded-full bg-[#313244] flex items-center justify-center mb-4">
@@ -860,7 +860,7 @@ export default function DataGeneratorPage() {
 
           {/* CTA Section */}
           <div className="max-w-4xl mx-auto mt-16">
-            <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-white">
+            <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
               <h2 className="text-3xl font-bold mb-4">Explore More Tools</h2>
               <p className="text-lg opacity-90 mb-8">
                 Check out our full suite of developer and network tools to boost your productivity.

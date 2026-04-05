@@ -248,10 +248,10 @@ export default function AILabPage() {
             className="text-center mb-16"
           >
             <div className="inline-flex items-center gap-3 mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <Beaker className="w-12 h-12 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <Beaker className="w-12 h-12 text-slate-900 dark:text-white" />
               </div>
-              <h1 className="text-6xl font-bold text-white">
+              <h1 className="text-6xl font-bold text-slate-900 dark:text-white">
                 AI Lab
               </h1>
             </div>
@@ -267,10 +267,10 @@ export default function AILabPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 max-w-4xl mx-auto mb-12">
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="bg-white/20 backdrop-blur-lg rounded-2xl p-6 border border-white/30"
+              className="bg-slate-300 dark:bg-white/20 backdrop-blur-lg rounded-2xl p-6 border border-white/30"
             >
               <Zap className="w-8 h-8 text-yellow-300 mx-auto mb-2" />
-              <div className="text-3xl font-bold text-white">
+              <div className="text-3xl font-bold text-slate-900 dark:text-white">
                 {experiments.length}
               </div>
               <div className="text-sm text-blue-100">Experiments</div>
@@ -278,14 +278,14 @@ export default function AILabPage() {
 
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="bg-white/20 backdrop-blur-lg rounded-2xl p-6 border border-white/30"
+              className="bg-slate-300 dark:bg-white/20 backdrop-blur-lg rounded-2xl p-6 border border-white/30"
             >
               <Users className="w-8 h-8 text-green-300 mx-auto mb-2" />
               <motion.div 
                 key={labStats.totalTestsAllTime}
                 initial={{ scale: 1.1 }}
                 animate={{ scale: 1 }}
-                className="text-3xl font-bold text-white"
+                className="text-3xl font-bold text-slate-900 dark:text-white"
               >
                 {labStats.totalTestsAllTime.toLocaleString()}
               </motion.div>
@@ -294,14 +294,14 @@ export default function AILabPage() {
 
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="bg-white/20 backdrop-blur-lg rounded-2xl p-6 border border-white/30"
+              className="bg-slate-300 dark:bg-white/20 backdrop-blur-lg rounded-2xl p-6 border border-white/30"
             >
               <Sparkles className="w-8 h-8 text-cyan-300 mx-auto mb-2" />
               <motion.div
                 key={labStats.labActiveUsers}
                 initial={{ scale: 1.1 }}
                 animate={{ scale: 1 }}
-                className="text-3xl font-bold text-white"
+                className="text-3xl font-bold text-slate-900 dark:text-white"
               >
                 {labStats.labActiveUsers}
               </motion.div>
@@ -313,9 +313,9 @@ export default function AILabPage() {
                 whileHover={{ scale: 1.05 }}
                 className="bg-white/30 backdrop-blur-lg rounded-2xl p-6 border border-white/40 cursor-pointer"
               >
-                <BarChart3 className="w-8 h-8 text-white mx-auto mb-2" />
-                <div className="text-3xl font-bold text-white">Live</div>
-                <div className="text-sm text-white">Analytics →</div>
+                <BarChart3 className="w-8 h-8 text-slate-900 dark:text-white mx-auto mb-2" />
+                <div className="text-3xl font-bold text-slate-900 dark:text-white">Live</div>
+                <div className="text-sm text-slate-900 dark:text-white">Analytics →</div>
               </motion.div>
             </Link>
           </div>
@@ -368,7 +368,7 @@ export default function AILabPage() {
 
                     {/* Icon */}
                     <div
-                      className={`inline-flex p-4 rounded-2xl bg-gradient-to-br ${experiment.color} mb-6 shadow-lg text-white`}
+                      className={`inline-flex p-4 rounded-2xl bg-gradient-to-br ${experiment.color} mb-6 shadow-lg text-slate-900 dark:text-white`}
                     >
                       {experiment.icon}
                     </div>
@@ -392,7 +392,7 @@ export default function AILabPage() {
                       <div
                         className={`w-10 h-10 rounded-full bg-gradient-to-br ${experiment.color} flex items-center justify-center shadow-lg`}
                       >
-                        <span className="text-white text-xl">→</span>
+                        <span className="text-slate-900 dark:text-white text-xl">→</span>
                       </div>
                     </div>
                   </motion.div>
@@ -410,10 +410,10 @@ export default function AILabPage() {
           className="text-center mt-16"
         >
           <div className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8 max-w-2xl mx-auto shadow-xl shadow-blue-500/20">
-            <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <Beaker className="w-10 h-10 text-white" />
+            <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Beaker className="w-10 h-10 text-slate-900 dark:text-white" />
             </div>
-            <h2 className="text-2xl font-bold mb-3 text-white">
+            <h2 className="text-2xl font-bold mb-3 text-slate-900 dark:text-white">
               More Experiments Coming Soon
             </h2>
             <p className="text-blue-100 mb-6">

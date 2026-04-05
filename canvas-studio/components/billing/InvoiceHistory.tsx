@@ -43,8 +43,8 @@ const statusConfig: Record<
 > = {
   paid: {
     icon: Check,
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-500/10',
+    color: 'text-violet-400',
+    bg: 'bg-violet-500/10',
     label: 'Paid',
   },
   pending: {
@@ -61,8 +61,8 @@ const statusConfig: Record<
   },
   refunded: {
     icon: DollarSign,
-    color: 'text-blue-400',
-    bg: 'bg-blue-500/10',
+    color: 'text-indigo-400',
+    bg: 'bg-indigo-500/10',
     label: 'Refunded',
   },
 };
@@ -90,16 +90,16 @@ const InvoiceHistory: React.FC<InvoiceHistoryProps> = ({
     .reduce((sum, inv) => sum + inv.amount, 0);
 
   return (
-    <div className={`flex flex-col bg-[#0a0a0c] rounded-xl border border-white/[0.06] overflow-hidden ${className}`}>
+    <div className={`flex flex-col bg-[#0a0a0c] rounded-xl border border-slate-200 dark:border-white/[0.06] overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="px-4 py-3 bg-[#111113] border-b border-white/[0.06]">
+      <div className="px-4 py-3 bg-[#111113] border-b border-slate-200 dark:border-white/[0.06]">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500/20 to-cyan-500/20 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500/20 to-violet-500/20 flex items-center justify-center">
             <Receipt className="w-4 h-4 text-violet-400" />
           </div>
           <div className="flex-1">
-            <h3 className="text-sm text-gray-200 font-medium">Invoice History</h3>
-            <span className="text-[10px] text-gray-500">
+            <h3 className="text-sm text-slate-800 dark:text-slate-200 font-medium">Invoice History</h3>
+            <span className="text-[10px] text-slate-500">
               {invoices.length} invoice{invoices.length !== 1 ? 's' : ''} ·{' '}
               {formatAmount(totalPaid, 'USD')} total
             </span>
@@ -108,15 +108,15 @@ const InvoiceHistory: React.FC<InvoiceHistoryProps> = ({
       </div>
 
       {/* Filters */}
-      <div className="px-3 py-1.5 border-b border-white/[0.06] flex items-center gap-0.5">
+      <div className="px-3 py-1.5 border-b border-slate-200 dark:border-white/[0.06] flex items-center gap-0.5">
         {(['all', 'paid', 'pending', 'failed', 'refunded'] as const).map((status) => (
           <button
             key={status}
             onClick={() => setFilterStatus(status)}
             className={`px-2 py-0.5 rounded text-[10px] font-medium capitalize transition-all ${
               filterStatus === status
-                ? 'bg-white/[0.08] text-white border border-white/[0.1]'
-                : 'text-gray-500 hover:text-gray-300 border border-transparent'
+                ? 'bg-slate-200 dark:bg-white/[0.08] text-slate-900 dark:text-white border border-slate-200 dark:border-white/[0.1]'
+                : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 border border-transparent'
             }`}
           >
             {status}
@@ -125,7 +125,7 @@ const InvoiceHistory: React.FC<InvoiceHistoryProps> = ({
       </div>
 
       {/* Column headers */}
-      <div className="px-4 py-1.5 bg-[#111113]/50 border-b border-white/[0.06] flex items-center text-[10px] text-gray-500 font-medium">
+      <div className="px-4 py-1.5 bg-[#111113]/50 border-b border-slate-200 dark:border-white/[0.06] flex items-center text-[10px] text-slate-500 font-medium">
         <span className="w-20">Date</span>
         <span className="flex-1">Description</span>
         <span className="w-20 text-right">Amount</span>
@@ -136,7 +136,7 @@ const InvoiceHistory: React.FC<InvoiceHistoryProps> = ({
       {/* Invoice list */}
       <div className="flex-1 overflow-y-auto max-h-80">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 text-gray-600 gap-2">
+          <div className="flex flex-col items-center justify-center py-8 text-slate-600 gap-2">
             <Receipt className="w-8 h-8 opacity-20" />
             <span className="text-xs">No invoices found</span>
           </div>
@@ -155,16 +155,16 @@ const InvoiceHistory: React.FC<InvoiceHistoryProps> = ({
                 onClick={() => onViewDetails(invoice.id)}
               >
                 <div className="flex items-center">
-                  <span className="w-20 text-xs text-gray-500 font-mono shrink-0">
+                  <span className="w-20 text-xs text-slate-500 font-mono shrink-0">
                     {invoice.date}
                   </span>
 
                   <div className="flex-1 min-w-0">
-                    <span className="text-xs text-gray-300 truncate block">
+                    <span className="text-xs text-slate-700 dark:text-slate-300 truncate block">
                       {invoice.description}
                     </span>
                     {invoice.paymentMethod && (
-                      <span className="text-[10px] text-gray-600 flex items-center gap-0.5 mt-0.5">
+                      <span className="text-[10px] text-slate-600 flex items-center gap-0.5 mt-0.5">
                         <CreditCard className="w-2.5 h-2.5" />
                         {invoice.paymentMethod}
                       </span>
@@ -173,7 +173,7 @@ const InvoiceHistory: React.FC<InvoiceHistoryProps> = ({
 
                   <span
                     className={`w-20 text-right text-xs font-medium ${
-                      invoice.status === 'refunded' ? 'text-blue-400' : 'text-gray-200'
+                      invoice.status === 'refunded' ? 'text-indigo-400' : 'text-slate-800 dark:text-slate-200'
                     }`}
                   >
                     {invoice.status === 'refunded' && '-'}
@@ -196,7 +196,7 @@ const InvoiceHistory: React.FC<InvoiceHistoryProps> = ({
                           e.stopPropagation();
                           onDownload(invoice.id);
                         }}
-                        className="p-1 text-gray-500 hover:text-gray-300 transition-colors"
+                        className="p-1 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
                         title="Download PDF"
                       >
                         <Download className="w-3 h-3" />

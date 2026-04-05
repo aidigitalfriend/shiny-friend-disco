@@ -48,16 +48,16 @@ export default function ReverseImageSearchPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Search className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Search className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Reverse Image <span className="text-blue-100">Search</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Reverse Image <span className="text-blue-100">Search</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Find where an image appears online using 5 search engines</p>
           </div>
         </div>
@@ -99,7 +99,7 @@ export default function ReverseImageSearchPage() {
                 {preview ? (
                   <div className="relative inline-block">
                     <img src={preview} alt="Preview" className="max-h-48 mx-auto rounded-lg" />
-                    <button onClick={(e) => { e.stopPropagation(); clearImage() }} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"><X className="w-3 h-3" /></button>
+                    <button onClick={(e) => { e.stopPropagation(); clearImage() }} className="absolute -top-2 -right-2 bg-red-500 text-slate-900 dark:text-white rounded-full p-1 hover:bg-red-600 transition-colors"><X className="w-3 h-3" /></button>
                   </div>
                 ) : (
                   <div className="text-gray-500">
@@ -146,7 +146,7 @@ export default function ReverseImageSearchPage() {
                   </a>
                 ))}
               </div>
-              <button onClick={() => { ENGINES.forEach(e => window.open(e.getUrl(activeUrl), '_blank')) }} className="w-full mt-4 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-white rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+              <button onClick={() => { ENGINES.forEach(e => window.open(e.getUrl(activeUrl), '_blank')) }} className="w-full mt-4 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
                 <Globe className="w-5 h-5" />Open All 5 Engines
               </button>
             </div>

@@ -168,7 +168,7 @@ function AppCard({ app, index }: { app: AppInfo; index: number }) {
       <div className="p-6 pb-4">
         <div className="flex items-start justify-between mb-4">
           <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${app.btnGradient} flex items-center justify-center shadow-md`}>
-            <AppIcon className="w-7 h-7 text-white" />
+            <AppIcon className="w-7 h-7 text-slate-900 dark:text-white" />
           </div>
           <span className={`text-xs font-semibold px-3 py-1 rounded-full ${app.badgeBg} ${app.badgeText}`}>
             {app.status}
@@ -201,7 +201,7 @@ function AppCard({ app, index }: { app: AppInfo; index: number }) {
           href={app.webUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r ${app.btnGradient} rounded-xl text-white font-semibold hover:scale-105 hover:shadow-lg transition-all duration-300`}
+          className={`flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r ${app.btnGradient} rounded-xl text-slate-900 dark:text-white font-semibold hover:scale-105 hover:shadow-lg transition-all duration-300`}
         >
           <Globe className="w-5 h-5" />
           Open App
@@ -219,7 +219,7 @@ export default function AppsPage() {
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-600 via-indigo-600 to-purple-700 py-16 md:py-24">
         {/* Background decoration */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-white/5 rounded-full blur-3xl" />
+          <div className="absolute -top-40 -right-40 w-80 h-80 bg-slate-100 dark:bg-white/5 rounded-full blur-3xl" />
           <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-400/10 rounded-full blur-3xl" />
         </div>
 
@@ -230,16 +230,16 @@ export default function AppsPage() {
             transition={{ duration: 0.6 }}
             className="text-center max-w-3xl mx-auto"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-white/90 text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 dark:bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-slate-900 dark:text-white/90 text-sm font-medium mb-6">
               <Zap className="w-4 h-4" />
               5 Apps — All Live & Ready
             </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white">
               One Last AI
               <br />
-              <span className="text-white/80">App Ecosystem</span>
+              <span className="text-slate-900 dark:text-white/80">App Ecosystem</span>
             </h1>
-            <p className="mt-6 text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
+            <p className="mt-6 text-lg text-slate-900 dark:text-white/70 max-w-2xl mx-auto leading-relaxed">
               Everything you need to chat with AI, build apps, design interfaces, and experiment
               with cutting-edge technology — available now on any device via PWA.
             </p>
@@ -254,10 +254,10 @@ export default function AppsPage() {
               ].map((p) => (
                 <div
                   key={p.label}
-                  className="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl"
+                  className="flex items-center gap-2 px-4 py-2 bg-slate-200 dark:bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl"
                 >
-                  <p.icon className="w-4 h-4 text-white/70" />
-                  <span className="text-sm text-white/90 font-medium">{p.label}</span>
+                  <p.icon className="w-4 h-4 text-slate-900 dark:text-white/70" />
+                  <span className="text-sm text-slate-900 dark:text-white/90 font-medium">{p.label}</span>
                   <span className="text-xs px-2 py-0.5 rounded-full bg-green-400/20 text-green-300 font-medium">
                     Available
                   </span>
@@ -358,7 +358,7 @@ export default function AppsPage() {
                 <div
                   className={`w-12 h-12 bg-gradient-to-br ${guide.gradient} rounded-xl flex items-center justify-center mb-4 shadow-md`}
                 >
-                  <guide.icon className="w-6 h-6 text-white" />
+                  <guide.icon className="w-6 h-6 text-slate-900 dark:text-white" />
                 </div>
                 <h3 className="text-lg font-bold text-neural-900">{guide.title}</h3>
                 <p className="text-sm text-neural-500 mb-4">{guide.subtitle}</p>
@@ -387,10 +387,10 @@ export default function AppsPage() {
             transition={{ duration: 0.5 }}
             className="bg-gradient-to-br from-brand-600 via-indigo-600 to-purple-700 rounded-2xl p-8 md:p-12 text-center shadow-xl"
           >
-            <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">
+            <h3 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-3">
               Native Apps Coming Soon
             </h3>
-            <p className="text-white/70 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-slate-900 dark:text-white/70 max-w-2xl mx-auto leading-relaxed">
               We&apos;re building native apps for Google Play, App Store, macOS, and Windows.
               In the meantime, our PWAs deliver the same great experience — offline support,
               push notifications, and native app feel.
@@ -399,7 +399,7 @@ export default function AppsPage() {
               {['Google Play', 'App Store', 'macOS', 'Windows', 'Microsoft Store'].map((store) => (
                 <span
                   key={store}
-                  className="text-xs px-3 py-1.5 bg-white/10 border border-white/20 rounded-full text-white/80 font-medium"
+                  className="text-xs px-3 py-1.5 bg-slate-200 dark:bg-white/10 border border-white/20 rounded-full text-slate-900 dark:text-white/80 font-medium"
                 >
                   {store}
                 </span>

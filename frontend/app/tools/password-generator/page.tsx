@@ -180,16 +180,16 @@ export default function PasswordGeneratorPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <KeyRound className="w-10 h-10 text-white" />
+              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <KeyRound className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Password <span className="text-blue-100">Generator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Password <span className="text-blue-100">Generator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Generate passwords, passphrases & PINs with entropy analysis and crack-time estimation</p>
           </div>
         </div>
@@ -209,7 +209,7 @@ export default function PasswordGeneratorPage() {
                 )}
               </div>
               <div className="flex flex-col gap-2">
-                <button onClick={generate} className="p-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-colors" title="Generate"><RefreshCw className="w-5 h-5" /></button>
+                <button onClick={generate} className="p-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-xl transition-colors" title="Generate"><RefreshCw className="w-5 h-5" /></button>
                 <button onClick={() => password && copy(password, 'main')} disabled={!password} className="p-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors disabled:opacity-50" title="Copy">
                   {copied === 'main' ? <Check className="w-5 h-5 text-green-500" /> : <Copy className="w-5 h-5" />}
                 </button>
@@ -321,7 +321,7 @@ export default function PasswordGeneratorPage() {
                     <label className="text-sm font-medium text-gray-700 mb-1 block">Separator</label>
                     <div className="flex gap-2">
                       {['-', '_', '.', ' ', ''].map(s => (
-                        <button key={s || 'none'} onClick={() => setSeparator(s)} className={`px-3 py-1.5 rounded-lg text-sm font-mono ${separator === s ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                        <button key={s || 'none'} onClick={() => setSeparator(s)} className={`px-3 py-1.5 rounded-lg text-sm font-mono ${separator === s ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                           {s || 'none'}
                         </button>
                       ))}
@@ -363,7 +363,7 @@ export default function PasswordGeneratorPage() {
                 </div>
               )}
 
-              <button onClick={generate} className="w-full px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 hover:opacity-90 text-white rounded-xl transition-opacity font-semibold flex items-center justify-center gap-2">
+              <button onClick={generate} className="w-full px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 hover:opacity-90 text-slate-900 dark:text-white rounded-xl transition-opacity font-semibold flex items-center justify-center gap-2">
                 <Sparkles className="w-4 h-4" />Generate {mode === 'passphrase' ? 'Passphrase' : mode === 'pin' ? 'PIN' : 'Password'}
               </button>
             </div>
@@ -376,7 +376,7 @@ export default function PasswordGeneratorPage() {
                 <div className="flex items-center gap-3 mb-3">
                   <label className="text-sm text-gray-600">Count:</label>
                   <input type="number" min={2} max={50} value={batchCount} onChange={(e) => setBatchCount(Math.min(50, Math.max(2, parseInt(e.target.value) || 2)))} className="w-20 bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-                  <button onClick={generateBatch} className="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2">
+                  <button onClick={generateBatch} className="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-900 text-slate-900 dark:text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2">
                     <Zap className="w-4 h-4" />Generate {batchCount}
                   </button>
                 </div>

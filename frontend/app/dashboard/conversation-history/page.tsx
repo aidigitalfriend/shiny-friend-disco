@@ -221,7 +221,7 @@ export default function ConversationHistoryPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -234,14 +234,14 @@ export default function ConversationHistoryPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <ChatBubbleLeftRightIcon className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">Conversation History</h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-4">
+          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-4">
             Review and manage your past interactions
             {pagination.total > 0 && (
-              <span className="block mt-2 text-white/80">
+              <span className="block mt-2 text-slate-900 dark:text-white/80">
                 ({pagination.total} conversations)
               </span>
             )}
@@ -252,7 +252,7 @@ export default function ConversationHistoryPage() {
                 <button
                   onClick={() => handleExport('json')}
                   disabled={exporting}
-                  className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm text-white rounded-lg hover:bg-white/30 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-slate-300 dark:bg-white/20 backdrop-blur-sm text-slate-900 dark:text-white rounded-lg hover:bg-white/30 disabled:opacity-50 transition-colors"
                   title="Export as JSON"
                 >
                   <DocumentTextIcon className="w-4 h-4" />
@@ -261,7 +261,7 @@ export default function ConversationHistoryPage() {
                 <button
                   onClick={() => handleExport('csv')}
                   disabled={exporting}
-                  className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm text-white rounded-lg hover:bg-white/30 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-slate-300 dark:bg-white/20 backdrop-blur-sm text-slate-900 dark:text-white rounded-lg hover:bg-white/30 disabled:opacity-50 transition-colors"
                   title="Export as CSV"
                 >
                   <TableCellsIcon className="w-4 h-4" />
@@ -295,7 +295,7 @@ export default function ConversationHistoryPage() {
               <button
                 type="submit"
                 disabled={searching}
-                className="absolute right-2 top-1/2 transform -translate-y-1/2 px-3 py-1 bg-brand-500 text-white text-sm rounded hover:bg-brand-600 disabled:opacity-50"
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 px-3 py-1 bg-brand-500 text-slate-900 dark:text-white text-sm rounded hover:bg-brand-600 disabled:opacity-50"
               >
                 {searching ? '...' : 'Search'}
               </button>

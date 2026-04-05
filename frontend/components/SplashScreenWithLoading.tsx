@@ -47,7 +47,7 @@ export default function SplashScreenWithLoading() {
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-                className="text-white font-bold text-5xl"
+                className="text-slate-900 dark:text-white font-bold text-5xl"
               >
                 AI
               </motion.div>
@@ -60,7 +60,7 @@ export default function SplashScreenWithLoading() {
               transition={{ delay: 0.2, duration: 0.6 }}
               className="text-center"
             >
-              <h1 className="text-4xl md:text-5xl font-bold text-white mb-2">
+              <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-2">
                 One Last AI
               </h1>
               <p className="text-lg text-neural-300">

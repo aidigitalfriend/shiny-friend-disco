@@ -473,7 +473,7 @@ function PaymentContent() {
             <button
               onClick={handlePayment}
               disabled={loading}
-              className={`w-full py-4 px-6 rounded-lg font-semibold text-white transition-colors ${
+              className={`w-full py-4 px-6 rounded-lg font-semibold text-slate-900 dark:text-white transition-colors ${
                 loading
                   ? 'bg-gray-400 cursor-not-allowed'
                   : 'bg-brand-600 hover:bg-brand-700'

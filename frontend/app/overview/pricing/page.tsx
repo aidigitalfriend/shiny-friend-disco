@@ -246,10 +246,10 @@ function PricingContent() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
-            <Paintbrush className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
+            <Paintbrush className="w-8 h-8 text-slate-900 dark:text-white" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             GenCraft Pro
@@ -324,10 +324,10 @@ function PricingContent() {
                   <span
                     className={`px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide shadow-sm ${
                       plan.badge.includes('50% OFF')
-                        ? 'bg-gradient-to-r from-emerald-500 to-green-600 text-white animate-pulse'
+                        ? 'bg-gradient-to-r from-emerald-500 to-green-600 text-slate-900 dark:text-white animate-pulse'
                         : plan.highlight
-                          ? 'bg-gradient-to-r from-brand-500 to-accent-500 text-white'
-                          : 'bg-gradient-to-r from-emerald-500 to-green-500 text-white'
+                          ? 'bg-gradient-to-r from-brand-500 to-accent-500 text-slate-900 dark:text-white'
+                          : 'bg-gradient-to-r from-emerald-500 to-green-500 text-slate-900 dark:text-white'
                     }`}
                   >
                     {plan.badge}
@@ -341,11 +341,11 @@ function PricingContent() {
                     className={`w-10 h-10 rounded-xl bg-gradient-to-br ${plan.color} flex items-center justify-center group-hover:scale-110 transition-transform`}
                   >
                     {plan.highlight ? (
-                      <Crown className="w-5 h-5 text-white" />
+                      <Crown className="w-5 h-5 text-slate-900 dark:text-white" />
                     ) : plan.id === 'yearly' ? (
-                      <Sparkles className="w-5 h-5 text-white" />
+                      <Sparkles className="w-5 h-5 text-slate-900 dark:text-white" />
                     ) : (
-                      <Zap className="w-5 h-5 text-white" />
+                      <Zap className="w-5 h-5 text-slate-900 dark:text-white" />
                     )}
                   </div>
                   <div>
@@ -420,8 +420,8 @@ function PricingContent() {
                     disabled={!!loading}
                     className={`w-full py-3 rounded-xl font-semibold text-sm transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                       plan.highlight
-                        ? 'bg-gradient-to-r from-brand-500 to-accent-500 hover:from-brand-600 hover:to-accent-600 text-white shadow-lg shadow-brand-500/25'
-                        : 'bg-neural-800 hover:bg-neural-900 text-white'
+                        ? 'bg-gradient-to-r from-brand-500 to-accent-500 hover:from-brand-600 hover:to-accent-600 text-slate-900 dark:text-white shadow-lg shadow-brand-500/25'
+                        : 'bg-neural-800 hover:bg-neural-900 text-slate-900 dark:text-white'
                     }`}
                   >
                     {loading === plan.id ? (
@@ -679,7 +679,7 @@ function PricingContent() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">
               Want AI Agent Subscriptions?
             </h2>

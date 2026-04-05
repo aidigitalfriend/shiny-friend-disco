@@ -216,7 +216,7 @@ const FileTreeItem: React.FC<FileTreeItemProps> = ({
             onBlur={handleRenameSubmit}
             onKeyDown={handleKeyDown}
             onClick={(e) => e.stopPropagation()}
-            className="flex-1 bg-white dark:bg-slate-800 border border-indigo-500 rounded px-1 py-0.5 text-xs text-white focus:outline-none"
+            className="flex-1 bg-white dark:bg-slate-800 border border-indigo-500 rounded px-1 py-0.5 text-xs text-slate-900 dark:text-white focus:outline-none"
           />
         ) : (
           <span className="flex-1 truncate text-sm">
@@ -398,7 +398,7 @@ const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
   const fileTree = buildTree(files);
 
   return (
-    <div className="h-full flex flex-col bg-[#0a0a0a] text-white overflow-hidden">
+    <div className="h-full flex flex-col bg-white dark:bg-[#0a0a0a] text-slate-900 dark:text-white overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 dark:border-slate-800">
         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
@@ -454,7 +454,7 @@ const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                   onBlur={handleNewItemSubmit}
                   onKeyDown={handleNewItemKeyDown}
                   placeholder={showNewFileInput.type === 'folder' ? 'folder name' : 'filename.ext'}
-                  className="flex-1 bg-white dark:bg-slate-800 border border-indigo-500 rounded px-1 py-0.5 text-xs text-white focus:outline-none"
+                  className="flex-1 bg-white dark:bg-slate-800 border border-indigo-500 rounded px-1 py-0.5 text-xs text-slate-900 dark:text-white focus:outline-none"
                 />
               </div>
             )}
@@ -494,7 +494,7 @@ const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                       onBlur={handleNewItemSubmit}
                       onKeyDown={handleNewItemKeyDown}
                       placeholder={showNewFileInput.type === 'folder' ? 'folder name' : 'filename.ext'}
-                      className="flex-1 bg-white dark:bg-slate-800 border border-indigo-500 rounded px-1 py-0.5 text-xs text-white focus:outline-none"
+                      className="flex-1 bg-white dark:bg-slate-800 border border-indigo-500 rounded px-1 py-0.5 text-xs text-slate-900 dark:text-white focus:outline-none"
                     />
                   </div>
                 )}

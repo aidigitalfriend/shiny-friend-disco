@@ -67,7 +67,7 @@ export default function CommunityOverviewPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Header */}
-      <section className="relative py-16 md:py-24 bg-gradient-to-r from-brand-600 to-accent-600 text-white overflow-hidden">
+      <section className="relative py-16 md:py-24 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -81,15 +81,15 @@ export default function CommunityOverviewPage() {
         </div>
         
         {/* Floating Decorative Elements */}
-        <div className="absolute top-20 left-10 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
+        <div className="absolute top-20 left-10 w-20 h-20 bg-slate-200 dark:bg-white/10 rounded-full blur-xl"></div>
         <div className="absolute bottom-10 right-20 w-32 h-32 bg-purple-400/20 rounded-full blur-2xl"></div>
         
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6 shadow-lg">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6 shadow-lg">
             <Users className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">Our Community</h1>
-          <p className="text-xl md:text-2xl text-white/90 max-w-3xl mx-auto mb-8">
+          <p className="text-xl md:text-2xl text-slate-900 dark:text-white/90 max-w-3xl mx-auto mb-8">
             Join thousands of AI enthusiasts, developers, and innovators building the future together.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
@@ -102,7 +102,7 @@ export default function CommunityOverviewPage() {
             </Link>
             <Link 
               href="/community/contributing" 
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white/20 backdrop-blur-sm border border-white/30 text-white rounded-xl font-semibold hover:bg-white/30 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-300 dark:bg-white/20 backdrop-blur-sm border border-white/30 text-slate-900 dark:text-white rounded-xl font-semibold hover:bg-white/30 transition-all"
             >
               <GitBranch className="w-5 h-5" />
               Contribute
@@ -195,7 +195,7 @@ export default function CommunityOverviewPage() {
               return (
                 <div key={idx} className="text-center">
                   <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl mb-4 shadow-lg shadow-blue-500/25">
-                    <Icon className="w-8 h-8 text-white" />
+                    <Icon className="w-8 h-8 text-slate-900 dark:text-white" />
                   </div>
                   <h3 className="text-xl font-bold text-neural-900 mb-2">{item.title}</h3>
                   <p className="text-neural-600">{item.description}</p>
@@ -209,11 +209,11 @@ export default function CommunityOverviewPage() {
       {/* CTA Section */}
       <section className="py-16 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
-            <Heart className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+            <Heart className="w-8 h-8 text-slate-900 dark:text-white" />
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Join?</h2>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Ready to Join?</h2>
+          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
             Start your journey with One Last AI today. Connect, learn, and build amazing things together.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
@@ -227,7 +227,7 @@ export default function CommunityOverviewPage() {
             </Link>
             <Link 
               href="https://onelastai.co/agents" 
-              className="inline-flex items-center gap-2 px-8 py-4 bg-white/20 backdrop-blur-sm border border-white/30 text-white rounded-xl font-semibold hover:bg-white/30 transition-all"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-slate-300 dark:bg-white/20 backdrop-blur-sm border border-white/30 text-slate-900 dark:text-white rounded-xl font-semibold hover:bg-white/30 transition-all"
             >
               Explore AI Agents
               <ArrowRight className="w-5 h-5" />

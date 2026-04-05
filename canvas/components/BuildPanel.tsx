@@ -108,7 +108,7 @@ ${currentLogs.length === 0
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#111]/95">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#111]/95">
       <div className="px-6 py-4 flex items-center justify-between shrink-0">
         <h3 className="text-xs font-bold text-indigo-400/80 uppercase tracking-widest">Build & Orchestration</h3>
         {onClose && (
@@ -150,12 +150,12 @@ ${currentLogs.length === 0
           </button>
         ) : (
           <div className="grid grid-cols-2 gap-2">
-            <button onClick={startBuild} className="py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-500 hover:to-purple-500 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-all">
+            <button onClick={startBuild} className="py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-slate-900 dark:text-white hover:from-indigo-500 hover:to-purple-500 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-all">
               ▶ Start Build
             </button>
             <button
               onClick={() => { setLogs([]); if (onPreviewContent) onPreviewContent({ type: 'empty' }); }}
-              className="py-2.5 bg-black/30 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-white hover:border-gray-600 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-colors"
+              className="py-2.5 bg-black/30 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-gray-600 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-colors"
             >
               Clear
             </button>
@@ -182,7 +182,7 @@ ${currentLogs.length === 0
 
         <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
           <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Recent Logs</p>
-          <div className="bg-black/50 rounded-lg p-3 min-h-[80px] max-h-[140px] overflow-auto font-mono">
+          <div className="bg-slate-400 dark:bg-black/50 rounded-lg p-3 min-h-[80px] max-h-[140px] overflow-auto font-mono">
             {logs.length === 0 ? (
               <p className="text-[10px] text-gray-700 italic">Logs stream to preview window →</p>
             ) : (

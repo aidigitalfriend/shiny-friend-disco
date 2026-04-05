@@ -66,7 +66,7 @@ const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-0 bg-black/60 backdrop-blur-md"
+            className="absolute inset-0 bg-slate-400 dark:bg-black/60 backdrop-blur-md"
             onClick={closeOnOverlay ? onClose : undefined}
           />
 
@@ -76,29 +76,29 @@ const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
             exit={{ opacity: 0, scale: 0.95, y: 10, filter: 'blur(4px)' }}
             transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            className={`relative w-full ${sizeMap[size]} bg-[#111113]/95 backdrop-blur-2xl border border-white/[0.08] rounded-2xl shadow-2xl shadow-black/50 overflow-hidden ${className}`}
+            className={`relative w-full ${sizeMap[size]} bg-[#111113]/95 backdrop-blur-2xl border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-2xl shadow-black/50 overflow-hidden ${className}`}
           >
             {/* Gradient glow top edge */}
             <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
 
             {/* Header */}
             {(title || showCloseButton) && (
-              <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/[0.06]">
+              <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-slate-200 dark:border-white/[0.06]">
                 <div className="flex items-center gap-3">
                   {icon && (
-                    <div className="w-10 h-10 bg-gradient-to-br from-violet-500/20 to-cyan-500/20 border border-violet-500/20 rounded-xl flex items-center justify-center text-violet-400">
+                    <div className="w-10 h-10 bg-gradient-to-br from-violet-500/20 to-violet-500/20 border border-violet-500/20 rounded-xl flex items-center justify-center text-violet-400">
                       {icon}
                     </div>
                   )}
                   <div>
-                    {title && <h2 className="text-base font-bold text-white">{title}</h2>}
-                    {subtitle && <p className="text-xs text-white/40 mt-0.5">{subtitle}</p>}
+                    {title && <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>}
+                    {subtitle && <p className="text-xs text-slate-900 dark:text-white/40 mt-0.5">{subtitle}</p>}
                   </div>
                 </div>
                 {showCloseButton && (
                   <button
                     onClick={onClose}
-                    className="p-2 rounded-xl text-white/30 hover:text-white/70 hover:bg-white/5 transition-all"
+                    className="p-2 rounded-xl text-slate-900 dark:text-white/30 hover:text-slate-900 dark:hover:text-white/70 hover:bg-slate-100 dark:hover:bg-white/5 transition-all"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -113,7 +113,7 @@ const Modal: React.FC<ModalProps> = ({
 
             {/* Footer */}
             {footer && (
-              <div className="px-6 py-4 border-t border-white/[0.06] flex items-center justify-end gap-3 bg-white/[0.02]">
+              <div className="px-6 py-4 border-t border-slate-200 dark:border-white/[0.06] flex items-center justify-end gap-3 bg-slate-50 dark:bg-white/[0.02]">
                 {footer}
               </div>
             )}
@@ -134,10 +134,10 @@ export const ModalButton: React.FC<{
 }> = ({ variant = 'primary', children, onClick, disabled, loading }) => {
   const base = 'px-5 py-2.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2';
   const variants = {
-    primary: 'bg-gradient-to-r from-violet-500 to-cyan-500 text-white hover:from-violet-600 hover:to-cyan-600 shadow-lg shadow-violet-500/20',
-    secondary: 'bg-white/5 border border-white/[0.08] text-white/70 hover:text-white hover:bg-white/10',
+    primary: 'bg-gradient-to-r from-violet-500 to-violet-500 text-slate-900 dark:text-white hover:from-violet-600 hover:to-violet-600 shadow-lg shadow-violet-500/20',
+    secondary: 'bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white/70 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10',
     danger: 'bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20',
-    ghost: 'text-white/50 hover:text-white/80 hover:bg-white/5',
+    ghost: 'text-slate-900 dark:text-white/50 hover:text-slate-900 dark:hover:text-white/80 hover:bg-slate-100 dark:hover:bg-white/5',
   };
 
   return (

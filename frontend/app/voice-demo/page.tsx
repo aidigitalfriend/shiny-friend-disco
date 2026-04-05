@@ -105,7 +105,7 @@ export default function VoiceInputDemo() {
           </div>
 
           {/* Feature Highlights */}
-          <div className="mt-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl p-8 text-white">
+          <div className="mt-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl p-8 text-slate-900 dark:text-white">
             <h3 className="text-2xl font-bold mb-6 text-center">🚀 Enhanced Features</h3>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="text-center">

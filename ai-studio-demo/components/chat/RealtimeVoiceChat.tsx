@@ -28,7 +28,7 @@ export default function RealtimeVoiceChat({
           {agentIcon || '🤖'}
         </div>
         
-        <h2 className="text-xl font-bold text-white mb-2">{agentName}</h2>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{agentName}</h2>
         
         <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 mb-6">
           <p className="text-yellow-300 font-medium mb-1">🔇 Voice Chat Unavailable</p>
@@ -44,7 +44,7 @@ export default function RealtimeVoiceChat({
 
         <button
           onClick={onClose}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-full transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-slate-900 dark:text-white rounded-full transition-colors"
         >
           <PhoneXMarkIcon className="w-5 h-5" />
           Close

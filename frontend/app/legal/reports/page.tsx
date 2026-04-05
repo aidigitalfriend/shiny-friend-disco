@@ -167,7 +167,7 @@ export default function ReportsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Report Inappropriate Activity</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -492,7 +492,7 @@ export default function ReportsPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full px-6 py-4 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 disabled:from-gray-400 disabled:to-gray-400 text-white font-bold rounded-lg transition-all transform hover:scale-105 disabled:scale-100 flex items-center justify-center gap-2"
+                className="w-full px-6 py-4 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 disabled:from-gray-400 disabled:to-gray-400 text-slate-900 dark:text-white font-bold rounded-lg transition-all transform hover:scale-105 disabled:scale-100 flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <>
@@ -587,7 +587,7 @@ export default function ReportsPage() {
       {/* Contact Section */}
       <section className="section-padding bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700">
         <div className="container-custom max-w-3xl text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">Need Additional Help?</h2>
+          <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">Need Additional Help?</h2>
           <p className="text-blue-100 mb-8">
             If you prefer to contact our trust and safety team directly, please reach out to us.
           </p>
@@ -600,7 +600,7 @@ export default function ReportsPage() {
             </a>
             <a
               href="/legal/privacy-policy"
-              className="px-8 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-lg transition-all transform hover:scale-105 border border-white/30"
+              className="px-8 py-3 bg-slate-200 dark:bg-white/10 hover:bg-white/20 text-slate-900 dark:text-white font-semibold rounded-lg transition-all transform hover:scale-105 border border-white/30"
             >
               Privacy Policy
             </a>

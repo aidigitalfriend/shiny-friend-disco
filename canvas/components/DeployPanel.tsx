@@ -433,11 +433,11 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   // ============================================================================
   if (!selectedProvider) {
     return (
-      <div className="h-full flex flex-col bg-[#0a0a0a]">
+      <div className="h-full flex flex-col bg-white dark:bg-[#0a0a0a]">
         {/* Header */}
-        <div className="px-4 py-3 border-b border-[#1c1c1c] bg-[#0d0d0d] flex items-center justify-between">
+        <div className="px-4 py-3 border-b border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d] flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <Rocket className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Deploy Your App
             </h2>
@@ -448,7 +448,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
           {onClose && (
             <button
               onClick={onClose}
-              className="p-1.5 rounded hover:bg-[#2a2a2a] text-slate-500 dark:text-slate-400 hover:text-white transition-colors"
+              className="p-1.5 rounded hover:bg-[#2a2a2a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -463,8 +463,8 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                 key={cat}
                 onClick={() => setProviderCategory(cat)}
                 className={`px-3 py-1.5 text-xs font-medium rounded transition-all ${providerCategory === cat
-                  ? 'bg-cyan-500 text-white'
-                  : 'bg-[#1a1a1a] text-slate-700 dark:text-slate-300 hover:bg-[#2a2a2a]'
+                  ? 'bg-cyan-500 text-slate-900 dark:text-white'
+                  : 'bg-slate-100 dark:bg-[#1a1a1a] text-slate-700 dark:text-slate-300 hover:bg-[#2a2a2a]'
                   }`}
               >
                 {cat === 'all' ? 'All' : cat === 'builtin' ? '⚡ Built-in' : cat.charAt(0).toUpperCase() + cat.slice(1)}
@@ -485,18 +485,18 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                 }}
                 className={`flex items-start gap-4 p-4 rounded-lg border transition-all text-left group ${p.id === 'onelastai'
                   ? 'bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border-indigo-500/30 hover:border-cyan-400'
-                  : 'bg-[#0d0d0d] border-[#1c1c1c] hover:border-indigo-500/50'
+                  : 'bg-slate-50 dark:bg-[#0d0d0d] border-[#1c1c1c] hover:border-indigo-500/50'
                   }`}
               >
                 {/* Icon */}
-                <div className={`w-12 h-12 ${p.color} flex items-center justify-center text-white text-xl font-bold rounded-lg shadow-lg flex-shrink-0`}>
+                <div className={`w-12 h-12 ${p.color} flex items-center justify-center text-slate-900 dark:text-white text-xl font-bold rounded-lg shadow-lg flex-shrink-0`}>
                   {p.icon}
                 </div>
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-white group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
+                    <h3 className="font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
                       {p.name}
                     </h3>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded ${p.category === 'builtin' ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400' :
@@ -513,7 +513,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{p.description}</p>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {p.features.slice(0, 3).map(feature => (
-                      <span key={feature} className="text-[10px] px-2 py-0.5 rounded bg-[#1a1a1a] text-slate-500 dark:text-slate-400">
+                      <span key={feature} className="text-[10px] px-2 py-0.5 rounded bg-slate-100 dark:bg-[#1a1a1a] text-slate-500 dark:text-slate-400">
                         {feature}
                       </span>
                     ))}
@@ -536,13 +536,13 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
   // PROVIDER DEPLOY VIEW
   // ============================================================================
   return (
-    <div className="h-full flex flex-col bg-[#0a0a0a]">
+    <div className="h-full flex flex-col bg-white dark:bg-[#0a0a0a]">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-[#1c1c1c] bg-[#0d0d0d]">
+      <div className="px-4 py-3 border-b border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
         <div className="flex items-center justify-between">
           <button
             onClick={() => setSelectedProvider(null)}
-            className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-white transition-colors text-sm"
+            className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors text-sm"
           >
             <ChevronLeft className="w-4 h-4" />
             Back to providers
@@ -550,25 +550,25 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
           {onClose && (
             <button
               onClick={onClose}
-              className="p-1.5 rounded hover:bg-[#2a2a2a] text-slate-500 dark:text-slate-400 hover:text-white transition-colors"
+              className="p-1.5 rounded hover:bg-[#2a2a2a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
         <div className="flex items-center gap-3 mt-3">
-          <div className={`w-10 h-10 ${provider?.color} flex items-center justify-center text-white text-lg font-bold rounded-lg`}>
+          <div className={`w-10 h-10 ${provider?.color} flex items-center justify-center text-slate-900 dark:text-white text-lg font-bold rounded-lg`}>
             {provider?.icon}
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-white">{provider?.name}</h2>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{provider?.name}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">{provider?.description}</p>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 px-4 py-2 border-b border-[#1c1c1c] bg-[#0d0d0d]">
+      <div className="flex items-center gap-1 px-4 py-2 border-b border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
         {([
           { id: 'deploy', icon: Rocket, label: 'Deploy' },
           { id: 'history', icon: Clock, label: 'History' },
@@ -581,7 +581,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-all ${activeTab === tab.id
               ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400'
-              : 'text-slate-500 dark:text-slate-400 hover:text-white hover:bg-[#1a1a1a]'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-[#1a1a1a]'
               }`}
           >
             <tab.icon className="w-3.5 h-3.5" />
@@ -637,8 +637,8 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
             )}
 
             {/* Project Settings */}
-            <div className="p-4 rounded-lg border border-[#1c1c1c] bg-[#0d0d0d]">
-              <h3 className="text-xs font-semibold text-white mb-3">Project Settings</h3>
+            <div className="p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
+              <h3 className="text-xs font-semibold text-slate-900 dark:text-white mb-3">Project Settings</h3>
 
               <div className="space-y-3">
                 <div>
@@ -648,7 +648,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                     value={projectName}
                     onChange={(e) => setProjectName(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
                     maxLength={64}
-                    className="w-full px-3 py-2 rounded bg-[#1a1a1a] border border-[#2a2a2a] text-white text-sm focus:border-indigo-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-slate-900 dark:text-white text-sm focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
 
@@ -658,7 +658,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                     <select
                       value={branch}
                       onChange={(e) => setBranch(e.target.value)}
-                      className="w-full px-3 py-2 rounded bg-[#1a1a1a] border border-[#2a2a2a] text-white text-sm focus:border-indigo-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-slate-900 dark:text-white text-sm focus:border-indigo-500 focus:outline-none"
                     >
                       <option value="main">main</option>
                       <option value="master">master</option>
@@ -671,7 +671,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                       type="text"
                       value={outputDir}
                       onChange={(e) => setOutputDir(e.target.value)}
-                      className="w-full px-3 py-2 rounded bg-[#1a1a1a] border border-[#2a2a2a] text-indigo-600 dark:text-indigo-400 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-indigo-600 dark:text-indigo-400 text-sm font-mono focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -682,7 +682,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                     type="text"
                     value={buildCommand}
                     onChange={(e) => setBuildCommand(e.target.value)}
-                    className="w-full px-3 py-2 rounded bg-[#1a1a1a] border border-[#2a2a2a] text-orange-400 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-orange-400 text-sm font-mono focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
 
@@ -692,7 +692,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                     type="text"
                     value={installCommand}
                     onChange={(e) => setInstallCommand(e.target.value)}
-                    className="w-full px-3 py-2 rounded bg-[#1a1a1a] border border-[#2a2a2a] text-purple-400 text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-purple-400 text-sm font-mono focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -715,7 +715,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                         type="text"
                         value={deployResult.url}
                         readOnly
-                        className="flex-1 px-3 py-2 rounded bg-[#0a0a0a] border border-violet-500/30 text-white text-sm"
+                        className="flex-1 px-3 py-2 rounded bg-white dark:bg-[#0a0a0a] border border-violet-500/30 text-slate-900 dark:text-white text-sm"
                       />
                       <button
                         onClick={() => copyToClipboard(deployResult.url!)}
@@ -747,7 +747,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
         {/* Logs Tab */}
         {activeTab === 'logs' && (
           <div className="h-full">
-            <div className="bg-[#0d0d0d] rounded-lg border border-[#1c1c1c] p-4 h-full overflow-auto font-mono text-xs">
+            <div className="bg-slate-50 dark:bg-[#0d0d0d] rounded-lg border border-[#1c1c1c] p-4 h-full overflow-auto font-mono text-xs">
               {deployLogs.length === 0 ? (
                 <p className="text-gray-500">No deployment logs yet. Start a deployment to see logs.</p>
               ) : (
@@ -770,8 +770,8 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
         {/* Environment Variables Tab */}
         {activeTab === 'env' && (
           <div className="space-y-4">
-            <div className="p-4 rounded-lg border border-[#1c1c1c] bg-[#0d0d0d]">
-              <h3 className="text-xs font-semibold text-white mb-3">Environment Variables</h3>
+            <div className="p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
+              <h3 className="text-xs font-semibold text-slate-900 dark:text-white mb-3">Environment Variables</h3>
 
               {/* Add new env var */}
               <div className="flex gap-2 mb-4">
@@ -780,19 +780,19 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
                   value={newEnvKey}
                   onChange={(e) => setNewEnvKey(e.target.value.toUpperCase())}
                   placeholder="KEY"
-                  className="flex-1 px-3 py-2 rounded bg-[#1a1a1a] border border-[#2a2a2a] text-white text-sm font-mono focus:border-indigo-500 focus:outline-none"
+                  className="flex-1 px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-slate-900 dark:text-white text-sm font-mono focus:border-indigo-500 focus:outline-none"
                 />
                 <input
                   type="text"
                   value={newEnvValue}
                   onChange={(e) => setNewEnvValue(e.target.value)}
                   placeholder="value"
-                  className="flex-1 px-3 py-2 rounded bg-[#1a1a1a] border border-[#2a2a2a] text-white text-sm focus:border-indigo-500 focus:outline-none"
+                  className="flex-1 px-3 py-2 rounded bg-slate-100 dark:bg-[#1a1a1a] border border-[#2a2a2a] text-slate-900 dark:text-white text-sm focus:border-indigo-500 focus:outline-none"
                 />
                 <button
                   onClick={addEnvVar}
                   disabled={!newEnvKey.trim()}
-                  className="px-4 py-2 rounded bg-cyan-500 text-white text-sm font-medium hover:bg-cyan-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-4 py-2 rounded bg-cyan-500 text-slate-900 dark:text-white text-sm font-medium hover:bg-cyan-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   Add
                 </button>
@@ -804,7 +804,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
               ) : (
                 <div className="space-y-2">
                   {envVars.map((env, index) => (
-                    <div key={index} className="flex items-center gap-2 p-2 rounded bg-[#1a1a1a]">
+                    <div key={index} className="flex items-center gap-2 p-2 rounded bg-slate-100 dark:bg-[#1a1a1a]">
                       <span className="text-indigo-600 dark:text-indigo-400 text-sm font-mono">{env.key}</span>
                       <span className="text-gray-500">=</span>
                       <span className="flex-1 text-slate-700 dark:text-slate-300 text-sm font-mono truncate">
@@ -826,7 +826,7 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
 
         {/* History Tab */}
         {activeTab === 'history' && (
-          <div className="p-4 rounded-lg border border-[#1c1c1c] bg-[#0d0d0d]">
+          <div className="p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
             <p className="text-xs text-gray-500 text-center py-8">
               Deployment history will appear here after your first deployment.
             </p>
@@ -843,11 +843,11 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
             ].map(task => (
               <button
                 key={task.id}
-                className="w-full flex items-center gap-3 p-4 rounded-lg border border-[#1c1c1c] bg-[#0d0d0d] hover:border-indigo-500/50 transition-all text-left group"
+                className="w-full flex items-center gap-3 p-4 rounded-lg border border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d] hover:border-indigo-500/50 transition-all text-left group"
               >
                 <span className="text-xl">{task.icon}</span>
                 <div className="flex-1">
-                  <h4 className="text-sm font-medium text-white group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
+                  <h4 className="text-sm font-medium text-slate-900 dark:text-white group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
                     {task.label}
                   </h4>
                   <p className="text-xs text-gray-500 font-mono">{task.command}</p>
@@ -861,15 +861,15 @@ const DeployPanel: React.FC<DeployPanelProps> = ({
 
       {/* Deploy Button */}
       {activeTab === 'deploy' && (
-        <div className="p-4 border-t border-[#1c1c1c] bg-[#0d0d0d]">
+        <div className="p-4 border-t border-[#1c1c1c] bg-slate-50 dark:bg-[#0d0d0d]">
           <button
             onClick={handleDeploy}
             disabled={isDeploying || !hasCredential(selectedProvider)}
             className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium text-sm transition-all ${isDeploying
               ? 'bg-gray-600 text-slate-700 dark:text-slate-300 cursor-not-allowed'
               : provider?.id === 'onelastai'
-                ? 'bg-gradient-to-r from-cyan-500 to-purple-500 text-white hover:from-cyan-400 hover:to-purple-400'
-                : 'bg-cyan-500 text-white hover:bg-cyan-400'
+                ? 'bg-gradient-to-r from-cyan-500 to-purple-500 text-slate-900 dark:text-white hover:from-cyan-400 hover:to-purple-400'
+                : 'bg-cyan-500 text-slate-900 dark:text-white hover:bg-cyan-400'
               }`}
           >
             {isDeploying ? (

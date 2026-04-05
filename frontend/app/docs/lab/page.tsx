@@ -132,14 +132,14 @@ export default function LabDocsPage() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <Link href="/docs" className="inline-flex items-center gap-2 text-pink-200 hover:text-white mb-6 transition-colors">
+            <Link href="/docs" className="inline-flex items-center gap-2 text-pink-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Docs
             </Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <Beaker className="w-10 h-10 text-white" />
+              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <Beaker className="w-10 h-10 text-slate-900 dark:text-white" />
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">AI Lab</h1>
+              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">AI Lab</h1>
             </div>
             <p className="text-xl text-pink-100 max-w-3xl mx-auto mb-8">
               13 cutting-edge AI experiments — battle arena, voice cloning, music generation,
@@ -160,7 +160,7 @@ export default function LabDocsPage() {
                   transition={{ delay: 0.3 + i * 0.1 }}
                   className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
                 >
-                  <div className="text-2xl font-bold text-white">{stat.value}</div>
+                  <div className="text-2xl font-bold text-slate-900 dark:text-white">{stat.value}</div>
                   <div className="text-xs text-pink-100">{stat.label}</div>
                 </motion.div>
               ))}
@@ -176,7 +176,7 @@ export default function LabDocsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 rounded-2xl p-8 text-center text-white relative overflow-hidden"
+            className="bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 rounded-2xl p-8 text-center text-slate-900 dark:text-white relative overflow-hidden"
           >
             <div className="absolute top-0 right-0 w-64 h-64 bg-pink-500/20 rounded-full blur-3xl"></div>
             <div className="relative z-10">
@@ -206,7 +206,7 @@ export default function LabDocsPage() {
                 transition={{ delay: idx * 0.1 }}
                 className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100 text-center"
               >
-                <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-4">
+                <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-full flex items-center justify-center text-slate-900 dark:text-white font-bold text-xl mx-auto mb-4">
                   {s.step}
                 </div>
                 <h3 className="font-bold text-neural-800 mb-2">{s.title}</h3>
@@ -242,7 +242,7 @@ export default function LabDocsPage() {
                   </div>
 
                   {/* Icon */}
-                  <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${exp.color} mb-4 text-white`}>
+                  <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${exp.color} mb-4 text-slate-900 dark:text-white`}>
                     {exp.icon}
                   </div>
 
@@ -267,7 +267,7 @@ export default function LabDocsPage() {
         {/* Analytics */}
         <div className="mb-16">
           <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100 text-center max-w-2xl mx-auto">
-            <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl flex items-center justify-center text-white mx-auto mb-4">
+            <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl flex items-center justify-center text-slate-900 dark:text-white mx-auto mb-4">
               <Sparkles className="w-6 h-6" />
             </div>
             <h3 className="text-xl font-bold text-neural-800 mb-2">Real-time Analytics</h3>
@@ -282,7 +282,7 @@ export default function LabDocsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-pink-600 to-rose-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="bg-gradient-to-r from-pink-600 to-rose-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
             <h2 className="text-3xl font-bold mb-4">Start Experimenting</h2>
             <p className="text-lg opacity-90 mb-8">
               All experiments are free. Explore the cutting edge of AI.

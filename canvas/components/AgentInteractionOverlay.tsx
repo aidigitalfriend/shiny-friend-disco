@@ -68,16 +68,16 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
 
 function ApprovalModal({ request, onRespond }: { request: ApprovalRequest; onRespond: (approved: boolean) => void }) {
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm animate-fade-in">
       <div className="bg-zinc-900 border border-amber-500/30 rounded-xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
         <div className="flex items-center gap-3 px-5 py-4 border-b border-zinc-800 bg-amber-500/5">
           <ShieldCheck size={20} className="text-amber-400" />
-          <h3 className="text-base font-semibold text-white">Approval Required</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">Approval Required</h3>
         </div>
         <div className="px-5 py-4 space-y-3">
           <div className="flex items-start gap-2">
             <span className="text-xs font-medium text-gray-500 uppercase tracking-wide mt-0.5 shrink-0 w-14">Action</span>
-            <span className="text-sm text-white font-medium">{request.action}</span>
+            <span className="text-sm text-slate-900 dark:text-white font-medium">{request.action}</span>
           </div>
           {request.details && (
             <div className="flex items-start gap-2">
@@ -126,11 +126,11 @@ function AskUserModal({ question, onRespond }: { question: UserQuestion; onRespo
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm animate-fade-in">
       <div className="bg-zinc-900 border border-indigo-500/30 rounded-xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
         <div className="flex items-center gap-3 px-5 py-4 border-b border-zinc-800 bg-cyan-500/5">
           <MessageSquare size={20} className="text-indigo-600 dark:text-indigo-400" />
-          <h3 className="text-base font-semibold text-white">Agent Question</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white">Agent Question</h3>
         </div>
         <div className="px-5 py-4 space-y-4">
           <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">{question.question}</p>
@@ -142,7 +142,7 @@ function AskUserModal({ question, onRespond }: { question: UserQuestion; onRespo
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
               placeholder="Type your answer..."
-              className="w-full px-3 py-2 rounded-lg bg-zinc-800 border border-zinc-700 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-cyan-500/30"
+              className="w-full px-3 py-2 rounded-lg bg-zinc-800 border border-zinc-700 text-slate-900 dark:text-white text-sm placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-cyan-500/30"
             />
           )}
         </div>
