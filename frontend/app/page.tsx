@@ -1,31 +1,14 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import './neural-chat/neural-chat.css';
-
-const NeuralChatApp = dynamic(
-  () => import('@/components/universal-chat/App'),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="matrix-bg h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" style={{ animationDelay: '0.2s' }}></div>
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" style={{ animationDelay: '0.4s' }}></div>
-          </div>
-          <p className="text-gray-500 text-sm font-mono uppercase tracking-widest">Initializing Neural Link...</p>
-        </div>
-      </div>
-    )
-  }
-);
-
 export default function RootChatPage() {
   return (
-    <div className="h-screen overflow-hidden">
-      <NeuralChatApp />
+    <div className="h-screen w-screen overflow-hidden bg-[#0a0a0f]">
+      <iframe
+        src="https://demo.onelastai.co"
+        className="w-full h-full border-0"
+        allow="microphone; camera; clipboard-write; clipboard-read"
+        title="One Last AI Chat"
+      />
     </div>
   );
 }
