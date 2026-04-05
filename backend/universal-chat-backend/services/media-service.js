@@ -63,7 +63,6 @@ async function uploadImageToS3(imageBuffer, filename, mimeType = 'image/png') {
       Key: key,
       Body: imageBuffer,
       ContentType: mimeType,
-      ACL: 'public-read', // Make images publicly accessible
     }));
     
     const url = `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com/${key}`;
@@ -174,6 +173,8 @@ export async function generateImage(prompt, options = {}) {
   return {
     success: true,
     images: processedImages,
+    url: processedImages[0]?.url || null,
+    revisedPrompt: processedImages[0]?.revisedPrompt || null,
     model,
     prompt,
   };
