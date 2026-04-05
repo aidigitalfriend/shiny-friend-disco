@@ -497,12 +497,12 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
             </p>
           </div>
 
-          {/* ── AGENT SHOWCASE — two agents slide in from sides ── */}
+          {/* ── AGENT SHOWCASE — stacked: one top (from left), one bottom (from right) ── */}
           {phase >= 4 && showcase.animPhase > 0 && (
-            <div className="w-full max-w-xl sm:max-w-2xl flex items-center justify-between gap-4 px-2 sm:px-4 my-1 sm:my-2 overflow-hidden" style={{ minHeight: '48px' }}>
-              {/* Left agent — enters from left */}
+            <div className="w-full max-w-md sm:max-w-lg flex flex-col items-center gap-2 sm:gap-3 px-2 sm:px-4 my-1 sm:my-2 overflow-hidden" style={{ minHeight: '80px' }}>
+              {/* Top agent — enters from left */}
               <div
-                className="flex items-center gap-2 sm:gap-3"
+                className="w-full flex items-center gap-2 sm:gap-3"
                 style={{
                   animation: showcase.animPhase === 1 || showcase.animPhase === 2 || showcase.animPhase === 3
                     ? 'agent-enter-left 0.6s ease-out forwards'
@@ -531,9 +531,9 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 </div>
               </div>
 
-              {/* Right agent — enters from right */}
+              {/* Bottom agent — enters from right */}
               <div
-                className="flex items-center gap-2 sm:gap-3 flex-row-reverse text-right"
+                className="w-full flex items-center gap-2 sm:gap-3 flex-row-reverse text-right"
                 style={{
                   animation: showcase.animPhase === 1 || showcase.animPhase === 2 || showcase.animPhase === 3
                     ? 'agent-enter-right 0.6s ease-out forwards'
@@ -563,52 +563,6 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
               </div>
             </div>
           )}
-
-          {/* ── AGENT ROW ── */}
-          <div className={`transition-all duration-700 ${phase >= 4 ? 'opacity-100' : 'opacity-0'}`}>
-            {/* Mobile agent strip */}
-            <div className="flex lg:hidden items-center justify-center gap-1 flex-wrap max-w-xs mx-auto">
-              {AGENTS.slice(0, 6).map(agent => (
-                <div
-                  key={agent.name}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-default transition-transform hover:scale-125"
-                  style={{ background: `${agent.color}20`, border: `1px solid ${agent.color}40`, boxShadow: `0 0 8px ${agent.color}30` }}
-                  title={`${agent.name} — ${agent.role}`}
-                >
-                  {agent.emoji}
-                </div>
-              ))}
-              <div className="w-8 h-8 rounded-full flex items-center justify-center text-[9px] font-mono"
-                style={{ background: 'rgba(34,211,238,0.1)', border: '1px solid rgba(34,211,238,0.2)', color: '#22d3ee' }}>
-                +12
-              </div>
-            </div>
-            {/* Desktop agent row */}
-            <div className="hidden lg:flex items-center justify-center gap-2 mt-1">
-              {AGENTS.slice(0, 12).map(agent => (
-                <div
-                  key={agent.name}
-                  className="group relative w-9 h-9 rounded-full flex items-center justify-center text-base cursor-default transition-all hover:scale-125 hover:z-10"
-                  style={{
-                    background: `${agent.color}15`,
-                    border: `1px solid ${agent.color}30`,
-                    boxShadow: `0 0 8px ${agent.color}20`,
-                  }}
-                  title={`${agent.name} — ${agent.role}`}
-                >
-                  {agent.emoji}
-                  <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap font-mono text-[8px] px-1.5 py-0.5 rounded"
-                    style={{ background: 'rgba(3,3,4,0.95)', border: `1px solid ${agent.color}40`, color: agent.color }}>
-                    {agent.name}
-                  </div>
-                </div>
-              ))}
-              <div className="w-9 h-9 rounded-full flex items-center justify-center text-[10px] font-mono font-bold"
-                style={{ background: 'rgba(34,211,238,0.08)', border: '1px dashed rgba(34,211,238,0.25)', color: '#22d3ee' }}>
-                +6
-              </div>
-            </div>
-          </div>
 
           {/* ── INITIALIZE SYSTEM BUTTON ── */}
           <div className={`relative transition-all duration-700 mt-3 sm:mt-4 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
