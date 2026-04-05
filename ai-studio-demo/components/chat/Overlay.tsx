@@ -477,8 +477,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       )}
 
       {/* ═══ MAIN CONTENT AREA ═══ */}
-      <div ref={containerRef} className="relative z-10 w-full h-full flex flex-col items-center justify-start px-4 sm:px-8"
-        style={{ paddingTop: '42px', paddingBottom: '56px' }}>
+      <div ref={containerRef} className="relative z-10 w-full h-full flex flex-col items-center px-4 sm:px-8"
+        style={{ paddingTop: compact ? '12px' : '42px', paddingBottom: '24px' }}>
 
         {/* ─── CENTER: ASCII + TITLE + BUTTON ─── */}
         <div className="flex flex-col items-center" style={{ gap: 'clamp(2px, 0.6vh, 10px)' }}>
@@ -606,7 +606,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           )}
 
           {/* ── NAV BUTTONS: 3 left | OPEN | 3 right ── */}
-          <div className={`flex items-center gap-1.5 sm:gap-2 ${compact ? 'mt-1' : 'mt-3 sm:mt-4'} transition-all duration-700 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
+          <div className={`flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 ${compact ? 'mt-1' : 'mt-2 sm:mt-4'} transition-all duration-700 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
             {/* Left 3 buttons */}
             {[
               { label: 'HOME', href: 'https://onelastai.co/home', icon: '⌂' },
@@ -617,7 +617,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 key={item.label}
                 href={item.href}
                 target="_top"
-                className="group relative flex flex-col items-center gap-0.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-md border transition-all duration-200 hover:scale-105 active:scale-95"
+                className="group relative flex flex-col items-center gap-0.5 px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-2.5 rounded-md border transition-all duration-200 hover:scale-105 active:scale-95"
                 style={{
                   background: 'rgba(34,211,238,0.04)',
                   borderColor: 'rgba(34,211,238,0.15)',
@@ -631,15 +631,15 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                   e.currentTarget.style.boxShadow = 'none';
                 }}
               >
-                <span className="text-xs sm:text-sm transition-colors" style={{ color: '#22d3ee' }}>{item.icon}</span>
-                <span className="font-mono text-[7px] sm:text-[9px] tracking-wider transition-colors group-hover:text-white" style={{ color: '#64748b' }}>{item.label}</span>
+                <span className="text-[10px] sm:text-xs transition-colors" style={{ color: '#22d3ee' }}>{item.icon}</span>
+                <span className="font-mono text-[6px] sm:text-[7px] md:text-[9px] tracking-wider transition-colors group-hover:text-white" style={{ color: '#64748b' }}>{item.label}</span>
               </a>
             ))}
 
             {/* Center OPEN button */}
             <button
               onClick={onActivate}
-              className="group relative flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-lg border-2 transition-all duration-300 hover:scale-105 active:scale-95"
+              className="group relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 md:px-7 py-2 sm:py-2.5 md:py-3.5 rounded-lg border-2 transition-all duration-300 hover:scale-105 active:scale-95"
               style={{
                 background: 'linear-gradient(135deg, rgba(34,211,238,0.12), rgba(139,92,246,0.12))',
                 borderColor: 'rgba(34,211,238,0.6)',
@@ -657,7 +657,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 e.currentTarget.style.background = 'linear-gradient(135deg, rgba(34,211,238,0.12), rgba(139,92,246,0.12))';
               }}
             >
-              <span className="font-mono font-bold text-sm sm:text-base tracking-[0.3em] transition-colors group-hover:text-white" style={{ color: '#22d3ee' }}>
+              <span className="font-mono font-bold text-xs sm:text-sm md:text-base tracking-[0.2em] sm:tracking-[0.3em] transition-colors group-hover:text-white" style={{ color: '#22d3ee' }}>
                 OPEN
               </span>
               <span className="flex items-center" style={{ animation: 'open-arrow-pulse 1.5s ease-in-out infinite' }}>
@@ -677,7 +677,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 key={item.label}
                 href={item.href}
                 target="_top"
-                className="group relative flex flex-col items-center gap-0.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-md border transition-all duration-200 hover:scale-105 active:scale-95"
+                className="group relative flex flex-col items-center gap-0.5 px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-2.5 rounded-md border transition-all duration-200 hover:scale-105 active:scale-95"
                 style={{
                   background: 'rgba(34,211,238,0.04)',
                   borderColor: 'rgba(34,211,238,0.15)',
@@ -691,19 +691,20 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                   e.currentTarget.style.boxShadow = 'none';
                 }}
               >
-                <span className="text-xs sm:text-sm transition-colors" style={{ color: '#22d3ee' }}>{item.icon}</span>
-                <span className="font-mono text-[7px] sm:text-[9px] tracking-wider transition-colors group-hover:text-white" style={{ color: '#64748b' }}>{item.label}</span>
+                <span className="text-[10px] sm:text-xs transition-colors" style={{ color: '#22d3ee' }}>{item.icon}</span>
+                <span className="font-mono text-[6px] sm:text-[7px] md:text-[9px] tracking-wider transition-colors group-hover:text-white" style={{ color: '#64748b' }}>{item.label}</span>
               </a>
             ))}
           </div>
         </div>
-      </div>
 
-      {/* ═══ BANNER — professional development lifecycle demo ═══ */}
+        {/* spacer pushes banner to bottom */}
+        <div className="flex-1 min-h-2" />
+
+        {/* ═══ BANNER — professional development lifecycle demo ═══ */}
       {phase >= 6 && (
-        <div className={`absolute left-4 right-4 sm:left-8 sm:right-8 z-30 rounded-lg border overflow-hidden flex ${compact ? 'bottom-6' : 'bottom-10 sm:bottom-8'} ${compact ? '' : 'h-52 sm:h-64'}`}
+        <div className={`w-full z-30 rounded-lg border overflow-hidden flex shrink-0 ${compact ? 'h-36' : 'h-44 sm:h-52 md:h-64'}`}
           style={{
-            ...(compact ? { height: '160px' } : {}),
             borderColor: `${appDemo.demo.color}25`,
             background: 'rgba(3,3,4,0.92)',
             backdropFilter: 'blur(12px)',
@@ -970,7 +971,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       {/* ═══ STATUS BAR — bottom ═══ */}
       {phase >= 5 && (
-        <div className="absolute bottom-1.5 left-0 right-0 z-20 flex items-center justify-center gap-3 sm:gap-6 font-mono text-[7px] sm:text-[8px] tracking-[0.15em] sm:tracking-[0.3em] uppercase"
+        <div className="w-full shrink-0 z-20 flex items-center justify-center gap-3 sm:gap-6 py-1 font-mono text-[7px] sm:text-[8px] tracking-[0.15em] sm:tracking-[0.3em] uppercase"
           style={{ color: '#334155' }}>
           <span>COORDINATES: SECTOR-7G</span>
           <span style={{ color: '#1e293b' }}>│</span>
