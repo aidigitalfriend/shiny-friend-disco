@@ -160,6 +160,110 @@ function useAgentShowcase(shouldRun: boolean) {
 
 /* ── Boot sequence ── */
 function useBootSequence(shouldRun: boolean) {
+
+/* ── App demo carousel — rotates through 3 app demos ── */
+function useAppDemo(shouldRun: boolean) {
+  const [appIndex, setAppIndex] = useState(0); // 0=chat, 1=canvas, 2=studio
+  const [step, setStep] = useState(0); // steps within each demo
+  const [lineIndex, setLineIndex] = useState(0); // for typewriter within steps
+
+  const DEMOS = [
+    {
+      app: 'Universal Chat',
+      color: '#22d3ee',
+      icon: '◉',
+      steps: [
+        { type: 'user', text: '> Build me a landing page with hero section' },
+        { type: 'thinking', text: '⟳ Agent analyzing request...' },
+        { type: 'agent', text: '✓ Generating React component with Tailwind CSS...' },
+        { type: 'code', text: 'export default function Hero() {\n  return <section className="min-h-screen bg-gradient-to-br">' },
+        { type: 'success', text: '✓ Component generated — 48 lines • 2 variants ready' },
+      ]
+    },
+    {
+      app: 'Canvas App',
+      color: '#a78bfa',
+      icon: '◧',
+      steps: [
+        { type: 'file', text: '📁 Project: my-landing-page  ┃  3 files' },
+        { type: 'code', text: '<div className="grid grid-cols-3 gap-6">\n  <Card title="Fast" icon={⚡} />' },
+        { type: 'build', text: '⚡ Building...  ████████████████░░  89%' },
+        { type: 'build', text: '⚡ Build complete — 0 errors • 0 warnings' },
+        { type: 'preview', text: '🌐 Live Preview → https://app.onelastai.co/preview/a3f9x' },
+      ]
+    },
+    {
+      app: 'Studio IDE',
+      color: '#10b981',
+      icon: '◩',
+      steps: [
+        { type: 'file', text: '📂 src/  ├─ app.tsx  ├─ api/  ├─ components/  ├─ utils/' },
+        { type: 'agent', text: '✎ AI editing api/routes.ts — adding auth middleware...' },
+        { type: 'code', text: 'app.use("/api", rateLimiter, authMiddleware, router);\napp.listen(3000, () => console.log("Server ready"));' },
+        { type: 'terminal', text: '$ npm run dev\n  ▸ Server ready on port 3000 ✓' },
+        { type: 'success', text: '✓ All tests passing — 24/24  •  Deploy ready' },
+      ]
+    },
+  ];
+
+  useEffect(() => {
+    if (!shouldRun) return;
+    let cancelled = false;
+
+    function runDemo() {
+      if (cancelled) return;
+      setStep(0);
+      setLineIndex(0);
+
+      let currentStep = 0;
+      const advanceStep = () => {
+        if (cancelled) return;
+        currentStep++;
+        if (currentStep < 5) {
+          setStep(currentStep);
+          setLineIndex(0);
+          setTimeout(advanceStep, 1800);
+        } else {
+          // Pause then move to next app
+          setTimeout(() => {
+            if (cancelled) return;
+            setAppIndex(prev => (prev + 1) % 3);
+          }, 1200);
+        }
+      };
+      setTimeout(advanceStep, 1800);
+    }
+
+    const startDelay = setTimeout(runDemo, 500);
+    return () => { cancelled = true; clearTimeout(startDelay); };
+  }, [shouldRun, appIndex]);
+
+  // Typewriter for current step text
+  useEffect(() => {
+    if (!shouldRun) return;
+    const demo = DEMOS[appIndex];
+    if (!demo || !demo.steps[step]) return;
+    const text = demo.steps[step].text;
+    setLineIndex(0);
+    let i = 0;
+    const interval = setInterval(() => {
+      i++;
+      setLineIndex(i);
+      if (i >= text.length) clearInterval(interval);
+    }, 20);
+    return () => clearInterval(interval);
+  }, [shouldRun, appIndex, step]);
+
+  const demo = DEMOS[appIndex];
+  const currentStep = demo.steps[step] || demo.steps[0];
+  const visibleText = currentStep.text.slice(0, lineIndex);
+  const prevSteps = demo.steps.slice(0, step);
+
+  return { demo, appIndex, step, currentStep, visibleText, prevSteps };
+}
+
+/* ── Boot sequence ── */
+function useBootSequence(shouldRun: boolean) {
   const [phase, setPhase] = useState(0);
   useEffect(() => {
     if (!shouldRun) { setPhase(0); return; }
@@ -191,6 +295,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
   const [scanY, setScanY] = useState(0);
   const [glitch, setGlitch] = useState(false);
   const showcase = useAgentShowcase(active);
+  const appDemo = useAppDemo(phase >= 6);
 
   /* ASCII scale calculation */
   useEffect(() => {
@@ -260,6 +365,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         @keyframes holographic { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
         @keyframes open-arrow-pulse { 0%{transform:translateX(0);opacity:1} 50%{transform:translateX(4px);opacity:0.5} 100%{transform:translateX(0);opacity:1} }
+        @keyframes demo-scan { 0%{top:-2%} 100%{top:102%} }
         .hud-corner { position:absolute; width:20px; height:20px; }
         .hud-corner-tl { top:0;left:0;border-top:2px solid;border-left:2px solid; }
         .hud-corner-tr { top:0;right:0;border-top:2px solid;border-right:2px solid; }
@@ -592,25 +698,73 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         </div>
       </div>
 
-      {/* ═══ BANNER — empty container below buttons ═══ */}
+      {/* ═══ BANNER — live app demo carousel ═══ */}
       {phase >= 6 && (
         <div className="absolute bottom-10 sm:bottom-8 left-6 right-6 sm:left-10 sm:right-10 z-30 h-28 sm:h-36 rounded-lg border overflow-hidden"
           style={{
-            borderColor: 'rgba(34,211,238,0.25)',
-            background: 'rgba(3,3,4,0.7)',
+            borderColor: `${appDemo.demo.color}33`,
+            background: 'rgba(3,3,4,0.85)',
             backdropFilter: 'blur(8px)',
-            boxShadow: '0 0 30px rgba(34,211,238,0.06), inset 0 0 60px rgba(34,211,238,0.03)',
+            boxShadow: `0 0 30px ${appDemo.demo.color}10, inset 0 0 60px ${appDemo.demo.color}05`,
             animation: 'fade-up 0.8s ease-out forwards',
           }}
         >
           {/* HUD corner accents */}
-          <div className="absolute top-0 left-0 w-4 h-4 border-t border-l" style={{ borderColor: 'rgba(34,211,238,0.5)' }} />
-          <div className="absolute top-0 right-0 w-4 h-4 border-t border-r" style={{ borderColor: 'rgba(34,211,238,0.5)' }} />
+          <div className="absolute top-0 left-0 w-4 h-4 border-t border-l" style={{ borderColor: `${appDemo.demo.color}80` }} />
+          <div className="absolute top-0 right-0 w-4 h-4 border-t border-r" style={{ borderColor: `${appDemo.demo.color}80` }} />
           <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l" style={{ borderColor: 'rgba(139,92,246,0.5)' }} />
           <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r" style={{ borderColor: 'rgba(139,92,246,0.5)' }} />
-          {/* Scan line */}
+
+          {/* App label + indicator dots */}
+          <div className="absolute top-2 left-3 flex items-center gap-2">
+            <span className="font-mono text-[9px] tracking-[0.2em] uppercase" style={{ color: appDemo.demo.color }}>
+              {appDemo.demo.icon} {appDemo.demo.app}
+            </span>
+            <div className="flex gap-1 ml-2">
+              {[0,1,2].map(i => (
+                <div key={i} className="w-1.5 h-1.5 rounded-full transition-all duration-500"
+                  style={{
+                    background: appDemo.appIndex === i ? ['#22d3ee','#a78bfa','#10b981'][i] : '#1e293b',
+                    boxShadow: appDemo.appIndex === i ? `0 0 6px ${['#22d3ee','#a78bfa','#10b981'][i]}` : 'none'
+                  }} />
+              ))}
+            </div>
+          </div>
+          <div className="absolute top-2 right-3 flex items-center gap-1">
+            <div className="w-1.5 h-1.5 rounded-full" style={{ background: appDemo.demo.color, animation: 'blink 1.5s ease-in-out infinite' }} />
+            <span className="font-mono text-[8px]" style={{ color: '#475569' }}>LIVE</span>
+          </div>
+
+          {/* Demo content area */}
+          <div className="absolute top-7 left-3 right-3 bottom-2 overflow-hidden font-mono text-[9px] sm:text-[10px] leading-relaxed">
+            {/* Previous completed steps (dimmed) */}
+            {appDemo.prevSteps.map((s, i) => (
+              <div key={i} className="truncate" style={{
+                color: s.type === 'user' ? '#64748b' : s.type === 'code' ? '#475569' : s.type === 'success' ? '#065f4633' : '#334155',
+              }}>
+                {s.text.split('\n')[0]}
+              </div>
+            ))}
+            {/* Current step (typing) */}
+            <div className="whitespace-pre-wrap" style={{
+              color: appDemo.currentStep.type === 'user' ? '#94a3b8'
+                : appDemo.currentStep.type === 'code' ? '#67e8f9'
+                : appDemo.currentStep.type === 'thinking' ? '#fbbf24'
+                : appDemo.currentStep.type === 'build' ? '#a78bfa'
+                : appDemo.currentStep.type === 'terminal' ? '#86efac'
+                : appDemo.currentStep.type === 'success' ? '#34d399'
+                : appDemo.currentStep.type === 'preview' ? '#c4b5fd'
+                : appDemo.currentStep.type === 'file' ? '#7dd3fc'
+                : appDemo.demo.color,
+            }}>
+              {appDemo.visibleText}<span style={{ animation: 'blink 0.6s step-end infinite', color: appDemo.demo.color }}>▌</span>
+            </div>
+          </div>
+
+          {/* Scan line animation */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="absolute left-0 right-0 h-[1px] opacity-20" style={{ top: '50%', background: 'linear-gradient(90deg, transparent, rgba(34,211,238,0.6), transparent)' }} />
+            <div className="absolute left-0 right-0 h-[1px] opacity-10"
+              style={{ animation: 'demo-scan 4s linear infinite', background: `linear-gradient(90deg, transparent, ${appDemo.demo.color}, transparent)` }} />
           </div>
         </div>
       )}
