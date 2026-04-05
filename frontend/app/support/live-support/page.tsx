@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Send,
@@ -565,7 +567,27 @@ export default function LiveSupportPage() {
                   ? 'bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl'
                   : 'bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-bl-md shadow-sm'
               } px-4 py-3 ${message.isStreaming ? 'ring-2 ring-violet-200' : ''}`}>
-                <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">{message.content}</p>
+                <div className={`text-sm break-words leading-relaxed prose prose-sm max-w-none ${message.role === 'user' ? 'prose-invert' : ''}`}>
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      p: ({ children }) => <p className="mb-1.5 last:mb-0">{children}</p>,
+                      a: ({ href, children }) => (
+                        <a href={href} target="_blank" rel="noopener noreferrer" className={`underline underline-offset-2 ${message.role === 'user' ? 'text-white/90 hover:text-white' : 'text-violet-600 hover:text-violet-800'}`}>
+                          {children}
+                        </a>
+                      ),
+                      strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+                      em: ({ children }) => <em>{children}</em>,
+                      ul: ({ children }) => <ul className="list-disc pl-4 mb-1.5 space-y-0.5">{children}</ul>,
+                      ol: ({ children }) => <ol className="list-decimal pl-4 mb-1.5 space-y-0.5">{children}</ol>,
+                      li: ({ children }) => <li className="text-sm">{children}</li>,
+                      code: ({ children }) => <code className="px-1 py-0.5 bg-black/10 rounded text-xs font-mono">{children}</code>,
+                    }}
+                  >
+                    {message.content}
+                  </ReactMarkdown>
+                </div>
                 <p className={`text-[10px] mt-1.5 ${message.role === 'user' ? 'text-white/60' : 'text-gray-400'}`}>
                   {formatTime(message.timestamp)}
                   {message.isStreaming && <span className="ml-1 inline-block w-1 h-3 bg-violet-500 animate-pulse rounded-sm" />}
