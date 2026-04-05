@@ -236,7 +236,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#0a0a0a]">
       {/* Header */}
-      <div className="px-8 py-5 flex items-center justify-between border-b border-gray-800/60 bg-[#0f0f0f]">
+      <div className="px-8 py-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800/60 bg-[#0f0f0f]">
         <div className="flex items-center gap-4">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/20 border border-orange-500/20 flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -248,7 +248,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
             <p className="text-[11px] text-gray-500 mt-0.5">
               {projectSlug ? (
                 <>
-                  <span className="text-gray-400">{totalMembers}</span> member{totalMembers !== 1 ? 's' : ''} · <span className="text-emerald-400">{onlineCount} online</span>
+                  <span className="text-slate-500 dark:text-slate-400">{totalMembers}</span> member{totalMembers !== 1 ? 's' : ''} · <span className="text-emerald-400">{onlineCount} online</span>
                 </>
               ) : (
                 'Select a project to collaborate'
@@ -261,13 +261,13 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
           <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider ${
             collaboration?.isConnected
               ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
-              : 'bg-gray-800/50 border border-gray-700/30 text-gray-500'
+              : 'bg-white dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700/30 text-gray-500'
           }`}>
             <span className={`w-1.5 h-1.5 rounded-full ${collaboration?.isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-gray-600'}`} />
             {collaboration?.isConnected ? 'Connected' : 'Offline'}
           </div>
           {onClose && (
-            <button onClick={onClose} className="p-2 text-gray-500 hover:text-white hover:bg-gray-800/50 rounded-lg transition-all">
+            <button onClick={onClose} className="p-2 text-gray-500 hover:text-white hover:bg-white dark:bg-slate-800/50 rounded-lg transition-all">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -285,7 +285,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
               </svg>
             </div>
-            <h3 className="text-sm font-bold text-gray-300 mb-1">No Project Selected</h3>
+            <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">No Project Selected</h3>
             <p className="text-[11px] text-gray-600 leading-relaxed">Open or create a project to start collaborating with your team in real time.</p>
           </div>
         </div>
@@ -305,7 +305,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
       {projectSlug && !loading && (
         <>
           {/* Action bar */}
-          <div className="px-8 py-4 flex items-center gap-3 border-b border-gray-800/40">
+          <div className="px-8 py-4 flex items-center gap-3 border-b border-slate-200 dark:border-slate-800/40">
             <button
               onClick={() => setShowInvite(!showInvite)}
               className="px-4 py-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white text-[11px] font-bold rounded-lg uppercase tracking-widest transition-all shadow-lg shadow-orange-900/20 flex items-center gap-2"
@@ -317,7 +317,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
             </button>
             <button
               onClick={generateLink}
-              className="px-4 py-2.5 bg-gray-800/60 border border-gray-700/40 text-gray-300 hover:text-white hover:border-gray-600 text-[11px] font-bold rounded-lg uppercase tracking-widest transition-all flex items-center gap-2"
+              className="px-4 py-2.5 bg-white dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700/40 text-slate-700 dark:text-slate-300 hover:text-white hover:border-gray-600 text-[11px] font-bold rounded-lg uppercase tracking-widest transition-all flex items-center gap-2"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
@@ -326,7 +326,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
             </button>
             <button
               onClick={loadCollaborators}
-              className="px-3 py-2.5 bg-gray-800/40 border border-gray-700/30 text-gray-400 hover:text-white hover:border-gray-600 rounded-lg transition-all"
+              className="px-3 py-2.5 bg-white dark:bg-slate-800/40 border border-slate-300 dark:border-slate-700/30 text-slate-500 dark:text-slate-400 hover:text-white hover:border-gray-600 rounded-lg transition-all"
               title="Refresh"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -335,15 +335,15 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
             </button>
 
             {/* Tabs */}
-            <div className="ml-auto flex items-center bg-gray-800/40 rounded-lg p-0.5">
+            <div className="ml-auto flex items-center bg-white dark:bg-slate-800/40 rounded-lg p-0.5">
               {(['members', 'pending', 'settings'] as const).map(tab => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-md transition-all ${
                     activeTab === tab
-                      ? 'bg-gray-700/60 text-white'
-                      : 'text-gray-500 hover:text-gray-300'
+                      ? 'bg-slate-200 dark:bg-slate-700/60 text-white'
+                      : 'text-gray-500 hover:text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {tab === 'pending' ? `Pending (${pendingInvites.length})` : tab}
@@ -357,7 +357,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
             <div className="mx-8 mt-4 p-3 bg-emerald-500/8 border border-emerald-500/20 rounded-lg flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider mb-0.5">Share Link</p>
-                <p className="text-[11px] text-gray-400 truncate font-mono">{shareLink}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate font-mono">{shareLink}</p>
               </div>
               <div className="flex items-center gap-2 ml-3">
                 <button
@@ -395,7 +395,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
                     onChange={e => { setInviteEmail(e.target.value); setInviteError(''); }}
                     onKeyDown={e => e.key === 'Enter' && sendInvite()}
                     placeholder="name@company.com"
-                    className="w-full p-3 text-xs border border-gray-800 bg-black/50 text-gray-200 placeholder:text-gray-700 rounded-lg focus:ring-1 focus:ring-orange-500/50 focus:border-orange-500/50 outline-none transition-all"
+                    className="w-full p-3 text-xs border border-slate-200 dark:border-slate-800 bg-black/50 text-slate-800 dark:text-slate-200 placeholder:text-gray-700 rounded-lg focus:ring-1 focus:ring-orange-500/50 focus:border-orange-500/50 outline-none transition-all"
                     autoFocus
                   />
                 </div>
@@ -404,7 +404,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
                   <select
                     value={inviteRole}
                     onChange={e => setInviteRole(e.target.value as 'editor' | 'viewer')}
-                    className="w-full p-3 text-xs border border-gray-800 bg-black/50 text-gray-200 rounded-lg focus:ring-1 focus:ring-orange-500/50 focus:border-orange-500/50 outline-none transition-all"
+                    className="w-full p-3 text-xs border border-slate-200 dark:border-slate-800 bg-black/50 text-slate-800 dark:text-slate-200 rounded-lg focus:ring-1 focus:ring-orange-500/50 focus:border-orange-500/50 outline-none transition-all"
                   >
                     <option value="editor">Editor</option>
                     <option value="viewer">Viewer</option>
@@ -431,7 +431,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
             {activeTab === 'members' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                  <h3 className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                     Team Members ({totalMembers})
                   </h3>
                   <div className="flex items-center gap-1">
@@ -451,7 +451,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
                     return 0;
                   })
                   .map(c => (
-                    <div key={c.id} className="p-4 bg-[#111] border border-gray-800/60 rounded-xl flex items-center gap-4 hover:border-gray-700/60 transition-all group">
+                    <div key={c.id} className="p-4 bg-[#111] border border-slate-200 dark:border-slate-800/60 rounded-xl flex items-center gap-4 hover:border-slate-300 dark:border-slate-700/60 transition-all group">
                       {/* Avatar */}
                       <div className="relative">
                         <div
@@ -469,7 +469,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
                       {/* Info */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-gray-200 truncate">{c.name}</span>
+                          <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">{c.name}</span>
                           {c.id === authUser?.id && (
                             <span className="text-[9px] font-bold text-gray-600 uppercase tracking-wider">(you)</span>
                           )}
@@ -477,7 +477,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
                         <div className="flex items-center gap-2 mt-0.5">
                           {c.email && <p className="text-[11px] text-gray-500 truncate">{c.email}</p>}
                           {c.cursor && (
-                            <span className="text-[9px] text-gray-600 bg-gray-800/60 px-1.5 py-0.5 rounded">
+                            <span className="text-[9px] text-gray-600 bg-white dark:bg-slate-800/60 px-1.5 py-0.5 rounded">
                               {c.cursor.file}:{c.cursor.line}
                             </span>
                           )}
@@ -487,8 +487,8 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
                       {/* Role badge */}
                       <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shrink-0 ${
                         c.role === 'owner' ? 'text-amber-400 bg-amber-400/10 border border-amber-400/20' :
-                        c.role === 'editor' ? 'text-cyan-400 bg-cyan-400/10 border border-cyan-400/20' :
-                        'text-gray-400 bg-gray-400/10 border border-gray-400/20'
+                        c.role === 'editor' ? 'text-indigo-600 dark:text-indigo-400 bg-cyan-400/10 border border-cyan-400/20' :
+                        'text-slate-500 dark:text-slate-400 bg-gray-400/10 border border-gray-400/20'
                       }`}>
                         {c.role}
                       </span>
@@ -519,13 +519,13 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
             {/* Pending Tab */}
             {activeTab === 'pending' && (
               <div className="space-y-3">
-                <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+                <h3 className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                   Pending Invitations ({pendingInvites.length})
                 </h3>
 
                 {pendingInvites.length === 0 ? (
                   <div className="py-12 text-center">
-                    <div className="w-12 h-12 rounded-xl bg-gray-800/40 flex items-center justify-center mx-auto mb-3">
+                    <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800/40 flex items-center justify-center mx-auto mb-3">
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                       </svg>
@@ -534,7 +534,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
                   </div>
                 ) : (
                   pendingInvites.map(inv => (
-                    <div key={inv.id} className="p-4 bg-[#111] border border-gray-800/60 rounded-xl flex items-center justify-between hover:border-gray-700/60 transition-all">
+                    <div key={inv.id} className="p-4 bg-[#111] border border-slate-200 dark:border-slate-800/60 rounded-xl flex items-center justify-between hover:border-slate-300 dark:border-slate-700/60 transition-all">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center">
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -542,7 +542,7 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
                           </svg>
                         </div>
                         <div>
-                          <p className="text-xs font-semibold text-gray-300">{inv.email}</p>
+                          <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">{inv.email}</p>
                           <p className="text-[10px] text-gray-600">Invited as <span className="text-orange-400/80">{inv.role}</span></p>
                         </div>
                       </div>
@@ -568,41 +568,41 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
             {activeTab === 'settings' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-3">Real-Time Sync</h3>
-                  <div className="p-4 bg-[#111] border border-gray-800/60 rounded-xl space-y-3">
+                  <h3 className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Real-Time Sync</h3>
+                  <div className="p-4 bg-[#111] border border-slate-200 dark:border-slate-800/60 rounded-xl space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                          collaboration?.isConnected ? 'bg-emerald-500/10 border border-emerald-500/20' : 'bg-gray-800/40 border border-gray-700/30'
+                          collaboration?.isConnected ? 'bg-emerald-500/10 border border-emerald-500/20' : 'bg-white dark:bg-slate-800/40 border border-slate-300 dark:border-slate-700/30'
                         }`}>
                           <span className={`w-2.5 h-2.5 rounded-full ${collaboration?.isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-gray-600'}`} />
                         </div>
                         <div>
-                          <p className="text-xs font-semibold text-gray-300">WebSocket Connection</p>
+                          <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">WebSocket Connection</p>
                           <p className="text-[10px] text-gray-600">{collaboration?.isConnected ? 'Connected to real-time sync server' : 'Not connected — changes won\'t sync live'}</p>
                         </div>
                       </div>
                       <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
-                        collaboration?.isConnected ? 'text-emerald-400 bg-emerald-400/10' : 'text-gray-500 bg-gray-800/40'
+                        collaboration?.isConnected ? 'text-emerald-400 bg-emerald-400/10' : 'text-gray-500 bg-white dark:bg-slate-800/40'
                       }`}>
                         {collaboration?.isConnected ? 'Active' : 'Inactive'}
                       </span>
                     </div>
 
-                    <div className="border-t border-gray-800/40 pt-3">
+                    <div className="border-t border-slate-200 dark:border-slate-800/40 pt-3">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-xs font-semibold text-gray-300">CRDT Engine</p>
+                          <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">CRDT Engine</p>
                           <p className="text-[10px] text-gray-600">Yjs-powered conflict-free replicated data types</p>
                         </div>
-                        <span className="text-[10px] font-mono text-gray-600 bg-gray-800/40 px-2 py-0.5 rounded">Yjs v13</span>
+                        <span className="text-[10px] font-mono text-gray-600 bg-white dark:bg-slate-800/40 px-2 py-0.5 rounded">Yjs v13</span>
                       </div>
                     </div>
 
-                    <div className="border-t border-gray-800/40 pt-3">
+                    <div className="border-t border-slate-200 dark:border-slate-800/40 pt-3">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-xs font-semibold text-gray-300">Cursor Tracking</p>
+                          <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Cursor Tracking</p>
                           <p className="text-[10px] text-gray-600">See where collaborators are editing in real time</p>
                         </div>
                         <span className="text-[10px] font-bold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded uppercase tracking-wider">Enabled</span>
@@ -612,11 +612,11 @@ const CollaborationPanel: React.FC<Props> = ({ onClose, projectSlug, onPreviewCo
                 </div>
 
                 <div>
-                  <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-3">Project Info</h3>
-                  <div className="p-4 bg-[#111] border border-gray-800/60 rounded-xl">
+                  <h3 className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Project Info</h3>
+                  <div className="p-4 bg-[#111] border border-slate-200 dark:border-slate-800/60 rounded-xl">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-xs font-semibold text-gray-300">Project Slug</p>
+                        <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Project Slug</p>
                         <p className="text-[11px] text-gray-500 font-mono mt-0.5">{projectSlug}</p>
                       </div>
                     </div>

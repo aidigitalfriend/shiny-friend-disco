@@ -240,12 +240,12 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
   return (
     <div className="h-full flex flex-col bg-[#111]/95">
       {/* Header */}
-      <div className="px-6 py-4 flex items-center justify-between border-b border-gray-800/50">
+      <div className="px-6 py-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800/50">
         <h3 className="text-xs font-bold text-violet-400/80 uppercase tracking-widest">
           Deploy Credentials
         </h3>
         {onClose && (
-          <button onClick={onClose} className="text-gray-600 hover:text-cyan-400 transition-colors" title="Close">
+          <button onClick={onClose} className="text-gray-600 hover:text-indigo-600 dark:text-indigo-400 transition-colors" title="Close">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -269,7 +269,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
       <div className="flex-1 overflow-y-auto custom-scrollbar px-4 py-4 space-y-3">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="w-6 h-6 border-2 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-indigo-500/30 border-t-cyan-400 rounded-full animate-spin" />
           </div>
         ) : (
           PROVIDERS.map((provider) => {
@@ -283,7 +283,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
                     ? 'bg-emerald-500/5 border-emerald-500/20'
                     : cred && !cred.isValid
                       ? 'bg-red-500/5 border-red-500/20'
-                      : 'bg-black/30 border-gray-800 hover:border-gray-700'
+                      : 'bg-black/30 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:border-slate-700'
                   }`}
               >
                 {/* Provider header */}
@@ -293,7 +293,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
                       {provider.icon}
                     </span>
                     <div>
-                      <p className="text-xs font-bold text-gray-200">{provider.name}</p>
+                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{provider.name}</p>
                       {cred?.username && (
                         <p className="text-[10px] text-gray-500">{cred.username}</p>
                       )}
@@ -317,7 +317,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
                     <button
                       onClick={() => handleValidate(provider.id)}
                       disabled={validating === provider.id}
-                      className="flex-1 py-1.5 text-[10px] font-bold bg-black/40 text-gray-400 hover:text-cyan-400 hover:bg-cyan-500/10 border border-gray-700 hover:border-cyan-500/30 rounded-lg transition-all uppercase tracking-wider disabled:opacity-50"
+                      className="flex-1 py-1.5 text-[10px] font-bold bg-black/40 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 border border-slate-300 dark:border-slate-700 hover:border-indigo-500/30 rounded-lg transition-all uppercase tracking-wider disabled:opacity-50"
                     >
                       {validating === provider.id ? 'Validating...' : 'Validate'}
                     </button>
@@ -327,13 +327,13 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
                         setTokenInput('');
                         setExtrasInput('');
                       }}
-                      className="flex-1 py-1.5 text-[10px] font-bold bg-black/40 text-gray-400 hover:text-yellow-400 hover:bg-yellow-500/10 border border-gray-700 hover:border-yellow-500/30 rounded-lg transition-all uppercase tracking-wider"
+                      className="flex-1 py-1.5 text-[10px] font-bold bg-black/40 text-slate-500 dark:text-slate-400 hover:text-yellow-400 hover:bg-yellow-500/10 border border-slate-300 dark:border-slate-700 hover:border-yellow-500/30 rounded-lg transition-all uppercase tracking-wider"
                     >
                       Update
                     </button>
                     <button
                       onClick={() => handleDisconnect(provider.id)}
-                      className="flex-1 py-1.5 text-[10px] font-bold bg-black/40 text-gray-400 hover:text-red-400 hover:bg-red-500/10 border border-gray-700 hover:border-red-500/30 rounded-lg transition-all uppercase tracking-wider"
+                      className="flex-1 py-1.5 text-[10px] font-bold bg-black/40 text-slate-500 dark:text-slate-400 hover:text-red-400 hover:bg-red-500/10 border border-slate-300 dark:border-slate-700 hover:border-red-500/30 rounded-lg transition-all uppercase tracking-wider"
                     >
                       Remove
                     </button>
@@ -368,13 +368,13 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
                             value={tokenInput}
                             onChange={(e) => setTokenInput(e.target.value)}
                             placeholder="Paste your token here..."
-                            className="w-full px-3 py-2 text-xs bg-black/50 border border-gray-700 rounded-lg text-gray-300 placeholder-gray-600 focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 outline-none transition-all"
+                            className="w-full px-3 py-2 text-xs bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-indigo-500/50 focus:ring-1 focus:ring-cyan-500/20 outline-none transition-all"
                           />
                           <a
                             href={provider.tokenHelpUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-block mt-1 text-[9px] text-cyan-500 hover:text-cyan-400 transition-colors"
+                            className="inline-block mt-1 text-[9px] text-cyan-500 hover:text-indigo-600 dark:text-indigo-400 transition-colors"
                           >
                             Get token →
                           </a>
@@ -390,7 +390,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
                               value={extrasInput}
                               onChange={(e) => setExtrasInput(e.target.value)}
                               placeholder={provider.extrasPlaceholder}
-                              className="w-full px-3 py-2 text-xs bg-black/50 border border-gray-700 rounded-lg text-gray-300 placeholder-gray-600 focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 outline-none transition-all"
+                              className="w-full px-3 py-2 text-xs bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-indigo-500/50 focus:ring-1 focus:ring-cyan-500/20 outline-none transition-all"
                             />
                           </div>
                         )}
@@ -410,7 +410,7 @@ const CredentialsPanel: React.FC<CredentialsPanelProps> = ({ onClose, onPreviewC
                               setExtrasInput('');
                               setError(null);
                             }}
-                            className="px-4 py-2 text-[10px] font-bold text-gray-500 hover:text-gray-300 bg-black/40 border border-gray-700 rounded-lg transition-all uppercase tracking-wider"
+                            className="px-4 py-2 text-[10px] font-bold text-gray-500 hover:text-slate-700 dark:text-slate-300 bg-black/40 border border-slate-300 dark:border-slate-700 rounded-lg transition-all uppercase tracking-wider"
                           >
                             Cancel
                           </button>

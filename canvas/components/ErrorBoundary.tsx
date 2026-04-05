@@ -50,13 +50,13 @@ class ErrorBoundary extends Component<Props, State> {
               </div>
             </div>
 
-            <div className="bg-black/50 border border-gray-800 rounded-lg p-4 mb-6">
+            <div className="bg-black/50 border border-slate-200 dark:border-slate-800 rounded-lg p-4 mb-6">
               <p className="text-sm text-red-400 font-mono break-all">
                 {this.state.error?.message || 'Unknown error'}
               </p>
               {this.state.error?.stack && (
                 <details className="mt-3">
-                  <summary className="text-[10px] text-gray-500 cursor-pointer hover:text-gray-400 uppercase tracking-widest">
+                  <summary className="text-[10px] text-gray-500 cursor-pointer hover:text-slate-500 dark:text-slate-400 uppercase tracking-widest">
                     Stack Trace
                   </summary>
                   <pre className="mt-2 text-[10px] text-gray-600 font-mono overflow-auto max-h-40 whitespace-pre-wrap">
@@ -75,7 +75,7 @@ class ErrorBoundary extends Component<Props, State> {
               </button>
               <button
                 onClick={this.handleDismiss}
-                className="flex-1 py-3 bg-gray-800 text-gray-400 text-sm font-bold rounded-lg hover:bg-gray-700 hover:text-white transition-all uppercase tracking-wider"
+                className="flex-1 py-3 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-sm font-bold rounded-lg hover:bg-slate-200 dark:bg-slate-700 hover:text-white transition-all uppercase tracking-wider"
               >
                 Try Again
               </button>

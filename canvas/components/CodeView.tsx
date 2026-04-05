@@ -168,7 +168,7 @@ const CodeView: React.FC<CodeViewProps> = ({ code, files, activeFile, fileList =
 
   if (!code && fileList.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-black/40 border-2 border-dashed border-gray-800 rounded-lg m-4">
+      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-black/40 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-lg m-4">
         <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mb-4 opacity-20 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
         </svg>
@@ -181,7 +181,7 @@ const CodeView: React.FC<CodeViewProps> = ({ code, files, activeFile, fileList =
     <div className="relative h-full w-full bg-[#0d0d0d] flex flex-col">
       {/* File tabs */}
       {fileList.length > 1 && (
-        <div className="flex items-center gap-0.5 px-2 py-1 bg-black/80 border-b border-gray-800 overflow-x-auto shrink-0" style={{ scrollbarWidth: 'none' }}>
+        <div className="flex items-center gap-0.5 px-2 py-1 bg-black/80 border-b border-slate-200 dark:border-slate-800 overflow-x-auto shrink-0" style={{ scrollbarWidth: 'none' }}>
           {fileList.map((file) => {
             const ext = file.split('.').pop()?.toLowerCase() || '';
             const dotColor = EXT_COLORS[ext] || 'bg-gray-500';
@@ -191,7 +191,7 @@ const CodeView: React.FC<CodeViewProps> = ({ code, files, activeFile, fileList =
                 key={file}
                 onClick={() => onFileSelect?.(file)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono rounded-t whitespace-nowrap transition-all ${
-                  isActive ? 'bg-[#1e1e2e] text-cyan-400 border-t border-x border-cyan-500/30' : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'
+                  isActive ? 'bg-[#1e1e2e] text-indigo-600 dark:text-indigo-400 border-t border-x border-indigo-500/30' : 'text-gray-500 hover:text-slate-700 dark:text-slate-300 hover:bg-white/5'
                 }`}
               >
                 <span className={`w-2 h-2 rounded-full ${dotColor}`} />

@@ -227,7 +227,7 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
   // Render idle state
   if (status === 'idle') {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-black/40 border-2 border-dashed border-gray-800 rounded-lg m-4">
+      <div className="flex flex-col items-center justify-center h-full text-gray-500 bg-black/40 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-lg m-4">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className="h-16 w-16 mb-4 opacity-30 text-purple-500"
@@ -269,10 +269,10 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
         <div className="animate-spin rounded-full h-12 w-12 border-2 border-purple-500 border-t-transparent mb-4"></div>
         <p className="text-sm font-bold text-purple-400 uppercase tracking-widest">{messages[status]}</p>
         <div className="mt-6 max-w-md w-full px-8">
-          <div className="bg-black/40 rounded border border-gray-800 p-3 max-h-40 overflow-y-auto font-mono text-[10px]">
+          <div className="bg-black/40 rounded border border-slate-200 dark:border-slate-800 p-3 max-h-40 overflow-y-auto font-mono text-[10px]">
             {consoleOutput.slice(-10).map((line, i) => (
               <div key={i} className={`${line.type === 'error' ? 'text-red-400' :
-                line.type === 'info' ? 'text-blue-400' : 'text-gray-400'
+                line.type === 'info' ? 'text-blue-400' : 'text-slate-500 dark:text-slate-400'
                 }`}>
                 {line.text}
               </div>
@@ -299,7 +299,7 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
           </button>
           <button
             onClick={() => setStatus('idle')}
-            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded font-medium transition-all text-sm"
+            className="px-4 py-2 bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded font-medium transition-all text-sm"
           >
             Cancel
           </button>
@@ -312,7 +312,7 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
   return (
     <div className="w-full h-full bg-[#0a0a0a] flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-gray-800 flex-shrink-0">
+      <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="flex gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
@@ -338,14 +338,14 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={refreshPreview}
-            className="px-2 py-1 text-[10px] rounded bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white transition-all"
+            className="px-2 py-1 text-[10px] rounded bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-white transition-all"
             title="Refresh Preview"
           >
             🔄
           </button>
           <button
             onClick={() => setShowConsole(!showConsole)}
-            className={`px-2 py-1 text-[10px] rounded transition-all ${showConsole ? 'bg-cyan-500 text-white' : 'bg-gray-800 hover:bg-gray-700 text-gray-400'
+            className={`px-2 py-1 text-[10px] rounded transition-all ${showConsole ? 'bg-cyan-500 text-white' : 'bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
               }`}
           >
             📋 Console
@@ -403,12 +403,12 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
 
         {/* Console Panel */}
         {showConsole && (
-          <div className="w-1/3 h-full bg-black border-l border-gray-800 flex flex-col">
-            <div className="px-3 py-2 border-b border-gray-800 flex items-center justify-between">
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider">Console Output</span>
+          <div className="w-1/3 h-full bg-black border-l border-slate-200 dark:border-slate-800 flex flex-col">
+            <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider">Console Output</span>
               <button
                 onClick={() => setConsoleOutput([])}
-                className="text-[10px] text-gray-500 hover:text-gray-300"
+                className="text-[10px] text-gray-500 hover:text-slate-700 dark:text-slate-300"
               >
                 Clear
               </button>
@@ -420,7 +420,7 @@ const CloudPreview: React.FC<CloudPreviewProps> = ({
                   className={`${line.type === 'error' ? 'text-red-400' :
                     line.type === 'warn' ? 'text-yellow-400' :
                       line.type === 'info' ? 'text-blue-400' :
-                        'text-gray-400'
+                        'text-slate-500 dark:text-slate-400'
                     }`}
                 >
                   <span className="text-gray-600 mr-2">{new Date(line.timestamp).toLocaleTimeString()}</span>

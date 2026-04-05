@@ -23,7 +23,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       <div className="max-w-2xl w-full flex flex-col items-center relative z-10">
         {/* Large ASCII Art Title */}
-        <pre className="text-cyan-400 text-[14px] sm:text-[18px] md:text-[22px] leading-tight text-center font-mono mb-6 select-none" style={{ textShadow: '0 0 15px rgba(34,211,238,0.6), 0 0 40px rgba(34,211,238,0.2)' }}>
+        <pre className="text-indigo-600 dark:text-indigo-400 text-[14px] sm:text-[18px] md:text-[22px] leading-tight text-center font-mono mb-6 select-none" style={{ textShadow: '0 0 15px rgba(34,211,238,0.6), 0 0 40px rgba(34,211,238,0.2)' }}>
           {`█▀▄▀█ ██     ▄   █    ██       ██   ▄█ 
 █ █ █ █ █     █  █    █ █      █ █  ██ 
 █ ▄ █ █▄▄█ █   █ █    █▄▄█     █▄▄█ ██ 
@@ -35,7 +35,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
         {/* Main Title — Large */}
         <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold text-center tracking-tight leading-none">
-          <span className="text-cyan-400" style={{ textShadow: '0 0 30px rgba(34,211,238,0.5), 0 0 60px rgba(34,211,238,0.2)' }}>One Last</span>
+          <span className="text-indigo-600 dark:text-indigo-400" style={{ textShadow: '0 0 30px rgba(34,211,238,0.5), 0 0 60px rgba(34,211,238,0.2)' }}>One Last</span>
           <span className="text-emerald-400 ml-3" style={{ textShadow: '0 0 30px rgba(16,185,129,0.5), 0 0 60px rgba(16,185,129,0.2)' }}>AI</span>
         </h1>
 
@@ -47,17 +47,17 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         <div className="mt-8 relative">
           <button
             onClick={onActivate}
-            className="relative group bg-black/40 overflow-hidden border border-cyan-500/50 px-10 sm:px-14 py-4 sm:py-5 rounded-sm transition-all hover:border-cyan-400 hover:shadow-[0_0_40px_rgba(34,211,238,0.25)] active:scale-95"
+            className="relative group bg-black/40 overflow-hidden border border-indigo-500/50 px-10 sm:px-14 py-4 sm:py-5 rounded-sm transition-all hover:border-cyan-400 hover:shadow-[0_0_40px_rgba(34,211,238,0.25)] active:scale-95"
           >
             <div className="absolute inset-0 bg-cyan-500/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-            <span className="relative text-cyan-400 font-bold tracking-[0.4em] group-hover:text-white transition-colors text-sm sm:text-base flex items-center gap-3">
+            <span className="relative text-indigo-600 dark:text-indigo-400 font-bold tracking-[0.4em] group-hover:text-white transition-colors text-sm sm:text-base flex items-center gap-3">
               🚀 OPEN STUDIO
             </span>
           </button>
-          <div className="absolute -top-1.5 -left-1.5 w-3 h-3 border-t-2 border-l-2 border-cyan-500/30"></div>
-          <div className="absolute -top-1.5 -right-1.5 w-3 h-3 border-t-2 border-r-2 border-cyan-500/30"></div>
-          <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 border-b-2 border-l-2 border-cyan-500/30"></div>
-          <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 border-b-2 border-r-2 border-cyan-500/30"></div>
+          <div className="absolute -top-1.5 -left-1.5 w-3 h-3 border-t-2 border-l-2 border-indigo-500/30"></div>
+          <div className="absolute -top-1.5 -right-1.5 w-3 h-3 border-t-2 border-r-2 border-indigo-500/30"></div>
+          <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 border-b-2 border-l-2 border-indigo-500/30"></div>
+          <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 border-b-2 border-r-2 border-indigo-500/30"></div>
         </div>
 
         {/* Navigation Buttons — 4 in a row */}
@@ -66,7 +66,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
             { label: 'AI CHAT', icon: '💬', href: 'https://demo.onelastai.co', color: 'border-emerald-500/40 text-emerald-400 hover:border-emerald-400 hover:shadow-[0_0_20px_rgba(16,185,129,0.2)]' },
             { label: 'CANVAS', icon: '⚡', href: 'https://studio.onelastai.co', color: 'border-violet-500/40 text-violet-400 hover:border-violet-400 hover:shadow-[0_0_20px_rgba(139,92,246,0.2)]' },
             { label: 'DASHBOARD', icon: '📊', href: 'https://onelastai.co/dashboard/canvas-app', color: 'border-orange-500/40 text-orange-400 hover:border-orange-400 hover:shadow-[0_0_20px_rgba(249,115,22,0.2)]' },
-            { label: 'HOME', icon: '🏠', href: 'https://onelastai.co', color: 'border-gray-500/40 text-gray-400 hover:border-gray-400 hover:shadow-[0_0_20px_rgba(161,161,170,0.15)]' },
+            { label: 'HOME', icon: '🏠', href: 'https://onelastai.co', color: 'border-gray-500/40 text-slate-500 dark:text-slate-400 hover:border-gray-400 hover:shadow-[0_0_20px_rgba(161,161,170,0.15)]' },
           ].map((nav) => (
             <a
               key={nav.label}

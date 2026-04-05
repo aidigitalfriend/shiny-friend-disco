@@ -421,7 +421,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
   return (
     <div className="h-full flex flex-col bg-[#111]/95">
       {/* Header */}
-      <div className="px-6 py-4 flex items-center justify-between border-b border-gray-800/50">
+      <div className="px-6 py-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800/50">
         <div>
           <h3 className="text-xs font-bold text-pink-400/80 uppercase tracking-widest">
             AI Media Studio
@@ -433,7 +433,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className={`text-gray-500 hover:text-cyan-400 transition-colors ${showSettings ? 'text-cyan-400' : ''}`}
+            className={`text-gray-500 hover:text-indigo-600 dark:text-indigo-400 transition-colors ${showSettings ? 'text-indigo-600 dark:text-indigo-400' : ''}`}
             title="Settings"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -442,7 +442,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
             </svg>
           </button>
           {onClose && (
-            <button onClick={onClose} className="text-gray-600 hover:text-cyan-400 transition-colors" title="Close">
+            <button onClick={onClose} className="text-gray-600 hover:text-indigo-600 dark:text-indigo-400 transition-colors" title="Close">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -453,7 +453,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
 
       {/* Settings Panel (collapsible) */}
       {showSettings && (
-        <div className="px-4 py-3 border-b border-gray-800/30 space-y-3 bg-black/30">
+        <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800/30 space-y-3 bg-black/30">
           {/* Provider */}
           <div>
             <label className="block text-[9px] text-gray-500 uppercase tracking-wider mb-1.5">Provider</label>
@@ -470,8 +470,8 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
                   className={`flex-1 px-2 py-1.5 text-[10px] rounded-lg border transition-all ${provider === p.id
                     ? 'border-pink-500/50 bg-pink-500/10 text-pink-400'
                     : p.available
-                      ? 'border-gray-800 bg-black/30 text-gray-500 hover:border-gray-600'
-                      : 'border-gray-800/30 bg-black/10 text-gray-700 cursor-not-allowed'
+                      ? 'border-slate-200 dark:border-slate-800 bg-black/30 text-gray-500 hover:border-gray-600'
+                      : 'border-slate-200 dark:border-slate-800/30 bg-black/10 text-gray-700 cursor-not-allowed'
                     }`}
                 >
                   {p.name}
@@ -497,8 +497,8 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
                       else setModel('gen4');
                     }}
                     className={`flex-1 px-2 py-1.5 text-[10px] rounded-lg border transition-all ${mode === m.id
-                      ? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-400'
-                      : 'border-gray-800 bg-black/30 text-gray-500 hover:border-gray-600'
+                      ? 'border-indigo-500/50 bg-cyan-500/10 text-indigo-600 dark:text-indigo-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-black/30 text-gray-500 hover:border-gray-600'
                       }`}
                   >
                     <span className="block">{m.icon}</span>
@@ -520,7 +520,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
                     onClick={() => setModel(m.id)}
                     className={`flex-1 px-2 py-1.5 text-[10px] rounded-lg border transition-all ${model === m.id
                       ? 'border-purple-500/50 bg-purple-500/10 text-purple-400'
-                      : 'border-gray-800 bg-black/30 text-gray-500 hover:border-gray-600'
+                      : 'border-slate-200 dark:border-slate-800 bg-black/30 text-gray-500 hover:border-gray-600'
                       }`}
                   >
                     <span className="block font-bold">{m.name}</span>
@@ -539,7 +539,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
                 <select
                   value={ratio}
                   onChange={e => setRatio(e.target.value)}
-                  className="w-full px-2 py-1.5 text-[10px] bg-black/50 border border-gray-700 rounded-lg text-gray-300 outline-none"
+                  className="w-full px-2 py-1.5 text-[10px] bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 outline-none"
                 >
                   <option value="1280:720">16:9 Landscape</option>
                   <option value="720:1280">9:16 Portrait</option>
@@ -552,7 +552,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
                   <select
                     value={duration}
                     onChange={e => setDuration(Number(e.target.value))}
-                    className="w-full px-2 py-1.5 text-[10px] bg-black/50 border border-gray-700 rounded-lg text-gray-300 outline-none"
+                    className="w-full px-2 py-1.5 text-[10px] bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 outline-none"
                   >
                     <option value={5}>5 seconds</option>
                     <option value={10}>10 seconds</option>
@@ -571,7 +571,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
                 value={imageUrl}
                 onChange={e => setImageUrl(e.target.value)}
                 placeholder="https://example.com/image.jpg"
-                className="w-full px-3 py-2 text-[10px] bg-black/50 border border-gray-700 rounded-lg text-gray-300 placeholder-gray-600 focus:border-pink-500/50 outline-none"
+                className="w-full px-3 py-2 text-[10px] bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-pink-500/50 outline-none"
               />
             </div>
           )}
@@ -579,7 +579,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
       )}
 
       {/* Prompt Input */}
-      <div className="px-4 py-4 border-b border-gray-800/30">
+      <div className="px-4 py-4 border-b border-slate-200 dark:border-slate-800/30">
         <div className="relative">
           <textarea
             ref={textareaRef}
@@ -600,7 +600,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
             }
             rows={3}
             maxLength={2000}
-            className="w-full px-4 py-3 text-xs bg-black/50 border border-gray-700 rounded-lg text-gray-300 placeholder-gray-600 focus:border-pink-500/50 focus:ring-1 focus:ring-pink-500/20 outline-none transition-all resize-none"
+            className="w-full px-4 py-3 text-xs bg-black/50 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-pink-500/50 focus:ring-1 focus:ring-pink-500/20 outline-none transition-all resize-none"
           />
           <button
             onClick={handleGenerate}
@@ -640,7 +640,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
             <button
               key={suggestion}
               onClick={() => setPrompt(suggestion)}
-              className="px-2 py-1 text-[9px] bg-black/30 border border-gray-800 rounded text-gray-500 hover:text-pink-400 hover:border-pink-500/30 transition-all"
+              className="px-2 py-1 text-[9px] bg-black/30 border border-slate-200 dark:border-slate-800 rounded text-gray-500 hover:text-pink-400 hover:border-pink-500/30 transition-all"
             >
               {suggestion.slice(0, 30)}...
             </button>
@@ -679,7 +679,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
               ? 'border-emerald-500/20 bg-emerald-500/5'
               : video.status === 'failed'
                 ? 'border-red-500/20 bg-red-500/5'
-                : 'border-gray-800 bg-black/30'
+                : 'border-slate-200 dark:border-slate-800 bg-black/30'
               }`}
           >
             {/* Completed: Video player or Image */}
@@ -734,14 +734,14 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
             )}
 
             {/* Info bar */}
-            <div className="px-3 py-2 border-t border-gray-800/30">
-              <p className="text-[10px] text-gray-400 truncate">{video.prompt}</p>
+            <div className="px-3 py-2 border-t border-slate-200 dark:border-slate-800/30">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{video.prompt}</p>
               <div className="flex items-center justify-between mt-1.5">
                 <div className="flex items-center gap-2">
                   <span className="text-[9px] text-gray-600">
                     {new Date(video.createdAt).toLocaleTimeString()}
                   </span>
-                  <span className="text-[8px] px-1.5 py-0.5 bg-gray-800/50 rounded text-gray-600">
+                  <span className="text-[8px] px-1.5 py-0.5 bg-white dark:bg-slate-800/50 rounded text-gray-600">
                     {video.provider === 'runwayml' ? 'RunwayML' : 'fal.ai'}
                     {video.model ? ` · ${video.model}` : ''}
                   </span>
@@ -754,7 +754,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
                         video.prompt.slice(0, 20).replace(/\s+/g, '-'),
                         video.mode === 'text-to-image'
                       )}
-                      className="px-2 py-0.5 text-[9px] text-cyan-400 hover:bg-cyan-500/10 rounded transition-colors"
+                      className="px-2 py-0.5 text-[9px] text-indigo-600 dark:text-indigo-400 hover:bg-cyan-500/10 rounded transition-colors"
                     >
                       ⬇ Download
                     </button>
@@ -773,7 +773,7 @@ const VideoPanel: React.FC<VideoPanelProps> = ({ onClose, onPreviewContent }) =>
       </div>
 
       {/* Info footer */}
-      <div className="px-4 py-3 border-t border-gray-800/30">
+      <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800/30">
         <p className="text-[9px] text-gray-600 text-center">
           {provider === 'runwayml'
             ? 'Powered by RunwayML · 8 credits per generation · Results may take 30-120s'

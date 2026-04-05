@@ -48,10 +48,10 @@ const PlanLockOverlay: React.FC<PlanLockOverlayProps> = ({
     <div className="h-full flex flex-col items-center justify-center px-6 py-8 text-center bg-[#111]/98 backdrop-blur-xl">
       {/* Lock Icon */}
       <div className="relative mb-6">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-cyan-500/30 flex items-center justify-center shadow-lg shadow-cyan-500/10">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-indigo-500/30 flex items-center justify-center shadow-lg shadow-cyan-500/10">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="h-8 w-8 text-cyan-400"
+            className="h-8 w-8 text-indigo-600 dark:text-indigo-400"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -75,7 +75,7 @@ const PlanLockOverlay: React.FC<PlanLockOverlayProps> = ({
       <h3 className="text-lg font-bold text-white mb-2">
         Unlock All Features
       </h3>
-      <p className="text-sm text-gray-400 mb-6 leading-relaxed max-w-[240px]">
+      <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed max-w-[240px]">
         Get full access to AI assistant, deploy, tools, database, and all premium panels.
       </p>
 
@@ -96,7 +96,7 @@ const PlanLockOverlay: React.FC<PlanLockOverlayProps> = ({
               className={`w-full py-2.5 px-4 rounded-xl font-semibold text-sm transition-all flex items-center justify-between ${
                 p.popular
                   ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/25 hover:from-cyan-400 hover:to-blue-400'
-                  : 'bg-white/5 text-gray-300 border border-gray-700 hover:border-cyan-500/40 hover:bg-cyan-500/10'
+                  : 'bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:border-indigo-500/40 hover:bg-cyan-500/10'
               } ${loading === p.id ? 'opacity-60' : ''}`}
             >
               <span className="flex items-center gap-2">
@@ -109,7 +109,7 @@ const PlanLockOverlay: React.FC<PlanLockOverlayProps> = ({
               </span>
               <span className="flex items-center gap-1.5">
                 <span>{p.price}</span>
-                <span className="text-[10px] text-gray-400">{p.period}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">{p.period}</span>
               </span>
             </button>
           ))}
@@ -130,8 +130,8 @@ const PlanLockOverlay: React.FC<PlanLockOverlayProps> = ({
             'Real-time collaboration',
             'Project workspace & tools',
           ].map((feature) => (
-            <div key={feature} className="flex items-center gap-2 text-xs text-gray-400">
-              <svg className="h-3.5 w-3.5 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div key={feature} className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <svg className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
               {feature}

@@ -121,7 +121,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#111]/95">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-gray-800/50 flex items-center justify-between shrink-0">
+      <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between shrink-0">
         <div>
           <h3 className="text-xs font-bold text-teal-400/80 uppercase tracking-widest">Project Manager</h3>
           <p className="text-[10px] text-gray-600 mt-0.5">Click a project to preview</p>
@@ -162,7 +162,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
               value={newName}
               onChange={e => setNewName(e.target.value)}
               placeholder="Project name"
-              className="w-full bg-black/50 border border-gray-700 text-gray-300 text-xs rounded-lg px-3 py-2 focus:border-teal-500/50 focus:outline-none"
+              className="w-full bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-teal-500/50 focus:outline-none"
               autoFocus
             />
             <input
@@ -170,7 +170,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
               value={newDesc}
               onChange={e => setNewDesc(e.target.value)}
               placeholder="Description (optional)"
-              className="w-full bg-black/50 border border-gray-700 text-gray-300 text-xs rounded-lg px-3 py-2 focus:border-teal-500/50 focus:outline-none"
+              className="w-full bg-black/50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs rounded-lg px-3 py-2 focus:border-teal-500/50 focus:outline-none"
             />
             <div className="flex gap-2">
               <button
@@ -191,7 +191,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
               >
                 Create
               </button>
-              <button onClick={() => { setCreating(false); setNewName(''); setNewDesc(''); }} className="px-3 py-1.5 bg-gray-800 text-gray-400 text-[10px] font-bold rounded uppercase tracking-wider">
+              <button onClick={() => { setCreating(false); setNewName(''); setNewDesc(''); }} className="px-3 py-1.5 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold rounded uppercase tracking-wider">
                 Cancel
               </button>
             </div>
@@ -218,13 +218,13 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({ onClose, onPreviewContent }
               className={`w-full text-left p-3 rounded-lg border transition-all ${
                 selectedId === p.id
                   ? 'bg-teal-500/10 border-teal-500/40'
-                  : 'bg-black/30 border-gray-800 hover:border-gray-600'
+                  : 'bg-black/30 border-slate-200 dark:border-slate-800 hover:border-gray-600'
               }`}
             >
               <div className="flex items-start gap-2">
                 <span className="text-base mt-0.5">📁</span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-gray-200 truncate">{p.name}</p>
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{p.name}</p>
                   <p className="text-[10px] text-gray-600 mt-0.5 truncate">{p.description || p.language || 'No description'}</p>
                   {p.deployedUrl && (
                     <p className="text-[10px] text-teal-400/70 mt-0.5 truncate">🌐 {p.deployedUrl}</p>

@@ -121,7 +121,7 @@ ${currentLogs.length === 0
       </div>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-6 space-y-4">
-        <div className="p-4 bg-black/30 border border-gray-800 rounded-lg">
+        <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
           <div className="flex justify-between items-center mb-2">
             <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Status</p>
             <span className={`text-[10px] font-bold uppercase tracking-wider ${
@@ -131,7 +131,7 @@ ${currentLogs.length === 0
               'text-gray-600'
             }`}>{status}</span>
           </div>
-          <div className="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-white dark:bg-slate-800 rounded-full overflow-hidden">
             <div
               className={`h-full transition-all duration-300 rounded-full ${
                 status === 'success' ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.4)]' :
@@ -155,14 +155,14 @@ ${currentLogs.length === 0
             </button>
             <button
               onClick={() => { setLogs([]); if (onPreviewContent) onPreviewContent({ type: 'empty' }); }}
-              className="py-2.5 bg-black/30 border border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-colors"
+              className="py-2.5 bg-black/30 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-white hover:border-gray-600 text-[10px] font-bold rounded-lg uppercase tracking-widest transition-colors"
             >
               Clear
             </button>
           </div>
         )}
 
-        <div className="p-4 bg-black/30 border border-gray-800 rounded-lg">
+        <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
           <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-3">Options</p>
           <div className="space-y-2.5">
             {[
@@ -171,8 +171,8 @@ ${currentLogs.length === 0
               { label: 'Analyze Bundle', checked: analyzeBundle, toggle: () => setAnalyzeBundle(v => !v) },
             ].map(opt => (
               <label key={opt.label} className="flex items-center justify-between cursor-pointer group">
-                <span className="text-xs text-gray-400 group-hover:text-gray-200 transition-colors">{opt.label}</span>
-                <div onClick={opt.toggle} className={`w-8 h-4 rounded-full transition-colors cursor-pointer flex items-center ${opt.checked ? 'bg-indigo-600' : 'bg-gray-700'}`}>
+                <span className="text-xs text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:text-slate-200 transition-colors">{opt.label}</span>
+                <div onClick={opt.toggle} className={`w-8 h-4 rounded-full transition-colors cursor-pointer flex items-center ${opt.checked ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-700'}`}>
                   <div className={`w-3 h-3 rounded-full bg-white transition-transform mx-0.5 ${opt.checked ? 'translate-x-4' : 'translate-x-0'}`} />
                 </div>
               </label>
@@ -180,7 +180,7 @@ ${currentLogs.length === 0
           </div>
         </div>
 
-        <div className="p-4 bg-black/30 border border-gray-800 rounded-lg">
+        <div className="p-4 bg-black/30 border border-slate-200 dark:border-slate-800 rounded-lg">
           <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Recent Logs</p>
           <div className="bg-black/50 rounded-lg p-3 min-h-[80px] max-h-[140px] overflow-auto font-mono">
             {logs.length === 0 ? (

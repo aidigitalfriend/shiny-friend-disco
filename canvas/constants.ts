@@ -142,15 +142,15 @@ python-dotenv==1.0.0` },
     <title>Flask API</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-900 text-white p-8">
-    <h1 class="text-3xl font-bold text-cyan-400">Flask API Dashboard</h1>
+<body class="bg-slate-100 dark:bg-slate-900 text-white p-8">
+    <h1 class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">Flask API Dashboard</h1>
     <div id="items" class="mt-8 grid grid-cols-3 gap-4"></div>
     <script>
         fetch('/api/items')
             .then(r => r.json())
             .then(items => {
                 document.getElementById('items').innerHTML = items.map(i => 
-                    \`<div class="bg-gray-800 p-4 rounded">\${i.name} - $\${i.price}</div>\`
+                    \`<div class="bg-white dark:bg-slate-800 p-4 rounded">\${i.name} - $\${i.price}</div>\`
                 ).join('');
             })
             .catch(() => {
@@ -248,11 +248,11 @@ function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-white">
       <Header title="My React App" />
       <main className="container mx-auto p-8">
         {loading ? (
-          <p className="text-center text-gray-400">Loading...</p>
+          <p className="text-center text-slate-500 dark:text-slate-400">Loading...</p>
         ) : (
           <ItemList items={items} />
         )}
@@ -297,13 +297,13 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ title }) => {
   return (
-    <header className="bg-gray-800 border-b border-gray-700">
+    <header className="bg-white dark:bg-slate-800 border-b border-slate-300 dark:border-slate-700">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-cyan-400">{title}</h1>
+        <h1 className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{title}</h1>
         <nav className="space-x-4">
-          <a href="#" className="hover:text-cyan-400 transition">Home</a>
-          <a href="#" className="hover:text-cyan-400 transition">About</a>
-          <a href="#" className="hover:text-cyan-400 transition">Contact</a>
+          <a href="#" className="hover:text-indigo-600 dark:text-indigo-400 transition">Home</a>
+          <a href="#" className="hover:text-indigo-600 dark:text-indigo-400 transition">About</a>
+          <a href="#" className="hover:text-indigo-600 dark:text-indigo-400 transition">Contact</a>
         </nav>
       </div>
     </header>
@@ -323,10 +323,10 @@ const ItemList: React.FC<ItemListProps> = ({ items }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {items.map(item => (
-        <div key={item.id} className="bg-gray-800 rounded-lg p-6 hover:bg-gray-750 transition">
+        <div key={item.id} className="bg-white dark:bg-slate-800 rounded-lg p-6 hover:bg-gray-750 transition">
           <h3 className="text-xl font-bold text-white mb-2">{item.name}</h3>
-          <p className="text-gray-400 mb-4">{item.description}</p>
-          <p className="text-2xl font-bold text-cyan-400">\${item.price}</p>
+          <p className="text-slate-500 dark:text-slate-400 mb-4">{item.description}</p>
+          <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">\${item.price}</p>
           <button className="mt-4 w-full bg-cyan-600 hover:bg-cyan-500 py-2 rounded font-bold transition">
             Add to Cart
           </button>
@@ -477,14 +477,14 @@ export default router;` }
     <link rel="stylesheet" href="css/styles.css">
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-900 text-white">
-    <nav class="fixed w-full bg-gray-900/90 backdrop-blur border-b border-gray-800 z-50">
+<body class="bg-slate-100 dark:bg-slate-900 text-white">
+    <nav class="fixed w-full bg-slate-100 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 z-50">
         <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 class="text-2xl font-bold text-cyan-400">Brand</h1>
+            <h1 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">Brand</h1>
             <div class="space-x-6">
-                <a href="#features" class="hover:text-cyan-400">Features</a>
-                <a href="#pricing" class="hover:text-cyan-400">Pricing</a>
-                <a href="#contact" class="hover:text-cyan-400">Contact</a>
+                <a href="#features" class="hover:text-indigo-600 dark:text-indigo-400">Features</a>
+                <a href="#pricing" class="hover:text-indigo-600 dark:text-indigo-400">Pricing</a>
+                <a href="#contact" class="hover:text-indigo-600 dark:text-indigo-400">Contact</a>
                 <button class="bg-cyan-500 hover:bg-cyan-600 px-4 py-2 rounded-lg">Get Started</button>
             </div>
         </div>
@@ -492,8 +492,8 @@ export default router;` }
     
     <section class="min-h-screen flex items-center justify-center pt-20">
         <div class="text-center max-w-4xl px-4">
-            <h2 class="text-6xl font-bold mb-6">Build Something <span class="text-cyan-400">Amazing</span></h2>
-            <p class="text-xl text-gray-400 mb-8">Create beautiful, responsive websites with ease using our powerful platform.</p>
+            <h2 class="text-6xl font-bold mb-6">Build Something <span class="text-indigo-600 dark:text-indigo-400">Amazing</span></h2>
+            <p class="text-xl text-slate-500 dark:text-slate-400 mb-8">Create beautiful, responsive websites with ease using our powerful platform.</p>
             <button class="bg-cyan-500 hover:bg-cyan-600 px-8 py-4 rounded-lg text-lg font-bold">Start Free Trial</button>
         </div>
     </section>
@@ -592,7 +592,7 @@ console.log('Landing page loaded!');` }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-gray-900 text-white">{children}</body>
+      <body className="bg-slate-100 dark:bg-slate-900 text-white">{children}</body>
     </html>
   );
 }` },
@@ -600,8 +600,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             name: 'page.tsx', type: 'file' as const, language: 'typescript', content: `export default function Home() {
   return (
     <main className="min-h-screen p-8">
-      <h1 className="text-4xl font-bold text-cyan-400 mb-8">Next.js App</h1>
-      <p className="text-gray-400">Welcome to your Next.js application!</p>
+      <h1 className="text-4xl font-bold text-indigo-600 dark:text-indigo-400 mb-8">Next.js App</h1>
+      <p className="text-slate-500 dark:text-slate-400">Welcome to your Next.js application!</p>
     </main>
   );
 }` },
@@ -646,7 +646,7 @@ export default function Button({ children, onClick, variant = 'primary' }: Butto
   const base = 'px-4 py-2 rounded-lg font-bold transition';
   const variants = {
     primary: 'bg-cyan-500 hover:bg-cyan-600 text-white',
-    secondary: 'bg-gray-700 hover:bg-gray-600 text-gray-200'
+    secondary: 'bg-slate-200 dark:bg-slate-700 hover:bg-gray-600 text-slate-800 dark:text-slate-200'
   };
   
   return (
@@ -983,12 +983,12 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-8">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-white p-8">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl font-bold text-cyan-400 mb-8">🚀 MERN Full Stack</h1>
+        <h1 className="text-4xl font-bold text-indigo-600 dark:text-indigo-400 mb-8">🚀 MERN Full Stack</h1>
         
         {/* Add Item Form */}
-        <form onSubmit={addItem} className="mb-8 p-6 bg-gray-800 rounded-xl">
+        <form onSubmit={addItem} className="mb-8 p-6 bg-white dark:bg-slate-800 rounded-xl">
           <h2 className="text-xl font-bold mb-4">Add New Item</h2>
           <div className="flex gap-4">
             <input
@@ -996,7 +996,7 @@ function App() {
               placeholder="Item name"
               value={newItem.name}
               onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-              className="flex-1 px-4 py-2 bg-gray-700 rounded-lg"
+              className="flex-1 px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded-lg"
               required
             />
             <input
@@ -1004,7 +1004,7 @@ function App() {
               placeholder="Price"
               value={newItem.price || ''}
               onChange={(e) => setNewItem({ ...newItem, price: parseFloat(e.target.value) || 0 })}
-              className="w-32 px-4 py-2 bg-gray-700 rounded-lg"
+              className="w-32 px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded-lg"
               required
             />
             <button type="submit" className="px-6 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg font-bold">
@@ -1015,16 +1015,16 @@ function App() {
 
         {/* Items List */}
         {loading ? (
-          <p className="text-gray-400">Loading...</p>
+          <p className="text-slate-500 dark:text-slate-400">Loading...</p>
         ) : items.length === 0 ? (
-          <p className="text-gray-400">No items yet. Add one above!</p>
+          <p className="text-slate-500 dark:text-slate-400">No items yet. Add one above!</p>
         ) : (
           <div className="grid gap-4">
             {items.map(item => (
-              <div key={item._id} className="p-4 bg-gray-800 rounded-xl flex justify-between items-center">
+              <div key={item._id} className="p-4 bg-white dark:bg-slate-800 rounded-xl flex justify-between items-center">
                 <div>
                   <h3 className="font-bold">{item.name}</h3>
-                  <p className="text-cyan-400 font-bold">\${item.price.toFixed(2)}</p>
+                  <p className="text-indigo-600 dark:text-indigo-400 font-bold">\${item.price.toFixed(2)}</p>
                 </div>
                 <button
                   onClick={() => deleteItem(item._id)}
@@ -1266,7 +1266,7 @@ export default defineConfig({
   <title>Flask + React App</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-900">
+<body class="bg-slate-100 dark:bg-slate-900">
   <div id="root"></div>
   <!-- Entry point: src/main.tsx (requires Vite dev server) -->
   <script>document.getElementById('root').innerHTML='<div style="padding:40px;text-align:center;color:#22d3ee;font-family:system-ui"><h2>Flask + React Preview</h2><p style="color:#9ca3af;font-size:14px">Run with Vite to see live preview</p></div>';</script>
@@ -1360,17 +1360,17 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-white">
       <div className="max-w-6xl mx-auto p-8">
         <header className="mb-12 text-center">
           <h1 className="text-5xl font-bold bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent mb-4">
             🐍⚛️ Flask + React
           </h1>
-          <p className="text-gray-400">Full Stack Application with Python Backend</p>
+          <p className="text-slate-500 dark:text-slate-400">Full Stack Application with Python Backend</p>
         </header>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="mb-12 p-8 bg-gray-800/50 backdrop-blur rounded-2xl border border-gray-700">
+        <form onSubmit={handleSubmit} className="mb-12 p-8 bg-white dark:bg-slate-800/50 backdrop-blur rounded-2xl border border-slate-300 dark:border-slate-700">
           <h2 className="text-2xl font-bold mb-6">{editingId ? '✏️ Edit Item' : '➕ Add New Item'}</h2>
           <div className="grid grid-cols-2 gap-4 mb-4">
             <input
@@ -1378,7 +1378,7 @@ function App() {
               placeholder="Name"
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
-              className="px-4 py-3 bg-gray-700 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none"
+              className="px-4 py-3 bg-slate-200 dark:bg-slate-700 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none"
               required
             />
             <input
@@ -1386,7 +1386,7 @@ function App() {
               placeholder="Price"
               value={formData.price || ''}
               onChange={e => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
-              className="px-4 py-3 bg-gray-700 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none"
+              className="px-4 py-3 bg-slate-200 dark:bg-slate-700 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none"
               required
             />
             <input
@@ -1394,14 +1394,14 @@ function App() {
               placeholder="Category (optional)"
               value={formData.category}
               onChange={e => setFormData({ ...formData, category: e.target.value })}
-              className="px-4 py-3 bg-gray-700 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none"
+              className="px-4 py-3 bg-slate-200 dark:bg-slate-700 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none"
             />
             <input
               type="text"
               placeholder="Description (optional)"
               value={formData.description}
               onChange={e => setFormData({ ...formData, description: e.target.value })}
-              className="px-4 py-3 bg-gray-700 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none"
+              className="px-4 py-3 bg-slate-200 dark:bg-slate-700 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none"
             />
           </div>
           <div className="flex gap-4">
@@ -1409,7 +1409,7 @@ function App() {
               {editingId ? 'Update' : 'Add Item'}
             </button>
             {editingId && (
-              <button type="button" onClick={() => { setEditingId(null); setFormData({ name: '', price: 0, description: '', category: '' }); }} className="px-8 py-3 bg-gray-700 rounded-xl font-bold hover:bg-gray-600 transition">
+              <button type="button" onClick={() => { setEditingId(null); setFormData({ name: '', price: 0, description: '', category: '' }); }} className="px-8 py-3 bg-slate-200 dark:bg-slate-700 rounded-xl font-bold hover:bg-gray-600 transition">
                 Cancel
               </button>
             )}
@@ -1419,25 +1419,25 @@ function App() {
         {/* Items Grid */}
         {loading ? (
           <div className="text-center py-20">
-            <div className="animate-spin w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full mx-auto mb-4"></div>
-            <p className="text-gray-400">Loading...</p>
+            <div className="animate-spin w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+            <p className="text-slate-500 dark:text-slate-400">Loading...</p>
           </div>
         ) : items.length === 0 ? (
-          <div className="text-center py-20 text-gray-400">
+          <div className="text-center py-20 text-slate-500 dark:text-slate-400">
             <p className="text-xl">No items yet. Add your first item above!</p>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {items.map(item => (
-              <div key={item.id} className="p-6 bg-gray-800/50 backdrop-blur rounded-2xl border border-gray-700 hover:border-cyan-500/50 transition-all">
+              <div key={item.id} className="p-6 bg-white dark:bg-slate-800/50 backdrop-blur rounded-2xl border border-slate-300 dark:border-slate-700 hover:border-indigo-500/50 transition-all">
                 <div className="flex justify-between items-start mb-4">
                   <h3 className="text-xl font-bold">{item.name}</h3>
-                  <span className="text-2xl font-bold text-cyan-400">\${item.price.toFixed(2)}</span>
+                  <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">\${item.price.toFixed(2)}</span>
                 </div>
-                {item.description && <p className="text-gray-400 mb-3">{item.description}</p>}
+                {item.description && <p className="text-slate-500 dark:text-slate-400 mb-3">{item.description}</p>}
                 {item.category && <span className="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full text-sm mb-4">{item.category}</span>}
-                <div className="flex gap-2 mt-4 pt-4 border-t border-gray-700">
-                  <button onClick={() => handleEdit(item)} className="flex-1 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 rounded-lg transition">Edit</button>
+                <div className="flex gap-2 mt-4 pt-4 border-t border-slate-300 dark:border-slate-700">
+                  <button onClick={() => handleEdit(item)} className="flex-1 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-indigo-600 dark:text-indigo-400 rounded-lg transition">Edit</button>
                   <button onClick={() => handleDelete(item.id)} className="flex-1 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition">Delete</button>
                 </div>
               </div>

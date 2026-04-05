@@ -28,7 +28,7 @@ const AutoSaveIndicator: React.FC<AutoSaveIndicatorProps> = ({ status }) => {
       dot: 'bg-red-400',
       label: 'Save failed',
     },
-  }[status] || { color: 'text-gray-400', bg: 'bg-gray-400/10', dot: 'bg-gray-400', label: '' };
+  }[status] || { color: 'text-slate-500 dark:text-slate-400', bg: 'bg-gray-400/10', dot: 'bg-gray-400', label: '' };
 
   return (
     <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full ${config.bg}`}>

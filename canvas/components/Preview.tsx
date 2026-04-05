@@ -365,10 +365,10 @@ const BuildingCommentary: React.FC<{ title: string }> = ({ title }) => {
           animation: spin 1s linear infinite, spin-glow 3s ease-in-out infinite;
         }
       `}</style>
-      <div className="build-spinner rounded-full h-12 w-12 border-2 border-cyan-500 border-t-transparent" />
+      <div className="build-spinner rounded-full h-12 w-12 border-2 border-indigo-500 border-t-transparent" />
       <div className="text-center space-y-3">
-        <p className="text-xs font-bold text-cyan-400 uppercase tracking-[0.2em]">{title}</p>
-        <p key={commentary} className="commentary-text text-sm text-gray-400 max-w-xs mx-auto">{commentary}</p>
+        <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-[0.2em]">{title}</p>
+        <p key={commentary} className="commentary-text text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">{commentary}</p>
       </div>
     </div>
   );
@@ -592,14 +592,14 @@ body {
           .sp-code-editor { height: 100% !important; }
         `}</style>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-gray-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
               <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
               <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
             </div>
-            <span className="text-[10px] text-cyan-400 uppercase tracking-wider font-mono ml-2">
+            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-mono ml-2">
               ⚛️ React Live Preview
             </span>
           </div>
@@ -608,14 +608,14 @@ body {
               onClick={() => setShowEditor(!showEditor)}
               className={`px-3 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showEditor
                   ? 'bg-cyan-500 text-white'
-                  : 'bg-gray-800 hover:bg-cyan-500/20 text-gray-400 hover:text-cyan-400'
+                  : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/20 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
                 }`}
             >
               {showEditor ? '✓ Editor' : '⌨ Editor'}
             </button>
             <button
               onClick={openInCodeSandbox}
-              className="px-3 py-1 text-[10px] rounded bg-gray-800 hover:bg-purple-500/20 text-gray-400 hover:text-purple-400 transition-all uppercase tracking-wider font-medium"
+              className="px-3 py-1 text-[10px] rounded bg-white dark:bg-slate-800 hover:bg-purple-500/20 text-slate-500 dark:text-slate-400 hover:text-purple-400 transition-all uppercase tracking-wider font-medium"
               title="Open in CodeSandbox"
             >
               📦 Sandbox
@@ -716,7 +716,7 @@ body {
 
     return (
       <div className="w-full h-full bg-[#0a0a0a] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-gray-800">
+        <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
@@ -732,14 +732,14 @@ body {
               onClick={() => setShowEditor(!showEditor)}
               className={`px-3 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showEditor
                   ? 'bg-cyan-500 text-white'
-                  : 'bg-gray-800 hover:bg-cyan-500/20 text-gray-400 hover:text-cyan-400'
+                  : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/20 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
                 }`}
             >
               {showEditor ? '✓ Editor' : '⌨ Editor'}
             </button>
             <button
               onClick={openInCodeSandbox}
-              className="px-3 py-1 text-[10px] rounded bg-gray-800 hover:bg-purple-500/20 text-gray-400 hover:text-purple-400 transition-all uppercase tracking-wider font-medium"
+              className="px-3 py-1 text-[10px] rounded bg-white dark:bg-slate-800 hover:bg-purple-500/20 text-slate-500 dark:text-slate-400 hover:text-purple-400 transition-all uppercase tracking-wider font-medium"
               title="Open in CodeSandbox"
             >
               📦 Sandbox
@@ -830,14 +830,14 @@ body {
           .sp-code-editor { height: 100% !important; }
         `}</style>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-gray-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
               <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></div>
               <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
             </div>
-            <span className="text-[10px] text-cyan-400 uppercase tracking-wider font-mono ml-2">
+            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 uppercase tracking-wider font-mono ml-2">
               🌐 HTML Live Preview (Sandboxed)
             </span>
           </div>
@@ -846,14 +846,14 @@ body {
               onClick={() => setShowEditor(!showEditor)}
               className={`px-3 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showEditor
                   ? 'bg-cyan-500 text-white'
-                  : 'bg-gray-800 hover:bg-cyan-500/20 text-gray-400 hover:text-cyan-400'
+                  : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/20 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:text-indigo-400'
                 }`}
             >
               {showEditor ? '✓ Editor' : '⌨ Editor'}
             </button>
             <button
               onClick={openInCodeSandbox}
-              className="px-3 py-1 text-[10px] rounded bg-gray-800 hover:bg-blue-500/20 text-gray-400 hover:text-blue-400 transition-all uppercase tracking-wider font-medium"
+              className="px-3 py-1 text-[10px] rounded bg-white dark:bg-slate-800 hover:bg-blue-500/20 text-slate-500 dark:text-slate-400 hover:text-blue-400 transition-all uppercase tracking-wider font-medium"
               title="Open in CodeSandbox"
             >
               📦 CodeSandbox
@@ -935,7 +935,7 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
   const languageConfig: Record<string, { icon: string; color: string; name: string }> = {
     python: { icon: '🐍', color: 'text-yellow-400', name: 'Python 3' },
     java: { icon: '☕', color: 'text-orange-400', name: 'Java' },
-    go: { icon: '🐹', color: 'text-cyan-400', name: 'Go' },
+    go: { icon: '🐹', color: 'text-indigo-600 dark:text-indigo-400', name: 'Go' },
     rust: { icon: '🦀', color: 'text-orange-500', name: 'Rust' },
     c: { icon: '🔧', color: 'text-blue-400', name: 'C (GCC)' },
     cpp: { icon: '⚡', color: 'text-blue-500', name: 'C++ 20' },
@@ -947,14 +947,14 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
     csharp: { icon: '🟣', color: 'text-purple-500', name: 'C# (.NET)' },
     'c#': { icon: '🟣', color: 'text-purple-500', name: 'C# (.NET)' },
     sql: { icon: '🗄️', color: 'text-blue-300', name: 'SQLite' },
-    shell: { icon: '🖥️', color: 'text-green-400', name: 'Bash' },
-    bash: { icon: '🖥️', color: 'text-green-400', name: 'Bash' },
+    shell: { icon: '🖥️', color: 'text-violet-600 dark:text-violet-400', name: 'Bash' },
+    bash: { icon: '🖥️', color: 'text-violet-600 dark:text-violet-400', name: 'Bash' },
     javascript: { icon: '📜', color: 'text-yellow-300', name: 'Node.js' },
     typescript: { icon: '🔷', color: 'text-blue-400', name: 'TypeScript (tsx)' },
   };
 
   const langLower = language.toLowerCase().replace(/\s+/g, '');
-  const config = languageConfig[langLower] || { icon: '💻', color: 'text-gray-400', name: language };
+  const config = languageConfig[langLower] || { icon: '💻', color: 'text-slate-500 dark:text-slate-400', name: language };
 
   const runCode = async () => {
     if (isRunning) return;
@@ -1011,7 +1011,7 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
   return (
     <div className="w-full h-full flex flex-col bg-[#0a0a0a] overflow-hidden">
       {/* Header Bar */}
-      <div className="flex items-center justify-between px-4 py-2 bg-black/80 border-b border-gray-800 shrink-0">
+      <div className="flex items-center justify-between px-4 py-2 bg-black/80 border-b border-slate-200 dark:border-slate-800 shrink-0">
         <div className="flex items-center gap-2">
           <div className="flex gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
@@ -1028,7 +1028,7 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
             onClick={() => setShowStdin(!showStdin)}
             className={`px-2.5 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showStdin
                 ? 'bg-purple-500/20 text-purple-400 border border-purple-500/40'
-                : 'bg-gray-800 hover:bg-purple-500/10 text-gray-500 hover:text-purple-400'
+                : 'bg-white dark:bg-slate-800 hover:bg-purple-500/10 text-gray-500 hover:text-purple-400'
               }`}
           >
             ⌨ stdin
@@ -1037,8 +1037,8 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
           <button
             onClick={() => setShowCode(!showCode)}
             className={`px-2.5 py-1 text-[10px] rounded transition-all uppercase tracking-wider font-medium ${showCode
-                ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40'
-                : 'bg-gray-800 hover:bg-cyan-500/10 text-gray-500 hover:text-cyan-400'
+                ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/40'
+                : 'bg-white dark:bg-slate-800 hover:bg-cyan-500/10 text-gray-500 hover:text-indigo-600 dark:text-indigo-400'
               }`}
           >
             {'<>'} Code
@@ -1059,14 +1059,14 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
 
       {/* Stdin input area */}
       {showStdin && (
-        <div className="px-4 py-2 bg-black/60 border-b border-gray-800 shrink-0">
+        <div className="px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800 shrink-0">
           <label className="text-[9px] text-purple-400 uppercase tracking-widest font-bold mb-1 block">Standard Input (stdin)</label>
           <textarea
             value={stdinInput}
             onChange={(e) => setStdinInput(e.target.value)}
             placeholder="Enter input for your program..."
             rows={3}
-            className="w-full px-3 py-2 text-xs font-mono bg-black/60 border border-gray-700 rounded text-gray-300 placeholder-gray-600 focus:border-purple-500/50 outline-none resize-none"
+            className="w-full px-3 py-2 text-xs font-mono bg-black/60 border border-slate-300 dark:border-slate-700 rounded text-slate-700 dark:text-slate-300 placeholder-gray-600 focus:border-purple-500/50 outline-none resize-none"
           />
         </div>
       )}
@@ -1075,12 +1075,12 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
       <div className="flex-1 flex overflow-hidden" style={{ minHeight: 0 }}>
         {/* Code panel (toggleable) */}
         {showCode && (
-          <div className="w-1/2 border-r border-gray-800 overflow-auto">
-            <div className="px-3 py-1.5 bg-black/40 border-b border-gray-800 sticky top-0 z-10">
+          <div className="w-1/2 border-r border-slate-200 dark:border-slate-800 overflow-auto">
+            <div className="px-3 py-1.5 bg-black/40 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
               <span className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Source Code</span>
               <span className="text-[9px] text-gray-600 ml-2">{code.split('\n').length} lines</span>
             </div>
-            <pre className="p-3 text-[11px] font-mono text-gray-300 whitespace-pre leading-relaxed">
+            <pre className="p-3 text-[11px] font-mono text-slate-700 dark:text-slate-300 whitespace-pre leading-relaxed">
               {code.split('\n').map((line, i) => (
                 <div key={i} className="flex hover:bg-white/[0.02]">
                   <span className="text-gray-600 select-none w-10 text-right pr-3 shrink-0">{i + 1}</span>
@@ -1093,7 +1093,7 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
 
         {/* Output terminal */}
         <div className={`${showCode ? 'w-1/2' : 'w-full'} flex flex-col overflow-hidden`}>
-          <div className="px-3 py-1.5 bg-black/40 border-b border-gray-800 flex items-center justify-between shrink-0">
+          <div className="px-3 py-1.5 bg-black/40 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <span className="text-[9px] text-emerald-400 uppercase tracking-widest font-bold">Output</span>
               {output && (
@@ -1116,7 +1116,7 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
                   const text = (output.stdout || '') + (output.stderr || '');
                   navigator.clipboard.writeText(text);
                 }}
-                className="text-[9px] text-gray-500 hover:text-cyan-400 transition-colors"
+                className="text-[9px] text-gray-500 hover:text-indigo-600 dark:text-indigo-400 transition-colors"
                 title="Copy output"
               >
                 📋 Copy
@@ -1141,7 +1141,7 @@ const CodeExecutionPreview: React.FC<{ code: string; language: string }> = ({ co
               <>
                 {/* stdout */}
                 {output.stdout && (
-                  <pre className="text-gray-200 whitespace-pre-wrap mb-2">{output.stdout}</pre>
+                  <pre className="text-slate-800 dark:text-slate-200 whitespace-pre-wrap mb-2">{output.stdout}</pre>
                 )}
 
                 {/* stderr */}

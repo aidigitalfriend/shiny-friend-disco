@@ -14,8 +14,8 @@ export default {
         'mono': ['JetBrains Mono', 'monospace'],
       },
       colors: {
-        'neural-green': '#4ade80',
-        'neural-cyan': '#22d3ee',
+        'violet-500': '#4ade80',
+        'indigo-500': '#22d3ee',
       },
       animation: {
         'thinkingDots': 'thinkingDots 1.5s infinite',

@@ -38,14 +38,14 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
   }, [toast.id, onDismiss]);
 
   const icon = {
-    info: <Info size={16} className="text-cyan-400 shrink-0" />,
+    info: <Info size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />,
     success: <CheckCircle size={16} className="text-emerald-400 shrink-0" />,
     warning: <AlertTriangle size={16} className="text-amber-400 shrink-0" />,
     error: <XCircle size={16} className="text-red-400 shrink-0" />,
   }[toast.level];
 
   const borderColor = {
-    info: 'border-cyan-500/40',
+    info: 'border-indigo-500/40',
     success: 'border-emerald-500/40',
     warning: 'border-amber-500/40',
     error: 'border-red-500/40',
@@ -54,8 +54,8 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
   return (
     <div className={`flex items-start gap-2.5 px-4 py-3 rounded-lg bg-zinc-900/95 border ${borderColor} backdrop-blur-sm shadow-lg animate-slide-in-right max-w-sm`}>
       {icon}
-      <span className="text-sm text-gray-200 leading-snug flex-1">{toast.content}</span>
-      <button onClick={() => onDismiss(toast.id)} className="text-gray-500 hover:text-gray-300 shrink-0">
+      <span className="text-sm text-slate-800 dark:text-slate-200 leading-snug flex-1">{toast.content}</span>
+      <button onClick={() => onDismiss(toast.id)} className="text-gray-500 hover:text-slate-700 dark:text-slate-300 shrink-0">
         <X size={14} />
       </button>
     </div>
@@ -82,14 +82,14 @@ function ApprovalModal({ request, onRespond }: { request: ApprovalRequest; onRes
           {request.details && (
             <div className="flex items-start gap-2">
               <span className="text-xs font-medium text-gray-500 uppercase tracking-wide mt-0.5 shrink-0 w-14">Details</span>
-              <span className="text-sm text-gray-300">{request.details}</span>
+              <span className="text-sm text-slate-700 dark:text-slate-300">{request.details}</span>
             </div>
           )}
         </div>
         <div className="flex gap-3 px-5 py-4 border-t border-zinc-800 bg-zinc-900/50">
           <button
             onClick={() => onRespond(false)}
-            className="flex-1 px-4 py-2 rounded-lg border border-zinc-700 text-gray-300 text-sm font-medium hover:bg-zinc-800 transition-colors"
+            className="flex-1 px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-zinc-800 transition-colors"
           >
             Deny
           </button>
@@ -127,13 +127,13 @@ function AskUserModal({ question, onRespond }: { question: UserQuestion; onRespo
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-zinc-900 border border-cyan-500/30 rounded-xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+      <div className="bg-zinc-900 border border-indigo-500/30 rounded-xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
         <div className="flex items-center gap-3 px-5 py-4 border-b border-zinc-800 bg-cyan-500/5">
-          <MessageSquare size={20} className="text-cyan-400" />
+          <MessageSquare size={20} className="text-indigo-600 dark:text-indigo-400" />
           <h3 className="text-base font-semibold text-white">Agent Question</h3>
         </div>
         <div className="px-5 py-4 space-y-4">
-          <p className="text-sm text-gray-200 leading-relaxed">{question.question}</p>
+          <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">{question.question}</p>
           {question.questionType === 'prompt' && (
             <input
               ref={inputRef}
@@ -142,7 +142,7 @@ function AskUserModal({ question, onRespond }: { question: UserQuestion; onRespo
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
               placeholder="Type your answer..."
-              className="w-full px-3 py-2 rounded-lg bg-zinc-800 border border-zinc-700 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/30"
+              className="w-full px-3 py-2 rounded-lg bg-zinc-800 border border-zinc-700 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-cyan-500/30"
             />
           )}
         </div>
@@ -151,7 +151,7 @@ function AskUserModal({ question, onRespond }: { question: UserQuestion; onRespo
             <>
               <button
                 onClick={() => onRespond({ confirmed: false })}
-                className="flex-1 px-4 py-2 rounded-lg border border-zinc-700 text-gray-300 text-sm font-medium hover:bg-zinc-800 transition-colors"
+                className="flex-1 px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-zinc-800 transition-colors"
               >
                 No
               </button>

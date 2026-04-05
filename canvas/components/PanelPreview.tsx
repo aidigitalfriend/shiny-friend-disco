@@ -39,7 +39,7 @@ const PANEL_META: Record<string, { icon: string; title: string; subtitle: string
 };
 
 const COLOR_MAP: Record<string, string> = {
-  cyan: 'text-cyan-400 border-cyan-500/30 bg-cyan-500/5',
+  cyan: 'text-indigo-600 dark:text-indigo-400 border-indigo-500/30 bg-cyan-500/5',
   orange: 'text-orange-400 border-orange-500/30 bg-orange-500/5',
   violet: 'text-violet-400 border-violet-500/30 bg-violet-500/5',
   pink: 'text-pink-400 border-pink-500/30 bg-pink-500/5',
@@ -55,7 +55,7 @@ const COLOR_MAP: Record<string, string> = {
 };
 
 const TITLE_COLOR: Record<string, string> = {
-  cyan: 'text-cyan-400',
+  cyan: 'text-indigo-600 dark:text-indigo-400',
   orange: 'text-orange-400',
   violet: 'text-violet-400',
   pink: 'text-pink-400',
@@ -106,7 +106,7 @@ const PanelPreview: React.FC<PanelPreviewProps> = ({ activePanel, previewContent
       <div className="w-full h-full flex flex-col bg-[#0a0a0a] overflow-hidden">
         {/* Content header */}
         {previewContent.title && (
-          <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-gray-800/50 shrink-0">
+          <div className="flex items-center justify-between px-4 py-2 bg-black/60 border-b border-slate-200 dark:border-slate-800/50 shrink-0">
             <div className="flex items-center gap-2">
               {previewContent.icon && <span className="text-lg">{previewContent.icon}</span>}
               <div>
@@ -126,8 +126,8 @@ const PanelPreview: React.FC<PanelPreviewProps> = ({ activePanel, previewContent
                     onClick={action.onClick}
                     className={`px-3 py-1 text-[10px] font-bold rounded-lg transition-all uppercase tracking-wider border ${
                       action.color === 'primary'
-                        ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30 hover:bg-cyan-500/30'
-                        : 'bg-gray-800/50 text-gray-400 border-gray-700 hover:text-white hover:border-gray-600'
+                        ? 'bg-cyan-500/20 text-indigo-600 dark:text-indigo-400 border-indigo-500/30 hover:bg-cyan-500/30'
+                        : 'bg-white dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-700 hover:text-white hover:border-gray-600'
                     }`}
                   >
                     {action.label}
@@ -201,14 +201,14 @@ const PanelPreview: React.FC<PanelPreviewProps> = ({ activePanel, previewContent
                   line.includes('✅') || line.includes('success') ? 'text-emerald-400' :
                   line.includes('❌') || line.includes('error') ? 'text-red-400' :
                   line.includes('⚠️') || line.includes('warning') ? 'text-yellow-400' :
-                  'text-gray-400'
+                  'text-slate-500 dark:text-slate-400'
                 }`}>{line}</div>
               ))}
             </div>
           )}
 
           {previewContent.type === 'json' && previewContent.data && (
-            <pre className="p-4 text-xs text-gray-300 font-mono whitespace-pre-wrap">
+            <pre className="p-4 text-xs text-slate-700 dark:text-slate-300 font-mono whitespace-pre-wrap">
               {typeof previewContent.data === 'string' ? previewContent.data : JSON.stringify(previewContent.data, null, 2)}
             </pre>
           )}
@@ -217,17 +217,17 @@ const PanelPreview: React.FC<PanelPreviewProps> = ({ activePanel, previewContent
             <div className="p-4 overflow-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-gray-800">
+                  <tr className="border-b border-slate-200 dark:border-slate-800">
                     {previewContent.data.columns?.map((col: string, i: number) => (
-                      <th key={i} className="px-3 py-2 text-left text-[10px] font-bold text-cyan-400 uppercase tracking-wider">{col}</th>
+                      <th key={i} className="px-3 py-2 text-left text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">{col}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {previewContent.data.rows?.map((row: any[], ri: number) => (
-                    <tr key={ri} className="border-b border-gray-800/50 hover:bg-gray-800/30">
+                    <tr key={ri} className="border-b border-slate-200 dark:border-slate-800/50 hover:bg-white dark:bg-slate-800/30">
                       {row.map((cell, ci) => (
-                        <td key={ci} className="px-3 py-2 text-gray-400">{String(cell)}</td>
+                        <td key={ci} className="px-3 py-2 text-slate-500 dark:text-slate-400">{String(cell)}</td>
                       ))}
                     </tr>
                   ))}
@@ -266,12 +266,12 @@ const PanelPreview: React.FC<PanelPreviewProps> = ({ activePanel, previewContent
   // Fallback: generic awaiting input
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-[#0a0a0a]">
-      <div className="w-16 h-16 rounded-2xl border border-gray-800 bg-gray-900/50 flex items-center justify-center mb-4">
+      <div className="w-16 h-16 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/50 flex items-center justify-center mb-4">
         <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
         </svg>
       </div>
-      <p className="text-sm font-bold text-cyan-400/60 tracking-widest uppercase mb-2">
+      <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400/60 tracking-widest uppercase mb-2">
         PREVIEW_AWAITING_INPUT
       </p>
       <p className="text-xs text-gray-600 text-center max-w-xs">

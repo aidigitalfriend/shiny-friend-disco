@@ -99,11 +99,11 @@ export const BillingPanel: React.FC<BillingPanelProps> = ({ isOpen, onClose, use
         <div className="flex justify-between items-center mb-6">
           <div>
             <h2 className="text-2xl font-bold text-white">Add Credits</h2>
-            <p className="text-gray-400 text-sm mt-1">Power your Canvas Studio creations</p>
+            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Power your Canvas Studio creations</p>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-lg"
+            className="text-slate-500 dark:text-slate-400 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-lg"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -121,7 +121,7 @@ export const BillingPanel: React.FC<BillingPanelProps> = ({ isOpen, onClose, use
                 </svg>
               </div>
               <div>
-                <p className="text-gray-400 text-sm">Current Balance</p>
+                <p className="text-slate-500 dark:text-slate-400 text-sm">Current Balance</p>
                 <p className="text-2xl font-bold text-white">{credits.toLocaleString()} <span className="text-purple-400 text-lg">credits</span></p>
               </div>
             </div>
@@ -140,7 +140,7 @@ export const BillingPanel: React.FC<BillingPanelProps> = ({ isOpen, onClose, use
                 key={pkg.id}
                 className={`relative rounded-xl p-4 border transition-all duration-300 hover:scale-105 cursor-pointer ${pkg.popular
                     ? 'bg-gradient-to-br from-purple-500/20 to-pink-500/20 border-purple-500 shadow-lg shadow-purple-500/20'
-                    : 'bg-gray-800/50 border-gray-700 hover:border-purple-500/50'
+                    : 'bg-white dark:bg-slate-800/50 border-slate-300 dark:border-slate-700 hover:border-purple-500/50'
                   }`}
                 onClick={() => handlePurchase(pkg.id)}
               >
@@ -156,16 +156,16 @@ export const BillingPanel: React.FC<BillingPanelProps> = ({ isOpen, onClose, use
 
                   <p className="text-2xl font-bold text-white mb-1">{pkg.priceDisplay}</p>
                   {pkg.savings && (
-                    <p className="text-green-400 text-sm font-medium">{pkg.savings}</p>
+                    <p className="text-violet-600 dark:text-violet-400 text-sm font-medium">{pkg.savings}</p>
                   )}
 
                   <button
                     disabled={processing === pkg.id}
                     className={`mt-4 w-full py-2 px-4 rounded-lg font-medium transition-all ${processing === pkg.id
-                        ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                        ? 'bg-gray-600 text-slate-500 dark:text-slate-400 cursor-not-allowed'
                         : pkg.popular
                           ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-400 hover:to-pink-400'
-                          : 'bg-gray-700 text-white hover:bg-gray-600'
+                          : 'bg-slate-200 dark:bg-slate-700 text-white hover:bg-gray-600'
                       }`}
                   >
                     {processing === pkg.id ? (
@@ -184,7 +184,7 @@ export const BillingPanel: React.FC<BillingPanelProps> = ({ isOpen, onClose, use
         )}
 
         {/* Footer */}
-        <div className="mt-6 pt-4 border-t border-gray-700">
+        <div className="mt-6 pt-4 border-t border-slate-300 dark:border-slate-700">
           <div className="flex items-center justify-center gap-2 text-gray-500 text-sm">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />

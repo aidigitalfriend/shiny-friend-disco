@@ -80,10 +80,10 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-6 bg-gray-900 text-white rounded-lg border border-cyan-500/30 h-full overflow-auto">
+    <div className="flex flex-col gap-4 p-6 bg-slate-100 dark:bg-slate-900 text-white rounded-lg border border-indigo-500/30 h-full overflow-auto">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-bold text-cyan-400">🤖 AI Code Analysis</h2>
-        {onClose && <button onClick={onClose} className="text-gray-400 hover:text-white">✕</button>}
+        <h2 className="text-xl font-bold text-indigo-600 dark:text-indigo-400">🤖 AI Code Analysis</h2>
+        {onClose && <button onClick={onClose} className="text-slate-500 dark:text-slate-400 hover:text-white">✕</button>}
       </div>
 
       {/* Mode Selection */}
@@ -91,7 +91,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
         <button
           onClick={() => setMode('analyze-errors')}
           className={`py-2 px-3 rounded font-mono text-sm transition ${
-            mode === 'analyze-errors' ? 'bg-cyan-600' : 'bg-gray-800 hover:bg-gray-700'
+            mode === 'analyze-errors' ? 'bg-cyan-600' : 'bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700'
           }`}
         >
           🐛 Fix Errors
@@ -99,7 +99,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
         <button
           onClick={() => setMode('generate-tests')}
           className={`py-2 px-3 rounded font-mono text-sm transition ${
-            mode === 'generate-tests' ? 'bg-cyan-600' : 'bg-gray-800 hover:bg-gray-700'
+            mode === 'generate-tests' ? 'bg-cyan-600' : 'bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700'
           }`}
         >
           ✓ Generate Tests
@@ -107,7 +107,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
         <button
           onClick={() => setMode('analyze-refactoring')}
           className={`py-2 px-3 rounded font-mono text-sm transition ${
-            mode === 'analyze-refactoring' ? 'bg-cyan-600' : 'bg-gray-800 hover:bg-gray-700'
+            mode === 'analyze-refactoring' ? 'bg-cyan-600' : 'bg-white dark:bg-slate-800 hover:bg-slate-200 dark:bg-slate-700'
           }`}
         >
           ↻ Refactor
@@ -119,7 +119,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
         value={code}
         onChange={(e) => setCode(e.target.value)}
         placeholder="Paste your code here..."
-        className="p-3 bg-gray-800 border border-gray-700 rounded font-mono text-sm text-white resize-none h-32"
+        className="p-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded font-mono text-sm text-white resize-none h-32"
       />
 
       {/* Mode-specific inputs */}
@@ -128,7 +128,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
           value={error}
           onChange={(e) => setError(e.target.value)}
           placeholder="Paste the error message here..."
-          className="p-3 bg-gray-800 border border-gray-700 rounded font-mono text-sm text-white resize-none h-24"
+          className="p-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded font-mono text-sm text-white resize-none h-24"
         />
       )}
 
@@ -136,7 +136,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
         <select
           value={testFramework}
           onChange={(e) => setTestFramework(e.target.value)}
-          className="p-2 bg-gray-800 border border-gray-700 rounded text-white text-sm"
+          className="p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-white text-sm"
         >
           <option>jest</option>
           <option>vitest</option>
@@ -155,15 +155,15 @@ const AIPanel: React.FC<AIPanelProps> = ({ onClose, onPreviewContent }) => {
             : handleRefactoring
         }
         disabled={loading}
-        className="py-2 px-4 bg-cyan-600 hover:bg-cyan-700 disabled:bg-gray-700 text-white rounded font-semibold transition"
+        className="py-2 px-4 bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-200 dark:bg-slate-700 text-white rounded font-semibold transition"
       >
         {loading ? '⏳ Processing...' : 'Analyze with AI'}
       </button>
 
       {/* Results */}
       {result && (
-        <div className="p-4 bg-gray-800 border border-gray-700 rounded overflow-auto max-h-64">
-          <pre className="text-xs text-green-400 font-mono whitespace-pre-wrap">
+        <div className="p-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded overflow-auto max-h-64">
+          <pre className="text-xs text-violet-600 dark:text-violet-400 font-mono whitespace-pre-wrap">
             {JSON.stringify(result, null, 2)}
           </pre>
         </div>

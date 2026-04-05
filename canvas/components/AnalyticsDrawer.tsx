@@ -47,13 +47,13 @@ function CircularStat({
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div className="flex flex-col items-center gap-3 p-5 bg-[#111]/80 rounded-2xl border border-gray-800/50 hover:border-cyan-500/20 transition-all group">
+    <div className="flex flex-col items-center gap-3 p-5 bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50 hover:border-indigo-500/20 transition-all group">
       <div className="flex items-center justify-between w-full">
-        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.15em]">
+        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.15em]">
           {label}
         </span>
         {icon && (
-          <span className="text-gray-500 group-hover:text-cyan-400 transition-colors">
+          <span className="text-gray-500 group-hover:text-indigo-600 dark:text-indigo-400 transition-colors">
             {icon}
           </span>
         )}
@@ -94,19 +94,19 @@ function ActivityChart({
   const maxVal = Math.max(...data.map((d) => d.success + d.failed), 1);
 
   return (
-    <div className="p-5 bg-[#111]/80 rounded-2xl border border-gray-800/50">
+    <div className="p-5 bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50">
       <div className="flex items-center justify-between mb-4">
-        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.15em]">
+        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-[0.15em]">
           Live Request Activity
         </span>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
             <div className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span className="text-[10px] text-gray-400">Success</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">Success</span>
           </div>
           <div className="flex items-center gap-1.5">
             <div className="w-2 h-2 rounded-full bg-red-400" />
-            <span className="text-[10px] text-gray-400">Failed</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">Failed</span>
           </div>
         </div>
       </div>
@@ -160,7 +160,7 @@ function BottomStat({
   color: string;
 }) {
   return (
-    <div className="flex-1 flex flex-col items-center gap-2 py-5 px-4 bg-[#111]/80 rounded-2xl border border-gray-800/50 hover:border-cyan-500/20 transition-all">
+    <div className="flex-1 flex flex-col items-center gap-2 py-5 px-4 bg-[#111]/80 rounded-2xl border border-slate-200 dark:border-slate-800/50 hover:border-indigo-500/20 transition-all">
       <span className="text-3xl font-bold" style={{ color }}>
         {value}
       </span>
@@ -272,13 +272,13 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
       }}
     >
       {/* ── Top Bar ─────────────────────────────────────────── */}
-      <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-3 bg-[#050505]/90 backdrop-blur-xl border-b border-gray-800/50">
+      <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-3 bg-[#050505]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/50">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/30 flex items-center justify-center shadow-[0_0_20px_rgba(34,211,238,0.15)]">
-            <Settings className="w-4 h-4 text-cyan-400" />
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-indigo-500/30 flex items-center justify-center shadow-[0_0_20px_rgba(34,211,238,0.15)]">
+            <Settings className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-cyan-400 tracking-[0.15em] font-mono">
+            <h2 className="text-sm font-bold text-indigo-600 dark:text-indigo-400 tracking-[0.15em] font-mono">
               CANVAS_ANALYTICS
             </h2>
             <p className="text-[10px] text-gray-500 font-mono">
@@ -291,7 +291,7 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
 
         <button
           onClick={onClose}
-          className="w-10 h-10 rounded-xl bg-white/[0.04] border border-gray-800/50 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/[0.08] hover:border-cyan-500/30 transition-all"
+          className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-200 dark:border-slate-800/50 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-white hover:bg-white/[0.08] hover:border-indigo-500/30 transition-all"
         >
           <X className="w-5 h-5" />
         </button>
@@ -300,7 +300,7 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
       {/* ── Content ─────────────────────────────────────────── */}
       <div className="max-w-[1200px] mx-auto px-6 py-6 space-y-6">
         {/* Agent Banner */}
-        <div className="flex items-center gap-3 p-4 bg-[#111]/80 rounded-2xl border border-cyan-500/20">
+        <div className="flex items-center gap-3 p-4 bg-[#111]/80 rounded-2xl border border-indigo-500/20">
           <span className="text-2xl">🎨</span>
           <div className="flex-1">
             <h3 className="text-base font-bold text-white">
@@ -396,10 +396,10 @@ const AnalyticsDrawer: React.FC<AnalyticsDrawerProps> = ({
       </div>
 
       {/* ── Footer Bar ──────────────────────────────────────── */}
-      <div className="sticky bottom-0 flex items-center justify-between px-6 py-2 bg-[#050505]/90 backdrop-blur-xl border-t border-gray-800/50">
+      <div className="sticky bottom-0 flex items-center justify-between px-6 py-2 bg-[#050505]/90 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800/50">
         <div className="flex items-center gap-2">
-          <Zap className="w-3.5 h-3.5 text-cyan-400" />
-          <span className="text-[10px] font-bold text-cyan-400 tracking-wider font-mono">
+          <Zap className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+          <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 tracking-wider font-mono">
             ONE_LAST_AI: CANVAS_BUILD
           </span>
         </div>
