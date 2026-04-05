@@ -12,7 +12,7 @@ const Footer: React.FC = () => {
   }, []);
 
   return (
-    <footer className="bg-white dark:bg-[#111]/95 backdrop-blur-md border-t border-gray-800 p-2 text-[10px] flex justify-between items-center z-50 px-4 font-mono">
+    <footer className="bg-[#111]/95 backdrop-blur-md border-t border-gray-800 p-2 text-[10px] flex justify-between items-center z-50 px-4 font-mono">
       <div className="text-gray-600 tracking-wider uppercase">Node_Protocol_Alpha_v3.4.0</div>
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-1.5">

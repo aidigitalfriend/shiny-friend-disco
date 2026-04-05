@@ -18,7 +18,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, onChange, onApp
   const currentProvider = AI_PROVIDERS.find(p => p.id === settings.provider) || AI_PROVIDERS[0];
 
   return (
-    <aside className={`absolute top-0 right-0 h-full w-[85%] sm:w-72 md:w-80 bg-white dark:bg-[#0a0a0a]/98 backdrop-blur-xl border-l border-gray-800/50 p-5 transition-transform duration-500 ease-out z-[55] flex flex-col shadow-[-20px_0_60px_rgba(0,0,0,0.5)] ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+    <aside className={`absolute top-0 right-0 h-full w-[85%] sm:w-72 md:w-80 bg-[#0a0a0a]/98 backdrop-blur-xl border-l border-gray-800/50 p-5 transition-transform duration-500 ease-out z-[55] flex flex-col shadow-[-20px_0_60px_rgba(0,0,0,0.5)] ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
       <div className="flex items-center gap-3 mb-6 border-b border-gray-900 pb-4">
         <Settings size={18} className="text-cyan-500" />
         <h2 className="text-cyan-400 font-bold glow-cyan uppercase tracking-tighter text-sm font-mono">
@@ -36,7 +36,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, onChange, onApp
           <div className="flex items-center gap-3 mb-3">
             <span className="text-3xl">{currentProvider.icon}</span>
             <div>
-              <div className="text-sm font-bold text-slate-900 dark:text-white">{settings.model}</div>
+              <div className="text-sm font-bold text-white">{settings.model}</div>
               <div className="text-[9px] text-gray-400 uppercase tracking-wider">{currentProvider.name}</div>
             </div>
           </div>
@@ -70,7 +70,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, onChange, onApp
             value={settings.customPrompt}
             onChange={(e) => onChange({ ...settings, customPrompt: e.target.value })}
             rows={5} 
-            className="w-full bg-slate-400 dark:bg-black/60 border border-gray-800 rounded-lg p-3 text-gray-400 focus:border-cyan-500/50 focus:outline-none focus:ring-1 focus:ring-cyan-500/10 resize-none text-[10px] leading-relaxed transition-all"
+            className="w-full bg-black/60 border border-gray-800 rounded-lg p-3 text-gray-400 focus:border-cyan-500/50 focus:outline-none focus:ring-1 focus:ring-cyan-500/10 resize-none text-[10px] leading-relaxed transition-all"
             placeholder="Input system instructions..."
           />
         </div>

@@ -626,7 +626,7 @@ export default function RealtimeVoiceChat({
             </span>
             <button
               onClick={handleClose}
-              className="p-1.5 text-gray-500 hover:text-slate-900 dark:hover:text-white transition-colors rounded-full hover:bg-slate-200 dark:hover:bg-white/10"
+              className="p-1.5 text-gray-500 hover:text-white transition-colors rounded-full hover:bg-white/10"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -670,7 +670,7 @@ export default function RealtimeVoiceChat({
                   {agentIcon || '🤖'}
                 </div>
               </div>
-              <span className="text-slate-900 dark:text-white font-medium text-sm">{agentName}</span>
+              <span className="text-white font-medium text-sm">{agentName}</span>
               <span
                 className="text-xs transition-colors duration-200"
                 style={{ color: agentSpeaking ? accent.color : 'rgb(107,114,128)' }}
@@ -781,7 +781,7 @@ export default function RealtimeVoiceChat({
                   className="w-16 h-16 rounded-full flex items-center justify-center transition-all active:scale-95"
                   style={{ background: '#22c55e', boxShadow: '0 8px 24px rgba(34,197,94,0.4)' }}
                 >
-                  <svg className="w-8 h-8 text-slate-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                       d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
                     />
@@ -796,7 +796,7 @@ export default function RealtimeVoiceChat({
                   className="w-16 h-16 rounded-full flex items-center justify-center transition-all active:scale-95"
                   style={{ background: '#ef4444', boxShadow: '0 8px 24px rgba(239,68,68,0.4)' }}
                 >
-                  <PhoneXMarkIcon className="w-8 h-8 text-slate-900 dark:text-white" />
+                  <PhoneXMarkIcon className="w-8 h-8 text-white" />
                 </button>
                 <p className="text-gray-500 text-xs">End Call</p>
               </div>

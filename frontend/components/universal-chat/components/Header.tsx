@@ -24,18 +24,18 @@ const Header: React.FC<HeaderProps> = ({
   rightOpen
 }) => {
   return (
-    <header className="bg-white dark:bg-[#111]/90 backdrop-blur-md border-b border-gray-700 p-3 flex items-center justify-between flex-shrink-0 z-50">
+    <header className="bg-[#111]/90 backdrop-blur-md border-b border-gray-700 p-3 flex items-center justify-between flex-shrink-0 z-50">
       <div className="flex items-center gap-2 md:gap-4">
         <button 
           onClick={onToggleLeft}
-          className={`text-gray-400 hover:text-slate-900 dark:hover:text-white hover-glow p-1 transition-colors ${leftOpen ? 'text-green-400' : ''}`}
+          className={`text-gray-400 hover:text-white hover-glow p-1 transition-colors ${leftOpen ? 'text-green-400' : ''}`}
         >
           <Columns size={20} />
         </button>
 
         <button 
           onClick={onToggleNav}
-          className="text-green-400 hover:text-slate-900 dark:hover:text-white p-1 transition-colors"
+          className="text-green-400 hover:text-white p-1 transition-colors"
         >
           <Menu size={24} />
         </button>
@@ -49,7 +49,7 @@ const Header: React.FC<HeaderProps> = ({
 
         <button 
           onClick={() => window.open('https://maula.ai', '_blank')}
-          className="text-cyan-400 hover:text-slate-900 dark:hover:text-white p-1 transition-colors"
+          className="text-cyan-400 hover:text-white p-1 transition-colors"
           title="Open Maula AI Website"
         >
           <ExternalLink size={20} />
@@ -73,7 +73,7 @@ const Header: React.FC<HeaderProps> = ({
 
         <button 
           onClick={onToggleRight}
-          className={`text-gray-400 hover:text-slate-900 dark:hover:text-white hover-glow p-1 transition-colors ${rightOpen ? 'text-cyan-400' : ''}`}
+          className={`text-gray-400 hover:text-white hover-glow p-1 transition-colors ${rightOpen ? 'text-cyan-400' : ''}`}
         >
           <ChevronRight size={24} className={rightOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
         </button>

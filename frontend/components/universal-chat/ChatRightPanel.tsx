@@ -142,7 +142,7 @@ export default function ChatRightPanel({
                 }
               >
                 {isDarkMode ? (
-                  <MoonIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-slate-900 dark:text-white" />
+                  <MoonIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-white" />
                 ) : (
                   <SunIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-brand-600" />
                 )}
@@ -168,7 +168,7 @@ export default function ChatRightPanel({
                 <Cog6ToothIcon
                   className={`w-5 h-5 transition-transform group-hover:scale-110 ${
                     isSettingsActive
-                      ? 'text-slate-900 dark:text-white'
+                      ? 'text-white'
                       : 'text-neural-500 group-hover:text-brand-600'
                   }`}
                 />
@@ -229,7 +229,7 @@ export default function ChatRightPanel({
 
       {/* Bug Report Modal */}
       {showBugReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-300 dark:bg-black/40 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-[440px] max-h-[90vh] overflow-hidden border border-neural-200">
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-neural-100 bg-gradient-to-r from-red-50 to-orange-50">
@@ -304,7 +304,7 @@ export default function ChatRightPanel({
                           />
                           <button
                             onClick={() => setBugImages(prev => prev.filter((_, idx) => idx !== i))}
-                            className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-slate-900 dark:text-white rounded-full text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                           >
                             ×
                           </button>
@@ -326,7 +326,7 @@ export default function ChatRightPanel({
                 <button
                   onClick={handleBugSubmit}
                   disabled={!bugDescription.trim() || bugSubmitting}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-500 to-orange-500 text-slate-900 dark:text-white rounded-lg font-medium text-sm hover:from-red-600 hover:to-orange-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-500 to-orange-500 text-white rounded-lg font-medium text-sm hover:from-red-600 hover:to-orange-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <PaperAirplaneIcon className="w-4 h-4" />
                   {bugSubmitting ? 'Sending...' : 'Send Bug Report'}

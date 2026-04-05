@@ -248,8 +248,8 @@ export default function QuickActionsPanel({
           onClick={onMicToggle}
           className={`p-1.5 rounded-lg transition-all ${
             isRecording
-              ? 'bg-red-500 text-slate-900 dark:text-white animate-pulse'
-              : 'bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-700'
+              ? 'bg-red-500 text-white animate-pulse'
+              : 'bg-gradient-to-r from-brand-600 to-accent-600 text-white hover:from-brand-700 hover:to-accent-700'
           }`}
           title={
             isRecording
@@ -268,7 +268,7 @@ export default function QuickActionsPanel({
         <button
           type="button"
           onClick={onFileUpload}
-          className="p-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-700 transition-all"
+          className="p-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white hover:from-brand-700 hover:to-accent-700 transition-all"
           title="Upload file"
         >
           <PaperClipIcon className="w-3.5 h-3.5" />
@@ -276,7 +276,7 @@ export default function QuickActionsPanel({
         <button
           type="button"
           onClick={onVoiceCall}
-          className="p-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-700 transition-all"
+          className="p-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white hover:from-brand-700 hover:to-accent-700 transition-all"
           title="Voice call"
         >
           <PhoneIcon className="w-3.5 h-3.5" />
@@ -985,7 +985,7 @@ export default function QuickActionsPanel({
           onClick={() => setSelectedCategory(null)}
           className={`px-3 py-1 text-xs font-medium rounded-full border transition-all ${
             selectedCategory === null
-              ? 'bg-gradient-to-r from-brand-600 to-accent-600 border-transparent text-slate-900 dark:text-white shadow-sm'
+              ? 'bg-gradient-to-r from-brand-600 to-accent-600 border-transparent text-white shadow-sm'
               : 'bg-white border-neural-200 text-neural-600 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-600'
           }`}
         >
@@ -999,7 +999,7 @@ export default function QuickActionsPanel({
             }
             className={`px-3 py-1 text-xs font-medium rounded-full border transition-all ${
               selectedCategory === cat
-                ? 'bg-gradient-to-r from-brand-600 to-accent-600 border-transparent text-slate-900 dark:text-white shadow-sm'
+                ? 'bg-gradient-to-r from-brand-600 to-accent-600 border-transparent text-white shadow-sm'
                 : 'bg-white border-neural-200 text-neural-600 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-600'
             }`}
           >
@@ -1014,7 +1014,7 @@ export default function QuickActionsPanel({
           <button
             key={action.id}
             onClick={() => onSelectAction(action.prompt)}
-            className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-brand-200 bg-brand-50 text-brand-700 hover:bg-gradient-to-r hover:from-brand-600 hover:to-accent-600 hover:text-slate-900 dark:hover:text-white hover:border-transparent transition-all hover:scale-[1.02] shadow-sm"
+            className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-brand-200 bg-brand-50 text-brand-700 hover:bg-gradient-to-r hover:from-brand-600 hover:to-accent-600 hover:text-white hover:border-transparent transition-all hover:scale-[1.02] shadow-sm"
           >
             {action.icon}
             <span>{action.label}</span>

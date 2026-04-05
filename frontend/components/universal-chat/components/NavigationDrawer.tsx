@@ -174,7 +174,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
               className={`stagger-node relative group p-3 rounded-lg border transition-all flex flex-col items-center gap-2 ${
                 selectedProvider === provider.id
                   ? 'border-emerald-500/60 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
-                  : 'border-gray-800/50 bg-slate-300 dark:bg-black/40 hover:border-emerald-500/30 hover:bg-emerald-500/5'
+                  : 'border-gray-800/50 bg-black/40 hover:border-emerald-500/30 hover:bg-emerald-500/5'
               }`}
             >
               {selectedProvider === provider.id && (
@@ -220,7 +220,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
             <div className="flex items-center gap-4">
               <span className="text-4xl">{currentProvider?.icon}</span>
               <div>
-                <div className="text-lg font-bold text-slate-900 dark:text-white">{selectedModel}</div>
+                <div className="text-lg font-bold text-white">{selectedModel}</div>
                 <div className="text-[10px] text-gray-300 uppercase tracking-widest">{currentProvider?.name} • Active Session</div>
               </div>
             </div>
@@ -234,7 +234,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
         {/* Gauge Cards Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {/* Token Usage Gauge */}
-          <div className="bg-slate-300 dark:bg-black/40 border border-gray-800/50 rounded-xl p-4 hover:border-cyan-500/30 transition-all">
+          <div className="bg-black/40 border border-gray-800/50 rounded-xl p-4 hover:border-cyan-500/30 transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-[10px] text-gray-500 font-mono uppercase tracking-widest">Tokens Used</span>
               <Gauge size={14} className="text-cyan-500" />
@@ -260,7 +260,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
           </div>
 
           {/* Success Rate Gauge */}
-          <div className="bg-slate-300 dark:bg-black/40 border border-gray-800/50 rounded-xl p-4 hover:border-emerald-500/30 transition-all">
+          <div className="bg-black/40 border border-gray-800/50 rounded-xl p-4 hover:border-emerald-500/30 transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-[10px] text-gray-500 font-mono uppercase tracking-widest">Success Rate</span>
               <TrendingUp size={14} className="text-emerald-500" />
@@ -286,7 +286,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
           </div>
 
           {/* Latency Gauge */}
-          <div className="bg-slate-300 dark:bg-black/40 border border-gray-800/50 rounded-xl p-4 hover:border-yellow-500/30 transition-all">
+          <div className="bg-black/40 border border-gray-800/50 rounded-xl p-4 hover:border-yellow-500/30 transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-[10px] text-gray-500 font-mono uppercase tracking-widest">Avg Latency</span>
               <Clock size={14} className="text-yellow-500" />
@@ -312,7 +312,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
           </div>
 
           {/* Uptime Gauge */}
-          <div className="bg-slate-300 dark:bg-black/40 border border-gray-800/50 rounded-xl p-4 hover:border-purple-500/30 transition-all">
+          <div className="bg-black/40 border border-gray-800/50 rounded-xl p-4 hover:border-purple-500/30 transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-[10px] text-gray-500 font-mono uppercase tracking-widest">Uptime</span>
               <Server size={14} className="text-purple-500" />
@@ -339,7 +339,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
         </div>
 
         {/* Live Activity Chart */}
-        <div className="bg-slate-300 dark:bg-black/40 border border-gray-800/50 rounded-xl p-4 mb-6">
+        <div className="bg-black/40 border border-gray-800/50 rounded-xl p-4 mb-6">
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs text-gray-400 font-mono uppercase tracking-widest">Live Request Activity</span>
             <div className="flex items-center gap-4">
@@ -371,15 +371,15 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({ isOpen, onClose, on
 
         {/* Stats Cards Row */}
         <div className="grid grid-cols-3 gap-4">
-          <div className="bg-slate-300 dark:bg-black/40 border border-gray-800/50 rounded-xl p-4 text-center hover:border-cyan-500/30 transition-all">
+          <div className="bg-black/40 border border-gray-800/50 rounded-xl p-4 text-center hover:border-cyan-500/30 transition-all">
             <div className="text-2xl font-bold text-cyan-400">{stats.activeConnections}</div>
             <div className="text-[9px] text-gray-500 font-mono uppercase tracking-wider mt-1">Active Connections</div>
           </div>
-          <div className="bg-slate-300 dark:bg-black/40 border border-gray-800/50 rounded-xl p-4 text-center hover:border-emerald-500/30 transition-all">
+          <div className="bg-black/40 border border-gray-800/50 rounded-xl p-4 text-center hover:border-emerald-500/30 transition-all">
             <div className="text-2xl font-bold text-emerald-400">${stats.costToday.toFixed(2)}</div>
             <div className="text-[9px] text-gray-500 font-mono uppercase tracking-wider mt-1">Cost Today</div>
           </div>
-          <div className="bg-slate-300 dark:bg-black/40 border border-gray-800/50 rounded-xl p-4 text-center hover:border-purple-500/30 transition-all">
+          <div className="bg-black/40 border border-gray-800/50 rounded-xl p-4 text-center hover:border-purple-500/30 transition-all">
             <div className="text-2xl font-bold text-purple-400">7</div>
             <div className="text-[9px] text-gray-500 font-mono uppercase tracking-wider mt-1">Providers Online</div>
           </div>

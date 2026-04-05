@@ -211,7 +211,7 @@ export default function ChatSessionSidebar({
           className="mx-auto w-8 h-8 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 flex items-center justify-center"
           title={agentName}
         >
-          <span className="text-[10px] font-bold text-slate-900 dark:text-white">
+          <span className="text-[10px] font-bold text-white">
             {agentInitials}
           </span>
         </div>
@@ -326,10 +326,10 @@ export default function ChatSessionSidebar({
           <div className="flex items-center space-x-2">
             <span className="text-lg">{agentIcon}</span>
             <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+              <h3 className="text-sm font-bold text-white truncate">
                 {agentName}
               </h3>
-              <p className="text-xs text-slate-900 dark:text-white/70">
+              <p className="text-xs text-white/70">
                 {sessions.length} conversation{sessions.length !== 1 ? 's' : ''}
               </p>
             </div>
@@ -346,21 +346,21 @@ export default function ChatSessionSidebar({
                     setSearchQuery('');
                   }
                 }}
-                className={`p-1.5 rounded-lg transition-all ${isSearchOpen ? 'bg-white/30 text-slate-900 dark:text-white' : 'bg-white/15 text-slate-900 dark:text-white/80 hover:bg-white/25 hover:text-slate-900 dark:hover:text-white'}`}
+                className={`p-1.5 rounded-lg transition-all ${isSearchOpen ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
                 title="Search conversations"
               >
                 <MagnifyingGlassIcon className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={onNewChat}
-                className="p-1.5 rounded-lg bg-white/15 text-slate-900 dark:text-white/80 hover:bg-white/25 hover:text-slate-900 dark:hover:text-white transition-all"
+                className="p-1.5 rounded-lg bg-white/15 text-white/80 hover:bg-white/25 hover:text-white transition-all"
                 title="New conversation"
               >
                 <PlusIcon className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => setShowArchived(!showArchived)}
-                className={`p-1.5 rounded-lg transition-all ${showArchived ? 'bg-white/30 text-slate-900 dark:text-white' : 'bg-white/15 text-slate-900 dark:text-white/80 hover:bg-white/25 hover:text-slate-900 dark:hover:text-white'}`}
+                className={`p-1.5 rounded-lg transition-all ${showArchived ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
                 title={showArchived ? 'Hide archived' : 'Show archived'}
               >
                 {showArchived ? (
@@ -371,7 +371,7 @@ export default function ChatSessionSidebar({
               </button>
               <button
                 onClick={() => setShowPinnedOnly(!showPinnedOnly)}
-                className={`p-1.5 rounded-lg transition-all ${showPinnedOnly ? 'bg-white/30 text-slate-900 dark:text-white' : 'bg-white/15 text-slate-900 dark:text-white/80 hover:bg-white/25 hover:text-slate-900 dark:hover:text-white'}`}
+                className={`p-1.5 rounded-lg transition-all ${showPinnedOnly ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
                 title={showPinnedOnly ? 'Show all' : 'Show pinned only'}
               >
                 {showPinnedOnly ? (

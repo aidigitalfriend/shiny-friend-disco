@@ -237,7 +237,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   };
 
   return (
-    <main className="relative flex-grow bg-slate-200 dark:bg-black/20 flex flex-col overflow-hidden z-10 m-2 sm:m-4 rounded-lg shadow-[0_0_40px_rgba(0,0,0,0.6)] border border-gray-800/40 backdrop-blur-md">
+    <main className="relative flex-grow bg-black/20 flex flex-col overflow-hidden z-10 m-2 sm:m-4 rounded-lg shadow-[0_0_40px_rgba(0,0,0,0.6)] border border-gray-800/40 backdrop-blur-md">
 
       
       <div className="flex-grow flex flex-col relative overflow-hidden bg-black/10">
@@ -261,7 +261,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                       value={editingText}
                       onChange={(e) => setEditingText(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && submitEdit()}
-                      className="w-full bg-slate-300 dark:bg-black/40 border border-emerald-500/50 rounded px-3 py-2 text-gray-200 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500/30"
+                      className="w-full bg-black/40 border border-emerald-500/50 rounded px-3 py-2 text-gray-200 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500/30"
                       autoFocus
                     />
                     <div className="flex gap-2 justify-end">
@@ -283,7 +283,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 {msg.groundingUrls && msg.groundingUrls.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {msg.groundingUrls.map((url, i) => (
-                      <button key={i} onClick={() => mountPortal(url)} className="flex items-center gap-1.5 text-[9px] text-cyan-400 hover:text-slate-900 dark:hover:text-white transition-all bg-cyan-500/10 px-2 py-1 rounded border border-cyan-500/20 hover:border-cyan-400 shadow-sm">
+                      <button key={i} onClick={() => mountPortal(url)} className="flex items-center gap-1.5 text-[9px] text-cyan-400 hover:text-white transition-all bg-cyan-500/10 px-2 py-1 rounded border border-cyan-500/20 hover:border-cyan-400 shadow-sm">
                         <Globe size={10} /> OPEN_PORTAL_{i+1}
                       </button>
                     ))}
@@ -369,8 +369,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         {/* PORTAL VIEW */}
         <div className={`absolute inset-0 bg-[#050505] transition-opacity duration-300 ${agentSettings.workspaceMode === 'PORTAL' ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none'}`}>
           <div className="h-full flex flex-col">
-            <div className="bg-white dark:bg-[#111] p-2 flex items-center gap-3 border-b border-gray-800">
-              <div className="flex-grow bg-slate-400 dark:bg-black/50 border border-gray-800 rounded px-3 py-1.5 flex items-center gap-3 overflow-hidden">
+            <div className="bg-[#111] p-2 flex items-center gap-3 border-b border-gray-800">
+              <div className="flex-grow bg-black/50 border border-gray-800 rounded px-3 py-1.5 flex items-center gap-3 overflow-hidden">
                 <Globe size={12} className="text-cyan-600 flex-shrink-0" />
                 <span className="text-[10px] text-gray-400 truncate font-mono uppercase tracking-widest">{agentSettings.portalUrl}</span>
               </div>
@@ -378,7 +378,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 <ExternalLink size={16} />
               </button>
             </div>
-            <div className="flex-grow relative bg-white dark:bg-[#0a0a0a]">
+            <div className="flex-grow relative bg-[#0a0a0a]">
               <iframe src={agentSettings.portalUrl} className="w-full h-full border-none opacity-90 hover:opacity-100 transition-opacity" title="Neural Portal" />
             </div>
           </div>
@@ -387,7 +387,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         {/* CANVAS VIEW */}
         <div className={`absolute inset-0 bg-[#080808] transition-opacity duration-300 ${agentSettings.workspaceMode === 'CANVAS' ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none'}`}>
           <div className="h-full flex flex-col overflow-hidden">
-            <div className="p-4 bg-white dark:bg-[#111] border-b border-gray-800 flex justify-between items-center shadow-md">
+            <div className="p-4 bg-[#111] border-b border-gray-800 flex justify-between items-center shadow-md">
               <div className="flex items-center gap-3">
                 {agentSettings.canvas.type === 'code' ? <FileCode size={18} className="text-purple-400" /> : 
                  agentSettings.canvas.type === 'video' ? <Video size={18} className="text-red-400" /> :
@@ -407,7 +407,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       </div>
       
       {/* Universal Input Bar - Redesigned with Send icon inside the typer */}
-      <div className="relative z-40 p-4 border-t border-gray-800/50 bg-white dark:bg-[#0a0a0a]/90 backdrop-blur-xl flex items-center gap-3">
+      <div className="relative z-40 p-4 border-t border-gray-800/50 bg-[#0a0a0a]/90 backdrop-blur-xl flex items-center gap-3">
         <input 
           type="file" 
           ref={fileInputRef} 
@@ -422,7 +422,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-            className={`w-full bg-slate-300 dark:bg-black/40 border border-gray-800 rounded px-4 py-3 pr-12 text-gray-200 placeholder:text-gray-700 font-mono text-sm focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/10 transition-all shadow-inner ${isRecordingSTT ? 'border-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.2)]' : ''}`} 
+            className={`w-full bg-black/40 border border-gray-800 rounded px-4 py-3 pr-12 text-gray-200 placeholder:text-gray-700 font-mono text-sm focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/10 transition-all shadow-inner ${isRecordingSTT ? 'border-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.2)]' : ''}`} 
             placeholder={
               isRecordingSTT ? "Listening for neural broadcast..." :
               agentSettings.workspaceMode === 'PORTAL' ? "Send command to portal agent..." :
