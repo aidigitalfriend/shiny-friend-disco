@@ -286,6 +286,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
   const [artHeight, setArtHeight] = useState<number | undefined>(undefined);
+  const [vh, setVh] = useState(typeof window !== 'undefined' ? window.innerHeight : 800);
+  const compact = vh < 700;
   const particles = useParticles(40);
   const phase = useBootSequence(active);
   const tagline = useTypewriter('YOUR AI CREW IS STANDING BY', 45, 2000, active);
@@ -301,11 +303,13 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       const naturalW = asciiRef.current.scrollWidth;
       const naturalH = asciiRef.current.scrollHeight;
       const availableW = containerRef.current.clientWidth - 32;
-      const maxArtH = window.innerHeight * 0.15;
+      const h = window.innerHeight;
+      const maxArtH = h * (h < 700 ? 0.08 : h < 800 ? 0.11 : 0.15);
       const s = Math.min(availableW / naturalW, maxArtH / naturalH, 1.0);
       const f = Math.max(s, 0.12);
       setScale(f);
       setArtHeight(naturalH * f);
+      setVh(h);
     }
     calcScale();
     window.addEventListener('resize', calcScale);
@@ -520,7 +524,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
           {/* Holographic title */}
           <div className={`transition-opacity duration-700 -mt-1 ${phase >= 3 ? 'opacity-100' : 'opacity-0'}`}>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-center tracking-tight">
+            <h1 className={`${compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl'} font-bold text-center tracking-tight`}>
               <span className="holographic-text">One Last AI</span>
             </h1>
           </div>
@@ -534,7 +538,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
           {/* ── AGENT SHOWCASE — stacked: one top (from left), one bottom (from right) ── */}
           {phase >= 4 && showcase.animPhase > 0 && (
-            <div className="w-full max-w-md sm:max-w-lg flex flex-col items-center gap-2 sm:gap-3 px-2 sm:px-4 my-1 sm:my-2 overflow-hidden" style={{ minHeight: '80px' }}>
+            <div className={`w-full max-w-md sm:max-w-lg flex flex-col items-center ${compact ? 'gap-1 px-2 my-0' : 'gap-2 sm:gap-3 px-2 sm:px-4 my-1 sm:my-2'} overflow-hidden`} style={{ minHeight: compact ? '56px' : '80px' }}>
               {/* Top agent — enters from left */}
               <div
                 className="w-full flex items-center gap-2 sm:gap-3"
@@ -602,7 +606,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           )}
 
           {/* ── NAV BUTTONS: 3 left | OPEN | 3 right ── */}
-          <div className={`flex items-center gap-1.5 sm:gap-2 mt-3 sm:mt-4 transition-all duration-700 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
+          <div className={`flex items-center gap-1.5 sm:gap-2 ${compact ? 'mt-1' : 'mt-3 sm:mt-4'} transition-all duration-700 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
             {/* Left 3 buttons */}
             {[
               { label: 'HOME', href: 'https://onelastai.co/home', icon: '⌂' },
@@ -697,8 +701,9 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       {/* ═══ BANNER — professional development lifecycle demo ═══ */}
       {phase >= 6 && (
-        <div className="absolute bottom-10 sm:bottom-8 left-4 right-4 sm:left-8 sm:right-8 z-30 h-52 sm:h-64 rounded-lg border overflow-hidden flex"
+        <div className={`absolute left-4 right-4 sm:left-8 sm:right-8 z-30 rounded-lg border overflow-hidden flex ${compact ? 'bottom-6' : 'bottom-10 sm:bottom-8'} ${compact ? '' : 'h-52 sm:h-64'}`}
           style={{
+            ...(compact ? { height: '160px' } : {}),
             borderColor: `${appDemo.demo.color}25`,
             background: 'rgba(3,3,4,0.92)',
             backdropFilter: 'blur(12px)',
