@@ -42,8 +42,9 @@ export default function Header() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Hide header on agent chat pages and canvas-studio
+  // Hide header on chat root, agent chat pages, and canvas-studio
   if (
+    pathname === '/' ||
     (pathname?.startsWith('/agents/') && pathname !== '/agents') ||
     pathname === '/canvas-studio'
   ) {
@@ -65,7 +66,7 @@ export default function Header() {
     external?: boolean;
     icon: string;
   }> = [
-    { name: 'Home',         href: '/', icon: '⌂' },
+    { name: 'Home',         href: '/home', icon: '⌂' },
     { name: 'Agents',       href: 'https://onelastai.co/agents', icon: '◉' },
     { name: 'Tools',        href: '/tools', icon: '⚙' },
     { name: 'Status',       href: '/status', icon: '◈' },

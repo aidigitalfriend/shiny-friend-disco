@@ -179,7 +179,7 @@ export default function Footer() {
           
           {/* Left Column: Brand & Description */}
           <div ref={brandRef}>
-            <Link href="/" className="flex items-center gap-3 mb-4 group">
+            <Link href="/home" className="flex items-center gap-3 mb-4 group">
               <div className="relative">
                 <div className="absolute inset-0 bg-brand-500/20 rounded-xl blur-xl group-hover:bg-brand-500/40 transition-all duration-300"></div>
                 <Image

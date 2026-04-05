@@ -16,9 +16,11 @@ export default function ConditionalFooter() {
   const isToolsPage = pathname?.startsWith('/tools');
   const isCanvasAppPage = pathname === '/canvas-studio';
   const isBlogPage = pathname === '/resources/blog';
+  const isRootChatPage = pathname === '/';
 
   // Don't render footer on these pages
   if (
+    isRootChatPage ||
     isAgentPage ||
     isStudioPage ||
     isAuthPage ||
