@@ -703,7 +703,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
         {/* ═══ BANNER — professional development lifecycle demo ═══ */}
       {phase >= 6 && (
-        <div className={`w-full z-30 rounded-lg border overflow-hidden flex shrink-0 ${compact ? 'h-36' : 'h-44 sm:h-52 md:h-64'}`}
+        <div className={`w-full z-30 rounded-lg border overflow-hidden flex flex-col sm:flex-row shrink-0 ${compact ? 'h-64' : 'h-72 sm:h-52 md:h-64'}`}
           style={{
             borderColor: `${appDemo.demo.color}25`,
             background: 'rgba(3,3,4,0.92)',
@@ -719,7 +719,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           <div className="absolute bottom-0 right-0 w-5 h-5 border-b border-r" style={{ borderColor: 'rgba(139,92,246,0.35)' }} />
 
           {/* ── LEFT: Professional terminal ── */}
-          <div className="relative flex-1 min-w-0 flex flex-col">
+          <div className="relative flex-1 sm:flex-1 min-w-0 flex flex-col min-h-0 max-h-[50%] sm:max-h-none">
             {/* Terminal chrome header */}
             <div className="flex items-center gap-1.5 px-3 py-1.5 shrink-0 border-b" style={{ background: 'rgba(0,0,0,0.4)', borderColor: 'rgba(255,255,255,0.06)' }}>
               <div className="flex gap-1">
@@ -770,9 +770,10 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
           {/* ── CENTER DIVIDER ── */}
           <div className="hidden sm:block w-[1px] my-2" style={{ background: `linear-gradient(180deg, transparent, ${appDemo.demo.color}30, ${appDemo.demo.color}15, transparent)` }} />
+          <div className="sm:hidden h-[1px] mx-3" style={{ background: `linear-gradient(90deg, transparent, ${appDemo.demo.color}30, ${appDemo.demo.color}15, transparent)` }} />
 
           {/* ── RIGHT: Professional visual preview ── */}
-          <div className="hidden sm:block relative w-[48%] overflow-hidden">
+          <div className="relative w-full sm:w-[48%] flex-1 sm:flex-none overflow-hidden">
 
             {/* === CODE GENERATION: Full IDE mockup === */}
             {appDemo.appIndex === 0 && (
