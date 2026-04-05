@@ -70,7 +70,7 @@ export default function ChatRightPanel({
         imageData.push(base64);
       }
 
-      const res = await fetch('https://onelastai.co/api/live-support/ticket', {
+      const res = await fetch('/api/live-support/ticket', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
