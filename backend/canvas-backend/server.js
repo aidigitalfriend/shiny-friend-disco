@@ -247,12 +247,7 @@ const requireAuth = async (req, res, next) => {
     if (!user && payload.email) {
       user = await prisma.user.findUnique({ where: { email: payload.email }, include: { credits: true } });
       if (!user) {
-        // Only auto-provision from allowed email domains
-        const emailDomain = payload.email.split('@')[1]?.toLowerCase();
-        if (!emailDomain || !SSO_ALLOWED_DOMAINS.includes(emailDomain)) {
-          console.log(`[Auth] SSO auto-provision blocked for domain: ${emailDomain}`);
-          return res.status(403).json({ success: false, error: 'Email domain not authorized for auto-provisioning' });
-        }
+        // Auto-provision user from cross-domain SSO (JWT already verified)
         user = await prisma.user.create({
           data: {
             email: payload.email,

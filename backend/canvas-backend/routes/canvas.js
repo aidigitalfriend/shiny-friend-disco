@@ -1798,7 +1798,7 @@ const requireAuth = async (req, res, next) => {
         if (!user) {
           try {
             user = await prisma.user.create({
-              data: { id: payload.userId, email: payload.email, name: payload.name || payload.email.split('@')[0], password: 'sso-cross-domain', emailVerified: true },
+              data: { id: payload.userId, email: payload.email, name: payload.name || payload.email.split('@')[0], passwordHash: 'sso-cross-domain', isVerified: true },
             });
             console.log('[Auth] Cross-domain auto-provisioned user:', user.email);
           } catch (createErr) {
