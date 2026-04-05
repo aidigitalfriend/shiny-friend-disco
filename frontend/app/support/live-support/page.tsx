@@ -638,9 +638,9 @@ export default function LiveSupportPage() {
           ? 'fixed right-0 top-0 bottom-0 w-[300px] sm:w-80 z-50 lg:z-auto lg:relative lg:w-80'
           : 'w-0 border-l-0'
       } transition-all duration-300 overflow-hidden border-l border-gray-200 bg-white flex-shrink-0`}>
-        <div className="w-[300px] sm:w-80 h-full overflow-y-auto overscroll-contain p-5 space-y-5">
+        <div className="w-[300px] sm:w-80 h-full flex flex-col overscroll-contain">
           {/* Close button — mobile only */}
-          <div className="flex justify-end lg:hidden -mt-2 -mr-2">
+          <div className="flex justify-end lg:hidden px-3 pt-2">
             <button
               onClick={() => setSidebarOpen(false)}
               className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
@@ -649,104 +649,107 @@ export default function LiveSupportPage() {
             </button>
           </div>
 
-          {/* User Card */}
+          {/* User Card — compact, fixed at top */}
           {userProfile && (
-            <div className="bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-xl p-4 border border-violet-100">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
-                  {(userProfile.name || 'U').charAt(0).toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <p className="font-semibold text-gray-900 text-sm truncate">{userProfile.name}</p>
-                  <p className="text-xs text-gray-500 truncate">{userProfile.email}</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="bg-white/70 rounded-lg px-3 py-2">
-                  <p className="text-gray-400">Plan</p>
-                  <p className="font-semibold text-gray-800">{userProfile.subscription}</p>
-                </div>
-                <div className="bg-white/70 rounded-lg px-3 py-2">
-                  <p className="text-gray-400">Agents</p>
-                  <p className="font-semibold text-gray-800">{userProfile.activeAgents}</p>
-                </div>
-                <div className="bg-white/70 rounded-lg px-3 py-2 col-span-2">
-                  <p className="text-gray-400">Member since</p>
-                  <p className="font-semibold text-gray-800">
-                    {userProfile.joinedDate ? new Date(userProfile.joinedDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '\u2014'}
-                  </p>
-                </div>
-              </div>
-              {userProfile.subscriptionDetails?.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-violet-200/50">
-                  <p className="text-[10px] uppercase font-semibold text-violet-500 mb-1.5">Active Subscriptions</p>
-                  <div className="space-y-1">
-                    {userProfile.subscriptionDetails.map((sub: any, i: number) => (
-                      <div key={i} className="flex items-center justify-between text-xs bg-white/60 rounded-md px-2 py-1">
-                        <span className="text-gray-700 font-medium truncate">{sub.agentName || sub.agentId}</span>
-                        <span className="text-gray-400">{sub.plan}</span>
-                      </div>
-                    ))}
+            <div className="flex-shrink-0 px-4 pt-3 pb-2">
+              <div className="bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-xl p-3 border border-violet-100">
+                <div className="flex items-center gap-2.5 mb-2">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                    {(userProfile.name || 'U').charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-gray-900 text-xs truncate">{userProfile.name}</p>
+                    <p className="text-[11px] text-gray-500 truncate">{userProfile.email}</p>
                   </div>
                 </div>
-              )}
+                <div className="flex gap-1.5 text-[11px]">
+                  <div className="bg-white/70 rounded-md px-2 py-1 flex-1">
+                    <span className="text-gray-400">Plan </span>
+                    <span className="font-semibold text-gray-800">{userProfile.subscription}</span>
+                  </div>
+                  <div className="bg-white/70 rounded-md px-2 py-1 flex-1">
+                    <span className="text-gray-400">Agents </span>
+                    <span className="font-semibold text-gray-800">{userProfile.activeAgents}</span>
+                  </div>
+                  <div className="bg-white/70 rounded-md px-2 py-1 flex-1">
+                    <span className="text-gray-400">Since </span>
+                    <span className="font-semibold text-gray-800">
+                      {userProfile.joinedDate ? new Date(userProfile.joinedDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '\u2014'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Scrollable middle area */}
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-2 space-y-3">
+
+          {/* Active Subscriptions */}
+          {userProfile?.subscriptionDetails?.length > 0 && (
+            <div>
+              <p className="text-[10px] uppercase font-semibold text-violet-500 mb-1">Active Subscriptions</p>
+              <div className="space-y-1">
+                {userProfile.subscriptionDetails.map((sub: any, i: number) => (
+                  <div key={i} className="flex items-center justify-between text-xs bg-violet-50 rounded-md px-2 py-1 border border-violet-100">
+                    <span className="text-gray-700 font-medium truncate">{sub.agentName || sub.agentId}</span>
+                    <span className="text-gray-400">{sub.plan}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
           {/* Created Ticket */}
           {createdTicket && (
-            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <CheckCircle size={16} className="text-emerald-600" />
-                <h3 className="font-semibold text-sm text-emerald-800">Ticket Created</h3>
-              </div>
-              <div className="text-xs space-y-1 text-emerald-700">
-                <p><span className="text-emerald-500">Number:</span> #{createdTicket.ticketNumber}</p>
-                <p><span className="text-emerald-500">Status:</span> {createdTicket.status}</p>
-                <p><span className="text-emerald-500">Priority:</span> {createdTicket.priority}</p>
+            <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">
+              <div className="flex items-center gap-1.5 mb-1">
+                <CheckCircle size={14} className="text-emerald-600" />
+                <h3 className="font-semibold text-xs text-emerald-800">Ticket #{createdTicket.ticketNumber}</h3>
+                <span className="text-[10px] text-emerald-600 ml-auto">{createdTicket.status} · {createdTicket.priority}</span>
               </div>
               <Link
                 href="/dashboard/support-tickets"
-                className="mt-3 flex items-center justify-center gap-1 w-full px-3 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-lg text-xs font-medium text-white transition-colors"
+                className="flex items-center justify-center gap-1 w-full px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 rounded-md text-[11px] font-medium text-white transition-colors"
               >
-                View My Tickets <ArrowRight size={12} />
+                View My Tickets <ArrowRight size={11} />
               </Link>
             </div>
           )}
 
           {/* Previous Tickets */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold uppercase text-gray-400">Recent Tickets</h3>
+            <div className="flex items-center justify-between mb-1">
+              <h3 className="text-[10px] font-semibold uppercase text-gray-400">Recent Tickets</h3>
               <button onClick={fetchTickets} disabled={ticketsLoading} className="p-1 rounded hover:bg-gray-100 text-gray-400 transition-colors">
                 <RefreshCw size={12} className={ticketsLoading ? 'animate-spin' : ''} />
               </button>
             </div>
             {previousTickets.length > 0 ? (
-              <div className="space-y-2">
+              <div className="space-y-1">
                 {previousTickets.map((t) => (
-                  <div key={t.ticketId} className="p-3 bg-gray-50 rounded-lg border border-gray-100 hover:border-gray-200 transition-colors">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-medium text-gray-800 line-clamp-1">{t.subject}</p>
-                      <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full whitespace-nowrap ${statusColor(t.status)}`}>
+                  <div key={t.ticketId} className="p-2 bg-gray-50 rounded-md border border-gray-100 hover:border-gray-200 transition-colors">
+                    <div className="flex items-center justify-between gap-1">
+                      <p className="text-[11px] font-medium text-gray-800 truncate">{t.subject}</p>
+                      <span className={`text-[9px] font-medium px-1 py-0.5 rounded-full whitespace-nowrap ${statusColor(t.status)}`}>
                         {t.status.replace('_', ' ')}
                       </span>
                     </div>
-                    <p className="text-[10px] text-gray-400 mt-1">
-                      #{t.ticketNumber} &middot; {new Date(t.createdAt).toLocaleDateString()}
+                    <p className="text-[10px] text-gray-400">
+                      #{t.ticketNumber} · {new Date(t.createdAt).toLocaleDateString()}
                     </p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-gray-400 text-center py-4">No tickets yet</p>
+              <p className="text-[11px] text-gray-400 text-center py-2">No tickets yet</p>
             )}
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-xs font-semibold uppercase text-gray-400 mb-2">Quick Links</h3>
-            <div className="space-y-1">
+            <h3 className="text-xs font-semibold uppercase text-gray-400 mb-1">Quick Links</h3>
+            <div className="space-y-0.5">
               {[
                 { icon: Mail, label: 'Contact Us', href: '/support/contact-us' },
                 { icon: HelpCircle, label: 'Help Center', href: '/support/help-center' },
@@ -756,9 +759,9 @@ export default function LiveSupportPage() {
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors group"
+                  className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors group"
                 >
-                  <link.icon size={15} className="text-gray-400 group-hover:text-violet-500 transition-colors" />
+                  <link.icon size={14} className="text-gray-400 group-hover:text-violet-500 transition-colors" />
                   {link.label}
                 </Link>
               ))}
@@ -767,34 +770,36 @@ export default function LiveSupportPage() {
 
           {/* Social */}
           <div>
-            <h3 className="text-xs font-semibold uppercase text-gray-400 mb-2">Connect With Us</h3>
-            <div className="flex gap-2 flex-wrap">
+            <h3 className="text-xs font-semibold uppercase text-gray-400 mb-1">Connect With Us</h3>
+            <div className="flex gap-1.5 flex-wrap">
               {SOCIAL_LINKS.map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors"
+                  className="p-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors"
                   title={s.label}
                 >
-                  <s.icon size={16} />
+                  <s.icon size={14} />
                 </a>
               ))}
             </div>
           </div>
 
           {/* Support Hours */}
-          <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-            <div className="flex items-center gap-2 mb-1.5">
-              <Clock size={14} className="text-violet-500" />
-              <h3 className="text-xs font-semibold text-gray-700">Support Hours</h3>
+          <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
+            <div className="flex items-center gap-2 mb-1">
+              <Clock size={12} className="text-violet-500" />
+              <h3 className="text-[11px] font-semibold text-gray-700">Support Hours</h3>
             </div>
-            <p className="text-xs text-gray-500">
-              Luna is available <span className="font-medium text-gray-700">24/7</span>. Human support: Mon-Fri, 9AM-6PM EST.
+            <p className="text-[11px] text-gray-500">
+              Luna <span className="font-medium text-gray-700">24/7</span> · Human: Mon-Fri 9AM-6PM EST
             </p>
-            <p className="text-[10px] text-gray-400 mt-1">support@onelastai.co</p>
+            <p className="text-[10px] text-gray-400 mt-0.5">support@onelastai.co</p>
           </div>
+
+          </div>{/* end scrollable middle */}
         </div>
       </aside>
     </div>
