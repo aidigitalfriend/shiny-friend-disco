@@ -698,6 +698,9 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           </div>
         </div>
 
+        {/* ═══ BOTTOM GROUP: banner + status bar ═══ */}
+        <div className="w-full shrink-0 flex flex-col gap-1">
+
         {/* ═══ BANNER — professional development lifecycle demo ═══ */}
       {phase >= 6 && (
         <div className={`w-full z-30 rounded-lg border overflow-hidden flex shrink-0 ${compact ? 'h-36' : 'h-44 sm:h-52 md:h-64'}`}
@@ -968,7 +971,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       {/* ═══ STATUS BAR — bottom ═══ */}
       {phase >= 5 && (
-        <div className="w-full shrink-0 z-20 flex items-center justify-center gap-3 sm:gap-6 py-1 font-mono text-[7px] sm:text-[8px] tracking-[0.15em] sm:tracking-[0.3em] uppercase"
+        <div className="w-full shrink-0 z-20 flex items-center justify-center gap-2 sm:gap-6 py-0.5 font-mono text-[5px] sm:text-[7px] md:text-[8px] tracking-[0.1em] sm:tracking-[0.3em] uppercase"
           style={{ color: '#334155' }}>
           <span>COORDINATES: SECTOR-7G</span>
           <span style={{ color: '#1e293b' }}>│</span>
@@ -977,6 +980,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           <span style={{ color: '#10b981' }}>AUTHORIZATION: GRANTED</span>
         </div>
       )}
+
+        </div>{/* end bottom group */}
       </div>
     </div>
   );
