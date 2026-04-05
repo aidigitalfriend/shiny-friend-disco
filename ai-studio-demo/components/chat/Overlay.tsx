@@ -980,6 +980,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           <span style={{ color: '#10b981' }}>AUTHORIZATION: GRANTED</span>
         </div>
       )}
+      </div>
     </div>
   );
 };
