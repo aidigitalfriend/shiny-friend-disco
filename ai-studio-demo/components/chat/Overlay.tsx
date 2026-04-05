@@ -135,7 +135,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       const naturalW = asciiRef.current.scrollWidth;
       const naturalH = asciiRef.current.scrollHeight;
       const availableW = containerRef.current.clientWidth - 32;
-      const maxArtH = window.innerHeight * 0.18;
+      const maxArtH = window.innerHeight * 0.15;
       const s = Math.min(availableW / naturalW, maxArtH / naturalH, 1.0);
       const f = Math.max(s, 0.12);
       setScale(f);
@@ -302,7 +302,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       {/* ═══ MAIN CONTENT AREA ═══ */}
       <div ref={containerRef} className="relative z-10 w-full h-full flex flex-col items-center justify-center px-4 sm:px-8"
-        style={{ paddingTop: '40px', paddingBottom: '50px' }}>
+        style={{ paddingTop: '32px', paddingBottom: '56px' }}>
 
         {/* ─── LEFT PANEL: AGENTS ─── */}
         {phase >= 4 && (
@@ -382,7 +382,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         )}
 
         {/* ─── CENTER: ASCII + TITLE + BUTTON ─── */}
-        <div className="flex flex-col items-center" style={{ gap: 'clamp(6px, 1.5vh, 20px)' }}>
+        <div className="flex flex-col items-center" style={{ gap: 'clamp(2px, 0.6vh, 10px)' }}>
 
           {/* ASCII Art with glitch */}
           <div
@@ -424,8 +424,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           </div>
 
           {/* Holographic title */}
-          <div className={`transition-opacity duration-700 ${phase >= 3 ? 'opacity-100' : 'opacity-0'}`}>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-center tracking-tight">
+          <div className={`transition-opacity duration-700 -mt-1 ${phase >= 3 ? 'opacity-100' : 'opacity-0'}`}>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-center tracking-tight">
               <span className="holographic-text">One Last AI</span>
             </h1>
           </div>
@@ -484,7 +484,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           </div>
 
           {/* ── INITIALIZE SYSTEM BUTTON ── */}
-          <div className={`relative transition-all duration-700 mt-1 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
+          <div className={`relative transition-all duration-700 mt-0.5 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
             {/* HUD brackets around button */}
             <div className="absolute -top-3 -left-3 w-5 h-5 border-t-2 border-l-2" style={{ borderColor: 'rgba(34,211,238,0.5)' }} />
             <div className="absolute -top-3 -right-3 w-5 h-5 border-t-2 border-r-2" style={{ borderColor: 'rgba(34,211,238,0.5)' }} />
@@ -520,7 +520,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       {/* ═══ BOTTOM NAV BAR ═══ */}
       {phase >= 5 && (
-        <div className="absolute bottom-8 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2"
+        <div className="absolute bottom-10 sm:bottom-7 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2"
           style={{ animation: 'fade-up 0.6s ease-out forwards' }}>
           {[
             { label: 'HOME', href: 'https://onelastai.co/home', icon: '⌂' },
@@ -556,7 +556,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
 
       {/* ═══ STATUS BAR — bottom ═══ */}
       {phase >= 5 && (
-        <div className="absolute bottom-1 left-0 right-0 z-20 flex items-center justify-center gap-3 sm:gap-6 font-mono text-[7px] sm:text-[8px] tracking-[0.15em] sm:tracking-[0.3em] uppercase"
+        <div className="absolute bottom-1.5 left-0 right-0 z-20 flex items-center justify-center gap-3 sm:gap-6 font-mono text-[7px] sm:text-[8px] tracking-[0.15em] sm:tracking-[0.3em] uppercase"
           style={{ color: '#334155' }}>
           <span>COORDINATES: SECTOR-7G</span>
           <span style={{ color: '#1e293b' }}>│</span>
