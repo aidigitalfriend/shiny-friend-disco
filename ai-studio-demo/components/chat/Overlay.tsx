@@ -498,134 +498,99 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
             </div>
           )}
 
-          {/* ── INITIALIZE SYSTEM BUTTON ── */}
-          <div className={`relative transition-all duration-700 mt-3 sm:mt-4 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
-            {/* HUD brackets around button */}
-            <div className="absolute -top-3 -left-3 w-5 h-5 border-t-2 border-l-2" style={{ borderColor: 'rgba(34,211,238,0.5)' }} />
-            <div className="absolute -top-3 -right-3 w-5 h-5 border-t-2 border-r-2" style={{ borderColor: 'rgba(34,211,238,0.5)' }} />
-            <div className="absolute -bottom-3 -left-3 w-5 h-5 border-b-2 border-l-2" style={{ borderColor: 'rgba(139,92,246,0.5)' }} />
-            <div className="absolute -bottom-3 -right-3 w-5 h-5 border-b-2 border-r-2" style={{ borderColor: 'rgba(139,92,246,0.5)' }} />
+          {/* ── NAV BUTTONS: 3 left | OPEN | 3 right ── */}
+          <div className={`flex items-center gap-1.5 sm:gap-2 mt-3 sm:mt-4 transition-all duration-700 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
+            {/* Left 3 buttons */}
+            {[
+              { label: 'HOME', href: 'https://onelastai.co/home', icon: '⌂' },
+              { label: '18 AGENTS', href: 'https://onelastai.co/agents', icon: '◉' },
+              { label: 'CANVAS', href: 'https://onelastai.co/apps', icon: '◧' },
+            ].map(item => (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_top"
+                className="group relative flex flex-col items-center gap-0.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-md border transition-all duration-200 hover:scale-105 active:scale-95"
+                style={{
+                  background: 'rgba(34,211,238,0.04)',
+                  borderColor: 'rgba(34,211,238,0.15)',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(34,211,238,0.5)';
+                  e.currentTarget.style.boxShadow = '0 0 20px rgba(34,211,238,0.15), 0 0 6px rgba(139,92,246,0.1)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(34,211,238,0.15)';
+                  e.currentTarget.style.boxShadow = 'none';
+                }}
+              >
+                <span className="text-xs sm:text-sm transition-colors" style={{ color: '#22d3ee' }}>{item.icon}</span>
+                <span className="font-mono text-[7px] sm:text-[9px] tracking-wider transition-colors group-hover:text-white" style={{ color: '#64748b' }}>{item.label}</span>
+              </a>
+            ))}
+
+            {/* Center OPEN button */}
             <button
               onClick={onActivate}
-              className="relative group overflow-hidden px-8 sm:px-12 md:px-16 py-3 sm:py-4 rounded-sm transition-all active:scale-95"
+              className="group relative flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-lg border-2 transition-all duration-300 hover:scale-105 active:scale-95"
               style={{
-                background: 'linear-gradient(135deg, rgba(34,211,238,0.08), rgba(139,92,246,0.08))',
-                border: '1px solid rgba(34,211,238,0.4)',
+                background: 'linear-gradient(135deg, rgba(34,211,238,0.12), rgba(139,92,246,0.12))',
+                borderColor: 'rgba(34,211,238,0.6)',
+                boxShadow: '0 0 20px rgba(34,211,238,0.15), 0 0 40px rgba(139,92,246,0.08)',
                 animation: 'power-pulse 2.5s ease-in-out infinite',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = 'rgba(34,211,238,0.9)';
-                e.currentTarget.style.background = 'linear-gradient(135deg, rgba(34,211,238,0.15), rgba(139,92,246,0.15))';
+                e.currentTarget.style.boxShadow = '0 0 30px rgba(34,211,238,0.3), 0 0 60px rgba(139,92,246,0.15)';
+                e.currentTarget.style.background = 'linear-gradient(135deg, rgba(34,211,238,0.2), rgba(139,92,246,0.2))';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(34,211,238,0.4)';
-                e.currentTarget.style.background = 'linear-gradient(135deg, rgba(34,211,238,0.08), rgba(139,92,246,0.08))';
+                e.currentTarget.style.borderColor = 'rgba(34,211,238,0.6)';
+                e.currentTarget.style.boxShadow = '0 0 20px rgba(34,211,238,0.15), 0 0 40px rgba(139,92,246,0.08)';
+                e.currentTarget.style.background = 'linear-gradient(135deg, rgba(34,211,238,0.12), rgba(139,92,246,0.12))';
               }}
             >
-              <div className="absolute inset-0 translate-y-full group-hover:translate-y-0 transition-transform duration-500"
-                style={{ background: 'linear-gradient(135deg, rgba(34,211,238,0.2), rgba(139,92,246,0.2), rgba(16,185,129,0.15))' }} />
-              <span className="relative font-mono font-bold tracking-[0.3em] sm:tracking-[0.4em] text-xs sm:text-sm group-hover:text-white transition-colors"
-                style={{ color: '#22d3ee' }}>
-                ⚡ INITIALIZE SYSTEM
+              <span className="font-mono font-bold text-sm sm:text-base tracking-[0.3em] transition-colors group-hover:text-white" style={{ color: '#22d3ee' }}>
+                OPEN
+              </span>
+              <span className="flex items-center" style={{ animation: 'open-arrow-pulse 1.5s ease-in-out infinite' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:stroke-white transition-colors">
+                  <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
+                </svg>
               </span>
             </button>
+
+            {/* Right 3 buttons */}
+            {[
+              { label: 'LAB', href: 'https://onelastai.co/lab', icon: '⚗' },
+              { label: 'TOOLS', href: 'https://onelastai.co/tools', icon: '⚙' },
+              { label: 'STUDIO', href: 'https://onelastai.co/studio', icon: '◩' },
+            ].map(item => (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_top"
+                className="group relative flex flex-col items-center gap-0.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-md border transition-all duration-200 hover:scale-105 active:scale-95"
+                style={{
+                  background: 'rgba(34,211,238,0.04)',
+                  borderColor: 'rgba(34,211,238,0.15)',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(34,211,238,0.5)';
+                  e.currentTarget.style.boxShadow = '0 0 20px rgba(34,211,238,0.15), 0 0 6px rgba(139,92,246,0.1)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(34,211,238,0.15)';
+                  e.currentTarget.style.boxShadow = 'none';
+                }}
+              >
+                <span className="text-xs sm:text-sm transition-colors" style={{ color: '#22d3ee' }}>{item.icon}</span>
+                <span className="font-mono text-[7px] sm:text-[9px] tracking-wider transition-colors group-hover:text-white" style={{ color: '#64748b' }}>{item.label}</span>
+              </a>
+            ))}
           </div>
         </div>
       </div>
-
-      {/* ═══ BOTTOM NAV BAR ═══ */}
-      {phase >= 5 && (
-        <div className="absolute bottom-10 sm:bottom-7 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2"
-          style={{ animation: 'fade-up 0.6s ease-out forwards' }}>
-          {/* Left 3 buttons */}
-          {[
-            { label: 'HOME', href: 'https://onelastai.co/home', icon: '⌂' },
-            { label: '18 AGENTS', href: 'https://onelastai.co/agents', icon: '◉' },
-            { label: 'CANVAS', href: 'https://onelastai.co/apps', icon: '◧' },
-          ].map(item => (
-            <a
-              key={item.label}
-              href={item.href}
-              target="_top"
-              className="group relative flex flex-col items-center gap-0.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-md border transition-all duration-200 hover:scale-105 active:scale-95"
-              style={{
-                background: 'rgba(34,211,238,0.04)',
-                borderColor: 'rgba(34,211,238,0.15)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(34,211,238,0.5)';
-                e.currentTarget.style.boxShadow = '0 0 20px rgba(34,211,238,0.15), 0 0 6px rgba(139,92,246,0.1)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(34,211,238,0.15)';
-                e.currentTarget.style.boxShadow = 'none';
-              }}
-            >
-              <span className="text-xs sm:text-sm transition-colors" style={{ color: '#22d3ee' }}>{item.icon}</span>
-              <span className="font-mono text-[7px] sm:text-[9px] tracking-wider transition-colors group-hover:text-white" style={{ color: '#64748b' }}>{item.label}</span>
-            </a>
-          ))}
-
-          {/* Center OPEN button */}
-          <button
-            onClick={onActivate}
-            className="group relative flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-lg border-2 transition-all duration-300 hover:scale-105 active:scale-95"
-            style={{
-              background: 'linear-gradient(135deg, rgba(34,211,238,0.12), rgba(139,92,246,0.12))',
-              borderColor: 'rgba(34,211,238,0.6)',
-              boxShadow: '0 0 20px rgba(34,211,238,0.15), 0 0 40px rgba(139,92,246,0.08)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(34,211,238,0.9)';
-              e.currentTarget.style.boxShadow = '0 0 30px rgba(34,211,238,0.3), 0 0 60px rgba(139,92,246,0.15)';
-              e.currentTarget.style.background = 'linear-gradient(135deg, rgba(34,211,238,0.2), rgba(139,92,246,0.2))';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(34,211,238,0.6)';
-              e.currentTarget.style.boxShadow = '0 0 20px rgba(34,211,238,0.15), 0 0 40px rgba(139,92,246,0.08)';
-              e.currentTarget.style.background = 'linear-gradient(135deg, rgba(34,211,238,0.12), rgba(139,92,246,0.12))';
-            }}
-          >
-            <span className="font-mono font-bold text-sm sm:text-base tracking-[0.3em] transition-colors group-hover:text-white" style={{ color: '#22d3ee' }}>
-              OPEN
-            </span>
-            <span className="flex items-center" style={{ animation: 'open-arrow-pulse 1.5s ease-in-out infinite' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:stroke-white transition-colors">
-                <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
-              </svg>
-            </span>
-          </button>
-
-          {/* Right 3 buttons */}
-          {[
-            { label: 'LAB', href: 'https://onelastai.co/lab', icon: '⚗' },
-            { label: 'TOOLS', href: 'https://onelastai.co/tools', icon: '⚙' },
-            { label: 'STUDIO', href: 'https://onelastai.co/studio', icon: '◩' },
-          ].map(item => (
-            <a
-              key={item.label}
-              href={item.href}
-              target="_top"
-              className="group relative flex flex-col items-center gap-0.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-md border transition-all duration-200 hover:scale-105 active:scale-95"
-              style={{
-                background: 'rgba(34,211,238,0.04)',
-                borderColor: 'rgba(34,211,238,0.15)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(34,211,238,0.5)';
-                e.currentTarget.style.boxShadow = '0 0 20px rgba(34,211,238,0.15), 0 0 6px rgba(139,92,246,0.1)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(34,211,238,0.15)';
-                e.currentTarget.style.boxShadow = 'none';
-              }}
-            >
-              <span className="text-xs sm:text-sm transition-colors" style={{ color: '#22d3ee' }}>{item.icon}</span>
-              <span className="font-mono text-[7px] sm:text-[9px] tracking-wider transition-colors group-hover:text-white" style={{ color: '#64748b' }}>{item.label}</span>
-            </a>
-          ))}
-        </div>
-      )}
 
       {/* ═══ STATUS BAR — bottom ═══ */}
       {phase >= 5 && (
