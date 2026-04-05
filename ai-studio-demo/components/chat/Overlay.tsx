@@ -158,9 +158,6 @@ function useAgentShowcase(shouldRun: boolean) {
   return { leftAgent, rightAgent, leftText, rightText, animPhase };
 }
 
-/* ── Boot sequence ── */
-function useBootSequence(shouldRun: boolean) {
-
 /* ── App demo carousel — rotates through 3 app demos ── */
 function useAppDemo(shouldRun: boolean) {
   const [appIndex, setAppIndex] = useState(0); // 0=chat, 1=canvas, 2=studio
