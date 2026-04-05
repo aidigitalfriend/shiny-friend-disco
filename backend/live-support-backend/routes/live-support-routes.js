@@ -669,18 +669,33 @@ router.post('/ticket', async (req, res) => {
       },
     });
 
-    // Send email notification (non-blocking)
+    // Send email notifications (non-blocking)
+    const ticketNumber = parseInt(ticket.id.slice(-6), 36);
     try {
-      await sendTicketAutoReply({
-        ticketNumber: parseInt(ticket.id.slice(-6), 36),
+      await sendTicketAutoReply(
+        userEmail,
+        userName || 'Customer',
+        ticket.subject,
+        ticketNumber,
+        ticket.category,
+        ticket.priority
+      );
+    } catch (emailErr) {
+      console.error('Failed to send ticket auto-reply email:', emailErr);
+    }
+
+    try {
+      await notifyAdminSupportTicket({
+        ticketNumber,
         ticketId: ticket.id,
         subject: ticket.subject,
         userName: userName || 'Customer',
         userEmail,
+        category: ticket.category,
         priority: ticket.priority,
       });
     } catch (emailErr) {
-      console.error('Failed to send ticket notification email:', emailErr);
+      console.error('Failed to send admin notification email:', emailErr);
     }
 
     res.json({
