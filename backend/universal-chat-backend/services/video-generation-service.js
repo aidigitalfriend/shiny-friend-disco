@@ -5,7 +5,7 @@
  * Requires RUNWAY_API_KEY in environment variables.
  */
 
-const RUNWAY_API_BASE = 'https://api.dev.runwayml.com/v1';
+const RUNWAY_API_BASE = process.env.RUNWAY_API_BASE || 'https://api.runwayml.com/v1';
 const RUNWAY_API_KEY = process.env.RUNWAY_API_KEY;
 
 // ── Constants ────────────────────────────────────────────────────────────────

@@ -37,12 +37,16 @@ import { registerAllWorkers } from './lib/job-workers.js';
 
 const app = express();
 const server = createServer(app);
+
+// Parse ALLOWED_ORIGINS once — used for both HTTP CORS and Socket.IO
+const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',').map(s => s.trim()).filter(Boolean);
+if (!allowedOrigins || allowedOrigins.length === 0) {
+  console.warn('[server] WARNING: ALLOWED_ORIGINS env var not set — CORS will be restrictive');
+}
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.ALLOWED_ORIGINS?.split(',') || [
-      'https://onelastai.co',
-      'https://www.onelastai.co',
-    ],
+    origin: allowedOrigins || [],
     credentials: true,
   },
 });
@@ -59,10 +63,7 @@ app.use(helmet());
 
 // CORS configuration
 const corsOptions = {
-  origin: process.env.ALLOWED_ORIGINS?.split(',') || [
-    'https://onelastai.co',
-    'https://www.onelastai.co',
-  ],
+  origin: allowedOrigins || [],
   credentials: true,
   optionsSuccessStatus: 200,
 };
@@ -534,7 +535,7 @@ app.get('/api/status/stream', (req, res) => {
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-cache',
     'Connection': 'keep-alive',
-    'Access-Control-Allow-Origin': (process.env.ALLOWED_ORIGINS?.split(',')[0]) || 'https://onelastai.co',
+    'Access-Control-Allow-Origin': allowedOrigins?.[0] || '*',
     'Access-Control-Allow-Credentials': 'true',
   });
 
@@ -1180,7 +1181,6 @@ app.use((err, req, res, _next) => {
 const activeRooms = new Map();
 
 io.on('connection', (socket) => {
-  console.log('🔗 User connected:', socket.id);
 
   socket.on('join-room', (data) => {
     const { roomId, userId, username } = data;
@@ -1245,7 +1245,6 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
-    console.log('🔌 User disconnected:', socket.id);
 
     for (const [roomId, users] of activeRooms.entries()) {
       for (const user of users) {
@@ -1274,11 +1273,11 @@ const host = process.env.NODE_ENV === 'production' ? '0.0.0.0' : 'localhost';
 
 async function initializeServer() {
   try {
-    console.log('🔧 Initializing One Last AI Server...');
-    console.log('📦 Database: PostgreSQL via Prisma');
+    console.log('[server] Initializing One Last AI Server...');
+    console.log('[server] Database: PostgreSQL via Prisma');
 
     // Connect to PostgreSQL
-    console.log('🔌 Connecting to PostgreSQL...');
+    console.log('[server] Connecting to PostgreSQL...');
     await connectDatabase();
 
     // Start subscription cron job
@@ -1288,7 +1287,7 @@ async function initializeServer() {
     try {
       jobQueue.init(io);
       registerAllWorkers();
-      console.log('✅ Background job queue initialized');
+      console.log('[server] Background job queue initialized');
 
       // Schedule recurring maintenance jobs
       await jobQueue.addRepeatable('session-cleanup', { maxAge: 30 }, '0 3 * * *', { name: 'daily-session-cleanup' }).catch(() => {});
@@ -1299,9 +1298,8 @@ async function initializeServer() {
 
     // Start server
     server.listen(PORT, host, () => {
-      console.log(`🚀 One Last AI Backend running on ${host}:${PORT}`);
-      console.log(`📊 Health check: http://${host}:${PORT}/health`);
-      console.log(`🔗 API: http://${host}:${PORT}/api`);
+      console.log(`[server] One Last AI Backend running on ${host}:${PORT}`);
+      console.log(`[server] Health check: http://${host}:${PORT}/health`);
 
       const hasAIService = !!(
         process.env.OPENAI_API_KEY ||
@@ -1311,12 +1309,12 @@ async function initializeServer() {
       );
 
       if (hasAIService) {
-        console.log('✅ AI services configured');
+        console.log('[server] AI services configured');
       } else {
-        console.log('⚠️  No AI services configured');
+        console.log('[server] No AI services configured');
       }
 
-      console.log('✅ Server started successfully');
+      console.log('[server] Started successfully');
     });
   } catch (error) {
     console.error('❌ Failed to start server:', error);
@@ -1326,14 +1324,14 @@ async function initializeServer() {
 
 // Graceful shutdown
 process.on('SIGTERM', async () => {
-  console.log('📴 SIGTERM received, shutting down...');
+  console.log('[server] SIGTERM received, shutting down...');
   await jobQueue.shutdown().catch(() => {});
   await disconnectDatabase();
   process.exit(0);
 });
 
 process.on('SIGINT', async () => {
-  console.log('📴 SIGINT received, shutting down...');
+  console.log('[server] SIGINT received, shutting down...');
   await jobQueue.shutdown().catch(() => {});
   await disconnectDatabase();
   process.exit(0);

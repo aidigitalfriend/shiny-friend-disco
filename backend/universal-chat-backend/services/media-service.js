@@ -30,8 +30,6 @@ try {
   
   ffmpeg.setFfmpegPath(ffmpegPath);
   ffmpeg.setFfprobePath(ffprobePath);
-  
-  console.log('[MediaService] FFmpeg initialized:', ffmpegPath);
 } catch (err) {
   console.warn('[MediaService] FFmpeg not available:', err.message);
 }
@@ -69,7 +67,6 @@ async function uploadImageToS3(imageBuffer, filename, mimeType = 'image/png') {
     }));
     
     const url = `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com/${key}`;
-    console.log(`[MediaService] Uploaded image to S3: ${key}`);
     
     return { success: true, url, key };
   } catch (error) {
@@ -108,8 +105,6 @@ export async function generateImage(prompt, options = {}) {
     throw new Error('OpenAI API key not configured');
   }
 
-  console.log(`[MediaService] Generating image: "${prompt.substring(0, 50)}..."`);
-
   const response = await fetch('https://api.openai.com/v1/images/generations', {
     method: 'POST',
     headers: {
@@ -139,8 +134,6 @@ export async function generateImage(prompt, options = {}) {
   for (let i = 0; i < data.data.length; i++) {
     const img = data.data[i];
     try {
-      console.log(`[MediaService] Downloading image ${i + 1}/${data.data.length} from OpenAI...`);
-      
       // Download the image from OpenAI
       const imageResponse = await fetch(img.url);
       if (!imageResponse.ok) {

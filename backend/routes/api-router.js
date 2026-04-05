@@ -106,7 +106,7 @@ router.post('/cookie-consent', apiLimiter, (req, res) => {
     const { consent } = req.body;
     const isProduction = req.headers['x-forwarded-proto'] === 'https' ||
                         req.get('host')?.includes('onelastai.co');
-    const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+    const cookieDomain = isProduction ? (process.env.APP_DOMAIN || '.onelastai.co') : undefined;
     const consentValue = typeof consent === 'object'
       ? JSON.stringify(consent)
       : String(consent || 'accepted');

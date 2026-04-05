@@ -28,8 +28,8 @@ const BRAND = {
   textMuted: '#94a3b8',
   border: '#e2e8f0',
   surfaceLight: '#f1f5f9',
-  logoUrl: 'https://onelastai.co/images/logos/company-logo.png',
-  siteUrl: 'https://onelastai.co',
+  logoUrl: process.env.BRAND_LOGO_URL || 'https://onelastai.co/images/logos/company-logo.png',
+  siteUrl: process.env.SITE_URL || 'https://onelastai.co',
 };
 
 // Namecheap Private Email SMTP Configuration

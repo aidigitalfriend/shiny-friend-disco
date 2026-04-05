@@ -4,12 +4,17 @@ import { TOOL_DEFINITIONS, executeToolCall, getToolsForOpenAI } from '../lib/age
 import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
 import { buildEnhancedSystemPrompt, processConversation } from '../lib/agent-memory-service.js';
+import { getIntentRoutedCascade, getToolsForProvider, getProviderToolCounts } from '../lib/provider-tool-router.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // ALL TOOLS — Full catalog sent to AI models (no filtering)
 // All 292 tools are advertised and executable by the agent.
 // ═══════════════════════════════════════════════════════════════════
 console.log(`[chat-stream] All tools loaded: ${TOOL_DEFINITIONS.length} total (no restrictions)`);
+
+// Log tool distribution across providers
+const toolCounts = getProviderToolCounts(TOOL_DEFINITIONS);
+console.log(`[chat-stream] Tool routing: mistral=${toolCounts.mistral}, xai=${toolCounts.xai}, openai=${toolCounts.openai}, unassigned=${toolCounts.unassigned}`);
 
 const router = express.Router();
 
@@ -959,12 +964,21 @@ You are a video creation assistant with access to the generate_video tool (Runwa
 
         const cascadeOrder = getCascadeForMode(mode || 'chat');
 
-        const totalCascadeTokens = cascadeOrder.reduce((sum, p) => sum + p.maxTokens, 0);
+        // ═══════════════════════════════════════════════════════════════
+        // INTENT-BASED PROVIDER ROUTING
+        // Analyze user message → route to provider whose tools match best
+        // Each provider only sees its specialized tool subset
+        // Fallback providers get ALL tools to ensure nothing is missed
+        // ═══════════════════════════════════════════════════════════════
+        const intentCascade = getIntentRoutedCascade(cascadeOrder, message);
+
+        const totalCascadeTokens = intentCascade.reduce((sum, p) => sum + p.maxTokens, 0);
         console.log(
-          `[cascade] Starting provider cascade (requested: ${provider}/${model}) — total capacity: ${totalCascadeTokens.toLocaleString()} tokens across ${cascadeOrder.length} providers`
+          `[cascade] Starting provider cascade (requested: ${provider}/${model}) — total capacity: ${totalCascadeTokens.toLocaleString()} tokens across ${intentCascade.length} providers, order: ${intentCascade.map(p => p.name).join(' → ')}`
         );
 
-        for (const providerConfig of cascadeOrder) {
+        let isFirstProvider = true;
+        for (const providerConfig of intentCascade) {
           if (isComplete) break;
 
           const apiKey = getProviderApiKey(providerConfig.name, apiKeys);
@@ -1004,8 +1018,16 @@ You are a video creation assistant with access to the generate_video tool (Runwa
           // AI stops naturally at end_turn; maxTokens is just the ceiling
           const providerMaxTokens = providerConfig.maxTokens;
 
-          // ALL TOOLS — full 292 tools advertised to AI, no restrictions
-          const toolsForProvider = mode === 'code' ? [] : TOOL_DEFINITIONS;
+          // PROVIDER-SPECIFIC TOOLS — first provider gets its specialized subset,
+          // fallback providers get ALL tools to ensure nothing is missed
+          const toolsForProvider = mode === 'code' ? [] : (
+            isFirstProvider
+              ? getToolsForProvider(providerConfig.name, TOOL_DEFINITIONS)
+              : TOOL_DEFINITIONS
+          );
+          if (isFirstProvider) {
+            console.log(`[cascade] ${providerConfig.name} (primary) gets ${toolsForProvider.length} specialized tools`);
+          }
 
           const keysToTry = apiKey ? [apiKey] : [];
           if (backupKey && !keysToTry.includes(backupKey))
@@ -1193,6 +1215,7 @@ You are a video creation assistant with access to the generate_video tool (Runwa
               }
             }
           }
+          isFirstProvider = false;
         }
 
         // If nothing worked at all, send error

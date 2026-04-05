@@ -266,7 +266,7 @@ async function canvasDeployProcessor(job) {
   job.updateProgress(80);
 
   // Update project with deployment URL
-  const deployUrl = project.deploymentUrl || `https://${project.name}.apps.onelastai.co`;
+  const deployUrl = project.deploymentUrl || `https://${project.name}.${process.env.DEPLOY_HOST || 'apps.onelastai.co'}`;
   await prisma.canvasProject.update({
     where: { id: projectId },
     data: {

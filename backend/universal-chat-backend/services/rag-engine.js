@@ -29,7 +29,6 @@ export async function initializeRAG() {
     // Initialize OpenAI for embeddings
     if (process.env.OPENAI_API_KEY) {
       openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-      console.log('[RAG] ✅ OpenAI embeddings initialized');
     }
 
     // Initialize Pinecone
@@ -37,7 +36,7 @@ export async function initializeRAG() {
       pinecone = new Pinecone({
         apiKey: process.env.PINECONE_API_KEY,
       });
-      console.log('[RAG] ✅ Pinecone initialized');
+      console.log('[RAG] Pinecone initialized');
       
       // Ensure index exists
       await ensureIndexExists();
@@ -63,7 +62,6 @@ async function ensureIndexExists() {
     const indexExists = indexes.indexes?.some(idx => idx.name === PINECONE_INDEX_NAME);
 
     if (!indexExists) {
-      console.log(`[RAG] Creating Pinecone index: ${PINECONE_INDEX_NAME}`);
       await pinecone.createIndex({
         name: PINECONE_INDEX_NAME,
         dimension: EMBEDDING_DIMENSIONS,
@@ -75,7 +73,6 @@ async function ensureIndexExists() {
           },
         },
       });
-      console.log('[RAG] ✅ Index created successfully');
     }
   } catch (error) {
     console.error('[RAG] Index check error:', error);
@@ -177,7 +174,6 @@ export async function indexDocument(document, metadata = {}) {
 
   // Chunk the document
   const chunks = chunkText(content);
-  console.log(`[RAG] Processing ${chunks.length} chunks for "${title}"`);
 
   // Generate embeddings for all chunks
   const { embeddings } = await generateEmbeddingsBatch(chunks);
@@ -212,14 +208,12 @@ export async function indexDocument(document, metadata = {}) {
       const batch = vectors.slice(i, i + batchSize);
       await index.upsert(batch);
     }
-    console.log(`[RAG] ✅ Indexed ${vectors.length} vectors to Pinecone`);
   } else {
     // In-memory fallback
     if (!global.ragMemoryStore) {
       global.ragMemoryStore = [];
     }
     global.ragMemoryStore.push(...vectors);
-    console.log(`[RAG] ✅ Indexed ${vectors.length} vectors to memory`);
   }
 
   return {

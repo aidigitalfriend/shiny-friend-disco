@@ -76,7 +76,7 @@ async function resolveUserId(req) {
             update: { lastLoginAt: new Date() },
             create: {
               id: decoded.userId,
-              email: decoded.email || `${decoded.userId}@synced.onelastai.co`,
+              email: decoded.email || `${decoded.userId}@synced.${(process.env.APP_DOMAIN || '.onelastai.co').replace(/^\./, '')}`,
               name: null,
               role: 'user',
               lastLoginAt: new Date(),
@@ -141,7 +141,7 @@ async function resolveUserId(req) {
               update: { lastLoginAt: new Date() },
               create: {
                 id: data.user.id,
-                email: data.user.email || `${data.user.id}@synced.onelastai.co`,
+                email: data.user.email || `${data.user.id}@synced.${(process.env.APP_DOMAIN || '.onelastai.co').replace(/^\./, '')}`,
                 name: data.user.name || null,
                 role: (data.user.role || 'user').toLowerCase() === 'admin' ? 'admin' : 'user',
                 lastLoginAt: new Date(),

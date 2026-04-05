@@ -167,11 +167,11 @@ class PluginSDK {
 
 // Plugin lifecycle hooks
 export function onInit(context) {
-  console.log('Plugin initialized:', context.pluginId);
+  // Plugin initialized
 }
 
 export function onDestroy(context) {
-  console.log('Plugin destroyed:', context.pluginId);
+  // Plugin destroyed
 }
 
 // Main execution function

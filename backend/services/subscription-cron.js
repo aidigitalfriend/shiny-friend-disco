@@ -21,8 +21,6 @@ export function startSubscriptionExpirationCron() {
   // - day of week: * (every day of week)
   cron.schedule('0 * * * *', async () => {
     try {
-      console.log('🕐 [Cron] Running subscription expiration check...');
-
       const now = new Date();
 
       // Find all active subscriptions that have passed their expiry date
@@ -38,18 +36,16 @@ export function startSubscriptionExpirationCron() {
 
       if (result.count > 0) {
         console.log(
-          `✅ [Cron] Marked ${result.count} subscription(s) as expired`,
+          `[Cron] Marked ${result.count} subscription(s) as expired`,
         );
-      } else {
-        console.log('✅ [Cron] No subscriptions to expire');
       }
     } catch (error) {
-      console.error('❌ [Cron] Error expiring subscriptions:', error);
+      console.error('[Cron] Error expiring subscriptions:', error);
     }
   });
 
   console.log(
-    '✅ Subscription expiration cron job started (runs hourly at minute 0)',
+    'Subscription expiration cron job started (runs hourly)',
   );
 }
 
@@ -58,8 +54,6 @@ export function startSubscriptionExpirationCron() {
  */
 export async function expireOldSubscriptions() {
   try {
-    console.log('🔄 Manually expiring old subscriptions...');
-
     const now = new Date();
 
     const result = await prisma.agentSubscription.updateMany({
@@ -72,10 +66,10 @@ export async function expireOldSubscriptions() {
       },
     });
 
-    console.log(`✅ Marked ${result.count} subscription(s) as expired`);
+    console.log(`Marked ${result.count} subscription(s) as expired`);
     return result;
   } catch (error) {
-    console.error('❌ Error expiring subscriptions:', error);
+    console.error('Error expiring subscriptions:', error);
     throw error;
   }
 }

@@ -144,7 +144,7 @@ async function resolveUserViaCentralAuth(cookieHeader, res) {
           sameSite: 'lax',
           maxAge: 7 * 24 * 60 * 60 * 1000,
           path: '/',
-          domain: '.onelastai.co',
+          domain: process.env.APP_DOMAIN || '.onelastai.co',
         });
       } catch (jwtErr) {
         // Non-fatal — auth still works, just won't cache the JWT
@@ -176,7 +176,7 @@ async function ensureLocalUser(user) {
       update: { lastLoginAt: new Date() },
       create: {
         id: user.id,
-        email: user.email || `${user.id}@synced.onelastai.co`,
+        email: user.email || `${user.id}@synced.${(process.env.APP_DOMAIN || '.onelastai.co').replace(/^\./, '')}`,
         name: user.name || null,
         role: (user.role || 'user').toLowerCase() === 'admin' ? 'admin' : 'user',
         lastLoginAt: new Date(),

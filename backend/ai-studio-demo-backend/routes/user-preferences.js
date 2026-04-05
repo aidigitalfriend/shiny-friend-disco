@@ -22,7 +22,7 @@ const router = express.Router();
 function setPreferenceCookie(res, req, name, value, maxAgeDays = 365) {
   const isProduction = req.headers['x-forwarded-proto'] === 'https' ||
                       req.get('host')?.includes('onelastai.co');
-  const cookieDomain = isProduction ? '.onelastai.co' : undefined;
+  const cookieDomain = isProduction ? (process.env.APP_DOMAIN || '.onelastai.co') : undefined;
 
   const cookieValue = typeof value === 'object' ? JSON.stringify(value) : String(value || '');
 

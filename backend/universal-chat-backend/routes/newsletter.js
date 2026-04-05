@@ -58,8 +58,8 @@ function getSubscriberConfirmationEmail(name, source) {
     textMuted: '#94a3b8',
     border: '#e2e8f0',
     surfaceLight: '#f1f5f9',
-    logoUrl: 'https://onelastai.co/images/logos/company-logo.png',
-    siteUrl: 'https://onelastai.co',
+    logoUrl: process.env.BRAND_LOGO_URL || 'https://onelastai.co/images/logos/company-logo.png',
+    siteUrl: process.env.SITE_URL || 'https://onelastai.co',
   };
 
   return `<!DOCTYPE html>
@@ -291,8 +291,6 @@ router.post('/subscribe', rateLimiters.api, async (req, res) => {
           },
         });
 
-        console.log(`📧 Reactivated subscriber: ${normalizedEmail}`);
-        
         return res.json({
           success: true,
           message: 'Welcome back! You have been resubscribed.',
@@ -322,8 +320,6 @@ router.post('/subscribe', rateLimiters.api, async (req, res) => {
       },
     });
 
-    console.log(`✅ New subscriber: ${normalizedEmail} (${source})`);
-
     // Send emails asynchronously (don't block response)
     const mailer = getTransporter();
     if (mailer) {
@@ -334,7 +330,6 @@ router.post('/subscribe', rateLimiters.api, async (req, res) => {
         subject: '🎉 Welcome to One Last AI!',
         html: getSubscriberConfirmationEmail(name, source),
       }).then(() => {
-        console.log(`📧 Confirmation email sent to ${normalizedEmail}`);
       }).catch((err) => {
         console.error('Failed to send confirmation email:', err.message);
       });
@@ -346,7 +341,6 @@ router.post('/subscribe', rateLimiters.api, async (req, res) => {
         subject: `📬 New ${source === 'early_access' ? 'Early Access' : 'Newsletter'} Signup: ${normalizedEmail}`,
         html: getAdminNotificationEmail(normalizedEmail, name, source, metadata),
       }).then(() => {
-        console.log(`📧 Admin notified of new subscriber`);
       }).catch((err) => {
         console.error('Failed to send admin notification:', err.message);
       });
@@ -401,8 +395,6 @@ router.post('/unsubscribe', async (req, res) => {
         unsubscribedAt: new Date(),
       },
     });
-
-    console.log(`📧 Unsubscribed: ${normalizedEmail}`);
 
     res.json({
       success: true,

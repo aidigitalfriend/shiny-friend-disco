@@ -55,8 +55,6 @@ router.get('/sessions', requireAuth, async (req, res) => {
     const userId = req.user._id;
     const { agentId, limit = 20, offset = 0, active = true } = req.query;
 
-    console.log(`[Chat] Getting sessions for userId: ${userId}`);
-
     const where = { userId };
     if (agentId) {
       where.agentId = agentId;
@@ -122,8 +120,6 @@ router.get(
       const { sessionId } = req.params;
       const userId = req.user._id;
 
-      console.log(`[DEBUG] Getting session ${sessionId} for userId: ${userId}`);
-
       // Import prisma for direct query
       // const { prisma } = await import('../lib/prisma.js');
 
@@ -134,11 +130,6 @@ router.get(
         },
         include: { agent: true },
       });
-
-      console.log(`[DEBUG] Found session:`, session ? 'YES' : 'NO');
-      if (session) {
-        console.log(`[DEBUG] Session userId: ${session.userId}`);
-      }
 
       if (!session) {
         return res.status(404).json({
@@ -366,8 +357,6 @@ router.post(
         }
       );
 
-      console.log(`[Chat] Message saved to session ${sessionId}: ${role} - ${content.slice(0, 50)}...`);
-
       res.status(201).json({
         success: true,
         message: {
@@ -442,8 +431,6 @@ router.post(
           },
         }
       );
-
-      console.log(`[Chat] ${messages.length} messages saved to session ${sessionId}`);
 
       res.status(201).json({
         success: true,
@@ -565,8 +552,6 @@ router.delete(
           updatedAt: new Date(),
         },
       });
-
-      console.log('[chat] Soft deleted session:', sessionId);
 
       res.json({
         success: true,
