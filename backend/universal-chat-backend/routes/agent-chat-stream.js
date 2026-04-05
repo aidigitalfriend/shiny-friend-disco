@@ -818,15 +818,60 @@ You are a video creation assistant with access to the generate_video tool (Runwa
         function buildWebData(toolName, toolArgs, toolResult) {
           if (!WEB_TOOLS.has(toolName) || !toolResult.success) return undefined;
           try {
-            const data = typeof toolResult.data === 'string' ? toolResult.data : JSON.stringify(toolResult.data, null, 2);
+            let content = '';
+            const d = toolResult.data;
+            
+            // Extract meaningful text based on tool type
+            if (toolName === 'web_search' && d.results && Array.isArray(d.results)) {
+              // Format search results as readable text (not JSON)
+              const formatted = d.results.map((r, i) => {
+                const parts = [];
+                if (r.title) parts.push(`${i + 1}. ${r.title}`);
+                if (r.link || r.url) parts.push(`   ${r.link || r.url}`);
+                if (r.snippet || r.description) parts.push(`   ${r.snippet || r.description}`);
+                return parts.join('\n');
+              }).join('\n\n');
+              content = formatted;
+            } else if ((toolName === 'fetch_webpage' || toolName === 'web_scrape') && typeof d === 'string') {
+              // Already extracted text
+              content = d;
+            } else if ((toolName === 'fetch_webpage' || toolName === 'web_scrape') && d.text) {
+              // Extracted text in text field
+              content = d.text;
+            } else if ((toolName === 'fetch_webpage' || toolName === 'web_scrape') && d.content) {
+              // Extracted content field
+              content = d.content;
+            } else if (typeof d === 'string') {
+              // Already a string
+              content = d;
+            } else {
+              // Last resort: format as readable JSON for structured data
+              content = JSON.stringify(d, null, 2);
+            }
+            
             const url = toolArgs?.url || toolArgs?.query || '';
             const title = toolArgs?.url ? new URL(toolArgs.url).hostname : (toolArgs?.query || toolName);
             // Truncate for SSE (max 30KB)
-            const content = data.length > 30000 ? data.substring(0, 30000) + '\n... [truncated]' : data;
-            return { url, title, content, tool: toolName };
+            const finalContent = content.length > 30000 ? content.substring(0, 30000) + '\n... [truncated]' : content;
+            return { url, title, content: finalContent, tool: toolName };
           } catch (e) {
-            // URL parsing may fail for search queries
-            return { url: toolArgs?.url || toolArgs?.query || '', title: toolArgs?.url || toolArgs?.query || toolName, content: typeof toolResult.data === 'string' ? toolResult.data.substring(0, 30000) : JSON.stringify(toolResult.data).substring(0, 30000), tool: toolName };
+            // URL parsing may fail for search queries or other errors
+            let fallbackContent = '';
+            if (typeof toolResult.data === 'string') {
+              fallbackContent = toolResult.data;
+            } else if (toolResult.data?.results && Array.isArray(toolResult.data.results)) {
+              // Try to extract search results even on error
+              fallbackContent = toolResult.data.results.map((r, i) => {
+                const parts = [];
+                if (r.title) parts.push(`${i + 1}. ${r.title}`);
+                if (r.link || r.url) parts.push(`   ${r.link || r.url}`);
+                if (r.snippet || r.description) parts.push(`   ${r.snippet || r.description}`);
+                return parts.join('\n');
+              }).join('\n\n');
+            } else {
+              fallbackContent = JSON.stringify(toolResult.data);
+            }
+            return { url: toolArgs?.url || toolArgs?.query || '', title: toolArgs?.url || toolArgs?.query || toolName, content: fallbackContent.substring(0, 30000), tool: toolName };
           }
         }
 
