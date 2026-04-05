@@ -477,8 +477,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       )}
 
       {/* ═══ MAIN CONTENT AREA ═══ */}
-      <div ref={containerRef} className="relative z-10 w-full h-full flex flex-col items-center px-4 sm:px-8"
-        style={{ paddingTop: compact ? '12px' : '42px', paddingBottom: '24px' }}>
+      <div ref={containerRef} className="relative z-10 w-full h-full flex flex-col items-center justify-between px-4 sm:px-8"
+        style={{ paddingTop: compact ? '12px' : '28px', paddingBottom: '8px' }}>
 
         {/* ─── CENTER: ASCII + TITLE + BUTTON ─── */}
         <div className="flex flex-col items-center" style={{ gap: 'clamp(2px, 0.6vh, 10px)' }}>
@@ -697,9 +697,6 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
             ))}
           </div>
         </div>
-
-        {/* spacer pushes banner to bottom */}
-        <div className="flex-1 min-h-2" />
 
         {/* ═══ BANNER — professional development lifecycle demo ═══ */}
       {phase >= 6 && (
