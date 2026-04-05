@@ -68,19 +68,6 @@ const AGENTS = [
   { name: 'Travel Buddy', role: 'Travel & Adventure', color: '#14b8a6', intro: 'The world awaits your next adventure. Travel planning, hidden gems, and cultural discoveries — let\'s go.' },
 ];
 
-const APPS = [
-  { name: 'Canvas App', desc: 'AI Web Builder', icon: '◧' },
-  { name: 'Studio', desc: 'Code IDE', icon: '◩' },
-  { name: 'AI Lab', desc: 'Experiments', icon: '⚗' },
-];
-
-const STATS = [
-  { label: 'AGENTS', value: '18', icon: '◉' },
-  { label: 'TOOLS', value: '50+', icon: '⚙' },
-  { label: 'MODELS', value: '12', icon: '◈' },
-  { label: 'UPTIME', value: '99.9%', icon: '◎' },
-];
-
 /* ── Floating particles ── */
 function useParticles(count: number) {
   const [particles] = useState(() =>
@@ -202,7 +189,6 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
   const phase = useBootSequence(active);
   const tagline = useTypewriter('YOUR AI CREW IS STANDING BY', 45, 2000, active);
   const [scanY, setScanY] = useState(0);
-  const [hoveredAgent, setHoveredAgent] = useState<number | null>(null);
   const [glitch, setGlitch] = useState(false);
   const showcase = useAgentShowcase(active);
 
@@ -385,83 +371,6 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       {/* ═══ MAIN CONTENT AREA ═══ */}
       <div ref={containerRef} className="relative z-10 w-full h-full flex flex-col items-center justify-start px-4 sm:px-8"
         style={{ paddingTop: '42px', paddingBottom: '56px' }}>
-
-        {/* ─── LEFT PANEL: AGENTS ─── */}
-        {phase >= 4 && (
-          <div className="hidden lg:block absolute left-6 xl:left-10 top-1/2 -translate-y-1/2 w-44 xl:w-52 z-30"
-            style={{ animation: 'slide-in-left 0.8s ease-out forwards' }}>
-            <div className="border rounded-lg p-3 backdrop-blur-sm"
-              style={{ borderColor: 'rgba(34,211,238,0.2)', background: 'rgba(3,3,4,0.8)' }}>
-              <div className="font-mono text-[9px] tracking-[0.3em] uppercase mb-3 flex items-center gap-2" style={{ color: '#22d3ee' }}>
-                <span>◉</span> CREW MANIFEST
-              </div>
-              <div className="space-y-1 max-h-[280px] overflow-hidden">
-                {AGENTS.slice(0, 8).map((agent, i) => (
-                  <div
-                    key={agent.name}
-                    className="flex items-center gap-2 px-2 py-1.5 rounded transition-all cursor-default"
-                    style={{
-                      background: hoveredAgent === i ? 'rgba(34,211,238,0.08)' : 'transparent',
-                      borderLeft: hoveredAgent === i ? `2px solid ${agent.color}` : '2px solid transparent',
-                    }}
-                    onMouseEnter={() => setHoveredAgent(i)}
-                    onMouseLeave={() => setHoveredAgent(null)}
-                  >
-                    <span className="text-sm" style={{ color: agent.color }}>{AGENT_ICONS[agent.name]}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-mono text-[10px] truncate" style={{ color: hoveredAgent === i ? '#e2e8f0' : '#94a3b8' }}>{agent.name}</div>
-                      {hoveredAgent === i && (
-                        <div className="font-mono text-[8px]" style={{ color: agent.color }}>{agent.role}</div>
-                      )}
-                    </div>
-                    <div className="w-1.5 h-1.5 rounded-full" style={{ background: agent.color, boxShadow: `0 0 4px ${agent.color}` }} />
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 pt-2 border-t text-center font-mono text-[9px]" style={{ borderColor: 'rgba(34,211,238,0.1)', color: '#64748b' }}>
-                +{AGENTS.length - 8} MORE AGENTS
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ─── RIGHT PANEL: APPS & STATS ─── */}
-        {phase >= 4 && (
-          <div className="hidden lg:block absolute right-6 xl:right-10 top-1/2 -translate-y-1/2 w-44 xl:w-52 z-30"
-            style={{ animation: 'slide-in-right 0.8s ease-out forwards' }}>
-            {/* Apps */}
-            <div className="border rounded-lg p-3 backdrop-blur-sm mb-3"
-              style={{ borderColor: 'rgba(139,92,246,0.2)', background: 'rgba(3,3,4,0.8)' }}>
-              <div className="font-mono text-[9px] tracking-[0.3em] uppercase mb-3 flex items-center gap-2" style={{ color: '#a78bfa' }}>
-                <span>◧</span> SHIP MODULES
-              </div>
-              {APPS.map(app => (
-                <div key={app.name} className="flex items-center gap-2 px-2 py-2 rounded hover:bg-white/[0.03] transition-colors cursor-default group">
-                  <span className="text-sm opacity-60 group-hover:opacity-100 transition-opacity" style={{ color: '#a78bfa' }}>{app.icon}</span>
-                  <div>
-                    <div className="font-mono text-[10px]" style={{ color: '#e2e8f0' }}>{app.name}</div>
-                    <div className="font-mono text-[8px]" style={{ color: '#64748b' }}>{app.desc}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            {/* Stats */}
-            <div className="border rounded-lg p-3 backdrop-blur-sm"
-              style={{ borderColor: 'rgba(16,185,129,0.2)', background: 'rgba(3,3,4,0.8)' }}>
-              <div className="font-mono text-[9px] tracking-[0.3em] uppercase mb-3 flex items-center gap-2" style={{ color: '#10b981' }}>
-                <span>◎</span> SHIP STATUS
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {STATS.map(stat => (
-                  <div key={stat.label} className="text-center">
-                    <div className="font-mono font-bold text-sm" style={{ color: '#22d3ee', textShadow: '0 0 10px rgba(34,211,238,0.3)' }}>{stat.value}</div>
-                    <div className="font-mono text-[8px] tracking-wider" style={{ color: '#64748b' }}>{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* ─── CENTER: ASCII + TITLE + BUTTON ─── */}
         <div className="flex flex-col items-center" style={{ gap: 'clamp(2px, 0.6vh, 10px)' }}>
