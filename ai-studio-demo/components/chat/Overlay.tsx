@@ -26,24 +26,24 @@ const ASCII_ART = `      # ###                                 ##### /          
 
 /* ── Agent roster ── */
 const AGENTS = [
-  { name: 'Ben Sega', emoji: '🎮', role: 'Gaming & Retro', color: '#f97316' },
-  { name: 'Biew', emoji: '🔍', role: 'Research & Analysis', color: '#22d3ee' },
-  { name: 'Nid', emoji: '💻', role: 'Code & Engineering', color: '#10b981' },
-  { name: 'Mrs Boss', emoji: '👔', role: 'Business Strategy', color: '#a78bfa' },
-  { name: 'Lazy Pawn', emoji: '♟️', role: 'Creative Writing', color: '#f472b6' },
-  { name: 'Doc Pulse', emoji: '🩺', role: 'Health & Wellness', color: '#34d399' },
-  { name: 'Chef Byte', emoji: '🍳', role: 'Food & Recipes', color: '#fbbf24' },
-  { name: 'Pixel', emoji: '🎨', role: 'Design & Art', color: '#c084fc' },
-  { name: 'Nova', emoji: '🚀', role: 'Science & Space', color: '#60a5fa' },
-  { name: 'Echo', emoji: '🎵', role: 'Music & Audio', color: '#fb923c' },
-  { name: 'Atlas', emoji: '🗺️', role: 'Travel & Geography', color: '#2dd4bf' },
-  { name: 'Cipher', emoji: '🔐', role: 'Security & Privacy', color: '#f87171' },
-  { name: 'Spark', emoji: '⚡', role: 'Productivity', color: '#facc15' },
-  { name: 'Sage', emoji: '📚', role: 'Education & Learning', color: '#818cf8' },
-  { name: 'Flux', emoji: '📊', role: 'Data & Analytics', color: '#4ade80' },
-  { name: 'Maven', emoji: '💰', role: 'Finance & Trading', color: '#fcd34d' },
-  { name: 'Zen', emoji: '🧘', role: 'Mindfulness', color: '#86efac' },
-  { name: 'Vox', emoji: '🎙️', role: 'Voice & Communication', color: '#fb7185' },
+  { name: 'Ben Sega', emoji: '🎮', role: 'Gaming & Retro', color: '#f97316', intro: 'Ready to level up? Let\'s play.' },
+  { name: 'Biew', emoji: '🔍', role: 'Research & Analysis', color: '#22d3ee', intro: 'I\'ll find the answers you need.' },
+  { name: 'Nid', emoji: '💻', role: 'Code & Engineering', color: '#10b981', intro: 'Code compiled. Zero errors.' },
+  { name: 'Mrs Boss', emoji: '👔', role: 'Business Strategy', color: '#a78bfa', intro: 'Let\'s scale your vision.' },
+  { name: 'Lazy Pawn', emoji: '♟️', role: 'Creative Writing', color: '#f472b6', intro: 'Words are my weapon of choice.' },
+  { name: 'Doc Pulse', emoji: '🩺', role: 'Health & Wellness', color: '#34d399', intro: 'Your wellness is my mission.' },
+  { name: 'Chef Byte', emoji: '🍳', role: 'Food & Recipes', color: '#fbbf24', intro: 'Cooking up something special.' },
+  { name: 'Pixel', emoji: '🎨', role: 'Design & Art', color: '#c084fc', intro: 'Every pixel tells a story.' },
+  { name: 'Nova', emoji: '🚀', role: 'Science & Space', color: '#60a5fa', intro: 'Exploring the unknown together.' },
+  { name: 'Echo', emoji: '🎵', role: 'Music & Audio', color: '#fb923c', intro: 'Feel the rhythm, hear the beat.' },
+  { name: 'Atlas', emoji: '🗺️', role: 'Travel & Geography', color: '#2dd4bf', intro: 'The world awaits. Let\'s go.' },
+  { name: 'Cipher', emoji: '🔐', role: 'Security & Privacy', color: '#f87171', intro: 'Your data is safe with me.' },
+  { name: 'Spark', emoji: '⚡', role: 'Productivity', color: '#facc15', intro: 'Let\'s get things done, fast.' },
+  { name: 'Sage', emoji: '📚', role: 'Education & Learning', color: '#818cf8', intro: 'Knowledge is power. Let\'s learn.' },
+  { name: 'Flux', emoji: '📊', role: 'Data & Analytics', color: '#4ade80', intro: 'Numbers don\'t lie. I read them.' },
+  { name: 'Maven', emoji: '💰', role: 'Finance & Trading', color: '#fcd34d', intro: 'Let\'s make your money work.' },
+  { name: 'Zen', emoji: '🧘', role: 'Mindfulness', color: '#86efac', intro: 'Breathe in... peace awaits.' },
+  { name: 'Vox', emoji: '🎙️', role: 'Voice & Communication', color: '#fb7185', intro: 'Your voice, amplified.' },
 ];
 
 const APPS = [
@@ -94,6 +94,61 @@ function useTypewriter(text: string, speed: number, startDelay: number, shouldRu
   return displayed;
 }
 
+/* ── Agent showcase — pairs slide in from sides, typewriter intro, slide out ── */
+function useAgentShowcase(shouldRun: boolean) {
+  const [pairIndex, setPairIndex] = useState(0);
+  // phase: 0=hidden, 1=sliding-in, 2=typing, 3=visible, 4=sliding-out
+  const [animPhase, setAnimPhase] = useState(0);
+  const [leftText, setLeftText] = useState('');
+  const [rightText, setRightText] = useState('');
+
+  useEffect(() => {
+    if (!shouldRun) { setAnimPhase(0); return; }
+    // Start first pair after 3.5s (after boot finishes)
+    const startDelay = setTimeout(() => runCycle(0), 3500);
+    return () => clearTimeout(startDelay);
+  }, [shouldRun]);
+
+  function runCycle(idx: number) {
+    const totalPairs = Math.floor(AGENTS.length / 2);
+    const i = idx % totalPairs;
+    setPairIndex(i);
+    setLeftText('');
+    setRightText('');
+    setAnimPhase(1); // slide in
+
+    const leftAgent = AGENTS[i * 2];
+    const rightAgent = AGENTS[i * 2 + 1];
+
+    // After slide-in (600ms), start typing
+    setTimeout(() => {
+      setAnimPhase(2);
+      let li = 0, ri = 0;
+      const leftIntro = leftAgent.intro;
+      const rightIntro = rightAgent.intro;
+      const typeInterval = setInterval(() => {
+        if (li < leftIntro.length) { li++; setLeftText(leftIntro.slice(0, li)); }
+        if (ri < rightIntro.length) { ri++; setRightText(rightIntro.slice(0, ri)); }
+        if (li >= leftIntro.length && ri >= rightIntro.length) {
+          clearInterval(typeInterval);
+          // Hold visible for 1.5s
+          setTimeout(() => {
+            setAnimPhase(4); // slide out
+            // After slide-out (600ms), start next pair
+            setTimeout(() => runCycle(idx + 1), 700);
+          }, 1500);
+        }
+      }, 35);
+    }, 600);
+  }
+
+  const totalPairs = Math.floor(AGENTS.length / 2);
+  const leftAgent = AGENTS[(pairIndex % totalPairs) * 2];
+  const rightAgent = AGENTS[(pairIndex % totalPairs) * 2 + 1];
+
+  return { leftAgent, rightAgent, leftText, rightText, animPhase };
+}
+
 /* ── Boot sequence ── */
 function useBootSequence(shouldRun: boolean) {
   const [phase, setPhase] = useState(0);
@@ -127,6 +182,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
   const [scanY, setScanY] = useState(0);
   const [hoveredAgent, setHoveredAgent] = useState<number | null>(null);
   const [glitch, setGlitch] = useState(false);
+  const showcase = useAgentShowcase(active);
 
   /* ASCII scale calculation */
   useEffect(() => {
@@ -188,6 +244,10 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         @keyframes slide-in-right { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
         @keyframes fade-up { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
         @keyframes power-pulse { 0%,100%{box-shadow:0 0 20px rgba(34,211,238,0.3),0 0 40px rgba(139,92,246,0.15)} 50%{box-shadow:0 0 40px rgba(34,211,238,0.6),0 0 80px rgba(139,92,246,0.3),0 0 120px rgba(34,211,238,0.1)} }
+        @keyframes agent-enter-left { from{transform:translateX(-120%);opacity:0} to{transform:translateX(0);opacity:1} }
+        @keyframes agent-exit-left { from{transform:translateX(0);opacity:1} to{transform:translateX(-120%);opacity:0} }
+        @keyframes agent-enter-right { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+        @keyframes agent-exit-right { from{transform:translateX(0);opacity:1} to{transform:translateX(120%);opacity:0} }
         @keyframes corner-draw { from{width:0;height:0} to{width:20px;height:20px} }
         @keyframes holographic { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
@@ -437,6 +497,73 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
             </p>
           </div>
 
+          {/* ── AGENT SHOWCASE — two agents slide in from sides ── */}
+          {phase >= 4 && showcase.animPhase > 0 && (
+            <div className="w-full max-w-xl sm:max-w-2xl flex items-center justify-between gap-4 px-2 sm:px-4 my-1 sm:my-2 overflow-hidden" style={{ minHeight: '48px' }}>
+              {/* Left agent — enters from left */}
+              <div
+                className="flex items-center gap-2 sm:gap-3"
+                style={{
+                  animation: showcase.animPhase === 1 || showcase.animPhase === 2 || showcase.animPhase === 3
+                    ? 'agent-enter-left 0.6s ease-out forwards'
+                    : showcase.animPhase === 4
+                    ? 'agent-exit-left 0.6s ease-in forwards'
+                    : 'none',
+                }}
+              >
+                <div
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-lg shrink-0"
+                  style={{
+                    background: `${showcase.leftAgent.color}20`,
+                    border: `1.5px solid ${showcase.leftAgent.color}50`,
+                    boxShadow: `0 0 12px ${showcase.leftAgent.color}30`,
+                  }}
+                >
+                  {showcase.leftAgent.emoji}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] sm:text-xs font-bold truncate" style={{ color: showcase.leftAgent.color }}>
+                    {showcase.leftAgent.name}
+                  </div>
+                  <div className="font-mono text-[9px] sm:text-[10px] truncate" style={{ color: '#94a3b8' }}>
+                    {showcase.leftText}<span style={{ animation: showcase.animPhase === 2 ? 'blink 0.6s step-end infinite' : 'none', color: showcase.leftAgent.color }}>▌</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right agent — enters from right */}
+              <div
+                className="flex items-center gap-2 sm:gap-3 flex-row-reverse text-right"
+                style={{
+                  animation: showcase.animPhase === 1 || showcase.animPhase === 2 || showcase.animPhase === 3
+                    ? 'agent-enter-right 0.6s ease-out forwards'
+                    : showcase.animPhase === 4
+                    ? 'agent-exit-right 0.6s ease-in forwards'
+                    : 'none',
+                }}
+              >
+                <div
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-lg shrink-0"
+                  style={{
+                    background: `${showcase.rightAgent.color}20`,
+                    border: `1.5px solid ${showcase.rightAgent.color}50`,
+                    boxShadow: `0 0 12px ${showcase.rightAgent.color}30`,
+                  }}
+                >
+                  {showcase.rightAgent.emoji}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] sm:text-xs font-bold truncate" style={{ color: showcase.rightAgent.color }}>
+                    {showcase.rightAgent.name}
+                  </div>
+                  <div className="font-mono text-[9px] sm:text-[10px] truncate" style={{ color: '#94a3b8' }}>
+                    {showcase.rightText}<span style={{ animation: showcase.animPhase === 2 ? 'blink 0.6s step-end infinite' : 'none', color: showcase.rightAgent.color }}>▌</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* ── AGENT ROW ── */}
           <div className={`transition-all duration-700 ${phase >= 4 ? 'opacity-100' : 'opacity-0'}`}>
             {/* Mobile agent strip */}
@@ -484,7 +611,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           </div>
 
           {/* ── INITIALIZE SYSTEM BUTTON ── */}
-          <div className={`relative transition-all duration-700 mt-0.5 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
+          <div className={`relative transition-all duration-700 mt-3 sm:mt-4 ${phase >= 6 ? 'opacity-100' : 'opacity-0'}`}>
             {/* HUD brackets around button */}
             <div className="absolute -top-3 -left-3 w-5 h-5 border-t-2 border-l-2" style={{ borderColor: 'rgba(34,211,238,0.5)' }} />
             <div className="absolute -top-3 -right-3 w-5 h-5 border-t-2 border-r-2" style={{ borderColor: 'rgba(34,211,238,0.5)' }} />
