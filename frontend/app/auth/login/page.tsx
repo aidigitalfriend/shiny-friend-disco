@@ -24,6 +24,16 @@ function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  // Force light theme on login page by temporarily removing dark-theme class
+  useEffect(() => {
+    const html = document.documentElement;
+    const hadDarkTheme = html.classList.contains('dark-theme');
+    html.classList.remove('dark-theme');
+    return () => {
+      if (hadDarkTheme) html.classList.add('dark-theme');
+    };
+  }, []);
+
   // Get success message from URL parameters (e.g., after successful signup)
   const successMessage = searchParams.get('message');
 
@@ -215,7 +225,7 @@ function LoginPageContent() {
                 className={`w-full py-2.5 px-4 rounded-xl font-semibold transition-all duration-200 text-sm ${
                   isSubmitting || state.isLoading
                     ? 'bg-neural-200 text-neural-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-brand-600 to-accent-500 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md'
+                    : 'bg-gradient-to-r from-brand-600 to-accent-500 text-white hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md'
                 }`}
               >
                 {isSubmitting || state.isLoading ? (
