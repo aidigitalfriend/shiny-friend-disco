@@ -128,33 +128,11 @@ router.post('/subscribe', async (req, res) => {
           });
         }
 
-        // No price ID configured — create a dynamic price in Stripe
-        const session = await stripeInstance.checkout.sessions.create({
-          mode: 'payment',
-          payment_method_types: ['card'],
-          line_items: [{
-            price_data: {
-              currency: 'usd',
-              product_data: {
-                name: `GenCraft Pro — ${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan`,
-                description: `${plan === 'weekly' ? '7 days' : plan === 'monthly' ? '30 days' : '1 year'} of AI app building access`,
-              },
-              unit_amount: prices[plan] * 100, // cents
-            },
-            quantity: 1,
-          }],
-          customer_email: email || userEmail,
-          client_reference_id: userId,
-          metadata: { userId, agentId, agentName: agentId, plan },
-          success_url: successUrl,
-          cancel_url: cancelUrl,
-          allow_promotion_codes: true,
-        });
-
-        return res.json({
-          success: true,
-          url: session.url,
-          sessionId: session.id,
+        // No price ID configured — reject instead of creating dynamic prices
+        console.error('[Stripe] No priceId configured for:', { agentId, plan, envPrefix });
+        return res.status(500).json({
+          success: false,
+          error: 'Subscription pricing not configured for this agent/plan. Please contact support.',
         });
       } catch (stripeError) {
         console.error('Stripe checkout creation failed:', stripeError.message);

@@ -208,26 +208,12 @@ router.post('/checkout', async (req, res) => {
         return res.json({ success: true, url: session.url, sessionId: session.id });
       }
 
-      // Fallback: inline price_data
-      const CANVAS_PLANS = {
-        weekly:  { amount: 1000,  label: 'Canvas Build — Weekly Access',  description: '7-day full access to Canvas Build AI app builder' },
-        monthly: { amount: 3000,  label: 'Canvas Build — Monthly Access', description: '30-day full access to Canvas Build AI app builder' },
-        yearly:  { amount: 30000, label: 'Canvas Build — Yearly Access',  description: '365-day full access to Canvas Build AI app builder (just $25/month)' },
-      };
-      const cp = CANVAS_PLANS[plan] ?? CANVAS_PLANS['monthly'];
-      console.log('[Stripe] Canvas Build inline fallback:', { agentId, plan, amount: cp.amount });
-      const session = await stripeInstance.checkout.sessions.create({
-        mode: 'payment',
-        payment_method_types: ['card'],
-        customer_email: userEmail,
-        client_reference_id: userId,
-        line_items: [{ price_data: { currency: 'usd', unit_amount: cp.amount, product_data: { name: cp.label, description: cp.description } }, quantity: 1 }],
-        success_url: successUrl,
-        cancel_url: cancelUrl,
-        metadata,
-        allow_promotion_codes: true,
+      // No stored price — reject instead of creating inline products
+      console.error('[Stripe] No priceId for Canvas Build:', { agentId, plan });
+      return res.status(500).json({
+        success: false,
+        error: 'Canvas Build pricing not configured for this plan. Please contact support.',
       });
-      return res.json({ success: true, url: session.url, sessionId: session.id });
     }
 
     // Get agent plan details
@@ -246,28 +232,13 @@ router.post('/checkout', async (req, res) => {
       cancelUrl = `${baseUrl}/subscribe?agent=${encodeURIComponent(agentName)}&slug=${agentId}&plan=${plan}&cancelled=true`;
     }
 
-    // When no stored Stripe price is configured, fall back to inline price_data (one-time payment)
+    // When no stored Stripe price is configured, reject instead of creating inline products
     if (!planDetails.priceId) {
-      const STANDARD_AMOUNTS = { daily: 100, weekly: 500, monthly: 1500, yearly: 15000 };
-      const GENCRAFT_AMOUNTS = { weekly: 700, monthly: 1900, yearly: 12000 };
-      const isGencraft = agentId === 'gencraft-pro';
-      const amounts = isGencraft ? GENCRAFT_AMOUNTS : STANDARD_AMOUNTS;
-      const amount = amounts[plan] || 1500;
-      const planLabel = plan.charAt(0).toUpperCase() + plan.slice(1);
-      const durationDesc = { daily: '1-day', weekly: '7-day', monthly: '30-day', yearly: '365-day' };
-      console.log('[Stripe] No priceId — using inline price_data fallback:', { agentId, plan, amount });
-      const session = await stripeInstance.checkout.sessions.create({
-        mode: 'payment',
-        payment_method_types: ['card'],
-        customer_email: userEmail,
-        client_reference_id: userId,
-        line_items: [{ price_data: { currency: 'usd', unit_amount: amount, product_data: { name: `${agentName} — ${planLabel} Access`, description: `${durationDesc[plan] || '30-day'} full access to ${agentName}. No auto-renewal.` } }, quantity: 1 }],
-        success_url: successUrl,
-        cancel_url: cancelUrl,
-        metadata: { userId, agentId, agentName, plan, priceType: 'one_time' },
-        allow_promotion_codes: true,
+      console.error('[Stripe] No priceId configured for:', { agentId, plan });
+      return res.status(500).json({
+        success: false,
+        error: 'Subscription pricing not configured for this agent/plan. Please contact support.',
       });
-      return res.json({ success: true, url: session.url, sessionId: session.id });
     }
 
     // Retrieve the price from Stripe to determine if it's one-time or recurring
