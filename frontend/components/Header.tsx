@@ -81,13 +81,13 @@ export default function Header() {
     const isActive = pathname === item.href || pathname?.startsWith(item.href + '/');
     const className = `group relative flex items-center gap-3 px-5 py-3.5 rounded-xl transition-all duration-300 active:scale-[0.97] overflow-hidden ${
       isActive
-        ? 'border-2 border-white text-slate-900 dark:text-white bg-slate-200 dark:bg-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.2)]'
-        : 'border border-transparent bg-[#1e2a3a] text-slate-900 dark:text-white/80 hover:bg-[#243044] hover:text-slate-900 dark:hover:text-white hover:shadow-[0_2px_12px_rgba(0,0,0,0.25)]'
+        ? 'border-2 border-brand-500 text-brand-700 bg-white shadow-[0_2px_12px_rgba(0,0,0,0.1)]'
+        : 'border border-white/60 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:shadow-[0_2px_12px_rgba(0,0,0,0.1)]'
     }`;
 
     const content = (
       <>
-        {isActive && <div className="absolute inset-0 bg-slate-100 dark:bg-white/[0.04] rounded-xl" />}
+        {isActive && <div className="absolute inset-0 bg-brand-50 rounded-xl" />}
         <span className="text-sm opacity-40">{item.icon}</span>
         <span className="text-sm font-semibold tracking-wide relative">{item.name}</span>
         {item.external && (
@@ -148,7 +148,7 @@ export default function Header() {
         {/* Close button */}
         <button
           onClick={() => setMenuOpen(false)}
-          className="absolute top-5 right-5 z-[200] w-11 h-11 rounded-xl bg-[#1e2a3a] text-slate-900 dark:text-white/80 flex items-center justify-center hover:bg-[#243044] hover:text-slate-900 dark:hover:text-white hover:rotate-90 transition-all duration-500"
+          className="absolute top-5 right-5 z-[200] w-11 h-11 rounded-xl bg-white text-gray-600 flex items-center justify-center hover:bg-gray-100 hover:text-gray-900 hover:rotate-90 transition-all duration-500 shadow-sm"
           aria-label="Close menu"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -161,19 +161,19 @@ export default function Header() {
 
           {/* Logo + Title — same style as page hero */}
           <div className="flex items-center gap-4 mb-2">
-            <div className="w-14 h-14 rounded-2xl bg-[#1e2a3a] flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+            <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.1)]">
               <Image src="/images/logos/company-logo.png" alt="Logo" width={40} height={40} className="w-10 h-10 object-contain rounded-lg" />
             </div>
             <div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
                 One Last AI
               </h2>
-              <p className="text-slate-900 dark:text-white/60 text-[11px] font-medium tracking-[0.2em] uppercase mt-0.5">Intelligence Platform</p>
+              <p className="text-white/70 text-[11px] font-medium tracking-[0.2em] uppercase mt-0.5">Intelligence Platform</p>
             </div>
           </div>
 
           {/* Divider */}
-          <div className="w-full max-w-lg h-px bg-slate-300 dark:bg-white/20 my-8" />
+          <div className="w-full max-w-lg h-px bg-white/30 my-8" />
 
           {/* Nav Grid — charcoal buttons like "Surprise Me" */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full max-w-lg">
@@ -184,7 +184,7 @@ export default function Header() {
 
           {/* Auth Section */}
           <div className="mt-8 flex flex-col items-center gap-4 w-full max-w-lg">
-            <div className="w-full h-px bg-slate-300 dark:bg-white/20" />
+            <div className="w-full h-px bg-white/30" />
 
             {!state.isLoading && (
               state.isAuthenticated ? (
@@ -192,13 +192,13 @@ export default function Header() {
                   <Link
                     href="/dashboard/overview"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white text-[#0284c7] text-sm font-semibold hover:bg-gray-100 transition-all duration-300 active:scale-95 shadow-[0_2px_12px_rgba(0,0,0,0.2)]"
+                    className="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white text-brand-600 text-sm font-semibold hover:bg-gray-50 transition-all duration-300 active:scale-95 shadow-sm"
                   >
                     Dashboard
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#1e2a3a] text-slate-900 dark:text-white/70 text-sm font-semibold hover:text-red-200 hover:bg-[#243044] transition-all duration-300 active:scale-95"
+                    className="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white text-gray-600 text-sm font-semibold hover:text-red-500 hover:bg-red-50 transition-all duration-300 active:scale-95 shadow-sm"
                   >
                     Logout
                   </button>
@@ -209,7 +209,7 @@ export default function Header() {
                   <Link
                     href="/auth/login"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl bg-[#1e2a3a] text-slate-900 dark:text-white/80 text-sm font-semibold hover:bg-[#243044] hover:text-slate-900 dark:hover:text-white transition-all duration-300 active:scale-95"
+                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 hover:text-gray-900 transition-all duration-300 active:scale-95 shadow-sm"
                   >
                     Sign In
                   </Link>
@@ -217,7 +217,7 @@ export default function Header() {
                   <Link
                     href="/auth/signup"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl border-2 border-white text-slate-900 dark:text-white text-sm font-semibold hover:bg-slate-200 dark:hover:bg-white/10 transition-all duration-300 active:scale-95"
+                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl bg-white text-brand-600 text-sm font-semibold hover:bg-gray-50 transition-all duration-300 active:scale-95 shadow-sm"
                   >
                     Get Started
                   </Link>
