@@ -44,7 +44,7 @@ export default function HomePage() {
       <AgentCardsMarquee />
 
       {/* Real-time Analytics Section - Image Left */}
-      <section className="section-padding bg-gradient-to-br from-teal-900 via-cyan-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-teal-900 via-cyan-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-cyan-500 rounded-full filter blur-3xl"></div>
@@ -53,7 +53,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left - Image */}
             <div className="relative order-2 lg:order-1">
-              <div className="relative rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 overflow-hidden h-[400px] md:h-[450px]">
+              <div className="relative rounded-2xl shadow-2xl border border-white/10 overflow-hidden h-[400px] md:h-[450px]">
                 <Image
                   src="/images/products/analytics-dashboard.jpeg"
                   alt="Real-time Analytics"
@@ -65,9 +65,9 @@ export default function HomePage() {
               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">📊</span>
               </div>
-              <div className="absolute -top-4 -right-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-teal-400">Live</div>
-                <div className="text-xs text-neural-300">Real-time Data</div>
+                <div className="text-xs text-gray-300">Real-time Data</div>
               </div>
             </div>
             
@@ -83,12 +83,12 @@ export default function HomePage() {
                 Monitor Your AI
                 <span className="bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent"> In Real-time</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 Comprehensive dashboards, usage analytics, and performance insights. Track conversations, measure engagement, and optimize your AI interactions.
               </p>
               <ul className="space-y-4 mb-8">
                 {['Live conversation tracking', 'Usage & engagement metrics', 'Performance insights', 'Custom reporting dashboards', 'Export data anytime'].map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-3 text-neural-200">
+                  <li key={idx} className="flex items-center gap-3 text-gray-200">
                     <span className="flex-shrink-0 w-6 h-6 bg-teal-500/30 rounded-full flex items-center justify-center">
                       <svg className="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -98,7 +98,7 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/dashboard" className="inline-flex items-center gap-2 px-8 py-4 bg-teal-600 hover:bg-teal-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-teal-500/30 group">
+              <Link href="/dashboard" className="inline-flex items-center gap-2 px-8 py-4 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-teal-500/30 group">
                 View Dashboard
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -110,7 +110,7 @@ export default function HomePage() {
       </section>
 
       {/* Enterprise Security Section - Image Right */}
-      <section className="section-padding bg-gradient-to-br from-slate-900 via-zinc-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-slate-900 via-zinc-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-slate-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-zinc-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -119,7 +119,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left - Content */}
             <div>
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-slate-500/20 rounded-full text-slate-700 dark:text-slate-300 text-sm font-medium mb-6">
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-slate-500/20 rounded-full text-slate-300 text-sm font-medium mb-6">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
@@ -129,14 +129,14 @@ export default function HomePage() {
                 Bank-Level
                 <span className="bg-gradient-to-r from-slate-400 to-zinc-400 bg-clip-text text-transparent"> Protection</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 SOC 2 compliance, end-to-end encryption, and privacy-first architecture. Your data stays protected and confidential at all times.
               </p>
               <ul className="space-y-4 mb-8">
                 {['End-to-end encryption', 'SOC 2 Type II certified', 'GDPR & HIPAA compliant', 'Privacy-first architecture', 'Regular security audits'].map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-3 text-neural-200">
+                  <li key={idx} className="flex items-center gap-3 text-gray-200">
                     <span className="flex-shrink-0 w-6 h-6 bg-slate-500/30 rounded-full flex items-center justify-center">
-                      <svg className="w-4 h-4 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     </span>
@@ -144,7 +144,7 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/security" className="inline-flex items-center gap-2 px-8 py-4 bg-slate-600 hover:bg-slate-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-slate-500/30 group">
+              <Link href="/security" className="inline-flex items-center gap-2 px-8 py-4 bg-slate-600 hover:bg-slate-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-slate-500/30 group">
                 Security Details
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -154,7 +154,7 @@ export default function HomePage() {
             
             {/* Right - Image */}
             <div className="relative">
-              <div className="relative rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 overflow-hidden h-[400px] md:h-[450px]">
+              <div className="relative rounded-2xl shadow-2xl border border-white/10 overflow-hidden h-[400px] md:h-[450px]">
                 <Image
                   src="/images/products/integrations.jpeg"
                   alt="Enterprise Security - Security Settings & 2FA"
@@ -166,9 +166,9 @@ export default function HomePage() {
               <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-slate-500 to-zinc-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">🔒</span>
               </div>
-              <div className="absolute -top-4 -left-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -left-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-green-400">100%</div>
-                <div className="text-xs text-neural-300">Secure</div>
+                <div className="text-xs text-gray-300">Secure</div>
               </div>
             </div>
           </div>
@@ -176,7 +176,7 @@ export default function HomePage() {
       </section>
 
       {/* Environment Configuration Section - Image Left */}
-      <section className="section-padding bg-gradient-to-br from-orange-900 via-amber-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-orange-900 via-amber-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-500 rounded-full filter blur-3xl"></div>
@@ -185,7 +185,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left - Image */}
             <div className="relative order-2 lg:order-1">
-              <div className="relative rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 overflow-hidden h-[400px] md:h-[450px]">
+              <div className="relative rounded-2xl shadow-2xl border border-white/10 overflow-hidden h-[400px] md:h-[450px]">
                 <Image
                   src="/images/showcase/agent-chat.jpg"
                   alt="Neural Config - AI Environment Setup"
@@ -197,9 +197,9 @@ export default function HomePage() {
               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-orange-500 to-amber-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">⚙️</span>
               </div>
-              <div className="absolute -top-4 -right-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-orange-400">Easy</div>
-                <div className="text-xs text-neural-300">Setup</div>
+                <div className="text-xs text-gray-300">Setup</div>
               </div>
             </div>
             
@@ -215,12 +215,12 @@ export default function HomePage() {
                 Configure Your
                 <span className="bg-gradient-to-r from-orange-400 to-amber-400 bg-clip-text text-transparent"> AI Services</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 Set up API keys and configure multilingual AI services with our comprehensive environment variable guide. Quick setup, powerful results.
               </p>
               <ul className="space-y-4 mb-8">
                 {['Simple API key setup', 'Multi-provider support', 'Environment variables guide', 'Multilingual AI services', 'Detailed documentation'].map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-3 text-neural-200">
+                  <li key={idx} className="flex items-center gap-3 text-gray-200">
                     <span className="flex-shrink-0 w-6 h-6 bg-orange-500/30 rounded-full flex items-center justify-center">
                       <svg className="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -230,7 +230,7 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/config" className="inline-flex items-center gap-2 px-8 py-4 bg-orange-600 hover:bg-orange-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-orange-500/30 group">
+              <Link href="/config" className="inline-flex items-center gap-2 px-8 py-4 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-orange-500/30 group">
                 Configure Setup
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -245,7 +245,7 @@ export default function HomePage() {
       <AIShowcaseSection />
 
       {/* Canvas Builder Section - AI App Generator */}
-      <section className="section-padding bg-gradient-to-br from-neural-900 via-indigo-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-neural-900 via-indigo-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-indigo-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl"></div>
@@ -278,7 +278,7 @@ export default function HomePage() {
                 </span>
                 Canvas
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 Transform your ideas into fully functional web applications in
                 seconds. Our Canvas Builder uses advanced AI to generate
                 beautiful, responsive HTML applications from simple text
@@ -294,7 +294,7 @@ export default function HomePage() {
                 ].map((feature, idx) => (
                   <li
                     key={idx}
-                    className="flex items-center gap-3 text-neural-200"
+                    className="flex items-center gap-3 text-gray-200"
                   >
                     <span className="flex-shrink-0 w-6 h-6 bg-indigo-500/30 rounded-full flex items-center justify-center">
                       <svg
@@ -318,7 +318,7 @@ export default function HomePage() {
               <div className="flex flex-wrap gap-4">
                 <Link
                   href="https://studio.onelastai.co"
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-indigo-500/30 group"
+                  className="inline-flex items-center gap-2 px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-indigo-500/30 group"
                 >
                   Launch Canvas Builder
                   <svg
@@ -337,15 +337,15 @@ export default function HomePage() {
                 </Link>
                 <Link
                   href="/docs"
-                  className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-900 dark:text-white font-semibold rounded-xl transition-all"
+                  className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-white/10 text-white font-semibold rounded-xl transition-all"
                 >
                   View Documentation
                 </Link>
               </div>
             </div>
             <div className="relative">
-              <div className="bg-slate-100 dark:bg-[#1e1e2e] rounded-2xl shadow-2xl overflow-hidden border border-slate-300 dark:border-white/10">
-                <div className="flex items-center gap-2 px-4 py-3 bg-[#161622] border-b border-slate-200 dark:border-white/5">
+              <div className="bg-slate-100 dark:bg-[#1e1e2e] rounded-2xl shadow-2xl overflow-hidden border border-white/10">
+                <div className="flex items-center gap-2 px-4 py-3 bg-[#161622] border-b border-white/5">
                   <div className="flex gap-1.5">
                     <div className="w-3 h-3 rounded-full bg-red-400"></div>
                     <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
@@ -366,8 +366,8 @@ export default function HomePage() {
                         &quot;Create a modern SaaS landing page...&quot;
                       </span>
                     </div>
-                    <div className="h-px bg-slate-200 dark:bg-white/10 my-4"></div>
-                    <div className="bg-[#252536] rounded-lg p-4 border border-slate-200 dark:border-white/5">
+                    <div className="h-px bg-white/10 my-4"></div>
+                    <div className="bg-[#252536] rounded-lg p-4 border border-white/5">
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-xs text-gray-400">
                           Generated Preview
@@ -388,7 +388,7 @@ export default function HomePage() {
               <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="h-10 w-10 text-slate-900 dark:text-white"
+                  className="h-10 w-10 text-white"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -407,7 +407,7 @@ export default function HomePage() {
       </section>
 
       {/* AI Data Generator Section - Mirror layout of Canvas */}
-      <section className="section-padding bg-gradient-to-br from-emerald-900 via-green-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-emerald-900 via-green-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-green-500 rounded-full filter blur-3xl"></div>
@@ -417,7 +417,7 @@ export default function HomePage() {
             {/* Left - Visual/Image */}
             <div className="relative order-2 lg:order-1">
               <div className="relative">
-                <div className="relative rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 overflow-hidden">
+                <div className="relative rounded-2xl shadow-2xl border border-white/10 overflow-hidden">
                   <Image
                     src="/images/products/data-generator.jpeg"
                     alt="AI Data Generator"
@@ -427,15 +427,15 @@ export default function HomePage() {
                   />
                 </div>
                 <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-xl">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-slate-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
                   </svg>
                 </div>
               </div>
               {/* Floating stats */}
-              <div className="absolute -top-4 -left-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -left-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-emerald-400">50+</div>
-                <div className="text-xs text-neural-300">Data Templates</div>
+                <div className="text-xs text-gray-300">Data Templates</div>
               </div>
             </div>
             
@@ -451,12 +451,12 @@ export default function HomePage() {
                 Generate Test Data
                 <span className="bg-gradient-to-r from-emerald-400 to-green-400 bg-clip-text text-transparent"> in Seconds</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 Create realistic test data for your applications instantly. Choose from pre-built templates or customize your own schema with AI assistance.
               </p>
               <ul className="space-y-4 mb-8">
                 {['50+ pre-built data templates', 'Custom schema builder', 'Export to JSON, CSV, SQL', 'AI-powered realistic data', 'Batch generation support'].map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-3 text-neural-200">
+                  <li key={idx} className="flex items-center gap-3 text-gray-200">
                     <span className="flex-shrink-0 w-6 h-6 bg-emerald-500/30 rounded-full flex items-center justify-center">
                       <svg className="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -467,13 +467,13 @@ export default function HomePage() {
                 ))}
               </ul>
               <div className="flex flex-wrap gap-4">
-                <Link href="/tools/data-generator" className="inline-flex items-center gap-2 px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-emerald-500/30 group">
+                <Link href="/tools/data-generator" className="inline-flex items-center gap-2 px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-emerald-500/30 group">
                   Generate Data
                   <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
                 </Link>
-                <Link href="/docs/data-generator" className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-900 dark:text-white font-semibold rounded-xl transition-all">
+                <Link href="/docs/data-generator" className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-white/10 text-white font-semibold rounded-xl transition-all">
                   View Documentation
                 </Link>
               </div>
@@ -489,7 +489,7 @@ export default function HomePage() {
       <CommunityStats />
 
       {/* FAQ Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-violet-900 via-purple-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-violet-900 via-purple-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-violet-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -498,7 +498,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left - Image */}
             <div className="relative">
-              <div className="relative rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 overflow-hidden h-[400px] md:h-[500px]">
+              <div className="relative rounded-2xl shadow-2xl border border-white/10 overflow-hidden h-[400px] md:h-[500px]">
                 <Image
                   src="/images/products/news-updates.jpeg"
                   alt="AI Agent Support & Monitoring"
@@ -511,9 +511,9 @@ export default function HomePage() {
                 <span className="text-4xl">❓</span>
               </div>
               {/* Floating badge */}
-              <div className="absolute -top-4 -right-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-violet-400">24/7</div>
-                <div className="text-xs text-neural-300">Support Ready</div>
+                <div className="text-xs text-gray-300">Support Ready</div>
               </div>
             </div>
             
@@ -537,13 +537,13 @@ export default function HomePage() {
                   { q: 'What pricing plans exist?', a: 'Simple per-agent pricing with 🎁 50% OFF Welcome Gift: $1/day trial, $5/week (was $10), $15/month (was $30), or $150/year (was $300).' },
                 ].map((item, idx) => (
                   <div key={idx} className="border-l-4 border-violet-500 pl-6 hover:border-violet-300 transition-colors">
-                    <h3 className="text-lg font-bold mb-2 text-slate-900 dark:text-white">{item.q}</h3>
-                    <p className="text-neural-300">{item.a}</p>
+                    <h3 className="text-lg font-bold mb-2 text-white">{item.q}</h3>
+                    <p className="text-gray-300">{item.a}</p>
                   </div>
                 ))}
               </div>
               <div className="mt-8">
-                <Link href="/support/faqs" className="inline-flex items-center gap-2 px-8 py-4 bg-violet-600 hover:bg-violet-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-violet-500/30 group">
+                <Link href="/support/faqs" className="inline-flex items-center gap-2 px-8 py-4 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-violet-500/30 group">
                   View All FAQs
                   <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -556,7 +556,7 @@ export default function HomePage() {
       </section>
 
       {/* News Section - Content Left, Image Right */}
-      <section className="section-padding bg-gradient-to-br from-amber-900 via-orange-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-amber-900 via-orange-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-orange-500 rounded-full filter blur-3xl"></div>
@@ -575,7 +575,7 @@ export default function HomePage() {
                 News &
                 <span className="bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent"> Updates</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 Stay informed about new features, platform improvements, and exciting announcements from One Last AI.
               </p>
               <div className="space-y-4 mb-8">
@@ -584,22 +584,22 @@ export default function HomePage() {
                   { date: 'Jan 15, 2026', title: 'One Last AI Reaches 10K Active Users', category: 'Milestone' },
                   { date: 'Jan 10, 2026', title: 'Enterprise Security Enhancements', category: 'Security' },
                 ].map((news, idx) => (
-                  <div key={idx} className="flex items-center gap-4 p-4 bg-slate-100 dark:bg-white/5 rounded-xl border border-slate-300 dark:border-white/10 hover:border-amber-500/50 transition-colors">
+                  <div key={idx} className="flex items-center gap-4 p-4 bg-white/5 rounded-xl border border-white/10 hover:border-amber-500/50 transition-colors">
                     <div className="flex-shrink-0 w-12 h-12 bg-amber-500/20 rounded-lg flex items-center justify-center">
                       <span className="text-amber-400 text-lg">📰</span>
                     </div>
                     <div className="flex-1">
-                      <p className="font-semibold text-slate-900 dark:text-white">{news.title}</p>
+                      <p className="font-semibold text-white">{news.title}</p>
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-xs text-amber-400">{news.category}</span>
-                        <span className="text-xs text-neural-400">•</span>
-                        <span className="text-xs text-neural-400">{news.date}</span>
+                        <span className="text-xs text-gray-400">•</span>
+                        <span className="text-xs text-gray-400">{news.date}</span>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-              <Link href="/resources/news" className="inline-flex items-center gap-2 px-8 py-4 bg-amber-600 hover:bg-amber-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-amber-500/30 group">
+              <Link href="/resources/news" className="inline-flex items-center gap-2 px-8 py-4 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-amber-500/30 group">
                 View All News
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -609,7 +609,7 @@ export default function HomePage() {
             
             {/* Right - Image */}
             <div className="relative">
-              <div className="relative rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 overflow-hidden h-[400px] md:h-[500px]">
+              <div className="relative rounded-2xl shadow-2xl border border-white/10 overflow-hidden h-[400px] md:h-[500px]">
                 <Image
                   src="/images/products/roadmap.jpeg"
                   alt="Latest News & Activity Updates"
@@ -621,9 +621,9 @@ export default function HomePage() {
               <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">📢</span>
               </div>
-              <div className="absolute -top-4 -left-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -left-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-amber-400">Fresh</div>
-                <div className="text-xs text-neural-300">Daily Updates</div>
+                <div className="text-xs text-gray-300">Daily Updates</div>
               </div>
             </div>
           </div>
@@ -631,7 +631,7 @@ export default function HomePage() {
       </section>
 
       {/* Integration Partners Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-cyan-900 via-teal-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-cyan-900 via-teal-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-cyan-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-teal-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -645,14 +645,14 @@ export default function HomePage() {
                 alt="API Integrations & Partner Monitoring"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 object-cover"
+                className="rounded-2xl shadow-2xl border border-white/10 object-cover"
               />
               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-cyan-500 to-teal-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">🔗</span>
               </div>
-              <div className="absolute -top-4 -right-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-cyan-400">20+</div>
-                <div className="text-xs text-neural-300">Integrations</div>
+                <div className="text-xs text-gray-300">Integrations</div>
               </div>
             </div>
             
@@ -668,7 +668,7 @@ export default function HomePage() {
                 Connect Your
                 <span className="bg-gradient-to-r from-cyan-400 to-teal-400 bg-clip-text text-transparent"> Favorite Tools</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 Seamlessly integrate with the tools and platforms you already use. Our API and webhooks make it easy to connect.
               </p>
               <div className="grid grid-cols-3 gap-4 mb-8">
@@ -680,13 +680,13 @@ export default function HomePage() {
                   { name: 'Twilio', icon: '📞' },
                   { name: 'AI Engine', icon: '🧠' },
                 ].map((partner, idx) => (
-                  <div key={idx} className="text-center p-4 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 hover:border-cyan-500/50 transition-colors">
+                  <div key={idx} className="text-center p-4 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-500/50 transition-colors">
                     <div className="text-2xl mb-1">{partner.icon}</div>
-                    <p className="font-medium text-sm text-neural-200">{partner.name}</p>
+                    <p className="font-medium text-sm text-gray-200">{partner.name}</p>
                   </div>
                 ))}
               </div>
-              <Link href="/about/partnerships" className="inline-flex items-center gap-2 px-8 py-4 bg-cyan-600 hover:bg-cyan-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-cyan-500/30 group">
+              <Link href="/about/partnerships" className="inline-flex items-center gap-2 px-8 py-4 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-cyan-500/30 group">
                 Explore Integrations
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -698,7 +698,7 @@ export default function HomePage() {
       </section>
 
       {/* Feature Roadmap Section - Content Left, Image Right */}
-      <section className="section-padding bg-gradient-to-br from-rose-900 via-pink-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-rose-900 via-pink-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-pink-500 rounded-full filter blur-3xl"></div>
@@ -717,7 +717,7 @@ export default function HomePage() {
                 What's Coming
                 <span className="bg-gradient-to-r from-rose-400 to-pink-400 bg-clip-text text-transparent"> Next</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 See what we're building next. Our transparent roadmap keeps you informed about upcoming features.
               </p>
               <div className="space-y-4 mb-8">
@@ -725,22 +725,22 @@ export default function HomePage() {
                   { quarter: 'Q1 2026', features: ['Multi-language Support', 'Real-time Translation', 'Enterprise SSO'], status: 'In Progress' },
                   { quarter: 'Q2 2026', features: ['AI Agent Marketplace', 'White-label Solution', 'Advanced API'], status: 'Planned' },
                 ].map((roadmap, idx) => (
-                  <div key={idx} className="p-4 bg-slate-100 dark:bg-white/5 rounded-xl border border-slate-300 dark:border-white/10 hover:border-rose-500/50 transition-colors">
+                  <div key={idx} className="p-4 bg-white/5 rounded-xl border border-white/10 hover:border-rose-500/50 transition-colors">
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">{roadmap.quarter}</h3>
+                      <h3 className="text-lg font-bold text-white">{roadmap.quarter}</h3>
                       <span className={`text-xs font-medium px-3 py-1 rounded-full ${roadmap.status === 'In Progress' ? 'bg-blue-500/20 text-blue-300' : 'bg-purple-500/20 text-purple-300'}`}>
                         {roadmap.status}
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {roadmap.features.map((f, i) => (
-                        <span key={i} className="text-xs px-2 py-1 bg-slate-200 dark:bg-white/10 rounded text-neural-200">{f}</span>
+                        <span key={i} className="text-xs px-2 py-1 bg-white/10 rounded text-gray-200">{f}</span>
                       ))}
                     </div>
                   </div>
                 ))}
               </div>
-              <Link href="/community/roadmap" className="inline-flex items-center gap-2 px-8 py-4 bg-rose-600 hover:bg-rose-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-rose-500/30 group">
+              <Link href="/community/roadmap" className="inline-flex items-center gap-2 px-8 py-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-rose-500/30 group">
                 View Full Roadmap
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -750,7 +750,7 @@ export default function HomePage() {
             
             {/* Right - Image */}
             <div className="relative">
-              <div className="relative rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 overflow-hidden h-[400px] md:h-[450px]">
+              <div className="relative rounded-2xl shadow-2xl border border-white/10 overflow-hidden h-[400px] md:h-[450px]">
                 <Image
                   src="/images/products/why-choose-us.jpeg"
                   alt="Feature Roadmap & Usage Trends"
@@ -762,9 +762,9 @@ export default function HomePage() {
               <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">🚀</span>
               </div>
-              <div className="absolute -top-4 -left-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -left-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-rose-400">2026</div>
-                <div className="text-xs text-neural-300">Big Plans</div>
+                <div className="text-xs text-gray-300">Big Plans</div>
               </div>
             </div>
           </div>
@@ -772,7 +772,7 @@ export default function HomePage() {
       </section>
 
       {/* Trust & Security Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-slate-900 via-gray-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-slate-900 via-gray-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-slate-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-gray-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -786,20 +786,20 @@ export default function HomePage() {
                 alt="Trust & Security Analytics"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 object-cover"
+                className="rounded-2xl shadow-2xl border border-white/10 object-cover"
               />
               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-slate-500 to-gray-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">🛡️</span>
               </div>
-              <div className="absolute -top-4 -right-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-green-400">100%</div>
-                <div className="text-xs text-neural-300">Secure</div>
+                <div className="text-xs text-gray-300">Secure</div>
               </div>
             </div>
             
             {/* Right - Content */}
             <div>
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-slate-500/20 rounded-full text-slate-700 dark:text-slate-300 text-sm font-medium mb-6">
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-slate-500/20 rounded-full text-slate-300 text-sm font-medium mb-6">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
@@ -809,7 +809,7 @@ export default function HomePage() {
                 Security &
                 <span className="bg-gradient-to-r from-slate-400 to-gray-400 bg-clip-text text-transparent"> Compliance</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 Meet the highest security and compliance standards. Your data is protected with enterprise-grade security.
               </p>
               <div className="grid grid-cols-2 gap-4 mb-8">
@@ -819,14 +819,14 @@ export default function HomePage() {
                   { badge: '🛡️', title: 'ISO 27001', desc: 'Info security' },
                   { badge: '✅', title: 'HIPAA Ready', desc: 'Healthcare ready' },
                 ].map((trust, idx) => (
-                  <div key={idx} className="text-center p-4 bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 rounded-xl hover:border-slate-500/50 transition-colors">
+                  <div key={idx} className="text-center p-4 bg-white/5 border border-white/10 rounded-xl hover:border-slate-500/50 transition-colors">
                     <div className="text-2xl mb-1">{trust.badge}</div>
-                    <h4 className="font-bold text-sm text-slate-900 dark:text-white">{trust.title}</h4>
-                    <p className="text-xs text-neural-400">{trust.desc}</p>
+                    <h4 className="font-bold text-sm text-white">{trust.title}</h4>
+                    <p className="text-xs text-gray-400">{trust.desc}</p>
                   </div>
                 ))}
               </div>
-              <Link href="/security" className="inline-flex items-center gap-2 px-8 py-4 bg-slate-600 hover:bg-slate-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-slate-500/30 group">
+              <Link href="/security" className="inline-flex items-center gap-2 px-8 py-4 bg-slate-600 hover:bg-slate-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-slate-500/30 group">
                 Learn About Security
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -841,7 +841,7 @@ export default function HomePage() {
       <NewsletterSection />
 
       {/* Pricing Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-blue-900 via-indigo-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-blue-900 via-indigo-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -855,14 +855,14 @@ export default function HomePage() {
                 alt="Agent Pricing Plans"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 object-cover"
+                className="rounded-2xl shadow-2xl border border-white/10 object-cover"
               />
               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">💎</span>
               </div>
-              <div className="absolute -top-4 -right-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-blue-400">Save</div>
-                <div className="text-xs text-neural-300">Up to 37%</div>
+                <div className="text-xs text-gray-300">Up to 37%</div>
               </div>
             </div>
             
@@ -878,7 +878,7 @@ export default function HomePage() {
                 Transparent
                 <span className="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent"> Pricing</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 Choose the plan that works for you. Simple per-agent pricing with no hidden fees.
               </p>
               <div className="space-y-4 mb-8">
@@ -888,14 +888,14 @@ export default function HomePage() {
                   { name: 'Monthly', price: '$15/month', originalPrice: '$30/month', desc: '🎁 50% OFF Welcome Gift' },
                   { name: 'Yearly', price: '$150/year', originalPrice: '$300/year', desc: '🎁 50% OFF Welcome Gift' },
                 ].map((plan, idx) => (
-                  <div key={idx} className={`flex items-center justify-between p-4 rounded-xl border transition-colors ${plan.highlight ? 'bg-blue-500/20 border-blue-500/50' : 'bg-slate-100 dark:bg-white/5 border-slate-300 dark:border-white/10 hover:border-blue-500/50'}`}>
+                  <div key={idx} className={`flex items-center justify-between p-4 rounded-xl border transition-colors ${plan.highlight ? 'bg-blue-500/20 border-blue-500/50' : 'bg-white/5 border-white/10 hover:border-blue-500/50'}`}>
                     <div>
-                      <h4 className="font-bold text-slate-900 dark:text-white">{plan.name}</h4>
-                      <p className="text-sm text-neural-400">{plan.desc}</p>
+                      <h4 className="font-bold text-white">{plan.name}</h4>
+                      <p className="text-sm text-gray-400">{plan.desc}</p>
                     </div>
                     <div className="text-right">
                       {'originalPrice' in plan && plan.originalPrice && (
-                        <div className="text-sm text-neural-500 line-through">{plan.originalPrice}</div>
+                        <div className="text-sm text-gray-500 line-through">{plan.originalPrice}</div>
                       )}
                       <div className="text-xl font-bold text-blue-400">{plan.price}</div>
                     </div>
@@ -903,13 +903,13 @@ export default function HomePage() {
                 ))}
               </div>
               <div className="flex flex-wrap gap-4">
-                <Link href="/overview" className="inline-flex items-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-blue-500/30 group">
+                <Link href="/overview" className="inline-flex items-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-blue-500/30 group">
                   View All Plans
                   <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
                 </Link>
-                <Link href="https://onelastai.co/agents" className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-900 dark:text-white font-semibold rounded-xl transition-all">
+                <Link href="https://onelastai.co/agents" className="inline-flex items-center gap-2 px-8 py-4 border border-white/30 hover:bg-white/10 text-white font-semibold rounded-xl transition-all">
                   Browse Agents
                 </Link>
               </div>
@@ -919,7 +919,7 @@ export default function HomePage() {
       </section>
 
       {/* Why Choose Us Section - Content Left, Image Right */}
-      <section className="section-padding bg-gradient-to-br from-fuchsia-900 via-purple-900 to-neural-800 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-fuchsia-900 via-purple-900 to-neural-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-fuchsia-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl"></div>
@@ -938,7 +938,7 @@ export default function HomePage() {
                 Why Thousands
                 <span className="bg-gradient-to-r from-fuchsia-400 to-purple-400 bg-clip-text text-transparent"> Choose Us</span>
               </h2>
-              <p className="text-lg text-neural-300 mb-8 leading-relaxed">
+              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
                 Industry-leading features, exceptional support, and a platform built for your success.
               </p>
               <div className="grid grid-cols-2 gap-4 mb-8">
@@ -950,16 +950,16 @@ export default function HomePage() {
                   { icon: '🤖', title: 'AI Expertise', desc: 'Built by pioneers' },
                   { icon: '💬', title: '24/7 Support', desc: 'Always available' },
                 ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-3 p-3 bg-slate-100 dark:bg-white/5 rounded-xl border border-slate-300 dark:border-white/10 hover:border-fuchsia-500/50 transition-colors">
+                  <div key={idx} className="flex items-center gap-3 p-3 bg-white/5 rounded-xl border border-white/10 hover:border-fuchsia-500/50 transition-colors">
                     <div className="text-2xl">{item.icon}</div>
                     <div>
-                      <h4 className="font-bold text-sm text-slate-900 dark:text-white">{item.title}</h4>
-                      <p className="text-xs text-neural-400">{item.desc}</p>
+                      <h4 className="font-bold text-sm text-white">{item.title}</h4>
+                      <p className="text-xs text-gray-400">{item.desc}</p>
                     </div>
                   </div>
                 ))}
               </div>
-              <Link href="/about" className="inline-flex items-center gap-2 px-8 py-4 bg-fuchsia-600 hover:bg-fuchsia-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-fuchsia-500/30 group">
+              <Link href="/about" className="inline-flex items-center gap-2 px-8 py-4 bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-fuchsia-500/30 group">
                 Learn More About Us
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -969,7 +969,7 @@ export default function HomePage() {
             
             {/* Right - Image */}
             <div className="relative">
-              <div className="relative rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 overflow-hidden h-[400px] md:h-[500px]">
+              <div className="relative rounded-2xl shadow-2xl border border-white/10 overflow-hidden h-[400px] md:h-[500px]">
                 <Image
                   src="/images/products/pricing-plans.jpeg"
                   alt="Platform Analytics & Performance"
@@ -981,9 +981,9 @@ export default function HomePage() {
               <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-fuchsia-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">⭐</span>
               </div>
-              <div className="absolute -top-4 -left-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
+              <div className="absolute -top-4 -left-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
                 <div className="text-2xl font-bold text-fuchsia-400">10K+</div>
-                <div className="text-xs text-neural-300">Happy Users</div>
+                <div className="text-xs text-gray-300">Happy Users</div>
               </div>
             </div>
           </div>
@@ -991,7 +991,7 @@ export default function HomePage() {
       </section>
 
       {/* CTA Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 text-slate-900 dark:text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-brand-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -1005,7 +1005,7 @@ export default function HomePage() {
                 alt="AI Canvas - Build Amazing Apps"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 object-cover"
+                className="rounded-2xl shadow-2xl border border-white/10 object-cover"
               />
               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-brand-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">✨</span>
@@ -1018,17 +1018,17 @@ export default function HomePage() {
                 Ready to Transform
                 <span className="bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent"> Your Workflow?</span>
               </h2>
-              <p className="text-xl text-neural-300 mb-8 leading-relaxed">
+              <p className="text-xl text-gray-300 mb-8 leading-relaxed">
                 Join thousands of professionals who trust our AI platform for their most important work. Start your journey today.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-brand-500/30 group">
+                <Link href="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-brand-500/30 group">
                   Contact Us
                   <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
                 </Link>
-                <Link href="/demo" className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-white/30 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-900 dark:text-white font-semibold rounded-xl transition-all">
+                <Link href="/demo" className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-white/30 hover:bg-white/10 text-white font-semibold rounded-xl transition-all">
                   Schedule Demo
                 </Link>
               </div>
