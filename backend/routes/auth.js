@@ -948,7 +948,7 @@ router.post('/admin/verify-access', async (req, res) => {
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { adminAccessToken, adminAccessExpiry },
+      data: { adminAccessToken, adminAccessExpiry, role: 'admin' },
     });
 
     // Set admin_access cookie

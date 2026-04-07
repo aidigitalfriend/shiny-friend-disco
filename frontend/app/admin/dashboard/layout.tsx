@@ -139,6 +139,8 @@ export default function AdminDashboardLayout({
 
   // Auth check — verifies session + admin allow-list + admin_access cookie
   useEffect(() => {
+    const ADMIN_EMAILS = ['admin@onelastai.co', 'admin@onelast.ai', 'admin@maula.ai'];
+
     async function checkAdmin() {
       try {
         // 1. Verify user session
@@ -153,7 +155,9 @@ export default function AdminDashboardLayout({
           return;
         }
 
-        if (data.user.role !== 'admin') {
+        // Check admin access via email allow-list (role field may not be set)
+        const userEmail = (data.user.email || '').toLowerCase();
+        if (data.user.role !== 'admin' && !ADMIN_EMAILS.includes(userEmail)) {
           router.replace('/');
           return;
         }

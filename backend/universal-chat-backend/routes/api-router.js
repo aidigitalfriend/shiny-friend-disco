@@ -54,6 +54,7 @@ import agentSearchRouter from './agent-search.js';
 // ── Admin ──
 import adminDashboardRouter from './admin-dashboard.js';
 import adminAnalyticsRouter from './admin-analytics.js';
+import adminSupportTicketsRouter from './admin-support-tickets.js';
 
 // ── Email Tracking ──
 import { emailTrackingPixelRouter, emailTrackingAdminRouter } from './email-tracking.js';
@@ -409,6 +410,10 @@ router.use('/admin/tracking', deviceTrackingRouter);
 router.use('/email-tracking', emailTrackingPixelRouter);
 router.use('/admin/email-tracking', apiLimiter);
 router.use('/admin/email-tracking', emailTrackingAdminRouter);
+
+// Support tickets — admin dashboard
+router.use('/admin/support-tickets', apiLimiter);
+router.use('/admin/support-tickets', adminSupportTicketsRouter);
 
 // ============================================
 // ERROR HANDLING
