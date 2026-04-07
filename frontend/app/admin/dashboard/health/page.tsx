@@ -107,23 +107,23 @@ export default function HealthPage() {
   };
 
   const dbLatencyStatus = (ms: number) => {
-    if (ms < 50) return { icon: CheckCircle, color: 'text-green-400', label: 'Excellent' };
-    if (ms < 200) return { icon: CheckCircle, color: 'text-yellow-400', label: 'Good' };
-    return { icon: AlertTriangle, color: 'text-red-400', label: 'Slow' };
+    if (ms < 50) return { icon: CheckCircle, color: 'text-green-600', label: 'Excellent' };
+    if (ms < 200) return { icon: CheckCircle, color: 'text-yellow-600', label: 'Good' };
+    return { icon: AlertTriangle, color: 'text-red-600', label: 'Slow' };
   };
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">System Health</h1>
+          <h1 className="text-2xl font-bold text-gray-900">System Health</h1>
           <p className="text-sm text-gray-500 mt-0.5">Server monitoring & diagnostics</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${autoRefresh ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-slate-100 dark:bg-white/[0.03] text-gray-400 border border-slate-200 dark:border-white/[0.06]'}`}>
+          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-white text-gray-500 border border-gray-200'}`}>
             {autoRefresh ? '● Live (10s)' : '○ Paused'}
           </button>
-          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06]">
+          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 transition-all">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
@@ -132,11 +132,11 @@ export default function HealthPage() {
       {data && (
         <>
           {/* Status Banner */}
-          <div className={`rounded-xl p-5 border ${data.status === 'healthy' ? 'bg-green-500/5 border-green-500/20' : 'bg-red-500/5 border-red-500/20'}`}>
+          <div className={`rounded-2xl p-5 border ${data.status === 'healthy' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
             <div className="flex items-center gap-3">
-              {data.status === 'healthy' ? <CheckCircle className="w-6 h-6 text-green-400" /> : <XCircle className="w-6 h-6 text-red-400" />}
+              {data.status === 'healthy' ? <CheckCircle className="w-6 h-6 text-green-600" /> : <XCircle className="w-6 h-6 text-red-600" />}
               <div>
-                <p className={`text-lg font-bold ${data.status === 'healthy' ? 'text-green-400' : 'text-red-400'}`}>
+                <p className={`text-lg font-bold ${data.status === 'healthy' ? 'text-green-600' : 'text-red-600'}`}>
                   System is {data.status === 'healthy' ? 'Healthy' : 'Degraded'}
                 </p>
                 <p className="text-xs text-gray-500">Last checked: {new Date().toLocaleString()}</p>
@@ -146,36 +146,36 @@ export default function HealthPage() {
 
           {/* Key Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-              <div className="flex items-center gap-2 mb-3"><Clock className="w-4 h-4 text-blue-400" /><span className="text-xs text-gray-500">Uptime</span></div>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">{formatUptime(data.uptime)}</p>
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Uptime</span></div>
+              <p className="text-xl font-bold text-gray-900">{formatUptime(data.uptime)}</p>
             </div>
-            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
               <div className="flex items-center gap-2 mb-3">
-                {(() => { const s = dbLatencyStatus(data.database.latency); return <s.icon className={`w-4 h-4 ${s.color}`} />; })()}
+                {(() => { const s = dbLatencyStatus(data.database.latency); return <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center"><s.icon className="w-4 h-4 text-white" /></div>; })()}
                 <span className="text-xs text-gray-500">DB Latency</span>
               </div>
-              <p className={`text-xl font-bold ${data.database.latency < 50 ? 'text-green-400' : data.database.latency < 200 ? 'text-yellow-400' : 'text-red-400'}`}>{data.database.latency}ms</p>
-              <p className="text-[10px] text-gray-600 mt-0.5">{dbLatencyStatus(data.database.latency).label}</p>
+              <p className={`text-xl font-bold ${data.database.latency < 50 ? 'text-green-600' : data.database.latency < 200 ? 'text-yellow-600' : 'text-red-600'}`}>{data.database.latency}ms</p>
+              <p className="text-[10px] text-gray-400 mt-0.5">{dbLatencyStatus(data.database.latency).label}</p>
             </div>
-            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-              <div className="flex items-center gap-2 mb-3"><Cpu className="w-4 h-4 text-yellow-400" /><span className="text-xs text-gray-500">Node.js</span></div>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">{data.nodeVersion}</p>
-              <p className="text-[10px] text-gray-600 mt-0.5">{data.platform}</p>
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center"><Cpu className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Node.js</span></div>
+              <p className="text-xl font-bold text-gray-900">{data.nodeVersion}</p>
+              <p className="text-[10px] text-gray-400 mt-0.5">{data.platform}</p>
             </div>
-            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-              <div className="flex items-center gap-2 mb-3"><Activity className="w-4 h-4 text-pink-400" /><span className="text-xs text-gray-500">Heap Usage</span></div>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">{((data.memory.heapUsed / data.memory.heapTotal) * 100).toFixed(1)}%</p>
-              <p className="text-[10px] text-gray-600 mt-0.5">{data.memory.heapUsed} MB / {data.memory.heapTotal} MB</p>
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center"><Activity className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Heap Usage</span></div>
+              <p className="text-xl font-bold text-gray-900">{((data.memory.heapUsed / data.memory.heapTotal) * 100).toFixed(1)}%</p>
+              <p className="text-[10px] text-gray-400 mt-0.5">{data.memory.heapUsed} MB / {data.memory.heapTotal} MB</p>
             </div>
           </div>
 
           {/* Memory & Latency History Charts */}
           {history.length > 1 && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-                <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <HardDrive className="w-4 h-4 text-cyan-400" /> Memory Usage Over Time (MB)
+              <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+                <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+                  <HardDrive className="w-4 h-4 text-cyan-500" /> Memory Usage Over Time (MB)
                 </h3>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
@@ -190,27 +190,27 @@ export default function HealthPage() {
                           <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                      <XAxis dataKey="time" tick={{ fill: '#9ca3af', fontSize: 9 }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fill: '#9ca3af', fontSize: 10 }} axisLine={false} tickLine={false} />
-                      <Tooltip contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                      <XAxis dataKey="time" tick={{ fill: '#6b7280', fontSize: 9 }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 12, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                       <Area type="monotone" dataKey="rss" stroke="#3b82f6" fill="url(#rssGrad)" strokeWidth={2} name="RSS (MB)" />
                       <Area type="monotone" dataKey="heapUsed" stroke="#8b5cf6" fill="url(#heapGrad)" strokeWidth={2} name="Heap (MB)" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </div>
-              <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-                <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <Database className="w-4 h-4 text-green-400" /> DB Latency Over Time (ms)
+              <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+                <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+                  <Database className="w-4 h-4 text-green-500" /> DB Latency Over Time (ms)
                 </h3>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={history} margin={{ left: 10, right: 10 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                      <XAxis dataKey="time" tick={{ fill: '#9ca3af', fontSize: 9 }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fill: '#9ca3af', fontSize: 10 }} axisLine={false} tickLine={false} />
-                      <Tooltip contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                      <XAxis dataKey="time" tick={{ fill: '#6b7280', fontSize: 9 }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 12, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                       <Bar dataKey="dbLatency" fill="#22c55e" radius={[3, 3, 0, 0]} barSize={12} name="Latency (ms)" />
                     </BarChart>
                   </ResponsiveContainer>
@@ -220,9 +220,9 @@ export default function HealthPage() {
           )}
 
           {/* Memory Breakdown */}
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-            <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2 mb-4">
-              <HardDrive className="w-4 h-4 text-cyan-400" /> Memory Breakdown
+          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+            <h3 className="text-sm font-medium text-gray-900 flex items-center gap-2 mb-4">
+              <HardDrive className="w-4 h-4 text-cyan-500" /> Memory Breakdown
             </h3>
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
@@ -232,10 +232,10 @@ export default function HealthPage() {
                   { name: 'Heap Used', value: data.memory.heapUsed },
                   { name: 'External', value: data.memory.external },
                 ]} margin={{ left: 10, right: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                  <XAxis dataKey="name" tick={{ fill: '#d1d5db', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: '#9ca3af', fontSize: 10 }} axisLine={false} tickLine={false} label={{ value: 'MB', angle: -90, position: 'insideLeft', fill: '#6b7280', fontSize: 10 }} />
-                  <Tooltip formatter={(value: number) => [`${value} MB`, 'Memory']} contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                  <XAxis dataKey="name" tick={{ fill: '#374151', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} label={{ value: 'MB', angle: -90, position: 'insideLeft', fill: '#6b7280', fontSize: 10 }} />
+                  <Tooltip formatter={(value: number) => [`${value} MB`, 'Memory']} contentStyle={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 12, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                   <Bar dataKey="value" radius={[6, 6, 0, 0]} barSize={40}>
                     {[
                       { color: '#3b82f6' },

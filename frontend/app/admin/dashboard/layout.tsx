@@ -235,8 +235,8 @@ export default function AdminDashboardLayout({
 
   if (!authenticated || gateState === 'loading') {
     return (
-      <div className="min-h-screen bg-[#0a0a0c] flex items-center justify-center">
-        <div className="w-5 h-5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#060B18] flex items-center justify-center">
+        <div className="w-5 h-5 border-2 border-sky-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -244,31 +244,31 @@ export default function AdminDashboardLayout({
   // AdminGate — password re-auth screen
   if (gateState === 'gate') {
     return (
-      <div className="min-h-screen bg-[#0a0a0c] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#060B18] flex items-center justify-center p-4">
         <div className="w-full max-w-md">
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.08] rounded-2xl p-8">
+          <div className="bg-[#0F1A2E] border border-sky-500/15 rounded-2xl p-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center">
-                <Shield className="w-5 h-5 text-slate-900 dark:text-white" />
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-400 flex items-center justify-center">
+                <Shield className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Admin Access</h1>
-                <p className="text-xs text-gray-500">{gateUserEmail}</p>
+                <h1 className="text-lg font-semibold text-white">Admin Access</h1>
+                <p className="text-xs text-slate-400">{gateUserEmail}</p>
               </div>
             </div>
 
-            <p className="text-sm text-gray-400 mb-6">
+            <p className="text-sm text-slate-400 mb-6">
               Re-enter your password to access the admin dashboard. This session will last 4 hours.
             </p>
 
             <form onSubmit={handleGateSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-gray-400 mb-1.5">Password</label>
+                <label className="block text-xs font-medium text-slate-400 mb-1.5">Password</label>
                 <input
                   type="password"
                   value={gatePassword}
                   onChange={(e) => setGatePassword(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-[#0a0a0c] border border-slate-200 dark:border-white/[0.08] rounded-lg text-slate-900 dark:text-white text-sm placeholder-gray-600 focus:outline-none focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/20"
+                  className="w-full px-3 py-2.5 bg-[#060B18] border border-sky-500/15 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-sky-500/50 focus:ring-1 focus:ring-sky-500/20"
                   placeholder="Enter your password"
                   autoFocus
                   required
@@ -277,12 +277,12 @@ export default function AdminDashboardLayout({
 
               {gateNeeds2FA && (
                 <div>
-                  <label className="block text-xs font-medium text-gray-400 mb-1.5">2FA Code</label>
+                  <label className="block text-xs font-medium text-slate-400 mb-1.5">2FA Code</label>
                   <input
                     type="text"
                     value={gateTotpCode}
                     onChange={(e) => setGateTotpCode(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-[#0a0a0c] border border-slate-200 dark:border-white/[0.08] rounded-lg text-slate-900 dark:text-white text-sm placeholder-gray-600 focus:outline-none focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/20 font-mono tracking-widest text-center"
+                    className="w-full px-3 py-2.5 bg-[#060B18] border border-sky-500/15 rounded-lg text-white text-sm placeholder-slate-500 focus:outline-none focus:border-sky-500/50 focus:ring-1 focus:ring-sky-500/20 font-mono tracking-widest text-center"
                     placeholder="000000"
                     maxLength={6}
                   />
@@ -296,7 +296,7 @@ export default function AdminDashboardLayout({
               <button
                 type="submit"
                 disabled={gateSubmitting || !gatePassword}
-                className="w-full py-2.5 bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-slate-900 dark:text-white text-sm font-medium rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-2.5 bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-white text-sm font-medium rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {gateSubmitting ? 'Verifying...' : 'Verify & Enter Dashboard'}
               </button>
@@ -304,7 +304,7 @@ export default function AdminDashboardLayout({
 
             <button
               onClick={() => router.replace('/')}
-              className="w-full mt-3 py-2 text-xs text-gray-500 hover:text-gray-300 transition-colors"
+              className="w-full mt-3 py-2 text-xs text-slate-400 hover:text-slate-300 transition-colors"
             >
               ← Back to Site
             </button>
@@ -315,11 +315,11 @@ export default function AdminDashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-slate-900 dark:text-white flex">
+    <div className="min-h-screen bg-[#060B18] text-white flex">
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-400 dark:bg-black/60 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/60 z-40 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -327,28 +327,28 @@ export default function AdminDashboardLayout({
       {/* Sidebar */}
       <aside
         className={`fixed lg:static inset-y-0 left-0 z-50 flex flex-col
-          bg-[#0d0d10] border-r border-slate-200 dark:border-white/[0.06] transition-all duration-300
+          bg-[#0A1128] border-r border-sky-500/10 transition-all duration-300
           ${collapsed ? 'w-[68px]' : 'w-[260px]'}
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
         {/* Logo */}
-        <div className="flex items-center gap-3 px-4 h-16 border-b border-slate-200 dark:border-white/[0.06] shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-sm font-bold shrink-0">
+        <div className="flex items-center gap-3 px-4 h-16 border-b border-sky-500/10 shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-cyan-400 flex items-center justify-center text-sm font-bold shrink-0">
             OL
           </div>
           {!collapsed && (
             <div className="overflow-hidden">
-              <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+              <p className="text-sm font-semibold text-white truncate">
                 Admin Dashboard
               </p>
-              <p className="text-[10px] text-gray-500">One Last AI</p>
+              <p className="text-[10px] text-slate-400">One Last AI</p>
             </div>
           )}
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5 scrollbar-thin scrollbar-thumb-white/5">
+        <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5 scrollbar-thin scrollbar-thumb-slate-700">
           {NAV_ITEMS.map((item) => {
             const isActive =
               pathname === item.href ||
@@ -362,16 +362,16 @@ export default function AdminDashboardLayout({
                 href={item.href}
                 className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
                   isActive
-                    ? 'bg-violet-500/10 text-violet-400 border border-violet-500/20'
-                    : 'text-gray-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/[0.04] border border-transparent'
+                    ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20'
+                    : 'text-slate-400 hover:text-white hover:bg-sky-500/[0.08] border border-transparent'
                 }`}
                 title={collapsed ? item.label : undefined}
               >
                 <Icon
                   className={`w-[18px] h-[18px] shrink-0 ${
                     isActive
-                      ? 'text-violet-400'
-                      : 'text-gray-500 group-hover:text-gray-300'
+                      ? 'text-sky-400'
+                      : 'text-slate-400 group-hover:text-slate-300'
                   }`}
                 />
                 {!collapsed && (
@@ -385,10 +385,10 @@ export default function AdminDashboardLayout({
         </nav>
 
         {/* Collapse toggle */}
-        <div className="border-t border-slate-200 dark:border-white/[0.06] p-2 hidden lg:block">
+        <div className="border-t border-sky-500/10 p-2 hidden lg:block">
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs text-gray-500 hover:text-gray-300 hover:bg-white/[0.04] transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-slate-300 hover:bg-sky-500/[0.08] transition-colors"
           >
             {collapsed ? (
               <ChevronRight className="w-4 h-4" />
@@ -405,15 +405,15 @@ export default function AdminDashboardLayout({
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="h-14 border-b border-slate-200 dark:border-white/[0.06] bg-[#0d0d10]/80 backdrop-blur-sm flex items-center justify-between px-4 shrink-0 sticky top-0 z-30">
+        <header className="h-14 border-b border-sky-500/10 bg-[#0A1128]/80 backdrop-blur-sm flex items-center justify-between px-4 shrink-0 sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-1.5 rounded-lg hover:bg-white/[0.06] text-gray-400"
+              className="lg:hidden p-1.5 rounded-lg hover:bg-sky-500/10 text-slate-400"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-xs text-gray-500">
+            <div className="flex items-center gap-2 text-xs text-slate-400">
               <Clock className="w-3.5 h-3.5" />
               <span className="font-mono">
                 {currentTime.toLocaleString('en-US', {
@@ -431,11 +431,11 @@ export default function AdminDashboardLayout({
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="text-xs text-gray-500 hover:text-gray-300 px-3 py-1.5 rounded-lg hover:bg-white/[0.04] transition-colors"
+              className="text-xs text-slate-400 hover:text-slate-300 px-3 py-1.5 rounded-lg hover:bg-sky-500/[0.08] transition-colors"
             >
               ← Back to Site
             </Link>
-            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-[10px] font-bold">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-sky-500 to-cyan-400 flex items-center justify-center text-[10px] font-bold">
               A
             </div>
           </div>

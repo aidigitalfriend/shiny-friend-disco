@@ -76,20 +76,20 @@ export default function ChatsPage() {
   }, [autoRefresh, fetchData]);
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Chat Analytics</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Chat Analytics</h1>
           <p className="text-sm text-gray-500 mt-0.5">Conversations, tokens & agent performance</p>
         </div>
         <div className="flex items-center gap-2">
           {['24h', '7d', '30d'].map((p) => (
-            <button key={p} onClick={() => setPeriod(p)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${period === p ? 'bg-violet-500/10 text-violet-400 border border-violet-500/20' : 'text-gray-400 bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]'}`}>{p}</button>
+            <button key={p} onClick={() => setPeriod(p)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${period === p ? 'bg-blue-50 text-blue-600 border border-blue-200' : 'text-gray-500 bg-white border border-gray-200 hover:border-blue-300'}`}>{p}</button>
           ))}
-          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-colors ${autoRefresh ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-slate-100 dark:bg-white/[0.03] text-gray-400 border border-slate-200 dark:border-white/[0.06]'}`}>
+          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-white text-gray-500 border border-gray-200'}`}>
             {autoRefresh ? '● Live' : '○ Paused'}
           </button>
-          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06]">
+          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 transition-all">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
@@ -98,51 +98,51 @@ export default function ChatsPage() {
       {data && (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-              <div className="flex items-center gap-2 mb-2"><MessageSquare className="w-4 h-4 text-pink-400" /><span className="text-xs text-gray-500">Total Chats</span></div>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">{data.summary.totalChats.toLocaleString()}</p>
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center"><MessageSquare className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Total Chats</span></div>
+              <p className="text-2xl font-bold text-gray-900">{data.summary.totalChats.toLocaleString()}</p>
             </div>
-            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-              <div className="flex items-center gap-2 mb-2"><Coins className="w-4 h-4 text-yellow-400" /><span className="text-xs text-gray-500">Total Tokens</span></div>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">{data.summary.totalTokens.toLocaleString()}</p>
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center"><Coins className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Total Tokens</span></div>
+              <p className="text-2xl font-bold text-gray-900">{data.summary.totalTokens.toLocaleString()}</p>
             </div>
-            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-              <div className="flex items-center gap-2 mb-2"><Timer className="w-4 h-4 text-blue-400" /><span className="text-xs text-gray-500">Avg Duration</span></div>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">{Math.round(data.summary.avgDuration / 1000)}s</p>
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center"><Timer className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Avg Duration</span></div>
+              <p className="text-2xl font-bold text-gray-900">{Math.round(data.summary.avgDuration / 1000)}s</p>
             </div>
-            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-              <div className="flex items-center gap-2 mb-2"><Hash className="w-4 h-4 text-green-400" /><span className="text-xs text-gray-500">Avg Turns</span></div>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">{data.summary.avgTurns}</p>
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center"><Hash className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Avg Turns</span></div>
+              <p className="text-2xl font-bold text-gray-900">{data.summary.avgTurns}</p>
             </div>
           </div>
 
           {/* Agent Charts */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {/* Bar Chart - Chats by Agent */}
-            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-              <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                <Bot className="w-4 h-4 text-violet-400" /> Chats by Agent
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+              <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+                <Bot className="w-4 h-4 text-blue-500" /> Chats by Agent
               </h3>
               {data.chatsByAgent.length > 0 ? (
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.chatsByAgent.map(a => ({ name: a.agentId || 'Default', chats: a.chats, tokens: a.tokens }))} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                      <XAxis dataKey="name" tick={{ fill: '#9ca3af', fontSize: 10 }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fill: '#9ca3af', fontSize: 10 }} axisLine={false} tickLine={false} />
-                      <Tooltip contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                      <XAxis dataKey="name" tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 12, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                       <Bar dataKey="chats" fill="#8b5cf6" radius={[4, 4, 0, 0]} barSize={32} name="Chats" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="h-64 flex items-center justify-center text-gray-500 text-sm">No agent data</div>
+                <div className="h-64 flex items-center justify-center text-gray-400 text-sm">No agent data</div>
               )}
             </div>
 
             {/* Pie Chart - Token Distribution */}
-            <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-              <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4">Token Distribution by Agent</h3>
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+              <h3 className="text-sm font-medium text-gray-900 mb-4">Token Distribution by Agent</h3>
               {data.chatsByAgent.length > 0 ? (
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
@@ -150,25 +150,25 @@ export default function ChatsPage() {
                       <Pie data={data.chatsByAgent.map(a => ({ name: a.agentId || 'Default', value: a.tokens }))} cx="50%" cy="50%" innerRadius={55} outerRadius={85} paddingAngle={3} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
                         {data.chatsByAgent.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                       </Pie>
-                      <Tooltip formatter={(value: number) => [value.toLocaleString(), 'Tokens']} contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
+                      <Tooltip formatter={(value: number) => [value.toLocaleString(), 'Tokens']} contentStyle={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 12, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="h-64 flex items-center justify-center text-gray-500 text-sm">No data</div>
+                <div className="h-64 flex items-center justify-center text-gray-400 text-sm">No data</div>
               )}
             </div>
           </div>
 
           {/* Recent Chats */}
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
-              <h3 className="text-sm font-medium text-slate-900 dark:text-white">Recent Conversations</h3>
+          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-200">
+              <h3 className="text-sm font-medium text-gray-900">Recent Conversations</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-white/[0.02] border-b border-slate-200 dark:border-white/[0.06] text-gray-400">
+                  <tr className="bg-gray-50 border-b border-gray-200 text-gray-400">
                     <th className="text-left px-4 py-2 font-medium">User</th>
                     <th className="text-left px-4 py-2 font-medium">Agent</th>
                     <th className="text-left px-4 py-2 font-medium">Channel</th>
@@ -180,12 +180,12 @@ export default function ChatsPage() {
                 </thead>
                 <tbody>
                   {data.recentChats.map((c) => (
-                    <tr key={c.conversationId} className="border-b border-white/[0.03] hover:bg-white/[0.02]">
-                      <td className="px-4 py-2 text-gray-400 font-mono">{c.userId?.slice(0, 8) || 'anon'}...</td>
-                      <td className="px-4 py-2 text-violet-400">{c.agentId || 'default'}</td>
-                      <td className="px-4 py-2 text-gray-400 capitalize">{c.channel}</td>
-                      <td className="px-4 py-2 text-yellow-400 tabular-nums">{c.totalTokens.toLocaleString()}</td>
-                      <td className="px-4 py-2 text-gray-300">{c.turnCount}</td>
+                    <tr key={c.conversationId} className="border-b border-gray-100 hover:bg-blue-50/50">
+                      <td className="px-4 py-2 text-gray-500 font-mono">{c.userId?.slice(0, 8) || 'anon'}...</td>
+                      <td className="px-4 py-2 text-blue-600">{c.agentId || 'default'}</td>
+                      <td className="px-4 py-2 text-gray-500 capitalize">{c.channel}</td>
+                      <td className="px-4 py-2 text-yellow-600 tabular-nums">{c.totalTokens.toLocaleString()}</td>
+                      <td className="px-4 py-2 text-gray-600">{c.turnCount}</td>
                       <td className="px-4 py-2 text-gray-500">{Math.round(c.durationMs / 1000)}s</td>
                       <td className="px-4 py-2 text-gray-500">{new Date(c.startedAt).toLocaleString()}</td>
                     </tr>

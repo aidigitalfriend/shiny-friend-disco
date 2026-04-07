@@ -194,11 +194,11 @@ export default function VisitorsPage() {
   const registeredCount = visitors.filter(v => v.isRegistered).length;
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Visitors & Sessions</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Visitors & Sessions</h1>
           <p className="text-sm text-gray-500 mt-0.5">
             Track every visitor, device, IP, and session in real-time
           </p>
@@ -206,10 +206,10 @@ export default function VisitorsPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`px-2 py-1.5 rounded-lg text-xs transition-colors ${
+            className={`px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               autoRefresh
-                ? 'bg-green-500/10 text-green-400 border border-green-500/20'
-                : 'bg-slate-100 dark:bg-white/[0.03] text-gray-400 border border-slate-200 dark:border-white/[0.06]'
+                ? 'bg-green-50 text-green-600 border border-green-200'
+                : 'bg-white text-gray-500 border border-gray-200'
             }`}
           >
             {autoRefresh ? '● Live (30s)' : '○ Paused'}
@@ -219,7 +219,7 @@ export default function VisitorsPage() {
               tab === 'visitors' ? fetchVisitors() : fetchSessions()
             }
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-white/5 text-gray-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/[0.06] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:border-blue-300 hover:shadow transition-all"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -233,10 +233,10 @@ export default function VisitorsPage() {
       <div className="flex items-center gap-2">
         <button
           onClick={() => setTab('visitors')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
             tab === 'visitors'
-              ? 'bg-violet-500/10 text-violet-400 border border-violet-500/20'
-              : 'text-gray-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]'
+              ? 'bg-white text-blue-600 border border-blue-200 shadow-sm'
+              : 'text-gray-500 hover:text-gray-900 bg-white border border-gray-200'
           }`}
         >
           <Eye className="w-4 h-4 inline mr-1.5" />
@@ -244,10 +244,10 @@ export default function VisitorsPage() {
         </button>
         <button
           onClick={() => setTab('sessions')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
             tab === 'sessions'
-              ? 'bg-violet-500/10 text-violet-400 border border-violet-500/20'
-              : 'text-gray-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06]'
+              ? 'bg-white text-blue-600 border border-blue-200 shadow-sm'
+              : 'text-gray-500 hover:text-gray-900 bg-white border border-gray-200'
           }`}
         >
           <Clock className="w-4 h-4 inline mr-1.5" />
@@ -258,22 +258,22 @@ export default function VisitorsPage() {
       {/* Summary Stats & Device Chart */}
       {tab === 'visitors' && visitors.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-4">
+          <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-lg">
             <p className="text-[10px] text-gray-500 uppercase tracking-wider">Total (this page)</p>
-            <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{visitors.length}</p>
-            <p className="text-[10px] text-gray-500 mt-1">{pagination.total.toLocaleString()} total across all pages</p>
+            <p className="text-2xl font-bold text-gray-900 mt-1">{visitors.length}</p>
+            <p className="text-[10px] text-gray-400 mt-1">{pagination.total.toLocaleString()} total across all pages</p>
           </div>
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-4">
+          <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-lg">
             <p className="text-[10px] text-gray-500 uppercase tracking-wider">Active Now</p>
-            <p className="text-2xl font-bold text-green-400 mt-1">{activeCount}</p>
-            <p className="text-[10px] text-gray-500 mt-1">{goneCount} gone</p>
+            <p className="text-2xl font-bold text-green-600 mt-1">{activeCount}</p>
+            <p className="text-[10px] text-gray-400 mt-1">{goneCount} gone</p>
           </div>
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-4">
+          <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-lg">
             <p className="text-[10px] text-gray-500 uppercase tracking-wider">Registered</p>
-            <p className="text-2xl font-bold text-violet-400 mt-1">{registeredCount}</p>
-            <p className="text-[10px] text-gray-500 mt-1">{visitors.length - registeredCount} anonymous</p>
+            <p className="text-2xl font-bold text-blue-600 mt-1">{registeredCount}</p>
+            <p className="text-[10px] text-gray-400 mt-1">{visitors.length - registeredCount} anonymous</p>
           </div>
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-4">
+          <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-lg">
             <p className="text-[10px] text-gray-500 uppercase tracking-wider mb-2">Devices</p>
             {deviceChartData.length > 0 && (
               <ResponsiveContainer width="100%" height={80}>
@@ -292,8 +292,8 @@ export default function VisitorsPage() {
                     ))}
                   </Pie>
                   <Tooltip
-                    contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 11 }}
-                    itemStyle={{ color: '#e5e7eb' }}
+                    contentStyle={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 11, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    itemStyle={{ color: '#374151' }}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -307,14 +307,14 @@ export default function VisitorsPage() {
         {tab === 'visitors' && (
           <>
             <div className="relative flex-1 max-w-xs">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && fetchVisitors()}
                 placeholder="Search IP, browser, OS..."
-                className="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/[0.06] rounded-lg text-sm text-slate-900 dark:text-white placeholder-gray-500 outline-none focus:border-violet-500/50"
+                className="w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100"
               />
             </div>
             <select
@@ -322,7 +322,7 @@ export default function VisitorsPage() {
               onChange={(e) => {
                 setDeviceFilter(e.target.value);
               }}
-              className="bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/[0.06] rounded-lg text-sm text-gray-300 px-3 py-2 outline-none"
+              className="bg-white border border-gray-200 rounded-lg text-sm text-gray-600 px-3 py-2 outline-none focus:border-blue-400"
             >
               <option value="">All Devices</option>
               <option value="desktop">Desktop</option>
@@ -335,7 +335,7 @@ export default function VisitorsPage() {
           <select
             value={activeFilter}
             onChange={(e) => setActiveFilter(e.target.value)}
-            className="bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/[0.06] rounded-lg text-sm text-gray-300 px-3 py-2 outline-none"
+            className="bg-white border border-gray-200 rounded-lg text-sm text-gray-600 px-3 py-2 outline-none focus:border-blue-400"
           >
             <option value="">All Sessions</option>
             <option value="true">Active Only</option>
@@ -350,11 +350,11 @@ export default function VisitorsPage() {
 
       {/* Visitors Table */}
       {tab === 'visitors' && (
-        <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="bg-slate-50 dark:bg-white/[0.02] border-b border-slate-200 dark:border-white/[0.06] text-gray-400">
+                <tr className="bg-gray-50 border-b border-gray-200 text-gray-500">
                   <th className="text-left px-4 py-3 font-medium">Visitor</th>
                   <th className="text-left px-4 py-3 font-medium">IP</th>
                   <th className="text-left px-4 py-3 font-medium">Device</th>
@@ -371,13 +371,13 @@ export default function VisitorsPage() {
               <tbody>
                 {loading && visitors.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-12 text-gray-500">
+                    <td colSpan={9} className="text-center py-12 text-gray-400">
                       Loading...
                     </td>
                   </tr>
                 ) : visitors.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-12 text-gray-500">
+                    <td colSpan={9} className="text-center py-12 text-gray-400">
                       No visitors found
                     </td>
                   </tr>
@@ -391,40 +391,40 @@ export default function VisitorsPage() {
                           setSelectedVisitor(v);
                           fetchVisitorDetail(v.visitorId);
                         }}
-                        className="border-b border-white/[0.03] hover:bg-white/[0.02] cursor-pointer transition-colors"
+                        className="border-b border-gray-100 hover:bg-blue-50/50 cursor-pointer transition-colors"
                       >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             {v.isRegistered ? (
-                              <User className="w-3.5 h-3.5 text-violet-400" />
+                              <User className="w-3.5 h-3.5 text-blue-500" />
                             ) : (
-                              <Eye className="w-3.5 h-3.5 text-gray-500" />
+                              <Eye className="w-3.5 h-3.5 text-gray-400" />
                             )}
-                            <span className="font-mono text-slate-900 dark:text-white truncate max-w-[100px]">
+                            <span className="font-mono text-gray-900 truncate max-w-[100px]">
                               {v.visitorId.slice(0, 8)}...
                             </span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-mono text-gray-400">
+                        <td className="px-4 py-3 font-mono text-gray-500">
                           {v.ipAddress}
                         </td>
                         <td className="px-4 py-3">
                           <DevIcon className="w-4 h-4 text-gray-400 inline" />
-                          <span className="ml-1.5 text-gray-300 capitalize">
+                          <span className="ml-1.5 text-gray-600 capitalize">
                             {v.device}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-gray-400">
+                        <td className="px-4 py-3 text-gray-500">
                           {v.browser} / {v.os}
                         </td>
-                        <td className="px-4 py-3 text-gray-400">
-                          <Globe className="w-3 h-3 inline mr-1 text-gray-600" />
+                        <td className="px-4 py-3 text-gray-500">
+                          <Globe className="w-3 h-3 inline mr-1 text-gray-400" />
                           {v.city}, {v.country}
                         </td>
-                        <td className="px-4 py-3 text-gray-400 font-mono truncate max-w-[120px]">
+                        <td className="px-4 py-3 text-gray-500 font-mono truncate max-w-[120px]">
                           {v.landingPage}
                         </td>
-                        <td className="px-4 py-3 text-gray-300 text-center">
+                        <td className="px-4 py-3 text-gray-700 text-center">
                           {v.visitCount}
                         </td>
                         <td className="px-4 py-3 text-gray-500">
@@ -432,11 +432,11 @@ export default function VisitorsPage() {
                         </td>
                         <td className="px-4 py-3">
                           {v.isActive ? (
-                            <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 text-[10px]">
+                            <span className="px-2 py-0.5 rounded-full bg-green-50 text-green-600 text-[10px] font-medium">
                               Active
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full bg-gray-500/10 text-gray-500 text-[10px]">
+                            <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-[10px] font-medium">
                               Gone
                             </span>
                           )}
@@ -453,11 +453,11 @@ export default function VisitorsPage() {
 
       {/* Sessions Table */}
       {tab === 'sessions' && (
-        <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="bg-slate-50 dark:bg-white/[0.02] border-b border-slate-200 dark:border-white/[0.06] text-gray-400">
+                <tr className="bg-gray-50 border-b border-gray-200 text-gray-500">
                   <th className="text-left px-4 py-3 font-medium">
                     Session ID
                   </th>
@@ -476,13 +476,13 @@ export default function VisitorsPage() {
               <tbody>
                 {loading && sessions.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-12 text-gray-500">
+                    <td colSpan={9} className="text-center py-12 text-gray-400">
                       Loading...
                     </td>
                   </tr>
                 ) : sessions.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center py-12 text-gray-500">
+                    <td colSpan={9} className="text-center py-12 text-gray-400">
                       No sessions found
                     </td>
                   </tr>
@@ -490,46 +490,46 @@ export default function VisitorsPage() {
                   sessions.map((s) => (
                     <tr
                       key={s.id}
-                      className="border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors"
+                      className="border-b border-gray-100 hover:bg-blue-50/50 transition-colors"
                     >
-                      <td className="px-4 py-3 font-mono text-slate-900 dark:text-white">
+                      <td className="px-4 py-3 font-mono text-gray-900">
                         {s.sessionId.slice(0, 12)}...
                       </td>
-                      <td className="px-4 py-3 font-mono text-gray-400">
+                      <td className="px-4 py-3 font-mono text-gray-500">
                         {s.visitorId.slice(0, 8)}...
                       </td>
-                      <td className="px-4 py-3 text-gray-400">
+                      <td className="px-4 py-3 text-gray-500">
                         {s.userId ? (
-                          <span className="text-violet-400 font-mono">
+                          <span className="text-blue-600 font-mono">
                             {s.userId.slice(0, 8)}...
                           </span>
                         ) : (
-                          <span className="text-gray-600">Anonymous</span>
+                          <span className="text-gray-400">Anonymous</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-gray-400">
+                      <td className="px-4 py-3 text-gray-500">
                         {new Date(s.startTime).toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-gray-500">
                         {formatTimeAgo(s.lastActivity)}
                       </td>
-                      <td className="px-4 py-3 text-gray-300 font-mono">
+                      <td className="px-4 py-3 text-gray-700 font-mono">
                         {formatDuration(s.duration)}
                       </td>
-                      <td className="px-4 py-3 text-blue-400 text-center">
+                      <td className="px-4 py-3 text-blue-600 text-center">
                         {s.pageViews}
                       </td>
-                      <td className="px-4 py-3 text-purple-400 text-center">
+                      <td className="px-4 py-3 text-purple-600 text-center">
                         {s.events}
                       </td>
                       <td className="px-4 py-3">
                         {s.isActive ? (
-                          <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 text-[10px] w-fit">
+                          <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-green-50 text-green-600 text-[10px] font-medium w-fit">
                             <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
                             Active
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full bg-gray-500/10 text-gray-500 text-[10px]">
+                          <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-[10px] font-medium">
                             Ended
                           </span>
                         )}
@@ -553,11 +553,11 @@ export default function VisitorsPage() {
                 : fetchSessions(pagination.page - 1)
             }
             disabled={pagination.page <= 1}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 border border-slate-200 dark:border-white/[0.06]"
+            className="p-2 rounded-lg bg-white text-gray-500 hover:text-gray-900 disabled:opacity-30 border border-gray-200 hover:border-blue-300 transition-all"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-xs text-gray-400 px-3">
+          <span className="text-xs text-gray-500 px-3">
             Page {pagination.page} of {pagination.totalPages}
           </span>
           <button
@@ -567,7 +567,7 @@ export default function VisitorsPage() {
                 : fetchSessions(pagination.page + 1)
             }
             disabled={pagination.page >= pagination.totalPages}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 border border-slate-200 dark:border-white/[0.06]"
+            className="p-2 rounded-lg bg-white text-gray-500 hover:text-gray-900 disabled:opacity-30 border border-gray-200 hover:border-blue-300 transition-all"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -577,20 +577,20 @@ export default function VisitorsPage() {
       {/* Visitor Detail Modal */}
       {selectedVisitor && visitorDetail && (
         <div
-          className="fixed inset-0 bg-slate-400 dark:bg-black/60 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
           onClick={() => setSelectedVisitor(null)}
         >
           <div
-            className="bg-[#111113] border border-slate-200 dark:border-white/[0.08] rounded-2xl w-full max-w-2xl max-h-[80vh] overflow-y-auto"
+            className="bg-white border border-gray-200 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-white/[0.06]">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
                 Visitor Detail
               </h3>
               <button
                 onClick={() => setSelectedVisitor(null)}
-                className="text-gray-400 hover:text-slate-900 dark:hover:text-white"
+                className="text-gray-400 hover:text-gray-600"
               >
                 ✕
               </button>
@@ -621,9 +621,9 @@ export default function VisitorsPage() {
                   ['Landing Page', selectedVisitor.landingPage],
                   ['Referrer', selectedVisitor.referrer || 'Direct'],
                 ].map(([label, value]) => (
-                  <div key={label} className="bg-slate-50 dark:bg-white/[0.02] rounded-lg p-3">
+                  <div key={label} className="bg-gray-50 rounded-xl p-3">
                     <p className="text-[10px] text-gray-500 mb-0.5">{label}</p>
-                    <p className="text-xs text-slate-900 dark:text-white font-mono truncate">
+                    <p className="text-xs text-gray-900 font-mono truncate">
                       {value}
                     </p>
                   </div>
@@ -633,19 +633,19 @@ export default function VisitorsPage() {
               {/* Sessions */}
               {visitorDetail.sessions?.length > 0 && (
                 <div>
-                  <h4 className="text-sm font-medium text-gray-300 mb-2">
+                  <h4 className="text-sm font-medium text-gray-700 mb-2">
                     Sessions ({visitorDetail.sessions.length})
                   </h4>
                   <div className="space-y-1.5 max-h-40 overflow-y-auto">
                     {visitorDetail.sessions.map((s: any) => (
                       <div
                         key={s.sessionId || s.id}
-                        className="flex items-center gap-3 px-3 py-2 bg-slate-50 dark:bg-white/[0.02] rounded-lg text-xs"
+                        className="flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-lg text-xs"
                       >
                         <span
-                          className={`w-2 h-2 rounded-full ${s.isActive ? 'bg-green-500' : 'bg-gray-600'}`}
+                          className={`w-2 h-2 rounded-full ${s.isActive ? 'bg-green-500' : 'bg-gray-300'}`}
                         />
-                        <span className="text-gray-400 flex-1">
+                        <span className="text-gray-500 flex-1">
                           {new Date(s.startTime).toLocaleString()}
                         </span>
                         <span className="text-gray-500">
@@ -663,7 +663,7 @@ export default function VisitorsPage() {
               {/* Page Views */}
               {visitorDetail.pageViews?.length > 0 && (
                 <div>
-                  <h4 className="text-sm font-medium text-gray-300 mb-2">
+                  <h4 className="text-sm font-medium text-gray-700 mb-2">
                     Recent Pages ({visitorDetail.pageViews.length})
                   </h4>
                   <div className="space-y-1 max-h-40 overflow-y-auto">
@@ -672,12 +672,12 @@ export default function VisitorsPage() {
                       .map((pv: any, i: number) => (
                         <div
                           key={i}
-                          className="flex items-center gap-3 px-3 py-1.5 text-xs hover:bg-white/[0.02] rounded"
+                          className="flex items-center gap-3 px-3 py-1.5 text-xs hover:bg-gray-50 rounded"
                         >
-                          <span className="text-gray-600 tabular-nums">
+                          <span className="text-gray-400 tabular-nums">
                             {new Date(pv.timestamp).toLocaleTimeString()}
                           </span>
-                          <span className="text-gray-300 font-mono truncate flex-1">
+                          <span className="text-gray-600 font-mono truncate flex-1">
                             {pv.url}
                           </span>
                         </div>

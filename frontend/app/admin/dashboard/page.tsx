@@ -80,7 +80,7 @@ function StatCard({
   value,
   change,
   icon: Icon,
-  color,
+  gradient,
   subtitle,
   sparkline,
   sparkColor = '#8b5cf6',
@@ -89,7 +89,7 @@ function StatCard({
   value: string | number;
   change?: string;
   icon: React.ElementType;
-  color: string;
+  gradient: string;
   subtitle?: string;
   sparkline?: number[];
   sparkColor?: string;
@@ -97,9 +97,9 @@ function StatCard({
   const isPositive = change && !change.startsWith('-');
   const sparkData = sparkline?.map((v, i) => ({ v, i }));
   return (
-    <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5 hover:border-white/[0.1] transition-colors relative overflow-hidden">
+    <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-lg hover:shadow-xl hover:border-blue-300 transition-all duration-200 relative overflow-hidden">
       {sparkData && sparkData.length > 1 && (
-        <div className="absolute bottom-0 left-0 right-0 h-12 opacity-20">
+        <div className="absolute bottom-0 left-0 right-0 h-12 opacity-10">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={sparkData} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
               <Area type="monotone" dataKey="v" stroke={sparkColor} fill={sparkColor} strokeWidth={1.5} />
@@ -109,16 +109,16 @@ function StatCard({
       )}
       <div className="flex items-start justify-between mb-3 relative z-10">
         <div
-          className={`w-10 h-10 rounded-lg flex items-center justify-center ${color}`}
+          className={`w-10 h-10 rounded-xl flex items-center justify-center ${gradient}`}
         >
-          <Icon className="w-5 h-5" />
+          <Icon className="w-5 h-5 text-white" />
         </div>
         {change && (
           <div
             className={`flex items-center gap-0.5 text-xs font-medium px-2 py-0.5 rounded-full ${
               isPositive
-                ? 'bg-emerald-500/10 text-emerald-400'
-                : 'bg-red-500/10 text-red-400'
+                ? 'bg-emerald-50 text-emerald-600'
+                : 'bg-red-50 text-red-600'
             }`}
           >
             {isPositive ? (
@@ -130,11 +130,11 @@ function StatCard({
           </div>
         )}
       </div>
-      <p className="text-2xl font-bold text-slate-900 dark:text-white mb-0.5 relative z-10">
+      <p className="text-2xl font-bold text-gray-900 mb-0.5 relative z-10">
         {typeof value === 'number' ? value.toLocaleString() : value}
       </p>
       <p className="text-xs text-gray-500 relative z-10">{title}</p>
-      {subtitle && <p className="text-[10px] text-gray-600 mt-1 relative z-10">{subtitle}</p>}
+      {subtitle && <p className="text-[10px] text-gray-400 mt-1 relative z-10">{subtitle}</p>}
     </div>
   );
 }
@@ -146,7 +146,7 @@ function LiveIndicator({ count }: { count: number }) {
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500" />
       </span>
-      <span className="text-sm font-medium text-green-400">{count} live</span>
+      <span className="text-sm font-medium text-green-600">{count} live</span>
     </div>
   );
 }
@@ -155,40 +155,42 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
   if (!data) return null;
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
       {/* Active Sessions */}
-      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
-          <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
-            <Wifi className="w-4 h-4 text-green-400" />
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
+              <Wifi className="w-4 h-4 text-white" />
+            </div>
             Active Sessions
           </h3>
           <LiveIndicator count={data.activeSessions} />
         </div>
         <div className="max-h-[300px] overflow-y-auto">
           {data.recentSessions.length === 0 ? (
-            <div className="p-6 text-center text-gray-500 text-sm">
+            <div className="p-6 text-center text-gray-400 text-sm">
               No active sessions
             </div>
           ) : (
             data.recentSessions.map((sess) => (
               <div
                 key={sess.sessionId}
-                className="flex items-center gap-3 px-4 py-2.5 border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors"
+                className="flex items-center gap-3 px-5 py-2.5 border-b border-gray-50 hover:bg-gray-50 transition-colors"
               >
                 <div className="w-2 h-2 rounded-full bg-green-500 shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-slate-900 dark:text-white truncate font-mono">
+                  <p className="text-xs text-gray-800 truncate font-mono">
                     {sess.userId
                       ? `User: ${sess.userId.slice(0, 8)}...`
                       : `Visitor: ${sess.visitorId.slice(0, 8)}...`}
                   </p>
-                  <p className="text-[10px] text-gray-500">
+                  <p className="text-[10px] text-gray-400">
                     {sess.pageViews} pages · {Math.floor(sess.duration / 60)}m{' '}
                     {sess.duration % 60}s
                   </p>
                 </div>
-                <span className="text-[10px] text-gray-600 tabular-nums">
+                <span className="text-[10px] text-gray-400 tabular-nums">
                   {new Date(sess.lastActivity).toLocaleTimeString()}
                 </span>
               </div>
@@ -198,30 +200,32 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
       </div>
 
       {/* Recent Page Views */}
-      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
-          <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
-            <Eye className="w-4 h-4 text-blue-400" />
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
+              <Eye className="w-4 h-4 text-white" />
+            </div>
             Live Page Views
           </h3>
-          <span className="text-xs text-gray-500">Last 5 min</span>
+          <span className="text-xs text-gray-400">Last 5 min</span>
         </div>
         <div className="max-h-[300px] overflow-y-auto">
           {data.recentPageViews.length === 0 ? (
-            <div className="p-6 text-center text-gray-500 text-sm">
+            <div className="p-6 text-center text-gray-400 text-sm">
               No recent page views
             </div>
           ) : (
             data.recentPageViews.map((pv, i) => (
               <div
                 key={`${pv.visitorId}-${i}`}
-                className="flex items-center gap-3 px-4 py-2 border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors"
+                className="flex items-center gap-3 px-5 py-2 border-b border-gray-50 hover:bg-gray-50 transition-colors"
               >
-                <Globe className="w-3.5 h-3.5 text-blue-400/60 shrink-0" />
-                <p className="text-xs text-gray-300 truncate flex-1 font-mono">
+                <Globe className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <p className="text-xs text-gray-600 truncate flex-1 font-mono">
                   {pv.url}
                 </p>
-                <span className="text-[10px] text-gray-600 tabular-nums shrink-0">
+                <span className="text-[10px] text-gray-400 tabular-nums shrink-0">
                   {new Date(pv.timestamp).toLocaleTimeString()}
                 </span>
               </div>
@@ -231,49 +235,51 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
       </div>
 
       {/* Recent API Calls */}
-      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
-          <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
-            <Server className="w-4 h-4 text-purple-400" />
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+              <Server className="w-4 h-4 text-white" />
+            </div>
             Live API Traffic
           </h3>
-          <span className="text-xs text-gray-500">Last 1 min</span>
+          <span className="text-xs text-gray-400">Last 1 min</span>
         </div>
         <div className="max-h-[300px] overflow-y-auto">
           {data.recentApiCalls.length === 0 ? (
-            <div className="p-6 text-center text-gray-500 text-sm">
+            <div className="p-6 text-center text-gray-400 text-sm">
               No recent API calls
             </div>
           ) : (
             data.recentApiCalls.map((api, i) => (
               <div
                 key={`${api.endpoint}-${i}`}
-                className="flex items-center gap-2 px-4 py-2 border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors text-xs"
+                className="flex items-center gap-2 px-5 py-2 border-b border-gray-50 hover:bg-gray-50 transition-colors text-xs"
               >
                 <span
                   className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-medium ${
                     api.method === 'GET'
-                      ? 'bg-green-500/10 text-green-400'
+                      ? 'bg-green-50 text-green-600'
                       : api.method === 'POST'
-                        ? 'bg-blue-500/10 text-blue-400'
+                        ? 'bg-blue-50 text-blue-600'
                         : api.method === 'DELETE'
-                          ? 'bg-red-500/10 text-red-400'
-                          : 'bg-yellow-500/10 text-yellow-400'
+                          ? 'bg-red-50 text-red-600'
+                          : 'bg-yellow-50 text-yellow-600'
                   }`}
                 >
                   {api.method}
                 </span>
-                <span className="text-gray-300 truncate flex-1 font-mono">
+                <span className="text-gray-600 truncate flex-1 font-mono">
                   {api.endpoint}
                 </span>
                 <span
                   className={`text-[10px] font-mono ${
-                    api.statusCode < 400 ? 'text-green-400' : 'text-red-400'
+                    api.statusCode < 400 ? 'text-green-600' : 'text-red-600'
                   }`}
                 >
                   {api.statusCode}
                 </span>
-                <span className="text-[10px] text-gray-600 tabular-nums">
+                <span className="text-[10px] text-gray-400 tabular-nums">
                   {api.responseTime}ms
                 </span>
               </div>
@@ -283,14 +289,16 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
       </div>
 
       {/* Quick Stats */}
-      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
-          <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
-            <Zap className="w-4 h-4 text-yellow-400" />
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-gray-100">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center">
+              <Zap className="w-4 h-4 text-white" />
+            </div>
             Real-time Pulse
           </h3>
         </div>
-        <div className="grid grid-cols-2 gap-px bg-slate-100 dark:bg-white/[0.03]">
+        <div className="grid grid-cols-2 gap-px bg-gray-100">
           {[
             { label: 'Active Sessions', value: data.activeSessions, color: '#22c55e', history: historyRef.current.sessions },
             { label: 'Active Visitors', value: data.activeVisitors, color: '#3b82f6', history: historyRef.current.visitors },
@@ -299,9 +307,9 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
           ].map((item) => {
             const chartData = item.history.map((v, i) => ({ v, i }));
             return (
-              <div key={item.label} className="bg-[#111113] p-4 text-center relative overflow-hidden">
+              <div key={item.label} className="bg-white p-4 text-center relative overflow-hidden">
                 {chartData.length > 1 && (
-                  <div className="absolute inset-0 opacity-15">
+                  <div className="absolute inset-0 opacity-10">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={chartData} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
                         <Area type="monotone" dataKey="v" stroke={item.color} fill={item.color} strokeWidth={1.5} />
@@ -385,11 +393,11 @@ export default function AdminDashboardOverview() {
   }, [autoRefresh, fetchOverview]);
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Dashboard Overview</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
           <p className="text-sm text-gray-500 mt-0.5">
             Real-time platform analytics & monitoring
           </p>
@@ -397,10 +405,10 @@ export default function AdminDashboardOverview() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               autoRefresh
-                ? 'bg-green-500/10 text-green-400 border border-green-500/20'
-                : 'bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06]'
+                ? 'bg-green-50 text-green-600 border border-green-200'
+                : 'bg-gray-100 text-gray-500 border border-gray-200'
             }`}
           >
             {autoRefresh ? (
@@ -413,14 +421,14 @@ export default function AdminDashboardOverview() {
           <button
             onClick={refreshAll}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-white/5 text-gray-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/[0.06] hover:border-white/[0.1] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:border-blue-300 hover:shadow transition-all"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
             />
             Refresh
           </button>
-          <span className="text-[10px] text-gray-600">
+          <span className="text-[10px] text-gray-400">
             Updated {lastRefresh.toLocaleTimeString()}
           </span>
         </div>
@@ -429,7 +437,7 @@ export default function AdminDashboardOverview() {
       {/* Loading */}
       {loading && !overview && (
         <div className="flex items-center justify-center h-64">
-          <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
         </div>
       )}
 
@@ -441,13 +449,13 @@ export default function AdminDashboardOverview() {
             value={overview.users.total}
             change={`+${overview.users.newToday} today`}
             icon={Users}
-            color="bg-blue-500/10 text-blue-400"
+            gradient="bg-gradient-to-br from-blue-500 to-indigo-500"
           />
           <StatCard
             title="Active Sessions"
             value={overview.realtime.activeSessions}
             icon={Activity}
-            color="bg-green-500/10 text-green-400"
+            gradient="bg-gradient-to-br from-green-500 to-emerald-500"
             subtitle="Right now"
           />
           <StatCard
@@ -455,47 +463,47 @@ export default function AdminDashboardOverview() {
             value={overview.visitors.last7d}
             change={`${overview.visitors.today} today`}
             icon={Eye}
-            color="bg-purple-500/10 text-purple-400"
+            gradient="bg-gradient-to-br from-purple-500 to-pink-500"
             subtitle={`${overview.visitors.total} total`}
           />
           <StatCard
             title="Page Views Today"
             value={overview.pageViews.today}
             icon={MousePointerClick}
-            color="bg-cyan-500/10 text-cyan-400"
+            gradient="bg-gradient-to-br from-cyan-500 to-blue-500"
             subtitle={`${overview.pageViews.last7d} this week`}
           />
           <StatCard
             title="API Calls Today"
             value={overview.apiCalls.today}
             icon={Server}
-            color="bg-orange-500/10 text-orange-400"
+            gradient="bg-gradient-to-br from-orange-500 to-red-500"
             subtitle={`${overview.apiCalls.last7d} this week`}
           />
           <StatCard
             title="Chats Today"
             value={overview.chats.today}
             icon={MessageSquare}
-            color="bg-pink-500/10 text-pink-400"
+            gradient="bg-gradient-to-br from-pink-500 to-rose-500"
             subtitle={`${overview.chats.last7d} this week`}
           />
           <StatCard
             title="Tool Uses Today"
             value={overview.tools.today}
             icon={Wrench}
-            color="bg-yellow-500/10 text-yellow-400"
+            gradient="bg-gradient-to-br from-yellow-500 to-orange-500"
           />
           <StatCard
             title="Events Today"
             value={overview.events.today}
             icon={Zap}
-            color="bg-indigo-500/10 text-indigo-400"
+            gradient="bg-gradient-to-br from-indigo-500 to-purple-500"
           />
           <StatCard
             title="Revenue"
             value={`$${(overview.revenue.total / 100).toFixed(2)}`}
             icon={CreditCard}
-            color="bg-emerald-500/10 text-emerald-400"
+            gradient="bg-gradient-to-br from-emerald-500 to-teal-500"
             subtitle={`${overview.revenue.transactions} transactions`}
           />
           <StatCard
@@ -503,15 +511,15 @@ export default function AdminDashboardOverview() {
             value={overview.users.new7d}
             change={`+${overview.users.newToday} today`}
             icon={TrendingUp}
-            color="bg-rose-500/10 text-rose-400"
+            gradient="bg-gradient-to-br from-rose-500 to-pink-500"
           />
         </div>
       )}
 
       {/* Real-time feeds */}
       <div>
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-          <Activity className="w-5 h-5 text-green-400" />
+        <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <Activity className="w-5 h-5 text-green-500" />
           Real-time Activity
           <span className="relative flex h-2 w-2 ml-1">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />

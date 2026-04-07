@@ -74,13 +74,13 @@ export default function ActivityPage() {
   const totalPages = Math.ceil(total / limit);
 
   const typeConfig: Record<string, { icon: any; color: string; bg: string }> = {
-    pageview: { icon: Globe, color: 'text-blue-400', bg: 'bg-blue-500/10' },
-    session: { icon: User, color: 'text-green-400', bg: 'bg-green-500/10' },
-    event: { icon: ScrollText, color: 'text-purple-400', bg: 'bg-purple-500/10' },
-    api: { icon: Server, color: 'text-orange-400', bg: 'bg-orange-500/10' },
-    chat: { icon: MessageSquare, color: 'text-pink-400', bg: 'bg-pink-500/10' },
-    tool: { icon: Wrench, color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
-    transaction: { icon: DollarSign, color: 'text-green-400', bg: 'bg-green-500/10' },
+    pageview: { icon: Globe, color: 'text-blue-600', bg: 'bg-blue-50' },
+    session: { icon: User, color: 'text-green-600', bg: 'bg-green-50' },
+    event: { icon: ScrollText, color: 'text-purple-600', bg: 'bg-purple-50' },
+    api: { icon: Server, color: 'text-orange-600', bg: 'bg-orange-50' },
+    chat: { icon: MessageSquare, color: 'text-pink-600', bg: 'bg-pink-50' },
+    tool: { icon: Wrench, color: 'text-yellow-600', bg: 'bg-yellow-50' },
+    transaction: { icon: DollarSign, color: 'text-green-600', bg: 'bg-green-50' },
   };
 
   // Compute type distribution for chart
@@ -99,17 +99,17 @@ export default function ActivityPage() {
   };
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Activity Log</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Activity Log</h1>
           <p className="text-sm text-gray-500 mt-0.5">Unified timeline of all system activity</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-colors ${autoRefresh ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-slate-100 dark:bg-white/[0.03] text-gray-400 border border-slate-200 dark:border-white/[0.06]'}`}>
+          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-white text-gray-500 border border-gray-200'}`}>
             {autoRefresh ? '● Live' : '○ Paused'}
           </button>
-          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06]">
+          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 transition-all">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
@@ -118,28 +118,28 @@ export default function ActivityPage() {
       {/* Activity Type Breakdown */}
       {items.length > 0 && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-            <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4">Activity Type Distribution</h3>
+          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+            <h3 className="text-sm font-medium text-gray-900 mb-4">Activity Type Distribution</h3>
             <div className="h-52">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={typeData} cx="50%" cy="50%" innerRadius={40} outerRadius={75} paddingAngle={3} dataKey="value" label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}>
                     {typeData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                   </Pie>
-                  <Tooltip formatter={(value: number) => [value, 'Activities']} contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
+                  <Tooltip formatter={(value: number) => [value, 'Activities']} contentStyle={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 12, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
           </div>
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-            <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4">By Type</h3>
+          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+            <h3 className="text-sm font-medium text-gray-900 mb-4">By Type</h3>
             <div className="h-52">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={typeData} margin={{ left: 10, right: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                  <XAxis dataKey="name" tick={{ fill: '#9ca3af', fontSize: 10 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: '#9ca3af', fontSize: 10 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                  <XAxis dataKey="name" tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 12, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                   <Bar dataKey="value" fill="#8b5cf6" radius={[4, 4, 0, 0]} barSize={28} name="Count" />
                 </BarChart>
               </ResponsiveContainer>
@@ -149,34 +149,34 @@ export default function ActivityPage() {
       )}
 
       {/* Timeline */}
-      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
         {items.length === 0 ? (
-          <div className="p-8 text-center text-gray-500 text-sm">No activity recorded yet</div>
+          <div className="p-8 text-center text-gray-400 text-sm">No activity recorded yet</div>
         ) : (
           <div className="relative">
-            <div className="absolute left-[27px] top-0 bottom-0 w-px bg-slate-200 dark:bg-white/[0.06]" />
+            <div className="absolute left-[27px] top-0 bottom-0 w-px bg-gray-200" />
             {items.map((item, i) => {
               const cfg = typeConfig[item.type] || typeConfig.event;
               const Icon = cfg.icon;
               return (
-                <div key={String(item.timestamp) + i} className="flex gap-3 px-4 py-3 hover:bg-white/[0.02] relative">
+                <div key={String(item.timestamp) + i} className="flex gap-3 px-4 py-3 hover:bg-blue-50/50 relative">
                   <div className={`w-7 h-7 rounded-full ${cfg.bg} flex items-center justify-center flex-shrink-0 relative z-10`}>
                     <Icon className={`w-3.5 h-3.5 ${cfg.color}`} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs text-slate-900 dark:text-white font-medium">{item.type}</span>
+                      <span className="text-xs text-gray-900 font-medium">{item.type}</span>
                       <span className={`px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wide ${cfg.bg} ${cfg.color}`}>{item.type}</span>
                     </div>
                     <p className="text-[11px] text-gray-500 mt-0.5">{item.detail}</p>
-                    <div className="flex items-center gap-3 mt-1 text-[10px] text-gray-600">
+                    <div className="flex items-center gap-3 mt-1 text-[10px] text-gray-400">
                       <span>{timeSince(item.timestamp)}</span>
                       {item.userId && <span>User: {item.userId.slice(0, 8)}...</span>}
                       {item.visitorId && <span>Visitor: {item.visitorId.slice(0, 8)}...</span>}
                       {item.ip && <span>IP: {item.ip}</span>}
                     </div>
                   </div>
-                  <span className="text-[10px] text-gray-600 flex-shrink-0 tabular-nums">{new Date(item.timestamp).toLocaleTimeString()}</span>
+                  <span className="text-[10px] text-gray-400 flex-shrink-0 tabular-nums">{new Date(item.timestamp).toLocaleTimeString()}</span>
                 </div>
               );
             })}
@@ -188,10 +188,10 @@ export default function ActivityPage() {
         <div className="flex items-center justify-between">
           <span className="text-xs text-gray-500">Page {page} of {totalPages} ({total.toLocaleString()} activities)</span>
           <div className="flex items-center gap-1">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06] disabled:opacity-30">
+            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 disabled:opacity-30 transition-all">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06] disabled:opacity-30">
+            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 disabled:opacity-30 transition-all">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

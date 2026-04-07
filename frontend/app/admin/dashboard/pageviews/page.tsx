@@ -26,9 +26,9 @@ interface PageViewData {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-slate-50 dark:bg-[#1a1a1d] border border-slate-300 dark:border-white/10 rounded-lg px-3 py-2 text-xs shadow-xl">
-      <p className="text-gray-400 mb-1">{label}</p>
-      <p className="text-slate-900 dark:text-white font-bold">{payload[0].value.toLocaleString()} views</p>
+    <div className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs shadow-lg">
+      <p className="text-gray-500 mb-1">{label}</p>
+      <p className="text-gray-900 font-bold">{payload[0].value.toLocaleString()} views</p>
     </div>
   );
 };
@@ -63,10 +63,10 @@ export default function PageViewsPage() {
   }, [autoRefresh, fetchData]);
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Page Views</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Page Views</h1>
           <p className="text-sm text-gray-500 mt-0.5">
             Content analytics & top pages
           </p>
@@ -76,21 +76,21 @@ export default function PageViewsPage() {
             <button
               key={p}
               onClick={() => setPeriod(p)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${period === p ? 'bg-violet-500/10 text-violet-400 border border-violet-500/20' : 'text-gray-400 bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] hover:text-slate-900 dark:hover:text-white'}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${period === p ? 'bg-blue-50 text-blue-600 border border-blue-200' : 'text-gray-500 bg-white border border-gray-200 hover:text-gray-900 hover:border-blue-300'}`}
             >
               {p}
             </button>
           ))}
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`px-2 py-1.5 rounded-lg text-xs transition-colors ${autoRefresh ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-slate-100 dark:bg-white/[0.03] text-gray-400 border border-slate-200 dark:border-white/[0.06]'}`}
+            className={`px-2 py-1.5 rounded-lg text-xs transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-white text-gray-500 border border-gray-200'}`}
           >
             {autoRefresh ? '● Live' : '○ Paused'}
           </button>
           <button
             onClick={fetchData}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06]"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-white text-gray-500 border border-gray-200 hover:border-blue-300 transition-all"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -99,18 +99,18 @@ export default function PageViewsPage() {
 
       {data && (
         <>
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
+          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
             <div className="flex items-center justify-between mb-1">
-              <h3 className="text-sm font-medium text-slate-900 dark:text-white">Total Page Views</h3>
+              <h3 className="text-sm font-medium text-gray-900">Total Page Views</h3>
               <span className="text-xs text-gray-500">{period}</span>
             </div>
-            <p className="text-3xl font-bold text-slate-900 dark:text-white">{data.total.toLocaleString()}</p>
+            <p className="text-3xl font-bold text-gray-900">{data.total.toLocaleString()}</p>
           </div>
 
           {/* Area Chart */}
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-            <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-cyan-400" /> Views Over Time
+          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+            <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-purple-500" /> Views Over Time
             </h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -121,7 +121,7 @@ export default function PageViewsPage() {
                       <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
                   <XAxis dataKey="date" tick={{ fill: '#6b7280', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fill: '#6b7280', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000 ? `${(v/1000).toFixed(1)}k` : v} />
                   <Tooltip content={<CustomTooltip />} />
@@ -132,19 +132,19 @@ export default function PageViewsPage() {
           </div>
 
           {/* Top Pages with Bar Chart */}
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-200 dark:border-white/[0.06]">
-              <h3 className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-violet-400" /> Top Pages
+          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-200">
+              <h3 className="text-sm font-medium text-gray-900 flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-blue-500" /> Top Pages
               </h3>
             </div>
             {data.topPages.length > 0 && (
               <div className="p-4 h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={(data.topPages || []).slice(0, 10).map(p => ({ name: p.url.replace(/^https?:\/\/[^/]+/, '').slice(0, 30), views: p.views }))} layout="vertical" margin={{ left: 120, right: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" horizontal={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
                     <XAxis type="number" tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} />
-                    <YAxis type="category" dataKey="name" tick={{ fill: '#d1d5db', fontSize: 10 }} axisLine={false} tickLine={false} width={120} />
+                    <YAxis type="category" dataKey="name" tick={{ fill: '#374151', fontSize: 10 }} axisLine={false} tickLine={false} width={120} />
                     <Tooltip content={<CustomTooltip />} />
                     <Bar dataKey="views" fill="#8b5cf6" radius={[0, 4, 4, 0]} barSize={16} />
                   </BarChart>
@@ -152,23 +152,23 @@ export default function PageViewsPage() {
               </div>
             )}
             {(data.topPages || []).length === 0 && (
-              <div className="p-8 text-center text-gray-500 text-sm">No page views in this period</div>
+              <div className="p-8 text-center text-gray-400 text-sm">No page views in this period</div>
             )}
             {/* Details Table */}
             {(data.topPages || []).length > 0 && (
-              <div className="border-t border-slate-200 dark:border-white/[0.06]">
+              <div className="border-t border-gray-200">
                 {(data.topPages || []).map((page, i) => {
                   const pct = ((page.views / ((data.topPages || [])[0]?.views || 1)) * 100).toFixed(0);
                   return (
-                    <div key={page.url} className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.03] hover:bg-white/[0.02]">
-                      <span className="text-xs text-gray-600 w-6 text-right font-mono">{i + 1}</span>
+                    <div key={page.url} className="flex items-center gap-3 px-4 py-3 border-b border-gray-100 hover:bg-blue-50/50">
+                      <span className="text-xs text-gray-400 w-6 text-right font-mono">{i + 1}</span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs text-slate-900 dark:text-white font-mono truncate">{page.url}</p>
-                        <div className="h-1 bg-slate-100 dark:bg-white/5 rounded-full mt-1.5 overflow-hidden">
-                          <div className="h-full bg-gradient-to-r from-violet-500 to-cyan-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
+                        <p className="text-xs text-gray-900 font-mono truncate">{page.url}</p>
+                        <div className="h-1 bg-gray-100 rounded-full mt-1.5 overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
                         </div>
                       </div>
-                      <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">{page.views.toLocaleString()}</span>
+                      <span className="text-sm font-bold text-gray-900 tabular-nums">{page.views.toLocaleString()}</span>
                     </div>
                   );
                 })}

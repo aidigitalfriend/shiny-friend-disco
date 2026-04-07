@@ -54,13 +54,13 @@ const ROLE_BADGES: Record<
   string,
   { bg: string; text: string; icon: React.ElementType }
 > = {
-  admin: { bg: 'bg-red-500/10', text: 'text-red-400', icon: Crown },
+  admin: { bg: 'bg-red-50', text: 'text-red-600', icon: Crown },
   moderator: {
-    bg: 'bg-yellow-500/10',
-    text: 'text-yellow-400',
+    bg: 'bg-yellow-50',
+    text: 'text-yellow-600',
     icon: ShieldCheck,
   },
-  user: { bg: 'bg-blue-500/10', text: 'text-blue-400', icon: Shield },
+  user: { bg: 'bg-blue-50', text: 'text-blue-600', icon: Shield },
 };
 
 export default function UsersPage() {
@@ -174,10 +174,10 @@ export default function UsersPage() {
     .sort((a, b) => b.value - a.value);
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">User Management</h1>
+          <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
           <p className="text-sm text-gray-500 mt-0.5">
             Manage users, roles, and account status
           </p>
@@ -185,10 +185,10 @@ export default function UsersPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`px-2 py-1.5 rounded-lg text-xs transition-colors ${
+            className={`px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               autoRefresh
-                ? 'bg-green-500/10 text-green-400 border border-green-500/20'
-                : 'bg-slate-100 dark:bg-white/[0.03] text-gray-400 border border-slate-200 dark:border-white/[0.06]'
+                ? 'bg-green-50 text-green-600 border border-green-200'
+                : 'bg-white text-gray-500 border border-gray-200'
             }`}
           >
             {autoRefresh ? '● Live (30s)' : '○ Paused'}
@@ -196,7 +196,7 @@ export default function UsersPage() {
           <button
             onClick={() => fetchUsers()}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-white/5 text-gray-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/[0.06] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-gray-600 hover:text-gray-900 border border-gray-200 hover:border-blue-300 hover:shadow transition-all"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -208,33 +208,33 @@ export default function UsersPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-        <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-4">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-lg">
           <p className="text-xs text-gray-500">Total Users</p>
-          <p className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
+          <p className="text-2xl font-bold text-gray-900 mt-1">
             {pagination.total.toLocaleString()}
           </p>
         </div>
-        <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-4">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-lg">
           <p className="text-xs text-gray-500">On This Page</p>
-          <p className="text-2xl font-bold text-cyan-400 mt-1">
+          <p className="text-2xl font-bold text-blue-600 mt-1">
             {users.length}
           </p>
-          <p className="text-[10px] text-gray-600 mt-0.5">of {pagination.total}</p>
+          <p className="text-[10px] text-gray-400 mt-0.5">of {pagination.total}</p>
         </div>
-        <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-4">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-lg">
           <p className="text-xs text-gray-500">Active (page)</p>
-          <p className="text-2xl font-bold text-green-400 mt-1">
+          <p className="text-2xl font-bold text-green-600 mt-1">
             {users.filter((u) => u.isActive).length}
           </p>
-          <p className="text-[10px] text-gray-600 mt-0.5">{users.filter((u) => !u.isActive).length} banned</p>
+          <p className="text-[10px] text-gray-400 mt-0.5">{users.filter((u) => !u.isActive).length} banned</p>
         </div>
-        <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-4">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-lg">
           <p className="text-xs text-gray-500">Subscribers (page)</p>
-          <p className="text-2xl font-bold text-violet-400 mt-1">
+          <p className="text-2xl font-bold text-indigo-600 mt-1">
             {users.filter((u) => u.isActive).length}
           </p>
         </div>
-        <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-4">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-lg">
           <p className="text-xs text-gray-500 mb-1">Role Distribution</p>
           {roleChartData.length > 0 && (
             <ResponsiveContainer width="100%" height={70}>
@@ -253,8 +253,8 @@ export default function UsersPage() {
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 11 }}
-                  itemStyle={{ color: '#e5e7eb' }}
+                  contentStyle={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 11, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  itemStyle={{ color: '#374151' }}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -265,20 +265,20 @@ export default function UsersPage() {
       {/* Filters */}
       <div className="flex items-center gap-3 flex-wrap">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && fetchUsers()}
             placeholder="Search by email, name, or ID..."
-            className="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/[0.06] rounded-lg text-sm text-slate-900 dark:text-white placeholder-gray-500 outline-none focus:border-violet-500/50"
+            className="w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100"
           />
         </div>
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/[0.06] rounded-lg text-sm text-gray-300 px-3 py-2 outline-none"
+          className="bg-white border border-gray-200 rounded-lg text-sm text-gray-600 px-3 py-2 outline-none focus:border-blue-400"
         >
           <option value="">All Roles</option>
           <option value="admin">Admin</option>
@@ -288,11 +288,11 @@ export default function UsersPage() {
       </div>
 
       {/* Users Table */}
-      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-slate-50 dark:bg-white/[0.02] border-b border-slate-200 dark:border-white/[0.06] text-gray-400">
+              <tr className="bg-gray-50 border-b border-gray-200 text-gray-500">
                 <th className="text-left px-4 py-3 font-medium">User</th>
                 <th className="text-left px-4 py-3 font-medium">Email</th>
                 <th className="text-left px-4 py-3 font-medium">Role</th>
@@ -309,13 +309,13 @@ export default function UsersPage() {
             <tbody>
               {loading && users.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="text-center py-12 text-gray-500">
+                  <td colSpan={9} className="text-center py-12 text-gray-400">
                     Loading...
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="text-center py-12 text-gray-500">
+                  <td colSpan={9} className="text-center py-12 text-gray-400">
                     No users found
                   </td>
                 </tr>
@@ -326,7 +326,7 @@ export default function UsersPage() {
                   return (
                     <tr
                       key={u.id}
-                      className="border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors"
+                      className="border-b border-gray-100 hover:bg-blue-50/50 transition-colors"
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
@@ -337,16 +337,16 @@ export default function UsersPage() {
                               className="w-7 h-7 rounded-full object-cover"
                             />
                           ) : (
-                            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-[10px] font-bold text-slate-900 dark:text-white">
+                            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-[10px] font-bold text-white">
                               {(u.name || u.email)?.[0]?.toUpperCase() || '?'}
                             </div>
                           )}
-                          <span className="text-slate-900 dark:text-white font-medium truncate max-w-[120px]">
+                          <span className="text-gray-900 font-medium truncate max-w-[120px]">
                             {u.name || 'No name'}
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-gray-400 font-mono">
+                      <td className="px-4 py-3 text-gray-500 font-mono">
                         {u.email}
                       </td>
                       <td className="px-4 py-3">
@@ -357,10 +357,10 @@ export default function UsersPage() {
                           {u.role}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-gray-400 capitalize">
+                      <td className="px-4 py-3 text-gray-500 capitalize">
                         {u.role}
                       </td>
-                      <td className="px-4 py-3 text-gray-300 text-center">
+                      <td className="px-4 py-3 text-gray-700 text-center">
                         {u.loginAttempts}
                       </td>
                       <td className="px-4 py-3 text-gray-500">
@@ -373,11 +373,11 @@ export default function UsersPage() {
                       </td>
                       <td className="px-4 py-3">
                         {u.isActive ? (
-                          <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 text-[10px]">
+                          <span className="px-2 py-0.5 rounded-full bg-green-50 text-green-600 text-[10px] font-medium">
                             Active
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 text-[10px]">
+                          <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-medium">
                             Banned
                           </span>
                         )}
@@ -389,7 +389,7 @@ export default function UsersPage() {
                               setSelectedUser(u.id);
                               fetchUserDetail(u.id);
                             }}
-                            className="p-1.5 rounded-lg hover:bg-white/[0.06] text-gray-500 hover:text-slate-900 dark:hover:text-white transition-colors"
+                            className="p-1.5 rounded-lg hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition-colors"
                             title="View Details"
                           >
                             <Activity className="w-3.5 h-3.5" />
@@ -397,7 +397,7 @@ export default function UsersPage() {
                           <select
                             value={u.role}
                             onChange={(e) => updateRole(u.id, e.target.value)}
-                            className="bg-transparent text-gray-500 text-[10px] outline-none cursor-pointer hover:text-slate-900 dark:hover:text-white"
+                            className="bg-transparent text-gray-500 text-[10px] outline-none cursor-pointer hover:text-gray-900"
                             title="Change Role"
                           >
                             <option value="user">User</option>
@@ -408,8 +408,8 @@ export default function UsersPage() {
                             onClick={() => toggleUserStatus(u.id, u.isActive)}
                             className={`p-1.5 rounded-lg transition-colors ${
                               u.isActive
-                                ? 'hover:bg-red-500/10 text-gray-500 hover:text-red-400'
-                                : 'hover:bg-green-500/10 text-gray-500 hover:text-green-400'
+                                ? 'hover:bg-red-50 text-gray-400 hover:text-red-600'
+                                : 'hover:bg-green-50 text-gray-400 hover:text-green-600'
                             }`}
                             title={u.isActive ? 'Ban User' : 'Unban User'}
                           >
@@ -436,17 +436,17 @@ export default function UsersPage() {
           <button
             onClick={() => fetchUsers(pagination.page - 1)}
             disabled={pagination.page <= 1}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 border border-slate-200 dark:border-white/[0.06]"
+            className="p-2 rounded-lg bg-white text-gray-500 hover:text-gray-900 disabled:opacity-30 border border-gray-200 hover:border-blue-300 transition-all"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-xs text-gray-400 px-3">
+          <span className="text-xs text-gray-500 px-3">
             Page {pagination.page} of {pagination.totalPages}
           </span>
           <button
             onClick={() => fetchUsers(pagination.page + 1)}
             disabled={pagination.page >= pagination.totalPages}
-            className="p-2 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 border border-slate-200 dark:border-white/[0.06]"
+            className="p-2 rounded-lg bg-white text-gray-500 hover:text-gray-900 disabled:opacity-30 border border-gray-200 hover:border-blue-300 transition-all"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -456,22 +456,22 @@ export default function UsersPage() {
       {/* User Detail Modal */}
       {selectedUser && userDetail && (
         <div
-          className="fixed inset-0 bg-slate-400 dark:bg-black/60 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
           onClick={() => setSelectedUser(null)}
         >
           <div
-            className="bg-[#111113] border border-slate-200 dark:border-white/[0.08] rounded-2xl w-full max-w-3xl max-h-[80vh] overflow-y-auto"
+            className="bg-white border border-gray-200 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[80vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-white/[0.06]">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
                 {userDetail.user?.name ||
                   userDetail.user?.email ||
                   'User Detail'}
               </h3>
               <button
                 onClick={() => setSelectedUser(null)}
-                className="text-gray-400 hover:text-slate-900 dark:hover:text-white"
+                className="text-gray-400 hover:text-gray-600"
               >
                 ✕
               </button>
@@ -479,7 +479,7 @@ export default function UsersPage() {
             <div className="p-6 space-y-5">
               {detailLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <div className="w-6 h-6 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
                 </div>
               ) : (
                 <>
@@ -514,12 +514,12 @@ export default function UsersPage() {
                     ].map(([label, value]) => (
                       <div
                         key={label}
-                        className="bg-slate-50 dark:bg-white/[0.02] rounded-lg p-3"
+                        className="bg-gray-50 rounded-xl p-3"
                       >
                         <p className="text-[10px] text-gray-500 mb-0.5">
                           {label}
                         </p>
-                        <p className="text-xs text-slate-900 dark:text-white font-mono truncate">
+                        <p className="text-xs text-gray-900 font-mono truncate">
                           {value}
                         </p>
                       </div>
@@ -528,26 +528,26 @@ export default function UsersPage() {
 
                   {/* Activity Summary */}
                   <div className="grid grid-cols-4 gap-3">
-                    <div className="bg-slate-50 dark:bg-white/[0.02] rounded-lg p-3 text-center">
-                      <p className="text-xl font-bold text-blue-400">
+                    <div className="bg-blue-50 rounded-xl p-3 text-center">
+                      <p className="text-xl font-bold text-blue-600">
                         {userDetail.sessions?.length || 0}
                       </p>
                       <p className="text-[10px] text-gray-500">Sessions</p>
                     </div>
-                    <div className="bg-slate-50 dark:bg-white/[0.02] rounded-lg p-3 text-center">
-                      <p className="text-xl font-bold text-purple-400">
+                    <div className="bg-purple-50 rounded-xl p-3 text-center">
+                      <p className="text-xl font-bold text-purple-600">
                         {userDetail.events?.length || 0}
                       </p>
                       <p className="text-[10px] text-gray-500">Events</p>
                     </div>
-                    <div className="bg-slate-50 dark:bg-white/[0.02] rounded-lg p-3 text-center">
-                      <p className="text-xl font-bold text-pink-400">
+                    <div className="bg-pink-50 rounded-xl p-3 text-center">
+                      <p className="text-xl font-bold text-pink-600">
                         {userDetail.chats?.length || 0}
                       </p>
                       <p className="text-[10px] text-gray-500">Chats</p>
                     </div>
-                    <div className="bg-slate-50 dark:bg-white/[0.02] rounded-lg p-3 text-center">
-                      <p className="text-xl font-bold text-emerald-400">
+                    <div className="bg-emerald-50 rounded-xl p-3 text-center">
+                      <p className="text-xl font-bold text-emerald-600">
                         {userDetail.transactions?.length || 0}
                       </p>
                       <p className="text-[10px] text-gray-500">Transactions</p>
@@ -557,7 +557,7 @@ export default function UsersPage() {
                   {/* Recent Events */}
                   {userDetail.events?.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-medium text-gray-300 mb-2">
+                      <h4 className="text-sm font-medium text-gray-700 mb-2">
                         Recent Events
                       </h4>
                       <div className="space-y-1 max-h-40 overflow-y-auto">
@@ -566,15 +566,15 @@ export default function UsersPage() {
                           .map((ev: any, i: number) => (
                             <div
                               key={i}
-                              className="flex items-center gap-3 px-3 py-1.5 text-xs bg-slate-50 dark:bg-white/[0.02] rounded"
+                              className="flex items-center gap-3 px-3 py-1.5 text-xs bg-gray-50 rounded"
                             >
-                              <span className="text-gray-600">
+                              <span className="text-gray-400">
                                 {new Date(ev.occurredAt).toLocaleString()}
                               </span>
-                              <span className="text-violet-400 font-medium">
+                              <span className="text-blue-600 font-medium">
                                 {ev.eventType}
                               </span>
-                              <span className="text-gray-400 truncate flex-1">
+                              <span className="text-gray-500 truncate flex-1">
                                 {ev.action || ev.label || ''}
                               </span>
                             </div>
@@ -586,7 +586,7 @@ export default function UsersPage() {
                   {/* Transactions */}
                   {userDetail.transactions?.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-medium text-gray-300 mb-2">
+                      <h4 className="text-sm font-medium text-gray-700 mb-2">
                         Transactions
                       </h4>
                       <div className="space-y-1 max-h-40 overflow-y-auto">
@@ -595,26 +595,26 @@ export default function UsersPage() {
                           .map((tx: any, i: number) => (
                             <div
                               key={i}
-                              className="flex items-center gap-3 px-3 py-1.5 text-xs bg-slate-50 dark:bg-white/[0.02] rounded"
+                              className="flex items-center gap-3 px-3 py-1.5 text-xs bg-gray-50 rounded"
                             >
-                              <span className="text-gray-600">
+                              <span className="text-gray-400">
                                 {new Date(tx.createdAt).toLocaleDateString()}
                               </span>
                               <span
-                                className={`font-medium ${tx.status === 'completed' ? 'text-green-400' : tx.status === 'failed' ? 'text-red-400' : 'text-yellow-400'}`}
+                                className={`font-medium ${tx.status === 'completed' ? 'text-green-600' : tx.status === 'failed' ? 'text-red-600' : 'text-yellow-600'}`}
                               >
                                 ${(tx.amount / 100).toFixed(2)}
                               </span>
-                              <span className="text-gray-400 capitalize">
+                              <span className="text-gray-500 capitalize">
                                 {tx.type}
                               </span>
                               <span
                                 className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                                   tx.status === 'completed'
-                                    ? 'bg-green-500/10 text-green-400'
+                                    ? 'bg-green-50 text-green-600'
                                     : tx.status === 'failed'
-                                      ? 'bg-red-500/10 text-red-400'
-                                      : 'bg-yellow-500/10 text-yellow-400'
+                                      ? 'bg-red-50 text-red-600'
+                                      : 'bg-yellow-50 text-yellow-600'
                                 }`}
                               >
                                 {tx.status}

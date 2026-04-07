@@ -82,22 +82,22 @@ const EMAIL_TYPE_LABELS: Record<string, string> = {
 };
 
 const EMAIL_TYPE_COLORS: Record<string, string> = {
-  welcome: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-  verification: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  login_otp: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
-  login_alert: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-  password_reset: 'bg-red-500/20 text-red-400 border-red-500/30',
-  password_changed: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
-  plan_purchase: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-  contact_reply: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30',
-  ticket_reply: 'bg-pink-500/20 text-pink-400 border-pink-500/30',
-  consultation_reply: 'bg-teal-500/20 text-teal-400 border-teal-500/30',
-  admin_notification: 'bg-slate-500/20 text-slate-400 border-slate-500/30',
-  admin_contact: 'bg-violet-500/20 text-violet-400 border-violet-500/30',
-  admin_ticket: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
-  admin_consultation: 'bg-lime-500/20 text-lime-400 border-lime-500/30',
-  admin_application: 'bg-fuchsia-500/20 text-fuchsia-400 border-fuchsia-500/30',
-  admin_new_user: 'bg-sky-500/20 text-sky-400 border-sky-500/30',
+  welcome: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+  verification: 'bg-blue-50 text-blue-600 border-blue-200',
+  login_otp: 'bg-cyan-50 text-cyan-600 border-cyan-200',
+  login_alert: 'bg-amber-50 text-amber-600 border-amber-200',
+  password_reset: 'bg-red-50 text-red-600 border-red-200',
+  password_changed: 'bg-orange-50 text-orange-600 border-orange-200',
+  plan_purchase: 'bg-purple-50 text-purple-600 border-purple-200',
+  contact_reply: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+  ticket_reply: 'bg-pink-50 text-pink-600 border-pink-200',
+  consultation_reply: 'bg-teal-50 text-teal-600 border-teal-200',
+  admin_notification: 'bg-gray-50 text-gray-600 border-gray-200',
+  admin_contact: 'bg-sky-50 text-sky-600 border-sky-200',
+  admin_ticket: 'bg-rose-50 text-rose-600 border-rose-200',
+  admin_consultation: 'bg-lime-50 text-lime-600 border-lime-200',
+  admin_application: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-200',
+  admin_new_user: 'bg-sky-50 text-sky-600 border-sky-200',
 };
 
 function timeAgo(iso: string | null): string {
@@ -236,7 +236,7 @@ export default function EmailTrackingPage() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-2 border-sky-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
           <p className="text-gray-400 text-sm">Loading email tracking data...</p>
         </div>
       </div>
@@ -244,22 +244,22 @@ export default function EmailTrackingPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-            <Mail className="w-7 h-7 text-sky-400" />
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center"><Mail className="w-4 h-4 text-white" /></div>
             Email Tracking
           </h1>
-          <p className="text-gray-400 mt-1 text-sm">
+          <p className="text-gray-500 mt-1 text-sm">
             Monitor email delivery, opens, and engagement across all transactional emails
           </p>
         </div>
         <button
           onClick={handleRefresh}
           disabled={refreshing}
-          className="flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg border border-gray-700 transition-colors text-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-white hover:border-blue-300 text-gray-600 rounded-lg border border-gray-200 transition-all text-sm"
         >
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           Refresh
@@ -272,31 +272,31 @@ export default function EmailTrackingPage() {
           <StatCard
             label="Total Sent"
             value={overview.total.sent}
-            icon={<Send className="w-5 h-5 text-sky-400" />}
+            icon={<Send className="w-5 h-5 text-blue-500" />}
             sub={`${overview.today.sent} today`}
           />
           <StatCard
             label="Opened"
             value={overview.total.opened}
-            icon={<MailOpen className="w-5 h-5 text-emerald-400" />}
+            icon={<MailOpen className="w-5 h-5 text-emerald-500" />}
             sub={`${overview.today.opened} today`}
           />
           <StatCard
             label="Delivered"
             value={overview.total.delivered}
-            icon={<CheckCircle className="w-5 h-5 text-blue-400" />}
+            icon={<CheckCircle className="w-5 h-5 text-cyan-500" />}
             sub={`${overview.today.delivered} today · ${overview.total.deliveryRate}% rate`}
           />
           <StatCard
             label="Failed"
             value={overview.total.failed}
-            icon={<XCircle className="w-5 h-5 text-red-400" />}
+            icon={<XCircle className="w-5 h-5 text-red-500" />}
             sub={`${overview.today.failed} today`}
           />
           <StatCard
             label="Open Rate"
             value={`${overview.total.openRate}%`}
-            icon={<TrendingUp className="w-5 h-5 text-amber-400" />}
+            icon={<TrendingUp className="w-5 h-5 text-amber-500" />}
             sub={`${overview.week.openRate}% this week`}
           />
         </div>
@@ -304,9 +304,9 @@ export default function EmailTrackingPage() {
 
       {/* Chart - 30-day send/open trend */}
       {chart.length > 0 && (
-        <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-6">
-          <h2 className="text-slate-900 dark:text-white font-semibold mb-4 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-sky-400" />
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-6">
+          <h2 className="text-gray-900 font-semibold mb-4 flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-blue-500" />
             30-Day Email Activity
           </h2>
           <div className="flex items-end gap-1 h-40">
@@ -316,27 +316,27 @@ export default function EmailTrackingPage() {
                 className="flex-1 flex flex-col items-center gap-0.5 group relative"
               >
                 {/* Tooltip */}
-                <div className="absolute bottom-full mb-2 hidden group-hover:block bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-xs whitespace-nowrap z-10">
-                  <div className="text-gray-300 font-medium">
+                <div className="absolute bottom-full mb-2 hidden group-hover:block bg-white border border-gray-200 rounded-xl shadow-lg px-3 py-2 text-xs whitespace-nowrap z-10">
+                  <div className="text-gray-900 font-medium">
                     {new Date(day.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </div>
-                  <div className="text-sky-400">Sent: {day.sent}</div>
-                  <div className="text-emerald-400">Opened: {day.opened}</div>
+                  <div className="text-blue-600">Sent: {day.sent}</div>
+                  <div className="text-emerald-600">Opened: {day.opened}</div>
                 </div>
                 {/* Sent bar */}
                 <div
-                  className="w-full bg-sky-500/30 rounded-t-sm min-h-[2px] transition-all hover:bg-sky-500/50"
+                  className="w-full bg-blue-200 rounded-t-sm min-h-[2px] transition-all hover:bg-blue-300"
                   style={{ height: `${(day.sent / maxSent) * 100}%` }}
                 />
                 {/* Opened bar overlay */}
                 <div
-                  className="w-full bg-emerald-500/60 rounded-t-sm min-h-[1px] -mt-0.5"
+                  className="w-full bg-emerald-400 rounded-t-sm min-h-[1px] -mt-0.5"
                   style={{ height: `${(day.opened / maxSent) * 100}%` }}
                 />
               </div>
             ))}
           </div>
-          <div className="flex justify-between mt-2 text-[10px] text-gray-500">
+          <div className="flex justify-between mt-2 text-[10px] text-gray-400">
             <span>
               {chart.length > 0
                 ? new Date(chart[0].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -344,10 +344,10 @@ export default function EmailTrackingPage() {
             </span>
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1">
-                <span className="w-3 h-2 bg-sky-500/40 rounded-sm" /> Sent
+                <span className="w-3 h-2 bg-blue-200 rounded-sm" /> Sent
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-3 h-2 bg-emerald-500/60 rounded-sm" /> Opened
+                <span className="w-3 h-2 bg-emerald-400 rounded-sm" /> Opened
               </span>
             </div>
             <span>
@@ -361,30 +361,30 @@ export default function EmailTrackingPage() {
 
       {/* By Type Breakdown */}
       {overview && overview.byType.length > 0 && (
-        <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-6">
-          <h2 className="text-slate-900 dark:text-white font-semibold mb-4 flex items-center gap-2">
-            <Filter className="w-5 h-5 text-sky-400" />
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-6">
+          <h2 className="text-gray-900 font-semibold mb-4 flex items-center gap-2">
+            <Filter className="w-5 h-5 text-blue-500" />
             Breakdown by Email Type
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
             {overview.byType.map((t) => (
               <div
                 key={t.emailType}
-                className="bg-gray-800/50 border border-gray-700 rounded-lg p-4 text-center"
+                className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center hover:border-blue-300 transition-all"
               >
                 <span
                   className={`inline-block px-2 py-0.5 rounded text-xs font-medium border ${
-                    EMAIL_TYPE_COLORS[t.emailType] || 'bg-gray-500/20 text-gray-400 border-gray-500/30'
+                    EMAIL_TYPE_COLORS[t.emailType] || 'bg-gray-50 text-gray-500 border-gray-200'
                   }`}
                 >
                   {EMAIL_TYPE_LABELS[t.emailType] || t.emailType}
                 </span>
-                <div className="mt-3 text-xl font-bold text-slate-900 dark:text-white">{t.sent}</div>
-                <div className="text-xs text-gray-400 mt-1">
+                <div className="mt-3 text-xl font-bold text-gray-900">{t.sent}</div>
+                <div className="text-xs text-gray-500 mt-1">
                   {t.delivered} delivered &middot; {t.opened} opened
                 </div>
                 {t.failed > 0 && (
-                  <div className="text-xs text-red-400 mt-0.5">{t.failed} failed</div>
+                  <div className="text-xs text-red-600 mt-0.5">{t.failed} failed</div>
                 )}
               </div>
             ))}
@@ -393,12 +393,12 @@ export default function EmailTrackingPage() {
       )}
 
       {/* Filters & Table */}
-      <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
         {/* Filter bar */}
-        <div className="p-4 border-b border-gray-800 flex flex-wrap items-center gap-3">
+        <div className="p-4 border-b border-gray-200 flex flex-wrap items-center gap-3">
           {/* Search */}
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search by email..."
@@ -407,7 +407,7 @@ export default function EmailTrackingPage() {
                 setSearchQuery(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-10 pr-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder-gray-500 focus:outline-none focus:border-sky-500"
+              className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-300"
             />
           </div>
 
@@ -419,7 +419,7 @@ export default function EmailTrackingPage() {
               setPage(1);
             }}
             title="Filter by email type"
-            className="px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-300 focus:outline-none focus:border-sky-500"
+            className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-blue-300"
           >
             <option value="all">All Types</option>
             {Object.entries(EMAIL_TYPE_LABELS).map(([key, label]) => (
@@ -437,7 +437,7 @@ export default function EmailTrackingPage() {
               setPage(1);
             }}
             title="Filter by status"
-            className="px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-300 focus:outline-none focus:border-sky-500"
+            className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-blue-300"
           >
             <option value="all">All Statuses</option>
             <option value="delivered">Delivered</option>
@@ -446,14 +446,14 @@ export default function EmailTrackingPage() {
             <option value="failed">Failed</option>
           </select>
 
-          <span className="text-xs text-gray-500">{totalCount} results</span>
+          <span className="text-xs text-gray-400">{totalCount} results</span>
         </div>
 
         {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-800/50 text-gray-400 text-xs uppercase">
+              <tr className="bg-gray-50 text-gray-400 text-xs uppercase">
                 <th className="text-left px-4 py-3 font-medium">Email</th>
                 <th className="text-left px-4 py-3 font-medium">Type</th>
                 <th className="text-left px-4 py-3 font-medium hidden lg:table-cell">Subject</th>
@@ -463,10 +463,10 @@ export default function EmailTrackingPage() {
                 <th className="text-right px-4 py-3 font-medium">Opens</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-800">
+            <tbody className="divide-y divide-gray-100">
               {emails.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-gray-500">
+                  <td colSpan={7} className="px-4 py-12 text-center text-gray-400">
                     No emails found matching your filters.
                   </td>
                 </tr>
@@ -474,14 +474,14 @@ export default function EmailTrackingPage() {
                 emails.map((em) => (
                   <tr
                     key={em.id}
-                    className="hover:bg-gray-800/30 transition-colors"
+                    className="hover:bg-blue-50/50 transition-colors"
                   >
                     <td className="px-4 py-3">
-                      <div className="text-slate-900 dark:text-white font-medium truncate max-w-[200px]">
+                      <div className="text-gray-900 font-medium truncate max-w-[200px]">
                         {em.email}
                       </div>
                       {em.userId && (
-                        <div className="text-[10px] text-gray-500 font-mono mt-0.5 truncate max-w-[200px]">
+                        <div className="text-[10px] text-gray-400 font-mono mt-0.5 truncate max-w-[200px]">
                           {em.userId}
                         </div>
                       )}
@@ -489,14 +489,14 @@ export default function EmailTrackingPage() {
                     <td className="px-4 py-3">
                       <span
                         className={`inline-block px-2 py-0.5 rounded text-xs font-medium border ${
-                          EMAIL_TYPE_COLORS[em.emailType] || 'bg-gray-500/20 text-gray-400 border-gray-500/30'
+                          EMAIL_TYPE_COLORS[em.emailType] || 'bg-gray-50 text-gray-500 border-gray-200'
                         }`}
                       >
                         {EMAIL_TYPE_LABELS[em.emailType] || em.emailType}
                       </span>
                     </td>
                     <td className="px-4 py-3 hidden lg:table-cell">
-                      <div className="text-gray-300 truncate max-w-[250px]">
+                      <div className="text-gray-600 truncate max-w-[250px]">
                         {em.subject}
                       </div>
                     </td>
@@ -505,29 +505,29 @@ export default function EmailTrackingPage() {
                         <Clock className="w-3 h-3" />
                         {timeAgo(em.sentAt)}
                       </div>
-                      <div className="text-[10px] text-gray-600 mt-0.5">
+                      <div className="text-[10px] text-gray-400 mt-0.5">
                         {formatDate(em.sentAt)}
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-col gap-1">
                         {em.failed ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-500/10 text-red-400 border border-red-500/20 rounded text-xs font-medium" title={em.failedReason || 'Send failed'}>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-50 text-red-600 border border-red-200 rounded text-xs font-medium" title={em.failedReason || 'Send failed'}>
                             <XCircle className="w-3 h-3" />
                             Failed
                           </span>
                         ) : em.opened ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded text-xs font-medium">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded text-xs font-medium">
                             <MailOpen className="w-3 h-3" />
                             Opened
                           </span>
                         ) : em.delivered ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded text-xs font-medium">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 text-blue-600 border border-blue-200 rounded text-xs font-medium">
                             <CheckCircle className="w-3 h-3" />
                             Delivered
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded text-xs font-medium">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-600 border border-amber-200 rounded text-xs font-medium">
                             <AlertTriangle className="w-3 h-3" />
                             Pending
                           </span>
@@ -543,8 +543,8 @@ export default function EmailTrackingPage() {
                       <span
                         className={`inline-block min-w-[28px] text-center px-2 py-0.5 rounded text-xs font-bold ${
                           em.openCount > 0
-                            ? 'bg-sky-500/10 text-sky-400'
-                            : 'text-gray-600'
+                            ? 'bg-blue-50 text-blue-600'
+                            : 'text-gray-400'
                         }`}
                       >
                         {em.openCount}
@@ -559,8 +559,8 @@ export default function EmailTrackingPage() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-gray-800">
-            <span className="text-xs text-gray-500">
+          <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200">
+            <span className="text-xs text-gray-400">
               Page {page} of {totalPages}
             </span>
             <div className="flex items-center gap-2">
@@ -568,7 +568,7 @@ export default function EmailTrackingPage() {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
                 title="Previous page"
-                className="p-1.5 rounded-lg bg-gray-800 text-gray-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -576,7 +576,7 @@ export default function EmailTrackingPage() {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
                 title="Next page"
-                className="p-1.5 rounded-lg bg-gray-800 text-gray-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -600,15 +600,15 @@ function StatCard({
   sub: string;
 }) {
   return (
-    <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-5">
+    <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-gray-400 text-sm font-medium">{label}</span>
+        <span className="text-gray-500 text-sm font-medium">{label}</span>
         {icon}
       </div>
-      <div className="text-2xl font-bold text-slate-900 dark:text-white">
+      <div className="text-2xl font-bold text-gray-900">
         {typeof value === 'number' ? value.toLocaleString() : value}
       </div>
-      <div className="text-xs text-gray-500 mt-1">{sub}</div>
+      <div className="text-xs text-gray-400 mt-1">{sub}</div>
     </div>
   );
 }

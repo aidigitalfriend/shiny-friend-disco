@@ -81,12 +81,12 @@ export default function EventsPage() {
   const totalPages = Math.ceil(total / limit);
 
   const categoryColors: Record<string, string> = {
-    auth: 'bg-green-500/10 text-green-400',
-    navigation: 'bg-blue-500/10 text-blue-400',
-    engagement: 'bg-purple-500/10 text-purple-400',
-    commerce: 'bg-yellow-500/10 text-yellow-400',
-    system: 'bg-gray-500/10 text-gray-400',
-    error: 'bg-red-500/10 text-red-400',
+    auth: 'bg-green-50 text-green-600',
+    navigation: 'bg-blue-50 text-blue-600',
+    engagement: 'bg-purple-50 text-purple-600',
+    commerce: 'bg-yellow-50 text-yellow-600',
+    system: 'bg-gray-100 text-gray-500',
+    error: 'bg-red-50 text-red-600',
   };
 
   // Compute category distribution from current events
@@ -104,17 +104,17 @@ export default function EventsPage() {
   const typeData = Object.entries(typeDistribution).map(([name, value]) => ({ name: name.length > 25 ? name.slice(0, 22) + '...' : name, value })).sort((a, b) => b.value - a.value).slice(0, 10);
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Event Feed</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Event Feed</h1>
           <p className="text-sm text-gray-500 mt-0.5">{total.toLocaleString()} events tracked</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-colors ${autoRefresh ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-slate-100 dark:bg-white/[0.03] text-gray-400 border border-slate-200 dark:border-white/[0.06]'}`}>
+          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-white text-gray-500 border border-gray-200'}`}>
             {autoRefresh ? '● Live' : '○ Paused'}
           </button>
-          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06]">
+          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 transition-all">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
@@ -123,28 +123,28 @@ export default function EventsPage() {
       {/* Charts */}
       {events.length > 0 && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-            <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4">Category Distribution</h3>
+          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+            <h3 className="text-sm font-medium text-gray-900 mb-4">Category Distribution</h3>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={categoryData} cx="50%" cy="50%" innerRadius={45} outerRadius={80} paddingAngle={3} dataKey="value" label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}>
                     {categoryData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                   </Pie>
-                  <Tooltip formatter={(value: number) => [value, 'Events']} contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
+                  <Tooltip formatter={(value: number) => [value, 'Events']} contentStyle={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 12, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
           </div>
-          <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl p-5">
-            <h3 className="text-sm font-medium text-slate-900 dark:text-white mb-4">Top Event Types</h3>
+          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+            <h3 className="text-sm font-medium text-gray-900 mb-4">Top Event Types</h3>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={typeData} layout="vertical" margin={{ left: 100, right: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" horizontal={false} />
-                  <XAxis type="number" tick={{ fill: '#9ca3af', fontSize: 10 }} axisLine={false} tickLine={false} />
-                  <YAxis type="category" dataKey="name" tick={{ fill: '#d1d5db', fontSize: 10 }} axisLine={false} tickLine={false} width={100} />
-                  <Tooltip contentStyle={{ background: '#1a1a1d', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, fontSize: 12 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" horizontal={false} />
+                  <XAxis type="number" tick={{ fill: '#6b7280', fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="name" tick={{ fill: '#374151', fontSize: 10 }} axisLine={false} tickLine={false} width={100} />
+                  <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: 12, fontSize: 12, boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                   <Bar dataKey="value" fill="#8b5cf6" radius={[0, 4, 4, 0]} barSize={14} name="Count" />
                 </BarChart>
               </ResponsiveContainer>
@@ -156,10 +156,10 @@ export default function EventsPage() {
       {/* Filters */}
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-gray-500" />
-          <input type="text" placeholder="Event type..." value={type} onChange={(e) => { setType(e.target.value); setPage(1); }} className="px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] text-slate-900 dark:text-white placeholder-gray-600 outline-none focus:border-violet-500/30 w-44" />
+          <Filter className="w-4 h-4 text-gray-400" />
+          <input type="text" placeholder="Event type..." value={type} onChange={(e) => { setType(e.target.value); setPage(1); }} className="px-3 py-1.5 rounded-lg text-xs bg-white border border-gray-200 text-gray-900 placeholder-gray-400 outline-none focus:border-blue-300 focus:ring-1 focus:ring-blue-100 w-44" />
         </div>
-        <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.06] text-gray-400 outline-none">
+        <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="px-3 py-1.5 rounded-lg text-xs bg-white border border-gray-200 text-gray-600 outline-none focus:border-blue-300">
           <option value="">All categories</option>
           {['auth', 'navigation', 'engagement', 'commerce', 'system', 'error'].map((c) => (
             <option key={c} value={c}>{c}</option>
@@ -168,26 +168,26 @@ export default function EventsPage() {
       </div>
 
       {/* Event List */}
-      <div className="bg-[#111113] border border-slate-200 dark:border-white/[0.06] rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
         {events.length === 0 ? (
-          <div className="p-8 text-center text-gray-500 text-sm">No events found</div>
+          <div className="p-8 text-center text-gray-400 text-sm">No events found</div>
         ) : (
-          <div className="divide-y divide-white/[0.03]">
+          <div className="divide-y divide-gray-100">
             {events.map((ev) => (
-              <div key={ev.id} className="flex items-start gap-3 px-4 py-3 hover:bg-white/[0.02]">
+              <div key={ev.id} className="flex items-start gap-3 px-4 py-3 hover:bg-blue-50/50">
                 <div className="w-1 h-1 rounded-full bg-violet-500 mt-2 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs text-slate-900 dark:text-white font-medium">{ev.eventType}</span>
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] ${categoryColors[ev.category] || 'bg-gray-500/10 text-gray-400'}`}>{ev.category}</span>
+                    <span className="text-xs text-gray-900 font-medium">{ev.eventType}</span>
+                    <span className={`px-1.5 py-0.5 rounded text-[10px] ${categoryColors[ev.category] || 'bg-gray-100 text-gray-500'}`}>{ev.category}</span>
                   </div>
-                  <div className="flex items-center gap-3 mt-1 text-[10px] text-gray-600">
+                  <div className="flex items-center gap-3 mt-1 text-[10px] text-gray-400">
                     <span>{new Date(ev.occurredAt).toLocaleString()}</span>
                     {ev.userId && <span>User: {ev.userId.slice(0, 8)}...</span>}
                     {ev.source && <span>Source: {ev.source}</span>}
                   </div>
                   {ev.properties && Object.keys(ev.properties).length > 0 && (
-                    <div className="mt-1.5 text-[10px] text-gray-600 font-mono bg-slate-50 dark:bg-white/[0.02] rounded px-2 py-1 max-w-md truncate">
+                    <div className="mt-1.5 text-[10px] text-gray-500 font-mono bg-gray-50 border border-gray-100 rounded px-2 py-1 max-w-md truncate">
                       {JSON.stringify(ev.properties).slice(0, 120)}
                     </div>
                   )}
@@ -203,10 +203,10 @@ export default function EventsPage() {
         <div className="flex items-center justify-between">
           <span className="text-xs text-gray-500">Page {page} of {totalPages}</span>
           <div className="flex items-center gap-1">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06] disabled:opacity-30">
+            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 disabled:opacity-30 transition-all">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-gray-400 border border-slate-200 dark:border-white/[0.06] disabled:opacity-30">
+            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 disabled:opacity-30 transition-all">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
