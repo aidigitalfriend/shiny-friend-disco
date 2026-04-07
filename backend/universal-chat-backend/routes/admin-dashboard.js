@@ -540,6 +540,15 @@ router.patch('/users/:userId/role', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid role' });
     }
 
+    // Only the 3 hardcoded admin emails can be set to admin role
+    if (role === 'admin') {
+      const ADMIN_EMAILS = ['admin@onelastai.co', 'admin@onelast.ai', 'admin@maula.ai'];
+      const target = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+      if (!target || !ADMIN_EMAILS.includes(target.email.toLowerCase())) {
+        return res.status(403).json({ success: false, message: 'Only designated admin emails can be granted admin role' });
+      }
+    }
+
     const user = await prisma.user.update({
       where: { id: userId },
       data: { role },
