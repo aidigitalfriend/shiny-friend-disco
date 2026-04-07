@@ -164,11 +164,11 @@ async function sendEmail(to, subject, html, text) {
   const transporter = getSmtpTransporter();
   if (!transporter) {
     console.log(`[EMAIL] SMTP not configured. Would send "${subject}" to ${to}`);
-    return false;
+    return { success: false, error: 'SMTP not configured' };
   }
   try {
     const config = getSmtpConfig();
-    await transporter.sendMail({
+    const info = await transporter.sendMail({
       from: config.from,
       to,
       subject,
@@ -176,16 +176,16 @@ async function sendEmail(to, subject, html, text) {
       text: text || subject,
       replyTo: SUPPORT_EMAIL,
     });
-    console.log(`[EMAIL] Sent: "${subject}" -> ${to}`);
-    return true;
+    console.log(`[EMAIL] Sent: "${subject}" -> ${to} (messageId: ${info.messageId})`);
+    return { success: true, messageId: info.messageId };
   } catch (error) {
     console.error(`[EMAIL] Failed: "${subject}" -> ${to}:`, error.message);
-    return false;
+    return { success: false, error: error.message };
   }
 }
 
 /**
- * Send a tracked email — creates a tracking record, embeds pixel, sends email
+ * Send a tracked email — creates a tracking record, embeds pixel, sends email, updates delivery status
  * @param {string} to — recipient email
  * @param {string} subject — email subject
  * @param {string} emailType — type key (welcome, verification, etc.)
@@ -195,6 +195,7 @@ async function sendEmail(to, subject, html, text) {
  */
 async function sendTrackedEmail(to, subject, emailType, htmlBuilder, userId, metadata) {
   let trackingId = null;
+  let recordId = null;
   try {
     const record = await prisma.emailTracking.create({
       data: {
@@ -206,17 +207,46 @@ async function sendTrackedEmail(to, subject, emailType, htmlBuilder, userId, met
       },
     });
     trackingId = record.trackingId;
+    recordId = record.id;
   } catch (err) {
     console.error('[EMAIL] Tracking record creation failed:', err.message);
-    // Continue sending email without tracking
   }
 
   const html = htmlBuilder(trackingId);
-  return sendEmail(to, subject, html);
+  const result = await sendEmail(to, subject, html);
+
+  // Update delivery status in tracking record
+  if (recordId) {
+    try {
+      if (result.success) {
+        await prisma.emailTracking.update({
+          where: { id: recordId },
+          data: {
+            delivered: true,
+            deliveredAt: new Date(),
+            metadata: metadata ? { ...metadata, messageId: result.messageId } : { messageId: result.messageId },
+          },
+        });
+      } else {
+        await prisma.emailTracking.update({
+          where: { id: recordId },
+          data: {
+            failed: true,
+            failedAt: new Date(),
+            failedReason: result.error || 'Unknown error',
+          },
+        });
+      }
+    } catch (err) {
+      console.error('[EMAIL] Tracking status update failed:', err.message);
+    }
+  }
+
+  return result.success;
 }
 
-async function sendAdminEmail(subject, html, text) {
-  return sendEmail(ADMIN_EMAIL, subject, html, text);
+async function sendAdminEmail(subject, html, text, emailType = 'admin_notification') {
+  return sendTrackedEmail(ADMIN_EMAIL, subject, emailType, () => html, null, { isAdminEmail: true });
 }
 
 // =====================================================
@@ -879,7 +909,7 @@ export async function notifyAdminContactForm(data) {
       </div>
     `
   );
-  return sendAdminEmail(subject, html, `New Contact: ${data.subject}\nFrom: ${data.name} (${data.email})\n\n${data.message}`);
+  return sendAdminEmail(subject, html, `New Contact: ${data.subject}\nFrom: ${data.name} (${data.email})\n\n${data.message}`, 'admin_contact');
 }
 
 export async function notifyAdminSupportTicket(data) {
@@ -901,7 +931,7 @@ export async function notifyAdminSupportTicket(data) {
       </div>
     `
   );
-  return sendAdminEmail(subject, html, `Ticket #${data.ticketNumber}: ${data.subject}\nFrom: ${data.userName} (${data.userEmail})\nPriority: ${data.priority}`);
+  return sendAdminEmail(subject, html, `Ticket #${data.ticketNumber}: ${data.subject}\nFrom: ${data.userName} (${data.userEmail})\nPriority: ${data.priority}`, 'admin_ticket');
 }
 
 export async function notifyAdminConsultation(data) {
@@ -926,7 +956,7 @@ export async function notifyAdminConsultation(data) {
       </div>
     `
   );
-  return sendAdminEmail(subject, html, `Consultation: ${data.consultationType}\nFrom: ${data.userName} (${data.userEmail})\n\n${data.projectDescription}`);
+  return sendAdminEmail(subject, html, `Consultation: ${data.consultationType}\nFrom: ${data.userName} (${data.userEmail})\n\n${data.projectDescription}`, 'admin_consultation');
 }
 
 export async function notifyAdminJobApplication(data) {
@@ -948,7 +978,7 @@ export async function notifyAdminJobApplication(data) {
       </div>
     `
   );
-  return sendAdminEmail(subject, html, `Application: ${data.position}\nFrom: ${data.applicantName} (${data.applicantEmail})`);
+  return sendAdminEmail(subject, html, `Application: ${data.position}\nFrom: ${data.applicantName} (${data.applicantEmail})`, 'admin_application');
 }
 
 export async function notifyAdminNewUser(data) {
@@ -965,7 +995,7 @@ export async function notifyAdminNewUser(data) {
       </div>
     `
   );
-  return sendAdminEmail(subject, html, `New User: ${data.name} (${data.email})`);
+  return sendAdminEmail(subject, html, `New User: ${data.name} (${data.email})`, 'admin_new_user');
 }
 
 // =====================================================

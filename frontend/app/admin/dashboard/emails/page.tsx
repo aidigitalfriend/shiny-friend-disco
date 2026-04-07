@@ -14,6 +14,9 @@ import {
   Clock,
   Filter,
   BarChart3,
+  CheckCircle,
+  XCircle,
+  AlertTriangle,
 } from 'lucide-react';
 
 const API_BASE = '/api/admin/email-tracking';
@@ -25,6 +28,11 @@ interface EmailRecord {
   subject: string;
   trackingId: string;
   sentAt: string;
+  delivered: boolean;
+  deliveredAt: string | null;
+  failed: boolean;
+  failedAt: string | null;
+  failedReason: string | null;
   openedAt: string | null;
   opened: boolean;
   openCount: number;
@@ -33,15 +41,18 @@ interface EmailRecord {
 }
 
 interface OverviewData {
-  total: { sent: number; opened: number; openRate: number };
-  today: { sent: number; opened: number; openRate: number };
-  week: { sent: number; opened: number; openRate: number };
-  month: { sent: number; opened: number; openRate: number };
+  total: { sent: number; delivered: number; failed: number; opened: number; openRate: number; deliveryRate: number };
+  today: { sent: number; delivered: number; failed: number; opened: number; openRate: number; deliveryRate: number };
+  week: { sent: number; delivered: number; failed: number; opened: number; openRate: number; deliveryRate: number };
+  month: { sent: number; delivered: number; failed: number; opened: number; openRate: number; deliveryRate: number };
   byType: Array<{
     emailType: string;
     sent: number;
+    delivered: number;
+    failed: number;
     opened: number;
     openRate: number;
+    deliveryRate: number;
   }>;
 }
 
@@ -62,6 +73,12 @@ const EMAIL_TYPE_LABELS: Record<string, string> = {
   contact_reply: 'Contact Reply',
   ticket_reply: 'Ticket Reply',
   consultation_reply: 'Consultation',
+  admin_notification: 'Admin Alert',
+  admin_contact: 'Admin: Contact',
+  admin_ticket: 'Admin: Ticket',
+  admin_consultation: 'Admin: Consult',
+  admin_application: 'Admin: Application',
+  admin_new_user: 'Admin: New User',
 };
 
 const EMAIL_TYPE_COLORS: Record<string, string> = {
@@ -75,6 +92,12 @@ const EMAIL_TYPE_COLORS: Record<string, string> = {
   contact_reply: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30',
   ticket_reply: 'bg-pink-500/20 text-pink-400 border-pink-500/30',
   consultation_reply: 'bg-teal-500/20 text-teal-400 border-teal-500/30',
+  admin_notification: 'bg-slate-500/20 text-slate-400 border-slate-500/30',
+  admin_contact: 'bg-violet-500/20 text-violet-400 border-violet-500/30',
+  admin_ticket: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
+  admin_consultation: 'bg-lime-500/20 text-lime-400 border-lime-500/30',
+  admin_application: 'bg-fuchsia-500/20 text-fuchsia-400 border-fuchsia-500/30',
+  admin_new_user: 'bg-sky-500/20 text-sky-400 border-sky-500/30',
 };
 
 function timeAgo(iso: string | null): string {
@@ -120,10 +143,10 @@ export default function EmailTrackingPage() {
         const data = await res.json();
         const o = data.overview || data;
         setOverview({
-          total: o.total || { sent: 0, opened: 0, openRate: 0 },
-          today: o.today || { sent: 0, opened: 0, openRate: 0 },
-          week: o.last7d || o.week || { sent: 0, opened: 0, openRate: 0 },
-          month: o.last30d || o.month || { sent: 0, opened: 0, openRate: 0 },
+          total: o.total || { sent: 0, delivered: 0, failed: 0, opened: 0, openRate: 0, deliveryRate: 0 },
+          today: o.today || { sent: 0, delivered: 0, failed: 0, opened: 0, openRate: 0, deliveryRate: 0 },
+          week: o.last7d || o.week || { sent: 0, delivered: 0, failed: 0, opened: 0, openRate: 0, deliveryRate: 0 },
+          month: o.last30d || o.month || { sent: 0, delivered: 0, failed: 0, opened: 0, openRate: 0, deliveryRate: 0 },
           byType: o.byType || [],
         });
       }
@@ -245,7 +268,7 @@ export default function EmailTrackingPage() {
 
       {/* Stats Cards */}
       {overview && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           <StatCard
             label="Total Sent"
             value={overview.total.sent}
@@ -259,10 +282,16 @@ export default function EmailTrackingPage() {
             sub={`${overview.today.opened} today`}
           />
           <StatCard
-            label="Unopened"
-            value={overview.total.sent - overview.total.opened}
-            icon={<MailX className="w-5 h-5 text-red-400" />}
-            sub={`${overview.total.sent - overview.total.opened} total`}
+            label="Delivered"
+            value={overview.total.delivered}
+            icon={<CheckCircle className="w-5 h-5 text-blue-400" />}
+            sub={`${overview.today.delivered} today · ${overview.total.deliveryRate}% rate`}
+          />
+          <StatCard
+            label="Failed"
+            value={overview.total.failed}
+            icon={<XCircle className="w-5 h-5 text-red-400" />}
+            sub={`${overview.today.failed} today`}
           />
           <StatCard
             label="Open Rate"
@@ -352,8 +381,11 @@ export default function EmailTrackingPage() {
                 </span>
                 <div className="mt-3 text-xl font-bold text-slate-900 dark:text-white">{t.sent}</div>
                 <div className="text-xs text-gray-400 mt-1">
-                  {t.opened} opened &middot; {t.openRate}%
+                  {t.delivered} delivered &middot; {t.opened} opened
                 </div>
+                {t.failed > 0 && (
+                  <div className="text-xs text-red-400 mt-0.5">{t.failed} failed</div>
+                )}
               </div>
             ))}
           </div>
@@ -408,8 +440,10 @@ export default function EmailTrackingPage() {
             className="px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-300 focus:outline-none focus:border-sky-500"
           >
             <option value="all">All Statuses</option>
+            <option value="delivered">Delivered</option>
             <option value="opened">Opened</option>
             <option value="unopened">Unopened</option>
+            <option value="failed">Failed</option>
           </select>
 
           <span className="text-xs text-gray-500">{totalCount} results</span>
@@ -476,17 +510,29 @@ export default function EmailTrackingPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      {em.opened ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded text-xs font-medium">
-                          <MailOpen className="w-3 h-3" />
-                          Opened
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-500/10 text-gray-400 border border-gray-500/20 rounded text-xs font-medium">
-                          <MailX className="w-3 h-3" />
-                          Unopened
-                        </span>
-                      )}
+                      <div className="flex flex-col gap-1">
+                        {em.failed ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-500/10 text-red-400 border border-red-500/20 rounded text-xs font-medium" title={em.failedReason || 'Send failed'}>
+                            <XCircle className="w-3 h-3" />
+                            Failed
+                          </span>
+                        ) : em.opened ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded text-xs font-medium">
+                            <MailOpen className="w-3 h-3" />
+                            Opened
+                          </span>
+                        ) : em.delivered ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded text-xs font-medium">
+                            <CheckCircle className="w-3 h-3" />
+                            Delivered
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded text-xs font-medium">
+                            <AlertTriangle className="w-3 h-3" />
+                            Pending
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3 hidden md:table-cell">
                       <span className="text-gray-400 text-xs">

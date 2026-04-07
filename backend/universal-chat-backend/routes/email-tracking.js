@@ -88,22 +88,38 @@ adminRouter.get('/overview', async (req, res) => {
 
     const [
       totalSent,
+      totalDelivered,
+      totalFailed,
       totalOpened,
       sentToday,
+      deliveredToday,
+      failedToday,
       openedToday,
       sent7d,
+      delivered7d,
+      failed7d,
       opened7d,
       sent30d,
+      delivered30d,
+      failed30d,
       opened30d,
       byType,
     ] = await Promise.all([
       prisma.emailTracking.count(),
+      prisma.emailTracking.count({ where: { delivered: true } }),
+      prisma.emailTracking.count({ where: { failed: true } }),
       prisma.emailTracking.count({ where: { opened: true } }),
       prisma.emailTracking.count({ where: { sentAt: { gte: today } } }),
+      prisma.emailTracking.count({ where: { delivered: true, sentAt: { gte: today } } }),
+      prisma.emailTracking.count({ where: { failed: true, sentAt: { gte: today } } }),
       prisma.emailTracking.count({ where: { opened: true, sentAt: { gte: today } } }),
       prisma.emailTracking.count({ where: { sentAt: { gte: last7d } } }),
+      prisma.emailTracking.count({ where: { delivered: true, sentAt: { gte: last7d } } }),
+      prisma.emailTracking.count({ where: { failed: true, sentAt: { gte: last7d } } }),
       prisma.emailTracking.count({ where: { opened: true, sentAt: { gte: last7d } } }),
       prisma.emailTracking.count({ where: { sentAt: { gte: last30d } } }),
+      prisma.emailTracking.count({ where: { delivered: true, sentAt: { gte: last30d } } }),
+      prisma.emailTracking.count({ where: { failed: true, sentAt: { gte: last30d } } }),
       prisma.emailTracking.count({ where: { opened: true, sentAt: { gte: last30d } } }),
       prisma.emailTracking.groupBy({
         by: ['emailType'],
@@ -113,29 +129,40 @@ adminRouter.get('/overview', async (req, res) => {
       }),
     ]);
 
-    // Calculate open rates by type
+    // Calculate open/delivery rates by type
     const typeStats = await Promise.all(
       byType.map(async (t) => {
-        const openedCount = await prisma.emailTracking.count({
-          where: { emailType: t.emailType, opened: true, sentAt: { gte: last30d } },
-        });
+        const [openedCount, deliveredCount, failedCount] = await Promise.all([
+          prisma.emailTracking.count({ where: { emailType: t.emailType, opened: true, sentAt: { gte: last30d } } }),
+          prisma.emailTracking.count({ where: { emailType: t.emailType, delivered: true, sentAt: { gte: last30d } } }),
+          prisma.emailTracking.count({ where: { emailType: t.emailType, failed: true, sentAt: { gte: last30d } } }),
+        ]);
         return {
           emailType: t.emailType,
           sent: t._count.id,
+          delivered: deliveredCount,
+          failed: failedCount,
           opened: openedCount,
           totalOpens: t._sum.openCount || 0,
           openRate: t._count.id > 0 ? ((openedCount / t._count.id) * 100).toFixed(1) : '0.0',
+          deliveryRate: t._count.id > 0 ? ((deliveredCount / t._count.id) * 100).toFixed(1) : '0.0',
         };
       })
     );
 
+    const mkStats = (sent, delivered, failed, opened) => ({
+      sent, delivered, failed, opened,
+      openRate: sent > 0 ? ((opened / sent) * 100).toFixed(1) : '0.0',
+      deliveryRate: sent > 0 ? ((delivered / sent) * 100).toFixed(1) : '0.0',
+    });
+
     res.json({
       success: true,
       overview: {
-        total: { sent: totalSent, opened: totalOpened, openRate: totalSent > 0 ? ((totalOpened / totalSent) * 100).toFixed(1) : '0.0' },
-        today: { sent: sentToday, opened: openedToday, openRate: sentToday > 0 ? ((openedToday / sentToday) * 100).toFixed(1) : '0.0' },
-        last7d: { sent: sent7d, opened: opened7d, openRate: sent7d > 0 ? ((opened7d / sent7d) * 100).toFixed(1) : '0.0' },
-        last30d: { sent: sent30d, opened: opened30d, openRate: sent30d > 0 ? ((opened30d / sent30d) * 100).toFixed(1) : '0.0' },
+        total: mkStats(totalSent, totalDelivered, totalFailed, totalOpened),
+        today: mkStats(sentToday, deliveredToday, failedToday, openedToday),
+        last7d: mkStats(sent7d, delivered7d, failed7d, opened7d),
+        last30d: mkStats(sent30d, delivered30d, failed30d, opened30d),
         byType: typeStats,
       },
     });
@@ -160,6 +187,8 @@ adminRouter.get('/emails', async (req, res) => {
     if (type) where.emailType = type;
     if (status === 'opened') where.opened = true;
     if (status === 'unopened') where.opened = false;
+    if (status === 'delivered') where.delivered = true;
+    if (status === 'failed') where.failed = true;
     if (search) {
       where.OR = [
         { email: { contains: search, mode: 'insensitive' } },
@@ -182,6 +211,11 @@ adminRouter.get('/emails', async (req, res) => {
           emailType: true,
           subject: true,
           sentAt: true,
+          delivered: true,
+          deliveredAt: true,
+          failed: true,
+          failedAt: true,
+          failedReason: true,
           opened: true,
           openedAt: true,
           openCount: true,

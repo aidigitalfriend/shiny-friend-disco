@@ -1184,6 +1184,11 @@ model EmailTracking {
   emailType   String   // welcome, newsletter, notification, etc.
   subject     String?
   sentAt      DateTime @default(now())
+  delivered   Boolean  @default(false)
+  deliveredAt DateTime?
+  failed      Boolean  @default(false)
+  failedAt    DateTime?
+  failedReason String?
   opened      Boolean  @default(false)
   openedAt    DateTime?
   openCount   Int      @default(0)
@@ -1197,6 +1202,7 @@ model EmailTracking {
   @@index([emailType])
   @@index([sentAt])
   @@index([opened])
+  @@index([delivered])
   @@index([trackingId])
   @@map("email_tracking")
 }
