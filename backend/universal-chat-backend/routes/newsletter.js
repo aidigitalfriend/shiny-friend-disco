@@ -298,10 +298,10 @@ router.post('/subscribe', rateLimiters.api, async (req, res) => {
         });
       }
 
-      // Already active subscriber
-      return res.json({
-        success: true,
-        message: 'You are already subscribed! Stay tuned for updates.',
+      // Already active subscriber — tell the user clearly
+      return res.status(409).json({
+        success: false,
+        message: 'This email is already subscribed. Stay tuned for updates!',
         alreadySubscribed: true,
       });
     }

@@ -7,5 +7,5 @@ export async function GET(request: NextRequest) {
   const redirect = searchParams.get('redirect') || '';
   const qs = redirect ? `?redirect=${encodeURIComponent(redirect)}` : '';
 
-  return NextResponse.redirect(`${BACKEND_URL}/auth/microsoft${qs}`, { status: 302 });
+  return NextResponse.redirect(`${BACKEND_URL}/api/auth/microsoft${qs}`, { status: 302 });
 }

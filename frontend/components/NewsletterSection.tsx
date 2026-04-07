@@ -101,7 +101,7 @@ export default function NewsletterSection() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 disabled={status === 'loading'}
-                className="flex-1 px-6 py-4 rounded-xl text-neural-900 placeholder-neural-500 focus:outline-none focus:ring-2 focus:ring-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-6 py-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
               />
               <button 
                 type="submit"
@@ -121,13 +121,16 @@ export default function NewsletterSection() {
                 )}
               </button>
             </form>
-            
-            <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} theme="dark" size="compact" className="mb-2" />
+
+            {/* Turnstile — invisible until interaction needed */}
+            <div className="[&_iframe]:!h-[65px] [&_iframe]:!w-auto mb-1">
+              <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} theme="dark" size="flexible" appearance="interaction-only" />
+            </div>
 
             {/* Status messages */}
             {status === 'success' && (
               <p className="text-sm text-emerald-300 flex items-center gap-2">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <svg className="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
                 {message}
@@ -135,7 +138,7 @@ export default function NewsletterSection() {
             )}
             {status === 'error' && (
               <p className="text-sm text-red-300 flex items-center gap-2">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <svg className="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                 </svg>
                 {message}
@@ -148,21 +151,22 @@ export default function NewsletterSection() {
             )}
           </div>
           
-          {/* Right - Image */}
-          <div className="relative">
-            <Image
-              src="/images/products/newsletter.jpeg"
-              alt="Newsletter Subscription"
-              fill
-              className="rounded-2xl shadow-2xl border border-slate-300 dark:border-white/10 w-full object-cover"
-              style={{ maxHeight: '400px' }}
-            />
-            <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-white to-neutral-100 rounded-2xl flex items-center justify-center shadow-xl">
-              <span className="text-4xl">📬</span>
+          {/* Right - Visual */}
+          <div className="relative hidden lg:block">
+            <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+              <Image
+                src="/images/products/newsletter.jpeg"
+                alt="Newsletter Subscription"
+                fill
+                className="object-cover"
+              />
             </div>
-            <div className="absolute -top-4 -left-4 bg-slate-200 dark:bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
-              <div className="text-2xl font-bold text-slate-900 dark:text-white">5K+</div>
-              <div className="text-xs text-slate-900 dark:text-white/70">Subscribers</div>
+            <div className="absolute -bottom-4 -right-4 w-20 h-20 bg-gradient-to-br from-white to-neutral-100 rounded-2xl flex items-center justify-center shadow-xl">
+              <span className="text-3xl">📬</span>
+            </div>
+            <div className="absolute -top-4 -left-4 bg-white/10 backdrop-blur-md rounded-xl px-5 py-3 border border-white/20 shadow-lg">
+              <div className="text-2xl font-bold text-white">5K+</div>
+              <div className="text-xs text-white/70">Subscribers</div>
             </div>
           </div>
         </div>

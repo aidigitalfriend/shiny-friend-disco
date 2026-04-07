@@ -10,7 +10,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email, name, source = 'newsletter' } = body;
+    const { email, name, source = 'newsletter', turnstileToken } = body;
 
     // Validate email
     if (!email || !email.includes('@')) {
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     const userAgent = request.headers.get('user-agent');
     const referer = request.headers.get('referer');
 
-    // Forward to backend
+    // Forward to backend (include turnstileToken for server-side verification)
     const response = await fetch(`${BACKEND_URL}/api/newsletter/subscribe`, {
       method: 'POST',
       headers: {
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
         ...(userAgent && { 'user-agent': userAgent }),
         ...(referer && { 'referer': referer }),
       },
-      body: JSON.stringify({ email, name, source }),
+      body: JSON.stringify({ email, name, source, turnstileToken }),
     });
 
     const data = await response.json();
