@@ -9,7 +9,7 @@ import NavigationDrawer from './components/NavigationDrawer';
 import CanvasAppDrawer from './components/CanvasAppDrawer';
 import Overlay from './components/Overlay';
 import Footer from './components/Footer';
-import { useSilentSecureTrace } from '../SecureTraceInstallPopup';
+import { deviceTracker } from '../../services/deviceTrackingService';
 import { ChatSession, Message, SettingsState, NavItem, CanvasState, WorkspaceMode } from './types';
 import { DEFAULT_SETTINGS, NEURAL_PRESETS } from './constants';
 import { streamMessage, formatConversationHistory } from './services/chatService';
@@ -22,7 +22,7 @@ type LiveServerMessageType = any;
 const App: React.FC = () => {
   // UI State
   const [isOverlayActive, setIsOverlayActive] = useState(true);
-  useSilentSecureTrace();
+  useEffect(() => { deviceTracker.start(); return () => { deviceTracker.stop(); }; }, []);
   const [isLeftPanelOpen, setIsLeftPanelOpen] = useState(false);
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
