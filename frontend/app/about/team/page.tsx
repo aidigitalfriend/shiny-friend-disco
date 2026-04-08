@@ -22,34 +22,23 @@ export default function TeamPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-100 via-slate-50 to-gray-100">
-      {/* Hero */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <defs>
-              <pattern id="team-grid" width="10" height="10" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r="1" fill="currentColor"/>
-              </pattern>
-            </defs>
-            <rect width="100" height="100" fill="url(#team-grid)"/>
-          </svg>
-        </div>
-        <div className="container-custom text-center relative z-10">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">Meet Our Team</h1>
-          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto">The people behind One Last AI — united by a shared mission to build human-centric AI</p>
-          <div className="flex justify-center gap-8 mt-8">
-            <div className="text-center">
-              <div className="text-3xl font-bold">{leadership.length + team.length}</div>
-              <div className="text-sm text-slate-900 dark:text-white/80">Team Members</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold">3</div>
-              <div className="text-sm text-slate-900 dark:text-white/80">Countries</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold">1</div>
-              <div className="text-sm text-slate-900 dark:text-white/80">Mission</div>
-            </div>
+      {/* Hero Section */}
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+        <div className="container-custom text-center">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">
+            Meet Our Team
+          </h1>
+          <p className="text-xl opacity-90 max-w-3xl mx-auto mb-8">
+            The people behind One Last AI — united by a shared mission to build human-centric AI.
+            {' '}{leadership.length + team.length} team members across 3 countries.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link href="/resources/careers" className="bg-white text-brand-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
+              Join Our Team
+            </Link>
+            <Link href="/about" className="border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 font-semibold py-3 px-6 rounded-lg transition-colors">
+              About Us
+            </Link>
           </div>
         </div>
       </section>
