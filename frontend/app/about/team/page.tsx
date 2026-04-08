@@ -10,7 +10,7 @@ const countryFlags: Record<string, string> = {
 
 export default function TeamPage() {
   const leadership = [
-    { name: "Miss Rattana Klawaja", role: "Owner & Founder", bio: "Visionary leader driving the mission and direction of One Last AI", location: "TH", color: "from-amber-500 to-orange-600" },
+    { name: "Miss Chuttra Dilokkanwong", role: "Owner & Founder", bio: "Visionary leader driving the mission and direction of One Last AI", location: "TH", color: "from-amber-500 to-orange-600" },
     { name: "Shahbaz Chaudhary", role: "Manager", bio: "Operations and strategy leader overseeing platform growth and delivery", location: "TH", color: "from-blue-500 to-indigo-600" },
     { name: "Professor Johnny Benz", role: "Head of Security & Architecture", bio: "Technical architect and security expert shaping platform infrastructure and strategy", location: "UK", color: "from-red-500 to-rose-600" },
   ]
@@ -58,7 +58,7 @@ export default function TeamPage() {
       <section className="py-16">
         <div className="container-custom">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-neural-900 mb-3">Leadership</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-400 mb-3">Leadership</h2>
             <p className="text-neural-600 text-lg">Guiding vision, strategy, and execution</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
