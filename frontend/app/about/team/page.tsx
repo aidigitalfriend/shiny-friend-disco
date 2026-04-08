@@ -21,7 +21,7 @@ export default function TeamPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-b from-gray-100 via-slate-50 to-gray-100">
       {/* Hero */}
       <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
         <div className="absolute inset-0 opacity-10">
@@ -58,24 +58,25 @@ export default function TeamPage() {
       <section className="py-16">
         <div className="container-custom">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-400 mb-3">Leadership</h2>
-            <p className="text-neural-600 text-lg">Guiding vision, strategy, and execution</p>
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-500 mb-3">Leadership</h2>
+            <p className="text-slate-500 text-lg">Guiding vision, strategy, and execution</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {leadership.map((member, idx) => (
-              <div key={idx} className="bg-white rounded-2xl shadow-lg border border-neural-100 overflow-hidden hover:shadow-xl transition-all group">
-                <div className={`h-2 bg-gradient-to-r ${member.color}`} />
-                <div className="p-8 text-center">
-                  <div className={`w-20 h-20 mx-auto mb-5 bg-gradient-to-br ${member.color} rounded-2xl flex items-center justify-center text-slate-900 dark:text-white text-2xl font-bold shadow-lg`}>
+              <div key={idx} className="relative bg-white/70 backdrop-blur-xl rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] border border-white/60 overflow-hidden hover:shadow-[0_16px_48px_rgba(0,0,0,0.18)] hover:-translate-y-1 transition-all duration-300 group">
+                <div className={`h-1.5 bg-gradient-to-r ${member.color}`} />
+                <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+                <div className="relative p-8 text-center">
+                  <div className={`w-20 h-20 mx-auto mb-5 bg-gradient-to-br ${member.color} rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-lg ring-4 ring-white/50`}>
                     {member.name.split(' ').filter(n => n !== 'Miss' && n !== 'Professor').map(n => n[0]).join('')}
                   </div>
-                  <h3 className="text-xl font-bold text-neural-900 mb-1">{member.name}</h3>
+                  <h3 className="text-xl font-bold text-slate-800 mb-1">{member.name}</h3>
                   <p className={`font-semibold text-sm mb-3 bg-gradient-to-r ${member.color} bg-clip-text text-transparent`}>{member.role}</p>
                   <div className="flex items-center justify-center gap-1.5 mb-4">
                     <span className="text-lg">{countryFlags[member.location]}</span>
-                    <span className="text-xs text-neural-500 font-medium">{member.location}</span>
+                    <span className="text-xs text-slate-500 font-medium">{member.location}</span>
                   </div>
-                  <p className="text-neural-600 text-sm leading-relaxed">{member.bio}</p>
+                  <p className="text-slate-500 text-sm leading-relaxed">{member.bio}</p>
                 </div>
               </div>
             ))}
@@ -84,27 +85,28 @@ export default function TeamPage() {
       </section>
 
       {/* Team */}
-      <section className="py-16 bg-white">
+      <section className="py-16">
         <div className="container-custom">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-neural-900 mb-3">Core Team</h2>
-            <p className="text-neural-600 text-lg">Building the technology that powers the platform</p>
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-500 mb-3">Core Team</h2>
+            <p className="text-slate-500 text-lg">Building the technology that powers the platform</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
             {team.map((member, idx) => (
-              <div key={idx} className="bg-gray-50 rounded-2xl shadow-lg border border-neural-100 overflow-hidden hover:shadow-xl transition-all group">
-                <div className={`h-2 bg-gradient-to-r ${member.color}`} />
-                <div className="p-8 text-center">
-                  <div className={`w-20 h-20 mx-auto mb-5 bg-gradient-to-br ${member.color} rounded-2xl flex items-center justify-center text-slate-900 dark:text-white text-2xl font-bold shadow-lg`}>
+              <div key={idx} className="relative bg-white/70 backdrop-blur-xl rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] border border-white/60 overflow-hidden hover:shadow-[0_16px_48px_rgba(0,0,0,0.18)] hover:-translate-y-1 transition-all duration-300 group">
+                <div className={`h-1.5 bg-gradient-to-r ${member.color}`} />
+                <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+                <div className="relative p-8 text-center">
+                  <div className={`w-20 h-20 mx-auto mb-5 bg-gradient-to-br ${member.color} rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-lg ring-4 ring-white/50`}>
                     {member.name.split(' ').map(n => n[0]).join('')}
                   </div>
-                  <h3 className="text-xl font-bold text-neural-900 mb-1">{member.name}</h3>
+                  <h3 className="text-xl font-bold text-slate-800 mb-1">{member.name}</h3>
                   <p className={`font-semibold text-sm mb-3 bg-gradient-to-r ${member.color} bg-clip-text text-transparent`}>{member.role}</p>
                   <div className="flex items-center justify-center gap-1.5 mb-4">
                     <span className="text-lg">{countryFlags[member.location]}</span>
-                    <span className="text-xs text-neural-500 font-medium">{member.location === 'AE' ? 'UAE' : member.location}</span>
+                    <span className="text-xs text-slate-500 font-medium">{member.location === 'AE' ? 'UAE' : member.location}</span>
                   </div>
-                  <p className="text-neural-600 text-sm leading-relaxed">{member.bio}</p>
+                  <p className="text-slate-500 text-sm leading-relaxed">{member.bio}</p>
                 </div>
               </div>
             ))}
