@@ -126,17 +126,13 @@ export default function CanvasStudioDocsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <div className="relative neu-hero overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="studio-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#studio-grid)" />
-          </svg>
-        </div>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute -left-20 top-1/4 w-72 h-[500px] rounded-[100px] rotate-12 bg-gradient-to-br from-white/40 via-purple-200/30 to-transparent backdrop-blur-sm border border-white/50" />
+        <div className="absolute -right-16 -top-20 w-80 h-[600px] rounded-[100px] -rotate-12 bg-gradient-to-bl from-white/30 via-indigo-200/20 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute left-1/3 -bottom-32 w-64 h-[400px] rounded-[80px] rotate-45 bg-gradient-to-tr from-purple-200/25 via-white/30 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute right-1/4 top-10 w-48 h-[350px] rounded-[60px] -rotate-6 bg-gradient-to-b from-white/35 via-slate-200/20 to-transparent backdrop-blur-sm border border-white/45" />
+        <div className="absolute -left-10 -bottom-10 w-56 h-[300px] rounded-[70px] rotate-[30deg] bg-gradient-to-tl from-indigo-100/30 via-white/25 to-transparent backdrop-blur-sm border border-white/35" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
 
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div
@@ -145,16 +141,16 @@ export default function CanvasStudioDocsPage() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <Link href="/docs" className="inline-flex items-center gap-2 text-purple-200 hover:text-slate-900 mb-6 transition-colors">
+            <Link href="/docs" className="inline-flex items-center gap-2 text-slate-500 hover:text-purple-700 mb-6 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Docs
             </Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 neu-hero-icon flex items-center justify-center">
-                <Code className="w-10 h-10 text-white" />
+              <div className="w-16 h-16 p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg flex items-center justify-center">
+                <Code className="w-10 h-10 text-purple-600" />
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">Canvas Studio</h1>
+              <h1 className="text-5xl md:text-6xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Canvas Studio</h1>
             </div>
-            <p className="text-xl text-purple-100 max-w-3xl mx-auto mb-8">
+            <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-8">
               A full-featured cloud IDE with 17 templates, 8 AI models, sandbox code execution,
               voice input, video editor, and one-click deployment
             </p>
@@ -172,16 +168,16 @@ export default function CanvasStudioDocsPage() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + i * 0.1 }}
-                  className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
+                  className="bg-white/40 backdrop-blur-lg rounded-xl p-4 border border-white/60 text-center"
                 >
-                  <div className="text-2xl font-bold text-white">{stat.value}</div>
-                  <div className="text-xs text-purple-100">{stat.label}</div>
+                  <div className="text-2xl font-bold text-slate-800">{stat.value}</div>
+                  <div className="text-xs text-slate-500">{stat.label}</div>
                 </motion.div>
               ))}
             </div>
           </motion.div>
         </div>
-      </div>
+      </section>
 
       <div className="container mx-auto px-4 py-16">
         {/* Launch CTA */}
@@ -190,13 +186,15 @@ export default function CanvasStudioDocsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="neu-hero rounded-2xl p-8 text-center relative overflow-hidden"
+            className="relative overflow-hidden rounded-2xl p-8 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}
           >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl"></div>
+            <div className="absolute -left-10 top-1/4 w-48 h-[300px] rounded-[80px] rotate-12 bg-gradient-to-br from-white/40 via-purple-200/30 to-transparent backdrop-blur-sm border border-white/50" />
+            <div className="absolute -right-10 -top-10 w-56 h-[350px] rounded-[80px] -rotate-12 bg-gradient-to-bl from-white/30 via-indigo-200/20 to-transparent backdrop-blur-sm border border-white/40" />
+            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
             <div className="relative z-10">
-              <h2 className="text-2xl font-bold mb-4">Ready to Build?</h2>
-              <p className="text-slate-300 mb-6">Jump into the full IDE and start creating with AI-powered code generation.</p>
-              <Link href="https://studio.onelastai.co" className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-500 to-fuchsia-500 rounded-xl font-semibold hover:opacity-90 transition">
+              <h2 className="text-2xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Ready to Build?</h2>
+              <p className="text-slate-600 mb-6">Jump into the full IDE and start creating with AI-powered code generation.</p>
+              <Link href="https://studio.onelastai.co" className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-semibold hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all">
                 <Rocket className="w-5 h-5" />
                 Launch Canvas Studio
               </Link>
@@ -320,18 +318,23 @@ export default function CanvasStudioDocsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="neu-cta rounded-2xl p-8 md:p-12 text-center">
-            <h2 className="text-3xl font-bold mb-4">Start Building Now</h2>
-            <p className="text-lg opacity-90 mb-8">
-              Create full-stack applications with AI assistance in your browser.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="https://studio.onelastai.co" className="btn-primary bg-white text-purple-600 hover:bg-transparent">
-                Open Canvas Studio
-              </Link>
-              <Link href="/docs/canvas" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-purple-600">
-                Canvas Builder Docs
-              </Link>
+          <div className="relative overflow-hidden rounded-2xl p-8 md:p-12 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            <div className="absolute -left-10 top-1/4 w-48 h-[300px] rounded-[80px] rotate-12 bg-gradient-to-br from-white/40 via-purple-200/30 to-transparent backdrop-blur-sm border border-white/50" />
+            <div className="absolute -right-10 -top-10 w-56 h-[350px] rounded-[80px] -rotate-12 bg-gradient-to-bl from-white/30 via-indigo-200/20 to-transparent backdrop-blur-sm border border-white/40" />
+            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+            <div className="relative z-10">
+              <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Start Building Now</h2>
+              <p className="text-lg text-slate-600 mb-8">
+                Create full-stack applications with AI assistance in your browser.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="https://studio.onelastai.co" className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all">
+                  Open Canvas Studio
+                </Link>
+                <Link href="/docs/canvas" className="px-6 py-3 bg-white/40 backdrop-blur-sm text-slate-700 border border-white/60 font-semibold rounded-xl hover:bg-white/50 transition">
+                  Canvas Builder Docs
+                </Link>
+              </div>
             </div>
           </div>
         </div>

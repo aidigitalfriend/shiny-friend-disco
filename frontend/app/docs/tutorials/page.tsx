@@ -59,30 +59,30 @@ export default function DocsTutorials() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="relative neu-hero overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs><pattern id="tut-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1" /></pattern></defs>
-            <rect width="100%" height="100%" fill="url(#tut-grid)" />
-          </svg>
-        </div>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute -left-20 top-1/4 w-72 h-[500px] rounded-[100px] rotate-12 bg-gradient-to-br from-white/40 via-purple-200/30 to-transparent backdrop-blur-sm border border-white/50" />
+        <div className="absolute -right-16 -top-20 w-80 h-[600px] rounded-[100px] -rotate-12 bg-gradient-to-bl from-white/30 via-indigo-200/20 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute left-1/3 -bottom-32 w-64 h-[400px] rounded-[80px] rotate-45 bg-gradient-to-tr from-purple-200/25 via-white/30 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute right-1/4 top-10 w-48 h-[350px] rounded-[60px] -rotate-6 bg-gradient-to-b from-white/35 via-slate-200/20 to-transparent backdrop-blur-sm border border-white/45" />
+        <div className="absolute -left-10 -bottom-10 w-56 h-[300px] rounded-[70px] rotate-[30deg] bg-gradient-to-tl from-indigo-100/30 via-white/25 to-transparent backdrop-blur-sm border border-white/35" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-            <Link href="/docs" className="inline-flex items-center gap-2 text-indigo-200 hover:text-slate-900 mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <Link href="/docs" className="inline-flex items-center gap-2 text-slate-500 hover:text-purple-700 mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 neu-hero-icon flex items-center justify-center"><GraduationCap className="w-10 h-10 text-white" /></div>
-              <h1 className="text-5xl md:text-6xl font-bold text-white">Tutorials & Guides</h1>
+              <div className="w-16 h-16 p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg flex items-center justify-center"><GraduationCap className="w-10 h-10 text-purple-600" /></div>
+              <h1 className="text-5xl md:text-6xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Tutorials & Guides</h1>
             </div>
-            <p className="text-xl text-indigo-100 max-w-3xl mx-auto mb-8">
+            <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-8">
               Learn how to build, configure, and deploy AI agents. From beginner guides to advanced techniques.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="#getting-started" className="bg-white text-indigo-600 hover:bg-gray-100 px-6 py-3 rounded-lg font-semibold transition-colors">Start Learning</a>
-              <a href="#browse" className="border border-white/30 text-white hover:bg-slate-200 px-6 py-3 rounded-lg font-semibold transition-colors">Browse All Tutorials</a>
+              <a href="#getting-started" className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] px-6 py-3 rounded-lg font-semibold transition-all">Start Learning</a>
+              <a href="#browse" className="bg-white/40 backdrop-blur-sm text-slate-700 border border-white/60 hover:bg-white/50 px-6 py-3 rounded-lg font-semibold transition-colors">Browse All Tutorials</a>
             </div>
           </motion.div>
         </div>
-      </div>
+      </section>
 
       {/* Main Content */}
       <div className="container-custom section-padding-lg">
@@ -658,21 +658,26 @@ const client = new One Last AI({
         </div>
 
         {/* CTA Section */}
-        <div className="neu-hero rounded-2xl p-12 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Build?</h2>
-          <p className="text-lg text-slate-500 mb-8 max-w-2xl mx-auto">
-            Start with the Getting Started guide and create your first AI agent today. Our team is here to help every step of the way.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/docs/sdks" className="bg-white text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-semibold transition-colors">
-              Choose Your SDK
-            </Link>
-            <Link href="/docs/api" className="border border-white/30 text-white hover:bg-slate-200 px-6 py-3 rounded-lg font-semibold transition-colors">
-              API Reference
-            </Link>
-            <Link href="/support/contact-us" className="border border-white/30 text-white hover:bg-slate-200 px-6 py-3 rounded-lg font-semibold transition-colors">
-              Get Support
-            </Link>
+        <div className="relative overflow-hidden rounded-2xl p-8 md:p-12 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+          <div className="absolute -left-10 top-1/4 w-48 h-[300px] rounded-[80px] rotate-12 bg-gradient-to-br from-white/40 via-purple-200/30 to-transparent backdrop-blur-sm border border-white/50" />
+          <div className="absolute -right-10 -top-10 w-56 h-[350px] rounded-[80px] -rotate-12 bg-gradient-to-bl from-white/30 via-indigo-200/20 to-transparent backdrop-blur-sm border border-white/40" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+          <div className="relative z-10">
+            <h2 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Ready to Build?</h2>
+            <p className="text-lg text-slate-600 mb-8 max-w-2xl mx-auto">
+              Start with the Getting Started guide and create your first AI agent today. Our team is here to help every step of the way.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link href="/docs/sdks" className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-lg hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all">
+                Choose Your SDK
+              </Link>
+              <Link href="/docs/api" className="px-6 py-3 bg-white/40 backdrop-blur-sm text-slate-700 border border-white/60 hover:bg-white/50 rounded-lg font-semibold transition-colors">
+                API Reference
+              </Link>
+              <Link href="/support/contact-us" className="px-6 py-3 bg-white/40 backdrop-blur-sm text-slate-700 border border-white/60 hover:bg-white/50 rounded-lg font-semibold transition-colors">
+                Get Support
+              </Link>
+            </div>
           </div>
         </div>
       </div>

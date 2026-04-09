@@ -7,10 +7,16 @@ export default function TroubleshootingPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Troubleshooting</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute -left-20 top-1/4 w-72 h-[500px] rounded-[100px] rotate-12 bg-gradient-to-br from-white/40 via-purple-200/30 to-transparent backdrop-blur-sm border border-white/50" />
+        <div className="absolute -right-16 -top-20 w-80 h-[600px] rounded-[100px] -rotate-12 bg-gradient-to-bl from-white/30 via-indigo-200/20 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute left-1/3 -bottom-32 w-64 h-[400px] rounded-[80px] rotate-45 bg-gradient-to-tr from-purple-200/25 via-white/30 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute right-1/4 top-10 w-48 h-[350px] rounded-[60px] -rotate-6 bg-gradient-to-b from-white/35 via-slate-200/20 to-transparent backdrop-blur-sm border border-white/45" />
+        <div className="absolute -left-10 -bottom-10 w-56 h-[300px] rounded-[70px] rotate-[30deg] bg-gradient-to-tl from-indigo-100/30 via-white/25 to-transparent backdrop-blur-sm border border-white/35" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="container-custom text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Troubleshooting</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             Solutions for common issues and problems you might encounter.
           </p>
         </div>
@@ -375,23 +381,23 @@ export default function TroubleshootingPage() {
           <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
             <Link 
               href="/docs/agents/getting-started"
-              className="p-4 bg-white hover:bg-gray-50 rounded-xl shadow-sm border border-white/80 transition-colors"
+              className="p-4 bg-white/30 hover:bg-white/50 backdrop-blur-sm rounded-xl shadow-sm border border-white/50 transition-colors"
             >
-              <h3 className="font-semibold text-blue-600 mb-2">← Getting Started</h3>
+              <h3 className="font-semibold text-purple-600 mb-2">← Getting Started</h3>
               <p className="text-slate-500 text-sm">Learn the basics</p>
             </Link>
             <Link 
               href="/docs/agents/configuration"
-              className="p-4 bg-white hover:bg-gray-50 rounded-xl shadow-sm border border-white/80 transition-colors"
+              className="p-4 bg-white/30 hover:bg-white/50 backdrop-blur-sm rounded-xl shadow-sm border border-white/50 transition-colors"
             >
-              <h3 className="font-semibold text-blue-600 mb-2">← Configuration</h3>
+              <h3 className="font-semibold text-purple-600 mb-2">← Configuration</h3>
               <p className="text-slate-500 text-sm">Configure agents</p>
             </Link>
             <Link 
               href="/docs/agents/best-practices"
-              className="p-4 bg-white hover:bg-gray-50 rounded-xl shadow-sm border border-white/80 transition-colors"
+              className="p-4 bg-white/30 hover:bg-white/50 backdrop-blur-sm rounded-xl shadow-sm border border-white/50 transition-colors"
             >
-              <h3 className="font-semibold text-blue-600 mb-2">← Best Practices</h3>
+              <h3 className="font-semibold text-purple-600 mb-2">← Best Practices</h3>
               <p className="text-slate-500 text-sm">Learn expert tips</p>
             </Link>
           </section>
