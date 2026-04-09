@@ -90,19 +90,19 @@ export default function Ipv4ToIpv6Page() {
 
   return (
     <div className="min-h-screen">
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
+      <div className="neu-hero py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
                 <Network className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">IPv4 to <span className="text-blue-100">IPv6 Converter</span></h1>
-            <p className="text-xl text-blue-100 max-w-2xl mx-auto">Convert IPv4 addresses to all IPv6 notations with batch support</p>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">IPv4 to <span className="text-slate-500">IPv6 Converter</span></h1>
+            <p className="text-xl text-slate-500 max-w-2xl mx-auto">Convert IPv4 addresses to all IPv6 notations with batch support</p>
           </div>
         </div>
       </div>

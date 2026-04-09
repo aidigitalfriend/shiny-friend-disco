@@ -274,7 +274,7 @@ export default function TutorialsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Agent Tutorials</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -429,7 +429,7 @@ export default function TutorialsPage() {
 
         {/* Canvas Builder Section */}
         <div className="max-w-6xl mx-auto mt-16 mb-12">
-          <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-8 md:p-12 text-white overflow-hidden relative">
+          <div className="neu-hero rounded-2xl p-8 md:p-12 overflow-hidden relative">
             <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-2xl"></div>
             <div className="relative z-10">
@@ -485,7 +485,7 @@ export default function TutorialsPage() {
 
         {/* Canvas Studio IDE Section */}
         <div className="max-w-6xl mx-auto mb-12">
-          <div className="bg-gradient-to-br from-violet-900 via-purple-900 to-indigo-900 rounded-2xl p-8 md:p-12 text-white overflow-hidden relative">
+          <div className="neu-hero rounded-2xl p-8 md:p-12 overflow-hidden relative">
             <div className="absolute top-0 right-0 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl"></div>
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-fuchsia-500/10 rounded-full blur-2xl"></div>
             <div className="relative z-10">
@@ -617,7 +617,7 @@ export default function TutorialsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="neu-hero rounded-2xl p-8 md:p-12 text-center">
             <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
             <p className="text-lg opacity-90 mb-8">
               Explore all our AI agents and find the perfect companion for your needs.

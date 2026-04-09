@@ -181,11 +181,11 @@ export default function ToolsDocsPage() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <Link href="/docs" className="inline-flex items-center gap-2 text-orange-200 hover:text-slate-900 mb-6 transition-colors">
+            <Link href="/docs" className="inline-flex items-center gap-2 text-sky-500 hover:text-slate-900 mb-6 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Docs
             </Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+              <div className="w-16 h-16 neu-hero-icon flex items-center justify-center">
                 <Wrench className="w-10 h-10 text-white" />
               </div>
               <h1 className="text-5xl md:text-6xl font-bold text-white">Tools & Utilities</h1>

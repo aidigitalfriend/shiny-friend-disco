@@ -287,7 +287,7 @@ export default function FAQsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Frequently Asked Questions
@@ -352,12 +352,12 @@ export default function FAQsPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700">
+      <section className="py-16 neu-hero">
         <div className="container-custom max-w-3xl text-center">
           <h2 className="text-3xl font-bold text-white mb-4">
             Can't find your answer?
           </h2>
-          <p className="text-lg text-blue-100 mb-8">
+          <p className="text-lg text-slate-500 mb-8">
             Our support team is here to help. Reach out to us anytime.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

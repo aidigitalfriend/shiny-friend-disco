@@ -225,9 +225,9 @@ export default function DomainReputationPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-600">
+      <div className="neu-hero">
         <div className="container mx-auto px-4 py-6">
-          <Link href="/tools" className="inline-flex items-center text-blue-100 hover:text-slate-900 transition-colors mb-4">
+          <Link href="/tools" className="inline-flex items-center text-slate-500 hover:text-slate-800 transition-colors mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" />Back to Network Tools
           </Link>
           <div className="flex items-center gap-3">
@@ -236,7 +236,7 @@ export default function DomainReputationPage() {
             </div>
             <div>
               <h1 className="text-3xl font-bold text-white">Domain Reputation Scanner</h1>
-              <p className="text-blue-100 mt-1">Deep security analysis, threat detection &amp; reputation scoring</p>
+              <p className="text-slate-500 mt-1">Deep security analysis, threat detection &amp; reputation scoring</p>
             </div>
           </div>
         </div>
@@ -285,7 +285,7 @@ export default function DomainReputationPage() {
                 <div className={`bg-gradient-to-r ${riskColors[report.riskLevel] || riskColors.medium} rounded-2xl p-8 shadow-xl`}>
                   <div className="flex flex-col md:flex-row items-center gap-8">
                     <div className="flex-shrink-0">
-                      <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+                      <div className="neu-hero-icon p-4">
                         <ScoreRing score={report.overallScore} />
                       </div>
                     </div>

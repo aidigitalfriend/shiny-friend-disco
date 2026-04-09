@@ -121,9 +121,9 @@ console.log(result.reply);`
         </div>
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-            <Link href="/docs" className="inline-flex items-center gap-2 text-orange-200 hover:text-slate-900 mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <Link href="/docs" className="inline-flex items-center gap-2 text-sky-500 hover:text-slate-900 mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><BookOpen className="w-10 h-10 text-white" /></div>
+              <div className="w-16 h-16 neu-hero-icon flex items-center justify-center"><BookOpen className="w-10 h-10 text-white" /></div>
               <h1 className="text-5xl md:text-6xl font-bold text-white">API Reference</h1>
             </div>
             <p className="text-xl text-orange-100 max-w-3xl mx-auto mb-8">
@@ -476,7 +476,7 @@ console.log(result.reply);`
         </div>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 rounded-2xl p-12 text-center">
+        <div className="neu-hero rounded-2xl p-12 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Build?</h2>
           <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
             Start integrating with our API today. Check out our tutorials and SDKs for different programming languages.

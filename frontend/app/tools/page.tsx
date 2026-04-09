@@ -121,7 +121,7 @@ export default function ToolsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
             <Wrench className="w-8 h-8 text-white" />
@@ -196,7 +196,7 @@ export default function ToolsPage() {
 
         {/* CTA */}
         <div className="max-w-4xl mx-auto mt-4">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="neu-hero rounded-2xl p-8 md:p-12 text-center">
             <h2 className="text-3xl font-bold mb-4">Need AI-Powered Assistance?</h2>
             <p className="text-lg opacity-90 mb-8">
               Explore our intelligent AI agents for coding, analysis, and automation tasks.

@@ -115,7 +115,7 @@ export default function PartnershipsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Our Partnerships</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto mb-8">
@@ -250,7 +250,7 @@ export default function PartnershipsPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-600">
+      <section className="py-16 neu-hero">
         <div className="container-custom max-w-3xl text-center text-white">
           <h2 className="text-3xl font-bold mb-4">Interested in Partnering?</h2>
           <p className="text-lg text-white/90 mb-8">

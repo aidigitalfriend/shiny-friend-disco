@@ -3,7 +3,7 @@ export default function Page() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Support Center</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">Get help, contact support, book consultations, and find answers to all your questions.</p>

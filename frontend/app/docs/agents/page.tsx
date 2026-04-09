@@ -109,10 +109,10 @@ export default function DocsAgents() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
             <Link href="/docs" className="inline-flex items-center gap-2 text-blue-200 hover:text-slate-900 mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Bot className="w-10 h-10 text-white" /></div>
+              <div className="w-16 h-16 neu-hero-icon flex items-center justify-center"><Bot className="w-10 h-10 text-white" /></div>
               <h1 className="text-5xl md:text-6xl font-bold text-white">Agent Documentation</h1>
             </div>
-            <p className="text-xl text-blue-100 max-w-3xl mx-auto">
+            <p className="text-xl text-slate-500 max-w-3xl mx-auto">
               Comprehensive guides and documentation for working with AI agents
             </p>
           </motion.div>

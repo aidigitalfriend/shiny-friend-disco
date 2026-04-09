@@ -196,9 +196,9 @@ export default function UuidGeneratorPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-gradient-to-r from-blue-600 to-indigo-600">
+      <header className="neu-hero">
         <div className="container-custom py-6">
-          <Link href="/tools" className="inline-flex items-center text-blue-100 hover:text-slate-900 gap-1 mb-3">
+          <Link href="/tools" className="inline-flex items-center text-slate-500 hover:text-slate-800 gap-1 mb-3">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="flex items-center gap-3">
@@ -207,7 +207,7 @@ export default function UuidGeneratorPage() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-white">UUID Generator</h1>
-              <p className="text-blue-100">Generate, validate &amp; convert UUIDs (v1, v4, v7)</p>
+              <p className="text-slate-500">Generate, validate &amp; convert UUIDs (v1, v4, v7)</p>
             </div>
           </div>
         </div>

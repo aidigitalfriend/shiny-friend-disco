@@ -205,7 +205,7 @@ export default function NewsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Latest News</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -584,7 +584,7 @@ export default function NewsPage() {
       {/* Newsletter Section */}
       <section className="py-12 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700">
         <div className="container-custom max-w-2xl mx-auto text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl mb-4">
+          <div className="inline-flex items-center justify-center w-14 h-14 neu-hero-icon mb-4">
             <span className="text-2xl">📧</span>
           </div>
           <h2 className="text-3xl font-bold mb-4 text-white">Stay Updated</h2>

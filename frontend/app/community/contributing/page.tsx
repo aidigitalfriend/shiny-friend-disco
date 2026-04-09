@@ -101,7 +101,7 @@ export default function ContributingPage() {
   return (
     <div className="min-h-screen">
       {/* Header Section */}
-      <section className="py-20 md:py-28 bg-gradient-to-r from-blue-600 to-indigo-600 text-white relative overflow-hidden">
+      <section className="py-20 md:py-28 neu-hero relative overflow-hidden">
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -114,7 +114,7 @@ export default function ContributingPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 neu-hero-icon mb-6">
             <Heart className="w-8 h-8" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Contributing to One Last AI</h1>
@@ -415,7 +415,7 @@ export default function ContributingPage() {
           </svg>
         </div>
         <div className="container-custom max-w-4xl text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 neu-hero-icon mb-6">
             <Users className="w-8 h-8" />
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Get Started?</h2>

@@ -90,7 +90,7 @@ export default function PerAgentPricingPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="py-16 neu-hero">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -105,7 +105,7 @@ export default function PerAgentPricingPage() {
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
               Simple Per-Agent Pricing
             </h1>
-            <p className="text-xl text-blue-100 max-w-2xl mx-auto">
+            <p className="text-xl text-slate-500 max-w-2xl mx-auto">
               All agents use the same transparent pricing. No hidden fees. Choose your billing cycle.
             </p>
           </motion.div>
@@ -410,7 +410,7 @@ export default function PerAgentPricingPage() {
             className="mt-16 p-10 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl text-center text-white shadow-2xl"
           >
             <h2 className="text-3xl font-bold mb-4">Ready to get started?</h2>
-            <p className="mb-8 text-blue-100 text-lg max-w-xl mx-auto">
+            <p className="mb-8 text-slate-500 text-lg max-w-xl mx-auto">
               Choose your plan and start building amazing AI experiences today. Browse our collection of specialized AI agents.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

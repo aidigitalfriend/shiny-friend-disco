@@ -23,7 +23,7 @@ export default function TeamPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Meet Our Team
@@ -119,7 +119,7 @@ export default function TeamPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-600">
+      <section className="py-16 neu-hero">
         <div className="container-custom max-w-3xl text-center text-white">
           <h2 className="text-3xl font-bold mb-4">We&apos;re Growing</h2>
           <p className="text-lg text-white/90 mb-8">

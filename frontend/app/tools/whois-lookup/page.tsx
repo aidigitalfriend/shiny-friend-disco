@@ -185,19 +185,19 @@ export default function WhoisLookupPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-gradient-to-r from-blue-600 to-indigo-600">
+      <header className="neu-hero">
         <div className="container-custom py-8">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-6 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Network Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 neu-hero-icon flex items-center justify-center shadow-lg">
                 <FileText className="w-8 h-8 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl font-bold mb-2 text-white">WHOIS <span className="text-orange-200">Lookup</span></h1>
-            <p className="text-lg text-blue-100">Domain, IP &amp; DNS record lookups with history and export</p>
+            <h1 className="text-4xl font-bold mb-2 text-white">WHOIS <span className="text-sky-500">Lookup</span></h1>
+            <p className="text-lg text-slate-500">Domain, IP &amp; DNS record lookups with history and export</p>
           </div>
         </div>
       </header>

@@ -240,7 +240,7 @@ export default function CareersPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Join Our Team</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -382,7 +382,7 @@ export default function CareersPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom max-w-2xl text-center">
           <h2 className="text-3xl font-bold mb-4">Don't see your role?</h2>
           <p className="text-lg opacity-90 mb-8">

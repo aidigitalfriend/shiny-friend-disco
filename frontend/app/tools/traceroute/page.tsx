@@ -66,11 +66,11 @@ export default function TraceroutePage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-gradient-to-r from-blue-600 to-indigo-600">
+      <header className="neu-hero">
         <div className="container-custom py-8">
           <Link 
             href="/tools"
-            className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Network Tools
@@ -78,14 +78,14 @@ export default function TraceroutePage() {
 
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
                 <RouteIcon className="w-10 h-10 text-white" />
               </div>
             </div>
             <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">
               <span className="text-yellow-200">Traceroute</span>
             </h1>
-            <p className="text-xl text-blue-100 max-w-2xl mx-auto">
+            <p className="text-xl text-slate-500 max-w-2xl mx-auto">
               Trace the network path to a destination
             </p>
           </div>

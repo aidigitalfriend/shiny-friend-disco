@@ -297,7 +297,7 @@ function ApplyJobPageContent() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Apply for {position}</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">Complete the form below to submit your application</p>

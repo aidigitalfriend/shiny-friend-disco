@@ -136,7 +136,7 @@ export default function SupportHelpCenter() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Help Center</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -234,7 +234,7 @@ export default function SupportHelpCenter() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="neu-hero rounded-2xl p-8 md:p-12 text-center">
             <h2 className="text-3xl font-bold mb-4">Still Need Help?</h2>
             <p className="text-lg opacity-90 mb-8">
               Can't find what you're looking for? Our dedicated support team is

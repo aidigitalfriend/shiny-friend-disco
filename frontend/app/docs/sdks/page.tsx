@@ -286,7 +286,7 @@ for await (const chunk of stream) {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
             <Link href="/docs" className="inline-flex items-center gap-2 text-teal-200 hover:text-slate-900 mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Terminal className="w-10 h-10 text-white" /></div>
+              <div className="w-16 h-16 neu-hero-icon flex items-center justify-center"><Terminal className="w-10 h-10 text-white" /></div>
               <h1 className="text-5xl md:text-6xl font-bold text-white">SDKs & Libraries</h1>
             </div>
             <p className="text-xl text-teal-100 max-w-3xl mx-auto mb-8">
@@ -549,7 +549,7 @@ for await (const chunk of stream) {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 rounded-2xl p-12 text-center">
+        <div className="neu-hero rounded-2xl p-12 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Start Coding?</h2>
           <p className="text-lg text-white/80 mb-8 max-w-2xl mx-auto">
             Choose your SDK, follow the installation guide, and start building powerful AI agent applications today.

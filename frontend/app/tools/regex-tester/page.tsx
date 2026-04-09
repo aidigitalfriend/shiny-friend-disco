@@ -44,14 +44,14 @@ export default function RegexTesterPage(){
 
   return (
     <div className="min-h-screen">
-      <header className="bg-gradient-to-r from-blue-600 to-indigo-600">
+      <header className="neu-hero">
         <div className="container-custom py-6">
-          <Link href="/tools" className="text-blue-100 hover:text-slate-900">← Back to Tools</Link>
+          <Link href="/tools" className="text-slate-500 hover:text-slate-800">← Back to Tools</Link>
           <div className="mt-3 flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg"><Code2 className="w-6 h-6 text-white"/></div>
             <div>
               <h1 className="text-2xl font-bold text-white">Regex Tester</h1>
-              <p className="text-blue-100">Test and debug regular expressions with live matches, groups, and replace preview</p>
+              <p className="text-slate-500">Test and debug regular expressions with live matches, groups, and replace preview</p>
             </div>
           </div>
         </div>

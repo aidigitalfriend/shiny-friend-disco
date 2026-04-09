@@ -619,7 +619,7 @@ export default function DocumentationPage() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Documentation & Agents</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">Learn everything about One Last AI and explore our 18 specialized AI agents</p>

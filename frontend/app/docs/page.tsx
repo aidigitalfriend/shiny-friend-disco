@@ -119,12 +119,12 @@ export default function Docs() {
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+              <div className="w-16 h-16 neu-hero-icon flex items-center justify-center">
                 <BookOpen className="w-10 h-10 text-white" />
               </div>
               <h1 className="text-5xl md:text-6xl font-bold text-white">Documentation</h1>
             </div>
-            <p className="text-xl text-blue-100 max-w-3xl mx-auto">
+            <p className="text-xl text-slate-500 max-w-3xl mx-auto">
               Everything you need to build amazing AI experiences — agents, app builders, 389 tools, and 13 experiments
             </p>
           </motion.div>
@@ -147,7 +147,7 @@ export default function Docs() {
                 className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
               >
                 <div className={`text-2xl font-bold text-white`}>{stat.value}</div>
-                <div className="text-xs text-blue-100">{stat.label}</div>
+                <div className="text-xs text-slate-500">{stat.label}</div>
               </motion.div>
             ))}
           </div>
@@ -290,7 +290,7 @@ export default function Docs() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="neu-hero rounded-2xl p-8 md:p-12 text-center">
             <h2 className="text-3xl font-bold mb-4">Ready to Build?</h2>
             <p className="text-lg opacity-90 mb-8">
               Start creating powerful AI experiences with our comprehensive documentation.

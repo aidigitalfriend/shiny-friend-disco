@@ -6,7 +6,7 @@ export default function AboutOverviewPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">About One Last AI</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto mb-8">
@@ -301,7 +301,7 @@ export default function AboutOverviewPage() {
       </section>
 
       {/* Core Values */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-600">
+      <section className="py-16 neu-hero">
         <div className="container-custom relative z-10">
           <div className="text-center mb-12 text-white">
             <h2 className="text-3xl md:text-4xl font-bold">Our Core Values</h2>

@@ -159,7 +159,7 @@ export default function OverviewPage() {
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
               Simple, Transparent Pricing
             </h1>
-            <p className="text-xl text-blue-100 max-w-3xl mx-auto mb-8">
+            <p className="text-xl text-slate-500 max-w-3xl mx-auto mb-8">
               From AI agents to full-stack code generation — choose the plan
               that fits your workflow. No hidden fees, no auto-renewal, no
               lock-in.
@@ -478,7 +478,7 @@ export default function OverviewPage() {
         <div className="max-w-4xl mx-auto">
           <div className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-10 text-center text-white shadow-2xl">
             <h2 className="text-3xl font-bold mb-4">Ready to get started?</h2>
-            <p className="text-blue-100 text-lg mb-8 max-w-xl mx-auto">
+            <p className="text-slate-500 text-lg mb-8 max-w-xl mx-auto">
               Choose a product above, or explore our AI agents and tools to find
               the perfect fit for your workflow.
             </p>

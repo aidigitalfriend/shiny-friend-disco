@@ -75,7 +75,7 @@ export default function WebinarsPage() {
 
   return (
     <div className="min-h-screen">
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Webinars & Workshops</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -171,7 +171,7 @@ export default function WebinarsPage() {
       </section>
 
       {/* CTA */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600">
+      <section className="section-padding neu-hero">
         <div className="container-custom max-w-3xl text-center text-white">
           <h2 className="text-3xl font-bold mb-4">Never Miss a Session</h2>
           <p className="text-lg opacity-90 mb-8">

@@ -99,12 +99,12 @@ export default function SolutionsOverview() {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-16">
+      <div className="neu-hero py-16">
         <div className="container-custom text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">
             Ready to Transform Your Business?
           </h2>
-          <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-slate-500 mb-8 max-w-2xl mx-auto">
             Join thousands of companies already using our AI solutions to drive growth and innovation.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

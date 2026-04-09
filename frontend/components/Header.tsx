@@ -172,16 +172,9 @@ export default function Header() {
 
           {/* Title — ASCII Art style, centered */}
           <div className="flex flex-col items-center w-full mb-1 mt-1">
-            <pre className="text-[7px] sm:text-[8px] leading-[1.2] font-mono text-slate-700 tracking-tighter select-none whitespace-pre" aria-label="One Last AI">{
-` $$$$$$\\                  $$\\                        $$\\      $$$$$$\\ $$$$$$\\
-$$  __$$\\                 $$ |                       $$ |    $$  __$$\\\\_$$  _|
-$$ /  $$ |$$$$$$$\\  $$$$$$\\$$ |     $$$$$$\\  $$$$$$$\\$$$$$$\\  $$ /  $$ | $$ |
-$$ |  $$ |$$  __$$\\$$  __$$\\$$ |     \\____$$\\$$  _____\\_$$  _| $$$$$$$$ | $$ |
-$$ |  $$ |$$ |  $$ |$$$$$$$$ |$$ |     $$$$$$$ |\\$$$$$$\\  $$ |   $$  __$$ | $$ |
-$$ |  $$ |$$ |  $$ |$$   ____|$$ |    $$  __$$ | \\____$$\\ $$ |$$\\$$ |  $$ | $$ |
- $$$$$$  |$$ |  $$ |\\$$$$$$$\\$$$$$$$$\\$$$$$$$ |$$$$$$$  | \\$$$$  $$ |  $$|$$$$$$\\
- \\______/ \\__|  \\__| \\_______|\\________|\\_______ |\\_______/   \\____/\\__|  \\__|\\______|`
-            }</pre>
+            <pre className="text-[7px] sm:text-[8px] leading-[1.2] font-mono text-slate-700 tracking-tighter select-none whitespace-pre" aria-label="One Last AI">{`\u2591\u2588\u2580\u2588\u2591\u2588\u2580\u2588\u2591\u2588\u2580\u2580\u2591\u2588\u2591\u2591\u2591\u2588\u2580\u2588\u2591\u2588\u2580\u2580\u2591\u2580\u2588\u2580\u2591\u2588\u2580\u2588\u2591\u2580\u2588\u2580
+\u2591\u2588\u2591\u2588\u2591\u2588\u2591\u2588\u2591\u2588\u2580\u2580\u2591\u2588\u2591\u2591\u2591\u2588\u2580\u2588\u2591\u2580\u2580\u2588\u2591\u2591\u2588\u2591\u2591\u2588\u2580\u2588\u2591\u2591\u2588\u2591
+\u2591\u2580\u2580\u2580\u2591\u2580\u2591\u2580\u2591\u2580\u2580\u2580\u2591\u2580\u2580\u2580\u2591\u2580\u2591\u2580\u2591\u2580\u2580\u2580\u2591\u2591\u2580\u2591\u2591\u2580\u2591\u2580\u2591\u2580\u2580\u2580`}</pre>
             <p className="text-slate-400 text-[10px] font-semibold tracking-[0.25em] uppercase mt-2">Intelligence Platform</p>
           </div>
 

@@ -125,10 +125,10 @@ const { data } = await response.json();
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
             <Link href="/docs" className="inline-flex items-center gap-2 text-blue-200 hover:text-slate-900 mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Database className="w-10 h-10 text-white" /></div>
+              <div className="w-16 h-16 neu-hero-icon flex items-center justify-center"><Database className="w-10 h-10 text-white" /></div>
               <h1 className="text-5xl md:text-6xl font-bold text-white">AI Data Generator</h1>
             </div>
-            <p className="text-xl text-blue-100 max-w-3xl mx-auto">
+            <p className="text-xl text-slate-500 max-w-3xl mx-auto">
               Generate realistic test data instantly. Perfect for development, testing, demos, and prototyping.
             </p>
           </motion.div>
@@ -290,7 +290,7 @@ const { data } = await response.json();
             <div className="absolute top-0 right-0 w-64 h-64 bg-slate-200 rounded-full blur-3xl"></div>
             <div className="relative z-10">
               <h2 className="text-2xl font-bold mb-4">Try It Now</h2>
-              <p className="text-blue-100 mb-6">Generate sample data instantly with our interactive tool.</p>
+              <p className="text-slate-500 mb-6">Generate sample data instantly with our interactive tool.</p>
               <Link href="/tools/data-generator" className="inline-flex items-center gap-2 px-8 py-4 bg-white text-blue-600 rounded-xl font-semibold hover:bg-blue-50 transition">
                 <Database className="w-5 h-5" />
                 Open Data Generator Tool
@@ -301,7 +301,7 @@ const { data } = await response.json();
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="neu-hero rounded-2xl p-8 md:p-12 text-center">
             <h2 className="text-3xl font-bold mb-4">Need Custom Data?</h2>
             <p className="text-lg opacity-90 mb-8">
               Our AI can generate custom data schemas tailored to your specific needs.

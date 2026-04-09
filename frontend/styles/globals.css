@@ -124,10 +124,91 @@
     inset 0 0 10px rgba(255, 255, 255, 1);
 }
 
-/* Glass Hero Banner */
+/* Neumorphic Hero Banner */
+.neu-hero {
+  background: #e8edf5;
+  border-radius: 0 0 2rem 2rem;
+  box-shadow:
+    8px 8px 20px rgba(163, 177, 198, 0.6),
+    -8px -8px 20px rgba(255, 255, 255, 0.8);
+  position: relative;
+  overflow: hidden;
+}
+.neu-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(99, 102, 241, 0.06) 50%, rgba(16, 185, 129, 0.04) 100%);
+  pointer-events: none;
+}
+.neu-hero-icon {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 1.25rem;
+  background: #e8edf5;
+  box-shadow:
+    6px 6px 14px rgba(163, 177, 198, 0.5),
+    -6px -6px 14px rgba(255, 255, 255, 0.9),
+    inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.neu-hero-icon svg,
+.neu-hero-icon .icon {
+  color: #3b82f6;
+  width: 2rem;
+  height: 2rem;
+}
+.neu-hero h1 {
+  color: #1e293b;
+  text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.7);
+}
+.neu-hero h1 span {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.neu-hero p {
+  color: #64748b;
+}
+.neu-hero a {
+  color: #64748b;
+  transition: color 0.2s;
+}
+.neu-hero a:hover {
+  color: #334155;
+}
+.neu-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.75rem;
+  background: #e8edf5;
+  box-shadow:
+    3px 3px 8px rgba(163, 177, 198, 0.45),
+    -3px -3px 8px rgba(255, 255, 255, 0.8);
+  color: #64748b;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.neu-back-link:hover {
+  color: #1e293b;
+  box-shadow:
+    inset 2px 2px 5px rgba(163, 177, 198, 0.4),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+}
+
+/* Glass Hero Banner (legacy alias) */
 .glass-hero {
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-  color: #ffffff;
+  background: #e8edf5;
+  border-radius: 0 0 2rem 2rem;
+  box-shadow:
+    8px 8px 20px rgba(163, 177, 198, 0.6),
+    -8px -8px 20px rgba(255, 255, 255, 0.8);
 }
 
 /* Status Pill */

@@ -109,15 +109,15 @@ export default function BattleArenaPage() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <div className="relative bg-gradient-to-r from-blue-600 to-indigo-600 overflow-hidden">
+      <div className="relative neu-hero overflow-hidden">
         <div className="container mx-auto px-4 py-12 relative">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-4"><span>←</span> Back to AI Lab</Link>
+            <Link href="/lab" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-4"><span>←</span> Back to AI Lab</Link>
             <div className="flex items-center gap-4 mb-4">
               <div className="p-3 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 shadow-lg"><Swords className="w-10 h-10 text-white" /></div>
               <div>
                 <h1 className="text-4xl font-bold text-white">AI Battle Arena</h1>
-                <p className="text-blue-100 mt-1">Pit the world&apos;s best AI models against each other</p>
+                <p className="text-slate-500 mt-1">Pit the world&apos;s best AI models against each other</p>
               </div>
             </div>
 

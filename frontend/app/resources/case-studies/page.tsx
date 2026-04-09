@@ -49,7 +49,7 @@ export default function CaseStudies() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Case Studies</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -124,7 +124,7 @@ export default function CaseStudies() {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-8 text-white text-center">
+        <div className="neu-hero rounded-2xl p-8 text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to Write Your Success Story?</h2>
           <p className="text-lg mb-6 opacity-90">
             Join hundreds of organizations already transforming their operations with AI agents.

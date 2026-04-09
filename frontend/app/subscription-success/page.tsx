@@ -211,7 +211,7 @@ function SubscriptionSuccessContent() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/20 mb-6 shadow-lg">
             <CheckCircle className="w-10 h-10 text-white" />
@@ -365,7 +365,7 @@ function SubscriptionSuccessContent() {
 
         {/* Action Buttons */}
         <div className="max-w-2xl mx-auto">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 text-center text-white">
+          <div className="neu-hero rounded-2xl p-8 text-center">
             <h2 className="text-2xl font-bold mb-2">Ready to get started?</h2>
             <p className="opacity-90 mb-6">
               Jump right in and start using your subscription.

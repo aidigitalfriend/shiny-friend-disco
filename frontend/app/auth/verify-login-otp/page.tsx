@@ -209,7 +209,7 @@ function VerifyLoginOtpContent() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Hero Banner – compact */}
-      <section className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-6">
+      <section className="neu-hero py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/20 mb-2">
             <EnvelopeIcon className="w-5 h-5 text-white" />

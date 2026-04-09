@@ -109,7 +109,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Cookie Policy</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -908,7 +908,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
             <h2 className="text-3xl font-bold mb-6 text-white">
               9. Contact Us About Cookies
             </h2>
-            <div className="space-y-3 text-blue-100">
+            <div className="space-y-3 text-slate-500">
               <p>
                 <strong className="text-white">Cookie Questions:</strong>
               </p>

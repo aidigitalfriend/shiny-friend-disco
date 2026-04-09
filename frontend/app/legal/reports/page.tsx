@@ -167,7 +167,7 @@ export default function ReportsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Report Inappropriate Activity</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -585,10 +585,10 @@ export default function ReportsPage() {
       </section>
 
       {/* Contact Section */}
-      <section className="section-padding bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700">
+      <section className="section-padding neu-hero">
         <div className="container-custom max-w-3xl text-center">
           <h2 className="text-3xl font-bold text-white mb-4">Need Additional Help?</h2>
-          <p className="text-blue-100 mb-8">
+          <p className="text-slate-500 mb-8">
             If you prefer to contact our trust and safety team directly, please reach out to us.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

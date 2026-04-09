@@ -92,7 +92,7 @@ export default function VoiceCloningPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-r from-blue-600 to-indigo-600 overflow-hidden">
+      <div className="relative neu-hero overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
         </div>
@@ -104,7 +104,7 @@ export default function VoiceCloningPage() {
           >
             <Link
               href="/lab"
-              className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-6"
+              className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-6"
             >
               <span>←</span> Back to AI Lab
             </Link>
@@ -117,7 +117,7 @@ export default function VoiceCloningPage() {
                 <h1 className="text-5xl font-bold text-white">
                   Voice Cloning Studio
                 </h1>
-                <p className="text-xl text-blue-100 mt-2">
+                <p className="text-xl text-slate-500 mt-2">
                   Clone your voice and create custom speech with AI
                 </p>
               </div>
@@ -126,10 +126,10 @@ export default function VoiceCloningPage() {
             <div className="flex items-center gap-6 mt-6">
               <div className="flex items-center gap-2 text-sm">
                 <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                <span className="text-blue-100">198 users active</span>
+                <span className="text-slate-500">198 users active</span>
               </div>
               <div className="text-sm text-blue-200">•</div>
-              <div className="text-sm text-blue-100">8,920 voices cloned</div>
+              <div className="text-sm text-slate-500">8,920 voices cloned</div>
             </div>
           </motion.div>
         </div>

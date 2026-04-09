@@ -7,7 +7,7 @@ export default function PaymentsRefundsPage() {
   return (
     <div className="min-h-screen text-slate-800">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Payments & Refunds Policy</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -780,7 +780,7 @@ export default function PaymentsRefundsPage() {
             <h2 className="text-3xl font-bold mb-6 text-white">
               9. Contact Billing Support
             </h2>
-            <div className="space-y-3 text-blue-100">
+            <div className="space-y-3 text-slate-500">
               <p>
                 <strong className="text-white">Billing Questions:</strong>
               </p>

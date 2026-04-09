@@ -44,7 +44,7 @@ export default function HomePage() {
       <AgentCardsMarquee />
 
       {/* Real-time Analytics Section - Image Left */}
-      <section className="section-padding bg-gradient-to-br from-teal-900 via-cyan-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-cyan-500 rounded-full filter blur-3xl"></div>
@@ -110,7 +110,7 @@ export default function HomePage() {
       </section>
 
       {/* Enterprise Security Section - Image Right */}
-      <section className="section-padding bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-slate-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-zinc-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -176,7 +176,7 @@ export default function HomePage() {
       </section>
 
       {/* Environment Configuration Section - Image Left */}
-      <section className="section-padding bg-gradient-to-br from-orange-900 via-amber-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-500 rounded-full filter blur-3xl"></div>
@@ -245,7 +245,7 @@ export default function HomePage() {
       <AIShowcaseSection />
 
       {/* Canvas Builder Section - AI App Generator */}
-      <section className="section-padding bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-indigo-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl"></div>
@@ -407,7 +407,7 @@ export default function HomePage() {
       </section>
 
       {/* AI Data Generator Section - Mirror layout of Canvas */}
-      <section className="section-padding bg-gradient-to-br from-emerald-900 via-green-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-green-500 rounded-full filter blur-3xl"></div>
@@ -489,7 +489,7 @@ export default function HomePage() {
       <CommunityStats />
 
       {/* FAQ Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-violet-900 via-purple-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-violet-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -556,7 +556,7 @@ export default function HomePage() {
       </section>
 
       {/* News Section - Content Left, Image Right */}
-      <section className="section-padding bg-gradient-to-br from-amber-900 via-orange-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-orange-500 rounded-full filter blur-3xl"></div>
@@ -631,7 +631,7 @@ export default function HomePage() {
       </section>
 
       {/* Integration Partners Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-cyan-900 via-teal-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-cyan-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-teal-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -698,7 +698,7 @@ export default function HomePage() {
       </section>
 
       {/* Feature Roadmap Section - Content Left, Image Right */}
-      <section className="section-padding bg-gradient-to-br from-rose-900 via-pink-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-pink-500 rounded-full filter blur-3xl"></div>
@@ -772,7 +772,7 @@ export default function HomePage() {
       </section>
 
       {/* Trust & Security Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-slate-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-gray-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -841,7 +841,7 @@ export default function HomePage() {
       <NewsletterSection />
 
       {/* Pricing Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -919,7 +919,7 @@ export default function HomePage() {
       </section>
 
       {/* Why Choose Us Section - Content Left, Image Right */}
-      <section className="section-padding bg-gradient-to-br from-fuchsia-900 via-purple-900 to-slate-800 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-fuchsia-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl"></div>
@@ -991,7 +991,7 @@ export default function HomePage() {
       </section>
 
       {/* CTA Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white overflow-hidden relative">
+      <section className="section-padding neu-hero overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500 rounded-full filter blur-3xl animate-pulse"></div>

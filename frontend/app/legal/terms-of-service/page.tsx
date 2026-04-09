@@ -129,7 +129,7 @@ Many services allow users to opt out of arbitration within a specified period (t
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Terms of Service</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -1033,7 +1033,7 @@ Many services allow users to opt out of arbitration within a specified period (t
             <h2 className="text-3xl font-bold mb-6 text-white">
               10. Contact Information
             </h2>
-            <div className="space-y-3 text-blue-100">
+            <div className="space-y-3 text-slate-500">
               <p>
                 <strong className="text-white">
                   One Last AI Legal Department
@@ -1102,15 +1102,15 @@ Many services allow users to opt out of arbitration within a specified period (t
               </p>
 
               <div className="mt-6 pt-6 border-t border-white/20 space-y-3">
-                <p className="text-sm text-blue-100">
+                <p className="text-sm text-slate-500">
                   <strong className="text-white">Thailand PDPA:</strong>{' '}
                   <a href="mailto:pdpa-th@onelastai.co" className="text-white underline">pdpa-th@onelastai.co</a>
                 </p>
-                <p className="text-sm text-blue-100">
+                <p className="text-sm text-slate-500">
                   <strong className="text-white">Singapore PDPA:</strong>{' '}
                   <a href="mailto:pdpa-sg@onelastai.co" className="text-white underline">pdpa-sg@onelastai.co</a>
                 </p>
-                <p className="text-sm text-blue-100">
+                <p className="text-sm text-slate-500">
                   <strong className="text-white">UAE PDPL:</strong>{' '}
                   <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>
                 </p>

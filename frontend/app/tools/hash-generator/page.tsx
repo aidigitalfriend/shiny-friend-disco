@@ -55,14 +55,14 @@ export default function HashGeneratorPage(){
 
   return (
     <div className="min-h-screen">
-      <header className="bg-gradient-to-r from-blue-600 to-indigo-600">
+      <header className="neu-hero">
         <div className="container-custom py-6">
-          <Link href="/tools" className="text-blue-100 hover:text-slate-900">← Back to Tools</Link>
+          <Link href="/tools" className="text-slate-500 hover:text-slate-800">← Back to Tools</Link>
           <div className="mt-3 flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg"><Hash className="w-6 h-6 text-white"/></div>
             <div>
               <h1 className="text-2xl font-bold text-white">Hash Generator</h1>
-              <p className="text-blue-100">Generate MD5, SHA-1, SHA-256, SHA-512 and optional HMAC (SHA-256)</p>
+              <p className="text-slate-500">Generate MD5, SHA-1, SHA-256, SHA-512 and optional HMAC (SHA-256)</p>
             </div>
           </div>
         </div>

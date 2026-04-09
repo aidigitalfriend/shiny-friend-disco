@@ -54,14 +54,14 @@ export default function ColorPickerPage(){
 
   return (
     <div className="min-h-screen">
-      <header className="bg-gradient-to-r from-blue-600 to-indigo-600">
+      <header className="neu-hero">
         <div className="container-custom py-6">
-          <Link href="/tools" className="text-blue-100 hover:text-slate-900">← Back to Tools</Link>
+          <Link href="/tools" className="text-slate-500 hover:text-slate-800">← Back to Tools</Link>
           <div className="mt-3 flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg"><Palette className="w-6 h-6 text-white"/></div>
             <div>
               <h1 className="text-2xl font-bold text-white">Color Picker</h1>
-              <p className="text-blue-100">Pick colors and convert between HEX, RGB, and HSL</p>
+              <p className="text-slate-500">Pick colors and convert between HEX, RGB, and HSL</p>
             </div>
           </div>
         </div>

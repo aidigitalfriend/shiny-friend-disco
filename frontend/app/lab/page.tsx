@@ -227,7 +227,7 @@ export default function AILabPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 relative overflow-hidden">
+      <div className="neu-hero relative overflow-hidden">
         {/* Pattern Overlay */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -248,7 +248,7 @@ export default function AILabPage() {
             className="text-center mb-16"
           >
             <div className="inline-flex items-center gap-3 mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center">
                 <Beaker className="w-12 h-12 text-white" />
               </div>
               <h1 className="text-6xl font-bold text-white">
@@ -256,7 +256,7 @@ export default function AILabPage() {
               </h1>
             </div>
 
-            <p className="text-xl text-blue-100 mb-8 max-w-3xl mx-auto">
+            <p className="text-xl text-slate-500 mb-8 max-w-3xl mx-auto">
             Explore cutting-edge AI experiments, play with experimental
             features, and push the boundaries of artificial intelligence. All
             experiments are free to use and designed for entertainment and
@@ -273,7 +273,7 @@ export default function AILabPage() {
               <div className="text-3xl font-bold text-white">
                 {experiments.length}
               </div>
-              <div className="text-sm text-blue-100">Experiments</div>
+              <div className="text-sm text-slate-500">Experiments</div>
             </motion.div>
 
             <motion.div
@@ -289,7 +289,7 @@ export default function AILabPage() {
               >
                 {labStats.totalTestsAllTime.toLocaleString()}
               </motion.div>
-              <div className="text-sm text-blue-100">Total Tests</div>
+              <div className="text-sm text-slate-500">Total Tests</div>
             </motion.div>
 
             <motion.div
@@ -305,7 +305,7 @@ export default function AILabPage() {
               >
                 {labStats.labActiveUsers}
               </motion.div>
-              <div className="text-sm text-blue-100">Active Now</div>
+              <div className="text-sm text-slate-500">Active Now</div>
             </motion.div>
 
             <Link href="/lab/analytics">
@@ -410,13 +410,13 @@ export default function AILabPage() {
           className="text-center mt-16"
         >
           <div className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8 max-w-2xl mx-auto shadow-xl shadow-blue-500/20">
-            <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 neu-hero-icon flex items-center justify-center mx-auto mb-4">
               <Beaker className="w-10 h-10 text-white" />
             </div>
             <h2 className="text-2xl font-bold mb-3 text-white">
               More Experiments Coming Soon
             </h2>
-            <p className="text-blue-100 mb-6">
+            <p className="text-slate-500 mb-6">
               We're constantly developing new AI experiments and features. Check
               back regularly to discover the latest innovations!
             </p>

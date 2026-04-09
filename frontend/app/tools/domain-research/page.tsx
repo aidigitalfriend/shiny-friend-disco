@@ -43,9 +43,9 @@ export default function DomainResearchPage() {
 
   return (
     <div className="min-h-screen">
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-600">
+      <div className="neu-hero">
         <div className="container mx-auto px-4 py-6">
-          <Link href="/tools" className="inline-flex items-center text-blue-100 hover:text-slate-900 transition-colors mb-4">
+          <Link href="/tools" className="inline-flex items-center text-slate-500 hover:text-slate-800 transition-colors mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Network Tools
           </Link>
@@ -57,7 +57,7 @@ export default function DomainResearchPage() {
               <h1 className="text-3xl font-bold text-white">
                 Domain Research Suite
               </h1>
-              <p className="text-blue-100 mt-1">Comprehensive domain history and analysis</p>
+              <p className="text-slate-500 mt-1">Comprehensive domain history and analysis</p>
             </div>
           </div>
         </div>

@@ -363,7 +363,7 @@ Enforcement & Penalties:
   return (
     <div className="min-h-screen">
       {/* ═══════════════════════ Hero Section ═══════════════════════ */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Privacy Policy</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto mb-6">
@@ -2201,7 +2201,7 @@ Enforcement & Penalties:
           {/* ───────────────── 19. Contact Us ───────────────── */}
           <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
             <h2 className="text-3xl font-bold mb-6 text-white">19. Contact Us</h2>
-            <div className="space-y-4 text-blue-100">
+            <div className="space-y-4 text-slate-500">
               <div>
                 <p className="text-white font-semibold mb-1">Data Controller / Business:</p>
                 <p>One Last AI</p>
@@ -2243,36 +2243,36 @@ Enforcement & Penalties:
               </div>
 
               <div className="mt-6 pt-6 border-t border-white/20 space-y-3">
-                <p className="text-sm text-blue-100">
+                <p className="text-sm text-slate-500">
                   <strong className="text-white">EU/EEA Representative (GDPR Art. 27):</strong>{' '}
                   For users in the European Union / EEA, you may contact our EU
                   representative regarding data protection matters at{' '}
                   <a href="mailto:eu-rep@onelastai.co" className="text-white underline">eu-rep@onelastai.co</a>.
                 </p>
-                <p className="text-sm text-blue-100">
+                <p className="text-sm text-slate-500">
                   <strong className="text-white">UK Representative (UK GDPR):</strong>{' '}
                   For users in the United Kingdom, please contact{' '}
                   <a href="mailto:uk-rep@onelastai.co" className="text-white underline">uk-rep@onelastai.co</a>.
                 </p>
-                <p className="text-sm text-blue-100">
+                <p className="text-sm text-slate-500">
                   <strong className="text-white">California Residents:</strong>{' '}
                   To exercise CCPA/CPRA rights, email{' '}
                   <a href="mailto:privacy@onelastai.co" className="text-white underline">privacy@onelastai.co</a>{' '}
                   with subject &quot;CCPA Request&quot; or use in-app Privacy Controls.
                 </p>
-                <p className="text-sm text-blue-100">
+                <p className="text-sm text-slate-500">
                   <strong className="text-white">Thailand PDPA Representative:</strong>{' '}
                   For users in Thailand, please contact our PDPA representative at{' '}
                   <a href="mailto:pdpa-th@onelastai.co" className="text-white underline">pdpa-th@onelastai.co</a>{' '}
                   with subject &quot;PDPA Thailand Request&quot;.
                 </p>
-                <p className="text-sm text-blue-100">
+                <p className="text-sm text-slate-500">
                   <strong className="text-white">Singapore PDPA Representative:</strong>{' '}
                   For users in Singapore, please contact our Data Protection Officer at{' '}
                   <a href="mailto:pdpa-sg@onelastai.co" className="text-white underline">pdpa-sg@onelastai.co</a>{' '}
                   with subject &quot;PDPA Singapore Request&quot;.
                 </p>
-                <p className="text-sm text-blue-100">
+                <p className="text-sm text-slate-500">
                   <strong className="text-white">UAE PDPL Representative:</strong>{' '}
                   For users in the United Arab Emirates, please contact our UAE data protection representative at{' '}
                   <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>{' '}

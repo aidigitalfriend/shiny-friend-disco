@@ -166,7 +166,7 @@ export default function DarkThemeShowcase() {
       <section className="section-padding-lg bg-gradient-to-br from-blue-600 via-indigo-500 to-blue-700 text-white">
         <div className="container-custom text-center">
           <h2 className="text-white mb-4">Ready to Experience Dark Mode?</h2>
-          <p className="text-xl mb-8 text-blue-100">
+          <p className="text-xl mb-8 text-slate-500">
             Toggle the theme switch in the navigation to see the transformation
           </p>
           <Link href="https://onelastai.co/agents" className="btn-secondary !bg-white !text-blue-600 hover:!bg-blue-50">

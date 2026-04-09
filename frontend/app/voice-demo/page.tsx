@@ -111,22 +111,22 @@ export default function VoiceInputDemo() {
               <div className="text-center">
                 <div className="text-3xl mb-2">🎯</div>
                 <h4 className="font-semibold mb-2">Visual Feedback</h4>
-                <p className="text-blue-100 text-sm">Real-time visual indicators show recording and processing states</p>
+                <p className="text-slate-500 text-sm">Real-time visual indicators show recording and processing states</p>
               </div>
               <div className="text-center">
                 <div className="text-3xl mb-2">✅</div>
                 <h4 className="font-semibold mb-2">Confirmation Messages</h4>
-                <p className="text-blue-100 text-sm">Clear success and error messages with auto-dismiss</p>
+                <p className="text-slate-500 text-sm">Clear success and error messages with auto-dismiss</p>
               </div>
               <div className="text-center">
                 <div className="text-3xl mb-2">🎙️</div>
                 <h4 className="font-semibold mb-2">Listening Indicators</h4>
-                <p className="text-blue-100 text-sm">Animated dots and pulse effects show active listening</p>
+                <p className="text-slate-500 text-sm">Animated dots and pulse effects show active listening</p>
               </div>
               <div className="text-center">
                 <div className="text-3xl mb-2">⚡</div>
                 <h4 className="font-semibold mb-2">Processing Stages</h4>
-                <p className="text-blue-100 text-sm">Track progress through transcription and response generation</p>
+                <p className="text-slate-500 text-sm">Track progress through transcription and response generation</p>
               </div>
             </div>
           </div>

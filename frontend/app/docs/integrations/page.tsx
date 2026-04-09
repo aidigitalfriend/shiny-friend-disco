@@ -93,7 +93,7 @@ export default function DocsIntegrations() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
             <Link href="/docs" className="inline-flex items-center gap-2 text-green-200 hover:text-slate-900 mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Link2 className="w-10 h-10 text-white" /></div>
+              <div className="w-16 h-16 neu-hero-icon flex items-center justify-center"><Link2 className="w-10 h-10 text-white" /></div>
               <h1 className="text-5xl md:text-6xl font-bold text-white">Integrations</h1>
             </div>
             <p className="text-xl text-green-100 max-w-3xl mx-auto mb-8">
@@ -456,9 +456,9 @@ export default function DocsIntegrations() {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-12 text-center">
+        <div className="neu-hero rounded-2xl p-12 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Need More Integrations?</h2>
-          <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
+          <p className="text-lg text-slate-500 mb-8 max-w-2xl mx-auto">
             Our team is constantly adding new integrations. Can't find what you need? Build a custom integration with our API.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

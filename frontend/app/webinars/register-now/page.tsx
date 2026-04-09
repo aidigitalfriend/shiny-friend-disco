@@ -56,7 +56,7 @@ export default function WebinarRegisterPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 text-white">
       {/* Header */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Webinar Registration</h1>
           <p className="text-xl opacity-90">Register for our upcoming webinars and enhance your AI knowledge</p>

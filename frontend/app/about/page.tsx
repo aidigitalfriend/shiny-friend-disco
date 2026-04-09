@@ -38,7 +38,7 @@ export default function About() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             About Us
@@ -158,7 +158,7 @@ export default function About() {
       </section>
 
       {/* Core Values CTA */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-600">
+      <section className="py-16 neu-hero">
         <div className="container-custom max-w-4xl">
           <h2 className="text-3xl font-bold mb-8 text-center text-white">Our Core Values</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-white">
