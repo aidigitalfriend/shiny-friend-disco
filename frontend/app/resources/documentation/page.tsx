@@ -88,7 +88,7 @@ export default function DocumentationPage() {
             </ul>
           </div>
 
-          <div className="neu-info p-5">
+          <div className="bg-white/30 backdrop-blur-sm border border-white/50 rounded-xl p-5">
             <p className="text-slate-600 text-sm">
               💡 <strong>Tip:</strong> Start with the &quot;Integration Guide&quot; section to learn how to connect One Last AI to your platform.
             </p>
@@ -235,7 +235,7 @@ export default function DocumentationPage() {
             <p className="text-slate-500">Similar to Slack, you can integrate One Last AI with Discord to make your agents available as bots in your servers.</p>
           </div>
 
-          <div className="neu-info p-5">
+          <div className="bg-white/30 backdrop-blur-sm border border-white/50 rounded-xl p-5">
             <p className="text-slate-600 text-sm">
               💡 <strong>Tip:</strong> Use webhooks to trigger custom actions when agents respond.
             </p>
@@ -312,7 +312,7 @@ export default function DocumentationPage() {
             </p>
           </div>
 
-          <div className="neu-cta p-6 rounded-xl">
+          <div className="bg-gradient-to-r from-purple-600 to-fuchsia-600 p-6 rounded-xl text-white">
             <div className="flex items-center gap-4">
               <span className="text-5xl">🎨</span>
               <div>
@@ -396,7 +396,7 @@ export default function DocumentationPage() {
             </p>
           </div>
 
-          <div className="neu-cta p-6 rounded-xl">
+          <div className="bg-gradient-to-r from-violet-600 to-purple-600 p-6 rounded-xl text-white">
             <div className="flex items-center gap-4">
               <span className="text-5xl">🖥️</span>
               <div>
@@ -601,7 +601,7 @@ export default function DocumentationPage() {
             </ul>
           </div>
 
-          <Link href={`https://chat.onelastai.co/agents/${agentId}`} className="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition shadow-lg shadow-blue-500/25">
+          <Link href={`https://chat.onelastai.co/agents/${agentId}`} className="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition shadow-lg shadow-purple-500/25">
             Try {agent.name} Now
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -619,10 +619,16 @@ export default function DocumentationPage() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Documentation & Agents</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">Learn everything about One Last AI and explore our 18 specialized AI agents</p>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-[-40%] left-[-10%] w-[50%] h-[80%] rounded-full bg-white/20 blur-3xl" />
+        <div className="absolute bottom-[-30%] right-[-5%] w-[40%] h-[70%] rounded-full bg-purple-200/20 blur-3xl" />
+        <div className="absolute top-[20%] right-[15%] w-[30%] h-[50%] rounded-full bg-indigo-200/15 blur-3xl" />
+        <div className="absolute bottom-[10%] left-[20%] w-[25%] h-[40%] rounded-full bg-violet-200/15 blur-3xl" />
+        <div className="absolute top-[50%] left-[50%] w-[35%] h-[45%] rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" style={{ transform: 'skewY(-2deg)' }} />
+        <div className="container-custom text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Documentation & Agents</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">Learn everything about One Last AI and explore our 18 specialized AI agents</p>
         </div>
       </section>
 
@@ -632,7 +638,7 @@ export default function DocumentationPage() {
         <div className="flex flex-col lg:flex-row gap-6 lg:min-h-[600px]">
           
           {/* Left Sidebar / Top Panel - Navigation */}
-          <div className="w-full lg:w-72 glass-card p-5 lg:overflow-y-auto lg:flex-shrink-0 lg:max-h-[calc(100vh-200px)] lg:sticky lg:top-8">
+          <div className="w-full lg:w-72 bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5 lg:overflow-y-auto lg:flex-shrink-0 lg:max-h-[calc(100vh-200px)] lg:sticky lg:top-8">
             {/* Documentation Sections */}
             <div className="mb-6">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
@@ -656,7 +662,7 @@ export default function DocumentationPage() {
                     onClick={() => setActiveSection(item.id)}
                     className={`w-full text-left px-3 py-2.5 rounded-xl transition flex items-center gap-2 ${
                       activeSection === item.id
-                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25'
+                        ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25'
                         : 'text-slate-500 hover:bg-white/40 hover:text-slate-800'
                     }`}
                   >
@@ -668,7 +674,7 @@ export default function DocumentationPage() {
             </div>
 
             {/* Agents Section */}
-            <div className="border-t border-white/80 pt-5">
+            <div className="border-t border-white/60 pt-5">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -682,7 +688,7 @@ export default function DocumentationPage() {
                     onClick={() => setActiveSection(`agent-${agent.id}`)}
                     className={`w-full text-left px-3 py-2 rounded-lg transition flex items-center gap-2 ${
                       activeSection === `agent-${agent.id}`
-                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md'
+                        ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
                         : 'text-slate-500 hover:bg-white/40 hover:text-slate-800'
                     }`}
                   >
@@ -697,9 +703,9 @@ export default function DocumentationPage() {
           {/* Right Panel / Bottom Content - Content Display */}
           <div 
             ref={contentRef}
-            className="flex-1 glass-card p-6 lg:p-8 lg:overflow-y-auto scroll-mt-4"
+            className="flex-1 bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6 lg:p-8 lg:overflow-y-auto scroll-mt-4"
           >
-            <div className="flex items-center gap-4 mb-6 pb-5 border-b border-white/80">
+            <div className="flex items-center gap-4 mb-6 pb-5 border-b border-white/60">
               <span className="text-4xl lg:text-5xl">{currentContent.icon}</span>
               <h2 className="text-2xl lg:text-3xl font-bold text-slate-800">{currentContent.title}</h2>
             </div>
@@ -709,14 +715,17 @@ export default function DocumentationPage() {
       </div>
 
       {/* CTA Section */}
-      <section className="py-16 bg-white border-t border-white/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-slate-800 mb-4">Ready to Get Started?</h2>
+      <section className="relative overflow-hidden rounded-2xl mx-4 md:mx-8 my-12 p-12" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-[-30%] left-[-5%] w-[40%] h-[70%] rounded-full bg-white/20 blur-3xl" />
+        <div className="absolute bottom-[-20%] right-[-5%] w-[35%] h-[60%] rounded-full bg-purple-200/20 blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" style={{ transform: 'skewY(-2deg)' }} />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Ready to Get Started?</h2>
           <p className="text-slate-500 mb-8 max-w-2xl mx-auto">
             Browse our collection of 18 specialized AI agents or dive into our API documentation to start building.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="https://onelastai.co/agents" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition shadow-lg shadow-blue-500/25">
+            <Link href="https://onelastai.co/agents" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition shadow-lg shadow-purple-500/25">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>

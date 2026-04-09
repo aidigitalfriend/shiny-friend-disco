@@ -49,10 +49,18 @@ export default function CaseStudies() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Case Studies</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-white/20 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-purple-200/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 right-1/4 w-80 h-80 bg-indigo-200/20 rounded-full blur-3xl" />
+          <div className="absolute top-1/3 right-1/3 w-64 h-64 bg-white/15 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/3 left-1/3 w-72 h-72 bg-purple-100/20 rounded-full blur-3xl" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" style={{ transform: 'skewY(-2deg)' }} />
+        <div className="container-custom text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Case Studies</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             Discover how organizations across industries are transforming their operations with our AI agents.
           </p>
         </div>
@@ -67,8 +75,8 @@ export default function CaseStudies() {
               key={index}
               className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
                 index === 0 
-                  ? 'bg-blue-600 text-white' 
-                  : 'bg-white text-slate-500 hover:bg-blue-50 hover:text-blue-600'
+                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25' 
+                  : 'bg-white/40 text-slate-500 hover:bg-white/60 hover:text-purple-700 border border-white/60'
               }`}
             >
               {category}
@@ -79,10 +87,10 @@ export default function CaseStudies() {
         {/* Case Studies Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
           {caseStudies.map((study, index) => (
-            <div key={index} className="glass-card p-8 hover:shadow-lg transition-all duration-300">
+            <div key={index} className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg hover:shadow-xl transition-all duration-300">
               <div className="flex items-start justify-between mb-6">
                 <div className="text-4xl">{study.image}</div>
-                <span className="text-xs font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                <span className="text-xs font-medium text-purple-700 bg-purple-50 px-3 py-1 rounded-full">
                   {study.category}
                 </span>
               </div>
@@ -124,18 +132,25 @@ export default function CaseStudies() {
         </div>
 
         {/* CTA Section */}
-        <div className="neu-hero rounded-2xl p-8 text-center">
-          <h2 className="text-3xl font-bold mb-4">Ready to Write Your Success Story?</h2>
-          <p className="text-lg mb-6 opacity-90">
-            Join hundreds of organizations already transforming their operations with AI agents.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/support/book-consultation" className="px-6 py-3 bg-white text-blue-600 font-semibold rounded-lg hover:bg-transparent transition-colors">
-              Schedule a Consultation
-            </Link>
-            <Link href="/overview/pricing" className="px-6 py-3 border border-white text-white font-semibold rounded-lg hover:bg-white hover:text-blue-600 transition-colors">
-              View Pricing
-            </Link>
+        <div className="relative overflow-hidden rounded-2xl p-8 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+          <div className="absolute inset-0 overflow-hidden">
+            <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/20 rounded-full blur-2xl" />
+            <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-purple-200/20 rounded-full blur-2xl" />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" />
+          <div className="relative z-10">
+            <h2 className="text-3xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Ready to Write Your Success Story?</h2>
+            <p className="text-lg mb-6 text-slate-600">
+              Join hundreds of organizations already transforming their operations with AI agents.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link href="/support/book-consultation" className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-indigo-700 transition-colors shadow-lg shadow-purple-500/25">
+                Schedule a Consultation
+              </Link>
+              <Link href="/overview/pricing" className="px-6 py-3 bg-white/60 hover:bg-white/80 text-slate-800 font-semibold rounded-xl transition-colors border border-white/60">
+                View Pricing
+              </Link>
+            </div>
           </div>
         </div>
       </div>

@@ -240,10 +240,18 @@ export default function CareersPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Join Our Team</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-white/20 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-purple-200/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 right-1/4 w-80 h-80 bg-indigo-200/20 rounded-full blur-3xl" />
+          <div className="absolute top-1/3 right-1/3 w-64 h-64 bg-white/15 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/3 left-1/3 w-72 h-72 bg-purple-100/20 rounded-full blur-3xl" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" style={{ transform: 'skewY(-2deg)' }} />
+        <div className="container-custom text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Join Our Team</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             We're building the future of AI agents. Come help us create technology that changes the world.
           </p>
         </div>
@@ -255,10 +263,10 @@ export default function CareersPage() {
           <div className="mb-16">
             <h2 className="text-4xl font-bold text-center mb-8 text-slate-700">Why Work With Us?</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="glass-card p-8 hover:shadow-md transition-all">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg hover:shadow-md transition-all">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Users className="w-6 h-6 text-blue-600" />
+                  <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <Users className="w-6 h-6 text-purple-600" />
                   </div>
                   <h3 className="text-xl font-bold text-slate-700">Collaborative Culture</h3>
                 </div>
@@ -267,7 +275,7 @@ export default function CareersPage() {
                 </p>
               </div>
 
-              <div className="glass-card p-8 hover:shadow-md transition-all">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg hover:shadow-md transition-all">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
                     <TrendingUp className="w-6 h-6 text-green-600" />
@@ -279,7 +287,7 @@ export default function CareersPage() {
                 </p>
               </div>
 
-              <div className="glass-card p-8 hover:shadow-md transition-all">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg hover:shadow-md transition-all">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
                     <Briefcase className="w-6 h-6 text-purple-600" />
@@ -303,12 +311,12 @@ export default function CareersPage() {
             {jobListings.map((job) => (
               <div
                 key={job.id}
-                className="glass-card p-8 hover:-translate-y-1 transition-all"
+                className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg hover:-translate-y-1 transition-all"
               >
                 <div className="flex items-start justify-between gap-6 mb-6">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="text-blue-600">
+                      <div className="text-purple-700">
                         {job.icon}
                       </div>
                       <h3 className="text-2xl font-bold text-slate-700">{job.title}</h3>
@@ -316,22 +324,22 @@ export default function CareersPage() {
                     <p className="text-slate-500 font-semibold mb-3">{job.department}</p>
                     <div className="flex flex-wrap gap-4 text-sm text-slate-500 mb-4">
                       <div className="flex items-center gap-1">
-                        <MapPin className="w-4 h-4 text-blue-600" />
+                        <MapPin className="w-4 h-4 text-purple-700" />
                         {job.location}
                       </div>
                       <div className="flex items-center gap-1">
-                        <Clock className="w-4 h-4 text-blue-600" />
+                        <Clock className="w-4 h-4 text-purple-700" />
                         {job.type}
                       </div>
                       <div className="flex items-center gap-1">
-                        <Briefcase className="w-4 h-4 text-blue-600" />
+                        <Briefcase className="w-4 h-4 text-purple-700" />
                         {job.experience}
                       </div>
                     </div>
                   </div>
                   <Link
                     href={`/resources/apply-job?position=${encodeURIComponent(job.title)}&id=${job.id}`}
-                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg hover:shadow-lg transition-all transform hover:scale-105 whitespace-nowrap"
+                    className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-xl hover:shadow-lg transition-all transform hover:scale-105 whitespace-nowrap shadow-lg shadow-purple-500/25"
                   >
                     Apply Now
                   </Link>
@@ -345,7 +353,7 @@ export default function CareersPage() {
                     <ul className="space-y-2">
                       {job.requirements.map((req, idx) => (
                         <li key={idx} className="flex items-start gap-2 text-slate-600">
-                          <span className="text-blue-600 font-bold mt-0.5">▸</span>
+                          <span className="text-purple-700 font-bold mt-0.5">▸</span>
                           <span>{req}</span>
                         </li>
                       ))}
@@ -367,11 +375,11 @@ export default function CareersPage() {
                 <div className="flex gap-3">
                   <Link
                     href={`/resources/apply-job?position=${encodeURIComponent(job.title)}&id=${job.id}`}
-                    className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg hover:shadow-lg transition-all text-center"
+                    className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-xl hover:shadow-lg transition-all text-center shadow-lg shadow-purple-500/25"
                   >
                     Apply Now
                   </Link>
-                  <button className="px-6 py-3 border-2 border-white/60 text-slate-700 font-bold rounded-lg hover:border-blue-600 hover:text-blue-600 transition-all">
+                  <button className="px-6 py-3 border-2 border-white/60 text-slate-700 font-bold rounded-xl hover:border-purple-600 hover:text-purple-700 transition-all">
                     Save Job
                   </button>
                 </div>
@@ -382,15 +390,20 @@ export default function CareersPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom max-w-2xl text-center">
-          <h2 className="text-3xl font-bold mb-4">Don't see your role?</h2>
-          <p className="text-lg opacity-90 mb-8">
+      <section className="relative py-14 md:py-20 overflow-hidden" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/20 rounded-full blur-2xl" />
+          <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-purple-200/20 rounded-full blur-2xl" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" />
+        <div className="container-custom max-w-2xl text-center relative z-10">
+          <h2 className="text-3xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Don't see your role?</h2>
+          <p className="text-lg text-slate-600 mb-8">
             We're always looking for talented people. Send us your resume and let's talk!
           </p>
           <Link
             href="/support/contact-us"
-            className="inline-flex items-center px-8 py-4 bg-white text-blue-600 font-bold rounded-lg hover:shadow-lg transition-all transform hover:scale-105"
+            className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-xl hover:shadow-lg transition-all transform hover:scale-105 shadow-lg shadow-purple-500/25"
           >
             Get In Touch
           </Link>

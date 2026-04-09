@@ -205,19 +205,25 @@ export default function NewsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Latest News</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-[-40%] left-[-10%] w-[50%] h-[80%] rounded-full bg-white/20 blur-3xl" />
+        <div className="absolute bottom-[-30%] right-[-5%] w-[40%] h-[70%] rounded-full bg-purple-200/20 blur-3xl" />
+        <div className="absolute top-[20%] right-[15%] w-[30%] h-[50%] rounded-full bg-indigo-200/15 blur-3xl" />
+        <div className="absolute bottom-[10%] left-[20%] w-[25%] h-[40%] rounded-full bg-violet-200/15 blur-3xl" />
+        <div className="absolute top-[50%] left-[50%] w-[35%] h-[45%] rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" style={{ transform: 'skewY(-2deg)' }} />
+        <div className="container-custom text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Latest News</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             Stay updated with the latest news, product announcements, and industry insights about AI and One Last AI.
           </p>
         </div>
       </section>
 
       {/* Agent Updates Hero Section */}
-      <section className="py-12 bg-white border-b border-white/80">
+      <section className="py-12 border-b border-white/60">
         <div className="container-custom text-center max-w-3xl">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-2xl mb-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-100 to-indigo-100 rounded-2xl mb-4">
             <span className="text-4xl">🤖</span>
           </div>
           <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">Discover Our AI Agents</h2>
@@ -225,15 +231,15 @@ export default function NewsPage() {
             One Last AI offers a diverse collection of AI agents designed to help you with virtually anything. From scientific experts to lifestyle coaches, our agents are ready to assist you. Explore our current agents and stay tuned for exciting new additions coming soon!
           </p>
           <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto text-center">
-            <div className="neu-info p-4">
-              <p className="text-3xl font-bold text-blue-600">{agentSlugs.length}</p>
+            <div className="bg-white/40 backdrop-blur-sm rounded-xl p-4 border border-white/50">
+              <p className="text-3xl font-bold text-purple-700">{agentSlugs.length}</p>
               <p className="text-sm text-slate-500">Available Agents</p>
             </div>
-            <div className="neu-info p-4">
+            <div className="bg-white/40 backdrop-blur-sm rounded-xl p-4 border border-white/50">
               <p className="text-3xl font-bold text-purple-600">{comingSoonAgents.length}</p>
               <p className="text-sm text-slate-500">Coming Soon</p>
             </div>
-            <div className="neu-info p-4">
+            <div className="bg-white/40 backdrop-blur-sm rounded-xl p-4 border border-white/50">
               <p className="text-3xl font-bold text-amber-600">{agentSlugs.length + comingSoonAgents.length}</p>
               <p className="text-sm text-slate-500">Total Agents</p>
             </div>
@@ -242,7 +248,7 @@ export default function NewsPage() {
       </section>
 
       {/* Category Filter */}
-      <section className="py-8 bg-white border-b border-white/80">
+      <section className="py-8 border-b border-white/60">
         <div className="container-custom">
           <div className="flex flex-wrap gap-3 justify-center">
             {categories.map((cat) => {
@@ -253,8 +259,8 @@ export default function NewsPage() {
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-5 py-2.5 rounded-xl font-semibold transition-all flex items-center gap-2 ${
                     selectedCategory === cat.id
-                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25'
-                      : 'bg-white/40 text-slate-600 hover:bg-slate-200 border border-white/80'
+                      ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25'
+                      : 'bg-white/40 text-slate-600 hover:bg-slate-200 border border-white/60'
                   }`}
                 >
                   {cat.label}
@@ -277,9 +283,9 @@ export default function NewsPage() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {featuredArticles.map((article) => (
-                <div key={article.id} className="group glass-card hover:-translate-y-1 overflow-hidden transition-all">
+                <div key={article.id} className="group bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg hover:-translate-y-1 overflow-hidden transition-all">
                   {/* Image Area */}
-                  <div className="h-40 bg-gradient-to-br from-blue-100 via-indigo-100 to-purple-100 flex items-center justify-center text-5xl group-hover:scale-110 transition-transform">
+                  <div className="h-40 bg-gradient-to-br from-purple-100 via-indigo-100 to-violet-100 flex items-center justify-center text-5xl group-hover:scale-110 transition-transform">
                     {article.image}
                   </div>
 
@@ -288,12 +294,12 @@ export default function NewsPage() {
                     <div className="flex items-center gap-2 text-sm text-slate-400 mb-3">
                       <Calendar className="w-4 h-4" />
                       <span>{article.date}</span>
-                      <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded-full">
+                      <span className="text-xs bg-purple-50 text-purple-700 px-2 py-1 rounded-full">
                         {article.readTime}
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition line-clamp-2">
+                    <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-purple-700 transition line-clamp-2">
                       {article.title}
                     </h3>
                     <p className="text-slate-500 text-sm mb-4 line-clamp-3">
@@ -301,7 +307,7 @@ export default function NewsPage() {
                     </p>
 
                     <button
-                      className="flex items-center text-blue-600 font-medium group-hover:translate-x-1 transition-transform"
+                      className="flex items-center text-purple-700 font-medium group-hover:translate-x-1 transition-transform"
                       onClick={() => { setSelectedArticle(article); setShowArticleModal(true); }}
                       aria-label={`Read more about ${article.title}`}
                     >
@@ -317,7 +323,7 @@ export default function NewsPage() {
       )}
 
       {/* All Articles */}
-      <section className="py-12 bg-white border-t border-white/80">
+      <section className="py-12 border-t border-white/60">
         <div className="container-custom">
           <div className="flex items-center gap-3 mb-8">
             <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white">
@@ -331,10 +337,10 @@ export default function NewsPage() {
           {regularArticles.length > 0 ? (
             <div className="space-y-4">
               {regularArticles.map((article) => (
-                <div key={article.id} className="group bg-gradient-to-r from-slate-50 to-white border border-white/80 hover:border-blue-300 rounded-2xl p-6 transition-all hover:shadow-lg">
+                <div key={article.id} className="group bg-white/40 backdrop-blur-lg border border-white/60 hover:border-purple-300 rounded-2xl p-6 transition-all hover:shadow-lg">
                   <div className="flex gap-6 items-start">
                     {/* Icon */}
-                    <div className="text-4xl flex-shrink-0 bg-gradient-to-br from-blue-100 to-indigo-100 w-16 h-16 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <div className="text-4xl flex-shrink-0 bg-gradient-to-br from-purple-100 to-indigo-100 w-16 h-16 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
                       {article.image}
                     </div>
 
@@ -343,12 +349,12 @@ export default function NewsPage() {
                       <div className="flex items-center gap-2 text-sm text-slate-400 mb-2">
                         <Calendar className="w-4 h-4" />
                         <span>{article.date}</span>
-                        <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded-full">
+                        <span className="text-xs bg-purple-50 text-purple-700 px-2 py-1 rounded-full">
                           {article.readTime}
                         </span>
                       </div>
 
-                      <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition line-clamp-2">
+                      <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-purple-700 transition line-clamp-2">
                         {article.title}
                       </h3>
                       <p className="text-slate-500 text-sm mb-3 line-clamp-2">
@@ -356,7 +362,7 @@ export default function NewsPage() {
                       </p>
 
                       <button
-                        className="flex items-center text-blue-600 font-medium group-hover:translate-x-1 transition-transform"
+                        className="flex items-center text-purple-700 font-medium group-hover:translate-x-1 transition-transform"
                         onClick={() => { setSelectedArticle(article); setShowArticleModal(true); }}
                         aria-label={`Read article ${article.title}`}
                       >
@@ -387,12 +393,12 @@ export default function NewsPage() {
             {/* Header */}
             <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-white/80 bg-white/95 backdrop-blur">
               <div className="flex items-center gap-3">
-                <div className="text-3xl bg-gradient-to-br from-blue-100 to-indigo-100 w-12 h-12 rounded-xl flex items-center justify-center">{selectedArticle.image}</div>
+                <div className="text-3xl bg-gradient-to-br from-purple-100 to-indigo-100 w-12 h-12 rounded-xl flex items-center justify-center">{selectedArticle.image}</div>
                 <div>
                   <h2 className="text-xl font-bold text-slate-800">{selectedArticle.title}</h2>
                   <p className="text-slate-400 text-sm flex items-center gap-2">
                     <Calendar className="w-4 h-4" /> {selectedArticle.date}
-                    <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded-full ml-2">{selectedArticle.readTime}</span>
+                    <span className="text-xs bg-purple-50 text-purple-700 px-2 py-1 rounded-full ml-2">{selectedArticle.readTime}</span>
                   </p>
                 </div>
               </div>
@@ -417,7 +423,7 @@ export default function NewsPage() {
       )}
 
       {/* Available Agents Section */}
-      <section className="py-12 border-t border-white/80">
+      <section className="py-12 border-t border-white/60">
         <div className="container-custom">
           <div className="flex items-center gap-3 mb-8">
             <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center text-white">
@@ -427,12 +433,12 @@ export default function NewsPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {availableAgents.map((agent) => (
-              <div key={agent.id} className="group glass-card hover:-translate-y-1 p-6 transition-all">
-                <div className="text-5xl mb-4 bg-gradient-to-br from-blue-100 to-indigo-100 w-16 h-16 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">{agent.emoji}</div>
-                <h3 className="text-xl font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition">{agent.name}</h3>
+              <div key={agent.id} className="group bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg hover:-translate-y-1 p-6 transition-all">
+                <div className="text-5xl mb-4 bg-gradient-to-br from-purple-100 to-indigo-100 w-16 h-16 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">{agent.emoji}</div>
+                <h3 className="text-xl font-bold text-slate-800 mb-2 group-hover:text-purple-700 transition">{agent.name}</h3>
                 <p className="text-slate-500 text-sm mb-6">{agent.description}</p>
                 <div className="flex gap-2">
-                  <Link href={agent.path} className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2 rounded-xl font-semibold text-center transition flex items-center justify-center gap-2 text-sm shadow-lg shadow-blue-500/25">
+                  <Link href={agent.path} className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-4 py-2 rounded-xl font-semibold text-center transition flex items-center justify-center gap-2 text-sm shadow-lg shadow-purple-500/25">
                     <MessageSquare className="w-4 h-4" />
                     Launch Agent
                   </Link>
@@ -450,7 +456,7 @@ export default function NewsPage() {
       </section>
 
       {/* Coming Soon Agents Section */}
-      <section className="py-12 bg-white border-t border-white/80">
+      <section className="py-12 border-t border-white/60">
         <div className="container-custom">
           <div className="flex items-center gap-3 mb-8">
             <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-white">
@@ -460,7 +466,7 @@ export default function NewsPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {comingSoonAgents.map((agent) => (
-              <div key={agent.id} className="group bg-gradient-to-br from-slate-50 to-white border border-white/80 hover:border-purple-300 rounded-2xl p-6 transition-all hover:shadow-lg opacity-80 hover:opacity-100">
+              <div key={agent.id} className="group bg-white/30 backdrop-blur-lg border border-white/60 hover:border-purple-300 rounded-2xl p-6 transition-all hover:shadow-lg opacity-80 hover:opacity-100">
                 <div className="text-5xl mb-4 bg-gradient-to-br from-purple-100 to-pink-100 w-16 h-16 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">{agent.emoji}</div>
                 <h3 className="text-xl font-bold text-slate-800 mb-2 group-hover:text-purple-600 transition">{agent.name}</h3>
                 <p className="text-slate-500 text-sm mb-6">{agent.description}</p>
@@ -492,7 +498,7 @@ export default function NewsPage() {
             {/* Header */}
             <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-white/80 bg-white/95 backdrop-blur">
               <div className="flex items-center gap-3">
-                <div className="text-4xl bg-gradient-to-br from-blue-100 to-indigo-100 w-14 h-14 rounded-xl flex items-center justify-center">{selectedAgent.emoji}</div>
+                <div className="text-4xl bg-gradient-to-br from-purple-100 to-indigo-100 w-14 h-14 rounded-xl flex items-center justify-center">{selectedAgent.emoji}</div>
                 <div>
                   <h2 className="text-xl font-bold text-slate-800">{selectedAgent.name}</h2>
                   <p className="text-slate-400 text-sm">{selectedAgent.description}</p>
@@ -511,7 +517,7 @@ export default function NewsPage() {
                   <h3 className="text-lg font-semibold text-slate-800 mb-2">Specialties</h3>
                   <div className="flex flex-wrap gap-2">
                     {selectedAgent.specialties.map((s: string, idx: number) => (
-                      <span key={idx} className="text-xs bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-full text-blue-700">
+                      <span key={idx} className="text-xs bg-purple-50 border border-purple-200 px-3 py-1.5 rounded-full text-purple-700">
                         {s}
                       </span>
                     ))}
@@ -558,7 +564,7 @@ export default function NewsPage() {
                       <li>Choose a subscription to unlock full features. You can manage or cancel anytime.</li>
                     </ol>
                     <div className="mt-3 flex gap-3">
-                      <Link href="/overview/pricing" className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-sm font-semibold shadow-lg shadow-blue-500/25">View Plans</Link>
+                      <Link href="/overview/pricing" className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-sm font-semibold shadow-lg shadow-purple-500/25">View Plans</Link>
                       <Link href={selectedAgent.path} className="px-4 py-2 bg-white/40 hover:bg-slate-200 border border-white/80 rounded-xl text-sm text-slate-600">Launch Agent</Link>
                     </div>
                     <p className="text-amber-600 text-sm mt-3 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">💡 Pro tip: Our lowest subscription is just $1 — test an agent before committing to a larger plan.</p>
@@ -582,26 +588,29 @@ export default function NewsPage() {
       )}
 
       {/* Newsletter Section */}
-      <section className="py-12 neu-hero">
-        <div className="container-custom max-w-2xl mx-auto text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 neu-hero-icon mb-4">
+      <section className="relative overflow-hidden rounded-2xl mx-4 md:mx-8 my-12 p-8" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-[-30%] left-[-5%] w-[40%] h-[70%] rounded-full bg-white/20 blur-3xl" />
+        <div className="absolute bottom-[-20%] right-[-5%] w-[35%] h-[60%] rounded-full bg-purple-200/20 blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" style={{ transform: 'skewY(-2deg)' }} />
+        <div className="container-custom max-w-2xl mx-auto text-center relative z-10">
+          <div className="inline-flex items-center justify-center w-14 h-14 bg-white/40 backdrop-blur-sm rounded-2xl border border-white/60 mb-4">
             <span className="text-2xl">📧</span>
           </div>
-          <h2 className="text-3xl font-bold mb-4 text-white">Stay Updated</h2>
-          <p className="text-white/90 mb-6">
+          <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Stay Updated</h2>
+          <p className="text-slate-600 mb-6">
             Subscribe to our newsletter to get the latest news, product updates, and industry insights delivered directly to your inbox.
           </p>
           <div className="flex gap-3">
             <input
               type="email"
               placeholder="Enter your email"
-              className="flex-1 px-4 py-3 bg-white border border-white/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-400 text-slate-800 placeholder-gray-500"
+              className="flex-1 px-4 py-3 bg-white/60 border border-white/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400 text-slate-800 placeholder-gray-500"
             />
-            <button className="px-6 py-3 bg-white hover:bg-gray-100 text-blue-600 rounded-xl font-semibold transition shadow-lg">
+            <button className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition shadow-lg shadow-purple-500/25">
               Subscribe
             </button>
           </div>
-          <p className="text-white/70 text-sm mt-3">No spam, just quality news and updates.</p>
+          <p className="text-slate-500 text-sm mt-3">No spam, just quality news and updates.</p>
         </div>
       </section>
 
@@ -615,31 +624,31 @@ export default function NewsPage() {
             <h2 className="text-2xl md:text-3xl font-bold text-slate-800">Explore More</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Link href="/resources/blog" className="group bg-white border border-white/80 hover:border-blue-300 p-6 rounded-2xl transition shadow-lg hover:shadow-xl">
-              <div className="text-3xl mb-3 bg-gradient-to-br from-blue-100 to-indigo-100 w-12 h-12 rounded-xl flex items-center justify-center">📖</div>
-              <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition">Read Blog Articles</h3>
+            <Link href="/resources/blog" className="group bg-white/40 backdrop-blur-lg border border-white/60 hover:border-purple-300 p-6 rounded-2xl transition shadow-lg hover:shadow-xl">
+              <div className="text-3xl mb-3 bg-gradient-to-br from-purple-100 to-indigo-100 w-12 h-12 rounded-xl flex items-center justify-center">📖</div>
+              <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-purple-700 transition">Read Blog Articles</h3>
               <p className="text-slate-500 text-sm mb-4">Explore in-depth articles on AI, agents, and technology trends.</p>
-              <div className="flex items-center text-blue-600 font-medium group-hover:translate-x-1 transition-transform">
+              <div className="flex items-center text-purple-700 font-medium group-hover:translate-x-1 transition-transform">
                 Read Blog
                 <ArrowRight className="w-4 h-4 ml-2" />
               </div>
             </Link>
 
-            <Link href="/community" className="group bg-white border border-white/80 hover:border-blue-300 p-6 rounded-2xl transition shadow-lg hover:shadow-xl">
+            <Link href="/community" className="group bg-white/40 backdrop-blur-lg border border-white/60 hover:border-purple-300 p-6 rounded-2xl transition shadow-lg hover:shadow-xl">
               <div className="text-3xl mb-3 bg-gradient-to-br from-purple-100 to-pink-100 w-12 h-12 rounded-xl flex items-center justify-center">👥</div>
-              <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition">Join Community</h3>
+              <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-purple-700 transition">Join Community</h3>
               <p className="text-slate-500 text-sm mb-4">Connect with other users and share insights with the community.</p>
-              <div className="flex items-center text-blue-600 font-medium group-hover:translate-x-1 transition-transform">
+              <div className="flex items-center text-purple-700 font-medium group-hover:translate-x-1 transition-transform">
                 Go to Community
                 <ArrowRight className="w-4 h-4 ml-2" />
               </div>
             </Link>
 
-            <Link href="/resources/documentation" className="group bg-white border border-white/80 hover:border-blue-300 p-6 rounded-2xl transition shadow-lg hover:shadow-xl">
+            <Link href="/resources/documentation" className="group bg-white/40 backdrop-blur-lg border border-white/60 hover:border-purple-300 p-6 rounded-2xl transition shadow-lg hover:shadow-xl">
               <div className="text-3xl mb-3 bg-gradient-to-br from-green-100 to-emerald-100 w-12 h-12 rounded-xl flex items-center justify-center">📚</div>
-              <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition">View Documentation</h3>
+              <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-purple-700 transition">View Documentation</h3>
               <p className="text-slate-500 text-sm mb-4">Check out our comprehensive documentation and guides.</p>
-              <div className="flex items-center text-blue-600 font-medium group-hover:translate-x-1 transition-transform">
+              <div className="flex items-center text-purple-700 font-medium group-hover:translate-x-1 transition-transform">
                 Read Docs
                 <ArrowRight className="w-4 h-4 ml-2" />
               </div>

@@ -39,7 +39,7 @@ const BlogPostViewer: React.FC<BlogPostViewerProps> = ({ post, onNavigate }) => 
       <div className="container mx-auto px-6">
         <div className="max-w-3xl mx-auto">
           <div className="mb-8 flex items-center justify-between">
-             <button onClick={() => onNavigate(getBackDestination())} title="Return to the blog page" className="text-cyan-400 hover:text-cyan-300 font-semibold transition-colors">
+             <button onClick={() => onNavigate(getBackDestination())} title="Return to the blog page" className="text-purple-700 hover:text-purple-800 font-semibold transition-colors">
                 &larr; Back to Blog
              </button>
              
@@ -51,11 +51,10 @@ const BlogPostViewer: React.FC<BlogPostViewerProps> = ({ post, onNavigate }) => 
           </div>
           
           <article>
-            <div className="text-sm text-gray-400 mb-2 flex items-center gap-2">
+            <div className="text-sm text-slate-500 mb-2 flex items-center gap-2">
                 {post.year && (
-                  <span className="font-bold text-slate-900 px-3 py-1 rounded-lg text-sm shadow-md" style={{ 
-                    background: 'linear-gradient(135deg, var(--ca-teal), var(--ca-amber))',
-                    border: '1px solid rgba(255, 255, 255, 0.2)'
+                  <span className="font-bold text-slate-900 px-3 py-1 rounded-lg text-sm shadow-md bg-gradient-to-r from-purple-100 to-indigo-100" style={{ 
+                    border: '1px solid rgba(255, 255, 255, 0.6)'
                   }}>
                     {post.year}
                   </span>
@@ -83,8 +82,7 @@ const BlogPostViewer: React.FC<BlogPostViewerProps> = ({ post, onNavigate }) => 
                 {post.tags.map((tag: string) => (
                   <span
                     key={tag}
-                    className="ca-text-secondary px-3 py-1 rounded-full text-sm"
-                    style={{ background: 'var(--ca-glass-bg)' }}
+                    className="text-slate-500 px-3 py-1 rounded-full text-sm bg-white/40"
                   >
                     {tag}
                   </span>
@@ -93,16 +91,16 @@ const BlogPostViewer: React.FC<BlogPostViewerProps> = ({ post, onNavigate }) => 
             )}
 
             <div 
-              className="prose prose-invert prose-lg max-w-none text-gray-300 leading-relaxed"
+              className="prose prose-lg max-w-none text-slate-700 leading-relaxed"
               dangerouslySetInnerHTML={{ __html: post.content || post.excerpt }} 
             />
             
             {post.references && post.references.length > 0 && (
-              <footer className="mt-12 pt-8 border-t border-gray-800">
-                <h3 className="text-lg font-semibold ca-text-primary mb-4">References</h3>
+              <footer className="mt-12 pt-8 border-t border-slate-200">
+                <h3 className="text-lg font-semibold text-slate-800 mb-4">References</h3>
                 <ul className="space-y-2">
                   {post.references.map((ref: string, index: number) => (
-                    <li key={index} className="text-sm ca-text-secondary">
+                    <li key={index} className="text-sm text-slate-500">
                       {index + 1}. {ref}
                     </li>
                   ))}
@@ -111,34 +109,34 @@ const BlogPostViewer: React.FC<BlogPostViewerProps> = ({ post, onNavigate }) => 
             )}
           </article>
           
-          <div className="mt-12 pt-8 border-t border-gray-800 flex justify-between">
-             <button onClick={() => onNavigate(getBackDestination())} title="Return to the blog page" className="text-cyan-400 hover:text-cyan-300 transition-colors">
+          <div className="mt-12 pt-8 border-t border-slate-200 flex justify-between">
+             <button onClick={() => onNavigate(getBackDestination())} title="Return to the blog page" className="text-purple-700 hover:text-purple-800 transition-colors">
                 &larr; Back to AI History
              </button>
-             <button onClick={() => onNavigate('home')} title="Return to the homepage" className="text-gray-400 hover:text-cyan-400 transition-colors">
+             <button onClick={() => onNavigate('home')} title="Return to the homepage" className="text-slate-500 hover:text-purple-700 transition-colors">
                 &larr; Back to Home
              </button>
           </div>
         </div>
       </div>
        <style>{`
-            .prose-invert h1, .prose-invert h2, .prose-invert h3, .prose-invert h4, .prose-invert h5, .prose-invert h6, .prose-invert strong { color: #fff; }
-            .prose-invert a { color: #67e8f9; }
-            .prose-invert a:hover { color: #22d3ee; }
-            .prose-invert blockquote { border-left-color: #0891b2; color: #9ca3af; }
-            .prose-invert .grid { display: grid; }
-            .prose-invert .grid.md\\:grid-cols-2 { grid-template-columns: 1fr; }
+            .prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6, .prose strong { color: #1e293b; }
+            .prose a { color: #7c3aed; }
+            .prose a:hover { color: #6d28d9; }
+            .prose blockquote { border-left-color: #7c3aed; color: #64748b; }
+            .prose .grid { display: grid; }
+            .prose .grid.md\\:grid-cols-2 { grid-template-columns: 1fr; }
             @media (min-width: 768px) {
-              .prose-invert .grid.md\\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+              .prose .grid.md\\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
             }
-            .prose-invert .gap-6 { gap: 1.5rem; }
-            .prose-invert .mb-6 { margin-bottom: 1.5rem; }
-            .prose-invert .p-6 { padding: 1.5rem; }
-            .prose-invert .rounded-lg { border-radius: 0.5rem; }
-            .prose-invert .space-y-2 > * + * { margin-top: 0.5rem; }
-            .prose-invert .text-sm { font-size: 0.875rem; }
-            .prose-invert .font-semibold { font-weight: 600; }
-            .prose-invert grid { display: grid; }
+            .prose .gap-6 { gap: 1.5rem; }
+            .prose .mb-6 { margin-bottom: 1.5rem; }
+            .prose .p-6 { padding: 1.5rem; }
+            .prose .rounded-lg { border-radius: 0.5rem; }
+            .prose .space-y-2 > * + * { margin-top: 0.5rem; }
+            .prose .text-sm { font-size: 0.875rem; }
+            .prose .font-semibold { font-weight: 600; }
+            .prose grid { display: grid; }
        `}</style>
     </div>
   );

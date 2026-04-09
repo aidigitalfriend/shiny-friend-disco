@@ -257,7 +257,7 @@ function ApplyJobPageContent() {
   if (submitted) {
     return (
       <div className="min-h-screen flex items-center justify-center py-16 px-4">
-        <div className="glass-card p-12 text-center max-w-md">
+        <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-12 text-center max-w-md">
           <div className="mb-6 flex justify-center">
             <CheckCircle className="w-16 h-16 text-green-600" />
           </div>
@@ -270,7 +270,7 @@ function ApplyJobPageContent() {
           </p>
           <Link
             href="/resources/careers"
-            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg hover:shadow-lg transition-all"
+            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg hover:shadow-lg transition-all shadow-lg shadow-purple-500/25"
           >
             Back to Careers
           </Link>
@@ -297,10 +297,16 @@ function ApplyJobPageContent() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Apply for {position}</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">Complete the form below to submit your application</p>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-[-40%] left-[-10%] w-[50%] h-[80%] rounded-full bg-white/20 blur-3xl" />
+        <div className="absolute bottom-[-30%] right-[-5%] w-[40%] h-[70%] rounded-full bg-purple-200/20 blur-3xl" />
+        <div className="absolute top-[20%] right-[15%] w-[30%] h-[50%] rounded-full bg-indigo-200/15 blur-3xl" />
+        <div className="absolute bottom-[10%] left-[20%] w-[25%] h-[40%] rounded-full bg-violet-200/15 blur-3xl" />
+        <div className="absolute top-[50%] left-[50%] w-[35%] h-[45%] rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" style={{ transform: 'skewY(-2deg)' }} />
+        <div className="container-custom text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Apply for {position}</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">Complete the form below to submit your application</p>
         </div>
       </section>
 
@@ -308,7 +314,7 @@ function ApplyJobPageContent() {
       <div className="max-w-3xl mx-auto px-4">
         {/* Back Link */}
         <div className="mb-8">
-          <Link href="/resources/careers" className="text-blue-600 hover:text-blue-700 font-semibold inline-flex items-center gap-2">
+          <Link href="/resources/careers" className="text-purple-700 hover:text-purple-800 font-semibold inline-flex items-center gap-2">
             <ChevronLeft className="w-4 h-4" />
             Back to Careers
           </Link>
@@ -322,14 +328,14 @@ function ApplyJobPageContent() {
           </div>
           <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300"
+              className="h-full bg-gradient-to-r from-purple-600 to-indigo-600 transition-all duration-300"
               style={{ width: `${(currentStep / totalSteps) * 100}%` }}
             ></div>
           </div>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="glass-card p-8 mb-8">
+        <form onSubmit={handleSubmit} className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8 mb-8">
           {/* Error Message */}
           {error && (
             <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-600 rounded flex items-start gap-3">
@@ -353,7 +359,7 @@ function ApplyJobPageContent() {
                   name="fullName"
                   value={formData.fullName}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                  className="w-full px-4 py-3 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                   placeholder="Enter your full name"
                 />
               </div>
@@ -366,7 +372,7 @@ function ApplyJobPageContent() {
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                    className="w-full px-4 py-3 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                     placeholder="your@email.com"
                   />
                 </div>
@@ -378,7 +384,7 @@ function ApplyJobPageContent() {
                     name="contactNumber"
                     value={formData.contactNumber}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                    className="w-full px-4 py-3 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                     placeholder="+1 (555) 123-4567"
                   />
                 </div>
@@ -391,7 +397,7 @@ function ApplyJobPageContent() {
                   name="address"
                   value={formData.address}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                  className="w-full px-4 py-3 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                   placeholder="Your street address"
                 />
               </div>
@@ -404,7 +410,7 @@ function ApplyJobPageContent() {
                   min="18"
                   value={formData.age}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                  className="w-full px-4 py-3 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                   placeholder="18"
                 />
               </div>
@@ -423,7 +429,7 @@ function ApplyJobPageContent() {
                   name="currentPosition"
                   value={formData.currentPosition}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                  className="w-full px-4 py-3 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                   placeholder="e.g., Senior Software Engineer"
                 />
               </div>
@@ -434,7 +440,7 @@ function ApplyJobPageContent() {
                   name="yearsExperience"
                   value={formData.yearsExperience}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                  className="w-full px-4 py-3 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                 >
                   <option value="">Select experience level</option>
                   <option value="0-1">0-1 years</option>
@@ -455,7 +461,7 @@ function ApplyJobPageContent() {
                       onClick={() => handleExpertiseToggle(skill)}
                       className={`px-4 py-2 rounded-lg font-semibold transition-all ${
                         formData.expertise.includes(skill)
-                          ? 'bg-blue-600 text-white'
+                          ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25'
                           : 'bg-white/40 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
@@ -473,7 +479,7 @@ function ApplyJobPageContent() {
               <h2 className="text-2xl font-bold text-slate-700 mb-6">Work History</h2>
               
               {formData.workHistory.map((history, index) => (
-                <div key={index} className="border-2 border-white/80 rounded-lg p-6 bg-transparent">
+                <div key={index} className="border-2 border-white/60 rounded-lg p-6 bg-white/30 backdrop-blur-sm">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-semibold text-slate-700">Position {index + 1}</h3>
                     {formData.workHistory.length > 1 && (
@@ -494,7 +500,7 @@ function ApplyJobPageContent() {
                         type="text"
                         value={history.company}
                         onChange={(e) => handleWorkHistoryChange(index, 'company', e.target.value)}
-                        className="w-full px-4 py-2 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                        className="w-full px-4 py-2 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                         placeholder="Company name"
                       />
                     </div>
@@ -505,7 +511,7 @@ function ApplyJobPageContent() {
                         type="text"
                         value={history.position}
                         onChange={(e) => handleWorkHistoryChange(index, 'position', e.target.value)}
-                        className="w-full px-4 py-2 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                        className="w-full px-4 py-2 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                         placeholder="Job title"
                       />
                     </div>
@@ -516,7 +522,7 @@ function ApplyJobPageContent() {
                         type="text"
                         value={history.duration}
                         onChange={(e) => handleWorkHistoryChange(index, 'duration', e.target.value)}
-                        className="w-full px-4 py-2 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                        className="w-full px-4 py-2 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                         placeholder="e.g., Jan 2020 - Dec 2023"
                       />
                     </div>
@@ -526,7 +532,7 @@ function ApplyJobPageContent() {
                       <textarea
                         value={history.description}
                         onChange={(e) => handleWorkHistoryChange(index, 'description', e.target.value)}
-                        className="w-full px-4 py-2 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                        className="w-full px-4 py-2 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                         placeholder="Briefly describe your responsibilities and achievements"
                         rows={3}
                       />
@@ -538,7 +544,7 @@ function ApplyJobPageContent() {
               <button
                 type="button"
                 onClick={addWorkHistory}
-                className="px-4 py-2 border-2 border-blue-600 text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition-all"
+                className="px-4 py-2 border-2 border-purple-600 text-purple-700 font-semibold rounded-lg hover:bg-purple-50 transition-all"
               >
                 + Add Another Position
               </button>
@@ -552,7 +558,7 @@ function ApplyJobPageContent() {
               
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-2">Resume/CV *</label>
-                <label className="flex items-center justify-center w-full px-6 py-4 border-2 border-dashed border-white/60 rounded-lg cursor-pointer hover:border-blue-600 hover:bg-blue-50 transition-all">
+                <label className="flex items-center justify-center w-full px-6 py-4 border-2 border-dashed border-white/60 rounded-lg cursor-pointer hover:border-purple-600 hover:bg-purple-50 transition-all">
                   <div className="flex items-center gap-2">
                     <Upload className="w-5 h-5 text-slate-500" />
                     <div>
@@ -574,7 +580,7 @@ function ApplyJobPageContent() {
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-2">Cover Letter (Optional)</label>
-                <label className="flex items-center justify-center w-full px-6 py-4 border-2 border-dashed border-white/60 rounded-lg cursor-pointer hover:border-blue-600 hover:bg-blue-50 transition-all">
+                <label className="flex items-center justify-center w-full px-6 py-4 border-2 border-dashed border-white/60 rounded-lg cursor-pointer hover:border-purple-600 hover:bg-purple-50 transition-all">
                   <div className="flex items-center gap-2">
                     <Upload className="w-5 h-5 text-slate-500" />
                     <div>
@@ -601,7 +607,7 @@ function ApplyJobPageContent() {
                   name="portfolioUrl"
                   value={formData.portfolioUrl}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                  className="w-full px-4 py-3 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                   placeholder="https://yourportfolio.com"
                 />
               </div>
@@ -619,7 +625,7 @@ function ApplyJobPageContent() {
                   name="additionalInfo"
                   value={formData.additionalInfo}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                  className="w-full px-4 py-3 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                   placeholder="Share any additional information about your skills, projects, or achievements..."
                   rows={4}
                 />
@@ -631,13 +637,13 @@ function ApplyJobPageContent() {
                   name="expectations"
                   value={formData.expectations}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border-2 border-white/80 rounded-lg focus:outline-none focus:border-blue-600 transition-colors"
+                  className="w-full px-4 py-3 border-2 border-white/60 rounded-lg focus:outline-none focus:border-purple-600 transition-colors"
                   placeholder="Salary range and any other expectations..."
                   rows={3}
                 />
               </div>
 
-              <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600">
+              <div className="bg-white/30 backdrop-blur-sm p-4 rounded-lg border-l-4 border-purple-600">
                 <p className="text-sm text-slate-600">
                   <span className="font-semibold">Ready to submit?</span> Click the "Submit Application" button below to send your application to our HR team.
                 </p>
@@ -650,12 +656,12 @@ function ApplyJobPageContent() {
           )}
 
           {/* Navigation Buttons */}
-          <div className="flex items-center justify-between gap-4 mt-8 pt-8 border-t border-white/80">
+          <div className="flex items-center justify-between gap-4 mt-8 pt-8 border-t border-white/60">
             <button
               type="button"
               onClick={handlePrev}
               disabled={currentStep === 1}
-              className="flex items-center gap-2 px-6 py-3 border-2 border-white/60 text-slate-700 font-bold rounded-lg hover:border-blue-600 hover:text-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-6 py-3 border-2 border-white/60 text-slate-700 font-bold rounded-lg hover:border-purple-600 hover:text-purple-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
@@ -665,7 +671,7 @@ function ApplyJobPageContent() {
               <button
                 type="button"
                 onClick={handleNext}
-                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg hover:shadow-lg transition-all"
+                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg hover:shadow-lg transition-all shadow-lg shadow-purple-500/25"
               >
                 Next
                 <ChevronRight className="w-4 h-4" />

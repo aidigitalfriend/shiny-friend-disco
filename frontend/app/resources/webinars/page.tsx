@@ -75,24 +75,32 @@ export default function WebinarsPage() {
 
   return (
     <div className="min-h-screen">
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Webinars & Workshops</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-white/20 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-purple-200/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 right-1/4 w-80 h-80 bg-indigo-200/20 rounded-full blur-3xl" />
+          <div className="absolute top-1/3 right-1/3 w-64 h-64 bg-white/15 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/3 left-1/3 w-72 h-72 bg-purple-100/20 rounded-full blur-3xl" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" style={{ transform: 'skewY(-2deg)' }} />
+        <div className="container-custom text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Webinars & Workshops</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             Live training sessions, hands-on workshops, and recorded deep dives into every feature on One Last AI
           </p>
           <div className="flex justify-center gap-6 mt-6">
             <div className="text-center">
-              <div className="text-2xl font-bold">{upcomingWebinars.length}</div>
-              <div className="text-sm opacity-80">Upcoming</div>
+              <div className="text-2xl font-bold text-slate-800">{upcomingWebinars.length}</div>
+              <div className="text-sm text-slate-500">Upcoming</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold">{recordedWebinars.length}</div>
-              <div className="text-sm opacity-80">Recorded</div>
+              <div className="text-2xl font-bold text-slate-800">{recordedWebinars.length}</div>
+              <div className="text-sm text-slate-500">Recorded</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold">Free</div>
-              <div className="text-sm opacity-80">Always</div>
+              <div className="text-2xl font-bold text-slate-800">Free</div>
+              <div className="text-sm text-slate-500">Always</div>
             </div>
           </div>
         </div>
@@ -107,7 +115,7 @@ export default function WebinarsPage() {
             {upcomingWebinars.map((webinar, idx) => (
               <div
                 key={idx}
-                className="p-6 border border-white/80 rounded-2xl hover:shadow-lg transition-all bg-white"
+                className="p-6 border border-white/60 rounded-2xl hover:shadow-lg transition-all bg-white/40 backdrop-blur-lg"
               >
                 <div className="flex items-start justify-between mb-3">
                   <h3 className="text-lg font-bold text-slate-700 flex-1 leading-tight">{webinar.title}</h3>
@@ -118,7 +126,7 @@ export default function WebinarsPage() {
                 <p className="text-slate-500 text-sm mb-4 leading-relaxed">{webinar.description}</p>
                 <div className="flex flex-wrap gap-2 mb-4">
                   {webinar.topics.map((topic, i) => (
-                    <span key={i} className="text-xs px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100">{topic}</span>
+                    <span key={i} className="text-xs px-2.5 py-1 bg-purple-50 text-purple-700 rounded-full border border-purple-100">{topic}</span>
                   ))}
                 </div>
                 <div className="flex items-center gap-4 text-sm text-slate-400 mb-4">
@@ -128,7 +136,7 @@ export default function WebinarsPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-xs px-2.5 py-1 bg-white/40 text-slate-500 rounded-full">{webinar.level}</span>
-                  <Link href="/webinars/register-now" className="text-blue-600 font-semibold hover:text-blue-700 text-sm">
+                  <Link href="/webinars/register-now" className="text-purple-700 font-semibold hover:text-purple-800 text-sm">
                     Register Now →
                   </Link>
                 </div>
@@ -139,7 +147,7 @@ export default function WebinarsPage() {
       </section>
 
       {/* Recorded Webinars */}
-      <section className="section-padding bg-white">
+      <section className="section-padding bg-white/30">
         <div className="container-custom">
           <h2 className="text-3xl font-bold text-slate-700 mb-2">Recorded Sessions</h2>
           <p className="text-slate-500 mb-8">Watch anytime — all recordings are free</p>
@@ -147,7 +155,7 @@ export default function WebinarsPage() {
             {recordedWebinars.map((webinar, idx) => (
               <div
                 key={idx}
-                className="p-6 border border-white/80 rounded-2xl hover:shadow-lg transition-all bg-gray-50"
+                className="p-6 border border-white/60 rounded-2xl hover:shadow-lg transition-all bg-white/30 backdrop-blur-lg"
               >
                 <div className="flex items-start justify-between mb-3">
                   <h3 className="text-lg font-bold text-slate-700 flex-1 leading-tight">{webinar.title}</h3>
@@ -161,7 +169,7 @@ export default function WebinarsPage() {
                   <span>⏱️ {webinar.duration}</span>
                   <span>👁️ {webinar.views} views</span>
                 </div>
-                <Link href="/webinars/register-now" className="text-blue-600 font-semibold hover:text-blue-700 text-sm">
+                <Link href="/webinars/register-now" className="text-purple-700 font-semibold hover:text-purple-800 text-sm">
                   Watch Recording →
                 </Link>
               </div>
@@ -171,17 +179,22 @@ export default function WebinarsPage() {
       </section>
 
       {/* CTA */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom max-w-3xl text-center text-white">
-          <h2 className="text-3xl font-bold mb-4">Never Miss a Session</h2>
-          <p className="text-lg opacity-90 mb-8">
+      <section className="relative py-14 md:py-20 overflow-hidden" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/20 rounded-full blur-2xl" />
+          <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-purple-200/20 rounded-full blur-2xl" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" />
+        <div className="container-custom max-w-3xl text-center relative z-10">
+          <h2 className="text-3xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Never Miss a Session</h2>
+          <p className="text-lg text-slate-600 mb-8">
             All webinars are free. Register for upcoming sessions to get calendar invites and Q&A access.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/webinars/register-now" className="inline-block px-8 py-3 bg-white hover:bg-gray-100 text-blue-600 rounded-lg font-semibold transition-colors">
+            <Link href="/webinars/register-now" className="inline-block px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-colors shadow-lg shadow-purple-500/25">
               Register for Next Session
             </Link>
-            <Link href="/resources" className="inline-block px-8 py-3 border-2 border-white text-white hover:bg-slate-200 rounded-lg font-semibold transition-colors">
+            <Link href="/resources" className="inline-block px-8 py-3 bg-white/60 hover:bg-white/80 text-slate-800 rounded-xl font-semibold transition-colors border border-white/60">
               Browse All Resources
             </Link>
           </div>

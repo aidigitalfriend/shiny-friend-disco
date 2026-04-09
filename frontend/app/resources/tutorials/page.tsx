@@ -274,10 +274,18 @@ export default function TutorialsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Agent Tutorials</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-white/20 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-purple-200/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 right-1/4 w-80 h-80 bg-indigo-200/20 rounded-full blur-3xl" />
+          <div className="absolute top-1/3 right-1/3 w-64 h-64 bg-white/15 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/3 left-1/3 w-72 h-72 bg-purple-100/20 rounded-full blur-3xl" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" style={{ transform: 'skewY(-2deg)' }} />
+        <div className="container-custom text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Agent Tutorials</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             Learn how to use each agent and discover their unique capabilities
           </p>
         </div>
@@ -287,21 +295,21 @@ export default function TutorialsPage() {
 
         {/* Quick Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="glass-card p-6">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg">
             <div className="grid grid-cols-4 gap-4">
-              <div className="text-center p-4 bg-blue-50 rounded-lg">
-                <div className="text-2xl font-bold text-blue-600">18</div>
+              <div className="text-center p-4 bg-white/40 rounded-xl border border-white/50">
+                <div className="text-2xl font-bold text-purple-700">18</div>
                 <div className="text-xs text-slate-500">AI Agents</div>
               </div>
-              <div className="text-center p-4 bg-indigo-50 rounded-lg">
+              <div className="text-center p-4 bg-white/40 rounded-xl border border-white/50">
                 <div className="text-2xl font-bold text-indigo-600">Pro</div>
                 <div className="text-xs text-slate-500">Quality</div>
               </div>
-              <div className="text-center p-4 bg-green-50 rounded-lg">
+              <div className="text-center p-4 bg-white/40 rounded-xl border border-white/50">
                 <div className="text-2xl font-bold text-green-600">24/7</div>
                 <div className="text-xs text-slate-500">Available</div>
               </div>
-              <div className="text-center p-4 bg-purple-50 rounded-lg">
+              <div className="text-center p-4 bg-white/40 rounded-xl border border-white/50">
                 <div className="text-2xl font-bold text-purple-600">∞</div>
                 <div className="text-xs text-slate-500">Possibilities</div>
               </div>
@@ -312,7 +320,7 @@ export default function TutorialsPage() {
         {/* Main Content */}
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Agent List Sidebar */}
-          <div className="w-full lg:w-72 glass-card p-4 flex-shrink-0">
+          <div className="w-full lg:w-72 bg-white/40 backdrop-blur-lg rounded-2xl p-4 border border-white/60 shadow-lg flex-shrink-0">
             <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 px-2">Select an Agent</h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2">
               {agents.map((agent) => (
@@ -321,8 +329,8 @@ export default function TutorialsPage() {
                   onClick={() => setSelectedAgent(agent.id)}
                   className={`w-full text-left px-4 py-3 rounded-xl transition text-sm flex items-center gap-3 ${
                     selectedAgent === agent.id
-                      ? 'bg-blue-600 text-white shadow-lg'
-                      : 'text-slate-600 hover:bg-transparent border border-transparent hover:border-white/80'
+                      ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/25'
+                      : 'text-slate-600 hover:bg-white/40 border border-transparent hover:border-white/60'
                   }`}
                 >
                   <span className="text-xl">{agent.avatar}</span>
@@ -333,7 +341,7 @@ export default function TutorialsPage() {
           </div>
 
           {/* Tutorial Content */}
-          <div ref={contentRef} className="flex-1 glass-card p-6 md:p-8 scroll-mt-4">
+          <div ref={contentRef} className="flex-1 bg-white/40 backdrop-blur-lg rounded-2xl p-6 md:p-8 border border-white/60 shadow-lg scroll-mt-4">
             {/* Agent Header */}
             <div className="flex items-center gap-4 mb-8 pb-6 border-b border-white/80">
               <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${selectedAgentData.color} flex items-center justify-center`}>
@@ -348,10 +356,10 @@ export default function TutorialsPage() {
             {/* How It Works */}
             <div className="mb-8">
               <div className="flex items-center gap-2 mb-4">
-                <Lightbulb className="w-5 h-5 text-blue-600" />
+                <Lightbulb className="w-5 h-5 text-purple-700" />
                 <h3 className="text-xl font-bold text-slate-700">How It Works</h3>
               </div>
-              <p className="text-slate-500 leading-relaxed bg-blue-50 p-4 rounded-xl border border-blue-100">
+              <p className="text-slate-500 leading-relaxed bg-white/30 p-4 rounded-xl border border-white/50">
                 {selectedAgentData.tutorial.howItWorks}
               </p>
             </div>
@@ -359,12 +367,12 @@ export default function TutorialsPage() {
             {/* Features */}
             <div className="mb-8">
               <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="w-5 h-5 text-blue-600" />
+                <Sparkles className="w-5 h-5 text-purple-700" />
                 <h3 className="text-xl font-bold text-slate-700">Key Features</h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {selectedAgentData.tutorial.features.map((feature, idx) => (
-                  <div key={idx} className="bg-transparent p-4 rounded-xl border border-white/80 flex items-start gap-3">
+                  <div key={idx} className="bg-white/30 p-4 rounded-xl border border-white/50 flex items-start gap-3">
                     <span className="text-green-500 mt-0.5">✓</span>
                     <p className="text-slate-600">{feature}</p>
                   </div>
@@ -375,7 +383,7 @@ export default function TutorialsPage() {
             {/* Specialties */}
             <div className="mb-8">
               <div className="flex items-center gap-2 mb-4">
-                <Target className="w-5 h-5 text-blue-600" />
+                <Target className="w-5 h-5 text-purple-700" />
                 <h3 className="text-xl font-bold text-slate-700">Specialties</h3>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -390,12 +398,12 @@ export default function TutorialsPage() {
             {/* Use Cases */}
             <div className="mb-8">
               <div className="flex items-center gap-2 mb-4">
-                <Target className="w-5 h-5 text-blue-600" />
+                <Target className="w-5 h-5 text-purple-700" />
                 <h3 className="text-xl font-bold text-slate-700">Use Cases</h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {selectedAgentData.tutorial.useCases.map((useCase, idx) => (
-                  <div key={idx} className="bg-indigo-50 p-4 rounded-xl border border-indigo-100 flex items-start gap-3">
+                  <div key={idx} className="bg-white/30 p-4 rounded-xl border border-white/50 flex items-start gap-3">
                     <ArrowRight className="w-4 h-4 text-indigo-600 mt-0.5 flex-shrink-0" />
                     <p className="text-slate-600">{useCase}</p>
                   </div>
@@ -406,7 +414,7 @@ export default function TutorialsPage() {
             {/* Example */}
             <div className="mb-8">
               <div className="flex items-center gap-2 mb-4">
-                <MessageSquare className="w-5 h-5 text-blue-600" />
+                <MessageSquare className="w-5 h-5 text-purple-700" />
                 <h3 className="text-xl font-bold text-slate-700">Try It Out</h3>
               </div>
               <div className="bg-slate-800 text-white p-4 rounded-xl">
@@ -429,44 +437,45 @@ export default function TutorialsPage() {
 
         {/* Canvas Builder Section */}
         <div className="max-w-6xl mx-auto mt-16 mb-12">
-          <div className="neu-hero rounded-2xl p-8 md:p-12 overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-2xl"></div>
+          <div className="relative overflow-hidden rounded-2xl p-8 md:p-12" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            <div className="absolute top-0 right-0 w-96 h-96 bg-purple-200/20 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-200/20 rounded-full blur-2xl"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" />
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-xl flex items-center justify-center">
                   <Layout className="w-7 h-7 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-bold">Canvas Builder</h2>
-                  <p className="text-slate-300">AI-Powered App Generator — 201 tools • 8 AI models</p>
+                  <h2 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Canvas Builder</h2>
+                  <p className="text-slate-500">AI-Powered App Generator — 201 tools • 8 AI models</p>
                 </div>
               </div>
-              <p className="text-lg text-slate-300 mb-8 max-w-2xl">
+              <p className="text-lg text-slate-500 mb-8 max-w-2xl">
                 Describe what you want to build in plain text and Canvas generates a fully functional web application — HTML, CSS, JavaScript, and React — in seconds. Includes live preview, version history, and one-click deploy.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <div className="glass-card p-5">
-                  <Code className="w-8 h-8 text-blue-400 mb-3" />
-                  <h3 className="font-bold text-white mb-2">Text-to-App</h3>
-                  <p className="text-sm text-slate-400">Describe your app in natural language and get working code instantly</p>
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
+                  <Code className="w-8 h-8 text-purple-700 mb-3" />
+                  <h3 className="font-bold text-slate-800 mb-2">Text-to-App</h3>
+                  <p className="text-sm text-slate-500">Describe your app in natural language and get working code instantly</p>
                 </div>
-                <div className="glass-card p-5">
-                  <Sparkles className="w-8 h-8 text-indigo-400 mb-3" />
-                  <h3 className="font-bold text-white mb-2">Live Preview</h3>
-                  <p className="text-sm text-slate-400">See your app running in real-time — desktop, tablet & mobile views</p>
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
+                  <Sparkles className="w-8 h-8 text-indigo-600 mb-3" />
+                  <h3 className="font-bold text-slate-800 mb-2">Live Preview</h3>
+                  <p className="text-sm text-slate-500">See your app running in real-time — desktop, tablet & mobile views</p>
                 </div>
-                <div className="glass-card p-5">
-                  <Target className="w-8 h-8 text-green-400 mb-3" />
-                  <h3 className="font-bold text-white mb-2">One-Click Deploy</h3>
-                  <p className="text-sm text-slate-400">Publish to a live URL or download clean production-ready code</p>
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
+                  <Target className="w-8 h-8 text-green-600 mb-3" />
+                  <h3 className="font-bold text-slate-800 mb-2">One-Click Deploy</h3>
+                  <p className="text-sm text-slate-500">Publish to a live URL or download clean production-ready code</p>
                 </div>
               </div>
               <div>
-                <h3 className="font-bold text-white mb-3">What You Can Build</h3>
+                <h3 className="font-bold text-slate-800 mb-3">What You Can Build</h3>
                 <div className="flex flex-wrap gap-2 mb-8">
                   {['Landing Pages', 'Dashboards', 'Portfolios', 'E-commerce', 'Games', 'Calculators', 'Data Viz', 'Interactive Forms', 'Chat UIs', 'Animations'].map((item, idx) => (
-                    <span key={idx} className="px-3 py-1 bg-slate-200 text-white/90 rounded-full text-sm border border-white/20">{item}</span>
+                    <span key={idx} className="px-3 py-1 bg-white/40 text-slate-700 rounded-full text-sm border border-white/60">{item}</span>
                   ))}
                 </div>
               </div>
@@ -485,42 +494,43 @@ export default function TutorialsPage() {
 
         {/* Canvas Studio IDE Section */}
         <div className="max-w-6xl mx-auto mb-12">
-          <div className="neu-hero rounded-2xl p-8 md:p-12 overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-fuchsia-500/10 rounded-full blur-2xl"></div>
+          <div className="relative overflow-hidden rounded-2xl p-8 md:p-12" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            <div className="absolute top-0 right-0 w-96 h-96 bg-violet-200/20 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-fuchsia-200/20 rounded-full blur-2xl"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" />
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-14 h-14 bg-gradient-to-br from-violet-500 to-purple-500 rounded-xl flex items-center justify-center">
                   <Code className="w-7 h-7 text-white" />
                 </div>
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-bold">Canvas Studio IDE</h2>
-                  <p className="text-slate-300">Full Online Development Environment — 17 templates • 6 preview modes</p>
+                  <h2 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Canvas Studio IDE</h2>
+                  <p className="text-slate-500">Full Online Development Environment — 17 templates • 6 preview modes</p>
                 </div>
               </div>
-              <p className="text-lg text-slate-300 mb-8 max-w-2xl">
+              <p className="text-lg text-slate-500 mb-8 max-w-2xl">
                 Unlike the single-prompt Canvas Builder, Canvas Studio gives you a complete development environment with a multi-file code editor, file tree, sandbox runner, live preview, voice input, and 17 starter templates.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-                <div className="glass-card p-5">
-                  <h3 className="font-bold text-white mb-2">🗂️ File Tree</h3>
-                  <p className="text-sm text-slate-400">Create, rename, delete and organize files &amp; folders like VS Code</p>
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
+                  <h3 className="font-bold text-slate-800 mb-2">🗂️ File Tree</h3>
+                  <p className="text-sm text-slate-500">Create, rename, delete and organize files &amp; folders like VS Code</p>
                 </div>
-                <div className="glass-card p-5">
-                  <h3 className="font-bold text-white mb-2">✏️ Code Editor</h3>
-                  <p className="text-sm text-slate-400">Multi-language syntax highlighting for 10+ languages</p>
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
+                  <h3 className="font-bold text-slate-800 mb-2">✏️ Code Editor</h3>
+                  <p className="text-sm text-slate-500">Multi-language syntax highlighting for 10+ languages</p>
                 </div>
-                <div className="glass-card p-5">
-                  <h3 className="font-bold text-white mb-2">▶️ Sandbox Runner</h3>
-                  <p className="text-sm text-slate-400">Execute code in a secure sandbox with console output</p>
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
+                  <h3 className="font-bold text-slate-800 mb-2">▶️ Sandbox Runner</h3>
+                  <p className="text-sm text-slate-500">Execute code in a secure sandbox with console output</p>
                 </div>
-                <div className="glass-card p-5">
-                  <h3 className="font-bold text-white mb-2">🎙️ Voice Input</h3>
-                  <p className="text-sm text-slate-400">Speak instructions and let AI generate code for you</p>
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
+                  <h3 className="font-bold text-slate-800 mb-2">🎙️ Voice Input</h3>
+                  <p className="text-sm text-slate-500">Speak instructions and let AI generate code for you</p>
                 </div>
               </div>
               <div className="mb-8">
-                <h3 className="font-bold text-white mb-3">17 Starter Templates</h3>
+                <h3 className="font-bold text-slate-800 mb-3">17 Starter Templates</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {[
                     { cat: 'HTML & Web', items: ['Blank HTML', 'Landing Page', 'Portfolio', 'Blog'], color: 'bg-blue-500/20 border-blue-500/30' },
@@ -528,21 +538,21 @@ export default function TutorialsPage() {
                     { cat: 'Backend', items: ['Node.js API', 'Express', 'Python Flask', 'REST API'], color: 'bg-green-500/20 border-green-500/30' },
                     { cat: 'Advanced', items: ['Three.js 3D', 'Game Engine', 'Data Viz', 'Vue.js', 'Full-Stack'], color: 'bg-violet-500/20 border-violet-500/30' },
                   ].map((group, idx) => (
-                    <div key={idx} className={`rounded-xl p-4 border ${group.color}`}>
-                      <p className="text-xs font-bold uppercase tracking-wider text-white/70 mb-2">{group.cat}</p>
+                    <div key={idx} className={`rounded-xl p-4 border bg-white/30 ${group.color}`}>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">{group.cat}</p>
                       <ul className="space-y-1">
                         {group.items.map((item, i) => (
-                          <li key={i} className="text-sm text-white/80">• {item}</li>
+                          <li key={i} className="text-sm text-slate-600">• {item}</li>
                         ))}
                       </ul>
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="mb-8 glass-card p-5">
-                <h3 className="font-bold text-white mb-3">Canvas Builder vs Canvas Studio</h3>
+              <div className="mb-8 bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
+                <h3 className="font-bold text-slate-800 mb-3">Canvas Builder vs Canvas Studio</h3>
                 <div className="grid grid-cols-3 gap-4 text-sm">
-                  <div className="text-slate-400">Feature</div><div className="text-center text-purple-300 font-semibold">Builder</div><div className="text-center text-violet-300 font-semibold">Studio</div>
+                  <div className="text-slate-500">Feature</div><div className="text-center text-purple-700 font-semibold">Builder</div><div className="text-center text-violet-700 font-semibold">Studio</div>
                   {[
                     ['Single-prompt generation', '✅', '✅'],
                     ['Multi-file projects', '—', '✅'],
@@ -554,9 +564,9 @@ export default function TutorialsPage() {
                     ['One-click deploy', '✅', '✅'],
                   ].map(([feat, builder, studio], idx) => (
                     <>{/* eslint-disable-next-line react/jsx-key */}
-                      <div className="text-white/70 border-t border-slate-300 pt-2">{feat}</div>
-                      <div className="text-center border-t border-slate-300 pt-2">{builder}</div>
-                      <div className="text-center border-t border-slate-300 pt-2">{studio}</div>
+                      <div className="text-slate-600 border-t border-white/50 pt-2">{feat}</div>
+                      <div className="text-center border-t border-white/50 pt-2">{builder}</div>
+                      <div className="text-center border-t border-white/50 pt-2">{studio}</div>
                     </>
                   ))}
                 </div>
@@ -576,7 +586,7 @@ export default function TutorialsPage() {
 
         {/* Data Generator Section */}
         <div className="max-w-6xl mx-auto mb-16">
-          <div className="glass-card p-8 md:p-12 overflow-hidden relative">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 md:p-12 border border-white/60 shadow-lg overflow-hidden relative">
             <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full blur-3xl opacity-50"></div>
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-6">
@@ -594,7 +604,7 @@ export default function TutorialsPage() {
               </p>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
                 {['Users', 'Products', 'Posts', 'Analytics', 'Comments', 'Emails'].map((type, idx) => (
-                  <div key={idx} className="bg-transparent rounded-xl p-4 text-center border border-white/80 hover:border-blue-200 transition">
+                  <div key={idx} className="bg-white/30 rounded-xl p-4 text-center border border-white/50 hover:border-purple-200 transition">
                     <div className="text-2xl mb-2">
                       {type === 'Users' ? '👤' : type === 'Products' ? '📦' : type === 'Posts' ? '📝' : type === 'Analytics' ? '📊' : type === 'Comments' ? '💬' : '✉️'}
                     </div>
@@ -617,18 +627,25 @@ export default function TutorialsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="neu-hero rounded-2xl p-8 md:p-12 text-center">
-            <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
-            <p className="text-lg opacity-90 mb-8">
-              Explore all our AI agents and find the perfect companion for your needs.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="https://onelastai.co/agents" className="btn-primary bg-white text-blue-600 hover:bg-transparent">
-                Browse All Agents
-              </Link>
-              <Link href="/overview/pricing" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-blue-600">
-                View Pricing
-              </Link>
+          <div className="relative overflow-hidden rounded-2xl p-8 md:p-12 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            <div className="absolute inset-0 overflow-hidden">
+              <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/20 rounded-full blur-2xl" />
+              <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-purple-200/20 rounded-full blur-2xl" />
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0" />
+            <div className="relative z-10">
+              <h2 className="text-3xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Ready to Get Started?</h2>
+              <p className="text-lg text-slate-600 mb-8">
+                Explore all our AI agents and find the perfect companion for your needs.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="https://onelastai.co/agents" className="btn-primary bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:from-purple-700 hover:to-indigo-700 shadow-lg shadow-purple-500/25">
+                  Browse All Agents
+                </Link>
+                <Link href="/overview/pricing" className="btn-primary bg-white/60 hover:bg-white/80 text-slate-800 border border-white/60">
+                  View Pricing
+                </Link>
+              </div>
             </div>
           </div>
         </div>

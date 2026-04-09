@@ -15780,19 +15780,19 @@ const BlogPage: React.FC = () => {
   const era = getEra(selectedYear);
 
   return (
-    <div className="min-h-screen bg-dark-bg">
+    <div className="min-h-screen">
       {/* Header Spacer */}
       <div className="h-20"></div>
 
       <div className="flex flex-col lg:flex-row h-auto lg:h-[calc(100vh-5rem)]">
         {/* Left Sidebar - Years Panel (Mobile: Grid at top, Desktop: Sidebar) */}
-        <div className="w-full lg:w-80 ca-glass-primary border-b lg:border-b-0 lg:border-r border-slate-300 flex flex-col max-h-[40vh] lg:max-h-none">
+        <div className="w-full lg:w-80 bg-white/40 backdrop-blur-lg border-b lg:border-b-0 lg:border-r border-white/60 flex flex-col max-h-[40vh] lg:max-h-none">
           {/* Header */}
-          <div className="p-4 lg:p-6 border-b border-slate-300">
-            <h2 className="text-xl lg:text-2xl font-bold ca-text-primary">
+          <div className="p-4 lg:p-6 border-b border-white/60">
+            <h2 className="text-xl lg:text-2xl font-bold text-slate-800">
               AI History Timeline
             </h2>
-            <p className="text-xs lg:text-sm ca-text-secondary mt-2">
+            <p className="text-xs lg:text-sm text-slate-500 mt-2">
               Explore 85+ years of artificial intelligence development
             </p>
           </div>
@@ -15810,12 +15810,12 @@ const BlogPage: React.FC = () => {
                     key={entry.year}
                     onClick={() => setSelectedYear(entry.year)}
                     disabled={!hasPost}
-                    className={`w-full p-3 rounded-lg text-left transition-all duration-200 ca-magnetic ${
+                    className={`w-full p-3 rounded-lg text-left transition-all duration-200 ${
                       isSelected
-                        ? 'ca-glass-hover ca-text-primary border border-white/20 shadow-lg'
+                        ? 'bg-white/60 text-slate-800 border border-white/60 shadow-lg'
                         : hasPost
-                          ? 'ca-glass-secondary hover:ca-glass-hover ca-text-secondary hover:ca-text-primary'
-                          : 'ca-glass-secondary ca-text-secondary opacity-50 cursor-not-allowed'
+                          ? 'bg-white/20 hover:bg-white/40 text-slate-500 hover:text-slate-800'
+                          : 'bg-white/10 text-slate-400 opacity-50 cursor-not-allowed'
                     }`}
                   >
                     <div className="flex lg:items-center justify-between flex-col lg:flex-row items-start">
@@ -15835,7 +15835,7 @@ const BlogPage: React.FC = () => {
                         </div>
                       </div>
                       {hasPost && (
-                        <div className="w-2 h-2 rounded-full bg-teal-400 mt-1 lg:mt-0"></div>
+                        <div className="w-2 h-2 rounded-full bg-purple-400 mt-1 lg:mt-0"></div>
                       )}
                     </div>
                   </button>
@@ -15845,10 +15845,10 @@ const BlogPage: React.FC = () => {
           </div>
 
           {/* Footer */}
-          <div className="p-3 lg:p-4 border-t border-slate-300">
+          <div className="p-3 lg:p-4 border-t border-white/60">
             <button
               onClick={() => router.push('/')}
-              className="w-full ca-btn-secondary ca-magnetic text-center text-sm lg:text-base"
+              className="w-full bg-white/40 hover:bg-white/60 text-slate-700 border border-white/60 rounded-xl px-4 py-2 text-center text-sm lg:text-base font-semibold transition"
             >
               <i className="fas fa-home mr-2"></i>Back to Home
             </button>
@@ -15863,7 +15863,7 @@ const BlogPage: React.FC = () => {
           {currentPost ? (
             <>
               {/* Content Header */}
-              <div className="p-4 lg:p-6 ca-glass-primary border-b border-slate-300">
+              <div className="p-4 lg:p-6 bg-white/40 backdrop-blur-lg border-b border-white/60">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
                   <div className="flex items-center space-x-2 lg:space-x-3 flex-wrap gap-2">
                     <span
@@ -15883,15 +15883,15 @@ const BlogPage: React.FC = () => {
                       {currentPost.year}
                     </span>
                   </div>
-                  <div className="text-xs lg:text-sm ca-text-secondary">
+                  <div className="text-xs lg:text-sm text-slate-500">
                     {currentPost.date} • By {currentPost.author}
                   </div>
                 </div>
 
-                <h1 className="text-2xl lg:text-3xl font-bold ca-text-primary mb-3 lg:mb-4">
+                <h1 className="text-2xl lg:text-3xl font-bold text-slate-800 mb-3 lg:mb-4">
                   {currentPost.title}
                 </h1>
-                <p className="ca-text-secondary text-base lg:text-lg">
+                <p className="text-slate-500 text-base lg:text-lg">
                   {currentPost.excerpt}
                 </p>
 
@@ -15900,8 +15900,7 @@ const BlogPage: React.FC = () => {
                     {currentPost.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="ca-text-secondary px-2 lg:px-3 py-1 rounded-full text-xs lg:text-sm"
-                        style={{ background: 'var(--ca-glass-bg)' }}
+                        className="text-slate-500 px-2 lg:px-3 py-1 rounded-full text-xs lg:text-sm bg-white/40"
                       >
                         {tag}
                       </span>
@@ -15913,21 +15912,21 @@ const BlogPage: React.FC = () => {
               {/* Content Body */}
               <div className="flex-1 overflow-y-auto p-4 lg:p-6">
                 <div
-                  className="prose prose-invert prose-sm lg:prose-lg max-w-none text-gray-300 leading-relaxed"
+                  className="prose prose-sm lg:prose-lg max-w-none text-slate-700 leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: currentPost.content }}
                 />
 
                 {currentPost.references &&
                   currentPost.references.length > 0 && (
-                    <div className="mt-8 lg:mt-12 pt-6 lg:pt-8 border-t border-gray-800">
-                      <h3 className="text-base lg:text-lg font-semibold ca-text-primary mb-3 lg:mb-4">
+                    <div className="mt-8 lg:mt-12 pt-6 lg:pt-8 border-t border-slate-200">
+                      <h3 className="text-base lg:text-lg font-semibold text-slate-800 mb-3 lg:mb-4">
                         References
                       </h3>
                       <ul className="space-y-2">
                         {currentPost.references.map((ref, index) => (
                           <li
                             key={index}
-                            className="text-xs lg:text-sm ca-text-secondary"
+                            className="text-xs lg:text-sm text-slate-500"
                           >
                             {index + 1}. {ref}
                           </li>
@@ -15939,9 +15938,9 @@ const BlogPage: React.FC = () => {
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center">
-              <div className="text-center ca-text-secondary">
+              <div className="text-center text-slate-500">
                 <div className="text-6xl mb-4">🤖</div>
-                <h2 className="text-2xl font-bold mb-2">
+                <h2 className="text-2xl font-bold mb-2 text-slate-800">
                   No Content Available
                 </h2>
                 <p>Content for {selectedYear} is coming soon!</p>
@@ -15952,11 +15951,11 @@ const BlogPage: React.FC = () => {
       </div>
 
       <style>{`
-        .prose-invert h1, .prose-invert h2, .prose-invert h3, .prose-invert h4, .prose-invert h5, .prose-invert h6, .prose-invert strong { color: #fff; }
-        .prose-invert a { color: #67e8f9; }
-        .prose-invert a:hover { color: #22d3ee; }
-        .prose-invert blockquote { border-left-color: #0891b2; color: #9ca3af; }
-        .prose-invert p { color: #d1d5db; }
+        .prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6, .prose strong { color: #1e293b; }
+        .prose a { color: #7c3aed; }
+        .prose a:hover { color: #6d28d9; }
+        .prose blockquote { border-left-color: #7c3aed; color: #64748b; }
+        .prose p { color: #475569; }
       `}</style>
     </div>
   );
