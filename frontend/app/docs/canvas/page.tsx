@@ -156,7 +156,7 @@ export default function CanvasDocsPage() {
           <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">Key Features</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {features.map((feature, idx) => (
-              <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-lg transition">
+              <div key={idx} className="glass-card p-6 hover:shadow-lg transition">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-white mb-4`}>
                   {feature.icon}
                 </div>
@@ -172,7 +172,7 @@ export default function CanvasDocsPage() {
           <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">How It Works</h2>
           <div className="space-y-6">
             {steps.map((step, idx) => (
-              <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+              <div key={idx} className="glass-card p-6">
                 <div className="flex items-start gap-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-xl flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
                     {step.step}
@@ -195,7 +195,7 @@ export default function CanvasDocsPage() {
           <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">What You Can Build</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {useCases.map((useCase, idx) => (
-              <div key={idx} className="bg-white rounded-xl p-5 shadow-sm border border-white/80 hover:border-purple-200 transition">
+              <div key={idx} className="glass-card p-5 hover:border-purple-200 transition">
                 <div className="text-3xl mb-3">{useCase.icon}</div>
                 <h3 className="font-bold text-slate-700 mb-1">{useCase.title}</h3>
                 <p className="text-sm text-slate-500">{useCase.description}</p>
@@ -207,7 +207,7 @@ export default function CanvasDocsPage() {
         {/* Tech Stack */}
         <div className="mb-16">
           <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">Generated Tech Stack</h2>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <div className="glass-card p-8">
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
               {techStack.map((tech, idx) => (
                 <div key={idx} className="text-center p-4 bg-transparent rounded-xl">
@@ -223,7 +223,7 @@ export default function CanvasDocsPage() {
         {/* Tips */}
         <div className="mb-16">
           <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">Pro Tips</h2>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <div className="glass-card p-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">

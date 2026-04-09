@@ -212,7 +212,7 @@ export default function AnalyticsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg"
+            className="glass-card p-6"
           >
             <div className="flex items-center justify-between mb-4">
               <Users className="w-8 h-8 text-cyan-500" />
@@ -241,7 +241,7 @@ export default function AnalyticsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg"
+            className="glass-card p-6"
           >
             <div className="flex items-center justify-between mb-4">
               <Zap className="w-8 h-8 text-yellow-500" />
@@ -265,7 +265,7 @@ export default function AnalyticsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg"
+            className="glass-card p-6"
           >
             <div className="flex items-center justify-between mb-4">
               <Activity className="w-8 h-8 text-purple-500" />
@@ -279,7 +279,7 @@ export default function AnalyticsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg"
+            className="glass-card p-6"
           >
             <div className="flex items-center justify-between mb-4">
               <Clock className="w-8 h-8 text-pink-500" />
@@ -306,7 +306,7 @@ export default function AnalyticsPage() {
             {loading && experimentStats.length === 0 ? (
               // Loading skeleton
               [...Array(5)].map((_, i) => (
-                <div key={i} className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg animate-pulse">
+                <div key={i} className="glass-card p-6 animate-pulse">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-full bg-gray-200" />
                     <div className="flex-1">
@@ -317,7 +317,7 @@ export default function AnalyticsPage() {
                 </div>
               ))
             ) : experimentStats.length === 0 ? (
-              <div className="text-center text-gray-500 py-12 bg-white rounded-2xl border border-gray-200 shadow-lg">
+              <div className="text-center text-gray-500 py-12 glass-card">
                 <Sparkles className="w-12 h-12 mx-auto mb-4 opacity-50" />
                 <p className="text-lg">No experiments tracked yet</p>
                 <p className="text-sm mt-2">Run some AI Lab experiments to see analytics here!</p>
@@ -329,7 +329,7 @@ export default function AnalyticsPage() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.6, delay: 0.6 + index * 0.05 }}
-                className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:border-gray-300 transition-all"
+                className="glass-card p-6 hover:border-gray-300 transition-all"
               >
                 <div className="flex items-center justify-between flex-wrap gap-4">
                   {/* Rank & Name */}
@@ -406,7 +406,7 @@ export default function AnalyticsPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 1 }}
-          className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg"
+          className="glass-card p-8"
         >
           <div className="flex items-center gap-3 mb-6">
             <Activity className="w-6 h-6 text-green-500" />

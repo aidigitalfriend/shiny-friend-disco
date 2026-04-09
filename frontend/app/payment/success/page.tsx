@@ -42,7 +42,7 @@ function SuccessContent() {
           </p>
 
           {/* Details */}
-          <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
+          <div className="glass-card p-8 mb-8">
             <div className="space-y-4 text-left">
               <div className="flex justify-between items-center border-b pb-4">
                 <span className="text-gray-600">Access Status:</span>

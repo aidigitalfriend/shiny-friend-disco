@@ -306,7 +306,7 @@ function SubscriptionContent() {
       <div className="container-custom section-padding">
         {/* Notice Banner */}
         <div className="max-w-2xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-white/80">
+          <div className="glass-card p-4">
             <p className="text-slate-500 font-medium text-center">
               ⚠️ One agent per purchase. You can purchase access to multiple
               agents, but each requires a separate purchase. No auto-renewal.
@@ -391,7 +391,7 @@ function SubscriptionContent() {
             {subscriptionPlans.map((plan, index) => (
               <div
                 key={index}
-                className={`bg-white rounded-2xl p-8 relative shadow-sm border-2 transition-all duration-300 ${
+                className={`glass-card p-8 relative border-2 transition-all duration-300 ${
                   plan.recommended
                     ? 'border-blue-500 transform scale-105 shadow-lg'
                     : 'border-white/80 hover:border-blue-300 hover:shadow-lg'
@@ -471,7 +471,7 @@ function SubscriptionContent() {
         )}
 
         {/* Important Notes */}
-        <div className="bg-white rounded-2xl p-8 max-w-4xl mx-auto mb-8 shadow-sm border border-white/80">
+        <div className="glass-card p-8 max-w-4xl mx-auto mb-8">
           <h2 className="text-2xl font-bold mb-6 text-center text-slate-700">
             Important Information
           </h2>

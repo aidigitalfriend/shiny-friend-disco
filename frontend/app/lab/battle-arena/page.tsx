@@ -177,7 +177,7 @@ export default function BattleArenaPage() {
                     const setter = pi === 0 ? setModel1 : setModel2
                     const accent = pi === 0 ? 'green' : 'blue'
                     return (
-                      <div key={label} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                      <div key={label} className="glass-card p-5">
                         <h3 className="text-lg font-bold mb-3 flex items-center gap-2 text-gray-900"><Trophy className={`w-5 h-5 text-${accent}-500`} />{label}</h3>
                         <div className="grid grid-cols-2 gap-2">
                           {models.map(m => (
@@ -194,7 +194,7 @@ export default function BattleArenaPage() {
                   })}
                 </div>
 
-                <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm mb-6">
+                <div className="glass-card p-5 mb-6">
                   <label className="flex items-center gap-2 font-semibold mb-3 text-gray-900"><MessageSquare className="w-4 h-4 text-purple-500" />Battle Prompt (Round {currentRound})</label>
                   <textarea value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Enter your challenge..." className="w-full h-28 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-500 resize-none" />
                   <button onClick={handleStartBattle} disabled={!prompt || !model1 || !model2 || isLoading}
@@ -233,7 +233,7 @@ export default function BattleArenaPage() {
 
             {/* round history */}
             {roundResults.length > 0 && (
-              <div className="mt-8 bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+              <div className="mt-8 glass-card p-5">
                 <h3 className="text-lg font-bold mb-3 text-gray-900">Round Results</h3>
                 <div className="space-y-2">
                   {roundResults.map((r, i) => (
@@ -252,7 +252,7 @@ export default function BattleArenaPage() {
         {tab === 'agents' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {agents.map((agent) => (
-              <motion.div key={agent.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+              <motion.div key={agent.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-5 hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3 mb-4">
                   <span className="text-4xl">{agent.avatar}</span>
                   <div>
@@ -278,7 +278,7 @@ export default function BattleArenaPage() {
 
         {/* ═══ LEADERBOARD TAB ═══ */}
         {tab === 'leaderboard' && (
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="glass-card overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100"><h3 className="font-bold text-gray-900 flex items-center gap-2"><BarChart3 className="w-5 h-5 text-yellow-500" />Global Leaderboard</h3></div>
             {leaderboard.length === 0 ? (
               <p className="text-gray-400 text-center py-12">No battles yet — be the first!</p>
@@ -309,7 +309,7 @@ export default function BattleArenaPage() {
                 <button onClick={() => setTab('battle')} className="mt-4 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Go to Battle</button>
               </div>
             ) : pastBattles.map((battle, i) => (
-              <div key={i} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm flex items-center gap-4">
+              <div key={i} className="glass-card p-4 flex items-center gap-4">
                 <div className={`w-2 h-10 rounded-full`} style={{ backgroundColor: battleArenaUtils.getResultColor(battle.result) }} />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
@@ -333,7 +333,7 @@ export default function BattleArenaPage() {
             {tournaments.length === 0 ? (
               <p className="text-gray-400 text-center py-12">No tournaments available right now</p>
             ) : tournaments.map((t) => (
-              <div key={t.id} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+              <div key={t.id} className="glass-card p-5">
                 <div className="flex items-start gap-4">
                   <div className="p-3 neu-icon"><Award className="w-6 h-6" /></div>
                   <div className="flex-1">

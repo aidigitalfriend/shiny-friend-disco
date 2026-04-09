@@ -20,7 +20,7 @@ export default function PaymentsRefundsPage() {
       <div className="container-custom section-padding max-w-5xl">
         <div className="space-y-12">
           {/* Introduction */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               1. Overview
             </h2>
@@ -51,7 +51,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Pricing Structure */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               2. Pricing Structure
             </h2>
@@ -188,7 +188,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Payment Methods */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               3. Payment Methods
             </h2>
@@ -275,7 +275,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Billing Terms */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               4. Payment Terms
             </h2>
@@ -387,7 +387,7 @@ export default function PaymentsRefundsPage() {
             </div>
 
             <div className="space-y-6">
-              <div className="bg-white rounded-xl p-6 border border-red-200 shadow-sm">
+              <div className="glass-card p-6 border border-red-200">
                 <h3 className="text-xl font-bold mb-3 text-slate-800">
                   5.1 Policy Statement
                 </h3>
@@ -414,7 +414,7 @@ export default function PaymentsRefundsPage() {
                 </ul>
               </div>
 
-              <div className="bg-white rounded-xl p-6 border border-amber-200 shadow-sm">
+              <div className="glass-card p-6 border border-amber-200">
                 <h3 className="text-xl font-bold mb-3 text-slate-800">
                   5.2 Rationale for No Refund Policy
                 </h3>
@@ -500,7 +500,7 @@ export default function PaymentsRefundsPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl p-6 border border-red-200 shadow-sm">
+              <div className="glass-card p-6 border border-red-200">
                 <h3 className="text-xl font-bold mb-3 text-slate-800">
                   5.3 No Exceptions
                 </h3>
@@ -574,7 +574,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Cancellation */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               6. Cancellation & Access Management
             </h2>
@@ -687,7 +687,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Chargebacks */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               7. Chargebacks and Disputes
             </h2>
@@ -748,7 +748,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Price Changes */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               8. Price Changes
             </h2>

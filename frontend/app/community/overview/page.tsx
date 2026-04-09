@@ -155,7 +155,7 @@ export default function CommunityOverviewPage() {
                 <Link 
                   key={idx} 
                   href={item.link}
-                  className={`group bg-white rounded-2xl border ${item.borderColor} shadow-lg hover:shadow-xl p-6 transition-all hover:-translate-y-1`}
+                  className={`group glass-card border ${item.borderColor} hover:shadow-xl p-6 transition-all hover:-translate-y-1`}
                 >
                   <div className="flex items-start gap-4">
                     <div className={`flex-shrink-0 w-14 h-14 bg-gradient-to-br ${item.bgColor} rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform`}>

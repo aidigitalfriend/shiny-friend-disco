@@ -18,7 +18,7 @@ interface ArticlePopupProps {
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
     <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] shadow-2xl border border-white/80 flex flex-col">
+      <div className="glass-card max-w-3xl w-full max-h-[85vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-white/80 bg-transparent">
           <h3 className="text-xl font-bold text-slate-800">{article.title}</h3>
@@ -122,7 +122,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
       <div className="container-custom section-padding max-w-5xl">
         <div className="space-y-12">
           {/* Introduction */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <div className="flex items-start gap-4 mb-4">
               <Cookie className="text-blue-600 flex-shrink-0 mt-1" size={36} />
               <div>
@@ -187,7 +187,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* What Are Cookies */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               2. What Are Cookies?
             </h2>
@@ -287,7 +287,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Cookies We Use */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               3. Cookies We Use
             </h2>
@@ -537,7 +537,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Third-Party Services */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               4. Third-Party Services
             </h2>
@@ -628,7 +628,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* localStorage & Client-Side Storage */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               5. Local Storage &amp; Client-Side Data
             </h2>
@@ -715,7 +715,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Regional Cookie Compliance */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
               6. Regional Cookie Compliance
             </h2>
@@ -779,7 +779,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Managing Cookies */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               7. Managing Your Cookie Preferences
             </h2>
@@ -891,7 +891,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Updates */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               8. Updates to This Policy
             </h2>

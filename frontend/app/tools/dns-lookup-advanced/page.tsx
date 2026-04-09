@@ -77,7 +77,7 @@ export default function DNSLookupAdvancedPage() {
     if (!records || records.length === 0) return null
 
     return (
-      <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+      <div className="glass-card p-6">
         <h3 className="text-xl font-semibold mb-4 flex items-center gap-2 text-blue-600">
           <Server className="w-5 h-5" />
           {type} Records
@@ -161,7 +161,7 @@ export default function DNSLookupAdvancedPage() {
       {/* Main Content */}
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         {/* Input Form */}
-        <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg mb-6">
+        <div className="glass-card p-6 mb-6">
           <form onSubmit={handleLookup} className="space-y-4">
             <div>
               <label htmlFor="domain" className="block text-sm font-medium text-gray-700 mb-2">

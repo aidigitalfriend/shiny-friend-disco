@@ -76,7 +76,7 @@ export default function Base64ToolPage(){
       </header>
 
       <main className="container-custom py-8">
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 mb-4 flex items-center gap-3 flex-wrap">
+        <div className="glass-card p-4 mb-4 flex items-center gap-3 flex-wrap">
           <select className="bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={mode} onChange={(e)=>{setMode(e.target.value as any); setOutput('');}}>
             <option value="encode">Encode</option>
             <option value="decode">Decode</option>
@@ -88,11 +88,11 @@ export default function Base64ToolPage(){
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+          <div className="glass-card p-4">
             <h2 className="font-semibold text-gray-900 mb-2">Input</h2>
             <textarea className="w-full h-72 font-mono text-sm bg-white border border-gray-300 rounded-lg p-3 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={input} onChange={(e)=>{setInput(e.target.value); process(e.target.value)}} placeholder={mode==='encode' ? 'Type or paste text to encode' : 'Paste Base64 to decode'}/>
           </div>
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 lg:sticky lg:top-6 lg:h-fit">
+          <div className="glass-card p-4 lg:sticky lg:top-6 lg:h-fit">
             <div className="flex items-center justify-between mb-2">
               <h2 className="font-semibold text-gray-900">Output</h2>
               <button className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center disabled:opacity-50" disabled={!output} onClick={copy}>{copied ? <Check className="w-4 h-4 mr-1"/> : <Copy className="w-4 h-4 mr-1"/>}Copy</button>

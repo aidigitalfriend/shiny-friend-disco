@@ -257,7 +257,7 @@ function ApplyJobPageContent() {
   if (submitted) {
     return (
       <div className="min-h-screen flex items-center justify-center py-16 px-4">
-        <div className="bg-white rounded-2xl shadow-lg p-12 text-center max-w-md">
+        <div className="glass-card p-12 text-center max-w-md">
           <div className="mb-6 flex justify-center">
             <CheckCircle className="w-16 h-16 text-green-600" />
           </div>
@@ -329,7 +329,7 @@ function ApplyJobPageContent() {
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-lg p-8 mb-8">
+        <form onSubmit={handleSubmit} className="glass-card p-8 mb-8">
           {/* Error Message */}
           {error && (
             <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-600 rounded flex items-start gap-3">

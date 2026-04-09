@@ -26,7 +26,7 @@ export default function TroubleshootingPage() {
         {/* Main Content */}
         <div className="max-w-4xl mx-auto space-y-8">
           {/* Common Issues */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="bg-orange-100 rounded-xl p-2"><AlertCircle className="w-6 h-6 text-orange-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Common Issues & Solutions</h2>

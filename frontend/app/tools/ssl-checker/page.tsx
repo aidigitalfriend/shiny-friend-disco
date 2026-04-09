@@ -151,7 +151,7 @@ export default function SslCheckerPage() {
         {result && status && (
           <div className="max-w-5xl mx-auto space-y-6">
             {/* Status Card */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-xl font-bold text-gray-900 mb-2">Certificate Status</h2>
@@ -182,7 +182,7 @@ export default function SslCheckerPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Issuer */}
               {result.issuer && (
-                <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                <div className="glass-card p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">Issued By</h3>
                   <p className="text-gray-700">{result.issuer}</p>
                 </div>
@@ -190,7 +190,7 @@ export default function SslCheckerPage() {
 
               {/* Subject */}
               {result.subject && (
-                <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                <div className="glass-card p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">Issued To</h3>
                   <p className="text-gray-700">{result.subject}</p>
                 </div>
@@ -198,7 +198,7 @@ export default function SslCheckerPage() {
 
               {/* Valid From */}
               {result.validFrom && (
-                <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                <div className="glass-card p-6">
                   <div className="flex items-center gap-3 mb-3">
                     <Calendar className="w-5 h-5 text-teal-600" />
                     <h3 className="text-lg font-semibold text-gray-900">Valid From</h3>
@@ -209,7 +209,7 @@ export default function SslCheckerPage() {
 
               {/* Valid To */}
               {result.validTo && (
-                <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                <div className="glass-card p-6">
                   <div className="flex items-center gap-3 mb-3">
                     <Calendar className="w-5 h-5 text-cyan-600" />
                     <h3 className="text-lg font-semibold text-gray-900">Valid To</h3>
@@ -220,7 +220,7 @@ export default function SslCheckerPage() {
 
               {/* Serial Number */}
               {result.serialNumber && (
-                <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                <div className="glass-card p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">Serial Number</h3>
                   <p className="text-gray-700 font-mono text-sm break-all">{result.serialNumber}</p>
                 </div>
@@ -228,7 +228,7 @@ export default function SslCheckerPage() {
 
               {/* Signature Algorithm */}
               {result.signatureAlgorithm && (
-                <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                <div className="glass-card p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">Signature Algorithm</h3>
                   <p className="text-gray-700">{result.signatureAlgorithm}</p>
                 </div>
@@ -236,7 +236,7 @@ export default function SslCheckerPage() {
 
               {/* Key Size */}
               {result.keySize && (
-                <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                <div className="glass-card p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">Key Size</h3>
                   <p className="text-gray-700">{result.keySize} bits</p>
                 </div>
@@ -244,7 +244,7 @@ export default function SslCheckerPage() {
 
               {/* Protocol */}
               {result.protocol && (
-                <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                <div className="glass-card p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">Protocol</h3>
                   <p className="text-gray-700">{result.protocol}</p>
                 </div>
@@ -253,7 +253,7 @@ export default function SslCheckerPage() {
 
             {/* Subject Alternative Names */}
             {result.subjectAltNames && result.subjectAltNames.length > 0 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Subject Alternative Names</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {result.subjectAltNames.map((name, idx) => (
@@ -270,7 +270,7 @@ export default function SslCheckerPage() {
         {/* Info Section */}
         {!result && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About SSL Certificate Checker</h3>
               <div className="space-y-3 text-gray-600">
                 <p>SSL/TLS certificates encrypt data between your browser and a website. This tool helps you:</p>

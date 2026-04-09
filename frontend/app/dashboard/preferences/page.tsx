@@ -329,7 +329,7 @@ export default function PreferencesPage() {
         <div className="container-custom max-w-4xl">
           <div className="space-y-8">
             {/* Appearance Settings */}
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center mb-6">
                 <PaintBrushIcon className="w-6 h-6 text-blue-500 mr-3" />
                 <h3 className="text-xl font-semibold text-slate-800">
@@ -412,7 +412,7 @@ export default function PreferencesPage() {
             </div>
 
             {/* Notification Settings */}
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center mb-6">
                 <BellIcon className="w-6 h-6 text-blue-500 mr-3" />
                 <h3 className="text-xl font-semibold text-slate-800">
@@ -611,7 +611,7 @@ export default function PreferencesPage() {
             </div>
 
             {/* Language & Region */}
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center mb-6">
                 <GlobeAltIcon className="w-6 h-6 text-blue-500 mr-3" />
                 <h3 className="text-xl font-semibold text-slate-800">
@@ -689,7 +689,7 @@ export default function PreferencesPage() {
             </div>
 
             {/* Accessibility */}
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center mb-6">
                 <EyeIcon className="w-6 h-6 text-blue-500 mr-3" />
                 <h3 className="text-xl font-semibold text-slate-800">

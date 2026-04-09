@@ -39,7 +39,7 @@ export default function VoiceInputDemo() {
           </div>
 
           {/* Voice Input Component */}
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 mb-8">
+          <div className="glass-card p-8 mb-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
               🎙️ Voice Input Component
             </h2>
@@ -59,7 +59,7 @@ export default function VoiceInputDemo() {
           {/* Demo Results */}
           <div className="grid md:grid-cols-3 gap-6">
             {/* Transcription Display */}
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6">
+            <div className="glass-card shadow-md p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
                 <span className="text-blue-500 mr-2">🎯</span>
                 Transcription
@@ -74,7 +74,7 @@ export default function VoiceInputDemo() {
             </div>
 
             {/* Response Display */}
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6">
+            <div className="glass-card shadow-md p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
                 <span className="text-green-500 mr-2">🤖</span>
                 AI Response
@@ -89,7 +89,7 @@ export default function VoiceInputDemo() {
             </div>
 
             {/* Error Display */}
-            <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6">
+            <div className="glass-card shadow-md p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
                 <span className="text-red-500 mr-2">⚠️</span>
                 Status & Errors

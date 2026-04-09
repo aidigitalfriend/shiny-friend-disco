@@ -230,7 +230,7 @@ export default function ChatRightPanel({
       {/* Bug Report Modal */}
       {showBugReport && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-[440px] max-h-[90vh] overflow-hidden border border-white/80">
+          <div className="glass-card w-[440px] max-h-[90vh] overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/80 bg-gradient-to-r from-red-50 to-orange-50">
               <div className="flex items-center gap-2">

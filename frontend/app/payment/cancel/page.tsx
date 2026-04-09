@@ -42,7 +42,7 @@ function CancelContent() {
           </p>
 
           {/* Info Box */}
-          <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
+          <div className="glass-card p-8 mb-8">
             <p className="text-gray-700 mb-4">
               Don't worry! No charges were made to your account.
             </p>

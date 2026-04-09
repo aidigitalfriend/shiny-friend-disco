@@ -287,7 +287,7 @@ export default function TutorialsPage() {
 
         {/* Quick Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <div className="grid grid-cols-4 gap-4">
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <div className="text-2xl font-bold text-blue-600">18</div>
@@ -446,17 +446,17 @@ export default function TutorialsPage() {
                 Describe what you want to build in plain text and Canvas generates a fully functional web application — HTML, CSS, JavaScript, and React — in seconds. Includes live preview, version history, and one-click deploy.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <div className="bg-slate-100 backdrop-blur-sm rounded-xl p-5 border border-slate-300">
+                <div className="glass-card p-5">
                   <Code className="w-8 h-8 text-blue-400 mb-3" />
                   <h3 className="font-bold text-white mb-2">Text-to-App</h3>
                   <p className="text-sm text-slate-400">Describe your app in natural language and get working code instantly</p>
                 </div>
-                <div className="bg-slate-100 backdrop-blur-sm rounded-xl p-5 border border-slate-300">
+                <div className="glass-card p-5">
                   <Sparkles className="w-8 h-8 text-indigo-400 mb-3" />
                   <h3 className="font-bold text-white mb-2">Live Preview</h3>
                   <p className="text-sm text-slate-400">See your app running in real-time — desktop, tablet & mobile views</p>
                 </div>
-                <div className="bg-slate-100 backdrop-blur-sm rounded-xl p-5 border border-slate-300">
+                <div className="glass-card p-5">
                   <Target className="w-8 h-8 text-green-400 mb-3" />
                   <h3 className="font-bold text-white mb-2">One-Click Deploy</h3>
                   <p className="text-sm text-slate-400">Publish to a live URL or download clean production-ready code</p>
@@ -502,19 +502,19 @@ export default function TutorialsPage() {
                 Unlike the single-prompt Canvas Builder, Canvas Studio gives you a complete development environment with a multi-file code editor, file tree, sandbox runner, live preview, voice input, and 17 starter templates.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-                <div className="bg-slate-100 backdrop-blur-sm rounded-xl p-5 border border-slate-300">
+                <div className="glass-card p-5">
                   <h3 className="font-bold text-white mb-2">🗂️ File Tree</h3>
                   <p className="text-sm text-slate-400">Create, rename, delete and organize files &amp; folders like VS Code</p>
                 </div>
-                <div className="bg-slate-100 backdrop-blur-sm rounded-xl p-5 border border-slate-300">
+                <div className="glass-card p-5">
                   <h3 className="font-bold text-white mb-2">✏️ Code Editor</h3>
                   <p className="text-sm text-slate-400">Multi-language syntax highlighting for 10+ languages</p>
                 </div>
-                <div className="bg-slate-100 backdrop-blur-sm rounded-xl p-5 border border-slate-300">
+                <div className="glass-card p-5">
                   <h3 className="font-bold text-white mb-2">▶️ Sandbox Runner</h3>
                   <p className="text-sm text-slate-400">Execute code in a secure sandbox with console output</p>
                 </div>
-                <div className="bg-slate-100 backdrop-blur-sm rounded-xl p-5 border border-slate-300">
+                <div className="glass-card p-5">
                   <h3 className="font-bold text-white mb-2">🎙️ Voice Input</h3>
                   <p className="text-sm text-slate-400">Speak instructions and let AI generate code for you</p>
                 </div>
@@ -539,7 +539,7 @@ export default function TutorialsPage() {
                   ))}
                 </div>
               </div>
-              <div className="mb-8 bg-slate-100 backdrop-blur-sm rounded-xl p-5 border border-slate-300">
+              <div className="mb-8 glass-card p-5">
                 <h3 className="font-bold text-white mb-3">Canvas Builder vs Canvas Studio</h3>
                 <div className="grid grid-cols-3 gap-4 text-sm">
                   <div className="text-slate-400">Feature</div><div className="text-center text-purple-300 font-semibold">Builder</div><div className="text-center text-violet-300 font-semibold">Studio</div>
@@ -576,7 +576,7 @@ export default function TutorialsPage() {
 
         {/* Data Generator Section */}
         <div className="max-w-6xl mx-auto mb-16">
-          <div className="bg-white rounded-2xl p-8 md:p-12 shadow-sm border border-white/80 overflow-hidden relative">
+          <div className="glass-card p-8 md:p-12 overflow-hidden relative">
             <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full blur-3xl opacity-50"></div>
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-6">

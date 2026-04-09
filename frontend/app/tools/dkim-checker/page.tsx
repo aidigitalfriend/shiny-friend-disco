@@ -95,7 +95,7 @@ export default function DkimCheckerPage() {
 
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5 space-y-4">
+          <div className="glass-card p-5 space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Domain</label>
               <input type="text" value={domain} onChange={e => setDomain(e.target.value)} placeholder="example.com" className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
@@ -127,7 +127,7 @@ export default function DkimCheckerPage() {
 
           {/* Scan All Results */}
           {scanResults.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <h3 className="font-semibold text-gray-900 mb-3">Selector Scan Results {scanning && <Loader2 className="w-4 h-4 inline animate-spin ml-2" />}</h3>
               <div className="grid grid-cols-3 gap-2">
                 {scanResults.map((r, i) => (
@@ -155,7 +155,7 @@ export default function DkimCheckerPage() {
               </div>
 
               {data.record && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+                <div className="glass-card p-5">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-gray-900">DKIM Record</h3>
                     <button onClick={() => copy(data.record, 'dkim')} className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm flex items-center gap-1">
@@ -187,7 +187,7 @@ export default function DkimCheckerPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-gray-900">Lookup History ({history.length})</h3>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-500 hover:text-red-500">Clear</button>
@@ -208,7 +208,7 @@ export default function DkimCheckerPage() {
           )}
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
               <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">What is DKIM?</h3>

@@ -329,7 +329,7 @@ export default function FAQsPage() {
                   {category.questions.map((item, qIdx) => (
                     <details
                       key={qIdx}
-                      className="group bg-white rounded-xl border border-gray-200 shadow-sm hover:border-blue-300 hover:shadow-md transition-all"
+                      className="group glass-card hover:border-blue-300 hover:shadow-md transition-all"
                     >
                       <summary className="font-semibold text-gray-900 p-5 flex items-center justify-between cursor-pointer group-open:text-blue-600 group-open:border-b group-open:border-gray-100">
                         <span className="pr-4">{item.q}</span>

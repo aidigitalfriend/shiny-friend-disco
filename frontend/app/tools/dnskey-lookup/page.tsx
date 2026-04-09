@@ -60,7 +60,7 @@ export default function DnskeyLookupPage() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Input */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex gap-3">
               <input type="text" value={domain} onChange={(e) => setDomain(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && lookup()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               <button onClick={() => lookup()} disabled={loading || !domain.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
@@ -103,7 +103,7 @@ export default function DnskeyLookupPage() {
 
               {/* DNSKEY Records */}
               {data.dnskeys?.length > 0 && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+                <div className="glass-card p-6">
                   <h3 className="font-semibold text-gray-900 mb-3">DNSKEY Records</h3>
                   <div className="space-y-3">
                     {data.dnskeys.map((k: string, i: number) => {
@@ -130,7 +130,7 @@ export default function DnskeyLookupPage() {
 
               {/* DS Records */}
               {data.dsRecords?.length > 0 && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+                <div className="glass-card p-6">
                   <h3 className="font-semibold text-gray-900 mb-3">DS Records</h3>
                   <div className="space-y-2">
                     {data.dsRecords.map((d: string, i: number) => (
@@ -146,14 +146,14 @@ export default function DnskeyLookupPage() {
               )}
 
               {(!data.dnskeys || data.dnskeys.length === 0) && (!data.dsRecords || data.dsRecords.length === 0) && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 text-center text-gray-500 text-sm">No DNSKEY or DS records found for this domain.</div>
+                <div className="glass-card p-6 text-center text-gray-500 text-sm">No DNSKEY or DS records found for this domain.</div>
               )}
             </>
           )}
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-gray-400" />Lookup History</h3>
               <div className="space-y-1">
                 {history.map((h, i) => (
@@ -171,7 +171,7 @@ export default function DnskeyLookupPage() {
           )}
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
               <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">About DNSSEC</h3>

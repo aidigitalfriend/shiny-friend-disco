@@ -79,7 +79,7 @@ export default function CaseStudies() {
         {/* Case Studies Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
           {caseStudies.map((study, index) => (
-            <div key={index} className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:shadow-lg transition-all duration-300">
+            <div key={index} className="glass-card p-8 hover:shadow-lg transition-all duration-300">
               <div className="flex items-start justify-between mb-6">
                 <div className="text-4xl">{study.image}</div>
                 <span className="text-xs font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">

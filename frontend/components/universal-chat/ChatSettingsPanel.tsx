@@ -192,7 +192,7 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── ENGINE DETAILS (collapsible) ──────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-white/80 overflow-hidden">
+      <div className="glass-card overflow-hidden">
         <button
           onClick={() => setShowEngineState(!showEngineState)}
           className="flex items-center gap-2 w-full px-5 py-3 hover:bg-slate-50 transition-colors"
@@ -240,7 +240,7 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── SYSTEM PROMPT ─────────────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
+      <div className="glass-card p-5">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-semibold text-slate-600">
             System Prompt
@@ -274,7 +274,7 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── PRESETS ────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
+      <div className="glass-card p-5">
         <h4 className="text-sm font-semibold text-slate-600 mb-3">Presets</h4>
         <div className="grid grid-cols-1 gap-2">
           {Object.entries(NEURAL_PRESETS).map(([key, preset]) => {
@@ -309,7 +309,7 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── TEMPERATURE ───────────────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
+      <div className="glass-card p-5">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-semibold text-slate-600">Temperature</h4>
           <span className="text-sm font-bold text-blue-600">
@@ -336,7 +336,7 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── MAX TOKENS ────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
+      <div className="glass-card p-5">
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-semibold text-slate-600">Max Tokens</h4>
           <span className="text-sm font-bold text-blue-600">
@@ -363,7 +363,7 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── RESPONSE STYLE ────────────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
+      <div className="glass-card p-5">
         <h4 className="text-sm font-semibold text-slate-600 mb-3">
           Response Style
         </h4>
@@ -400,7 +400,7 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── CONTEXT & AGENT INFO ──────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
+      <div className="glass-card p-5">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm text-slate-400">Context Memory</span>

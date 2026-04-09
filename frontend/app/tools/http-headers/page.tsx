@@ -202,7 +202,7 @@ export default function HttpHeadersPage() {
       <main className="container-custom py-8">
         <div className="max-w-5xl mx-auto space-y-6">
           {/* Input */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex gap-3">
               <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="https://example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               <button onClick={check} disabled={loading || !url.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2">
@@ -223,29 +223,29 @@ export default function HttpHeadersPage() {
             <>
               {/* Summary Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl border border-gray-200 shadow p-4 text-center">
+                <div className="glass-card shadow p-4 text-center">
                   <span className={`text-3xl font-bold ${data.status < 400 ? 'text-green-600' : 'text-red-600'}`}>{data.status}</span>
                   <p className="text-xs text-gray-500 mt-1">{data.statusText}</p>
                 </div>
-                <div className="bg-white rounded-xl border border-gray-200 shadow p-4 text-center">
+                <div className="glass-card shadow p-4 text-center">
                   <span className={`text-3xl font-bold ${scoreColor}`}>{securityScore}</span>
                   <p className="text-xs text-gray-500 mt-1">Security Score</p>
                   <div className="w-full bg-gray-200 rounded-full h-1.5 mt-2">
                     <div className={`h-1.5 rounded-full ${scoreBg} transition-all`} style={{ width: `${securityScore}%` }} />
                   </div>
                 </div>
-                <div className="bg-white rounded-xl border border-gray-200 shadow p-4 text-center">
+                <div className="glass-card shadow p-4 text-center">
                   <span className="text-3xl font-bold text-blue-600">{Object.keys(data.headers).length}</span>
                   <p className="text-xs text-gray-500 mt-1">Headers Found</p>
                 </div>
-                <div className="bg-white rounded-xl border border-gray-200 shadow p-4 text-center">
+                <div className="glass-card shadow p-4 text-center">
                   <span className="text-3xl font-bold text-purple-600">{data.timing || '—'}ms</span>
                   <p className="text-xs text-gray-500 mt-1">Response Time</p>
                 </div>
               </div>
 
               {/* Tabs + Actions */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
+              <div className="glass-card overflow-hidden">
                 <div className="border-b border-gray-200 px-6 pt-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex gap-1">
                     {tabs.map(t => (
@@ -304,7 +304,7 @@ export default function HttpHeadersPage() {
               </div>
 
               {/* Security Audit */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2"><Shield className="w-5 h-5 text-blue-600" />Security Audit</h3>
                   <div className={`px-3 py-1 rounded-full text-sm font-bold ${scoreColor} ${securityScore >= 80 ? 'bg-green-50' : securityScore >= 50 ? 'bg-yellow-50' : 'bg-red-50'}`}>
@@ -336,7 +336,7 @@ export default function HttpHeadersPage() {
               </div>
 
               {/* Caching Analysis */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 mb-4"><Clock className="w-5 h-5 text-blue-600" />Caching Analysis</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {cachingHeaders.map(h => {
@@ -355,7 +355,7 @@ export default function HttpHeadersPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Check History</h3>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
@@ -381,7 +381,7 @@ export default function HttpHeadersPage() {
               { icon: '🔍', title: 'Deep Analysis', desc: 'Inline documentation for every header, filterable tabs (Security, Performance, Caching), and searchable list' },
               { icon: '📊', title: 'Export & History', desc: 'Export reports as JSON or TXT, copy individual headers, and track check history with scores' },
             ].map((f, i) => (
-              <div key={i} className="bg-white rounded-xl border border-gray-200 p-5">
+              <div key={i} className="glass-card p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

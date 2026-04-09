@@ -143,7 +143,7 @@ export default function QrScannerPage() {
       <main className="container-custom py-8">
         <div className="max-w-2xl mx-auto space-y-6">
           {/* Scanner Controls */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex gap-3 mb-4">
               {!scanning ? (
                 <button onClick={startScanning} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center gap-2">
@@ -180,7 +180,7 @@ export default function QrScannerPage() {
 
           {/* Result */}
           {result && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-3">Decoded Result</h3>
               <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 break-all font-mono text-sm text-gray-900 mb-4">
                 {result}

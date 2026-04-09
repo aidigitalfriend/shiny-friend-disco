@@ -90,15 +90,15 @@ export default function DocsTutorials() {
         {/* Quick Stats */}
         <div className="mb-16">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-3xl font-bold text-blue-600 mb-2">50+</div>
               <p className="text-slate-600">Tutorials & Guides</p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-3xl font-bold text-blue-600 mb-2">100+</div>
               <p className="text-slate-600">Code Examples</p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-3xl font-bold text-blue-600 mb-2">10+ hrs</div>
               <p className="text-slate-600">Learning Content</p>
             </div>
@@ -110,7 +110,7 @@ export default function DocsTutorials() {
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Browse Tutorials</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {tutorials.map((tutorial, index) => (
-              <a key={index} href={tutorial.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-md hover:border-blue-200 transition-all duration-300 cursor-pointer">
+              <a key={index} href={tutorial.href} className="group glass-card p-6 hover:shadow-md hover:border-blue-200 transition-all duration-300 cursor-pointer">
                 <div className="text-3xl mb-4">{tutorial.icon}</div>
                 <div className="mb-4">
                   <span className="text-xs font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
@@ -137,7 +137,7 @@ export default function DocsTutorials() {
         {/* Getting Started */}
         <div id="getting-started" className="mb-16">
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Getting Started</h2>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <div className="glass-card p-8">
             <p className="text-slate-600 mb-6 text-lg">
               Welcome to One Last AI! This guide will help you create your first AI agent in just a few minutes.
             </p>
@@ -218,7 +218,7 @@ console.log('Agent created:', agent.id);`}
         <div id="first-bot" className="mb-16">
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Creating Your First Bot</h2>
           <div className="space-y-8">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-2xl font-bold text-slate-800 mb-6">Overview</h3>
               <p className="text-slate-600 mb-6">
                 In this tutorial, we'll create a helpful customer support bot that can:
@@ -243,7 +243,7 @@ console.log('Agent created:', agent.id);`}
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-2xl font-bold text-slate-800 mb-6">Complete Example</h3>
               <div className="bg-gray-900 p-4 rounded-lg">
                 <code className="text-gray-200 text-sm">
@@ -291,7 +291,7 @@ console.log('Bot response:', conversation.reply);`}
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-2xl font-bold text-slate-800 mb-6">Key Configuration Options</h3>
               <div className="space-y-4">
                 <div className="border-l-4 border-blue-500 pl-4">
@@ -320,7 +320,7 @@ console.log('Bot response:', conversation.reply);`}
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Advanced Features</h2>
           
           <div className="space-y-8">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-2xl font-bold text-slate-800 mb-6">Context & Memory</h3>
               <p className="text-slate-600 mb-4">
                 Keep track of conversation context across multiple messages:
@@ -353,7 +353,7 @@ const response2 = await client.conversations.send({
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-2xl font-bold text-slate-800 mb-6">Custom Actions</h3>
               <p className="text-slate-600 mb-4">
                 Let your agent take actions like creating tickets or updating data:
@@ -399,7 +399,7 @@ if (response.actions.length > 0) {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-2xl font-bold text-slate-800 mb-6">Streaming Responses</h3>
               <p className="text-slate-600 mb-4">
                 Get real-time streaming for long responses:
@@ -429,7 +429,7 @@ console.log('\\n✓ Complete');`}
         <div id="workflows" className="mb-16">
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Building Workflows</h2>
           
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <div className="glass-card p-8">
             <h3 className="text-2xl font-bold text-slate-800 mb-6">Multi-Step Workflows</h3>
             <p className="text-slate-600 mb-6">
               Create complex conversations with multiple steps and conditions:
@@ -491,7 +491,7 @@ const bot = await client.agents.create({
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Real-World Use Cases</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-3">E-Commerce</h3>
               <ul className="space-y-2 text-slate-600 text-sm">
                 <li>✓ Product recommendations</li>
@@ -501,7 +501,7 @@ const bot = await client.agents.create({
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-3">Healthcare</h3>
               <ul className="space-y-2 text-slate-600 text-sm">
                 <li>✓ Appointment scheduling</li>
@@ -511,7 +511,7 @@ const bot = await client.agents.create({
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-3">Banking</h3>
               <ul className="space-y-2 text-slate-600 text-sm">
                 <li>✓ Account inquiries</li>
@@ -521,7 +521,7 @@ const bot = await client.agents.create({
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-3">Education</h3>
               <ul className="space-y-2 text-slate-600 text-sm">
                 <li>✓ Tutoring & mentoring</li>
@@ -538,7 +538,7 @@ const bot = await client.agents.create({
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Deployment Guide</h2>
           
           <div className="space-y-6">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-2xl font-bold text-slate-800 mb-6">Pre-Deployment Checklist</h3>
               <div className="space-y-3">
                 <div className="flex gap-3">
@@ -568,7 +568,7 @@ const bot = await client.agents.create({
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-2xl font-bold text-slate-800 mb-6">Environment Setup</h3>
               <div className="bg-gray-900 p-4 rounded-lg">
                 <code className="text-gray-200 text-sm">
@@ -585,7 +585,7 @@ DATADOG_API_KEY=your-datadog-key`}
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-2xl font-bold text-slate-800 mb-6">Monitoring & Logging</h3>
               <div className="bg-gray-900 p-4 rounded-lg">
                 <code className="text-gray-200 text-sm">
@@ -615,7 +615,7 @@ const client = new One Last AI({
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Recommended Learning Path</h2>
           
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">1</div>
                 <div className="flex-grow">
@@ -625,7 +625,7 @@ const client = new One Last AI({
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">2</div>
                 <div className="flex-grow">
@@ -635,7 +635,7 @@ const client = new One Last AI({
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">3</div>
                 <div className="flex-grow">
@@ -645,7 +645,7 @@ const client = new One Last AI({
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">4</div>
                 <div className="flex-grow">

@@ -146,7 +146,7 @@ export default function RobotsTxtGeneratorPage() {
             {/* Form */}
             <div className="space-y-4">
               {configs.map((config, idx) => (
-                <div key={idx} className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-3">
+                <div key={idx} className="glass-card p-6 space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-gray-700">Rule #{idx + 1}</h3>
                     {configs.length > 1 && <button onClick={() => removeConfig(idx)} className="text-red-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>}
@@ -203,7 +203,7 @@ export default function RobotsTxtGeneratorPage() {
             {/* Output */}
             <div className="space-y-4">
               {/* Test URL */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <h3 className="text-sm font-semibold text-gray-700 mb-2">Test URL Access</h3>
                 <div className="flex gap-2">
                   <input type="text" value={testUrl} onChange={e => setTestUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && testUrlAccess()} placeholder="/admin/dashboard" className="flex-1 bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
@@ -217,7 +217,7 @@ export default function RobotsTxtGeneratorPage() {
               </div>
 
               {/* Code */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 sticky top-6">
+              <div className="glass-card p-6 sticky top-6">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-semibold text-gray-700">robots.txt</h3>
                   <div className="flex gap-2">
@@ -231,7 +231,7 @@ export default function RobotsTxtGeneratorPage() {
               </div>
 
               {/* Info */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+              <div className="glass-card">
                 <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
                   <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />About robots.txt</h3>
                   {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}

@@ -66,7 +66,7 @@ export default function JsonFormatterPage() {
 
       <main className="container-custom py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+          <div className="glass-card p-4">
             <div className="flex items-center justify-between mb-3">
               <h2 className="font-semibold text-gray-900">Input JSON</h2>
               <div className="flex gap-2">
@@ -80,7 +80,7 @@ export default function JsonFormatterPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 lg:sticky lg:top-6 lg:h-fit">
+          <div className="glass-card p-4 lg:sticky lg:top-6 lg:h-fit">
             <div className="flex items-center justify-between mb-3">
               <h2 className="font-semibold text-gray-900">Formatted</h2>
               <div className="flex gap-2">

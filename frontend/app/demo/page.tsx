@@ -82,7 +82,7 @@ export default function DemoPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 max-w-6xl mx-auto">
           {/* Left Column - Info */}
           <div className="lg:col-span-1 space-y-6">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h2 className="text-xl font-bold text-slate-700 mb-6">What You'll Learn</h2>
               <div className="space-y-5">
                 {[
@@ -104,7 +104,7 @@ export default function DemoPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-xl font-bold text-slate-700 mb-4">Quick Stats</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div className="text-center p-4 bg-blue-50 rounded-lg">
@@ -129,7 +129,7 @@ export default function DemoPage() {
 
           {/* Right Column - Form */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h2 className="text-2xl font-bold text-slate-700 mb-6">Book Your Demo</h2>
 
               {submitStatus === 'success' && (
@@ -330,7 +330,7 @@ export default function DemoPage() {
                 a: "Yes! Qualified leads receive a 14-day free trial to experience One Last AI firsthand."
               }
             ].map((item, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-white/80">
+              <div key={idx} className="glass-card p-6">
                 <h3 className="font-semibold text-lg text-slate-700 mb-2">{item.q}</h3>
                 <p className="text-slate-500">{item.a}</p>
               </div>

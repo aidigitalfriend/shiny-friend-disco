@@ -49,7 +49,7 @@ export default function UrlParserPage(){
       </header>
 
       <main className="container-custom py-8">
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 mb-4">
+        <div className="glass-card p-4 mb-4">
           <input className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={urlStr} onChange={(e)=>setUrlStr(e.target.value)} />
           <div className="mt-3">
             <button className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center disabled:opacity-50" disabled={!url} onClick={copy}>{copied ? <Check className="w-4 h-4 mr-1"/> : <Copy className="w-4 h-4 mr-1"/>}Copy URL</button>
@@ -57,18 +57,18 @@ export default function UrlParserPage(){
         </div>
 
         {!url ? (
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 text-red-600">Invalid URL</div>
+          <div className="glass-card p-4 text-red-600">Invalid URL</div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="space-y-3">
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4"><div className="text-sm text-gray-500">Protocol</div><div className="font-mono text-gray-900">{url.protocol}</div></div>
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4"><div className="text-sm text-gray-500">Host</div><div className="font-mono text-gray-900">{url.host}</div></div>
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4"><div className="text-sm text-gray-500">Hostname</div><div className="font-mono text-gray-900">{url.hostname}</div></div>
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4"><div className="text-sm text-gray-500">Port</div><div className="font-mono text-gray-900">{url.port || '—'}</div></div>
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4"><div className="text-sm text-gray-500">Pathname</div><div className="font-mono text-gray-900 break-all">{url.pathname}</div></div>
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4"><div className="text-sm text-gray-500">Hash</div><div className="font-mono text-gray-900 break-all">{url.hash || '—'}</div></div>
+              <div className="glass-card p-4"><div className="text-sm text-gray-500">Protocol</div><div className="font-mono text-gray-900">{url.protocol}</div></div>
+              <div className="glass-card p-4"><div className="text-sm text-gray-500">Host</div><div className="font-mono text-gray-900">{url.host}</div></div>
+              <div className="glass-card p-4"><div className="text-sm text-gray-500">Hostname</div><div className="font-mono text-gray-900">{url.hostname}</div></div>
+              <div className="glass-card p-4"><div className="text-sm text-gray-500">Port</div><div className="font-mono text-gray-900">{url.port || '—'}</div></div>
+              <div className="glass-card p-4"><div className="text-sm text-gray-500">Pathname</div><div className="font-mono text-gray-900 break-all">{url.pathname}</div></div>
+              <div className="glass-card p-4"><div className="text-sm text-gray-500">Hash</div><div className="font-mono text-gray-900 break-all">{url.hash || '—'}</div></div>
             </div>
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+            <div className="glass-card p-4">
               <div className="flex items-center justify-between mb-2">
                 <h2 className="font-semibold text-gray-900">Query Parameters</h2>
                 <button className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center" onClick={addParam}>+ Add</button>

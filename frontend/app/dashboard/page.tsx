@@ -531,7 +531,7 @@ function DashboardContent() {
               </Link>
 
               {/* Agent Status Summary */}
-              <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <p className="text-sm text-gray-600">Agent Status</p>
@@ -593,7 +593,7 @@ function DashboardContent() {
               return (
                 <div
                   key={index}
-                  className="bg-white rounded-xl p-6 shadow-sm border border-white/80 hover:shadow-md transition-shadow"
+                  className="glass-card p-6 hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-center justify-between mb-4">
                     <div className={`p-3 rounded-lg bg-${stat.color}-50`}>
@@ -626,7 +626,7 @@ function DashboardContent() {
           {/* Usage Analytics */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
             {/* Usage Meters */}
-            <div className="bg-white rounded-xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-slate-700">
                   Resource Usage
@@ -666,7 +666,7 @@ function DashboardContent() {
             </div>
 
             {/* 7-Day Activity Chart */}
-            <div className="bg-white rounded-xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-slate-700">
                   7-Day Activity
@@ -747,7 +747,7 @@ function DashboardContent() {
           {/* Agent Performance & Cost Analysis */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
             {/* Top Performing Agents */}
-            <div className="bg-white rounded-xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h2 className="text-2xl font-bold text-slate-700 mb-6">
                 Top Agents
               </h2>
@@ -783,7 +783,7 @@ function DashboardContent() {
             </div>
 
             {/* Cost Analysis */}
-            <div className="bg-white rounded-xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-slate-700">
                   Cost Analysis
@@ -839,7 +839,7 @@ function DashboardContent() {
           </div>
 
           {/* Agent Performance Table */}
-          <div className="bg-white rounded-xl p-8 shadow-sm border border-white/80 mb-12">
+          <div className="glass-card p-8 mb-12">
             <h2 className="text-2xl font-bold text-slate-700 mb-6">
               Agent Performance Details
             </h2>
@@ -916,7 +916,7 @@ function DashboardContent() {
           </div>
 
           {/* Recent Activity */}
-          <div className="bg-white rounded-xl p-8 shadow-sm border border-neutral-200 mb-12">
+          <div className="glass-card p-8 border border-neutral-200 mb-12">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-gray-900">
                 Recent Activity
@@ -994,7 +994,7 @@ function DashboardContent() {
               <Link
                 key={index}
                 href={section.href}
-                className="group relative bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300"
+                className="group relative glass-card p-8 hover:-translate-y-1 transition-all duration-300"
               >
                 {section.badge && (
                   <div className="absolute top-4 right-4 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full">
@@ -1067,7 +1067,7 @@ function DashboardContent() {
           </div>
 
           {/* Quick Actions */}
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <div className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-700 mb-6">
               Quick Actions
             </h2>

@@ -130,7 +130,7 @@ export default function CreditCardCheckerPage() {
           {tab === 'single' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="space-y-4">
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+                <div className="glass-card p-5">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Card Number</label>
                   <input type="text" placeholder="4111 1111 1111 1111" value={cardNumber} onChange={e => setCardNumber(e.target.value)} onKeyDown={e => e.key === 'Enter' && addToHistory()} maxLength={23} className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
                   <button onClick={addToHistory} disabled={!clean} className="mt-3 w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium text-sm disabled:opacity-50 transition-colors">Validate</button>
@@ -178,7 +178,7 @@ export default function CreditCardCheckerPage() {
 
                 {/* BIN Info */}
                 {binInfo && (
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+                  <div className="glass-card p-5">
                     <h3 className="font-semibold text-gray-900 mb-3">BIN / IIN Info</h3>
                     <div className="space-y-2 text-sm">
                       {[
@@ -207,11 +207,11 @@ export default function CreditCardCheckerPage() {
           {/* Batch Validate */}
           {tab === 'batch' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+              <div className="glass-card p-5">
                 <h3 className="font-semibold text-gray-900 mb-3">Card Numbers (one per line)</h3>
                 <textarea className="w-full h-64 font-mono text-sm bg-white border border-gray-300 rounded-lg p-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none" value={batchInput} onChange={e => setBatchInput(e.target.value)} placeholder={'4111111111111111\n5500000000000004\n378282246310005\n1234567890123456'} />
               </div>
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+              <div className="glass-card p-5">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold text-gray-900">Results ({batchResults.length})</h3>
                   {batchResults.length > 0 && (
@@ -238,7 +238,7 @@ export default function CreditCardCheckerPage() {
 
           {/* Test Cards */}
           {tab === 'testCards' && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <h3 className="font-semibold text-gray-900 mb-1">Industry Standard Test Card Numbers</h3>
               <p className="text-sm text-gray-500 mb-4">These test numbers are commonly used in payment gateway testing. They pass Luhn validation but are not real cards.</p>
               <div className="space-y-2">
@@ -268,7 +268,7 @@ export default function CreditCardCheckerPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-gray-900">Recent Checks ({history.length})</h3>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-500 hover:text-red-500">Clear</button>
@@ -295,7 +295,7 @@ export default function CreditCardCheckerPage() {
               { icon: '📋', title: 'Batch Mode', desc: 'Validate multiple card numbers at once with detailed results.' },
               { icon: '🔒', title: '100% Client-Side', desc: 'All validation runs in your browser. No data is transmitted.' },
             ].map((f, i) => (
-              <div key={i} className="bg-white rounded-xl border border-gray-200 p-5">
+              <div key={i} className="glass-card p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

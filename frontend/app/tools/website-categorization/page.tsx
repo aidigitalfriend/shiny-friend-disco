@@ -77,7 +77,7 @@ export default function WebsiteCategorizationPage() {
         {/* Search Form */}
         <div className="max-w-3xl mx-auto mb-12">
           <form onSubmit={handleCheck} className="relative">
-            <div className="relative bg-white rounded-2xl shadow-lg border border-gray-200 p-2">
+            <div className="relative glass-card p-2">
               <Globe className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
@@ -117,7 +117,7 @@ export default function WebsiteCategorizationPage() {
             </div>
 
             {data.tier1 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <CheckCircle className="w-5 h-5 text-green-500" />
                   Primary Category
@@ -129,7 +129,7 @@ export default function WebsiteCategorizationPage() {
             )}
 
             {data.tier2 && data.tier2.length > 0 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <Tag className="w-5 h-5 text-blue-500" />
                   Secondary Categories
@@ -145,7 +145,7 @@ export default function WebsiteCategorizationPage() {
             )}
 
             {data.categories && data.categories.length > 0 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">All Categories</h3>
                 <div className="flex flex-wrap gap-2">
                   {data.categories.map((category, index) => (
@@ -161,7 +161,7 @@ export default function WebsiteCategorizationPage() {
 
         {!data && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About Website Categorization</h3>
               <div className="space-y-3 text-gray-600">
                 <p>Automatically classify websites into content categories. Perfect for:</p>

@@ -136,7 +136,7 @@ export default function PingTestPage() {
         {result && (
           <div className="max-w-5xl mx-auto space-y-6">
             {/* Status Card */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
                   <h2 className="text-xl font-bold text-gray-900 mb-2">Host Status</h2>
@@ -163,7 +163,7 @@ export default function PingTestPage() {
                 {/* Latency Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {/* Average */}
-                  <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                  <div className="glass-card p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <div className={`w-10 h-10 bg-${latencyColor}-100 rounded-lg flex items-center justify-center`}>
                         <Clock className={`w-5 h-5 text-${latencyColor}-600`} />
@@ -176,7 +176,7 @@ export default function PingTestPage() {
                   </div>
 
                   {/* Min */}
-                  <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                  <div className="glass-card p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
                         <Clock className="w-5 h-5 text-green-600" />
@@ -189,7 +189,7 @@ export default function PingTestPage() {
                   </div>
 
                   {/* Max */}
-                  <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                  <div className="glass-card p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
                         <Clock className="w-5 h-5 text-red-600" />
@@ -202,7 +202,7 @@ export default function PingTestPage() {
                   </div>
 
                   {/* Packet Loss */}
-                  <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                  <div className="glass-card p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <div className={`w-10 h-10 ${result.packetLoss === 0 ? 'bg-green-100' : 'bg-red-100'} rounded-lg flex items-center justify-center`}>
                         <Activity className={`w-5 h-5 ${result.packetLoss === 0 ? 'text-green-600' : 'text-red-600'}`} />
@@ -216,7 +216,7 @@ export default function PingTestPage() {
                 </div>
 
                 {/* Performance Indicator */}
-                <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                <div className="glass-card p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Performance Assessment</h3>
                   <div className="space-y-3">
                     {result.avg !== undefined && (
@@ -245,7 +245,7 @@ export default function PingTestPage() {
         {/* Info Section */}
         {!result && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About Ping Test</h3>
               <div className="space-y-3 text-gray-600">
                 <p>Ping tests network connectivity by sending packets to a host and measuring response time. This tool helps you:</p>

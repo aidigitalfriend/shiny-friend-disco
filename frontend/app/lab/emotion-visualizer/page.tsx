@@ -178,7 +178,7 @@ export default function EmotionVisualizerPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Input panel */}
             <div className="space-y-4">
-              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+              <div className="glass-card p-5">
                 <label className="font-bold mb-3 flex items-center gap-2 text-gray-900"><Heart className="w-5 h-5 text-pink-500" />Text Analysis</label>
                 <textarea value={text} onChange={e => setText(e.target.value)} placeholder="Paste text, a social media post, email, or your thoughts..." className="w-full h-48 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-pink-500 resize-none" />
                 <button onClick={handleAnalyze} disabled={!text.trim() || isAnalyzing}
@@ -188,7 +188,7 @@ export default function EmotionVisualizerPage() {
               </div>
 
               {/* Voice recording */}
-              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+              <div className="glass-card p-5">
                 <label className="font-bold mb-3 flex items-center gap-2 text-gray-900"><Mic className="w-5 h-5 text-blue-500" />Voice Analysis</label>
                 <p className="text-sm text-gray-500 mb-3">Record your voice to analyze emotional tone</p>
                 <button onClick={toggleVoiceRecording}
@@ -199,7 +199,7 @@ export default function EmotionVisualizerPage() {
             </div>
 
             {/* Results panel */}
-            <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+            <div className="glass-card p-5">
               <h2 className="text-lg font-bold mb-4 text-gray-900">Emotion Analysis</h2>
 
               {isAnalyzing ? (
@@ -285,7 +285,7 @@ export default function EmotionVisualizerPage() {
         {tab === 'insights' && (
           <div className="space-y-6">
             {!insights ? (
-              <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-sm text-center">
+              <div className="glass-card p-8 text-center">
                 <Brain className="w-12 h-12 mx-auto text-purple-400 mb-3" />
                 <h3 className="font-bold text-gray-900 mb-2">Generate Emotional Insights</h3>
                 <p className="text-gray-500 text-sm mb-4">Analyze your emotion history to discover patterns, triggers, and get personalized recommendations.</p>
@@ -298,7 +298,7 @@ export default function EmotionVisualizerPage() {
               <>
                 {/* Wellness + EI scores */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm text-center">
+                  <div className="glass-card p-5 text-center">
                     <div className="text-4xl font-bold text-green-600">{insights.wellnessScore ?? '—'}</div>
                     <div className="text-sm text-gray-500 mt-1">Wellness Score</div>
                     <div className="mt-2 h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -306,7 +306,7 @@ export default function EmotionVisualizerPage() {
                     </div>
                   </div>
                   {insights.emotionalIntelligence && (
-                    <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                    <div className="glass-card p-5">
                       <div className="text-center mb-3">
                         <div className="text-4xl font-bold text-purple-600">{insights.emotionalIntelligence.overall ?? '—'}</div>
                         <div className="text-sm text-gray-500">EI Score</div>
@@ -325,7 +325,7 @@ export default function EmotionVisualizerPage() {
 
                 {/* Patterns */}
                 {insights.patterns && insights.patterns.length > 0 && (
-                  <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                  <div className="glass-card p-5">
                     <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2"><BarChart3 className="w-4 h-4 text-blue-500" />Patterns</h3>
                     <div className="space-y-3">
                       {insights.patterns.map((p, i) => (
@@ -340,7 +340,7 @@ export default function EmotionVisualizerPage() {
 
                 {/* Recommendations */}
                 {insights.recommendations && insights.recommendations.length > 0 && (
-                  <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                  <div className="glass-card p-5">
                     <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2"><Lightbulb className="w-4 h-4 text-yellow-500" />Recommendations</h3>
                     <div className="space-y-3">
                       {insights.recommendations.map((r, i) => (
@@ -356,7 +356,7 @@ export default function EmotionVisualizerPage() {
 
                 {/* Triggers */}
                 {insights.triggers && insights.triggers.length > 0 && (
-                  <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+                  <div className="glass-card p-5">
                     <h3 className="font-bold text-gray-900 mb-3">Emotional Triggers</h3>
                     <div className="flex flex-wrap gap-2">
                       {insights.triggers.map((t, i) => (
@@ -386,7 +386,7 @@ export default function EmotionVisualizerPage() {
                 <button onClick={() => setTab('analyze')} className="mt-4 px-4 py-2 text-sm font-medium text-pink-600 bg-pink-50 rounded-lg hover:bg-pink-100">Analyze Your First Text</button>
               </div>
             ) : history.map((item, i) => (
-              <div key={i} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+              <div key={i} className="glass-card p-4">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <p className="text-sm text-gray-700 line-clamp-2">{item.text || 'Analysis'}</p>
@@ -419,7 +419,7 @@ export default function EmotionVisualizerPage() {
                 <p className="text-sm mt-1">Sessions are created automatically as you analyze emotions</p>
               </div>
             ) : sessions.map((s, i) => (
-              <div key={i} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+              <div key={i} className="glass-card p-4">
                 <div className="flex items-center justify-between mb-2">
                   <div className="font-medium text-gray-900">{s.name || `Session ${i + 1}`}</div>
                   <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${s.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>{s.status || 'completed'}</span>

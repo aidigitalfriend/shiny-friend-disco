@@ -47,7 +47,7 @@ export default function SmtpTestPage() {
 
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <div className="flex gap-3">
               <input type="text" value={domain} onChange={e => setDomain(e.target.value)} onKeyDown={e => e.key === 'Enter' && test()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               <button onClick={test} disabled={loading || !domain.trim()} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
@@ -83,7 +83,7 @@ export default function SmtpTestPage() {
               </div>
 
               {/* MX Records */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+              <div className="glass-card p-5">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold text-gray-900">MX Records ({data.mxRecords?.length || 0})</h3>
                   {data.mxRecords?.length > 0 && (
@@ -113,19 +113,19 @@ export default function SmtpTestPage() {
 
               {/* Summary Grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
+                <div className="glass-card p-4 text-center">
                   <p className="text-xs text-gray-500">Domain</p>
                   <p className="text-sm font-semibold text-gray-900 truncate">{data.domain}</p>
                 </div>
-                <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
+                <div className="glass-card p-4 text-center">
                   <p className="text-xs text-gray-500">MX Records</p>
                   <p className="text-sm font-semibold text-gray-900">{data.mxRecords?.length || 0}</p>
                 </div>
-                <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
+                <div className="glass-card p-4 text-center">
                   <p className="text-xs text-gray-500">SMTP Status</p>
                   <p className={`text-sm font-semibold ${data.smtpReachable ? 'text-green-600' : 'text-red-500'}`}>{data.smtpReachable ? 'Online' : 'Offline'}</p>
                 </div>
-                <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
+                <div className="glass-card p-4 text-center">
                   <p className="text-xs text-gray-500">Primary MX</p>
                   <p className="text-sm font-semibold text-gray-900 truncate">{data.primaryMx || 'N/A'}</p>
                 </div>
@@ -135,7 +135,7 @@ export default function SmtpTestPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-gray-900">Test History ({history.length})</h3>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-500 hover:text-red-500">Clear</button>
@@ -156,7 +156,7 @@ export default function SmtpTestPage() {
           )}
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
               <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">About SMTP Testing</h3>

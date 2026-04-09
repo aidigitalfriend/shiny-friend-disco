@@ -64,7 +64,7 @@ export function SubscriptionGuard({
   if (!authState.isAuthenticated) {
     return (
       <div className="min-h-screen neu-page-bg flex items-center justify-center p-4">
-        <div className="max-w-md w-full neu-card p-8 border border-slate-300 text-center">
+        <div className="max-w-md w-full glass-card p-8 border border-slate-300 text-center">
           <div className="inline-flex items-center justify-center w-20 h-20 neu-icon rounded-full mb-6">
             <Lock className="w-10 h-10 text-blue-500" />
           </div>
@@ -79,7 +79,7 @@ export function SubscriptionGuard({
           <div className="flex flex-col gap-3">
             <Link
               href="/auth/login"
-              className="w-full px-6 py-3 neu-card rounded-xl font-semibold text-slate-800 hover:shadow-lg hover:shadow-blue-500/50 transition-all transform hover:scale-105"
+              className="w-full px-6 py-3 glass-card rounded-xl font-semibold text-slate-800 hover:shadow-lg hover:shadow-blue-500/50 transition-all transform hover:scale-105"
             >
               Log In
             </Link>
@@ -110,7 +110,7 @@ export function SubscriptionGuard({
   if (!hasActiveSubscription) {
     return (
       <div className="min-h-screen neu-page-bg flex items-center justify-center p-4">
-        <div className="max-w-md w-full neu-card p-8 border border-slate-300 text-center">
+        <div className="max-w-md w-full glass-card p-8 border border-slate-300 text-center">
           <div className="inline-flex items-center justify-center w-20 h-20 neu-icon rounded-full mb-6">
             <Crown className="w-10 h-10 text-amber-500" />
           </div>
@@ -147,7 +147,7 @@ export function SubscriptionGuard({
           <div className="flex flex-col gap-3">
             <Link
               href={pricingUrl}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 neu-card rounded-xl font-semibold text-slate-800 hover:shadow-lg hover:shadow-yellow-500/50 transition-all transform hover:scale-105"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 glass-card rounded-xl font-semibold text-slate-800 hover:shadow-lg hover:shadow-yellow-500/50 transition-all transform hover:scale-105"
             >
               <Crown className="w-5 h-5 text-amber-600" />
               View Subscription Plans

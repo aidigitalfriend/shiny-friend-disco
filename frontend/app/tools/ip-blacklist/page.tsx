@@ -60,7 +60,7 @@ export default function IpBlacklistPage() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Input */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex gap-3">
               <input type="text" value={ip} onChange={(e) => setIp(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="Enter IP address (e.g. 8.8.8.8)" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               <button onClick={() => check()} disabled={loading || !ip.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
@@ -115,7 +115,7 @@ export default function IpBlacklistPage() {
               </div>
 
               {/* Filter + Results */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-4">
+              <div className="glass-card p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold text-gray-900">Blacklist Results</h3>
                   <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
@@ -147,7 +147,7 @@ export default function IpBlacklistPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-gray-400" />Check History</h3>
               <div className="space-y-1">
                 {history.map((h, i) => (
@@ -164,7 +164,7 @@ export default function IpBlacklistPage() {
           )}
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
               <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">About IP Blacklists</h3>

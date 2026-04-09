@@ -17,7 +17,7 @@ interface ArticlePopupProps {
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
     <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] shadow-2xl border border-white/80 flex flex-col">
+      <div className="glass-card max-w-3xl w-full max-h-[85vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-white/80 bg-transparent">
           <h3 className="text-xl font-bold text-slate-800">{article.title}</h3>
@@ -386,7 +386,7 @@ Enforcement & Penalties:
         <div className="space-y-12">
 
           {/* ───────────────── 1. Introduction ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               1. Introduction
             </h2>
@@ -501,7 +501,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 2. Information We Collect ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               2. Information We Collect
             </h2>
@@ -662,7 +662,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 3. How We Use Your Information ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               3. How We Use Your Information
             </h2>
@@ -735,7 +735,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 4. Data Sharing and Disclosure ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               4. Data Sharing and Disclosure
             </h2>
@@ -900,7 +900,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 5. Data Retention ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               5. Data Retention
             </h2>
@@ -961,7 +961,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 6. Your Privacy Rights (General) ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               6. Your Privacy Rights
             </h2>
@@ -1026,7 +1026,7 @@ Enforcement & Penalties:
           {/* ═══════════════════════════════════════════════════════════ */}
           {/* ───────────────── 7. GDPR COMPLIANCE ───────────────── */}
           {/* ═══════════════════════════════════════════════════════════ */}
-          <section className="bg-white rounded-2xl p-8 border-2 border-green-200 shadow-lg">
+          <section className="glass-card p-8 border-2 border-green-200">
             <div className="flex items-center gap-3 mb-6">
               <ComplianceBadge icon={Shield} label="GDPR" color="bg-green-100 text-green-800" />
               <h2 className="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
@@ -1251,7 +1251,7 @@ Enforcement & Penalties:
           {/* ═══════════════════════════════════════════════════════════ */}
           {/* ───────────────── 8. CCPA + CPRA COMPLIANCE ───────────────── */}
           {/* ═══════════════════════════════════════════════════════════ */}
-          <section className="bg-white rounded-2xl p-8 border-2 border-blue-200 shadow-lg">
+          <section className="glass-card p-8 border-2 border-blue-200">
             <div className="flex items-center gap-3 mb-6">
               <ComplianceBadge icon={Scale} label="CCPA/CPRA" color="bg-blue-100 text-blue-800" />
               <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
@@ -1483,7 +1483,7 @@ Enforcement & Penalties:
           {/* ═══════════════════════════════════════════════════════════ */}
           {/* ───────────────── 9. CalOPPA COMPLIANCE ───────────────── */}
           {/* ═══════════════════════════════════════════════════════════ */}
-          <section className="bg-white rounded-2xl p-8 border-2 border-amber-200 shadow-lg">
+          <section className="glass-card p-8 border-2 border-amber-200">
             <div className="flex items-center gap-3 mb-6">
               <ComplianceBadge icon={Globe} label="CalOPPA" color="bg-amber-100 text-amber-800" />
               <h2 className="text-3xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
@@ -1578,7 +1578,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 10. PDPA Thailand Compliance ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
               10. PDPA Thailand Compliance (Personal Data Protection Act B.E. 2562)
             </h2>
@@ -1695,7 +1695,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 11. PDPA Singapore Compliance ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
               11. PDPA Singapore Compliance (Personal Data Protection Act 2012)
             </h2>
@@ -1789,7 +1789,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 12. UAE PDPL Compliance ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
               12. UAE PDPL Compliance (Federal Decree-Law No. 45 of 2021)
             </h2>
@@ -1905,7 +1905,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 13. AI-Specific Data Processing ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               13. AI-Specific Data Processing &amp; Training Disclosure
             </h2>
@@ -1998,7 +1998,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 14. Data Security ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               14. Data Security
             </h2>
@@ -2059,7 +2059,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 15. International Data Transfers ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               15. International Data Transfers
             </h2>
@@ -2082,7 +2082,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 16. Children's Privacy ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               16. Children&apos;s Privacy
             </h2>
@@ -2113,7 +2113,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 17. Cookies and Tracking ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               17. Cookies and Tracking Technologies
             </h2>
@@ -2176,7 +2176,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 18. Changes to This Policy ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               18. Changes to This Policy
             </h2>

@@ -133,7 +133,7 @@ function UsageMeter({ label, icon: Icon, percent, usedFormatted, limitFormatted 
 }) {
   const bar = percent >= 90 ? 'bg-red-500' : percent >= 70 ? 'bg-amber-500' : 'bg-cyan-500';
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5">
+    <div className="glass-card p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Icon className="h-4 w-4 text-slate-600" />
@@ -254,7 +254,7 @@ export default function CanvasAppDashboard() {
           ) : (
             <>
               {/* Plan Status Card */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div className="glass-card p-6">
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-3">
@@ -337,7 +337,7 @@ export default function CanvasAppDashboard() {
                 ].map((stat) => {
                   const Icon = stat.icon;
                   return (
-                    <div key={stat.label} className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                    <div key={stat.label} className="glass-card p-5">
                       <div className="flex items-center gap-2 text-slate-600 mb-2">
                         <Icon className="h-4 w-4" />
                         <span className="text-xs font-medium">{stat.label}</span>
@@ -395,7 +395,7 @@ export default function CanvasAppDashboard() {
                   </a>
                 </div>
                 {dashboard.projects.length === 0 ? (
-                  <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+                  <div className="glass-card border border-dashed border-slate-300 p-12 text-center">
                     <Palette className="h-12 w-12 text-slate-700 mx-auto mb-4" />
                     <p className="text-slate-500 font-medium mb-1">No projects yet</p>
                     <p className="text-slate-600 text-sm mb-4">Start building your first AI-powered app in Canvas.</p>
@@ -414,7 +414,7 @@ export default function CanvasAppDashboard() {
                       const st = PROJECT_STATUS[project.status] || PROJECT_STATUS.draft;
                       const StatusIcon = st.icon;
                       return (
-                        <div key={project.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                        <div key={project.id} className="glass-card p-5 hover:shadow-md transition-shadow flex flex-col">
                           <div className="flex items-start justify-between mb-3">
                             <div className="flex-1 min-w-0">
                               <p className="font-semibold text-slate-800 truncate">{project.name}</p>
@@ -474,7 +474,7 @@ export default function CanvasAppDashboard() {
               </div>
 
               {/* Quick Links */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div className="glass-card p-6">
                 <h3 className="text-base font-semibold text-slate-800 mb-4">Quick Links</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <a

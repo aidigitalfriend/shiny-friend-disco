@@ -94,7 +94,7 @@ export default function Legal() {
             <Link
               key={index}
               href={document.href}
-              className="group bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300"
+              className="group glass-card p-8 hover:-translate-y-1 transition-all duration-300"
             >
               <div className="text-4xl mb-4">{document.icon}</div>
               <h3 className="text-xl font-bold text-slate-700 mb-3 group-hover:text-blue-600 transition-colors">
@@ -122,7 +122,7 @@ export default function Legal() {
         </div>
 
         {/* Compliance Information */}
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-8">
+        <div className="glass-card p-8 mb-8">
           <h2 className="text-2xl font-bold text-slate-700 mb-6 text-center">
             Compliance & Standards
           </h2>

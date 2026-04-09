@@ -23,17 +23,17 @@ export default function SmartAnalytics() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center">
+          <div className="glass-card p-8 text-center">
             <div className="text-4xl mb-4">📊</div>
             <h3 className="text-xl font-bold text-slate-700 mb-3">Real-time Dashboards</h3>
             <p className="text-slate-500">Interactive dashboards with live data visualization</p>
           </div>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center">
+          <div className="glass-card p-8 text-center">
             <div className="text-4xl mb-4">🔮</div>
             <h3 className="text-xl font-bold text-slate-700 mb-3">Predictive Modeling</h3>
             <p className="text-slate-500">Advanced AI models that forecast future trends</p>
           </div>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center">
+          <div className="glass-card p-8 text-center">
             <div className="text-4xl mb-4">📈</div>
             <h3 className="text-xl font-bold text-slate-700 mb-3">Data Visualization</h3>
             <p className="text-slate-500">Beautiful, interactive charts and reports</p>

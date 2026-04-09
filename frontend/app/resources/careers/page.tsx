@@ -255,7 +255,7 @@ export default function CareersPage() {
           <div className="mb-16">
             <h2 className="text-4xl font-bold text-center mb-8 text-slate-700">Why Work With Us?</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:shadow-md transition-all">
+              <div className="glass-card p-8 hover:shadow-md transition-all">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
                     <Users className="w-6 h-6 text-blue-600" />
@@ -267,7 +267,7 @@ export default function CareersPage() {
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:shadow-md transition-all">
+              <div className="glass-card p-8 hover:shadow-md transition-all">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
                     <TrendingUp className="w-6 h-6 text-green-600" />
@@ -279,7 +279,7 @@ export default function CareersPage() {
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:shadow-md transition-all">
+              <div className="glass-card p-8 hover:shadow-md transition-all">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
                     <Briefcase className="w-6 h-6 text-purple-600" />
@@ -303,7 +303,7 @@ export default function CareersPage() {
             {jobListings.map((job) => (
               <div
                 key={job.id}
-                className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:-translate-y-1 transition-all"
+                className="glass-card p-8 hover:-translate-y-1 transition-all"
               >
                 <div className="flex items-start justify-between gap-6 mb-6">
                   <div className="flex-1">

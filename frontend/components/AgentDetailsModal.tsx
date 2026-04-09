@@ -46,9 +46,9 @@ export default function AgentDetailsModal({
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-4"
           >
-            <div className="pointer-events-auto w-full max-w-3xl max-h-[85vh] neu-card border-2 border-slate-300 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div className="pointer-events-auto w-full max-w-3xl max-h-[85vh] glass-card border-2 border-slate-300 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
               {/* Header with Light Background */}
-              <div className="flex items-center justify-between p-8 border-b-2 border-slate-300 neu-card">
+              <div className="flex items-center justify-between p-8 border-b-2 border-slate-300 glass-card">
                 <div className="flex items-center gap-4">
                   <span className="text-4xl">{agentIcon}</span>
                   <h2 className="text-3xl font-bold text-amber-900">{agentName}</h2>
@@ -122,7 +122,7 @@ export default function AgentDetailsModal({
               </div>
 
               {/* Footer with Close Button */}
-              <div className="border-t-2 border-slate-300 neu-card p-6">
+              <div className="border-t-2 border-slate-300 glass-card p-6">
                 <button
                   onClick={onClose}
                   className="w-full px-8 py-3 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-slate-900 font-bold rounded-lg transition-all duration-200 hover:shadow-lg text-lg"

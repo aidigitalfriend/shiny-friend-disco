@@ -68,14 +68,14 @@ export default function WhatIsMyIspPage() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {loading ? (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-12 text-center">
+            <div className="glass-card p-12 text-center">
               <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-4" />
               <p className="text-gray-600">Detecting your ISP...</p>
             </div>
           ) : data ? (
             <>
               {/* ISP Hero */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-8 text-center">
+              <div className="glass-card p-8 text-center">
                 <Wifi className="w-12 h-12 text-blue-600 mx-auto mb-3" />
                 <p className="text-sm text-gray-500 mb-1">Your Internet Service Provider</p>
                 <p className="text-3xl font-bold text-gray-900 mb-1">{data.ispName}</p>
@@ -95,7 +95,7 @@ export default function WhatIsMyIspPage() {
 
               {/* Details Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+                <div className="glass-card p-5">
                   <h3 className="font-semibold text-gray-900 mb-3">Network Details</h3>
                   <div className="space-y-2.5">
                     {[
@@ -116,7 +116,7 @@ export default function WhatIsMyIspPage() {
                   </div>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+                <div className="glass-card p-5">
                   <h3 className="font-semibold text-gray-900 mb-3">Location</h3>
                   <div className="space-y-2.5">
                     {[
@@ -137,7 +137,7 @@ export default function WhatIsMyIspPage() {
               </div>
 
               {/* Info */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+              <div className="glass-card p-5">
                 <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
                   <Info className="w-4 h-4 text-blue-600" />
                   <h3 className="font-semibold text-gray-900">About Your ISP</h3>

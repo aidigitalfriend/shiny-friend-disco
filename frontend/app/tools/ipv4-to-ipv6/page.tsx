@@ -110,7 +110,7 @@ export default function Ipv4ToIpv6Page() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Mode Toggle */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex bg-gray-100 rounded-lg p-1">
                 {(['single', 'batch'] as const).map(m => (
@@ -151,7 +151,7 @@ export default function Ipv4ToIpv6Page() {
 
           {/* Single Result */}
           {mode === 'single' && result && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900">All Representations of <span className="font-mono text-blue-600">{result.ipv4}</span></h3>
                 <button onClick={() => { const all = formats(result).map(f => `${f.label}: ${f.value}`).join('\n'); copy(all, 'all') }} className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1">
@@ -177,7 +177,7 @@ export default function Ipv4ToIpv6Page() {
 
           {/* Batch Results */}
           {mode === 'batch' && batchResults.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Batch Results ({batchResults.length})</h3>
               <div className="space-y-3">
                 {batchResults.map((r, i) => (
@@ -208,7 +208,7 @@ export default function Ipv4ToIpv6Page() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2"><Clock className="w-4 h-4" />Conversion History</h3>
               <div className="space-y-1.5">
                 {history.map((h, i) => (
@@ -222,7 +222,7 @@ export default function Ipv4ToIpv6Page() {
           )}
 
           {/* Info Panel */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+          <div className="glass-card">
             <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />About IPv4 to IPv6 Conversion</h3>
               {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}

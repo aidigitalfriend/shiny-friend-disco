@@ -103,7 +103,7 @@ export default function MusicGeneratorPage() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="lg:col-span-2 space-y-6"
           >
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <label className="text-lg font-semibold mb-4 block text-gray-900">Describe Your Music</label>
               <textarea
                 value={prompt}
@@ -114,7 +114,7 @@ export default function MusicGeneratorPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <label className="text-lg font-semibold mb-4 block flex items-center gap-2 text-gray-900">
                   <Music className="w-5 h-5 text-cyan-500" />
                   Genre
@@ -136,7 +136,7 @@ export default function MusicGeneratorPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <label className="text-lg font-semibold mb-4 block flex items-center gap-2 text-gray-900">
                   <Sliders className="w-5 h-5 text-purple-500" />
                   Mood
@@ -159,7 +159,7 @@ export default function MusicGeneratorPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <label className="text-lg font-semibold mb-4 block text-gray-900">Duration: {duration} seconds</label>
               <input
                 type="range"
@@ -195,7 +195,7 @@ export default function MusicGeneratorPage() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg"
+            className="glass-card p-6"
           >
             <h3 className="text-xl font-bold mb-6 text-gray-900">Your Track</h3>
 

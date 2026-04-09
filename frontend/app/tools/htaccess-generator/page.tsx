@@ -119,7 +119,7 @@ export default function HtaccessRedirectPage() {
         <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-4">
             {/* Options */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-3">
+            <div className="glass-card p-6 space-y-3">
               <h3 className="text-lg font-semibold text-gray-900">Options</h3>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={forceHttps} onChange={(e) => setForceHttps(e.target.checked)} className="rounded text-blue-600" />
@@ -136,7 +136,7 @@ export default function HtaccessRedirectPage() {
             </div>
 
             {/* Redirects */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-3">
+            <div className="glass-card p-6 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">URL Redirects</h3>
                 <button onClick={addRedirect} className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"><Plus className="w-4 h-4" />Add</button>
@@ -156,14 +156,14 @@ export default function HtaccessRedirectPage() {
             </div>
 
             {/* Custom */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <h3 className="text-sm font-semibold text-gray-700 mb-2">Custom Rules (optional)</h3>
               <textarea value={customRules} onChange={(e) => setCustomRules(e.target.value)} rows={3} placeholder="Add custom .htaccess rules..." className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none" />
             </div>
           </div>
 
           {/* Output */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 h-fit sticky top-6">
+          <div className="glass-card p-6 h-fit sticky top-6">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-gray-700">.htaccess</h3>
               <div className="flex gap-2">

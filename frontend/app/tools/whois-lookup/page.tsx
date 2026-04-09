@@ -255,7 +255,7 @@ export default function WhoisLookupPage() {
         {activeTab === 'domain' && domainResult && (
           <div className="max-w-5xl mx-auto space-y-6">
             {/* Domain header */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900 font-mono">{domainResult.domain}</h2>
@@ -288,7 +288,7 @@ export default function WhoisLookupPage() {
             {/* Info grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Registrar */}
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center"><Server className="w-5 h-5 text-orange-600" /></div>
                   <h3 className="text-lg font-semibold text-gray-900">Registrar</h3>
@@ -298,7 +298,7 @@ export default function WhoisLookupPage() {
               </div>
 
               {/* Registrant */}
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center"><User className="w-5 h-5 text-purple-600" /></div>
                   <h3 className="text-lg font-semibold text-gray-900">Registrant</h3>
@@ -310,7 +310,7 @@ export default function WhoisLookupPage() {
 
               {/* Dates */}
               {['created', 'expires', 'updated'].filter(k => (domainResult.dates as Record<string, string>)[k]).map(key => (
-                <div key={key} className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+                <div key={key} className="glass-card p-6">
                   <div className="flex items-center gap-3 mb-3">
                     <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${key === 'created' ? 'bg-green-100' : key === 'expires' ? 'bg-red-100' : 'bg-blue-100'}`}>
                       <Calendar className={`w-5 h-5 ${key === 'created' ? 'text-green-600' : key === 'expires' ? 'text-red-600' : 'text-blue-600'}`} />
@@ -324,7 +324,7 @@ export default function WhoisLookupPage() {
 
             {/* Name Servers */}
             {domainResult.nameservers.length > 0 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Name Servers</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {domainResult.nameservers.map((ns, i) => (
@@ -336,7 +336,7 @@ export default function WhoisLookupPage() {
 
             {/* Statuses */}
             {domainResult.statuses.length > 0 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Domain Status</h3>
                 <div className="flex flex-wrap gap-2">
                   {domainResult.statuses.map((s, i) => (
@@ -347,7 +347,7 @@ export default function WhoisLookupPage() {
             )}
 
             {/* Raw WHOIS */}
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <button onClick={() => setShowRaw(!showRaw)} className="text-lg font-semibold text-gray-900 flex items-center gap-2 hover:text-blue-600 transition-colors">
                 Raw WHOIS Data {showRaw ? '▲' : '▼'}
               </button>
@@ -363,12 +363,12 @@ export default function WhoisLookupPage() {
         {/* ─── IP RESULT ─── */}
         {activeTab === 'ip' && ipResult && (
           <div className="max-w-5xl mx-auto space-y-6">
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-2xl font-bold text-gray-900 font-mono mb-1">{ipResult.ip}</h2>
               {ipResult.reverseDNS && <p className="text-sm text-gray-500">Reverse DNS: {ipResult.reverseDNS}</p>}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="font-semibold text-gray-900 mb-3">Location</h3>
                 <div className="space-y-2 text-sm text-gray-700">
                   <p><span className="text-gray-500">Country:</span> {ipResult.location.country}</p>
@@ -377,7 +377,7 @@ export default function WhoisLookupPage() {
                   {ipResult.location.timezone && <p><span className="text-gray-500">Timezone:</span> {ipResult.location.timezone}</p>}
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="font-semibold text-gray-900 mb-3">Network</h3>
                 <div className="space-y-2 text-sm text-gray-700">
                   <p><span className="text-gray-500">ISP:</span> {ipResult.isp.name}</p>
@@ -386,7 +386,7 @@ export default function WhoisLookupPage() {
                   {ipResult.network.organization && <p><span className="text-gray-500">Org:</span> {ipResult.network.organization}</p>}
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="font-semibold text-gray-900 mb-3">Abuse Contact</h3>
                 <div className="space-y-2 text-sm text-gray-700">
                   {ipResult.abuse.email && <p><span className="text-gray-500">Email:</span> {ipResult.abuse.email}</p>}
@@ -400,13 +400,13 @@ export default function WhoisLookupPage() {
         {/* ─── DNS RESULT ─── */}
         {activeTab === 'dns' && dnsResult && (
           <div className="max-w-5xl mx-auto space-y-6">
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold text-gray-900 mb-1">DNS Records for {dnsResult.domain}</h2>
               <p className="text-sm text-gray-500">{dnsResult.totalRecords} records found across {dnsResult.queriedTypes.join(', ')}</p>
             </div>
             {/* Group by type */}
             {Array.from(new Set(dnsResult.records.map(r => r.type))).map(type => (
-              <div key={type} className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div key={type} className="glass-card p-6">
                 <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                   <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-bold">{type}</span>
                   Records ({dnsResult.records.filter(r => r.type === type).length})
@@ -419,7 +419,7 @@ export default function WhoisLookupPage() {
               </div>
             ))}
             {dnsResult.authoritative.length > 0 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="font-semibold text-gray-900 mb-3">Authoritative Nameservers</h3>
                 <div className="flex flex-wrap gap-2">
                   {dnsResult.authoritative.map((ns, i) => (
@@ -435,13 +435,13 @@ export default function WhoisLookupPage() {
         {activeTab === 'history' && (
           <div className="max-w-4xl mx-auto space-y-3">
             {queryHistory.length === 0 ? (
-              <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg text-center">
+              <div className="glass-card p-8 text-center">
                 <History className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-500">No lookup history yet.</p>
               </div>
             ) : (
               queryHistory.map(q => (
-                <div key={q.id} className="bg-white rounded-xl p-4 border border-gray-200 shadow-lg flex items-center justify-between">
+                <div key={q.id} className="glass-card p-4 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${q.queryType === 'domain' ? 'bg-orange-100 text-orange-700' : q.queryType === 'ip' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>{q.queryType}</span>
                     <div>
@@ -463,13 +463,13 @@ export default function WhoisLookupPage() {
         {activeTab === 'favorites' && (
           <div className="max-w-4xl mx-auto space-y-3">
             {favorites.length === 0 ? (
-              <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg text-center">
+              <div className="glass-card p-8 text-center">
                 <Star className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-500">No favorite domains yet. Lookup a domain and click the star.</p>
               </div>
             ) : (
               favorites.map(d => (
-                <div key={d} className="bg-white rounded-xl p-4 border border-gray-200 shadow-lg flex items-center justify-between">
+                <div key={d} className="glass-card p-4 flex items-center justify-between">
                   <span className="font-medium text-gray-900 font-mono">{d}</span>
                   <div className="flex gap-2">
                     <button onClick={() => { setInput(d); setActiveTab('domain'); lookupDomain(d) }} className="px-3 py-1.5 text-sm bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors">Lookup</button>
@@ -484,7 +484,7 @@ export default function WhoisLookupPage() {
         {/* Empty state for lookup tabs */}
         {['domain', 'ip', 'dns'].includes(activeTab) && !domainResult && !ipResult && !dnsResult && !isQuerying && !error && (
           <div className="max-w-3xl mx-auto mt-8">
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
                 {activeTab === 'domain' ? 'About WHOIS Lookup' : activeTab === 'ip' ? 'About IP Lookup' : 'About DNS Lookup'}
               </h3>

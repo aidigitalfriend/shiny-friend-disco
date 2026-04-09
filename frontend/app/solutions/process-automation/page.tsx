@@ -24,17 +24,17 @@ export default function ProcessAutomation() {
 
         {/* Features */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center">
+          <div className="glass-card p-8 text-center">
             <div className="text-4xl mb-4">🔄</div>
             <h3 className="text-xl font-bold text-slate-700 mb-3">Workflow Designer</h3>
             <p className="text-slate-500">Visual drag-and-drop interface for creating complex automation workflows</p>
           </div>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center">
+          <div className="glass-card p-8 text-center">
             <div className="text-4xl mb-4">⚡</div>
             <h3 className="text-xl font-bold text-slate-700 mb-3">Smart Triggers</h3>
             <p className="text-slate-500">AI-powered triggers that adapt to changing business conditions</p>
           </div>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center">
+          <div className="glass-card p-8 text-center">
             <div className="text-4xl mb-4">📈</div>
             <h3 className="text-xl font-bold text-slate-700 mb-3">Process Analytics</h3>
             <p className="text-slate-500">Real-time insights into process performance and optimization opportunities</p>

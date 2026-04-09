@@ -327,7 +327,7 @@ function AgentPerformanceDashboard() {
         <section className="py-12 px-4 bg-gray-50">
           <div className="container-custom">
             {/* Agent Info Card */}
-            <div className="bg-white rounded-3xl border border-gray-200 p-6 mb-8">
+            <div className="glass-card p-6 mb-8">
               <div className="flex items-center gap-4">
                 <div
                   className="text-5xl"
@@ -391,7 +391,7 @@ function AgentPerformanceDashboard() {
             ].map((metric) => (
               <div
                 key={metric.label}
-                className="bg-white rounded-2xl border border-white/80 p-6 shadow-sm"
+                className="glass-card p-6"
               >
                 <div className="flex items-center justify-between mb-4">
                   <p className="text-sm text-slate-400">{metric.label}</p>
@@ -413,7 +413,7 @@ function AgentPerformanceDashboard() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3 mb-8">
-            <div className="bg-white rounded-3xl border border-white/80 p-6">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <p className="text-sm text-slate-400">Active users</p>
@@ -429,7 +429,7 @@ function AgentPerformanceDashboard() {
               </p>
             </div>
 
-            <div className="bg-white rounded-3xl border border-white/80 p-6">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <p className="text-sm text-slate-400">Uptime</p>
@@ -444,7 +444,7 @@ function AgentPerformanceDashboard() {
               </p>
             </div>
 
-            <div className="bg-white rounded-3xl border border-white/80 p-6">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <p className="text-sm text-slate-400">Response insights</p>
@@ -460,7 +460,7 @@ function AgentPerformanceDashboard() {
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl border border-white/80 p-6">
+          <div className="glass-card p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <p className="text-sm text-slate-400">Recent activity</p>

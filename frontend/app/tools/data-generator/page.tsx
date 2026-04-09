@@ -559,7 +559,7 @@ export default function DataGeneratorPage() {
           {/* Left Panel - Template Selection */}
           <div className="lg:col-span-1 space-y-6">
             {/* Templates */}
-            <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm">
+            <div className="glass-card p-6">
               <h2 className="text-lg font-semibold text-slate-700 mb-4 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-yellow-500" />
                 Select Template
@@ -591,7 +591,7 @@ export default function DataGeneratorPage() {
             </div>
 
             {/* Configuration */}
-            <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm">
+            <div className="glass-card p-6">
               <h2 className="text-lg font-semibold text-slate-700 mb-4 flex items-center gap-2">
                 <Hash className="w-5 h-5 text-blue-500" />
                 Configuration
@@ -686,7 +686,7 @@ export default function DataGeneratorPage() {
             </div>
 
             {/* Selected Template Info */}
-            <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm">
+            <div className="glass-card p-6">
               <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">
                 Template Fields
               </h3>

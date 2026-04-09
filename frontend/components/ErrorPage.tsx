@@ -63,7 +63,7 @@ export default function ErrorPage({
       <div className="flex-1 flex flex-col items-center justify-start px-4 sm:px-6 lg:px-8 py-6">
         <div className="w-full max-w-md">
           {/* Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-6">
+          <div className="glass-card p-6">
             {/* Logo */}
             <div className="text-center mb-4">
               <Link href="/" className="inline-block mb-3">

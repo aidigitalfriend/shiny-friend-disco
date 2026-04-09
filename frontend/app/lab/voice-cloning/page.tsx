@@ -142,7 +142,7 @@ export default function VoiceCloningPage() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg"
+            className="glass-card p-8"
           >
             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2 text-gray-900">
               <Mic className="w-6 h-6 text-purple-500" />
@@ -208,7 +208,7 @@ export default function VoiceCloningPage() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg"
+            className="glass-card p-8"
           >
             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2 text-gray-900">
               <Wand2 className="w-6 h-6 text-indigo-500" />

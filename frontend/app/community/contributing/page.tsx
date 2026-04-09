@@ -127,19 +127,19 @@ export default function ContributingPage() {
       <section className="py-16 md:py-20">
         <div className="container-custom max-w-5xl">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
-            <div className="bg-white rounded-2xl p-6 shadow-lg border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent mb-2">15K+</div>
               <p className="text-slate-500">Active Contributors</p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-lg border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-purple-500 bg-clip-text text-transparent mb-2">2.5K+</div>
               <p className="text-slate-500">Discussions</p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-lg border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-3xl font-bold bg-gradient-to-r from-green-600 to-green-500 bg-clip-text text-transparent mb-2">5.2K+</div>
               <p className="text-slate-500">Posts This Month</p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-lg border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-3xl font-bold bg-gradient-to-r from-pink-600 to-pink-500 bg-clip-text text-transparent mb-2">89%</div>
               <p className="text-slate-500">Community Satisfaction</p>
             </div>
@@ -162,7 +162,7 @@ export default function ContributingPage() {
             {contributionTypes.map((contribution) => (
               <div
                 key={contribution.id}
-                className="bg-white rounded-2xl p-6 shadow-lg border border-white/80 hover:border-blue-300 hover:shadow-xl transition-all group"
+                className="glass-card p-6 hover:border-blue-300 hover:shadow-xl transition-all group"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div>
@@ -215,7 +215,7 @@ export default function ContributingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-white rounded-2xl p-8 border border-green-200 shadow-lg">
+            <div className="glass-card p-8 border border-green-200">
               <h3 className="text-xl font-bold text-green-700 mb-4 flex items-center gap-2">
                 <span className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
                   <CheckCircle className="w-5 h-5 text-green-600" />
@@ -250,7 +250,7 @@ export default function ContributingPage() {
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 border border-red-200 shadow-lg">
+            <div className="glass-card p-8 border border-red-200">
               <h3 className="text-xl font-bold text-red-700 mb-4 flex items-center gap-2">
                 <span className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
                   <Heart className="w-5 h-5 text-red-600" />
@@ -296,7 +296,7 @@ export default function ContributingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-8 shadow-lg border border-white/80 text-center hover:shadow-xl hover:border-amber-300 transition-all">
+            <div className="glass-card p-8 text-center hover:shadow-xl hover:border-amber-300 transition-all">
               <div className="text-5xl mb-3">🌟</div>
               <h3 className="text-xl font-bold text-slate-800 mb-2">Featured Contributor</h3>
               <p className="text-slate-500 text-sm mb-4">
@@ -305,7 +305,7 @@ export default function ContributingPage() {
               <div className="text-xs text-slate-400 bg-amber-50 rounded-full px-3 py-1 inline-block">Awarded after 10+ impactful contributions</div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-lg border border-white/80 text-center hover:shadow-xl hover:border-purple-300 transition-all">
+            <div className="glass-card p-8 text-center hover:shadow-xl hover:border-purple-300 transition-all">
               <div className="text-5xl mb-3">🎖️</div>
               <h3 className="text-xl font-bold text-slate-800 mb-2">Community Badge</h3>
               <p className="text-slate-500 text-sm mb-4">
@@ -314,7 +314,7 @@ export default function ContributingPage() {
               <div className="text-xs text-slate-400 bg-purple-50 rounded-full px-3 py-1 inline-block">Badges include Helper, Innovator, Mentor</div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-lg border border-white/80 text-center hover:-translate-y-1 transition-all">
+            <div className="glass-card p-8 text-center hover:-translate-y-1 transition-all">
               <div className="text-5xl mb-3">🏆</div>
               <h3 className="text-xl font-bold text-slate-800 mb-2">Top Contributors</h3>
               <p className="text-slate-500 text-sm mb-4">
@@ -336,7 +336,7 @@ export default function ContributingPage() {
           <div className="space-y-4">
             <Link
               href="/community?category=ideas"
-              className="block bg-white rounded-2xl p-6 shadow-lg border border-white/80 hover:border-blue-300 hover:shadow-xl transition-all group"
+              className="block glass-card p-6 hover:border-blue-300 hover:shadow-xl transition-all group"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -352,7 +352,7 @@ export default function ContributingPage() {
 
             <Link
               href="/community?category=help"
-              className="block bg-white rounded-2xl p-6 shadow-lg border border-white/80 hover:border-green-300 hover:shadow-xl transition-all group"
+              className="block glass-card p-6 hover:border-green-300 hover:shadow-xl transition-all group"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -368,7 +368,7 @@ export default function ContributingPage() {
 
             <Link
               href="/community?category=agents"
-              className="block bg-white rounded-2xl p-6 shadow-lg border border-white/80 hover:border-purple-300 hover:shadow-xl transition-all group"
+              className="block glass-card p-6 hover:border-purple-300 hover:shadow-xl transition-all group"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -384,7 +384,7 @@ export default function ContributingPage() {
 
             <Link
               href="/community"
-              className="block bg-white rounded-2xl p-6 shadow-lg border border-white/80 hover:border-pink-300 hover:shadow-xl transition-all group"
+              className="block glass-card p-6 hover:border-pink-300 hover:shadow-xl transition-all group"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -441,7 +441,7 @@ export default function ContributingPage() {
           </div>
 
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl p-6 shadow-lg border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-2">Q: Do I need special skills to contribute?</h3>
               <p className="text-slate-500">
                 No! Everyone can contribute. Whether you're a beginner or expert, there are ways to help. Share your experiences,
@@ -449,7 +449,7 @@ export default function ContributingPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-lg border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-2">Q: How often should I post?</h3>
               <p className="text-slate-500">
                 Contribute at your own pace. Quality matters more than quantity. Post meaningful contributions whenever you have
@@ -457,7 +457,7 @@ export default function ContributingPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-lg border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-2">Q: Can I get rewarded for contributions?</h3>
               <p className="text-slate-500">
                 Yes! Active contributors earn badges, get featured on our page, and may qualify for perks like early access to new
@@ -465,7 +465,7 @@ export default function ContributingPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-lg border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-2">Q: What if I disagree with someone?</h3>
               <p className="text-slate-500">
                 Respectful disagreement is encouraged! We value diverse perspectives. Engage constructively, focus on ideas rather
@@ -473,7 +473,7 @@ export default function ContributingPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-lg border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-2">Q: How do I report inappropriate content?</h3>
               <p className="text-slate-500">
                 Use the report feature on any post or contact our moderation team through the Support page. We take community

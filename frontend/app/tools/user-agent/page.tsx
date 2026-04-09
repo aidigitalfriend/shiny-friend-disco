@@ -122,7 +122,7 @@ export default function UserAgentPage() {
           {info && (
             <>
               {/* UA String Hero */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-semibold text-gray-700">Your User Agent String</h3>
                   <div className="flex items-center gap-2">
@@ -143,7 +143,7 @@ export default function UserAgentPage() {
               {/* Device Summary Card */}
               <div className="neu-info p-6">
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-sm border border-blue-200">
+                  <div className="w-14 h-14 glass-card flex items-center justify-center border border-blue-200">
                     <DeviceIcon className="w-7 h-7 text-blue-600" />
                   </div>
                   <div>
@@ -156,7 +156,7 @@ export default function UserAgentPage() {
               {/* System Details - 2 Column Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Browser & Network */}
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+                <div className="glass-card p-6">
                   <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2"><Monitor className="w-4 h-4 text-blue-600" />Browser & Network</h3>
                   <div className="space-y-2.5">
                     {[
@@ -176,7 +176,7 @@ export default function UserAgentPage() {
                 </div>
 
                 {/* Device & Display */}
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+                <div className="glass-card p-6">
                   <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2"><Laptop className="w-4 h-4 text-blue-600" />Device & Display</h3>
                   <div className="space-y-2.5">
                     {[
@@ -200,7 +200,7 @@ export default function UserAgentPage() {
               </div>
 
               {/* Common User Agents */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+              <div className="glass-card">
                 <button onClick={() => setShowCommon(!showCommon)} className="w-full flex items-center justify-between p-6">
                   <h3 className="text-sm font-semibold text-gray-700">Common User Agent Strings</h3>
                   {showCommon ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
@@ -223,7 +223,7 @@ export default function UserAgentPage() {
               </div>
 
               {/* Info */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+              <div className="glass-card">
                 <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
                   <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />About User Agents</h3>
                   {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}

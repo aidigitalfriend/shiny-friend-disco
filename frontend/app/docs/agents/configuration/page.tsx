@@ -26,7 +26,7 @@ export default function ConfigurationPage() {
         {/* Main Content */}
         <div className="max-w-4xl mx-auto space-y-8">
           {/* Overview */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-blue-100 rounded-xl p-2"><Settings className="w-6 h-6 text-blue-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Configuration Overview</h2>
@@ -38,7 +38,7 @@ export default function ConfigurationPage() {
           </section>
 
           {/* Core Settings */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-purple-100 rounded-xl p-2"><Sliders className="w-6 h-6 text-purple-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Core Configuration Settings</h2>
@@ -102,7 +102,7 @@ export default function ConfigurationPage() {
           </section>
 
           {/* Advanced Settings */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Advanced Settings</h2>
 
             <div className="space-y-6">
@@ -148,7 +148,7 @@ export default function ConfigurationPage() {
           </section>
 
           {/* Agent-Specific Settings */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Agent-Specific Settings</h2>
 
             <div className="space-y-6">

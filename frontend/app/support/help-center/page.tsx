@@ -149,7 +149,7 @@ export default function SupportHelpCenter() {
       <div className="container-custom section-padding">
         {/* Quick Access Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <div className="grid grid-cols-4 gap-4">
               <Link
                 href="/support/faqs"
@@ -194,7 +194,7 @@ export default function SupportHelpCenter() {
                 <Link
                   key={card.title}
                   href={card.href}
-                  className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300 block h-full"
+                  className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300 block h-full"
                 >
                   <div
                     className={`w-12 h-12 rounded-xl bg-gradient-to-br ${card.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}

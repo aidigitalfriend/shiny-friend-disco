@@ -255,7 +255,7 @@ export default function DebateArenaPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg"
+              className="glass-card p-6"
             >
               <h2 className="text-2xl font-bold mb-4 flex items-center gap-2 text-gray-900">
                 <Plus className="w-6 h-6 text-yellow-500" />
@@ -300,7 +300,7 @@ export default function DebateArenaPage() {
                   <Loader2 className="w-8 h-8 animate-spin text-yellow-500" />
                 </div>
               ) : debates.length === 0 ? (
-                <div className="text-center py-12 bg-white rounded-2xl border border-gray-200 shadow-lg">
+                <div className="text-center py-12 glass-card">
                   <MessageSquare className="w-16 h-16 mx-auto text-gray-400 mb-4" />
                   <p className="text-xl text-gray-600">No debates yet</p>
                   <p className="text-gray-500 mt-2">Be the first to start a debate!</p>
@@ -313,7 +313,7 @@ export default function DebateArenaPage() {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.6, delay: index * 0.1 }}
-                      className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:border-gray-300 transition-all"
+                      className="glass-card p-6 hover:border-gray-300 transition-all"
                     >
                       <div className="flex items-start justify-between mb-6">
                         <div className="flex-1">
@@ -376,7 +376,7 @@ export default function DebateArenaPage() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg"
+            className="glass-card p-8"
           >
             <button
               onClick={() => setActiveDebate(null)}

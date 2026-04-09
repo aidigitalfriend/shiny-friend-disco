@@ -204,7 +204,7 @@ export default function LabDocsPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.1 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center"
+                className="glass-card p-6 text-center"
               >
                 <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-4">
                   {s.step}
@@ -227,7 +227,7 @@ export default function LabDocsPage() {
               transition={{ duration: 0.5, delay: idx * 0.05 }}
             >
               <Link href={exp.href}>
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-lg hover:border-white/80 transition-all h-full cursor-pointer group relative overflow-hidden">
+                <div className="glass-card p-6 hover:shadow-lg hover:border-white/80 transition-all h-full cursor-pointer group relative overflow-hidden">
                   {/* Background Gradient Effect */}
                   <div className={`absolute inset-0 bg-gradient-to-br ${exp.color} opacity-0 group-hover:opacity-5 transition-opacity duration-300`} />
 
@@ -266,7 +266,7 @@ export default function LabDocsPage() {
 
         {/* Analytics */}
         <div className="mb-16">
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center max-w-2xl mx-auto">
+          <div className="glass-card p-8 text-center max-w-2xl mx-auto">
             <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl flex items-center justify-center text-white mx-auto mb-4">
               <Sparkles className="w-6 h-6" />
             </div>

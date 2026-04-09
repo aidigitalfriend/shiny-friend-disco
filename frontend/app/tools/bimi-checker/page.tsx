@@ -50,7 +50,7 @@ export default function BimiCheckerPage() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Input */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex gap-3">
               <input type="text" value={domain} onChange={(e) => setDomain(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               <button onClick={() => check()} disabled={loading || !domain.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
@@ -83,7 +83,7 @@ export default function BimiCheckerPage() {
 
               {/* Record */}
               {data.record && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+                <div className="glass-card p-6">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">BIMI TXT Record</p>
                     <button onClick={() => copy(data.record, 'record')} className="text-gray-400 hover:text-blue-600">
@@ -99,7 +99,7 @@ export default function BimiCheckerPage() {
               {/* Logo & Certificate */}
               {data.valid && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+                  <div className="glass-card p-5">
                     <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Logo URL (l=)</h4>
                     {data.logoUrl ? (
                       <>
@@ -120,7 +120,7 @@ export default function BimiCheckerPage() {
                     )}
                   </div>
 
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+                  <div className="glass-card p-5">
                     <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">VMC Certificate (a=)</h4>
                     {data.certificateUrl ? (
                       <div className="flex items-center gap-2 group">
@@ -141,7 +141,7 @@ export default function BimiCheckerPage() {
 
               {/* Requirements checklist if no BIMI */}
               {!data.valid && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+                <div className="glass-card p-6">
                   <h3 className="font-semibold text-gray-900 mb-3">BIMI Requirements</h3>
                   <div className="space-y-2">
                     {[
@@ -164,7 +164,7 @@ export default function BimiCheckerPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-gray-400" />Check History</h3>
               <div className="space-y-1">
                 {history.map((h, i) => (
@@ -181,7 +181,7 @@ export default function BimiCheckerPage() {
           )}
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
               <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">What is BIMI?</h3>

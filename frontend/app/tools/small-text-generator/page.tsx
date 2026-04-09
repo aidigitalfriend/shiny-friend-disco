@@ -147,7 +147,7 @@ export default function SmallTextGeneratorPage() {
       <main className="container-custom py-8">
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Input */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-gray-900">Your Text</h3>
               <span className="text-xs text-gray-400">{input.length} characters</span>
@@ -200,7 +200,7 @@ export default function SmallTextGeneratorPage() {
               { icon: '📋', title: 'Copy & Paste', desc: 'All styles use real Unicode characters — paste them into social media, bios, messages.' },
               { icon: '🔒', title: 'Client-Side', desc: 'Everything runs in your browser. No data is sent to any server.' },
             ].map((f, i) => (
-              <div key={i} className="bg-white rounded-xl border border-gray-200 p-5">
+              <div key={i} className="glass-card p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

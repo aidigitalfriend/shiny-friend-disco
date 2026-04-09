@@ -95,7 +95,7 @@ export default function DmarcRecordGeneratorPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="space-y-4">
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-4">
+              <div className="glass-card p-6 space-y-4">
                 <h3 className="text-lg font-semibold text-gray-900">Policy Settings</h3>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Domain Policy (p)</label>
@@ -121,7 +121,7 @@ export default function DmarcRecordGeneratorPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-4">
+              <div className="glass-card p-6 space-y-4">
                 <h3 className="text-lg font-semibold text-gray-900">Reporting</h3>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Aggregate Reports (rua)</label>
@@ -142,7 +142,7 @@ export default function DmarcRecordGeneratorPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-4">
+              <div className="glass-card p-6 space-y-4">
                 <h3 className="text-lg font-semibold text-gray-900">Alignment</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
@@ -174,7 +174,7 @@ export default function DmarcRecordGeneratorPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-semibold text-gray-700">DNS Record</h3>
                   <button onClick={copy} className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center gap-1.5 text-sm">
@@ -192,7 +192,7 @@ export default function DmarcRecordGeneratorPage() {
               </div>
 
               {/* Deployment Guide */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+              <div className="glass-card">
                 <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
                   <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />Deployment Guide</h3>
                   {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}

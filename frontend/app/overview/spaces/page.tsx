@@ -338,7 +338,7 @@ export default function SpacesPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className={`relative bg-white rounded-2xl border ${app.borderColor} shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden`}
+                  className={`relative glass-card border ${app.borderColor} hover:shadow-lg transition-all duration-300 overflow-hidden`}
                 >
                   <div className="p-8">
                     <div className="flex items-center gap-4 mb-4">
@@ -476,10 +476,10 @@ export default function SpacesPage() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
-                className={`relative bg-white rounded-2xl border-2 ${
+                className={`relative glass-card ${
                   pack.popular
-                    ? 'border-emerald-500 shadow-xl shadow-emerald-100'
-                    : 'border-white/80 shadow-sm'
+                    ? 'border-emerald-500'
+                    : ''
                 } overflow-hidden`}
               >
                 {pack.popular && (
@@ -772,7 +772,7 @@ export default function SpacesPage() {
               return (
                 <div
                   key={i}
-                  className="flex items-start gap-4 p-5 bg-white rounded-xl border border-white/80 shadow-sm"
+                  className="flex items-start gap-4 p-5 glass-card"
                 >
                   <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
                     <ItemIcon className="w-5 h-5 text-emerald-600" />

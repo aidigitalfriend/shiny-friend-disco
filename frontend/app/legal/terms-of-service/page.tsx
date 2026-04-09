@@ -17,7 +17,7 @@ interface ArticlePopupProps {
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
     <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] shadow-2xl border border-white/80 flex flex-col">
+      <div className="glass-card max-w-3xl w-full max-h-[85vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-white/80 bg-transparent">
           <h3 className="text-xl font-bold text-slate-800">{article.title}</h3>
@@ -142,7 +142,7 @@ Many services allow users to opt out of arbitration within a specified period (t
       <div className="container-custom section-padding max-w-5xl">
         <div className="space-y-12">
           {/* Acceptance */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               1. Acceptance of Terms
             </h2>
@@ -201,7 +201,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Service Description */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               2. Service Description
             </h2>
@@ -412,7 +412,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               3. Pricing and $1 Daily Trial
             </h2>
 
-            <div className="bg-white rounded-xl p-6 mb-6 border border-blue-200 shadow-sm">
+            <div className="glass-card p-6 mb-6 border border-blue-200">
               <h3 className="text-2xl font-bold text-slate-800 mb-3">
                 💵 $1 Daily Trial
               </h3>
@@ -493,7 +493,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Account Responsibilities */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               4. Account Responsibilities
             </h2>
@@ -564,7 +564,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Acceptable Use */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               5. Acceptable Use Policy
             </h2>
@@ -653,7 +653,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Intellectual Property */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               6. Intellectual Property Rights
             </h2>
@@ -773,7 +773,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               6.5 AI Data Processing Terms
             </h2>
 
-            <div className="bg-white rounded-xl p-6 mb-6 border border-green-200 shadow-sm">
+            <div className="glass-card p-6 mb-6 border border-green-200">
               <h3 className="text-xl font-bold text-slate-800 mb-3">
                 🛡️ What We Send to AI Providers
               </h3>
@@ -794,7 +794,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </ul>
             </div>
 
-            <div className="bg-white rounded-xl p-6 mb-6 border border-green-200 shadow-sm">
+            <div className="glass-card p-6 mb-6 border border-green-200">
               <h3 className="text-xl font-bold text-slate-800 mb-3">
                 🔒 AI Training &amp; Data Usage Disclosure
               </h3>
@@ -827,7 +827,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </p>
             </div>
 
-            <div className="bg-white rounded-xl p-6 border border-green-200 shadow-sm">
+            <div className="glass-card p-6 border border-green-200">
               <h3 className="text-xl font-bold text-slate-800 mb-3">
                 ⚡ Agent Memory System
               </h3>
@@ -843,7 +843,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Disclaimers */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               7. Disclaimers and Limitations
             </h2>
@@ -926,7 +926,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Dispute Resolution */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               8. Dispute Resolution
             </h2>
@@ -1009,7 +1009,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Changes to Terms */}
-          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
+          <section className="glass-card p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               9. Changes to Terms
             </h2>

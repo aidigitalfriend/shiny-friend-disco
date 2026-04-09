@@ -150,7 +150,7 @@ export default function LoremIpsumPage() {
           </div>
 
           {/* Controls */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4 items-end">
               <div>
                 <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Unit</label>
@@ -201,7 +201,7 @@ export default function LoremIpsumPage() {
 
           {/* Output */}
           {output && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
+            <div className="glass-card overflow-hidden">
               {/* Toolbar */}
               <div className="flex items-center justify-between px-6 py-3 border-b border-gray-100 bg-gray-50">
                 <div className="flex items-center gap-3">
@@ -246,7 +246,7 @@ export default function LoremIpsumPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+            <div className="glass-card p-4">
               <div className="flex items-center justify-between mb-2">
                 <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Generation History</h4>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
@@ -271,7 +271,7 @@ export default function LoremIpsumPage() {
               { icon: '📝', title: '4 Unit Types', desc: 'Generate paragraphs, sentences, individual words, or numbered list items with configurable counts.' },
               { icon: '💻', title: '3 Output Formats', desc: 'Plain text, HTML with proper tags, or Markdown. Preview rendered HTML or view source code.' },
             ].map((f, i) => (
-              <div key={i} className="bg-white rounded-xl border border-gray-200 p-5">
+              <div key={i} className="glass-card p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

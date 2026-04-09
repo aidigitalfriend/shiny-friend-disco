@@ -53,7 +53,7 @@ export default function TimestampConverterPage(){
       </header>
 
       <main className="container-custom py-8">
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 mb-4 flex items-center gap-3 flex-wrap">
+        <div className="glass-card p-4 mb-4 flex items-center gap-3 flex-wrap">
           <div className="text-sm text-gray-600">Time Zone</div>
           <select className="min-w-52 bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={tz} onChange={(e)=>setTz(e.target.value)}>
             {timeZones.map(z=> <option key={z} value={z}>{z}</option>)}
@@ -62,13 +62,13 @@ export default function TimestampConverterPage(){
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+          <div className="glass-card p-4">
             <h2 className="font-semibold text-gray-900 mb-2">Epoch (seconds or milliseconds)</h2>
             <input className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={epoch} onChange={(e)=>setEpoch(e.target.value)} placeholder="e.g., 1730790780 or 1730790780123"/>
             {epoch && <button className="mt-3 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center" onClick={()=>copy(epoch,'epoch')}>{copied==='epoch'?<Check className="w-4 h-4 mr-1"/>:<Copy className="w-4 h-4 mr-1"/>}Copy</button>}
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 lg:sticky lg:top-6 lg:h-fit">
+          <div className="glass-card p-4 lg:sticky lg:top-6 lg:h-fit">
             <h2 className="font-semibold text-gray-900 mb-2">Human Date</h2>
             <input className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={human} onChange={(e)=>setHuman(e.target.value)} placeholder={format(now)} />
             {human && <button className="mt-3 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center" onClick={()=>copy(human,'human')}>{copied==='human'?<Check className="w-4 h-4 mr-1"/>:<Copy className="w-4 h-4 mr-1"/>}Copy</button>}

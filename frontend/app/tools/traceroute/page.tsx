@@ -139,7 +139,7 @@ export default function TraceroutePage() {
         {result && (
           <div className="max-w-5xl mx-auto space-y-6">
             {/* Destination Card */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
                   <h2 className="text-xl font-bold text-gray-900 mb-2">Destination</h2>
@@ -161,7 +161,7 @@ export default function TraceroutePage() {
             </div>
 
             {/* Hops */}
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-6">Route Hops</h3>
               <div className="space-y-3">
                 {result.hops.map((hop, idx) => (
@@ -226,7 +226,7 @@ export default function TraceroutePage() {
         {/* Info Section */}
         {!result && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About Traceroute</h3>
               <div className="space-y-3 text-gray-600">
                 <p>Traceroute shows the path network packets take to reach a destination. This tool helps you:</p>

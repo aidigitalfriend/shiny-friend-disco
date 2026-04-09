@@ -26,7 +26,7 @@ export default function AgentTypesPage() {
         {/* Main Content */}
         <div className="max-w-4xl mx-auto space-y-8">
           {/* Introduction */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-blue-100 rounded-xl p-2"><Brain className="w-6 h-6 text-blue-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Agent Specialization</h2>
@@ -39,7 +39,7 @@ export default function AgentTypesPage() {
           </section>
 
           {/* Einstein */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-purple-100 rounded-xl p-2"><Zap className="w-6 h-6 text-purple-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Einstein</h2>
@@ -82,7 +82,7 @@ export default function AgentTypesPage() {
           </section>
 
           {/* Tech Wizard */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-blue-100 rounded-xl p-2"><Zap className="w-6 h-6 text-blue-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Tech Wizard</h2>
@@ -125,7 +125,7 @@ export default function AgentTypesPage() {
           </section>
 
           {/* Travel Buddy */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-green-100 rounded-xl p-2"><Zap className="w-6 h-6 text-green-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Travel Buddy</h2>
@@ -168,7 +168,7 @@ export default function AgentTypesPage() {
           </section>
 
           {/* Chef Biew */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-orange-100 rounded-xl p-2"><Zap className="w-6 h-6 text-orange-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Chef Biew</h2>
@@ -211,7 +211,7 @@ export default function AgentTypesPage() {
           </section>
 
           {/* Fitness Guru */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-red-100 rounded-xl p-2"><Zap className="w-6 h-6 text-red-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Fitness Guru</h2>
@@ -254,7 +254,7 @@ export default function AgentTypesPage() {
           </section>
 
           {/* Ben Sega */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-pink-100 rounded-xl p-2"><Zap className="w-6 h-6 text-pink-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Ben Sega</h2>
@@ -297,7 +297,7 @@ export default function AgentTypesPage() {
           </section>
 
           {/* Choosing the Right Agent */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Choosing the Right Agent</h2>
 
             <div className="space-y-4 text-slate-500">
@@ -324,7 +324,7 @@ export default function AgentTypesPage() {
           </section>
 
           {/* Agent Evolution */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Future Agents Coming Soon</h2>
             <p className="text-slate-500 mb-4">
               One Last AI continuously develops new specialized agents to expand our platform. Future agents under development include:

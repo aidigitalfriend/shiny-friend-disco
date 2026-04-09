@@ -183,7 +183,7 @@ function PaymentContent() {
 
         <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Payment Form */}
-          <div className="bg-white rounded-xl shadow-lg p-8">
+          <div className="glass-card p-8">
             <h2 className="text-2xl font-bold mb-6">Payment Details</h2>
 
             {/* Payment Method Selection */}
@@ -411,7 +411,7 @@ function PaymentContent() {
           </div>
 
           {/* Order Summary */}
-          <div className="bg-white rounded-xl shadow-lg p-8">
+          <div className="glass-card p-8">
             <h2 className="text-2xl font-bold mb-6">Order Summary</h2>
 
             <div className="space-y-4 mb-6">

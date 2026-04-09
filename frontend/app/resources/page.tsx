@@ -62,7 +62,7 @@ export default function Resources() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
           {resourceCategories.map((category, index) => (
-            <Link key={index} href={category.href} className="group bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
+            <Link key={index} href={category.href} className="group glass-card p-8 hover:-translate-y-1 transition-all duration-300">
               <div className="text-4xl mb-4">{category.icon}</div>
               <h3 className="text-xl font-bold text-slate-700 mb-3 group-hover:text-blue-600 transition-colors">
                 {category.title}

@@ -106,7 +106,7 @@ export default function RewardsCenterPage() {
       <div className="container-custom section-padding">
         {/* Quick Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <div className="grid grid-cols-4 gap-4">
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <div className="text-2xl font-bold text-blue-600">{userPoints.toLocaleString()}</div>
@@ -222,7 +222,7 @@ export default function RewardsCenterPage() {
                   </div>
                   <div className="space-y-3">
                     {rewards.slice(0, 4).map((reward) => (
-                      <div key={reward.id} className="group flex items-center justify-between p-4 bg-white rounded-2xl border border-white/80 hover:-translate-y-1 transition-all duration-300">
+                      <div key={reward.id} className="group flex items-center justify-between p-4 glass-card hover:-translate-y-1 transition-all duration-300">
                         <div className="flex items-center gap-3">
                           <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${reward.color} flex items-center justify-center group-hover:scale-110 transition-transform`}>
                             <reward.icon className="w-5 h-5 text-white" />
@@ -255,7 +255,7 @@ export default function RewardsCenterPage() {
                       { name: '1 Week Agent Access', cost: '5,000' },
                       { name: '1 Month Premium', cost: '15,000' },
                     ].map((item, idx) => (
-                      <div key={idx} className="flex items-center justify-between p-4 bg-white rounded-2xl border border-white/80 hover:shadow-md hover:border-blue-200 transition-all duration-300">
+                      <div key={idx} className="flex items-center justify-between p-4 glass-card hover:shadow-md hover:border-blue-200 transition-all duration-300">
                         <span className="text-sm font-semibold text-slate-700">{item.name}</span>
                         <span className="text-sm font-bold text-blue-600">{item.cost} pts</span>
                       </div>
@@ -281,7 +281,7 @@ export default function RewardsCenterPage() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {rewards.map((reward) => (
-                <div key={reward.id} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
+                <div key={reward.id} className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300">
                   <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${reward.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                     <reward.icon className="w-6 h-6 text-white" />
                   </div>
@@ -321,7 +321,7 @@ export default function RewardsCenterPage() {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {agentRewards.map((agent) => (
-                <div key={agent.id} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
+                <div key={agent.id} className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300">
                   <div className="text-center mb-4">
                     <div className="text-5xl mb-3">{agent.image}</div>
                     <h3 className="text-lg font-bold text-slate-700 group-hover:text-blue-600 transition-colors">{agent.name}</h3>

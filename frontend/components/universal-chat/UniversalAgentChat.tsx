@@ -4754,7 +4754,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               </button>
 
               {modeMenuOpen && (
-                <div className="absolute bottom-full left-0 mb-1 w-56 bg-white rounded-xl border border-white/80 shadow-2xl z-[100] overflow-hidden ring-1 ring-black/5 backdrop-blur-none"
+                <div className="absolute bottom-full left-0 mb-1 w-56 glass-card z-[100] overflow-hidden ring-1 ring-black/5 backdrop-blur-none"
                   style={{ boxShadow: '0 -4px 24px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)' }}
                 >
                   {[

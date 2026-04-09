@@ -72,7 +72,7 @@ export default function ContactUs() {
 
       <div className="container-custom section-padding">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <div className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-700 mb-6">Send us a message</h2>
             
             {submitStatus === 'success' && (
@@ -143,7 +143,7 @@ export default function ContactUs() {
           </div>
 
           <div className="space-y-8">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-xl font-bold text-slate-700 mb-4">Contact Information</h3>
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
@@ -167,7 +167,7 @@ export default function ContactUs() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <h3 className="text-xl font-bold text-slate-700 mb-4">Quick Actions</h3>
               <div className="space-y-3">
                 <Link href="/support/help-center" className="block w-full btn-secondary text-center">

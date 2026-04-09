@@ -287,7 +287,7 @@ function UsageMeter({
               : 'bg-blue-500';
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5">
+    <div className="glass-card p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Icon className="h-4 w-4 text-slate-600" />
@@ -537,7 +537,7 @@ export default function AppsDashboardPage() {
               {activeTab === 'overview' && (
                 <div className="space-y-8">
                   {/* Plan Summary Card */}
-                  <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                  <div className="glass-card p-6">
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                       <div className="flex items-center gap-4">
                         {(() => {
@@ -591,7 +591,7 @@ export default function AppsDashboardPage() {
 
                   {/* Stats Row */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="bg-white rounded-xl border border-slate-200 p-5">
+                    <div className="glass-card p-5">
                       <div className="flex items-center gap-2 text-slate-600 mb-2">
                         <Layers className="h-4 w-4" />
                         <span className="text-xs font-medium">Total Apps</span>
@@ -603,7 +603,7 @@ export default function AppsDashboardPage() {
                         {dashboard.projectStats.deployed} deployed
                       </p>
                     </div>
-                    <div className="bg-white rounded-xl border border-slate-200 p-5">
+                    <div className="glass-card p-5">
                       <div className="flex items-center gap-2 text-slate-600 mb-2">
                         <Globe className="h-4 w-4" />
                         <span className="text-xs font-medium">Live Sites</span>
@@ -615,7 +615,7 @@ export default function AppsDashboardPage() {
                         of {dashboard.deployments.total} deployments
                       </p>
                     </div>
-                    <div className="bg-white rounded-xl border border-slate-200 p-5">
+                    <div className="glass-card p-5">
                       <div className="flex items-center gap-2 text-slate-600 mb-2">
                         <Activity className="h-4 w-4" />
                         <span className="text-xs font-medium">Requests</span>
@@ -625,7 +625,7 @@ export default function AppsDashboardPage() {
                       </p>
                       <p className="text-xs text-slate-600 mt-1">all-time</p>
                     </div>
-                    <div className="bg-white rounded-xl border border-slate-200 p-5">
+                    <div className="glass-card p-5">
                       <div className="flex items-center gap-2 text-slate-600 mb-2">
                         <CreditCard className="h-4 w-4" />
                         <span className="text-xs font-medium">Total Spent</span>
@@ -696,7 +696,7 @@ export default function AppsDashboardPage() {
 
                   {/* Recent Deployments */}
                   {dashboard.deployments.items.length > 0 && (
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div className="glass-card p-6">
                       <h3 className="text-lg font-semibold text-slate-900 mb-4">
                         Recent Deployments
                       </h3>
@@ -748,7 +748,7 @@ export default function AppsDashboardPage() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                     <Link
                       href="https://studio.onelastai.co/"
-                      className="group bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-blue-200 transition-all"
+                      className="group glass-card p-6 hover:shadow-md hover:border-blue-200 transition-all"
                     >
                       <Sparkles className="h-6 w-6 text-violet-600" />
                       <h3 className="mt-3 text-base font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">
@@ -764,7 +764,7 @@ export default function AppsDashboardPage() {
                     </Link>
                     <Link
                       href="/dashboard/billing"
-                      className="group bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-blue-200 transition-all text-left"
+                      className="group glass-card p-6 hover:shadow-md hover:border-blue-200 transition-all text-left"
                     >
                       <Crown className="h-6 w-6 text-amber-500" />
                       <h3 className="mt-3 text-base font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">
@@ -779,7 +779,7 @@ export default function AppsDashboardPage() {
                     </Link>
                     <Link
                       href="/dashboard"
-                      className="group bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-blue-200 transition-all"
+                      className="group glass-card p-6 hover:shadow-md hover:border-blue-200 transition-all"
                     >
                       <BarChart3 className="h-6 w-6 text-blue-600" />
                       <h3 className="mt-3 text-base font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">

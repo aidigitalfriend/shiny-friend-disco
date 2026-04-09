@@ -271,7 +271,7 @@ function CanvasPricingContent() {
       <div className="container-custom section-padding">
         {/* Quick Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="text-center p-4 bg-orange-50 rounded-lg">
                 <div className="text-2xl font-bold text-orange-600">3</div>
@@ -307,7 +307,7 @@ function CanvasPricingContent() {
           {CANVAS_BUILD_PLANS.map((plan) => (
             <div
               key={plan.id}
-              className={`relative group bg-white rounded-2xl shadow-sm border transition-all duration-300 hover:shadow-lg ${
+              className={`relative group glass-card border transition-all duration-300 hover:shadow-lg ${
                 plan.highlight
                   ? 'border-orange-300 shadow-md ring-2 ring-orange-100'
                   : 'border-white/80 hover:border-orange-200'
@@ -481,7 +481,7 @@ function CanvasPricingContent() {
               return (
                 <div
                   key={i}
-                  className="bg-white rounded-xl border border-white/80 p-6 shadow-sm hover:shadow-md transition-shadow"
+                  className="glass-card p-6 hover:shadow-md transition-shadow"
                 >
                   <div className="w-11 h-11 bg-orange-50 rounded-xl flex items-center justify-center mb-4">
                     <Icon className="w-5 h-5 text-orange-600" />
@@ -600,7 +600,7 @@ function CanvasPricingContent() {
 
         {/* Trust Badges */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-slate-400">
               <span className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
@@ -716,7 +716,7 @@ function CanvasPricingContent() {
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="bg-white rounded-xl border border-white/80 shadow-sm overflow-hidden">
+    <div className="glass-card overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between p-5 text-left hover:bg-transparent transition-colors"

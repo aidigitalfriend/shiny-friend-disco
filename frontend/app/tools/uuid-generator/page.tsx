@@ -233,7 +233,7 @@ export default function UuidGeneratorPage() {
         {activeTab === 'generate' && (
           <>
             {/* Controls */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5 mb-6">
+            <div className="glass-card p-5 mb-6">
               <div className="flex items-center gap-4 flex-wrap">
                 <div className="flex items-center gap-2">
                   <label className="text-sm text-gray-600 font-medium">Version</label>
@@ -285,7 +285,7 @@ export default function UuidGeneratorPage() {
             {/* UUID list */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {uuids.map((id, idx) => (
-                <div key={idx} className="bg-white rounded-xl border border-gray-200 shadow-lg p-3 flex items-center justify-between group hover:border-blue-200 transition-colors">
+                <div key={idx} className="glass-card p-3 flex items-center justify-between group hover:border-blue-200 transition-colors">
                   <span className="font-mono text-sm text-gray-900 break-all flex-1 mr-2">{id}</span>
                   <button onClick={() => copySingle(id)} className="opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-blue-600 flex-shrink-0" title="Copy">
                     <Copy className="w-4 h-4" />
@@ -299,7 +299,7 @@ export default function UuidGeneratorPage() {
         {/* ─── VALIDATE TAB ─── */}
         {activeTab === 'validate' && (
           <div className="max-w-2xl mx-auto">
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Validate UUID</h2>
               <div className="space-y-4">
                 <div className="flex gap-2">
@@ -354,13 +354,13 @@ export default function UuidGeneratorPage() {
               </div>
             )}
             {history.length === 0 ? (
-              <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg text-center">
+              <div className="glass-card p-8 text-center">
                 <History className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-500">No generation history yet. Generate some UUIDs to see them here.</p>
               </div>
             ) : (
               history.map((entry, i) => (
-                <div key={i} className="bg-white rounded-xl p-4 border border-gray-200 shadow-lg flex items-center justify-between group">
+                <div key={i} className="glass-card p-4 flex items-center justify-between group">
                   <div className="flex-1 min-w-0">
                     <span className="font-mono text-sm text-gray-900 break-all">{entry.uuid}</span>
                     <div className="flex gap-2 mt-1 text-xs text-gray-500">

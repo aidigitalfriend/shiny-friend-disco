@@ -201,7 +201,7 @@ export default function StoryWeaverPage() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             {/* Sidebar */}
             <div className="lg:col-span-1 space-y-4">
-              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+              <div className="glass-card p-5">
                 <h3 className="font-semibold mb-3 text-gray-900">Genre</h3>
                 <div className="space-y-1.5">
                   {genreOptions.map(g => (
@@ -213,7 +213,7 @@ export default function StoryWeaverPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+              <div className="glass-card p-5">
                 <h3 className="font-semibold mb-3 text-gray-900">Story Starters</h3>
                 <div className="space-y-1.5">
                   {starters.map((s, i) => (
@@ -226,7 +226,7 @@ export default function StoryWeaverPage() {
               </div>
 
               {/* AI Generation type */}
-              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+              <div className="glass-card p-5">
                 <h3 className="font-semibold mb-3 text-gray-900 flex items-center gap-2"><Wand2 className="w-4 h-4 text-purple-500" />AI Generate</h3>
                 <div className="space-y-1.5 mb-3">
                   {(['chapter', 'character', 'setting', 'plot', 'dialogue'] as const).map(t => (
@@ -246,7 +246,7 @@ export default function StoryWeaverPage() {
 
             {/* Editor */}
             <div className="lg:col-span-3 space-y-4">
-              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+              <div className="glass-card p-5">
                 <div className="flex items-center justify-between mb-3">
                   <label className="font-bold flex items-center gap-2 text-gray-900"><Pen className="w-5 h-5 text-emerald-500" />Your Story</label>
                   <span className="text-sm text-gray-500">{storyWeaverUtils.formatWordCount(storyMetrics.words)} words</span>
@@ -276,7 +276,7 @@ export default function StoryWeaverPage() {
                   { label: 'Characters', value: storyMetrics.characters, color: 'text-cyan-500' },
                   { label: 'Read Time', value: storyMetrics.readTime, color: 'text-purple-500' },
                 ].map((m, i) => (
-                  <div key={i} className="bg-white rounded-xl p-3 border border-gray-200 shadow-sm text-center">
+                  <div key={i} className="glass-card p-3 text-center">
                     <div className={`text-xl font-bold ${m.color}`}>{m.value}</div>
                     <div className="text-xs text-gray-500">{m.label}</div>
                   </div>
@@ -296,7 +296,7 @@ export default function StoryWeaverPage() {
                 <button onClick={() => setTab('write')} className="mt-4 px-4 py-2 text-sm font-medium text-emerald-600 bg-emerald-50 rounded-lg hover:bg-emerald-100">Start Writing</button>
               </div>
             ) : userStories.map((s) => (
-              <div key={s.id} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+              <div key={s.id} className="glass-card p-4">
                 <div className="flex items-start justify-between mb-2">
                   <div>
                     <h3 className="font-bold text-gray-900">{s.title}</h3>
@@ -322,7 +322,7 @@ export default function StoryWeaverPage() {
         {tab === 'characters' && (
           <div className="space-y-6">
             {/* Create character */}
-            <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+            <div className="glass-card p-5">
               <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2"><Plus className="w-4 h-4 text-emerald-500" />Create Character</h3>
               <div className="flex gap-3">
                 <input value={newCharName} onChange={e => setNewCharName(e.target.value)} placeholder="Character name..." className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500" />
@@ -345,7 +345,7 @@ export default function StoryWeaverPage() {
             {/* Character list */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {characters.map(c => (
-                <div key={c.id} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                <div key={c.id} className="glass-card p-4">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-white font-bold text-lg">{c.name[0]}</div>
                     <div>
@@ -372,7 +372,7 @@ export default function StoryWeaverPage() {
         {tab === 'templates' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {templates.map(t => (
-              <div key={t.id} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+              <div key={t.id} className="glass-card p-5 hover:shadow-md transition-shadow">
                 <div className="flex items-start justify-between mb-2">
                   <h3 className="font-bold text-gray-900">{t.name}</h3>
                   <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${t.difficulty === 'beginner' ? 'bg-green-100 text-green-700' : t.difficulty === 'intermediate' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>{t.difficulty}</span>
@@ -406,7 +406,7 @@ export default function StoryWeaverPage() {
         {tab === 'genres' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {genres.map(g => (
-              <div key={g.id} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+              <div key={g.id} className="glass-card p-5">
                 <h3 className="font-bold text-gray-900 mb-1">{g.name}</h3>
                 <p className="text-sm text-gray-600 mb-3">{g.description}</p>
                 {g.subgenres && g.subgenres.length > 0 && (
@@ -447,7 +447,7 @@ export default function StoryWeaverPage() {
                 <p className="text-sm mt-1">Invite others to co-write stories with you</p>
               </div>
             ) : collaborations.map(c => (
-              <div key={c.id} className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+              <div key={c.id} className="glass-card p-4">
                 <div className="flex items-center justify-between mb-2">
                   <div>
                     <h3 className="font-bold text-gray-900">{c.storyTitle}</h3>

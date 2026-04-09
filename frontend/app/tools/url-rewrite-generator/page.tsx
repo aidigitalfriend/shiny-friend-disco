@@ -119,7 +119,7 @@ export default function UrlRewriteGeneratorPage() {
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-4">
             {/* Engine + Presets */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <label className="block text-sm font-semibold text-gray-700 mb-2">Server Engine</label>
               <div className="flex gap-2 mb-4">
                 {(['apache', 'nginx'] as const).map(e => (
@@ -137,7 +137,7 @@ export default function UrlRewriteGeneratorPage() {
             </div>
 
             {/* Rules */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-3">
+            <div className="glass-card p-6 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">Rewrite Rules</h3>
                 <button onClick={addRule} className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"><Plus className="w-4 h-4" />Add Rule</button>
@@ -161,7 +161,7 @@ export default function UrlRewriteGeneratorPage() {
             </div>
 
             {/* Flag reference */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+            <div className="glass-card">
               <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
                 <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />Apache Rewrite Flag Reference</h3>
                 {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
@@ -180,7 +180,7 @@ export default function UrlRewriteGeneratorPage() {
           </div>
 
           {/* Output */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 h-fit sticky top-6">
+          <div className="glass-card p-6 h-fit sticky top-6">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-gray-700">Generated Code</h3>
               <div className="flex gap-2">

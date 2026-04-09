@@ -74,7 +74,7 @@ export default function DmarcCheckerPage() {
 
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <div className="flex gap-3">
               <input type="text" value={domain} onChange={e => setDomain(e.target.value)} onKeyDown={e => e.key === 'Enter' && check()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               <button onClick={check} disabled={loading || !domain.trim()} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
@@ -110,7 +110,7 @@ export default function DmarcCheckerPage() {
 
               {/* DMARC Record */}
               {data.record && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+                <div className="glass-card p-5">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-gray-900">DMARC Record</h3>
                     <button onClick={() => copy(data.record, 'dmarc')} className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm flex items-center gap-1">
@@ -138,7 +138,7 @@ export default function DmarcCheckerPage() {
                   )}
 
                   {/* Parsed Fields */}
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+                  <div className="glass-card p-5">
                     <h3 className="font-semibold text-gray-900 mb-3">Record Details</h3>
                     <div className="grid grid-cols-2 gap-3">
                       {[
@@ -160,7 +160,7 @@ export default function DmarcCheckerPage() {
 
                   {/* Recommendations */}
                   {rating && rating.tips.length > 0 && (
-                    <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+                    <div className="glass-card p-5">
                       <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-amber-500" />Recommendations</h3>
                       <div className="space-y-2">
                         {rating.tips.map((tip, i) => (
@@ -176,7 +176,7 @@ export default function DmarcCheckerPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-gray-900">Lookup History ({history.length})</h3>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-500 hover:text-red-500">Clear</button>
@@ -197,7 +197,7 @@ export default function DmarcCheckerPage() {
           )}
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
               <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">What is DMARC?</h3>

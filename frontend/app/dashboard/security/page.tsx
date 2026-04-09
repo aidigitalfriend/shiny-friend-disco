@@ -696,7 +696,7 @@ use one of these codes to sign in.
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* Security Score */}
             <div className="lg:col-span-1">
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
+              <div className="glass-card p-6 text-center">
                 <div className="relative w-24 h-24 mx-auto mb-4">
                   <svg className="w-24 h-24 transform -rotate-90">
                     <circle
@@ -771,7 +771,7 @@ use one of these codes to sign in.
             <div className="lg:col-span-3">
               <div className="space-y-6">
                 {/* Password & Authentication */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+                <div className="glass-card p-8">
                   <div className="flex items-center mb-6">
                     <KeyIcon className="w-6 h-6 text-blue-500 mr-3" />
                     <h3 className="text-xl font-semibold text-slate-800">
@@ -1098,7 +1098,7 @@ use one of these codes to sign in.
                 </div>
 
                 {/* Trusted Devices */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+                <div className="glass-card p-8">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center">
                       <ShieldCheckIcon className="w-6 h-6 text-blue-500 mr-3" />
@@ -1177,7 +1177,7 @@ use one of these codes to sign in.
                 </div>
 
                 {/* Active Sessions */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+                <div className="glass-card p-8">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center">
                       <ComputerDesktopIcon className="w-6 h-6 text-blue-500 mr-3" />
@@ -1252,7 +1252,7 @@ use one of these codes to sign in.
                 </div>
 
                 {/* Login History */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+                <div className="glass-card p-8">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center">
                       <ClockIcon className="w-6 h-6 text-blue-500 mr-3" />

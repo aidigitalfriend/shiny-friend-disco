@@ -110,7 +110,7 @@ export default function TestimonialSection() {
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/5 to-cyan-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-1" />
               
               {/* Main Card */}
-              <div className="neu-card rounded-2xl p-8 border border-slate-300 hover:border-blue-300 transition-all duration-300 h-full">
+              <div className="glass-card rounded-2xl p-8 border border-slate-300 hover:border-blue-300 transition-all duration-300 h-full">
                 
                 {/* Star Rating */}
                 <div className="flex gap-2 mb-6">

@@ -174,7 +174,7 @@ export default function CreateTicketPage() {
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {submitted ? (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-8">
+            <div className="glass-card p-8">
               {/* Success Header */}
               <div className="text-center mb-8">
                 <div className="w-20 h-20 mx-auto mb-6 bg-green-100 rounded-full flex items-center justify-center">
@@ -226,7 +226,7 @@ export default function CreateTicketPage() {
               </div>
 
               {/* Next Steps */}
-              <div className="bg-white rounded-xl border border-gray-200 p-6 mb-8">
+              <div className="glass-card p-6 mb-8">
                 <h3 className="text-xl font-bold text-gray-900 mb-4">What Happens Next?</h3>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
@@ -267,7 +267,7 @@ export default function CreateTicketPage() {
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-8">
+            <div className="glass-card p-8">
               {/* Error Message */}
               {error && (
                 <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">

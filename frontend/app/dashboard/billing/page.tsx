@@ -163,7 +163,7 @@ export default function BillingPage() {
   if (!state.isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center bg-white rounded-2xl p-12 shadow-sm border border-gray-100">
+        <div className="text-center glass-card p-12">
           <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
             <CreditCard className="w-8 h-8 text-blue-600" />
           </div>
@@ -198,7 +198,7 @@ export default function BillingPage() {
       {/* Cancel Confirmation Modal */}
       {showCancelModal && selectedSub && (
         <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-xl border border-gray-100">
+          <div className="glass-card p-8 max-w-md w-full">
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <AlertTriangle className="w-8 h-8 text-red-600" />
@@ -276,7 +276,7 @@ export default function BillingPage() {
 
         {/* Stats Cards */}
         <div className="container-custom max-w-4xl">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-8">
+          <div className="glass-card p-6 mb-8">
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center p-4 bg-green-50 rounded-xl">
                 <div className="flex items-center justify-center gap-2 mb-2">
@@ -307,7 +307,7 @@ export default function BillingPage() {
         <div className="max-w-4xl mx-auto mb-8">
           <div className="neu-info p-6">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
+              <div className="w-12 h-12 glass-card flex items-center justify-center">
                 <span className="text-2xl">💡</span>
               </div>
               <div>
@@ -329,7 +329,7 @@ export default function BillingPage() {
         {/* Active Subscriptions */}
         {activeSubscriptions.length > 0 && (
           <div className="max-w-4xl mx-auto mb-8">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="glass-card overflow-hidden">
               <div className="p-6 border-b border-gray-100">
                 <h2 className="text-xl font-bold text-gray-900 flex items-center gap-3">
                   <span className="w-3 h-3 bg-green-500 rounded-full"></span>
@@ -400,7 +400,7 @@ export default function BillingPage() {
         {/* Inactive Subscriptions */}
         {inactiveSubscriptions.length > 0 && (
           <div className="max-w-4xl mx-auto mb-8">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="glass-card overflow-hidden">
               <div className="p-6 border-b border-gray-100">
                 <h2 className="text-xl font-bold text-gray-500 flex items-center gap-3">
                   <span className="w-3 h-3 bg-gray-400 rounded-full"></span>
@@ -453,7 +453,7 @@ export default function BillingPage() {
         {/* No Subscriptions */}
         {subscriptions.length === 0 && !error && (
           <div className="max-w-4xl mx-auto mb-8">
-            <div className="bg-white rounded-2xl p-12 shadow-sm border border-gray-100 text-center">
+            <div className="glass-card p-12 text-center">
               <div className="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
                 <span className="text-4xl">🤖</span>
               </div>
@@ -492,7 +492,7 @@ export default function BillingPage() {
 
         {/* Quick Links */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <div className="glass-card p-6">
             <h3 className="text-lg font-bold text-gray-900 mb-4">Quick Links</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Link

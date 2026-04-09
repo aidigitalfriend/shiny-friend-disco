@@ -131,7 +131,7 @@ export default function TimeCardCalculatorPage() {
       <main className="container-custom py-8">
         <div className="max-w-5xl mx-auto space-y-6">
           {/* Settings Row */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Hourly Rate ($)</label>
@@ -161,7 +161,7 @@ export default function TimeCardCalculatorPage() {
           </div>
 
           {/* Time Entries */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">Time Entries</h3>
               <div className="flex gap-2">
@@ -209,7 +209,7 @@ export default function TimeCardCalculatorPage() {
           </div>
 
           {/* Summary */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Calculator className="w-5 h-5 text-blue-600" />Pay Summary
             </h3>
@@ -243,7 +243,7 @@ export default function TimeCardCalculatorPage() {
           </div>
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+          <div className="glass-card">
             <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />About Time Card Calculations</h3>
               {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}

@@ -162,7 +162,7 @@ export default function PortScannerPage() {
         {result && (
           <div className="max-w-5xl mx-auto space-y-6">
             {/* Summary Card */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
                   <h2 className="text-xl font-bold text-gray-900 mb-2">Scan Results</h2>
@@ -187,7 +187,7 @@ export default function PortScannerPage() {
 
             {/* Open Ports */}
             {result.ports.filter(p => p.status === 'open').length > 0 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <Unlock className="w-5 h-5 text-green-600" />
                   Open Ports
@@ -214,7 +214,7 @@ export default function PortScannerPage() {
 
             {/* Closed/Filtered Ports */}
             {result.ports.filter(p => p.status !== 'open').length > 0 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <Lock className="w-5 h-5 text-gray-500" />
                   Closed/Filtered Ports
@@ -252,7 +252,7 @@ export default function PortScannerPage() {
         {/* Info Section */}
         {!result && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About Port Scanner</h3>
               <div className="space-y-3 text-gray-600">
                 <p>A port scanner checks which network ports are open on a target system. This tool helps you:</p>

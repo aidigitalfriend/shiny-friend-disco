@@ -23,7 +23,7 @@ export default function SubscriptionSuccessError({
           usually temporary.
         </p>
 
-        <div className="bg-white rounded-2xl shadow-lg border border-red-100 p-6 w-full max-w-2xl mb-8">
+        <div className="glass-card border border-red-100 p-6 w-full max-w-2xl mb-8">
           <h3 className="text-lg font-semibold text-neural-900 mb-3">
             Error Details
           </h3>

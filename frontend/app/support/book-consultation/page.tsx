@@ -16,7 +16,7 @@ export default function BookConsultation() {
       </section>
 
       <div className="container-custom section-padding">
-        <div className="max-w-3xl mx-auto bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+        <div className="max-w-3xl mx-auto glass-card p-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div className="text-center">
               <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">

@@ -133,7 +133,7 @@ export default function APIStatusPage() {
       <div className="container-custom max-w-7xl mx-auto px-4 py-8 md:py-12">
 
         {/* Core API Endpoints */}
-        <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md mb-12">
+        <div className="glass-card p-6 hover:shadow-md mb-12">
           <h3 className="text-2xl font-bold mb-6">Core API Endpoints</h3>
           <div className="space-y-4">
             {data.endpoints.map((endpoint, i) => (
@@ -179,7 +179,7 @@ export default function APIStatusPage() {
         </div>
 
         {/* Agent APIs */}
-        <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md mb-12">
+        <div className="glass-card p-6 hover:shadow-md mb-12">
           <h3 className="text-2xl font-bold mb-6">Agent APIs ({data.categories.agents.filter(a => a.status === 'operational').length}/{data.categories.agents.length} Operational)</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {data.categories.agents.map((agent, i) => (
@@ -205,7 +205,7 @@ export default function APIStatusPage() {
         </div>
 
         {/* Tools APIs */}
-        <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
+        <div className="glass-card p-6 hover:shadow-md">
           <h3 className="text-2xl font-bold mb-6">Tools & Services APIs</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {data.categories.tools.map((tool, i) => (

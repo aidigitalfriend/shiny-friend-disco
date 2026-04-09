@@ -306,21 +306,21 @@ for await (const chunk of stream) {
         {/* SDK Overview */}
         <div className="mb-16">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-4xl mb-4">⚙️</div>
               <h3 className="text-lg font-bold text-slate-800 mb-2">Easy to Use</h3>
               <p className="text-slate-500 text-sm">
                 Simple APIs that make it easy to integrate One Last AI into your apps
               </p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-4xl mb-4">📦</div>
               <h3 className="text-lg font-bold text-slate-800 mb-2">Well-Maintained</h3>
               <p className="text-slate-500 text-sm">
                 Regularly updated with bug fixes and new features
               </p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-4xl mb-4">📚</div>
               <h3 className="text-lg font-bold text-slate-800 mb-2">Fully Documented</h3>
               <p className="text-slate-500 text-sm">
@@ -335,7 +335,7 @@ for await (const chunk of stream) {
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Available SDKs</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {sdks.map((sdk, index) => (
-              <a key={index} href={sdk.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-md hover:border-blue-300 transition-all duration-300 cursor-pointer">
+              <a key={index} href={sdk.href} className="group glass-card p-6 hover:shadow-md hover:border-blue-300 transition-all duration-300 cursor-pointer">
                 <div className="flex items-start justify-between mb-4">
                   <div className="text-3xl">{sdk.icon}</div>
                   <span className="text-xs font-bold text-blue-600 bg-blue-100 px-2 py-1 rounded">
@@ -361,7 +361,7 @@ for await (const chunk of stream) {
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Installation Guide</h2>
 
           {/* JavaScript */}
-          <div id="javascript" className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-8">
+          <div id="javascript" className="glass-card p-8 mb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="text-3xl">📘</div>
               <h3 className="text-2xl font-bold text-slate-800">JavaScript/TypeScript</h3>
@@ -386,7 +386,7 @@ for await (const chunk of stream) {
           </div>
 
           {/* Python */}
-          <div id="python" className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-8">
+          <div id="python" className="glass-card p-8 mb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="text-3xl">🐍</div>
               <h3 className="text-2xl font-bold text-slate-800">Python</h3>
@@ -409,7 +409,7 @@ for await (const chunk of stream) {
           </div>
 
           {/* Go */}
-          <div id="go" className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-8">
+          <div id="go" className="glass-card p-8 mb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="text-3xl">🐹</div>
               <h3 className="text-2xl font-bold text-slate-800">Go</h3>
@@ -427,7 +427,7 @@ for await (const chunk of stream) {
           </div>
 
           {/* PHP */}
-          <div id="php" className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-8">
+          <div id="php" className="glass-card p-8 mb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="text-3xl">🚀</div>
               <h3 className="text-2xl font-bold text-slate-800">PHP</h3>
@@ -445,7 +445,7 @@ for await (const chunk of stream) {
           </div>
 
           {/* Ruby */}
-          <div id="ruby" className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-8">
+          <div id="ruby" className="glass-card p-8 mb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="text-3xl">💎</div>
               <h3 className="text-2xl font-bold text-slate-800">Ruby</h3>
@@ -463,7 +463,7 @@ for await (const chunk of stream) {
           </div>
 
           {/* Java */}
-          <div id="java" className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <div id="java" className="glass-card p-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="text-3xl">☕</div>
               <h3 className="text-2xl font-bold text-slate-800">Java</h3>
@@ -526,22 +526,22 @@ for await (const chunk of stream) {
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Common Patterns</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Error Handling</h3>
               <CodeBlock code={errorHandling} language="javascript" />
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Retry Logic</h3>
               <CodeBlock code={retryLogic} language="javascript" />
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Pagination</h3>
               <CodeBlock code={pagination} language="javascript" />
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Streaming Responses</h3>
               <CodeBlock code={streaming} language="javascript" />
             </div>

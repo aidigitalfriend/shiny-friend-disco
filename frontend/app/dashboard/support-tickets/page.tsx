@@ -304,10 +304,10 @@ export default function SupportTicketsPage() {
   if (!authState.isAuthenticated) {
     return (
       <div className="min-h-screen neu-page-bg flex items-center justify-center p-4">
-        <div className="bg-slate-800 rounded-2xl p-8 border border-slate-200 text-center max-w-md">
+        <div className="glass-card p-8 text-center max-w-md">
           <TicketIcon className="w-16 h-16 mx-auto mb-4 text-blue-400" />
-          <h1 className="text-2xl font-bold text-white mb-4">Support Tickets</h1>
-          <p className="text-slate-400 mb-6">Please log in to view your support tickets.</p>
+          <h1 className="text-2xl font-bold text-slate-800 mb-4">Support Tickets</h1>
+          <p className="text-slate-500 mb-6">Please log in to view your support tickets.</p>
           <Link href="/auth/login" className="btn-primary">
             Sign In
           </Link>
@@ -323,7 +323,7 @@ export default function SupportTicketsPage() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold mb-2">Support Tickets</h1>
-            <p className="text-slate-400">View and manage your support requests</p>
+            <p className="text-slate-500">View and manage your support requests</p>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -370,7 +370,7 @@ export default function SupportTicketsPage() {
               placeholder="Search tickets..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 text-white placeholder-slate-500"
+              className="w-full pl-10 pr-4 py-3 glass-card focus:outline-none focus:border-blue-500 text-slate-800 placeholder-slate-400"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -378,7 +378,7 @@ export default function SupportTicketsPage() {
             <select
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="bg-slate-800 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 text-white"
+              className="glass-card px-4 py-3 focus:outline-none focus:border-blue-500 text-slate-800"
             >
               <option value="all">All Tickets</option>
               <option value="open">Open</option>
@@ -395,7 +395,7 @@ export default function SupportTicketsPage() {
           {/* Tickets List */}
           <div className="lg:col-span-1 space-y-3">
             {isLoading ? (
-              <div className="bg-slate-800 rounded-xl p-8 text-center border border-slate-200">
+              <div className="glass-card p-8 text-center">
                 <ArrowPathIcon className="w-8 h-8 mx-auto animate-spin text-blue-400 mb-4" />
                 <p className="text-slate-400">Loading tickets...</p>
               </div>
@@ -408,7 +408,7 @@ export default function SupportTicketsPage() {
                 </button>
               </div>
             ) : filteredTickets.length === 0 ? (
-              <div className="bg-slate-800 rounded-xl p-8 text-center border border-slate-200">
+              <div className="glass-card p-8 text-center">
                 <TicketIcon className="w-12 h-12 mx-auto text-slate-500 mb-4" />
                 <h3 className="text-lg font-semibold mb-2">No Tickets Found</h3>
                 <p className="text-slate-400 mb-6">
@@ -425,10 +425,10 @@ export default function SupportTicketsPage() {
                 <button
                   key={ticket.ticketId}
                   onClick={() => setSelectedTicket(ticket)}
-                  className={`w-full text-left bg-slate-800 rounded-xl p-4 border transition-all hover:border-blue-500/50 ${
+                  className={`w-full text-left glass-card p-4 transition-all hover:border-blue-500/50 ${
                     selectedTicket?.ticketId === ticket.ticketId
                       ? 'border-blue-500'
-                      : 'border-slate-200'
+                      : 'border-slate-300'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
@@ -607,7 +607,7 @@ export default function SupportTicketsPage() {
                 </div>
               </div>
             ) : (
-              <div className="bg-slate-800 rounded-xl border border-slate-200 p-12 text-center">
+              <div className="glass-card p-12 text-center">
                 <ChatBubbleLeftRightIcon className="w-16 h-16 mx-auto text-slate-500 mb-4" />
                 <h3 className="text-lg font-semibold mb-2">Select a Ticket</h3>
                 <p className="text-slate-400">

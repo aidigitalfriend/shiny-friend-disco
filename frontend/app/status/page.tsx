@@ -257,7 +257,7 @@ export default function StatusPage() {
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="max-w-md w-full bg-white rounded-2xl p-8 shadow-lg border border-red-200">
+        <div className="max-w-md w-full glass-card p-8 border border-red-200">
           <div className="flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mx-auto mb-4">
             <XCircle className="w-8 h-8 text-red-600" />
           </div>
@@ -499,7 +499,7 @@ export default function StatusPage() {
         {/* System Gauges */}
         {data.system && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">
-            <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
+            <div className="glass-card p-6 hover:shadow-md transition-shadow flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-semibold mb-2 text-slate-700">
                   CPU Usage
@@ -515,7 +515,7 @@ export default function StatusPage() {
                 color="#f97316"
               />
             </div>
-            <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
+            <div className="glass-card p-6 hover:shadow-md transition-shadow flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-semibold mb-2 text-slate-700">
                   Memory Usage
@@ -532,7 +532,7 @@ export default function StatusPage() {
                 color="#22c55e"
               />
             </div>
-            <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
+            <div className="glass-card p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-4">
                 <Clock className="w-8 h-8 text-blue-600" />
                 <h3 className="text-lg font-semibold text-slate-700">
@@ -552,25 +552,25 @@ export default function StatusPage() {
         {/* Realtime KPIs */}
         {data.api && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
-            <div className="bg-white rounded-2xl p-5 border border-white/80 shadow-sm">
+            <div className="glass-card p-5">
               <p className="text-sm text-slate-500">Requests / min</p>
               <div className="text-3xl font-extrabold text-blue-700">
                 {data.api.requestsPerMinute}
               </div>
             </div>
-            <div className="bg-white rounded-2xl p-5 border border-white/80 shadow-sm">
+            <div className="glass-card p-5">
               <p className="text-sm text-slate-500">Error rate</p>
               <div className="text-3xl font-extrabold text-red-600">
                 {(data.api.errorRate ?? 0).toFixed(1)}%
               </div>
             </div>
-            <div className="bg-white rounded-2xl p-5 border border-white/80 shadow-sm">
+            <div className="glass-card p-5">
               <p className="text-sm text-slate-500">Requests today</p>
               <div className="text-3xl font-extrabold text-slate-700">
                 {(data.api.requestsToday ?? 0).toLocaleString()}
               </div>
             </div>
-            <div className="bg-white rounded-2xl p-5 border border-white/80 shadow-sm">
+            <div className="glass-card p-5">
               <p className="text-sm text-slate-500">Errors today</p>
               <div className="text-3xl font-extrabold text-red-600">
                 {(data.api.errorsToday ?? 0).toLocaleString()}
@@ -581,14 +581,14 @@ export default function StatusPage() {
 
         {/* Realtime analytics under gauges */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-8 md:mb-12">
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
+          <div className="glass-card p-6 hover:shadow-md transition-shadow">
             <h3 className="text-xl font-bold mb-2">Requests / Minute</h3>
             <div className="text-slate-500 text-sm mb-4">
               Live last ~10 minutes
             </div>
             <MiniLine series={rpmHistory} stroke="#3b82f6" />
           </div>
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
+          <div className="glass-card p-6 hover:shadow-md transition-shadow">
             <h3 className="text-xl font-bold mb-2">Error Rate</h3>
             <div className="text-slate-500 text-sm mb-4">
               Live last ~10 minutes
@@ -600,7 +600,7 @@ export default function StatusPage() {
         {/* Main Status Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
           {/* Platform Status */}
-          <div className="bg-white rounded-xl md:rounded-2xl p-5 md:p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
+          <div className="glass-card md:rounded-2xl p-5 md:p-6 hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between mb-4">
               <Server className="w-7 h-7 md:w-8 md:h-8 text-blue-600" />
               <StatusBadge status={data.platform.status} />
@@ -615,7 +615,7 @@ export default function StatusPage() {
           </div>
 
           {/* API Status */}
-          <div className="bg-white rounded-xl md:rounded-2xl p-5 md:p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
+          <div className="glass-card md:rounded-2xl p-5 md:p-6 hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between mb-4">
               <Zap className="w-7 h-7 md:w-8 md:h-8 text-yellow-600" />
               <StatusBadge status={data.api.status} />
@@ -630,7 +630,7 @@ export default function StatusPage() {
           </div>
 
           {/* Database Status */}
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
+          <div className="glass-card p-6 hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between mb-4">
               <Database className="w-8 h-8 text-green-600" />
               <StatusBadge status={data.database.status} />
@@ -644,7 +644,7 @@ export default function StatusPage() {
 
           {/* Cache Status */}
           {data.cache && (
-            <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
+            <div className="glass-card p-6 hover:shadow-md transition-shadow">
               <div className="flex items-center justify-between mb-4">
                 <Activity className="w-8 h-8 text-red-500" />
                 <StatusBadge status={data.cache.status} />
@@ -662,7 +662,7 @@ export default function StatusPage() {
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-8 md:mb-12">
           {/* Uptime Chart */}
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
+          <div className="glass-card p-6 hover:shadow-md transition-shadow">
             <h3 className="text-xl font-bold mb-6">7-Day Uptime</h3>
             <div className="h-64 flex items-end justify-between gap-2">
               {data.historical.map((day, i) => (
@@ -699,7 +699,7 @@ export default function StatusPage() {
           </div>
 
           {/* Requests Chart */}
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
+          <div className="glass-card p-6 hover:shadow-md transition-shadow">
             <h3 className="text-xl font-bold mb-6">API Requests (7 Days)</h3>
             <div className="h-64 flex items-end justify-between gap-2">
               {data.historical.map((day, i) => {
@@ -743,7 +743,7 @@ export default function StatusPage() {
         {/* Agents and Errors Breakdown */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-8 md:mb-12">
 
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
+          <div className="glass-card p-6 hover:shadow-md transition-shadow flex items-center justify-between">
             <div>
               <h3 className="text-xl font-bold mb-2">
                 Requests vs Errors (Today)
@@ -776,7 +776,7 @@ export default function StatusPage() {
 
         {/* Real-time Analytics */}
         {data.analytics && (
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow mb-12">
+          <div className="glass-card p-6 hover:shadow-md transition-shadow mb-12">
             <h3 className="text-xl font-bold mb-6">📊 Real-time Analytics</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="neu-info p-5">
@@ -803,7 +803,7 @@ export default function StatusPage() {
 
 
         {/* Agents Status */}
-        <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow mb-12">
+        <div className="glass-card p-6 hover:shadow-md transition-shadow mb-12">
           <h3 className="text-xl font-bold mb-6">
             AI Agents ({operationalCount}/{data.agents.length} Operational)
           </h3>
@@ -836,7 +836,7 @@ export default function StatusPage() {
         </div>
 
         {/* Tools Status */}
-        <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow mb-12">
+        <div className="glass-card p-6 hover:shadow-md transition-shadow mb-12">
           <h3 className="text-xl font-bold mb-6">Tools & Services</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {data.tools.map((tool, i) => (
@@ -868,7 +868,7 @@ export default function StatusPage() {
 
         {/* Recent Incidents */}
         {data.incidents.length > 0 && (
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
+          <div className="glass-card p-6 hover:shadow-md transition-shadow">
             <h3 className="text-xl font-bold mb-6">Recent Incidents</h3>
             <div className="space-y-4">
               {data.incidents.map((incident) => (

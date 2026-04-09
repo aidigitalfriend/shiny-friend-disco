@@ -70,7 +70,7 @@ export default function HashGeneratorPage(){
 
       <main className="container-custom py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 lg:col-span-1">
+          <div className="glass-card p-4 lg:col-span-1">
             <h2 className="font-semibold text-gray-900 mb-2">Input</h2>
             <textarea className="w-full h-40 font-mono text-sm bg-white border border-gray-300 rounded-lg p-3 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={text} onChange={(e)=>setText(e.target.value)} placeholder="Type or paste text"/>
             <div className="mt-3 flex items-center gap-3">
@@ -85,7 +85,7 @@ export default function HashGeneratorPage(){
 
           <div className="lg:col-span-2 space-y-3">
             {['MD5','SHA-1','SHA-256','SHA-512','HMAC-SHA256'].map(lbl => (
-              <div key={lbl} className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 flex items-center justify-between">
+              <div key={lbl} className="glass-card p-4 flex items-center justify-between">
                 <div>
                   <div className="text-sm text-gray-500">{lbl}</div>
                   <div className="font-mono text-gray-900 break-all">{results[lbl] || (loading ? 'Calculating…' : '—')}</div>

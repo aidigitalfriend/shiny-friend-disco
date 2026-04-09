@@ -135,7 +135,7 @@ export default function Security() {
       <div className="container-custom section-padding">
         {/* Quick Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <div className="grid grid-cols-4 gap-4">
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <div className="text-2xl font-bold text-blue-600">AES-256</div>
@@ -170,7 +170,7 @@ export default function Security() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {securityFeatures.map((feature, index) => (
-              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
+              <div key={index} className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                   <feature.icon className="w-6 h-6 text-white" />
                 </div>
@@ -206,7 +206,7 @@ export default function Security() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {complianceStandards.map((standard, index) => (
-              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
+              <div key={index} className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${standard.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                   <span className="text-xl">{standard.icon}</span>
                 </div>
@@ -242,7 +242,7 @@ export default function Security() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {bestPractices.map((practice, index) => (
-              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
+              <div key={index} className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${practice.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                   <practice.icon className="w-6 h-6 text-white" />
                 </div>
@@ -292,7 +292,7 @@ export default function Security() {
                 a: "You can enable 2FA in your account settings. We support authenticator apps and SMS-based verification methods for maximum security."
               }
             ].map((faq, index) => (
-              <div key={index} className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-md hover:border-blue-200 transition-all duration-300">
+              <div key={index} className="glass-card p-6 hover:shadow-md hover:border-blue-200 transition-all duration-300">
                 <h3 className="text-lg font-bold text-slate-700 mb-2">{faq.q}</h3>
                 <p className="text-sm text-slate-500 leading-relaxed">{faq.a}</p>
               </div>

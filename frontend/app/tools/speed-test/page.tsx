@@ -123,7 +123,7 @@ export default function SpeedTestPage() {
         {/* Loading State */}
         {loading && (
           <div className="max-w-3xl mx-auto mb-12">
-            <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg">
+            <div className="glass-card p-8">
               <div className="text-center mb-6">
                 <Loader2 className="w-12 h-12 text-pink-500 animate-spin mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-gray-900 mb-2">{stage}</h3>
@@ -153,7 +153,7 @@ export default function SpeedTestPage() {
             {/* Main Speed Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Download Speed */}
-              <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg">
+              <div className="glass-card p-8">
                 <div className="flex items-center gap-4 mb-4">
                   <div className={`w-14 h-14 bg-${getSpeedColor(result.downloadSpeed, 'download')}-100 rounded-xl flex items-center justify-center`}>
                     <Download className={`w-7 h-7 text-${getSpeedColor(result.downloadSpeed, 'download')}-600`} />
@@ -169,7 +169,7 @@ export default function SpeedTestPage() {
               </div>
 
               {/* Upload Speed */}
-              <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg">
+              <div className="glass-card p-8">
                 <div className="flex items-center gap-4 mb-4">
                   <div className={`w-14 h-14 bg-${getSpeedColor(result.uploadSpeed, 'upload')}-100 rounded-xl flex items-center justify-center`}>
                     <Upload className={`w-7 h-7 text-${getSpeedColor(result.uploadSpeed, 'upload')}-600`} />
@@ -188,7 +188,7 @@ export default function SpeedTestPage() {
             {/* Additional Metrics */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Latency */}
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <div className="flex items-center gap-3 mb-4">
                   <div className={`w-10 h-10 bg-${getLatencyColor(result.latency)}-100 rounded-lg flex items-center justify-center`}>
                     <Activity className={`w-5 h-5 text-${getLatencyColor(result.latency)}-600`} />
@@ -202,7 +202,7 @@ export default function SpeedTestPage() {
 
               {/* Jitter */}
               {/* Jitter */}
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
                     <Activity className="w-5 h-5 text-purple-600" />
@@ -217,7 +217,7 @@ export default function SpeedTestPage() {
 
             {/* Server Info */}
             {result.server && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-3">Test Server</h3>
                 <p className="text-gray-700">{result.server}</p>
               </div>
@@ -239,7 +239,7 @@ export default function SpeedTestPage() {
         {/* Info Section */}
         {!result && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About Speed Test</h3>
               <div className="space-y-3 text-gray-600">
                 <p>This tool measures your internet connection performance. Key metrics include:</p>

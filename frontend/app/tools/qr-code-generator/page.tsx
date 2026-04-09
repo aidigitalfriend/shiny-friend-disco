@@ -224,7 +224,7 @@ export default function QrCodeGeneratorPage() {
           {/* Left Column — Content Type & Input */}
           <div className="lg:col-span-2 space-y-4">
             {/* Content Type Selector */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Content Type</h3>
               <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
                 {templates.map(t => (
@@ -244,7 +244,7 @@ export default function QrCodeGeneratorPage() {
             </div>
 
             {/* Content Input */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Content</h3>
                 <button onClick={resetAll} className="text-xs text-gray-400 hover:text-red-500 flex items-center gap-1">
@@ -343,7 +343,7 @@ export default function QrCodeGeneratorPage() {
             </div>
 
             {/* Customization */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-5">
+            <div className="glass-card p-6 space-y-5">
               <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Customize</h3>
 
               {/* Size */}
@@ -430,7 +430,7 @@ export default function QrCodeGeneratorPage() {
           {/* Right Column — Preview & Actions */}
           <div className="space-y-4">
             {/* Preview */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 sticky top-6">
+            <div className="glass-card p-6 sticky top-6">
               <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4 text-center">Preview</h3>
               <div className="flex justify-center mb-4">
                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 inline-block">
@@ -497,7 +497,7 @@ export default function QrCodeGeneratorPage() {
 
             {/* History */}
             {history.length > 0 && (
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+              <div className="glass-card p-4">
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Recent</h4>
                   <button onClick={() => setHistory([])} className="text-xs text-gray-400 hover:text-red-500"><Trash2 className="w-3 h-3" /></button>
@@ -522,7 +522,7 @@ export default function QrCodeGeneratorPage() {
             { icon: '⚙️', title: 'Full Customization', desc: 'Custom colors, sizes up to 1024px, 4 error correction levels, adjustable margins, and 8 color presets' },
             { icon: '📦', title: 'Multiple Exports', desc: 'Download as PNG or SVG format, copy to clipboard, and save your generation history' },
           ].map((f, i) => (
-            <div key={i} className="bg-white rounded-xl border border-gray-200 p-5">
+            <div key={i} className="glass-card p-5">
               <div className="text-2xl mb-2">{f.icon}</div>
               <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
               <p className="text-sm text-gray-600">{f.desc}</p>

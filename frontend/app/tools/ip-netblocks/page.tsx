@@ -137,7 +137,7 @@ export default function IPNetblocksPage() {
         {/* Search Form */}
         <div className="max-w-3xl mx-auto mb-12">
           <form onSubmit={handleLookup} className="relative">
-            <div className="relative bg-white rounded-2xl shadow-lg border border-gray-200 p-2">
+            <div className="relative glass-card p-2">
               <Network className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
@@ -185,7 +185,7 @@ export default function IPNetblocksPage() {
             </div>
 
             {/* Organization Info */}
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-purple-500" />
                 Organization
@@ -206,7 +206,7 @@ export default function IPNetblocksPage() {
 
             {/* ASN Info */}
             {data.as && data.as.asn !== 'N/A' && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <Globe className="w-5 h-5 text-green-500" />
                   ASN Information
@@ -223,7 +223,7 @@ export default function IPNetblocksPage() {
 
             {/* Abuse Contact */}
             {data.abuseContact && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <XCircle className="w-5 h-5 text-red-500" />
                   Abuse Contact
@@ -237,7 +237,7 @@ export default function IPNetblocksPage() {
             )}
 
             {/* Dates */}
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-amber-500" />
                 Registration Dates
@@ -250,7 +250,7 @@ export default function IPNetblocksPage() {
 
             {/* All Netblocks */}
             {data.allNetblocks && data.allNetblocks.length > 1 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <Network className="w-5 h-5 text-blue-500" />
                   Related Netblocks ({data.totalNetblocks} total)
@@ -305,7 +305,7 @@ export default function IPNetblocksPage() {
         {/* Info Card */}
         {!data && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About IP Netblocks</h3>
               <div className="space-y-3 text-gray-600">
                 <p>Get comprehensive information about IP address ranges. Perfect for:</p>

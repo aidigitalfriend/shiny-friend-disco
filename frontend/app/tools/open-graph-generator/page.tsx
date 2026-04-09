@@ -125,7 +125,7 @@ export default function OpenGraphGeneratorPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Form */}
             <div className="space-y-4">
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-4">
+              <div className="glass-card p-6 space-y-4">
                 <h3 className="text-lg font-semibold text-gray-900">Open Graph</h3>
                 <div>
                   <div className="flex items-center justify-between mb-1">
@@ -181,7 +181,7 @@ export default function OpenGraphGeneratorPage() {
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-4">
+              <div className="glass-card p-6 space-y-4">
                 <h3 className="text-lg font-semibold text-gray-900">Twitter Card</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -201,7 +201,7 @@ export default function OpenGraphGeneratorPage() {
 
             {/* Preview + Code */}
             <div className="space-y-4">
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2"><Eye className="w-4 h-4" />Social Preview</h3>
                 <div className="border border-gray-200 rounded-lg overflow-hidden">
                   {tags.image && <div className="h-40 bg-gray-100 bg-cover bg-center" style={{ backgroundImage: `url(${tags.image})` }} />}
@@ -213,7 +213,7 @@ export default function OpenGraphGeneratorPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-semibold text-gray-700">Generated Code</h3>
                   <div className="flex gap-2">
@@ -229,7 +229,7 @@ export default function OpenGraphGeneratorPage() {
               </div>
 
               {/* Info */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+              <div className="glass-card">
                 <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
                   <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />Best Practices</h3>
                   {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}

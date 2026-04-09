@@ -113,21 +113,21 @@ export default function DocsIntegrations() {
         {/* Integration Overview */}
         <div className="mb-16">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-4xl mb-4">🚀</div>
               <h3 className="text-lg font-bold text-slate-800 mb-2">Easy Setup</h3>
               <p className="text-slate-500 text-sm">
                 Most integrations can be set up in minutes with step-by-step guides
               </p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-4xl mb-4">🔄</div>
               <h3 className="text-lg font-bold text-slate-800 mb-2">Real-time Sync</h3>
               <p className="text-slate-500 text-sm">
                 Keep your data synchronized across all platforms instantly
               </p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
+            <div className="glass-card p-6 text-center">
               <div className="text-4xl mb-4">🛡️</div>
               <h3 className="text-lg font-bold text-slate-800 mb-2">Secure</h3>
               <p className="text-slate-500 text-sm">
@@ -142,7 +142,7 @@ export default function DocsIntegrations() {
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Available Integrations</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {integrations.map((integration, index) => (
-              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-md hover:border-blue-200 transition-all duration-300">
+              <div key={index} className="group glass-card p-6 hover:shadow-md hover:border-blue-200 transition-all duration-300">
                 <div className="text-3xl mb-4">{integration.icon}</div>
                 <div className="mb-4">
                   <span className="text-xs font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
@@ -169,7 +169,7 @@ export default function DocsIntegrations() {
 
           {/* Slack Section */}
           <div id="slack" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">💬</div>
                 <div>
@@ -200,7 +200,7 @@ export default function DocsIntegrations() {
 
           {/* Discord Section */}
           <div id="discord" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">🎮</div>
                 <div>
@@ -231,7 +231,7 @@ export default function DocsIntegrations() {
 
           {/* Teams Section */}
           <div id="teams" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">💼</div>
                 <div>
@@ -255,7 +255,7 @@ export default function DocsIntegrations() {
 
           {/* Webhooks Section */}
           <div id="webhooks" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">🔗</div>
                 <div>
@@ -292,7 +292,7 @@ export default function DocsIntegrations() {
 
           {/* Email Section */}
           <div id="email" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">📧</div>
                 <div>
@@ -316,7 +316,7 @@ export default function DocsIntegrations() {
 
           {/* Custom APIs Section */}
           <div id="custom" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div className="glass-card p-8">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">⚙️</div>
                 <div>
@@ -344,7 +344,7 @@ export default function DocsIntegrations() {
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Setup Guides</h2>
           
           {setupSteps.map((guide, index) => (
-            <div key={index} className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-6">
+            <div key={index} className="glass-card p-8 mb-6">
               <h3 className="text-2xl font-bold text-slate-800 mb-6">Setting up {guide.platform}</h3>
               <ol className="space-y-4">
                 {guide.steps.map((step, stepIndex) => (
@@ -365,7 +365,7 @@ export default function DocsIntegrations() {
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Integration Best Practices</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Security</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
@@ -387,7 +387,7 @@ export default function DocsIntegrations() {
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Performance</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
@@ -409,7 +409,7 @@ export default function DocsIntegrations() {
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Reliability</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
@@ -431,7 +431,7 @@ export default function DocsIntegrations() {
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Maintenance</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">

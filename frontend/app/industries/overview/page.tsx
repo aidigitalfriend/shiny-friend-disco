@@ -72,7 +72,7 @@ export default function IndustriesOverview() {
             <Link
               key={industry.title}
               href={industry.link}
-              className="bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-white/80 hover:border-blue-200 group"
+              className="glass-card p-8 hover:shadow-xl transition-all duration-300 hover:border-blue-200 group"
             >
               <div className="text-4xl mb-4">{industry.icon}</div>
               <h3 className="text-xl font-bold text-slate-700 mb-3 group-hover:text-blue-600 transition-colors">

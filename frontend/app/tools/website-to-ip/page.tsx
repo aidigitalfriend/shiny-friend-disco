@@ -81,7 +81,7 @@ export default function WebsiteToIpPage() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Mode Toggle */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex items-center gap-2 bg-gray-100 rounded-lg p-1 w-fit mb-4">
               {(['single', 'batch'] as const).map(m => (
                 <button key={m} onClick={() => setMode(m)} className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors capitalize ${mode === m ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>{m}</button>
@@ -116,7 +116,7 @@ export default function WebsiteToIpPage() {
 
           {/* Single Result */}
           {mode === 'single' && data && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-4">
+            <div className="glass-card p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">{data.domain}</h3>
                 <button onClick={exportResults} className="p-2 text-gray-400 hover:text-blue-600 transition-colors"><Download className="w-4 h-4" /></button>
@@ -159,7 +159,7 @@ export default function WebsiteToIpPage() {
 
           {/* Batch Results */}
           {mode === 'batch' && batchResults.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-3">
+            <div className="glass-card p-6 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">Batch Results ({batchResults.length})</h3>
                 <button onClick={exportResults} className="p-2 text-gray-400 hover:text-blue-600 transition-colors"><Download className="w-4 h-4" /></button>
@@ -185,7 +185,7 @@ export default function WebsiteToIpPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-gray-400" />Lookup History</h3>
               <div className="space-y-1">
                 {history.map((h, i) => (
@@ -202,7 +202,7 @@ export default function WebsiteToIpPage() {
           )}
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
               <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">About DNS Resolution</h3>

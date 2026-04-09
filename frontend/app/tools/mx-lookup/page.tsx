@@ -236,7 +236,7 @@ export default function MxLookupPage() {
       <main className="container-custom py-8">
         <div className="max-w-5xl mx-auto">
           {/* Search */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 mb-6">
+          <div className="glass-card p-6 mb-6">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="flex-1">
                 <input
@@ -284,7 +284,7 @@ export default function MxLookupPage() {
             <div className="space-y-6">
               {/* Health Score */}
               {health && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+                <div className="glass-card p-6">
                   <button
                     onClick={() => setShowAnalysis(!showAnalysis)}
                     className="w-full flex items-center justify-between"
@@ -338,7 +338,7 @@ export default function MxLookupPage() {
               )}
 
               {/* MX Records Table */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
                   <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                     <Server className="w-5 h-5 text-blue-600" />
@@ -426,7 +426,7 @@ export default function MxLookupPage() {
               </div>
 
               {/* Compare Mode */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <button onClick={() => setCompareMode(!compareMode)} className="flex items-center gap-2 text-lg font-semibold text-gray-900 w-full">
                   <Globe className="w-5 h-5 text-blue-600" />
                   Compare with Another Domain
@@ -490,7 +490,7 @@ export default function MxLookupPage() {
 
           {/* Lookup History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 mt-6">
+            <div className="glass-card p-6 mt-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <Clock className="w-5 h-5 text-gray-400" />
@@ -525,7 +525,7 @@ export default function MxLookupPage() {
               { icon: '🏥', title: 'Health Analysis', desc: 'Scores your email configuration for redundancy, failover, and best practices' },
               { icon: '📊', title: 'Export & Compare', desc: 'Export as JSON, CSV, or TXT. Compare MX records between two domains side-by-side' },
             ].map((f, i) => (
-              <div key={i} className="bg-white rounded-xl border border-gray-200 p-5">
+              <div key={i} className="glass-card p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

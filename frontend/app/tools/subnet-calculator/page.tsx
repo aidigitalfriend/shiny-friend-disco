@@ -143,7 +143,7 @@ export default function SubnetCalculatorPage() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Input */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex flex-wrap gap-3 items-end">
               <div className="flex-1 min-w-[200px]">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">IP Address</label>
@@ -176,7 +176,7 @@ export default function SubnetCalculatorPage() {
 
           {/* Results */}
           {result && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900">Results</h3>
                 <div className="flex gap-2">
@@ -222,7 +222,7 @@ export default function SubnetCalculatorPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <h3 className="text-sm font-semibold text-gray-700 mb-3">Recent Lookups</h3>
               <div className="flex flex-wrap gap-2">
                 {history.map((h, i) => (
@@ -233,7 +233,7 @@ export default function SubnetCalculatorPage() {
           )}
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+          <div className="glass-card">
             <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />About Subnetting</h3>
               {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}

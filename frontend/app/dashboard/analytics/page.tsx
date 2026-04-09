@@ -349,7 +349,7 @@ export default function DashboardAnalyticsPage() {
             </div>
 
             <div className="grid lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 bg-white rounded-3xl border border-white/80 p-6">
+              <div className="lg:col-span-2 glass-card p-6">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-slate-400">Usage overview</p>
@@ -416,7 +416,7 @@ export default function DashboardAnalyticsPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl border border-white/80 p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <p className="text-sm text-slate-400">Cost analysis</p>
@@ -472,7 +472,7 @@ export default function DashboardAnalyticsPage() {
             </div>
 
             <div className="grid lg:grid-cols-2 gap-8">
-              <div className="bg-white rounded-3xl border border-white/80 p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <p className="text-sm text-slate-400">Team performance</p>
@@ -543,7 +543,7 @@ export default function DashboardAnalyticsPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl border border-white/80 p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <p className="text-sm text-slate-400">Latest activity</p>

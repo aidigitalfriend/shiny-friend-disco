@@ -110,7 +110,7 @@ export default function IPGeolocationPage() {
         {/* Search Form */}
         <div className="max-w-3xl mx-auto mb-12">
           <form onSubmit={handleLookup} className="relative">
-            <div className="relative bg-white rounded-2xl shadow-lg border border-gray-200 p-2">
+            <div className="relative glass-card p-2">
               <Globe className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
@@ -160,7 +160,7 @@ export default function IPGeolocationPage() {
             </div>
 
             {/* Location Card */}
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-blue-500" />
                 Location Information
@@ -196,7 +196,7 @@ export default function IPGeolocationPage() {
             </div>
 
             {/* ISP Card */}
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <Globe className="w-5 h-5 text-indigo-500" />
                 ISP & Network Information
@@ -238,7 +238,7 @@ export default function IPGeolocationPage() {
         {/* Info Card */}
         {!data && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About IP Geolocation</h3>
               <div className="space-y-3 text-gray-600">
                 <p>Get detailed location and network information for any IP address. Perfect for:</p>

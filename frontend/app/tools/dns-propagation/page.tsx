@@ -61,7 +61,7 @@ export default function DnsPropagationPage() {
 
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5 space-y-4">
+          <div className="glass-card p-5 space-y-4">
             <div className="flex gap-3">
               <input type="text" value={domain} onChange={e => setDomain(e.target.value)} onKeyDown={e => e.key === 'Enter' && check()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               <button onClick={check} disabled={loading || !domain.trim()} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
@@ -102,7 +102,7 @@ export default function DnsPropagationPage() {
               </div>
 
               {/* Server Results */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+              <div className="glass-card p-5">
                 <h3 className="font-semibold text-gray-900 mb-4">{data.type} records for {data.domain}</h3>
                 <div className="space-y-3">
                   {data.propagation?.map((p: any, i: number) => (
@@ -139,7 +139,7 @@ export default function DnsPropagationPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-gray-900">Check History ({history.length})</h3>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-500 hover:text-red-500">Clear</button>

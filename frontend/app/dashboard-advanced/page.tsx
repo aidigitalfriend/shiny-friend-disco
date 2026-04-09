@@ -173,7 +173,7 @@ export default function AdvancedDashboard() {
   if (error && !stats) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="bg-white rounded-2xl p-8 border border-red-200 shadow-lg text-center">
+        <div className="glass-card p-8 border border-red-200 text-center">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-2xl">⚠️</span>
           </div>
@@ -186,7 +186,7 @@ export default function AdvancedDashboard() {
   if (!stats) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg text-center">
+        <div className="glass-card p-8 text-center">
           <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-2xl">📊</span>
           </div>
@@ -277,7 +277,7 @@ export default function AdvancedDashboard() {
           ].map((stat, idx) => (
             <div
               key={idx}
-              className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:-translate-y-1 transition-all"
+              className="glass-card p-6 hover:-translate-y-1 transition-all"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -304,7 +304,7 @@ export default function AdvancedDashboard() {
           {/* Row 1: API Requests & Latency */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* API Requests */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900">
                 <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center">
                   <span className="text-lg">🧭</span>
@@ -339,7 +339,7 @@ export default function AdvancedDashboard() {
             </div>
 
             {/* Average Latency */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900">
                 <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
                   <span className="text-lg">⚡</span>
@@ -369,7 +369,7 @@ export default function AdvancedDashboard() {
           {/* Row 2: Model Usage & Success vs Failure */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Model Usage Distribution */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900">
                 <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-xl flex items-center justify-center">
                   <span className="text-lg">🧠</span>
@@ -408,7 +408,7 @@ export default function AdvancedDashboard() {
             </div>
 
             {/* Success vs Failure Rate */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900">
                 <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center">
                   <span className="text-lg">📈</span>
@@ -444,7 +444,7 @@ export default function AdvancedDashboard() {
           {/* Row 3: Token Usage & Peak Traffic */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Token Usage Trend */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900">
                 <div className="w-10 h-10 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
                   <span className="text-lg">🔄</span>
@@ -489,7 +489,7 @@ export default function AdvancedDashboard() {
             </div>
 
             {/* Peak Traffic Hours */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900">
                 <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-teal-500 rounded-xl flex items-center justify-center">
                   <span className="text-lg">🕓</span>
@@ -547,7 +547,7 @@ export default function AdvancedDashboard() {
           {/* Row 4: Error Types, Geographic & Cost */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Error Type Breakdown */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900">
                 <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-rose-500 rounded-xl flex items-center justify-center">
                   <span className="text-lg">🧩</span>
@@ -575,7 +575,7 @@ export default function AdvancedDashboard() {
             </div>
 
             {/* Geographic Distribution */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900">
                 <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-xl flex items-center justify-center">
                   <span className="text-lg">🌍</span>
@@ -603,7 +603,7 @@ export default function AdvancedDashboard() {
             </div>
 
             {/* Cost Estimation by Model */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900">
                 <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center">
                   <span className="text-lg">💰</span>
@@ -642,7 +642,7 @@ export default function AdvancedDashboard() {
           {/* Row 5: Response Size & Additional Info */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             {/* Average Response Size */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900">
                 <div className="w-10 h-10 bg-gradient-to-br from-pink-500 to-rose-500 rounded-xl flex items-center justify-center">
                   <span className="text-lg">🧾</span>
@@ -679,7 +679,7 @@ export default function AdvancedDashboard() {
             </div>
 
             {/* Summary Stats Table */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h2 className="text-xl font-bold mb-6 text-gray-900">Summary Statistics</h2>
               <div className="space-y-4">
                 <div className="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100">
@@ -719,7 +719,7 @@ export default function AdvancedDashboard() {
           </div>
 
           {/* Footer Info */}
-          <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg text-center">
+          <div className="glass-card p-6 text-center">
             <div className="flex items-center justify-center gap-2 mb-2">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
               <p className="text-gray-600">

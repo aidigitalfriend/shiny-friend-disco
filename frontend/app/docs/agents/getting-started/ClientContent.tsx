@@ -26,7 +26,7 @@ export default function GettingStartedContent() {
         {/* Main Content */}
         <div className="max-w-4xl mx-auto space-y-8">
           {/* What are Agents Section */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-brand-100 rounded-xl flex items-center justify-center">
                 <Zap className="w-5 h-5 text-brand-600" />
@@ -71,7 +71,7 @@ export default function GettingStartedContent() {
           </section>
 
           {/* Getting Started Steps */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
                 <BookOpen className="w-5 h-5 text-blue-600" />
@@ -146,7 +146,7 @@ export default function GettingStartedContent() {
           </section>
 
           {/* Core Concepts */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-neural-900 mb-6">Core Concepts</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -218,7 +218,7 @@ export default function GettingStartedContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Link 
                 href="/docs/agents/configuration"
-                className="group block p-4 bg-white rounded-xl border border-neural-200 hover:border-brand-300 hover:shadow-md transition-all"
+                className="group block p-4 glass-card border border-neural-200 hover:border-brand-300 hover:shadow-md transition-all"
               >
                 <div className="flex items-center gap-3 mb-2">
                   <Settings className="w-5 h-5 text-brand-600" />
@@ -228,7 +228,7 @@ export default function GettingStartedContent() {
               </Link>
               <Link 
                 href="/docs/agents/best-practices"
-                className="group block p-4 bg-white rounded-xl border border-neural-200 hover:border-brand-300 hover:shadow-md transition-all"
+                className="group block p-4 glass-card border border-neural-200 hover:border-brand-300 hover:shadow-md transition-all"
               >
                 <div className="flex items-center gap-3 mb-2">
                   <CheckCircle className="w-5 h-5 text-brand-600" />
@@ -238,7 +238,7 @@ export default function GettingStartedContent() {
               </Link>
               <Link 
                 href="/docs/agents/api-reference"
-                className="group block p-4 bg-white rounded-xl border border-neural-200 hover:border-brand-300 hover:shadow-md transition-all"
+                className="group block p-4 glass-card border border-neural-200 hover:border-brand-300 hover:shadow-md transition-all"
               >
                 <div className="flex items-center gap-3 mb-2">
                   <Code className="w-5 h-5 text-brand-600" />
@@ -248,7 +248,7 @@ export default function GettingStartedContent() {
               </Link>
               <Link 
                 href="/docs/agents/troubleshooting"
-                className="group block p-4 bg-white rounded-xl border border-neural-200 hover:border-brand-300 hover:shadow-md transition-all"
+                className="group block p-4 glass-card border border-neural-200 hover:border-brand-300 hover:shadow-md transition-all"
               >
                 <div className="flex items-center gap-3 mb-2">
                   <HelpCircle className="w-5 h-5 text-brand-600" />

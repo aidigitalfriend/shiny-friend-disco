@@ -214,7 +214,7 @@ export default function NotepadOnlinePage() {
       <main className="container-custom py-8">
         <div className="max-w-5xl mx-auto space-y-4">
           {/* Toolbar */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-3 flex flex-wrap items-center gap-2">
+          <div className="glass-card p-3 flex flex-wrap items-center gap-2">
             <button onClick={saveAll} className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center gap-1.5 text-sm">
               <Save className="w-4 h-4" />{saveMsg || 'Save'}
             </button>
@@ -252,7 +252,7 @@ export default function NotepadOnlinePage() {
 
           {/* Find & Replace */}
           {showFind && (
-            <div className="bg-white rounded-xl border border-gray-200 shadow p-3 flex flex-wrap items-center gap-2">
+            <div className="glass-card shadow p-3 flex flex-wrap items-center gap-2">
               <Search className="w-4 h-4 text-gray-400" />
               <input placeholder="Find..." value={findText} onChange={(e) => setFindText(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               {findText && <span className="text-xs text-gray-500">{findCount} match{findCount !== 1 ? 'es' : ''}</span>}
@@ -311,7 +311,7 @@ export default function NotepadOnlinePage() {
           </div>
 
           {/* Status Bar */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-3 flex flex-wrap gap-4 text-xs text-gray-500 items-center">
+          <div className="glass-card p-3 flex flex-wrap gap-4 text-xs text-gray-500 items-center">
             <span>{stats.words} words</span>
             <span className="text-gray-300">|</span>
             <span>{stats.chars} characters</span>

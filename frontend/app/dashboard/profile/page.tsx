@@ -335,7 +335,7 @@ export default function UserProfilePage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Profile Card */}
             <div className="lg:col-span-1">
-              <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center">
+              <div className="glass-card p-8 text-center">
                 <div className="relative mb-6">
                   {profile.avatar ? (
                     <Image
@@ -433,7 +433,7 @@ export default function UserProfilePage() {
             <div className="lg:col-span-2">
               <div className="space-y-6">
                 {/* Personal Information */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+                <div className="glass-card p-8">
                   <div className="flex items-center justify-between mb-6">
                     <h3 className="text-xl font-semibold text-slate-800">
                       Personal Information
@@ -558,7 +558,7 @@ export default function UserProfilePage() {
                 </div>
 
                 {/* Professional Information */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+                <div className="glass-card p-8">
                   <div className="flex items-center justify-between mb-6">
                     <h3 className="text-xl font-semibold text-slate-800">
                       Professional Information
@@ -722,7 +722,7 @@ export default function UserProfilePage() {
                 </div>
 
                 {/* Notification Preferences */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+                <div className="glass-card p-8">
                   <h3 className="text-xl font-semibold text-slate-800 mb-6">
                     Notification Preferences
                   </h3>

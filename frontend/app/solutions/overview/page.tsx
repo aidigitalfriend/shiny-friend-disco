@@ -62,7 +62,7 @@ export default function SolutionsOverview() {
             <Link
               key={solution.title}
               href={solution.link}
-              className="bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-white/80 hover:border-blue-200 group"
+              className="glass-card p-8 hover:shadow-xl transition-all duration-300 hover:border-blue-200 group"
             >
               <div className="flex items-start gap-6">
                 <div className="text-4xl neu-icon p-4 rounded-xl">

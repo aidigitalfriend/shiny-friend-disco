@@ -93,7 +93,7 @@ export default function ThreatIntelligencePage() {
         {/* Search Form */}
         <div className="max-w-3xl mx-auto mb-12">
           <form onSubmit={handleScan} className="relative">
-            <div className="relative bg-white rounded-2xl shadow-lg border border-gray-200 p-2">
+            <div className="relative glass-card p-2">
               <Shield className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
@@ -137,7 +137,7 @@ export default function ThreatIntelligencePage() {
             </div>
 
             {/* Threat Details */}
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Threat Analysis</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div className={`p-4 rounded-lg border ${data.details.phishing ? 'bg-red-50 border-red-200' : 'bg-gray-50 border-gray-200'}`}>
@@ -172,7 +172,7 @@ export default function ThreatIntelligencePage() {
             </div>
 
             {data.threatTypes.length > 0 && (
-              <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+              <div className="glass-card p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Identified Threats</h3>
                 <div className="flex flex-wrap gap-2">
                   {data.threatTypes.map((threat, index) => (
@@ -189,7 +189,7 @@ export default function ThreatIntelligencePage() {
         {/* Info Card */}
         {!data && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About Threat Intelligence</h3>
               <div className="space-y-3 text-gray-600">
                 <p>Analyze domains and IP addresses for security threats. Perfect for:</p>

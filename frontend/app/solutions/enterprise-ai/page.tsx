@@ -62,7 +62,7 @@ export default function EnterpriseAI() {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {features.map((feature) => (
-            <div key={feature.title} className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <div key={feature.title} className="glass-card p-8">
               <div className="text-4xl mb-4">{feature.icon}</div>
               <h3 className="text-xl font-bold text-slate-700 mb-3">{feature.title}</h3>
               <p className="text-slate-500 leading-relaxed">{feature.description}</p>

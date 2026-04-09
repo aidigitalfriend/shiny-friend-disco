@@ -142,7 +142,7 @@ console.log(result.reply);`
         
         {/* API Overview */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <h3 className="text-xl font-bold text-slate-800 mb-4 flex items-center">
               <span className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3 text-blue-600">
                 📡
@@ -157,7 +157,7 @@ console.log(result.reply);`
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <h3 className="text-xl font-bold text-slate-800 mb-4 flex items-center">
               <span className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3 text-blue-600">
                 🔑
@@ -178,7 +178,7 @@ console.log(result.reply);`
           <h2 className="text-3xl font-bold text-slate-800 mb-8">API Reference</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {apiEndpoints.map((endpoint, index) => (
-              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-lg transition-all duration-300">
+              <div key={index} className="group glass-card p-6 hover:shadow-lg transition-all duration-300">
                 <div className="mb-4">
                   <span className="text-xs font-medium text-blue-600 bg-blue-100 px-3 py-1 rounded-full">
                     {endpoint.category}
@@ -201,7 +201,7 @@ console.log(result.reply);`
         {/* Authentication Section */}
         <div id="authentication" className="mb-16">
           <h2 className="text-3xl font-bold text-slate-800 mb-6">Authentication</h2>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <div className="glass-card p-8">
             <h3 className="text-xl font-bold text-slate-800 mb-4">Getting Your API Key</h3>
             <ol className="space-y-4 mb-6">
               <li className="flex gap-4">
@@ -241,7 +241,7 @@ console.log(result.reply);`
           
           <div className="space-y-6">
             {/* GET Agents */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-center gap-4 mb-4">
                 <span className="bg-blue-100 text-blue-600 px-3 py-1 rounded font-mono text-sm font-semibold">GET</span>
                 <code className="text-slate-600">/agents</code>
@@ -266,7 +266,7 @@ console.log(result.reply);`
             </div>
 
             {/* POST Create Agent */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-center gap-4 mb-4">
                 <span className="bg-green-100 text-green-600 px-3 py-1 rounded font-mono text-sm font-semibold">POST</span>
                 <code className="text-slate-600">/agents</code>
@@ -286,7 +286,7 @@ console.log(result.reply);`
             </div>
 
             {/* GET Agent by ID */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-center gap-4 mb-4">
                 <span className="bg-blue-100 text-blue-600 px-3 py-1 rounded font-mono text-sm font-semibold">GET</span>
                 <code className="text-slate-600">/agents/[agent_id]</code>
@@ -302,7 +302,7 @@ console.log(result.reply);`
           
           <div className="space-y-6">
             {/* POST Send Message */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-center gap-4 mb-4">
                 <span className="bg-green-100 text-green-600 px-3 py-1 rounded font-mono text-sm font-semibold">POST</span>
                 <code className="text-slate-600">/conversations</code>
@@ -321,7 +321,7 @@ console.log(result.reply);`
             </div>
 
             {/* GET Conversation History */}
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-center gap-4 mb-4">
                 <span className="bg-blue-100 text-blue-600 px-3 py-1 rounded font-mono text-sm font-semibold">GET</span>
                 <code className="text-slate-600">/conversations/[conversation_id]</code>
@@ -335,7 +335,7 @@ console.log(result.reply);`
         <div id="rate-limits" className="mb-16">
           <h2 className="text-3xl font-bold text-slate-800 mb-6">Rate Limits</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Standard Plan</h3>
               <ul className="space-y-3">
                 <li className="flex justify-between">
@@ -352,7 +352,7 @@ console.log(result.reply);`
                 </li>
               </ul>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="glass-card p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Pro Plan</h3>
               <ul className="space-y-3">
                 <li className="flex justify-between">
@@ -377,7 +377,7 @@ console.log(result.reply);`
           <h2 className="text-3xl font-bold text-slate-800 mb-8">Code Examples</h2>
           <div className="grid grid-cols-1 gap-6">
             {codeExamples.map((example, index) => (
-              <div key={index} className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+              <div key={index} className="glass-card p-6">
                 <div className="mb-4 flex items-center justify-between">
                   <h3 className="text-lg font-bold text-slate-800">{example.title}</h3>
                   <span className="text-xs font-medium text-blue-600 bg-blue-100 px-3 py-1 rounded-full">
@@ -397,7 +397,7 @@ console.log(result.reply);`
         {/* Error Handling */}
         <div id="errors" className="mb-16">
           <h2 className="text-3xl font-bold text-slate-800 mb-6">Error Handling</h2>
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <p className="text-slate-600 mb-6">
               All API errors follow a standard format. Handle errors gracefully in your applications:
             </p>
@@ -449,7 +449,7 @@ console.log(result.reply);`
         {/* Webhooks */}
         <div id="webhooks" className="mb-16">
           <h2 className="text-3xl font-bold text-slate-800 mb-6">Webhooks</h2>
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 mb-6">
+          <div className="glass-card p-6 mb-6">
             <p className="text-slate-600 mb-6">
               Subscribe to real-time events from your agents. Webhooks are triggered when specific events occur:
             </p>

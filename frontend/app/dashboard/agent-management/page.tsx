@@ -427,7 +427,7 @@ export default function AgentManagementPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-white/80 p-8 shadow-sm">
+          <div className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-4">
               How Agent Management Works
             </h2>

@@ -108,7 +108,7 @@ export default function IpToDecimalPage() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Input */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex items-center justify-between mb-4">
               <button onClick={() => setDirection(direction === 'ip-to-dec' ? 'dec-to-ip' : 'ip-to-dec')} className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium text-gray-700 transition-colors">
                 <ArrowLeftRight className="w-4 h-4" />
@@ -147,7 +147,7 @@ export default function IpToDecimalPage() {
 
           {/* Multi-format Results */}
           {result && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900">All Formats</h3>
                 <button onClick={() => { const all = `IP: ${result.ip}\nDecimal: ${result.decimal}\nHex: ${result.hex}\nBinary: ${result.binary}\nOctal: ${result.octal}`; copy(all, 'all') }} className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1">
@@ -177,7 +177,7 @@ export default function IpToDecimalPage() {
           )}
 
           {/* Common Examples Table */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <h3 className="text-sm font-semibold text-gray-700 mb-3">Common Conversions</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -199,7 +199,7 @@ export default function IpToDecimalPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2"><Clock className="w-4 h-4" />Conversion History</h3>
               <div className="space-y-1.5">
                 {history.map((h, i) => (
@@ -213,7 +213,7 @@ export default function IpToDecimalPage() {
           )}
 
           {/* Info Panel */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+          <div className="glass-card">
             <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />About IP Number Formats</h3>
               {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}

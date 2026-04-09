@@ -386,7 +386,7 @@ export default function ChatSessionSidebar({
 
         {/* Search Bar - slides open below card */}
         {isSearchOpen && (
-          <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-2.5">
+          <div className="glass-card p-2.5">
             <div className="flex items-center rounded-xl px-3 py-2 bg-slate-50 border border-white/80 focus-within:border-blue-300 transition-colors">
               <MagnifyingGlassIcon className="w-4 h-4 mr-2 text-slate-400" />
               <input

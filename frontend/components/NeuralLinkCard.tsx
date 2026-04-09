@@ -41,7 +41,7 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
       <button
         onClick={handleLaunch}
         disabled={isLoading}
-        className={`flex items-center gap-2 px-4 py-2 neu-card 
+        className={`flex items-center gap-2 px-4 py-2 glass-card 
                    text-slate-900 rounded-lg hover:from-cyan-600 hover:to-purple-700 
                    transition-all disabled:opacity-50 ${className}`}
       >
@@ -58,7 +58,7 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
 
   if (variant === 'compact') {
     return (
-      <div className={`neu-card 
+      <div className={`glass-card 
                        rounded-xl p-4 border border-purple-500/30 ${className}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -86,7 +86,7 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
 
   // Full variant
   return (
-    <div className={`relative overflow-hidden neu-card 
+    <div className={`relative overflow-hidden glass-card 
                      rounded-2xl border border-purple-500/30 shadow-xl ${className}`}>
       {/* Animated background effect */}
       <div className="absolute inset-0 opacity-20">
@@ -143,7 +143,7 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
         <button
           onClick={handleLaunch}
           disabled={isLoading}
-          className="w-full py-3 px-4 neu-card 
+          className="w-full py-3 px-4 glass-card 
                      hover:from-cyan-600 hover:to-purple-700
                      text-slate-900 font-semibold rounded-xl 
                      transition-all duration-200 transform hover:scale-[1.02]

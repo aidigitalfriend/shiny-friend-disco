@@ -58,7 +58,7 @@ export default function RegexTesterPage(){
       </header>
 
       <main className="container-custom py-8">
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 mb-4 flex items-center gap-3 flex-wrap">
+        <div className="glass-card p-4 mb-4 flex items-center gap-3 flex-wrap">
           <input className="flex-1 bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={pattern} onChange={(e)=>setPattern(e.target.value)} placeholder="Pattern e.g. foo(.*)bar"/>
           {(['g','i','m','s','u'] as const).map(f => (
             <label key={f} className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={(flags as any)[f]} onChange={(e)=>setFlags({...flags, [f]: e.target.checked})}/> {f}</label>
@@ -66,12 +66,12 @@ export default function RegexTesterPage(){
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+          <div className="glass-card p-4">
             <h2 className="font-semibold text-gray-900 mb-2">Test Text</h2>
             <textarea className="w-full h-72 font-mono text-sm bg-white border border-gray-300 rounded-lg p-3 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={text} onChange={(e)=>setText(e.target.value)} />
           </div>
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+            <div className="glass-card p-4">
               <div className="flex items-center justify-between mb-2">
                 <h2 className="font-semibold text-gray-900">Matches ({matches.length})</h2>
                 <button className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center disabled:opacity-50" disabled={!matches.length} onClick={copy}>{copied ? <Check className="w-4 h-4 mr-1"/> : <Copy className="w-4 h-4 mr-1"/>}Copy</button>
@@ -80,7 +80,7 @@ export default function RegexTesterPage(){
                 <pre className="whitespace-pre-wrap break-words bg-gray-50 rounded-lg p-3 text-gray-900">{regex ? highlight(text, regex) : text}</pre>
               </div>
             </div>
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+            <div className="glass-card p-4">
               <h2 className="font-semibold text-gray-900 mb-2">Groups</h2>
               {!matches.length ? <div className="text-gray-500 text-sm">No groups</div> : (
                 <div className="space-y-2">

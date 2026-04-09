@@ -26,7 +26,7 @@ export default function APIReferencePage() {
         {/* Main Content */}
         <div className="max-w-4xl mx-auto space-y-8">
           {/* API Overview */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-blue-100 rounded-xl p-2"><Code className="w-6 h-6 text-blue-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">API Overview</h2>
@@ -42,7 +42,7 @@ export default function APIReferencePage() {
           </section>
 
           {/* Authentication */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Authentication</h2>
             
             <div className="space-y-6">
@@ -71,7 +71,7 @@ export default function APIReferencePage() {
           </section>
 
           {/* Core Endpoints */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Core Endpoints</h2>
 
             <div className="space-y-8">
@@ -198,7 +198,7 @@ export default function APIReferencePage() {
           </section>
 
           {/* Error Handling */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Error Handling</h2>
 
             <div className="space-y-4 text-slate-500">
@@ -226,7 +226,7 @@ export default function APIReferencePage() {
           </section>
 
           {/* Integration Examples */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Integration Examples</h2>
 
             <div className="space-y-6">
@@ -308,7 +308,7 @@ print(msg_response.json()["response"])`}</pre>
           </section>
 
           {/* Rate Limits & Quotas */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Rate Limits & Quotas</h2>
             
             <div className="space-y-4 text-slate-500">

@@ -340,7 +340,7 @@ export default function AILabPage() {
                 <Link href={experiment.href}>
                   <motion.div
                     whileHover={{ scale: 1.03, y: -5 }}
-                    className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg hover:shadow-xl hover:border-white/60 transition-all cursor-pointer h-full relative overflow-hidden group"
+                    className="glass-card p-8 hover:shadow-xl hover:border-white/60 transition-all cursor-pointer h-full relative overflow-hidden group"
                   >
                     {/* Background Gradient Effect */}
                     <div

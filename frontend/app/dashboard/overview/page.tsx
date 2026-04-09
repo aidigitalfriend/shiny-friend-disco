@@ -522,7 +522,7 @@ export default function DashboardOverviewPage() {
             {quickStats.map((stat, index) => (
               <div
                 key={stat.label}
-                className="bg-white p-6 rounded-2xl shadow-lg border border-white/80 text-center hover:shadow-xl transition-shadow"
+                className="glass-card p-6 text-center hover:shadow-xl transition-shadow"
               >
                 <div className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
                   {typeof stat.value === 'number'

@@ -165,7 +165,7 @@ export default function Docs() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: index * 0.05 }}
             >
-              <Link href={section.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300 block h-full">
+              <Link href={section.href} className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300 block h-full">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform text-white`}>
                   {section.icon}
                 </div>
@@ -189,7 +189,7 @@ export default function Docs() {
         </div>
 
         {/* Quick Start */}
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-8">
+        <div className="glass-card p-8 mb-8">
           <div className="max-w-3xl mx-auto text-center">
             <h2 className="text-3xl font-bold text-slate-700 mb-6">Quick Start</h2>
             <p className="text-lg text-slate-500 mb-8">
@@ -231,7 +231,7 @@ export default function Docs() {
 
         {/* Popular Resources */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <h3 className="text-xl font-bold text-slate-700 mb-4">Popular Guides</h3>
             <ul className="space-y-3">
               <li>
@@ -266,7 +266,7 @@ export default function Docs() {
               </li>
             </ul>
           </div>
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+          <div className="glass-card p-6">
             <h3 className="text-xl font-bold text-slate-700 mb-4">Need Help?</h3>
             <p className="text-slate-500 mb-4">
               Can&apos;t find what you&apos;re looking for? Our support team is here to help.

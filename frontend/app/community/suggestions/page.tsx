@@ -207,22 +207,22 @@ export default function SuggestionsPage() {
                 <div className="bg-transparent rounded-xl border border-white/80 p-6 mb-6">
                   <h3 className="text-xl font-bold text-slate-800 mb-4">Your Suggestion Details</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="bg-white p-4 rounded-xl border border-white/80">
+                    <div className="glass-card p-4">
                       <p className="text-slate-400 text-sm mb-1">Suggestion ID</p>
                       <p className="text-xl font-mono font-bold text-blue-600">{suggestionId}</p>
                       <p className="text-xs text-slate-400 mt-2">Save this for reference</p>
                     </div>
-                    <div className="bg-white p-4 rounded-xl border border-white/80">
+                    <div className="glass-card p-4">
                       <p className="text-slate-400 text-sm mb-1">Category</p>
                       <p className="text-lg font-semibold text-slate-800 capitalize">
                         {categories.find(c => c.value === formData.category)?.label}
                       </p>
                     </div>
-                    <div className="bg-white p-4 rounded-xl border border-white/80">
+                    <div className="glass-card p-4">
                       <p className="text-slate-400 text-sm mb-1">Title</p>
                       <p className="text-lg font-semibold text-slate-800">{formData.title}</p>
                     </div>
-                    <div className="bg-white p-4 rounded-xl border border-white/80">
+                    <div className="glass-card p-4">
                       <p className="text-slate-400 text-sm mb-1">Priority</p>
                       <p className="text-lg font-semibold text-slate-800 capitalize">{formData.priority}</p>
                     </div>

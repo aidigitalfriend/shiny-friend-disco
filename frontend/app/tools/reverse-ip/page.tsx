@@ -83,7 +83,7 @@ export default function ReverseIpPage() {
           </div>
 
           {!batchMode ? (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <div className="flex gap-3">
                 <input type="text" value={ip} onChange={e => setIp(e.target.value)} onKeyDown={e => e.key === 'Enter' && lookup()} placeholder="8.8.8.8" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
                 <button onClick={() => lookup()} disabled={loading || !ip.trim()} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
@@ -98,7 +98,7 @@ export default function ReverseIpPage() {
               {error && <p className="text-red-500 text-sm mt-3">{error}</p>}
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <label className="block text-sm font-medium text-gray-700 mb-1">IP Addresses (one per line, max 10)</label>
               <textarea value={batchInput} onChange={e => setBatchInput(e.target.value)} rows={5} placeholder="8.8.8.8\n1.1.1.1\n208.67.222.222" className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               <button onClick={batchLookup} disabled={batchLoading || !batchInput.trim()} className="mt-3 w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center justify-center gap-2 transition-colors">
@@ -109,7 +109,7 @@ export default function ReverseIpPage() {
 
           {/* Single Results */}
           {data && !batchMode && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900">Hostnames for <code className="bg-gray-100 px-2 py-0.5 rounded text-blue-700">{data.ip}</code></h3>
                 <div className="flex gap-2">
@@ -140,7 +140,7 @@ export default function ReverseIpPage() {
 
           {/* Batch Results */}
           {batchResults.length > 0 && batchMode && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900">Batch Results ({batchResults.length}) {batchLoading && <Loader2 className="w-4 h-4 inline animate-spin ml-2" />}</h3>
                 <button onClick={exportResults} className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm flex items-center gap-1"><Download className="w-3.5 h-3.5" />Export</button>
@@ -168,7 +168,7 @@ export default function ReverseIpPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-gray-900">Lookup History ({history.length})</h3>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-500 hover:text-red-500">Clear</button>
@@ -188,7 +188,7 @@ export default function ReverseIpPage() {
           )}
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
               <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">About Reverse IP Lookup</h3>

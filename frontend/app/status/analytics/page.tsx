@@ -124,7 +124,7 @@ export default function AnalyticsPage() {
 
         {/* Overview Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
+          <div className="glass-card p-6 hover:shadow-md">
             <div className="flex items-center justify-between mb-4">
               <Zap className="w-8 h-8 text-blue-600" />
               <div className={`flex items-center gap-1 text-sm ${data.overview.requestsGrowth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
@@ -136,7 +136,7 @@ export default function AnalyticsPage() {
             <p className="text-sm text-slate-500">Total Requests</p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
+          <div className="glass-card p-6 hover:shadow-md">
             <div className="flex items-center justify-between mb-4">
               <Clock className="w-8 h-8 text-yellow-600" />
               <TrendingUp className="w-5 h-5 text-green-600" />
@@ -145,7 +145,7 @@ export default function AnalyticsPage() {
             <p className="text-sm text-slate-500">Avg Response Time</p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
+          <div className="glass-card p-6 hover:shadow-md">
             <div className="flex items-center justify-between mb-4">
               <Activity className="w-8 h-8 text-green-600" />
               <TrendingUp className="w-5 h-5 text-green-600" />
@@ -156,7 +156,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Hourly Traffic Chart */}
-        <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md mb-12">
+        <div className="glass-card p-6 hover:shadow-md mb-12">
           <h3 className="text-2xl font-bold mb-6">24-Hour Traffic Pattern</h3>
           <div className="h-80 flex items-end justify-between gap-1">
             {data.hourlyData.map((hour, i) => {
@@ -184,7 +184,7 @@ export default function AnalyticsPage() {
 
         {/* Top Agents Performance */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
+          <div className="glass-card p-6 hover:shadow-md">
             <h3 className="text-2xl font-bold mb-6">Top Performing Agents</h3>
             <div className="space-y-4">
               {data.topAgents.map((agent, i) => (
@@ -205,7 +205,7 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Tools Usage */}
-          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
+          <div className="glass-card p-6 hover:shadow-md">
             <h3 className="text-2xl font-bold mb-6">Tools Usage</h3>
             <div className="space-y-4">
               {data.tools.map((tool, i) => (
@@ -230,7 +230,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Agents Performance Table */}
-        <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
+        <div className="glass-card p-6 hover:shadow-md">
           <h3 className="text-2xl font-bold mb-6">All Agents Performance</h3>
           <div className="overflow-x-auto">
             <table className="w-full">

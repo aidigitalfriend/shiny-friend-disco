@@ -455,7 +455,7 @@ export default function LiveSupportPage() {
     return (
       <div className="min-h-screen neu-page-bg flex items-center justify-center p-4">
         <div className="max-w-sm w-full">
-          <div className="bg-white rounded-2xl p-8 shadow-xl border border-gray-100 text-center">
+          <div className="glass-card p-8 text-center">
             <div className="flex justify-center mb-5">
               <LunaAvatar size="lg" mood="happy" />
             </div>

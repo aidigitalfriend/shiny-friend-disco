@@ -81,7 +81,7 @@ export default function WebinarRegisterPage() {
               </Link>
             </div>
           ) : (
-            <div className="bg-slate-800 border border-slate-200 rounded-lg p-8">
+            <div className="glass-card p-8">
               <h2 className="text-2xl font-bold mb-6">Register for a Webinar</h2>
 
               <form onSubmit={handleSubmit} className="space-y-6">
@@ -95,7 +95,7 @@ export default function WebinarRegisterPage() {
                       value={formData.firstName}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-2 bg-slate-700 border border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                      className="w-full px-4 py-2 glass-card text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                       placeholder="John"
                     />
                   </div>
@@ -107,7 +107,7 @@ export default function WebinarRegisterPage() {
                       value={formData.lastName}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-4 py-2 bg-slate-700 border border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                      className="w-full px-4 py-2 glass-card text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                       placeholder="Doe"
                     />
                   </div>
@@ -122,7 +122,7 @@ export default function WebinarRegisterPage() {
                     value={formData.email}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-2 bg-slate-700 border border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                    className="w-full px-4 py-2 glass-card text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                     placeholder="john@example.com"
                   />
                 </div>
@@ -136,7 +136,7 @@ export default function WebinarRegisterPage() {
                       name="company"
                       value={formData.company}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 bg-slate-700 border border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                      className="w-full px-4 py-2 glass-card text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                       placeholder="Your Company"
                     />
                   </div>
@@ -147,7 +147,7 @@ export default function WebinarRegisterPage() {
                       name="jobTitle"
                       value={formData.jobTitle}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 bg-slate-700 border border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                      className="w-full px-4 py-2 glass-card text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                       placeholder="Product Manager"
                     />
                   </div>
@@ -161,7 +161,7 @@ export default function WebinarRegisterPage() {
                     name="phoneNumber"
                     value={formData.phoneNumber}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 bg-slate-700 border border-slate-500 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                    className="w-full px-4 py-2 glass-card text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                     placeholder="+1 (555) 123-4567"
                   />
                 </div>
@@ -173,7 +173,7 @@ export default function WebinarRegisterPage() {
                     name="webinarTopic"
                     value={formData.webinarTopic}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 bg-slate-700 border border-slate-500 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                    className="w-full px-4 py-2 glass-card text-slate-800 focus:outline-none focus:border-blue-500"
                   >
                     {webinarOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -185,7 +185,7 @@ export default function WebinarRegisterPage() {
 
                 {/* Terms */}
                 <div className="bg-slate-700 p-4 rounded-lg border border-slate-500">
-                  <p className="text-sm text-slate-300">
+                  <p className="text-sm text-slate-500">
                     ✓ By registering, you agree to receive webinar updates and related communications from us.
                   </p>
                   <p className="text-sm text-slate-300 mt-2">
@@ -206,7 +206,7 @@ export default function WebinarRegisterPage() {
 
               {/* Back Link */}
               <div className="mt-6 text-center">
-                <Link href="/resources/webinars" className="text-blue-400 hover:text-blue-300 transition">
+                <Link href="/resources/webinars" className="text-blue-600 hover:text-blue-500 transition">
                   ← Back to Webinars
                 </Link>
               </div>
@@ -250,25 +250,25 @@ export default function WebinarRegisterPage() {
         <div className="container-custom max-w-3xl">
           <h2 className="text-2xl font-bold mb-6">Frequently Asked Questions</h2>
           <div className="space-y-4">
-            <div className="bg-slate-800 p-6 rounded-lg border border-slate-200">
+            <div className="glass-card p-6">
               <h3 className="font-bold mb-2 text-blue-400">Do I need to attend live?</h3>
               <p className="text-slate-300">
                 No, you can attend live or watch the recording later. Both registered attendees and those who can't make it live will have access to the recording.
               </p>
             </div>
-            <div className="bg-slate-800 p-6 rounded-lg border border-slate-200">
+            <div className="glass-card p-6">
               <h3 className="font-bold mb-2 text-blue-400">Will there be a Q&A session?</h3>
               <p className="text-slate-300">
                 Yes! All our webinars include a dedicated Q&A session where you can ask questions directly to our experts.
               </p>
             </div>
-            <div className="bg-slate-800 p-6 rounded-lg border border-slate-200">
+            <div className="glass-card p-6">
               <h3 className="font-bold mb-2 text-blue-400">What if I need to cancel?</h3>
               <p className="text-slate-300">
                 No problem! You can unsubscribe from webinar notifications at any time. Simply click the unsubscribe link in any email we send you.
               </p>
             </div>
-            <div className="bg-slate-800 p-6 rounded-lg border border-slate-200">
+            <div className="glass-card p-6">
               <h3 className="font-bold mb-2 text-blue-400">Is there a cost?</h3>
               <p className="text-slate-300">
                 All webinars are completely free! We offer these sessions to help you get the most out of our platform.

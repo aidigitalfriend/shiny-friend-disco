@@ -229,7 +229,7 @@ export default function WordCounterPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Text Input */}
             <div className="lg:col-span-2 space-y-4">
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                     <Type className="w-4 h-4 text-blue-600" />
@@ -267,7 +267,7 @@ export default function WordCounterPage() {
             {/* Right Panel */}
             <div className="space-y-4">
               {/* Tab Navigation */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
+              <div className="glass-card overflow-hidden">
                 <div className="flex border-b border-gray-200">
                   {[
                     { id: 'stats' as const, label: 'Details', icon: BarChart3 },
@@ -393,7 +393,7 @@ export default function WordCounterPage() {
               </div>
 
               {/* Actions */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 space-y-2">
+              <div className="glass-card p-4 space-y-2">
                 <button onClick={copy} disabled={!text} className="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50">
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   {copied ? 'Copied!' : 'Copy Analysis'}
@@ -417,7 +417,7 @@ export default function WordCounterPage() {
               { icon: '📖', title: 'Readability Scoring', desc: 'Flesch-Kincaid readability index with grade level and audience recommendations' },
               { icon: '🔑', title: 'Keyword Density', desc: 'Top keyword extraction with frequency counts, density percentages, and visual bars' },
             ].map((f, i) => (
-              <div key={i} className="bg-white rounded-xl border border-gray-200 p-5">
+              <div key={i} className="glass-card p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

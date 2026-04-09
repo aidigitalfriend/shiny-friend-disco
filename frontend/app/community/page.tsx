@@ -468,7 +468,7 @@ export default function CommunityPage() {
               </div>
 
               {/* Messages Feed */}
-              <div className="space-y-4 max-h-96 overflow-y-auto mb-8 pr-4 bg-white p-6 rounded-2xl border border-white/80 shadow-lg">
+              <div className="space-y-4 max-h-96 overflow-y-auto mb-8 pr-4 glass-card p-6">
                 {filteredMessages.length === 0 ? (
                   <div className="text-center py-12">
                     <div className="text-4xl mb-4">💭</div>
@@ -552,7 +552,7 @@ export default function CommunityPage() {
               {/* Message Input */}
               <form
                 onSubmit={handleSendMessage}
-                className="bg-white p-6 rounded-2xl border border-white/80 shadow-lg"
+                className="glass-card p-6"
               >
                 <div className="mb-4">
                   <label className="text-sm text-slate-500 mb-2 block font-medium">
@@ -613,7 +613,7 @@ export default function CommunityPage() {
             </h2>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-white p-6 rounded-2xl shadow-lg border border-white/80 hover:-translate-y-1 transition-all">
+            <div className="glass-card p-6 hover:-translate-y-1 transition-all">
               <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center mb-4 text-2xl">🤝</div>
               <h3 className="font-bold text-slate-800 mb-2">Be Respectful</h3>
               <p className="text-slate-500 text-sm">
@@ -621,7 +621,7 @@ export default function CommunityPage() {
                 prohibited. Disagreements are fine—keep them civil and on-topic.
               </p>
             </div>
-            <div className="bg-white p-6 rounded-2xl shadow-lg border border-white/80 hover:shadow-xl hover:border-amber-300 transition-all">
+            <div className="glass-card p-6 hover:shadow-xl hover:border-amber-300 transition-all">
               <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center mb-4 text-2xl">💡</div>
               <h3 className="font-bold text-slate-800 mb-2">Share Knowledge</h3>
               <p className="text-slate-500 text-sm">
@@ -629,7 +629,7 @@ export default function CommunityPage() {
                 scams, or misleading content.
               </p>
             </div>
-            <div className="bg-white p-6 rounded-2xl shadow-lg border border-white/80 hover:shadow-xl hover:border-green-300 transition-all">
+            <div className="glass-card p-6 hover:shadow-xl hover:border-green-300 transition-all">
               <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center mb-4 text-2xl">🎯</div>
               <h3 className="font-bold text-slate-800 mb-2">Stay On Topic</h3>
               <p className="text-slate-500 text-sm">
@@ -638,7 +638,7 @@ export default function CommunityPage() {
                 permission.
               </p>
             </div>
-            <div className="bg-white p-6 rounded-2xl shadow-lg border border-white/80 hover:shadow-xl hover:border-purple-300 transition-all">
+            <div className="glass-card p-6 hover:shadow-xl hover:border-purple-300 transition-all">
               <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mb-4 text-2xl">✨</div>
               <h3 className="font-bold text-slate-800 mb-2">Be Authentic</h3>
               <p className="text-slate-500 text-sm">

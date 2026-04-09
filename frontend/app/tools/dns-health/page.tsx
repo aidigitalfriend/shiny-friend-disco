@@ -67,7 +67,7 @@ export default function DnsHealthPage() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Input */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex gap-3">
               <input type="text" value={domain} onChange={(e) => setDomain(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               <button onClick={() => check()} disabled={loading || !domain.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
@@ -86,7 +86,7 @@ export default function DnsHealthPage() {
           {data && (
             <>
               {/* Score Hero */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-900">{data.domain}</h3>
                   <div className="flex items-center gap-2">
@@ -115,7 +115,7 @@ export default function DnsHealthPage() {
               </div>
 
               {/* Email Authentication */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <h3 className="font-semibold text-gray-900 mb-3">Email Authentication</h3>
                 <div className="grid grid-cols-2 gap-4">
                   {[
@@ -136,7 +136,7 @@ export default function DnsHealthPage() {
 
               {/* Issues */}
               {data.issues?.length > 0 && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+                <div className="glass-card p-6">
                   <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-500" />Issues ({data.issues.length})
                   </h3>
@@ -152,7 +152,7 @@ export default function DnsHealthPage() {
               )}
 
               {/* Records Grid */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <h3 className="font-semibold text-gray-900 mb-4">DNS Records Overview</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {Object.entries(data.records || {}).map(([type, records]: [string, any]) => (
@@ -194,7 +194,7 @@ export default function DnsHealthPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+            <div className="glass-card p-5">
               <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-gray-400" />Check History</h3>
               <div className="space-y-1">
                 {history.map((h, i) => (
@@ -212,7 +212,7 @@ export default function DnsHealthPage() {
           )}
 
           {/* Info */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+          <div className="glass-card p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
               <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">About DNS Health</h3>

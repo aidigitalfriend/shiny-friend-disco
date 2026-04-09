@@ -214,7 +214,7 @@ export default function CanvasStudioDocsPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.05 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-lg transition"
+                className="glass-card p-6 hover:shadow-lg transition"
               >
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-white mb-4`}>
                   {feature.icon}
@@ -236,7 +236,7 @@ export default function CanvasStudioDocsPage() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: idx * 0.1 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-white/80"
+                className="glass-card p-6"
               >
                 <div className="flex items-start gap-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
@@ -266,7 +266,7 @@ export default function CanvasStudioDocsPage() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: (gIdx * 5 + idx) * 0.03 }}
-                      className="bg-white rounded-xl p-5 shadow-sm border border-white/80 hover:border-purple-200 transition"
+                      className="glass-card p-5 hover:border-purple-200 transition"
                     >
                       <div className="text-3xl mb-3">{item.icon}</div>
                       <h4 className="font-bold text-slate-700 mb-1">{item.name}</h4>
@@ -282,7 +282,7 @@ export default function CanvasStudioDocsPage() {
         {/* AI Models */}
         <div className="mb-16">
           <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">8 AI Providers</h2>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <div className="glass-card p-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {aiModels.map((model, idx) => (
                 <div key={idx} className="text-center p-4 bg-transparent rounded-xl hover:bg-purple-50 transition">
@@ -307,7 +307,7 @@ export default function CanvasStudioDocsPage() {
               { icon: <Tablet className="w-6 h-6" />, name: 'Tablet', desc: '768×1024' },
               { icon: <Smartphone className="w-6 h-6" />, name: 'Mobile', desc: '375×812' },
             ].map((mode, idx) => (
-              <div key={idx} className="bg-white rounded-xl p-4 shadow-sm border border-white/80 text-center">
+              <div key={idx} className="glass-card p-4 text-center">
                 <div className="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center text-white mx-auto mb-3">
                   {mode.icon}
                 </div>

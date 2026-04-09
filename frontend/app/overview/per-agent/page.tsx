@@ -222,7 +222,7 @@ export default function PerAgentPricingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden"
+            className="glass-card overflow-hidden"
           >
             <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
               <h2 className="text-2xl font-bold text-gray-900">Feature Comparison</h2>
@@ -388,7 +388,7 @@ export default function PerAgentPricingPage() {
               ].map((faq, i) => (
                 <div
                   key={i}
-                  className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition"
+                  className="p-6 glass-card hover:shadow-md transition"
                 >
                   <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

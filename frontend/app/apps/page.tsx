@@ -162,7 +162,7 @@ function AppCard({ app, index }: { app: AppInfo; index: number }) {
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}
-      className={`bg-white rounded-2xl border-2 border-gray-100 ${app.borderHover} shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group`}
+      className={`glass-card ${app.borderHover} hover:shadow-xl transition-all duration-300 overflow-hidden group`}
     >
       {/* Card Header */}
       <div className="p-6 pb-4">

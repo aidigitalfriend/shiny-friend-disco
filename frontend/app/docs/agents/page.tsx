@@ -126,7 +126,7 @@ export default function DocsAgents() {
           {agentDocs.map((doc, index) => {
             const IconComponent = doc.icon
             return (
-              <Link key={index} href={doc.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
+              <Link key={index} href={doc.href} className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300">
                 <div className="flex items-start gap-4 mb-4">
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${getIconColor(doc.color)}`}>
                     <IconComponent className="w-6 h-6" />
@@ -155,7 +155,7 @@ export default function DocsAgents() {
           <h2 className="text-3xl font-bold text-slate-800 mb-8 text-center">Available Agents</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {availableAgents.map((agent, index) => (
-              <Link key={index} href={`https://chat.onelastai.co/agents/${agent.slug}`} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
+              <Link key={index} href={`https://chat.onelastai.co/agents/${agent.slug}`} className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300">
                 <div className="text-3xl mb-3">{agent.emoji}</div>
                 <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">
                   {agent.name}
@@ -169,7 +169,7 @@ export default function DocsAgents() {
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center">
+        <div className="glass-card p-8 text-center">
           <h2 className="text-2xl font-bold text-slate-800 mb-4">Quick Actions</h2>
           <p className="text-slate-500 mb-6">Ready to start building with AI agents?</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

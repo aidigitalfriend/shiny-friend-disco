@@ -146,7 +146,7 @@ export default function PasswordStrengthPage() {
       <main className="container-custom py-8">
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Input */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <label className="block text-sm font-semibold text-gray-700 mb-2">Enter Password to Analyze</label>
             <div className="relative">
               <input
@@ -195,7 +195,7 @@ export default function PasswordStrengthPage() {
                   { label: 'Charset Size', value: result.poolSize.toString(), sub: 'Possible characters' },
                   { label: 'Length', value: `${password.length} chars`, sub: password.length >= 16 ? 'Excellent' : password.length >= 12 ? 'Good' : 'Needs more' },
                 ].map((s, i) => (
-                  <div key={i} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 text-center">
+                  <div key={i} className="glass-card p-4 text-center">
                     <div className="text-lg font-bold text-gray-900">{s.value}</div>
                     <div className="text-xs text-gray-500">{s.label}</div>
                     <div className="text-[10px] text-gray-400 mt-0.5">{s.sub}</div>
@@ -204,7 +204,7 @@ export default function PasswordStrengthPage() {
               </div>
 
               {/* Character Distribution */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">Character Distribution</h3>
                 <div className="flex rounded-full h-4 overflow-hidden mb-3">
                   {dist.map((d, i) => d.pct > 0 && <div key={i} className={`${d.color} transition-all`} style={{ width: `${d.pct}%` }} />)}
@@ -220,7 +220,7 @@ export default function PasswordStrengthPage() {
               </div>
 
               {/* Security Checks */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-900">Security Checks</h3>
                   <button onClick={exportReport} className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs flex items-center gap-1.5"><Download className="w-3 h-3" />Export Report</button>
@@ -257,7 +257,7 @@ export default function PasswordStrengthPage() {
 
               {/* History */}
               {history.length > 0 && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+                <div className="glass-card p-4">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Analysis History</h4>
                     <button onClick={() => setHistory([])} className="text-xs text-gray-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
@@ -278,7 +278,7 @@ export default function PasswordStrengthPage() {
           )}
 
           {/* Privacy notice */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5 flex items-start gap-3">
+          <div className="glass-card p-5 flex items-start gap-3">
             <ShieldCheck className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
             <div>
               <h3 className="text-sm font-semibold text-gray-900">100% Client-Side Analysis</h3>

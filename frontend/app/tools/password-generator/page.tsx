@@ -198,7 +198,7 @@ export default function PasswordGeneratorPage() {
       <main className="container-custom py-8">
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Generated Password Display */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="flex-1 bg-gray-50 rounded-xl p-4 border border-gray-200 font-mono text-lg text-gray-900 break-all min-h-[56px] relative">
                 {password ? (showPassword ? password : '•'.repeat(password.length)) : <span className="text-gray-400">Click Generate...</span>}
@@ -243,7 +243,7 @@ export default function PasswordGeneratorPage() {
           </div>
 
           {/* Presets */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Quick Presets</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
               {presets.map((p, i) => (
@@ -257,7 +257,7 @@ export default function PasswordGeneratorPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Mode & Options */}
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-5">
+            <div className="glass-card p-6 space-y-5">
               {/* Mode Selector */}
               <div>
                 <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Mode</h3>
@@ -371,7 +371,7 @@ export default function PasswordGeneratorPage() {
             {/* Batch & History */}
             <div className="space-y-6">
               {/* Batch Generator */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Batch Generate</h3>
                 <div className="flex items-center gap-3 mb-3">
                   <label className="text-sm text-gray-600">Count:</label>
@@ -401,7 +401,7 @@ export default function PasswordGeneratorPage() {
 
               {/* History */}
               {history.length > 0 && (
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+                <div className="glass-card p-6">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">History</h3>
                     <div className="flex items-center gap-2">
@@ -425,7 +425,7 @@ export default function PasswordGeneratorPage() {
               )}
 
               {/* Security Note */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
+              <div className="glass-card p-5">
                 <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2"><Shield className="w-4 h-4 text-blue-600" />Browser-Only Security</h3>
                 <p className="text-xs text-gray-600 leading-relaxed">All passwords are generated entirely in your browser using the Web Crypto API (crypto.getRandomValues). Nothing is transmitted to any server. Crack time estimates assume a hypothetical attacker performing 1 trillion guesses per second.</p>
               </div>
@@ -439,7 +439,7 @@ export default function PasswordGeneratorPage() {
               { icon: '📊', title: 'Entropy Analysis', desc: 'Real-time entropy calculation, crack-time estimation at 1T guesses/sec, charset size, and strength scoring' },
               { icon: '⚡', title: 'Batch & Export', desc: 'Generate up to 50 passwords at once. Export as TXT or JSON. Full history with per-entry entropy tracking' },
             ].map((f, i) => (
-              <div key={i} className="bg-white rounded-xl border border-gray-200 p-5">
+              <div key={i} className="glass-card p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

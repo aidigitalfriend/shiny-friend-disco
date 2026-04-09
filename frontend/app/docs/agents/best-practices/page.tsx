@@ -26,7 +26,7 @@ export default function BestPracticesPage() {
         {/* Main Content */}
         <div className="max-w-4xl mx-auto space-y-8">
           {/* Effective Communication */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-yellow-100 rounded-xl p-2"><Lightbulb className="w-6 h-6 text-yellow-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Effective Communication</h2>
@@ -72,7 +72,7 @@ export default function BestPracticesPage() {
           </section>
 
           {/* Optimizing Configuration */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-purple-100 rounded-xl p-2"><Target className="w-6 h-6 text-purple-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Optimizing Configuration</h2>
@@ -114,7 +114,7 @@ export default function BestPracticesPage() {
           </section>
 
           {/* Leveraging Specialization */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-blue-100 rounded-xl p-2"><Award className="w-6 h-6 text-blue-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Leveraging Agent Specialization</h2>
@@ -152,7 +152,7 @@ export default function BestPracticesPage() {
           </section>
 
           {/* Conversation Management */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Conversation Management</h2>
 
             <div className="space-y-6">
@@ -188,7 +188,7 @@ export default function BestPracticesPage() {
           </section>
 
           {/* Advanced Techniques */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-green-100 rounded-xl p-2"><TrendingUp className="w-6 h-6 text-green-600" /></div>
               <h2 className="text-2xl font-bold text-slate-800">Advanced Techniques</h2>
@@ -283,7 +283,7 @@ export default function BestPracticesPage() {
           </section>
 
           {/* Use Case Examples */}
-          <section className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+          <section className="glass-card p-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Use Case Examples</h2>
 
             <div className="space-y-6">

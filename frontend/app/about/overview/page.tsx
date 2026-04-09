@@ -169,7 +169,7 @@ export default function AboutOverviewPage() {
                 Long-term vision: Royal AI™, a next-generation ecosystem to push the boundaries of AI–human collaboration.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white/50 rounded-2xl p-6 border border-white/60">
+                <div className="glass-card p-6">
                   <h4 className="text-xl font-bold text-slate-800 mb-3">Red Teaming Academy</h4>
                   <ul className="space-y-2 text-sm text-slate-500">
                     <li className="flex items-center gap-2"><span className="bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent font-bold">▸</span>Secure, invite-only platform for ethical hacking education</li>
@@ -177,7 +177,7 @@ export default function AboutOverviewPage() {
                     <li className="flex items-center gap-2"><span className="bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent font-bold">▸</span>Youth empowerment and professional development</li>
                   </ul>
                 </div>
-                <div className="bg-white/50 rounded-2xl p-6 border border-white/60">
+                <div className="glass-card p-6">
                   <h4 className="text-xl font-bold text-slate-800 mb-3">One Last AI Master</h4>
                   <ul className="space-y-2 text-sm text-slate-500">
                     <li className="flex items-center gap-2"><span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-bold">▸</span>Immersive AI multiverse with 50+ intelligent agents</li>
@@ -266,7 +266,7 @@ export default function AboutOverviewPage() {
                 <li className="flex items-start gap-3"><span className="bg-gradient-to-r from-pink-500 to-rose-600 bg-clip-text text-transparent font-bold text-lg">→</span><span className="text-slate-500">Every creator launching with an AI co-pilot</span></li>
                 <li className="flex items-start gap-3"><span className="bg-gradient-to-r from-pink-500 to-rose-600 bg-clip-text text-transparent font-bold text-lg">→</span><span className="text-slate-500">Every dreamer who sees tech as a story, not just a tool</span></li>
               </ul>
-              <div className="bg-white/50 rounded-2xl p-6 border border-white/60">
+              <div className="glass-card p-6">
                 <p className="text-slate-600 font-semibold mb-3">Our Belief:</p>
                 <ul className="space-y-2">
                   <li className="flex items-center gap-2"><span className="bg-gradient-to-r from-pink-500 to-rose-600 bg-clip-text text-transparent">◆</span><span className="text-slate-500 font-semibold">Platforms should feel personal</span></li>

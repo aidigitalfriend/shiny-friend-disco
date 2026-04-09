@@ -132,7 +132,7 @@ export default function CommunityStats({ stats = defaultStats }: CommunityStatsP
               <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-20 rounded-2xl blur-xl transition-opacity duration-300 -z-1`} />
 
               {/* Main Card */}
-              <div className={`neu-card rounded-2xl p-8 border border-slate-300 group-hover:border-blue-300 transition-all duration-300 h-full`}>
+              <div className={`glass-card rounded-2xl p-8 border border-slate-300 group-hover:border-blue-300 transition-all duration-300 h-full`}>
                 
                 {/* Icon */}
                 <motion.div

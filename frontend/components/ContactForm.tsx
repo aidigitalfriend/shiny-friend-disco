@@ -72,7 +72,7 @@ export default function ContactForm({ agentName, className = '', showTitle = tru
   }
 
   return (
-    <div className={`bg-white rounded-2xl p-8 shadow-sm border border-white/80 ${className}`}>
+    <div className={`glass-card p-8 ${className}`}>
       {showTitle && (
         <h3 className="text-2xl font-bold text-slate-700 mb-6">
           {agentName ? `Contact about ${agentName}` : 'Contact Us'}

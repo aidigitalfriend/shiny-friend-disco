@@ -223,7 +223,7 @@ export default function ImagePlaygroundPage() {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             {/* Prompt Input */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg mb-6">
+            <div className="glass-card p-6 mb-6">
               <label className="flex items-center gap-2 text-lg font-semibold mb-4 text-gray-900">
                 <Wand2 className="w-5 h-5 text-purple-500" />
                 Your Prompt
@@ -253,7 +253,7 @@ export default function ImagePlaygroundPage() {
             </div>
 
             {/* Style Selection */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg mb-6">
+            <div className="glass-card p-6 mb-6">
               <label className="flex items-center gap-2 text-lg font-semibold mb-4 text-gray-900">
                 <Palette className="w-5 h-5 text-pink-500" />
                 Art Style
@@ -305,7 +305,7 @@ export default function ImagePlaygroundPage() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg"
+            className="glass-card p-6"
           >
             <label className="flex items-center gap-2 text-lg font-semibold mb-4 text-gray-900">
               <ImageIcon className="w-5 h-5 text-cyan-500" />

@@ -127,7 +127,7 @@ export default function RewardsCenterPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <StarIcon className="w-8 h-8 text-yellow-500" />
                 <span className="text-2xl font-bold text-slate-800">
@@ -140,7 +140,7 @@ export default function RewardsCenterPage() {
               <p className="text-sm text-slate-500">Lifetime points earned</p>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <SparklesIcon className="w-8 h-8 text-purple-500" />
                 <span className="text-2xl font-bold text-slate-800">
@@ -155,7 +155,7 @@ export default function RewardsCenterPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-white/80">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <ChartBarIcon className="w-8 h-8 text-green-500" />
                 <span className="text-2xl font-bold text-slate-800">
@@ -198,7 +198,7 @@ export default function RewardsCenterPage() {
           {/* Tab Content */}
           <div className="space-y-8">
             {activeTab === 'overview' && (
-              <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+              <div className="glass-card p-8">
                 <h3 className="text-xl font-semibold text-slate-800 mb-6">
                   Recent Activity
                 </h3>
@@ -274,7 +274,7 @@ export default function RewardsCenterPage() {
 
             {activeTab !== 'overview' && (
               <div className="text-center py-16">
-                <div className="bg-white rounded-2xl p-12 shadow-sm border border-white/80 max-w-2xl mx-auto">
+                <div className="glass-card p-12 max-w-2xl mx-auto">
                   <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
                     <SparklesIcon className="w-10 h-10 text-blue-500" />
                   </div>

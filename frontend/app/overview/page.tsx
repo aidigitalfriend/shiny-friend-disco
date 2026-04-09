@@ -203,7 +203,7 @@ export default function OverviewPage() {
                   className="group"
                 >
                   <Link href={card.href} className="block h-full">
-                    <div className="h-full bg-white rounded-2xl border-2 border-gray-100 hover:border-indigo-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
+                    <div className="h-full glass-card hover:border-indigo-200 hover:shadow-xl transition-all duration-300 overflow-hidden">
                       {/* Card Header */}
                       <div
                         className={`bg-gradient-to-br ${card.gradient} p-6 text-white`}
@@ -445,7 +445,7 @@ export default function OverviewPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden"
+                className="glass-card overflow-hidden"
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}

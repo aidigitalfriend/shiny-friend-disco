@@ -194,7 +194,7 @@ export default function MorseCodePage() {
       <main className="container-custom py-8">
         <div className="max-w-5xl mx-auto space-y-6">
           {/* Controls */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <div className="flex flex-wrap gap-3 items-center">
               <div className="flex gap-2">
                 <button onClick={() => setMode('encode')} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${mode === 'encode' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
@@ -215,7 +215,7 @@ export default function MorseCodePage() {
 
           {/* Input / Output */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <label className="block text-sm font-semibold text-gray-700 mb-2">{mode === 'encode' ? 'Text' : 'Morse Code'}</label>
               <textarea
                 className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none font-mono"
@@ -225,7 +225,7 @@ export default function MorseCodePage() {
                 onChange={(e) => setInput(e.target.value)}
               />
             </div>
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+            <div className="glass-card p-6">
               <div className="flex items-center justify-between mb-2">
                 <label className="text-sm font-semibold text-gray-700">{mode === 'encode' ? 'Morse Code' : 'Text'}</label>
                 <div className="flex gap-1.5">
@@ -245,7 +245,7 @@ export default function MorseCodePage() {
           {output && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Play Controls */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 lg:col-span-2">
+              <div className="glass-card p-6 lg:col-span-2">
                 <div className="flex items-center gap-3 mb-4">
                   <button
                     onClick={isPlaying ? stopMorse : playMorse}
@@ -299,7 +299,7 @@ export default function MorseCodePage() {
               </div>
 
               {/* Stats */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+              <div className="glass-card p-6">
                 <h4 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Statistics</h4>
                 <div className="space-y-3">
                   {[
@@ -321,7 +321,7 @@ export default function MorseCodePage() {
           )}
 
           {/* Prosigns */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2"><Zap className="w-4 h-4" />Prosigns (Procedural Signals)</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
               {Object.entries(PROSIGNS).map(([name, { code, meaning }]) => (
@@ -335,7 +335,7 @@ export default function MorseCodePage() {
           </div>
 
           {/* Reference Chart */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
+          <div className="glass-card p-6">
             <button onClick={() => setShowReference(!showReference)} className="text-sm font-semibold text-gray-700 flex items-center gap-2 w-full">
               {showReference ? '▼' : '▶'} Morse Code Reference Chart
             </button>
@@ -362,7 +362,7 @@ export default function MorseCodePage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4">
+            <div className="glass-card p-4">
               <div className="flex items-center justify-between mb-2">
                 <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">History</h4>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
@@ -386,7 +386,7 @@ export default function MorseCodePage() {
               { icon: '📊', title: 'Visual & Stats', desc: 'Dot/dash visual waveform display, character statistics, duration estimation, and interactive reference chart.' },
               { icon: '📡', title: 'Prosigns & Export', desc: '7 standard prosigns reference, export as TXT, bidirectional swap, clickable reference chart for input.' },
             ].map((f, i) => (
-              <div key={i} className="bg-white rounded-xl border border-gray-200 p-5">
+              <div key={i} className="glass-card p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

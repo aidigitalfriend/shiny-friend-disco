@@ -148,7 +148,7 @@ export default function FuturePredictorPage() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="space-y-6"
           >
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <label className="text-lg font-semibold mb-4 block flex items-center gap-2 text-gray-900">
                 <Target className="w-5 h-5 text-indigo-500" />
                 What do you want to predict?
@@ -175,7 +175,7 @@ export default function FuturePredictorPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+            <div className="glass-card p-6">
               <label className="text-lg font-semibold mb-4 block flex items-center gap-2 text-gray-900">
                 <Calendar className="w-5 h-5 text-blue-500" />
                 Timeframe
@@ -220,7 +220,7 @@ export default function FuturePredictorPage() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg"
+            className="glass-card p-6"
           >
             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2 text-gray-900">
               <TrendingUp className="w-6 h-6 text-blue-500" />

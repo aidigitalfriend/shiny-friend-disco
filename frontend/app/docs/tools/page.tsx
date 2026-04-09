@@ -221,7 +221,7 @@ export default function ToolsDocsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-white rounded-2xl p-8 shadow-sm border border-white/80"
+            className="glass-card p-8"
           >
             <h2 className="text-2xl font-bold text-slate-700 mb-6 text-center">Where to Find Tools</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -253,7 +253,7 @@ export default function ToolsDocsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.03 }}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-lg transition group"
+              className="glass-card p-6 hover:shadow-lg transition group"
             >
               <div className="flex items-start gap-4">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-white flex-shrink-0`}>
@@ -298,7 +298,7 @@ export default function ToolsDocsPage() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: idx * 0.1 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-white/80"
+                className="glass-card p-6"
               >
                 <div className="flex items-start gap-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
