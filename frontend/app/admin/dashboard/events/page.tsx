@@ -104,17 +104,17 @@ export default function EventsPage() {
   const typeData = Object.entries(typeDistribution).map(([name, value]) => ({ name: name.length > 25 ? name.slice(0, 22) + '...' : name, value })).sort((a, b) => b.value - a.value).slice(0, 10);
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-white min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Event Feed</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{total.toLocaleString()} events tracked</p>
+          <h1 className="text-2xl font-bold text-slate-700">Event Feed</h1>
+          <p className="text-sm text-slate-400 mt-0.5">{total.toLocaleString()} events tracked</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-white text-gray-500 border border-gray-200'}`}>
+          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}`}>
             {autoRefresh ? '● Live' : '○ Paused'}
           </button>
-          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 transition-all">
+          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-white/60 text-slate-500 border border-white/80 hover:border-blue-300 transition-all">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
@@ -123,8 +123,8 @@ export default function EventsPage() {
       {/* Charts */}
       {events.length > 0 && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-            <h3 className="text-sm font-medium text-gray-900 mb-4">Category Distribution</h3>
+          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <h3 className="text-sm font-medium text-slate-800 mb-4">Category Distribution</h3>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -136,8 +136,8 @@ export default function EventsPage() {
               </ResponsiveContainer>
             </div>
           </div>
-          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-            <h3 className="text-sm font-medium text-gray-900 mb-4">Top Event Types</h3>
+          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <h3 className="text-sm font-medium text-slate-800 mb-4">Top Event Types</h3>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={typeData} layout="vertical" margin={{ left: 100, right: 20 }}>
@@ -156,10 +156,10 @@ export default function EventsPage() {
       {/* Filters */}
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-gray-400" />
-          <input type="text" placeholder="Event type..." value={type} onChange={(e) => { setType(e.target.value); setPage(1); }} className="px-3 py-1.5 rounded-lg text-xs bg-white border border-gray-200 text-gray-900 placeholder-gray-400 outline-none focus:border-blue-300 focus:ring-1 focus:ring-blue-100 w-44" />
+          <Filter className="w-4 h-4 text-slate-400" />
+          <input type="text" placeholder="Event type..." value={type} onChange={(e) => { setType(e.target.value); setPage(1); }} className="px-3 py-1.5 rounded-lg text-xs bg-white/60 border border-white/80 text-slate-700 placeholder-slate-400 outline-none focus:border-blue-300 focus:ring-1 focus:ring-blue-100 w-44" />
         </div>
-        <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="px-3 py-1.5 rounded-lg text-xs bg-white border border-gray-200 text-gray-600 outline-none focus:border-blue-300">
+        <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="px-3 py-1.5 rounded-lg text-xs bg-white/60 border border-white/80 text-slate-500 outline-none focus:border-blue-300">
           <option value="">All categories</option>
           {['auth', 'navigation', 'engagement', 'commerce', 'system', 'error'].map((c) => (
             <option key={c} value={c}>{c}</option>
@@ -168,26 +168,26 @@ export default function EventsPage() {
       </div>
 
       {/* Event List */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
+      <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
         {events.length === 0 ? (
-          <div className="p-8 text-center text-gray-400 text-sm">No events found</div>
+          <div className="p-8 text-center text-slate-400 text-sm">No events found</div>
         ) : (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-slate-50">
             {events.map((ev) => (
               <div key={ev.id} className="flex items-start gap-3 px-4 py-3 hover:bg-blue-50/50">
                 <div className="w-1 h-1 rounded-full bg-violet-500 mt-2 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs text-gray-900 font-medium">{ev.eventType}</span>
+                    <span className="text-xs text-slate-700 font-medium">{ev.eventType}</span>
                     <span className={`px-1.5 py-0.5 rounded text-[10px] ${categoryColors[ev.category] || 'bg-gray-100 text-gray-500'}`}>{ev.category}</span>
                   </div>
-                  <div className="flex items-center gap-3 mt-1 text-[10px] text-gray-400">
+                  <div className="flex items-center gap-3 mt-1 text-[10px] text-slate-400">
                     <span>{new Date(ev.occurredAt).toLocaleString()}</span>
                     {ev.userId && <span>User: {ev.userId.slice(0, 8)}...</span>}
                     {ev.source && <span>Source: {ev.source}</span>}
                   </div>
                   {ev.properties && Object.keys(ev.properties).length > 0 && (
-                    <div className="mt-1.5 text-[10px] text-gray-500 font-mono bg-gray-50 border border-gray-100 rounded px-2 py-1 max-w-md truncate">
+                    <div className="mt-1.5 text-[10px] text-slate-500 font-mono bg-slate-50 border border-slate-100 rounded px-2 py-1 max-w-md truncate">
                       {JSON.stringify(ev.properties).slice(0, 120)}
                     </div>
                   )}
@@ -201,12 +201,12 @@ export default function EventsPage() {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500">Page {page} of {totalPages}</span>
+          <span className="text-xs text-slate-500">Page {page} of {totalPages}</span>
           <div className="flex items-center gap-1">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 disabled:opacity-30 transition-all">
+            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="p-1.5 rounded-lg bg-white/60 text-slate-500 border border-white/80 hover:border-blue-300 disabled:opacity-30 transition-all">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 disabled:opacity-30 transition-all">
+            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="p-1.5 rounded-lg bg-white/60 text-slate-500 border border-white/80 hover:border-blue-300 disabled:opacity-30 transition-all">
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

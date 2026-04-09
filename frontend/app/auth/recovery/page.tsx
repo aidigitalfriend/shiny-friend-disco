@@ -107,17 +107,17 @@ function RecoveryContent() {
   const creds = getCredentials();
   if (!creds.token || !creds.user) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-accent-50 flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-gray-600">Redirecting to login...</p>
+          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-slate-500">Redirecting to login...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-accent-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-white flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         {/* Header with Logo */}
         <div className="text-center">
@@ -131,23 +131,23 @@ function RecoveryContent() {
               priority
             />
           </Link>
-          <h1 className="mt-6 text-3xl font-bold text-neural-900">
+          <h1 className="mt-6 text-3xl font-bold text-slate-700">
             Account Recovery
           </h1>
-          <p className="mt-2 text-neural-600">
+          <p className="mt-2 text-slate-400">
             Enter one of your backup codes to sign in
           </p>
         </div>
 
         {/* Recovery Form */}
-        <div className="bg-white rounded-2xl shadow-xl p-8">
+        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-8">
           {success ? (
             <div className="text-center py-8">
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <ShieldCheckIcon className="w-8 h-8 text-green-600" />
               </div>
               <h2 className="text-xl font-bold text-green-900 mb-2">Recovery Successful!</h2>
-              <p className="text-neural-600">Redirecting to your dashboard...</p>
+              <p className="text-slate-500">Redirecting to your dashboard...</p>
             </div>
           ) : (
             <>
@@ -173,7 +173,7 @@ function RecoveryContent() {
 
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
-                  <label htmlFor="backupCode" className="block text-sm font-medium text-neural-700 mb-2">
+                  <label htmlFor="backupCode" className="block text-sm font-medium text-slate-500 mb-2">
                     Backup Code
                   </label>
                   <input
@@ -186,8 +186,8 @@ function RecoveryContent() {
                     }}
                     placeholder="XXXXXXXX"
                     className="w-full px-4 py-3 text-center text-xl font-mono tracking-widest uppercase
-                             border-2 border-neural-300 rounded-lg 
-                             focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500
+                             border-2 border-white/80 rounded-lg 
+                             focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
                              transition-all duration-200"
                     disabled={isSubmitting}
                     autoFocus
@@ -199,8 +199,8 @@ function RecoveryContent() {
                   disabled={isSubmitting || !backupCode.trim()}
                   className={`w-full py-3 px-4 rounded-lg font-medium transition-all duration-200 ${
                     isSubmitting || !backupCode.trim()
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : 'bg-gradient-to-r from-brand-600 to-accent-500 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-600'
+                      ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                      : 'bg-gradient-to-r from-blue-600 to-indigo-500 text-white hover:from-blue-700 hover:to-indigo-600'
                   }`}
                 >
                   {isSubmitting ? (
@@ -221,16 +221,16 @@ function RecoveryContent() {
         <div className="space-y-3 text-center">
           <Link
             href={`/auth/verify-2fa?token=${creds.token}&userId=${creds.user}`}
-            className="inline-flex items-center text-brand-600 hover:text-brand-700 font-medium"
+            className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
           >
             <ArrowLeftIcon className="w-4 h-4 mr-2" />
             Back to Authenticator
           </Link>
           
-          <div className="text-sm text-neural-500">
+          <div className="text-sm text-slate-400">
             <p>
               Need help?{' '}
-              <Link href="/support/contact-us" className="text-brand-600 hover:text-brand-700">
+              <Link href="/support/contact-us" className="text-blue-600 hover:text-blue-700">
                 Contact Support
               </Link>
             </p>
@@ -245,10 +245,10 @@ export default function RecoveryPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-accent-50 flex items-center justify-center">
+        <div className="min-h-screen bg-white flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <div className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-gray-600">Loading...</p>
+            <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-slate-500">Loading...</p>
           </div>
         </div>
       }

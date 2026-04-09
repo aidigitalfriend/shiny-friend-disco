@@ -237,29 +237,29 @@ export default function EmailTrackingPage() {
       <div className="flex items-center justify-center h-96">
         <div className="flex flex-col items-center gap-4">
           <div className="w-10 h-10 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-gray-400 text-sm">Loading email tracking data...</p>
+          <p className="text-slate-400 text-sm">Loading email tracking data...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-white min-h-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center"><Mail className="w-4 h-4 text-white" /></div>
+          <h1 className="text-2xl font-bold text-slate-700 flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Mail className="w-4 h-4 text-white" /></div>
             Email Tracking
           </h1>
-          <p className="text-gray-500 mt-1 text-sm">
+          <p className="text-slate-400 mt-1 text-sm">
             Monitor email delivery, opens, and engagement across all transactional emails
           </p>
         </div>
         <button
           onClick={handleRefresh}
           disabled={refreshing}
-          className="flex items-center gap-2 px-4 py-2 bg-white hover:border-blue-300 text-gray-600 rounded-lg border border-gray-200 transition-all text-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-white/60 hover:border-blue-300 text-slate-500 rounded-lg border border-white/80 transition-all text-sm"
         >
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           Refresh
@@ -304,8 +304,8 @@ export default function EmailTrackingPage() {
 
       {/* Chart - 30-day send/open trend */}
       {chart.length > 0 && (
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-6">
-          <h2 className="text-gray-900 font-semibold mb-4 flex items-center gap-2">
+        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-6">
+          <h2 className="text-slate-700 font-semibold mb-4 flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-blue-500" />
             30-Day Email Activity
           </h2>
@@ -316,8 +316,8 @@ export default function EmailTrackingPage() {
                 className="flex-1 flex flex-col items-center gap-0.5 group relative"
               >
                 {/* Tooltip */}
-                <div className="absolute bottom-full mb-2 hidden group-hover:block bg-white border border-gray-200 rounded-xl shadow-lg px-3 py-2 text-xs whitespace-nowrap z-10">
-                  <div className="text-gray-900 font-medium">
+                <div className="absolute bottom-full mb-2 hidden group-hover:block bg-white/80 backdrop-blur-xl border border-white/80 rounded-xl shadow-lg px-3 py-2 text-xs whitespace-nowrap z-10">
+                  <div className="text-slate-700 font-medium">
                     {new Date(day.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </div>
                   <div className="text-blue-600">Sent: {day.sent}</div>
@@ -336,7 +336,7 @@ export default function EmailTrackingPage() {
               </div>
             ))}
           </div>
-          <div className="flex justify-between mt-2 text-[10px] text-gray-400">
+          <div className="flex justify-between mt-2 text-[10px] text-slate-400">
             <span>
               {chart.length > 0
                 ? new Date(chart[0].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -361,8 +361,8 @@ export default function EmailTrackingPage() {
 
       {/* By Type Breakdown */}
       {overview && overview.byType.length > 0 && (
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-6">
-          <h2 className="text-gray-900 font-semibold mb-4 flex items-center gap-2">
+        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-6">
+          <h2 className="text-slate-700 font-semibold mb-4 flex items-center gap-2">
             <Filter className="w-5 h-5 text-blue-500" />
             Breakdown by Email Type
           </h2>
@@ -370,7 +370,7 @@ export default function EmailTrackingPage() {
             {overview.byType.map((t) => (
               <div
                 key={t.emailType}
-                className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center hover:border-blue-300 transition-all"
+                className="bg-white/40 border border-white/80 rounded-xl p-4 text-center hover:border-blue-300 transition-all"
               >
                 <span
                   className={`inline-block px-2 py-0.5 rounded text-xs font-medium border ${
@@ -379,8 +379,8 @@ export default function EmailTrackingPage() {
                 >
                   {EMAIL_TYPE_LABELS[t.emailType] || t.emailType}
                 </span>
-                <div className="mt-3 text-xl font-bold text-gray-900">{t.sent}</div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="mt-3 text-xl font-bold text-slate-800">{t.sent}</div>
+                <div className="text-xs text-slate-500 mt-1">
                   {t.delivered} delivered &middot; {t.opened} opened
                 </div>
                 {t.failed > 0 && (
@@ -393,12 +393,12 @@ export default function EmailTrackingPage() {
       )}
 
       {/* Filters & Table */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
+      <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
         {/* Filter bar */}
-        <div className="p-4 border-b border-gray-200 flex flex-wrap items-center gap-3">
+        <div className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
           {/* Search */}
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
               placeholder="Search by email..."
@@ -407,7 +407,7 @@ export default function EmailTrackingPage() {
                 setSearchQuery(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-300"
+              className="w-full pl-10 pr-4 py-2 bg-white/40 border border-white/80 rounded-lg text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-blue-300"
             />
           </div>
 
@@ -419,7 +419,7 @@ export default function EmailTrackingPage() {
               setPage(1);
             }}
             title="Filter by email type"
-            className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-blue-300"
+            className="px-3 py-2 bg-white/40 border border-white/80 rounded-lg text-sm text-slate-700 focus:outline-none focus:border-blue-300"
           >
             <option value="all">All Types</option>
             {Object.entries(EMAIL_TYPE_LABELS).map(([key, label]) => (
@@ -437,7 +437,7 @@ export default function EmailTrackingPage() {
               setPage(1);
             }}
             title="Filter by status"
-            className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-blue-300"
+            className="px-3 py-2 bg-white/40 border border-white/80 rounded-lg text-sm text-slate-700 focus:outline-none focus:border-blue-300"
           >
             <option value="all">All Statuses</option>
             <option value="delivered">Delivered</option>
@@ -446,14 +446,14 @@ export default function EmailTrackingPage() {
             <option value="failed">Failed</option>
           </select>
 
-          <span className="text-xs text-gray-400">{totalCount} results</span>
+          <span className="text-xs text-slate-400">{totalCount} results</span>
         </div>
 
         {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 text-gray-400 text-xs uppercase">
+              <tr className="bg-slate-50/50 text-slate-400 text-xs uppercase">
                 <th className="text-left px-4 py-3 font-medium">Email</th>
                 <th className="text-left px-4 py-3 font-medium">Type</th>
                 <th className="text-left px-4 py-3 font-medium hidden lg:table-cell">Subject</th>
@@ -463,10 +463,10 @@ export default function EmailTrackingPage() {
                 <th className="text-right px-4 py-3 font-medium">Opens</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-50">
               {emails.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-gray-400">
+                  <td colSpan={7} className="px-4 py-12 text-center text-slate-400">
                     No emails found matching your filters.
                   </td>
                 </tr>
@@ -477,11 +477,11 @@ export default function EmailTrackingPage() {
                     className="hover:bg-blue-50/50 transition-colors"
                   >
                     <td className="px-4 py-3">
-                      <div className="text-gray-900 font-medium truncate max-w-[200px]">
+                      <div className="text-slate-700 font-medium truncate max-w-[200px]">
                         {em.email}
                       </div>
                       {em.userId && (
-                        <div className="text-[10px] text-gray-400 font-mono mt-0.5 truncate max-w-[200px]">
+                        <div className="text-[10px] text-slate-400 font-mono mt-0.5 truncate max-w-[200px]">
                           {em.userId}
                         </div>
                       )}
@@ -496,16 +496,16 @@ export default function EmailTrackingPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 hidden lg:table-cell">
-                      <div className="text-gray-600 truncate max-w-[250px]">
+                      <div className="text-slate-500 truncate max-w-[250px]">
                         {em.subject}
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="text-gray-400 text-xs flex items-center gap-1">
+                      <div className="text-slate-400 text-xs flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {timeAgo(em.sentAt)}
                       </div>
-                      <div className="text-[10px] text-gray-400 mt-0.5">
+                      <div className="text-[10px] text-slate-400 mt-0.5">
                         {formatDate(em.sentAt)}
                       </div>
                     </td>
@@ -535,7 +535,7 @@ export default function EmailTrackingPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3 hidden md:table-cell">
-                      <span className="text-gray-400 text-xs">
+                      <span className="text-slate-400 text-xs">
                         {em.openedAt ? formatDate(em.openedAt) : '—'}
                       </span>
                     </td>
@@ -544,7 +544,7 @@ export default function EmailTrackingPage() {
                         className={`inline-block min-w-[28px] text-center px-2 py-0.5 rounded text-xs font-bold ${
                           em.openCount > 0
                             ? 'bg-blue-50 text-blue-600'
-                            : 'text-gray-400'
+                            : 'text-slate-400'
                         }`}
                       >
                         {em.openCount}
@@ -559,8 +559,8 @@ export default function EmailTrackingPage() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200">
-            <span className="text-xs text-gray-400">
+          <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100">
+            <span className="text-xs text-slate-400">
               Page {page} of {totalPages}
             </span>
             <div className="flex items-center gap-2">
@@ -568,7 +568,7 @@ export default function EmailTrackingPage() {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
                 title="Previous page"
-                className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                className="p-1.5 rounded-lg bg-white/60 text-slate-500 border border-white/80 hover:border-blue-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -576,7 +576,7 @@ export default function EmailTrackingPage() {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
                 title="Next page"
-                className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                className="p-1.5 rounded-lg bg-white/60 text-slate-500 border border-white/80 hover:border-blue-300 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -600,15 +600,15 @@ function StatCard({
   sub: string;
 }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+    <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-gray-500 text-sm font-medium">{label}</span>
+        <span className="text-slate-500 text-sm font-medium">{label}</span>
         {icon}
       </div>
-      <div className="text-2xl font-bold text-gray-900">
+      <div className="text-2xl font-bold text-slate-800">
         {typeof value === 'number' ? value.toLocaleString() : value}
       </div>
-      <div className="text-xs text-gray-400 mt-1">{sub}</div>
+      <div className="text-xs text-slate-400 mt-1">{sub}</div>
     </div>
   );
 }

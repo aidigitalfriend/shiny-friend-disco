@@ -72,16 +72,16 @@ function timeAgo(iso: string | null): string {
 }
 
 function batteryColor(pct: number | null): string {
-  if (pct == null) return 'text-gray-400';
+  if (pct == null) return 'text-slate-400';
   if (pct > 50) return 'text-green-600';
   if (pct > 20) return 'text-yellow-600';
   return 'text-red-600';
 }
 
 function statusDot(device: Device): string {
-  if (!device.isActive) return 'bg-gray-500';
+  if (!device.isActive) return 'bg-slate-500';
   if (device.isLost) return 'bg-red-500 animate-pulse';
-  if (!device.lastSeenAt) return 'bg-gray-400';
+  if (!device.lastSeenAt) return 'bg-slate-400';
   const mins = (Date.now() - new Date(device.lastSeenAt).getTime()) / 60000;
   if (mins < 10) return 'bg-green-400 animate-pulse';
   if (mins < 60) return 'bg-green-600';
@@ -287,13 +287,13 @@ export default function TrackingAdminPage() {
   const activeCount = devices.filter(d => d.isActive && d.lastSeenAt && (Date.now() - new Date(d.lastSeenAt).getTime()) < 600000).length;
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50 text-gray-700 overflow-hidden">
+    <div className="h-screen flex flex-col bg-white text-slate-700 overflow-hidden">
       {/* Header */}
-      <div className="flex-shrink-0 px-6 py-4 border-b border-gray-200 bg-white shadow-sm flex items-center justify-between">
+      <div className="flex-shrink-0 px-6 py-4 border-b border-slate-100 bg-white/60 backdrop-blur-2xl shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center"><MapPin className="w-4 h-4 text-white" /></div>
-          <h1 className="text-lg font-bold tracking-tight text-gray-900">SecureTrace — Device Tracker</h1>
-          <span className="text-xs text-gray-400 font-mono">{devices.length} devices</span>
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><MapPin className="w-4 h-4 text-white" /></div>
+          <h1 className="text-lg font-bold tracking-tight text-slate-700">SecureTrace — Device Tracker</h1>
+          <span className="text-xs text-slate-400 font-mono">{devices.length} devices</span>
         </div>
         <div className="flex items-center gap-4 text-xs font-mono">
           <span className="flex items-center gap-1.5">
@@ -311,14 +311,14 @@ export default function TrackingAdminPage() {
             className={`px-2 py-1.5 rounded text-xs transition-all ${
               autoRefresh
                 ? 'bg-green-50 text-green-600 border border-green-200'
-                : 'bg-white text-gray-500 border border-gray-200'
+                : 'bg-slate-100 text-slate-500 border border-slate-200'
             }`}
           >
             {autoRefresh ? '● Live (30s)' : '○ Paused'}
           </button>
           <button
             onClick={() => { setLoading(true); loadDevices(); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:border-blue-300 rounded text-gray-600 border border-gray-200 transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/60 hover:border-blue-300 rounded text-slate-500 border border-white/80 transition-all"
           >
             <RefreshCw className="w-3 h-3" />
             Refresh
@@ -334,15 +334,15 @@ export default function TrackingAdminPage() {
 
       <div className="flex-1 flex min-h-0">
         {/* Device List */}
-        <div className="w-80 flex-shrink-0 border-r border-gray-200 flex flex-col overflow-hidden bg-white">
-          <div className="px-4 py-2 border-b border-gray-200 bg-gray-50">
-            <p className="text-xs text-gray-400 font-mono uppercase tracking-widest">Registered Devices</p>
+        <div className="w-80 flex-shrink-0 border-r border-slate-100 flex flex-col overflow-hidden bg-white/60 backdrop-blur-2xl">
+          <div className="px-4 py-2 border-b border-slate-100 bg-slate-50/50">
+            <p className="text-xs text-slate-400 font-mono uppercase tracking-widest">Registered Devices</p>
           </div>
           <div className="flex-1 overflow-y-auto">
             {loading ? (
-              <div className="flex items-center justify-center h-32 text-gray-400 text-sm">Loading...</div>
+              <div className="flex items-center justify-center h-32 text-slate-400 text-sm">Loading...</div>
             ) : devices.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-32 gap-2 text-gray-400">
+              <div className="flex flex-col items-center justify-center h-32 gap-2 text-slate-400">
                 <Smartphone className="w-8 h-8" />
                 <p className="text-sm">No devices registered yet</p>
               </div>
@@ -351,12 +351,12 @@ export default function TrackingAdminPage() {
                 <div
                   key={device.id}
                   onClick={() => selectDevice(device.id)}
-                  className={`px-4 py-3 border-b border-gray-100 cursor-pointer hover:bg-blue-50/50 transition-colors ${selectedId === device.id ? 'bg-blue-50 border-l-2 border-l-blue-500' : ''}`}
+                  className={`px-4 py-3 border-b border-slate-50 cursor-pointer hover:bg-slate-50 transition-colors ${selectedId === device.id ? 'bg-blue-50 border-l-2 border-l-blue-500' : ''}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className={`w-2 h-2 flex-shrink-0 rounded-full ${statusDot(device)}`}></span>
-                      <span className="text-sm font-medium text-gray-900 truncate">
+                      <span className="text-sm font-medium text-slate-700 truncate">
                         {device.deviceName || device.deviceModel || `Device ${device.id.slice(0, 8)}`}
                       </span>
                     </div>
@@ -365,11 +365,11 @@ export default function TrackingAdminPage() {
                         <span className="text-[10px] px-1.5 py-0.5 bg-red-50 text-red-600 rounded font-mono uppercase">LOST</span>
                       )}
                       {!device.isActive && (
-                        <span className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded font-mono">OFF</span>
+                        <span className="text-[10px] px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded font-mono">OFF</span>
                       )}
                     </div>
                   </div>
-                  <div className="mt-1 flex items-center gap-3 text-[10px] text-gray-400 font-mono">
+                  <div className="mt-1 flex items-center gap-3 text-[10px] text-slate-400 font-mono">
                     <span>{device.deviceOS || '—'}</span>
                     <span className="flex items-center gap-0.5">
                       <Clock className="w-2.5 h-2.5" />
@@ -398,7 +398,7 @@ export default function TrackingAdminPage() {
           {devices.some(d => d.lastLat != null) ? (
             <DeviceMap devices={devices} selectedId={selectedId} />
           ) : (
-            <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-400">
+            <div className="flex flex-col items-center justify-center h-full gap-3 text-slate-400">
               <MapPin className="w-12 h-12" />
               <p className="text-sm">No location data yet</p>
               <p className="text-xs">Devices will appear on the map once they start pinging</p>
@@ -407,17 +407,17 @@ export default function TrackingAdminPage() {
 
           {/* Stats overlay top-right */}
           <div className="absolute top-3 right-3 flex gap-2">
-            <div className="px-3 py-2 bg-white/90 backdrop-blur border border-gray-200 rounded-xl shadow-lg text-xs font-mono">
-              <div className="text-gray-400">Total</div>
-              <div className="text-gray-900 font-bold text-lg leading-none">{devices.length}</div>
+            <div className="px-3 py-2 bg-white/80 backdrop-blur-xl border border-white/80 rounded-xl shadow-lg text-xs font-mono">
+              <div className="text-slate-400">Total</div>
+              <div className="text-slate-700 font-bold text-lg leading-none">{devices.length}</div>
             </div>
-            <div className="px-3 py-2 bg-white/90 backdrop-blur border border-green-200 rounded-xl shadow-lg text-xs font-mono">
-              <div className="text-gray-400">Online</div>
+            <div className="px-3 py-2 bg-white/80 backdrop-blur-xl border border-green-200 rounded-xl shadow-lg text-xs font-mono">
+              <div className="text-slate-400">Online</div>
               <div className="text-green-600 font-bold text-lg leading-none">{activeCount}</div>
             </div>
             {lostCount > 0 && (
-              <div className="px-3 py-2 bg-white/90 backdrop-blur border border-red-200 rounded-xl shadow-lg text-xs font-mono animate-pulse">
-                <div className="text-gray-400">Lost</div>
+              <div className="px-3 py-2 bg-white/80 backdrop-blur-xl border border-red-200 rounded-xl shadow-lg text-xs font-mono animate-pulse">
+                <div className="text-slate-400">Lost</div>
                 <div className="text-red-600 font-bold text-lg leading-none">{lostCount}</div>
               </div>
             )}
@@ -426,21 +426,21 @@ export default function TrackingAdminPage() {
 
         {/* Detail Panel */}
         {selectedId && (
-          <div className="w-80 flex-shrink-0 border-l border-gray-200 flex flex-col overflow-hidden bg-white">
-            <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
-              <p className="text-xs text-gray-400 font-mono uppercase tracking-widest">Device Detail</p>
-              <button onClick={() => { setSelectedId(null); setDetail(null); }} className="text-gray-400 hover:text-gray-600">
+          <div className="w-80 flex-shrink-0 border-l border-slate-100 flex flex-col overflow-hidden bg-white/60 backdrop-blur-2xl">
+            <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+              <p className="text-xs text-slate-400 font-mono uppercase tracking-widest">Device Detail</p>
+              <button onClick={() => { setSelectedId(null); setDetail(null); }} className="text-slate-400 hover:text-slate-600">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {detailLoading ? (
-              <div className="flex items-center justify-center h-32 text-gray-400 text-sm">Loading...</div>
+              <div className="flex items-center justify-center h-32 text-slate-400 text-sm">Loading...</div>
             ) : detail ? (
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4 text-xs">
                 {/* Device info */}
                 <div className="space-y-1.5">
-                  <p className="text-gray-400 uppercase tracking-widest text-[10px] font-mono">Device Info</p>
+                  <p className="text-slate-400 uppercase tracking-widest text-[10px] font-mono">Device Info</p>
                   <Row label="Name" value={detail.deviceName} />
                   <Row label="Model" value={detail.deviceModel} />
                   <Row label="OS" value={`${detail.deviceOS || '—'} ${detail.deviceOSVersion || ''}`} />
@@ -451,14 +451,14 @@ export default function TrackingAdminPage() {
 
                 {/* Owner info */}
                 <div className="space-y-1.5">
-                  <p className="text-gray-400 uppercase tracking-widest text-[10px] font-mono">Owner</p>
+                  <p className="text-slate-400 uppercase tracking-widest text-[10px] font-mono">Owner</p>
                   <Row label="Email" value={detail.ownerEmail} />
                   <Row label="Phone" value={detail.ownerPhone} />
                 </div>
 
                 {/* Last location */}
                 <div className="space-y-1.5">
-                  <p className="text-gray-400 uppercase tracking-widest text-[10px] font-mono">Last Location</p>
+                  <p className="text-slate-400 uppercase tracking-widest text-[10px] font-mono">Last Location</p>
                   {detail.lastLat != null ? (
                     <>
                       <Row label="Lat/Lng" value={`${detail.lastLat.toFixed(6)}, ${detail.lastLng!.toFixed(6)}`} />
@@ -477,23 +477,23 @@ export default function TrackingAdminPage() {
                       </a>
                     </>
                   ) : (
-                    <p className="text-gray-400 italic">No location data yet</p>
+                    <p className="text-slate-400 italic">No location data yet</p>
                   )}
                 </div>
 
                 {/* Status */}
                 <div className="space-y-1.5">
-                  <p className="text-gray-400 uppercase tracking-widest text-[10px] font-mono">Status</p>
+                  <p className="text-slate-400 uppercase tracking-widest text-[10px] font-mono">Status</p>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono ${detail.isActive ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-500'}`}>
+                    <span className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono ${detail.isActive ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-500'}`}>
                       {detail.isActive ? <CheckCircle className="w-3 h-3" /> : <X className="w-3 h-3" />}
                       {detail.isActive ? 'Active' : 'Inactive'}
                     </span>
-                    <span className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono ${detail.isLost ? 'bg-red-50 text-red-600 animate-pulse' : 'bg-gray-100 text-gray-500'}`}>
+                    <span className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono ${detail.isLost ? 'bg-red-50 text-red-600 animate-pulse' : 'bg-slate-100 text-slate-500'}`}>
                       <AlertTriangle className="w-3 h-3" />
                       {detail.isLost ? 'LOST' : 'OK'}
                     </span>
-                    <span className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono ${detail.locationUnlocked ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-500'}`}>
+                    <span className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-mono ${detail.locationUnlocked ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}>
                       {detail.locationUnlocked ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
                       {detail.locationUnlocked ? 'Paid' : 'Locked'}
                     </span>
@@ -502,11 +502,11 @@ export default function TrackingAdminPage() {
 
                 {/* Actions */}
                 <div className="space-y-1.5">
-                  <p className="text-gray-400 uppercase tracking-widest text-[10px] font-mono">Actions</p>
+                  <p className="text-slate-400 uppercase tracking-widest text-[10px] font-mono">Actions</p>
                   <div className="flex flex-col gap-1.5">
                     <button
                       onClick={() => markLost(detail.id, !detail.isLost)}
-                      className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-mono transition-all ${detail.isLost ? 'bg-gray-100 hover:bg-gray-200 text-gray-600' : 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-200'}`}
+                      className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-mono transition-all ${detail.isLost ? 'bg-slate-100 hover:bg-slate-200 text-slate-600' : 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-200'}`}
                     >
                       <AlertTriangle className="w-3 h-3" />
                       {detail.isLost ? 'Mark as Found' : 'Mark as LOST'}
@@ -522,7 +522,7 @@ export default function TrackingAdminPage() {
                     )}
                     <button
                       onClick={() => toggleActive(detail.id, !detail.isActive)}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-mono bg-gray-100 hover:bg-gray-200 text-gray-600 transition-all"
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-mono bg-slate-100 hover:bg-slate-200 text-slate-600 transition-all"
                     >
                       {detail.isActive ? <X className="w-3 h-3" /> : <CheckCircle className="w-3 h-3" />}
                       {detail.isActive ? 'Deactivate Device' : 'Activate Device'}
@@ -539,12 +539,12 @@ export default function TrackingAdminPage() {
 
                 {/* Notes */}
                 <div className="space-y-1.5">
-                  <p className="text-gray-400 uppercase tracking-widest text-[10px] font-mono">Admin Notes</p>
+                  <p className="text-slate-400 uppercase tracking-widest text-[10px] font-mono">Admin Notes</p>
                   <textarea
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
                     rows={3}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 focus:border-blue-300 focus:outline-none resize-none"
+                    className="w-full bg-white/40 border border-white/80 rounded-lg px-3 py-2 text-xs text-slate-700 focus:border-blue-300 focus:outline-none resize-none"
                     placeholder="Internal notes about this device..."
                   />
                   <button
@@ -560,7 +560,7 @@ export default function TrackingAdminPage() {
                 <div className="space-y-1.5">
                   <button
                     onClick={() => setShowHistory(h => !h)}
-                    className="flex items-center gap-1.5 text-gray-400 uppercase tracking-widest text-[10px] font-mono hover:text-gray-600 transition-colors"
+                    className="flex items-center gap-1.5 text-slate-400 uppercase tracking-widest text-[10px] font-mono hover:text-slate-600 transition-colors"
                   >
                     <Signal className="w-3 h-3" />
                     Location History ({detail.pings.length})
@@ -569,12 +569,12 @@ export default function TrackingAdminPage() {
                   {showHistory && (
                     <div className="space-y-1 max-h-48 overflow-y-auto">
                       {detail.pings.length === 0 ? (
-                        <p className="text-gray-400 italic">No pings yet</p>
+                        <p className="text-slate-400 italic">No pings yet</p>
                       ) : (
                         detail.pings.map(ping => (
-                          <div key={ping.id} className="px-2 py-1.5 bg-gray-50 rounded-lg border border-gray-200 font-mono text-[10px]">
+                          <div key={ping.id} className="px-2 py-1.5 bg-white/40 rounded-lg border border-white/80 font-mono text-[10px]">
                             <div className="text-blue-600">{ping.lat.toFixed(5)}, {ping.lng.toFixed(5)}</div>
-                            <div className="flex gap-2 text-gray-400 mt-0.5">
+                            <div className="flex gap-2 text-slate-400 mt-0.5">
                               <span>{new Date(ping.timestamp).toLocaleString()}</span>
                               {ping.battery != null && <span className={batteryColor(ping.battery)}>{ping.battery}%</span>}
                               {ping.network && <span>{ping.network}</span>}
@@ -597,8 +597,8 @@ export default function TrackingAdminPage() {
 function Row({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div className="flex justify-between gap-2">
-      <span className="text-gray-400 flex-shrink-0">{label}</span>
-      <span className="text-gray-700 text-right truncate">{value || '—'}</span>
+      <span className="text-slate-400 flex-shrink-0">{label}</span>
+      <span className="text-slate-700 text-right truncate">{value || '—'}</span>
     </div>
   );
 }

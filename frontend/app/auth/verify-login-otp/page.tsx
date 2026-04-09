@@ -197,22 +197,22 @@ function VerifyLoginOtpContent() {
 
   if (!tempToken || !userId) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-neural-600">Redirecting to login...</p>
+          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-slate-500">Redirecting to login...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* Hero Banner – compact */}
-      <section className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white py-6">
+      <section className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-300 dark:bg-white/20 mb-2">
-            <EnvelopeIcon className="w-5 h-5 text-slate-900 dark:text-white" />
+          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/20 mb-2">
+            <EnvelopeIcon className="w-5 h-5 text-white" />
           </div>
           <h1 className="text-2xl md:text-3xl font-bold mb-1">Check Your Email</h1>
           <p className="text-sm opacity-90">Enter the 6-digit verification code we sent to your inbox</p>
@@ -237,7 +237,7 @@ function VerifyLoginOtpContent() {
           )}
 
           {/* Verification Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-6">
+          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-6">
             <div className="text-center mb-5">
               <Link href="/" className="inline-block mb-2">
                 <Image
@@ -249,8 +249,8 @@ function VerifyLoginOtpContent() {
                   priority
                 />
               </Link>
-              <h2 className="text-xl font-bold text-neural-800">Verify Login Code</h2>
-              <p className="text-xs text-neural-600 mt-0.5">Enter the code sent to your email</p>
+              <h2 className="text-xl font-bold text-slate-700">Verify Login Code</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Enter the code sent to your email</p>
             </div>
 
             <form id="verify-otp-form" onSubmit={handleSubmit} className="space-y-4">
@@ -268,7 +268,7 @@ function VerifyLoginOtpContent() {
                     onKeyDown={(e) => handleKeyDown(index, e)}
                     onPaste={index === 0 ? handlePaste : undefined}
                     aria-label={`Digit ${index + 1} of 6`}
-                    className="w-11 h-13 text-center text-xl font-bold border-2 border-neural-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white transition-all"
+                    className="w-11 h-13 text-center text-xl font-bold border-2 border-white/80 rounded-lg bg-white/60 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-all"
                     disabled={isSubmitting}
                   />
                 ))}
@@ -280,8 +280,8 @@ function VerifyLoginOtpContent() {
                 disabled={isSubmitting || code.join('').length !== 6}
                 className={`w-full py-2.5 px-4 rounded-xl font-semibold transition-all duration-200 text-sm ${
                   isSubmitting || code.join('').length !== 6
-                    ? 'bg-neural-200 text-neural-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-brand-600 to-accent-500 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md'
+                    ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-blue-600 to-indigo-500 text-white hover:from-blue-700 hover:to-indigo-600 shadow-sm hover:shadow-md'
                 }`}
               >
                 {isSubmitting ? (
@@ -297,12 +297,12 @@ function VerifyLoginOtpContent() {
 
             {/* Resend Code */}
             <div className="mt-4 text-center">
-              <p className="text-sm text-neural-600">
+              <p className="text-sm text-slate-500">
                 Didn&apos;t receive the code?{' '}
                 <button
                   onClick={handleResend}
                   disabled={resendCooldown > 0 || isResending}
-                  className="text-brand-600 hover:text-brand-700 font-semibold disabled:opacity-50"
+                  className="text-blue-600 hover:text-blue-700 font-semibold disabled:opacity-50"
                 >
                   {isResending
                     ? 'Sending...'
@@ -311,20 +311,20 @@ function VerifyLoginOtpContent() {
                       : 'Resend Code'}
                 </button>
               </p>
-              <p className="text-xs text-neural-500 mt-1">Check your spam/junk folder if you don&apos;t see it.</p>
+              <p className="text-xs text-slate-400 mt-1">Check your spam/junk folder if you don&apos;t see it.</p>
             </div>
 
             {/* Divider + 2FA hint */}
-            <div className="mt-4 pt-4 border-t border-neural-100 text-center">
-              <p className="text-xs text-neural-500">
+            <div className="mt-4 pt-4 border-t border-slate-100 text-center">
+              <p className="text-xs text-slate-400">
                 Want to use an authenticator app instead?{' '}
-                <span className="text-neural-600">Enable 2FA in your security settings after signing in.</span>
+                <span className="text-slate-500">Enable 2FA in your security settings after signing in.</span>
               </p>
             </div>
           </div>
 
           <div className="text-center mt-3">
-            <Link href="/auth/login" className="text-sm text-neural-500 hover:text-neural-700 font-medium">
+            <Link href="/auth/login" className="text-sm text-slate-400 hover:text-slate-600 font-medium">
               ← Back to login
             </Link>
           </div>
@@ -338,10 +338,10 @@ export default function VerifyLoginOtpPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="min-h-screen bg-white flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <div className="w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-neural-600">Loading...</p>
+            <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-slate-500">Loading...</p>
           </div>
         </div>
       }

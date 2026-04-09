@@ -73,11 +73,11 @@ const statusColors: Record<string, string> = {
   'waiting-customer': 'bg-orange-500/20 text-orange-400 border-orange-500/30',
   'waiting-internal': 'bg-purple-500/20 text-purple-400 border-purple-500/30',
   'resolved': 'bg-green-500/20 text-green-400 border-green-500/30',
-  'closed': 'bg-neural-500/20 text-neural-400 border-neural-500/30',
+  'closed': 'bg-slate-200/60 text-slate-500 border-slate-300/30',
 };
 
 const priorityColors: Record<string, string> = {
-  'low': 'bg-neural-500/20 text-neural-400',
+  'low': 'bg-slate-200/60 text-slate-500',
   'medium': 'bg-blue-500/20 text-blue-400',
   'high': 'bg-orange-500/20 text-orange-400',
   'urgent': 'bg-red-500/20 text-red-400',
@@ -270,25 +270,25 @@ export default function AdminSupportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-void-950 text-slate-900 dark:text-white">
+    <div className="min-h-screen bg-white text-slate-900">
       {/* Header */}
-      <div className="border-b border-neural-700 bg-void-900/50 backdrop-blur-sm sticky top-0 z-40">
+      <div className="border-b border-slate-100 bg-white/60 backdrop-blur-2xl sticky top-0 z-40">
         <div className="max-w-screen-2xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-xl bg-gradient-to-br from-primary-500 to-accent-500">
-                <TicketIcon className="w-6 h-6 text-slate-900 dark:text-white" />
+              <div className="p-3 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">
+                <TicketIcon className="w-6 h-6 text-white" />
               </div>
               <div>
                 <h1 className="text-2xl font-bold">Support Admin</h1>
-                <p className="text-neural-400 text-sm">Manage customer support tickets</p>
+                <p className="text-slate-400 text-sm">Manage customer support tickets</p>
               </div>
             </div>
             
             <button
               onClick={() => fetchTickets(true)}
               disabled={isRefreshing}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-neural-800 hover:bg-neural-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/60 hover:bg-white/80 border border-white/80 text-slate-500 hover:text-slate-700 transition-colors"
             >
               <ArrowPathIcon className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
               Refresh
@@ -298,58 +298,58 @@ export default function AdminSupportPage() {
       </div>
 
       {/* Stats Bar */}
-      <div className="border-b border-neural-700 bg-void-900/30">
+      <div className="border-b border-slate-100 bg-slate-50/30">
         <div className="max-w-screen-2xl mx-auto px-6 py-4">
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
             <div className="text-center">
               <div className="text-2xl font-bold">{stats.total}</div>
-              <div className="text-xs text-neural-400">Total</div>
+              <div className="text-xs text-slate-400">Total</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-blue-400">{stats.open}</div>
-              <div className="text-xs text-neural-400">Open</div>
+              <div className="text-2xl font-bold text-blue-500">{stats.open}</div>
+              <div className="text-xs text-slate-400">Open</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-yellow-400">{stats.inProgress}</div>
-              <div className="text-xs text-neural-400">In Progress</div>
+              <div className="text-2xl font-bold text-yellow-500">{stats.inProgress}</div>
+              <div className="text-xs text-slate-400">In Progress</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-orange-400">{stats.waitingCustomer}</div>
-              <div className="text-xs text-neural-400">Waiting</div>
+              <div className="text-2xl font-bold text-orange-500">{stats.waitingCustomer}</div>
+              <div className="text-xs text-slate-400">Waiting</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-400">{stats.resolved}</div>
-              <div className="text-xs text-neural-400">Resolved</div>
+              <div className="text-2xl font-bold text-green-500">{stats.resolved}</div>
+              <div className="text-xs text-slate-400">Resolved</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-neural-400">{stats.closed}</div>
-              <div className="text-xs text-neural-400">Closed</div>
+              <div className="text-2xl font-bold text-slate-400">{stats.closed}</div>
+              <div className="text-xs text-slate-400">Closed</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-red-400">{stats.urgent}</div>
-              <div className="text-xs text-neural-400">Urgent</div>
+              <div className="text-2xl font-bold text-red-500">{stats.urgent}</div>
+              <div className="text-xs text-slate-400">Urgent</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-red-500">{stats.breachedSla}</div>
-              <div className="text-xs text-neural-400">SLA Breached</div>
+              <div className="text-2xl font-bold text-red-600">{stats.breachedSla}</div>
+              <div className="text-xs text-slate-400">SLA Breached</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="border-b border-neural-700 bg-void-900/20">
+      <div className="border-b border-slate-100 bg-slate-50/20">
         <div className="max-w-screen-2xl mx-auto px-6 py-3">
           <div className="flex flex-wrap items-center gap-3">
             {/* Search */}
             <div className="relative flex-1 min-w-[200px] max-w-md">
-              <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neural-400" />
+              <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
               <input
                 type="text"
                 placeholder="Search tickets..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-lg bg-neural-800 border border-neural-700 focus:border-primary-500 outline-none text-sm"
+                className="w-full pl-10 pr-4 py-2 rounded-lg bg-white/60 border border-white/80 focus:border-blue-400 outline-none text-sm"
               />
             </div>
 
@@ -357,7 +357,7 @@ export default function AdminSupportPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-neural-800 border border-neural-700 text-sm"
+              className="px-3 py-2 rounded-lg bg-white/60 border border-white/80 text-sm"
             >
               <option value="all">All Status</option>
               <option value="open">Open</option>
@@ -371,7 +371,7 @@ export default function AdminSupportPage() {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-neural-800 border border-neural-700 text-sm"
+              className="px-3 py-2 rounded-lg bg-white/60 border border-white/80 text-sm"
             >
               <option value="all">All Priority</option>
               <option value="urgent">🔥 Urgent</option>
@@ -384,7 +384,7 @@ export default function AdminSupportPage() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-neural-800 border border-neural-700 text-sm"
+              className="px-3 py-2 rounded-lg bg-white/60 border border-white/80 text-sm"
             >
               <option value="all">All Categories</option>
               <option value="billing">Billing</option>
@@ -402,7 +402,7 @@ export default function AdminSupportPage() {
               className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors ${
                 showSlaBreached 
                   ? 'bg-red-500/20 border-red-500 text-red-400' 
-                  : 'bg-neural-800 border-neural-700 text-neural-400'
+                  : 'bg-white/60 border-white/80 text-slate-400'
               }`}
             >
               <ExclamationTriangleIcon className="w-4 h-4" />
@@ -421,17 +421,17 @@ export default function AdminSupportPage() {
           </div>
         ) : isLoading ? (
           <div className="text-center py-12">
-            <ArrowPathIcon className="w-8 h-8 text-primary-500 animate-spin mx-auto mb-4" />
-            <p className="text-neural-400">Loading tickets...</p>
+            <ArrowPathIcon className="w-8 h-8 text-blue-500 animate-spin mx-auto mb-4" />
+            <p className="text-slate-400">Loading tickets...</p>
           </div>
         ) : (
           <div className="flex gap-6">
             {/* Ticket List */}
             <div className="flex-1 space-y-3">
               {tickets.length === 0 ? (
-                <div className="text-center py-12 bg-neural-800/50 rounded-xl border border-neural-700">
-                  <TicketIcon className="w-12 h-12 text-neural-500 mx-auto mb-4" />
-                  <p className="text-neural-400">No tickets found</p>
+                <div className="text-center py-12 relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80">
+                  <TicketIcon className="w-12 h-12 text-slate-400 mx-auto mb-4" />
+                  <p className="text-slate-400">No tickets found</p>
                 </div>
               ) : (
                 tickets.map((ticket) => {
@@ -444,14 +444,14 @@ export default function AdminSupportPage() {
                       onClick={() => handleSelectTicket(ticket)}
                       className={`p-4 rounded-xl border cursor-pointer transition-all ${
                         isSelected
-                          ? 'bg-primary-500/10 border-primary-500'
-                          : 'bg-neural-800/50 border-neural-700 hover:border-neural-600'
+                          ? 'bg-blue-50 border-blue-300'
+                          : 'bg-white/60 border-white/80 hover:border-slate-300'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="text-neural-400 text-sm">#{ticket.ticketNumber}</span>
+                            <span className="text-slate-400 text-sm">#{ticket.ticketNumber}</span>
                             <span className={`px-2 py-0.5 rounded text-xs ${statusColors[ticket.status]}`}>
                               {ticket.status.replace('-', ' ')}
                             </span>
@@ -471,7 +471,7 @@ export default function AdminSupportPage() {
                             )}
                           </div>
                           <h3 className="font-medium truncate">{ticket.subject}</h3>
-                          <div className="flex items-center gap-3 mt-1 text-sm text-neural-400">
+                          <div className="flex items-center gap-3 mt-1 text-sm text-slate-400">
                             <span>{ticket.userName || ticket.userEmail}</span>
                             <span>•</span>
                             <span>{categoryLabels[ticket.category] || ticket.category}</span>
@@ -480,7 +480,7 @@ export default function AdminSupportPage() {
                           </div>
                         </div>
                         {ticket.assignedName && (
-                          <div className="text-xs text-neural-400 flex items-center gap-1">
+                          <div className="text-xs text-slate-400 flex items-center gap-1">
                             <UserCircleIcon className="w-4 h-4" />
                             {ticket.assignedName}
                           </div>
@@ -494,12 +494,12 @@ export default function AdminSupportPage() {
 
             {/* Ticket Detail Panel */}
             {selectedTicket && (
-              <div className="w-[500px] bg-neural-800/50 rounded-xl border border-neural-700 flex flex-col max-h-[calc(100vh-300px)] sticky top-40">
+              <div className="w-[500px] relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 flex flex-col max-h-[calc(100vh-300px)] sticky top-40">
                 {/* Header */}
-                <div className="p-4 border-b border-neural-700 flex items-center justify-between">
+                <div className="p-4 border-b border-slate-100 flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-neural-400">#{selectedTicket.ticketNumber}</span>
+                      <span className="text-slate-400">#{selectedTicket.ticketNumber}</span>
                       <span className={`px-2 py-0.5 rounded text-xs ${statusColors[selectedTicket.status]}`}>
                         {selectedTicket.status}
                       </span>
@@ -508,19 +508,19 @@ export default function AdminSupportPage() {
                   </div>
                   <button
                     onClick={() => setSelectedTicket(null)}
-                    className="p-2 rounded-lg hover:bg-neural-700 transition-colors"
+                    className="p-2 rounded-lg hover:bg-slate-100 transition-colors"
                   >
                     <XMarkIcon className="w-5 h-5" />
                   </button>
                 </div>
 
                 {/* Customer Info */}
-                <div className="p-4 border-b border-neural-700 bg-neural-900/30">
+                <div className="p-4 border-b border-slate-100 bg-white/40">
                   <div className="flex items-center gap-3">
-                    <UserCircleIcon className="w-10 h-10 text-neural-400" />
+                    <UserCircleIcon className="w-10 h-10 text-slate-400" />
                     <div>
                       <div className="font-medium">{selectedTicket.userName || 'Customer'}</div>
-                      <div className="text-sm text-neural-400">{selectedTicket.userEmail}</div>
+                      <div className="text-sm text-slate-400">{selectedTicket.userEmail}</div>
                     </div>
                   </div>
                 </div>
@@ -532,12 +532,12 @@ export default function AdminSupportPage() {
                       key={idx}
                       className={`p-3 rounded-lg ${
                         msg.sender === 'customer'
-                          ? 'bg-neural-700/50'
+                          ? 'bg-slate-50'
                           : msg.sender === 'support'
-                          ? 'bg-primary-500/10 border border-primary-500/30'
+                          ? 'bg-blue-50 border border-blue-200'
                           : msg.sender === 'ai'
-                          ? 'bg-purple-500/10 border border-purple-500/30'
-                          : 'bg-neural-800/50 border border-neural-600'
+                          ? 'bg-purple-50 border border-purple-200'
+                          : 'bg-white/40 border border-slate-200'
                       } ${msg.isInternal ? 'border-l-4 border-l-yellow-500' : ''}`}
                     >
                       <div className="flex items-center justify-between mb-1">
@@ -545,7 +545,7 @@ export default function AdminSupportPage() {
                           {msg.senderName || msg.sender}
                           {msg.isInternal && <span className="text-yellow-400 ml-2">(Internal)</span>}
                         </span>
-                        <span className="text-xs text-neural-400">
+                        <span className="text-xs text-slate-400">
                           {formatTimeAgo(msg.createdAt)}
                         </span>
                       </div>
@@ -555,13 +555,13 @@ export default function AdminSupportPage() {
                 </div>
 
                 {/* Reply Form */}
-                <div className="p-4 border-t border-neural-700 space-y-3">
+                <div className="p-4 border-t border-slate-100 space-y-3">
                   {/* Status & Assignment */}
                   <div className="flex gap-2">
                     <select
                       value={newStatus}
                       onChange={(e) => setNewStatus(e.target.value)}
-                      className="flex-1 px-3 py-2 rounded-lg bg-neural-700 border border-neural-600 text-sm"
+                      className="flex-1 px-3 py-2 rounded-lg bg-white/60 border border-white/80 text-sm"
                     >
                       <option value="open">Open</option>
                       <option value="in-progress">In Progress</option>
@@ -573,7 +573,7 @@ export default function AdminSupportPage() {
                     <select
                       value={assignTo}
                       onChange={(e) => setAssignTo(e.target.value)}
-                      className="flex-1 px-3 py-2 rounded-lg bg-neural-700 border border-neural-600 text-sm"
+                      className="flex-1 px-3 py-2 rounded-lg bg-white/60 border border-white/80 text-sm"
                     >
                       <option value="">Unassigned</option>
                       {supportAgents.map((agent) => (
@@ -590,12 +590,12 @@ export default function AdminSupportPage() {
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder="Write a reply..."
                     rows={3}
-                    className="w-full px-3 py-2 rounded-lg bg-neural-700 border border-neural-600 resize-none text-sm"
+                    className="w-full px-3 py-2 rounded-lg bg-white/60 border border-white/80 resize-none text-sm"
                   />
 
                   {/* Actions */}
                   <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-2 text-sm text-neural-400">
+                    <label className="flex items-center gap-2 text-sm text-slate-400">
                       <input
                         type="checkbox"
                         checked={isInternal}
@@ -607,7 +607,7 @@ export default function AdminSupportPage() {
                     <button
                       onClick={handleSubmitReply}
                       disabled={isSubmitting || (!replyText.trim() && newStatus === selectedTicket.status && assignTo === selectedTicket.assignedTo)}
-                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-500 hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       <PaperAirplaneIcon className="w-4 h-4" />
                       {isSubmitting ? 'Sending...' : 'Update Ticket'}

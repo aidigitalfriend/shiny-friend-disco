@@ -113,17 +113,17 @@ export default function HealthPage() {
   };
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-white min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">System Health</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Server monitoring & diagnostics</p>
+          <h1 className="text-2xl font-bold text-slate-700">System Health</h1>
+          <p className="text-sm text-slate-400 mt-0.5">Server monitoring & diagnostics</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-white text-gray-500 border border-gray-200'}`}>
+          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}`}>
             {autoRefresh ? '● Live (10s)' : '○ Paused'}
           </button>
-          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-white text-gray-500 border border-gray-200 hover:border-blue-300 transition-all">
+          <button onClick={fetchData} disabled={loading} className="p-1.5 rounded-lg bg-white/60 text-slate-500 border border-white/80 hover:border-blue-300 transition-all">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
@@ -139,42 +139,42 @@ export default function HealthPage() {
                 <p className={`text-lg font-bold ${data.status === 'healthy' ? 'text-green-600' : 'text-red-600'}`}>
                   System is {data.status === 'healthy' ? 'Healthy' : 'Degraded'}
                 </p>
-                <p className="text-xs text-gray-500">Last checked: {new Date().toLocaleString()}</p>
+                <p className="text-xs text-slate-500">Last checked: {new Date().toLocaleString()}</p>
               </div>
             </div>
           </div>
 
           {/* Key Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Uptime</span></div>
-              <p className="text-xl font-bold text-gray-900">{formatUptime(data.uptime)}</p>
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Uptime</span></div>
+              <p className="text-xl font-bold text-slate-800">{formatUptime(data.uptime)}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
               <div className="flex items-center gap-2 mb-3">
-                {(() => { const s = dbLatencyStatus(data.database.latency); return <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center"><s.icon className="w-4 h-4 text-white" /></div>; })()}
-                <span className="text-xs text-gray-500">DB Latency</span>
+                {(() => { const s = dbLatencyStatus(data.database.latency); return <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><s.icon className="w-4 h-4 text-white" /></div>; })()}
+                <span className="text-xs text-slate-500">DB Latency</span>
               </div>
               <p className={`text-xl font-bold ${data.database.latency < 50 ? 'text-green-600' : data.database.latency < 200 ? 'text-yellow-600' : 'text-red-600'}`}>{data.database.latency}ms</p>
-              <p className="text-[10px] text-gray-400 mt-0.5">{dbLatencyStatus(data.database.latency).label}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{dbLatencyStatus(data.database.latency).label}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center"><Cpu className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Node.js</span></div>
-              <p className="text-xl font-bold text-gray-900">{data.nodeVersion}</p>
-              <p className="text-[10px] text-gray-400 mt-0.5">{data.platform}</p>
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Cpu className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Node.js</span></div>
+              <p className="text-xl font-bold text-slate-800">{data.nodeVersion}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{data.platform}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center"><Activity className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Heap Usage</span></div>
-              <p className="text-xl font-bold text-gray-900">{((data.memory.heapUsed / data.memory.heapTotal) * 100).toFixed(1)}%</p>
-              <p className="text-[10px] text-gray-400 mt-0.5">{data.memory.heapUsed} MB / {data.memory.heapTotal} MB</p>
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Activity className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Heap Usage</span></div>
+              <p className="text-xl font-bold text-slate-800">{((data.memory.heapUsed / data.memory.heapTotal) * 100).toFixed(1)}%</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{data.memory.heapUsed} MB / {data.memory.heapTotal} MB</p>
             </div>
           </div>
 
           {/* Memory & Latency History Charts */}
           {history.length > 1 && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-                <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+              <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+                <h3 className="text-sm font-medium text-slate-800 mb-4 flex items-center gap-2">
                   <HardDrive className="w-4 h-4 text-cyan-500" /> Memory Usage Over Time (MB)
                 </h3>
                 <div className="h-56">
@@ -200,8 +200,8 @@ export default function HealthPage() {
                   </ResponsiveContainer>
                 </div>
               </div>
-              <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-                <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+              <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+                <h3 className="text-sm font-medium text-slate-800 mb-4 flex items-center gap-2">
                   <Database className="w-4 h-4 text-green-500" /> DB Latency Over Time (ms)
                 </h3>
                 <div className="h-56">
@@ -220,8 +220,8 @@ export default function HealthPage() {
           )}
 
           {/* Memory Breakdown */}
-          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-            <h3 className="text-sm font-medium text-gray-900 flex items-center gap-2 mb-4">
+          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <h3 className="text-sm font-medium text-slate-800 flex items-center gap-2 mb-4">
               <HardDrive className="w-4 h-4 text-cyan-500" /> Memory Breakdown
             </h3>
             <div className="h-48">

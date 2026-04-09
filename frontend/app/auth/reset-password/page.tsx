@@ -51,12 +51,12 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* Hero Banner – compact */}
-      <section className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white py-6">
+      <section className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-300 dark:bg-white/20 mb-2">
-            <KeyRound className="w-5 h-5 text-slate-900 dark:text-white" />
+          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/20 mb-2">
+            <KeyRound className="w-5 h-5 text-white" />
           </div>
           <h1 className="text-2xl md:text-3xl font-bold mb-1">Reset Password</h1>
           <p className="text-sm opacity-90">Enter your email and we&apos;ll send you a reset link</p>
@@ -81,7 +81,7 @@ export default function ResetPasswordPage() {
           )}
 
           {/* Reset Form Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-6">
+          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-6">
             <div className="text-center mb-4">
               <Link href="/" className="inline-block mb-2">
                 <Image
@@ -93,13 +93,13 @@ export default function ResetPasswordPage() {
                   priority
                 />
               </Link>
-              <h2 className="text-xl font-bold text-neural-800">Forgot Password?</h2>
-              <p className="text-xs text-neural-600 mt-0.5">No worries, we&apos;ll help you reset it</p>
+              <h2 className="text-xl font-bold text-slate-700">Forgot Password?</h2>
+              <p className="text-xs text-slate-400 mt-0.5">No worries, we&apos;ll help you reset it</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-neural-700 mb-1">
+                <label htmlFor="email" className="block text-sm font-medium text-slate-500 mb-1">
                   Email Address
                 </label>
                 <input
@@ -108,7 +108,7 @@ export default function ResetPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full px-3 py-2 border border-neural-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent focus:bg-white transition-colors text-sm"
+                  className="w-full px-3 py-2 border border-white/80 rounded-lg bg-white/60 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-colors text-sm"
                   placeholder="Enter your email address"
                 />
               </div>
@@ -120,8 +120,8 @@ export default function ResetPasswordPage() {
                 disabled={loading}
                 className={`w-full py-2.5 px-4 rounded-xl font-semibold transition-all duration-200 text-sm ${
                   loading
-                    ? 'bg-neural-200 text-neural-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-brand-600 to-accent-500 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md'
+                    ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-blue-600 to-indigo-500 text-white hover:from-blue-700 hover:to-indigo-600 shadow-sm hover:shadow-md'
                 }`}
               >
                 {loading ? (
@@ -136,9 +136,9 @@ export default function ResetPasswordPage() {
             </form>
 
             <div className="mt-4 text-center">
-              <p className="text-sm text-neural-600">
+              <p className="text-sm text-slate-500">
                 Remember your password?{' '}
-                <Link href="/auth/login" className="text-brand-600 hover:text-brand-700 font-semibold">
+                <Link href="/auth/login" className="text-blue-600 hover:text-blue-700 font-semibold">
                   Sign in here
                 </Link>
               </p>
@@ -146,7 +146,7 @@ export default function ResetPasswordPage() {
           </div>
 
           <div className="text-center mt-3">
-            <Link href="/" className="text-sm text-neural-500 hover:text-neural-700 font-medium">
+            <Link href="/" className="text-sm text-slate-400 hover:text-slate-600 font-medium">
               ← Back to homepage
             </Link>
           </div>

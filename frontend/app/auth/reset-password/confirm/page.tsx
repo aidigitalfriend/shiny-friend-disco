@@ -77,12 +77,12 @@ function ConfirmResetForm() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* Hero Banner – compact */}
-      <section className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white py-6">
+      <section className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-300 dark:bg-white/20 mb-2">
-            <ShieldCheck className="w-5 h-5 text-slate-900 dark:text-white" />
+          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/20 mb-2">
+            <ShieldCheck className="w-5 h-5 text-white" />
           </div>
           <h1 className="text-2xl md:text-3xl font-bold mb-1">Create New Password</h1>
           <p className="text-sm opacity-90">Enter your new password below</p>
@@ -107,7 +107,7 @@ function ConfirmResetForm() {
           )}
 
           {/* Reset Form Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-6">
+          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-6">
             <div className="text-center mb-4">
               <Link href="/" className="inline-block mb-2">
                 <Image
@@ -119,15 +119,15 @@ function ConfirmResetForm() {
                   priority
                 />
               </Link>
-              <h2 className="text-xl font-bold text-neural-800">Set New Password</h2>
-              <p className="text-xs text-neural-600 mt-0.5">Make sure it&apos;s at least 8 characters</p>
+              <h2 className="text-xl font-bold text-slate-700">Set New Password</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Make sure it&apos;s at least 8 characters</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3">
               {/* Passwords side by side */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="newPassword" className="block text-sm font-medium text-neural-700 mb-1">
+                  <label htmlFor="newPassword" className="block text-sm font-medium text-slate-500 mb-1">
                     New Password
                   </label>
                   <div className="relative">
@@ -138,20 +138,20 @@ function ConfirmResetForm() {
                       onChange={(e) => setNewPassword(e.target.value)}
                       required
                       minLength={8}
-                      className="w-full px-3 py-2 pr-10 border border-neural-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent focus:bg-white transition-colors text-sm"
+                      className="w-full px-3 py-2 pr-10 border border-white/80 rounded-lg bg-white/60 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-colors text-sm"
                       placeholder="Min 8 characters"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-2.5 top-2.5 text-neural-400 hover:text-neural-600"
+                      className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
                     >
                       {showPassword ? <EyeSlashIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-neural-700 mb-1">
+                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-500 mb-1">
                     Confirm Password
                   </label>
                   <div className="relative">
@@ -162,13 +162,13 @@ function ConfirmResetForm() {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
                       minLength={8}
-                      className="w-full px-3 py-2 pr-10 border border-neural-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent focus:bg-white transition-colors text-sm"
+                      className="w-full px-3 py-2 pr-10 border border-white/80 rounded-lg bg-white/60 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white transition-colors text-sm"
                       placeholder="Confirm password"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirm(!showConfirm)}
-                      className="absolute right-2.5 top-2.5 text-neural-400 hover:text-neural-600"
+                      className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
                     >
                       {showConfirm ? <EyeSlashIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
                     </button>
@@ -183,8 +183,8 @@ function ConfirmResetForm() {
                 disabled={loading || !token || !email}
                 className={`w-full py-2.5 px-4 rounded-xl font-semibold transition-all duration-200 text-sm ${
                   loading || !token || !email
-                    ? 'bg-neural-200 text-neural-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-brand-600 to-accent-500 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md'
+                    ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-blue-600 to-indigo-500 text-white hover:from-blue-700 hover:to-indigo-600 shadow-sm hover:shadow-md'
                 }`}
               >
                 {loading ? (
@@ -199,9 +199,9 @@ function ConfirmResetForm() {
             </form>
 
             <div className="mt-4 text-center">
-              <p className="text-sm text-neural-600">
+              <p className="text-sm text-slate-500">
                 Remember your password?{' '}
-                <Link href="/auth/login" className="text-brand-600 hover:text-brand-700 font-semibold">
+                <Link href="/auth/login" className="text-blue-600 hover:text-blue-700 font-semibold">
                   Sign in here
                 </Link>
               </p>
@@ -209,7 +209,7 @@ function ConfirmResetForm() {
           </div>
 
           <div className="text-center mt-3">
-            <Link href="/" className="text-sm text-neural-500 hover:text-neural-700 font-medium">
+            <Link href="/" className="text-sm text-slate-400 hover:text-slate-600 font-medium">
               ← Back to homepage
             </Link>
           </div>
@@ -222,10 +222,10 @@ function ConfirmResetForm() {
 export default function ConfirmResetPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-neural-600">Loading...</p>
+          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-slate-500">Loading...</p>
         </div>
       </div>
     }>

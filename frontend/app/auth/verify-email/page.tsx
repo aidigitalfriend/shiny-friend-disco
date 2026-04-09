@@ -134,12 +134,12 @@ function VerifyEmailContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-dark-base flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       {/* Hero Banner – compact */}
-      <section className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white py-6">
+      <section className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-300 dark:bg-white/20 mb-2">
-            <ShieldCheck className="w-5 h-5 text-slate-900 dark:text-white" />
+          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/20 mb-2">
+            <ShieldCheck className="w-5 h-5 text-white" />
           </div>
           <h1 className="text-2xl md:text-3xl font-bold mb-1">Verify Your Email</h1>
           <p className="text-sm opacity-90">Enter the 6-digit code sent to your inbox</p>
@@ -151,20 +151,20 @@ function VerifyEmailContent() {
         <div className="w-full max-w-md">
           {/* Success Message */}
           {message && (
-            <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-xl p-3 mb-3 shadow-sm">
-              <p className="text-green-800 dark:text-green-300 text-center text-sm font-medium">{message}</p>
+            <div className="bg-green-50 border border-green-200 rounded-xl p-3 mb-3 shadow-sm">
+              <p className="text-green-800 text-center text-sm font-medium">{message}</p>
             </div>
           )}
 
           {/* Error Message */}
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-xl p-3 mb-3 shadow-sm">
-              <p className="text-red-800 dark:text-red-300 text-center text-sm font-medium">{error}</p>
+            <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-3 shadow-sm">
+              <p className="text-red-800 text-center text-sm font-medium">{error}</p>
             </div>
           )}
 
           {/* Verification Card */}
-          <div className="bg-white dark:bg-dark-elevated rounded-2xl shadow-sm border border-neural-100 dark:border-neural-700 p-6">
+          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-6">
             <div className="text-center mb-5">
               <Link href="/" className="inline-block mb-2">
                 <Image
@@ -176,12 +176,12 @@ function VerifyEmailContent() {
                   priority
                 />
               </Link>
-              <h2 className="text-xl font-bold text-neural-800 dark:text-white">Check Your Email</h2>
-              <p className="text-xs text-neural-600 dark:text-neural-400 mt-1">
+              <h2 className="text-xl font-bold text-slate-700">Check Your Email</h2>
+              <p className="text-xs text-slate-400 mt-1">
                 We sent a verification code to
               </p>
               {email && (
-                <p className="text-sm font-semibold text-brand-600 mt-0.5">{email}</p>
+                <p className="text-sm font-semibold text-blue-600 mt-0.5">{email}</p>
               )}
             </div>
 
@@ -197,7 +197,7 @@ function VerifyEmailContent() {
                   value={digit}
                   onChange={(e) => handleChange(index, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
-                  className="w-11 h-13 text-center text-xl font-bold border-2 border-neural-200 dark:border-neural-500 rounded-lg bg-gray-50 dark:bg-dark-base dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 focus:bg-white dark:focus:bg-dark-base transition-all"
+                  className="w-11 h-13 text-center text-xl font-bold border-2 border-white/80 rounded-lg bg-white/60 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-all"
                   disabled={loading}
                 />
               ))}
@@ -212,8 +212,8 @@ function VerifyEmailContent() {
                 onClick={() => setAgreedToTerms(!agreedToTerms)}
                 className={`mt-0.5 flex-shrink-0 h-5 w-5 rounded border-2 flex items-center justify-center transition-all duration-200 cursor-pointer ${
                   agreedToTerms
-                    ? 'bg-brand-600 border-brand-600 text-slate-900 dark:text-white'
-                    : 'bg-transparent border-neural-400 dark:border-neural-300 hover:border-brand-500'
+                    ? 'bg-blue-600 border-blue-600 text-white'
+                    : 'bg-transparent border-slate-400 hover:border-blue-500'
                 }`}
               >
                 {agreedToTerms && (
@@ -224,14 +224,14 @@ function VerifyEmailContent() {
               </button>
               <label
                 onClick={() => setAgreedToTerms(!agreedToTerms)}
-                className="text-sm text-neural-300 dark:text-neural-300 cursor-pointer leading-relaxed select-none"
+                className="text-sm text-slate-500 cursor-pointer leading-relaxed select-none"
               >
                 I agree to the{' '}
-                <Link href="/legal/privacy-policy" target="_blank" className="text-brand-400 hover:text-brand-300 font-semibold underline" onClick={(e) => e.stopPropagation()}>
+                <Link href="/legal/privacy-policy" target="_blank" className="text-blue-600 hover:text-blue-700 font-semibold underline" onClick={(e) => e.stopPropagation()}>
                   Privacy Policy
                 </Link>{' '}
                 and{' '}
-                <Link href="/legal/terms-of-service" target="_blank" className="text-brand-400 hover:text-brand-300 font-semibold underline" onClick={(e) => e.stopPropagation()}>
+                <Link href="/legal/terms-of-service" target="_blank" className="text-blue-600 hover:text-blue-700 font-semibold underline" onClick={(e) => e.stopPropagation()}>
                   Terms of Service
                 </Link>
               </label>
@@ -242,8 +242,8 @@ function VerifyEmailContent() {
               disabled={loading || code.join('').length !== 6 || !agreedToTerms}
               className={`w-full py-2.5 px-4 rounded-xl font-semibold transition-all duration-200 text-sm ${
                 loading || code.join('').length !== 6 || !agreedToTerms
-                  ? 'bg-neural-200 dark:bg-neural-700 text-neural-400 dark:text-neural-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-brand-600 to-accent-500 text-slate-900 dark:text-white hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md'
+                  ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-blue-600 to-indigo-500 text-white hover:from-blue-700 hover:to-indigo-600 shadow-sm hover:shadow-md'
               }`}
             >
               {loading ? (
@@ -258,22 +258,22 @@ function VerifyEmailContent() {
 
             {/* Resend */}
             <div className="mt-4 text-center">
-              <p className="text-sm text-neural-600 dark:text-neural-400">
+              <p className="text-sm text-slate-500">
                 Didn&apos;t receive the code?{' '}
                 <button
                   onClick={handleResend}
                   disabled={resending}
-                  className="text-brand-600 hover:text-brand-700 font-semibold disabled:opacity-50"
+                  className="text-blue-600 hover:text-blue-700 font-semibold disabled:opacity-50"
                 >
                   {resending ? 'Sending...' : 'Resend Code'}
                 </button>
               </p>
-              <p className="text-xs text-neural-500 dark:text-neural-400 mt-1">Check your spam/junk folder if you don&apos;t see it.</p>
+              <p className="text-xs text-slate-400 mt-1">Check your spam/junk folder if you don&apos;t see it.</p>
             </div>
 
             {/* Divider + Sign out */}
-            <div className="mt-4 pt-4 border-t border-neural-100 dark:border-neural-700 text-center">
-              <p className="text-xs text-neural-500 dark:text-neural-400 mb-2">
+            <div className="mt-4 pt-4 border-t border-slate-100 text-center">
+              <p className="text-xs text-slate-400 mb-2">
                 Can&apos;t verify or don&apos;t agree to the terms?
               </p>
               <Link
@@ -287,7 +287,7 @@ function VerifyEmailContent() {
           </div>
 
           <div className="text-center mt-3">
-            <Link href="/" className="text-sm text-neural-500 dark:text-neural-400 hover:text-neural-700 dark:hover:text-neural-300 font-medium">
+            <Link href="/" className="text-sm text-slate-400 hover:text-slate-600 font-medium">
               ← Back to homepage
             </Link>
           </div>
@@ -300,10 +300,10 @@ function VerifyEmailContent() {
 export default function VerifyEmailPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 dark:bg-dark-base flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-neural-600 dark:text-neural-400">Loading...</p>
+          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-slate-500">Loading...</p>
         </div>
       </div>
     }>

@@ -74,20 +74,20 @@ export default function ApiMonitorPage() {
   }, [autoRefresh, fetchData]);
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-gray-50 min-h-full">
+    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-white min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">API Monitoring</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Endpoint usage, response times & errors</p>
+          <h1 className="text-2xl font-bold text-slate-700">API Monitoring</h1>
+          <p className="text-sm text-slate-400 mt-0.5">Endpoint usage, response times & errors</p>
         </div>
         <div className="flex items-center gap-2">
           {['1h', '24h', '7d'].map((p) => (
-            <button key={p} onClick={() => setPeriod(p)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${period === p ? 'bg-blue-50 text-blue-600 border border-blue-200' : 'text-gray-500 bg-white border border-gray-200 hover:text-gray-900 hover:border-blue-300'}`}>{p}</button>
+            <button key={p} onClick={() => setPeriod(p)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${period === p ? 'bg-blue-50 text-blue-600 border border-blue-200' : 'text-slate-500 bg-white/60 border border-white/80 hover:text-slate-800 hover:border-blue-300'}`}>{p}</button>
           ))}
-          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-white text-gray-500 border border-gray-200'}`}>
+          <button onClick={() => setAutoRefresh(!autoRefresh)} className={`px-2 py-1.5 rounded-lg text-xs transition-all ${autoRefresh ? 'bg-green-50 text-green-600 border border-green-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}`}>
             {autoRefresh ? '● Live' : '○ Paused'}
           </button>
-          <button onClick={fetchData} disabled={loading} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-white text-gray-500 border border-gray-200 hover:border-blue-300 transition-all">
+          <button onClick={fetchData} disabled={loading} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-white/60 text-slate-500 border border-white/80 hover:border-blue-300 transition-all">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
@@ -97,29 +97,29 @@ export default function ApiMonitorPage() {
         <>
           {/* Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Total Calls</span></div>
-              <p className="text-2xl font-bold text-gray-900">{data.summary.totalCalls.toLocaleString()}</p>
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Total Calls</span></div>
+              <p className="text-2xl font-bold text-slate-800">{data.summary.totalCalls.toLocaleString()}</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-red-500 to-pink-500 flex items-center justify-center"><XCircle className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Errors</span></div>
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-red-500 to-pink-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><XCircle className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Errors</span></div>
               <p className="text-2xl font-bold text-red-600">{data.summary.errorCount.toLocaleString()}</p>
-              <p className="text-[10px] text-gray-400 mt-0.5">{data.summary.errorRate}% error rate</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{data.summary.errorRate}% error rate</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Avg Response</span></div>
-              <p className="text-2xl font-bold text-gray-900">{data.summary.avgResponseTime}ms</p>
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Avg Response</span></div>
+              <p className="text-2xl font-bold text-slate-800">{data.summary.avgResponseTime}ms</p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center"><CheckCircle className="w-4 h-4 text-white" /></div><span className="text-xs text-gray-500">Success Rate</span></div>
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><CheckCircle className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Success Rate</span></div>
               <p className="text-2xl font-bold text-green-600">{(100 - parseFloat(data.summary.errorRate)).toFixed(1)}%</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {/* Top Endpoints Bar Chart */}
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-              <h3 className="text-sm font-medium text-gray-900 mb-4">Top Endpoints</h3>
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <h3 className="text-sm font-medium text-slate-800 mb-4">Top Endpoints</h3>
               {data.topEndpoints.length > 0 ? (
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
@@ -133,13 +133,13 @@ export default function ApiMonitorPage() {
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="h-64 flex items-center justify-center text-gray-400 text-sm">No data</div>
+                <div className="h-64 flex items-center justify-center text-slate-400 text-sm">No data</div>
               )}
             </div>
 
             {/* Status Codes Donut Chart */}
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-5">
-              <h3 className="text-sm font-medium text-gray-900 mb-4">Status Code Distribution</h3>
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <h3 className="text-sm font-medium text-slate-800 mb-4">Status Code Distribution</h3>
               {data.statusCodes.length > 0 ? (
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
@@ -152,18 +152,18 @@ export default function ApiMonitorPage() {
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="h-64 flex items-center justify-center text-gray-400 text-sm">No data</div>
+                <div className="h-64 flex items-center justify-center text-slate-400 text-sm">No data</div>
               )}
 
               {/* Error Hotspots */}
               {data.errorEndpoints.length > 0 && (
-                <div className="mt-4 border-t border-gray-200 pt-4">
+                <div className="mt-4 border-t border-slate-100 pt-4">
                   <h4 className="text-xs font-medium text-red-600 flex items-center gap-1.5 mb-3">
                     <AlertTriangle className="w-3.5 h-3.5" /> Error Hotspots
                   </h4>
                   {data.errorEndpoints.map((ep) => (
                     <div key={ep.endpoint} className="flex items-center gap-3 py-1.5 text-xs">
-                      <span className="text-gray-600 font-mono truncate flex-1">{ep.endpoint}</span>
+                      <span className="text-slate-500 font-mono truncate flex-1">{ep.endpoint}</span>
                       <span className="text-red-600 font-medium">{ep.errors} errors</span>
                     </div>
                   ))}
@@ -174,15 +174,15 @@ export default function ApiMonitorPage() {
 
           {/* Slow Endpoints */}
           {data.slowEndpoints.length > 0 && (
-            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
-              <div className="px-4 py-3 border-b border-gray-200">
+            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-100">
                 <h3 className="text-sm font-medium text-yellow-600 flex items-center gap-1.5">
                   <Clock className="w-4 h-4" /> Slow Endpoints (&gt;1s)
                 </h3>
               </div>
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="bg-gray-50 border-b border-gray-200 text-gray-400">
+                  <tr className="bg-slate-50/50 border-b border-slate-100 text-slate-400">
                     <th className="text-left px-4 py-2 font-medium">Method</th>
                     <th className="text-left px-4 py-2 font-medium">Endpoint</th>
                     <th className="text-left px-4 py-2 font-medium">Status</th>
@@ -192,12 +192,12 @@ export default function ApiMonitorPage() {
                 </thead>
                 <tbody>
                   {data.slowEndpoints.map((ep, i) => (
-                    <tr key={i} className="border-b border-gray-100 hover:bg-blue-50/50">
+                    <tr key={i} className="border-b border-slate-50 hover:bg-blue-50/50">
                       <td className="px-4 py-2"><span className={`px-1.5 py-0.5 rounded text-[10px] font-mono ${ep.method === 'GET' ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600'}`}>{ep.method}</span></td>
-                      <td className="px-4 py-2 text-gray-600 font-mono">{ep.endpoint}</td>
+                      <td className="px-4 py-2 text-slate-500 font-mono">{ep.endpoint}</td>
                       <td className="px-4 py-2"><span className={ep.statusCode < 400 ? 'text-green-600' : 'text-red-600'}>{ep.statusCode}</span></td>
                       <td className="px-4 py-2 text-yellow-600 font-mono">{ep.responseTime}ms</td>
-                      <td className="px-4 py-2 text-gray-500">{new Date(ep.timestamp).toLocaleString()}</td>
+                      <td className="px-4 py-2 text-slate-500">{new Date(ep.timestamp).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>
