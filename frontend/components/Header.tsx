@@ -172,9 +172,7 @@ export default function Header() {
 
           {/* Title — ASCII Art style, centered */}
           <div className="flex flex-col items-center w-full mb-1 mt-1">
-            <pre className="text-[7px] sm:text-[8px] leading-[1.2] font-mono text-slate-700 tracking-tighter select-none whitespace-pre" aria-label="One Last AI">{`\u2591\u2588\u2580\u2588\u2591\u2588\u2580\u2588\u2591\u2588\u2580\u2580\u2591\u2588\u2591\u2591\u2591\u2588\u2580\u2588\u2591\u2588\u2580\u2580\u2591\u2580\u2588\u2580\u2591\u2588\u2580\u2588\u2591\u2580\u2588\u2580
-\u2591\u2588\u2591\u2588\u2591\u2588\u2591\u2588\u2591\u2588\u2580\u2580\u2591\u2588\u2591\u2591\u2591\u2588\u2580\u2588\u2591\u2580\u2580\u2588\u2591\u2591\u2588\u2591\u2591\u2588\u2580\u2588\u2591\u2591\u2588\u2591
-\u2591\u2580\u2580\u2580\u2591\u2580\u2591\u2580\u2591\u2580\u2580\u2580\u2591\u2580\u2580\u2580\u2591\u2580\u2591\u2580\u2591\u2580\u2580\u2580\u2591\u2591\u2580\u2591\u2591\u2580\u2591\u2580\u2591\u2580\u2580\u2580`}</pre>
+            <pre className="text-[7px] sm:text-[8px] leading-[1.2] font-mono text-slate-700 tracking-tighter select-none whitespace-pre" aria-label="One Last AI">{`░█▀█░█▀█░█▀▀░█░░░█▀█░█▀▀░▀█▀░█▀█░▀█▀\n░█░█░█░█░█▀▀░█░░░█▀█░▀▀█░░█░░█▀█░░█░\n░▀▀▀░▀░▀░▀▀▀░▀▀▀░▀░▀░▀▀▀░░▀░░▀░▀░▀▀▀`}</pre>
             <p className="text-slate-400 text-[10px] font-semibold tracking-[0.25em] uppercase mt-2">Intelligence Platform</p>
           </div>
 
