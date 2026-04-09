@@ -170,17 +170,16 @@ export default function Header() {
         {/* Menu content */}
         <div className="flex flex-col flex-1 relative z-10 px-6 pt-6 pb-4 overflow-y-auto">
 
-          {/* Logo + Title */}
-          <div className="flex items-center gap-3.5 mb-1 mt-1">
-            <div className="w-12 h-12 rounded-2xl bg-white/70 backdrop-blur-lg border-2 border-white/90 flex items-center justify-center shadow-[0_4px_16px_rgba(0,0,0,0.06),inset_0_2px_4px_rgba(255,255,255,0.9)]">
-              <Image src="/images/logos/company-logo.png" alt="Logo" width={32} height={32} className="w-8 h-8 object-contain rounded-lg" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold text-slate-800 tracking-tight">
-                One Last AI
-              </h2>
-              <p className="text-slate-400 text-[10px] font-semibold tracking-[0.2em] uppercase mt-0.5">Intelligence Platform</p>
-            </div>
+          {/* Title — ASCII Art style, centered */}
+          <div className="flex flex-col items-center w-full mb-1 mt-1">
+            <pre className="text-[10px] leading-[1.15] font-mono text-slate-700 tracking-tight select-none" aria-label="One Last AI">{`
+  ___              _               _      _    ___ 
+ / _ \\ _ __   ___ | |    __ _ ___ | |_   / \\  |_ _|
+| | | | '_ \\ / _ \\| |   / _\` / __|| __| / _ \\  | | 
+| |_| | | | |  __/| |__| (_| \\__ \\| |_ / ___ \\ | | 
+ \\___/|_| |_|\\___||_____\\__,_|___/ \\__/_/   \\_\\___|
+            `.trim()}</pre>
+            <p className="text-slate-400 text-[10px] font-semibold tracking-[0.25em] uppercase mt-2">Intelligence Platform</p>
           </div>
 
           {/* Divider */}
