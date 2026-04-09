@@ -287,15 +287,23 @@ export default function TrackingAdminPage() {
   const activeCount = devices.filter(d => d.isActive && d.lastSeenAt && (Date.now() - new Date(d.lastSeenAt).getTime()) < 600000).length;
 
   return (
-    <div className="h-screen flex flex-col bg-white text-slate-700 overflow-hidden">
+    <div className="h-screen flex flex-col text-slate-700 overflow-hidden" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
       {/* Header */}
-      <div className="flex-shrink-0 px-6 py-4 border-b border-slate-100 bg-white/60 backdrop-blur-2xl shadow-sm flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex-shrink-0 relative px-6 py-4 border-b border-white/40 bg-white/30 backdrop-blur-2xl shadow-[0_4px_20px_rgba(139,92,246,0.08)] flex items-center justify-between overflow-hidden">
+        <div className="absolute -top-10 -right-5 w-[100px] h-[300px] rotate-[-25deg] rounded-[60px] bg-gradient-to-b from-white/40 via-indigo-300/20 to-transparent border border-white/30 pointer-events-none" />
+        <div className="absolute -top-16 left-[15%] w-[80px] h-[350px] rotate-[20deg] rounded-[60px] bg-gradient-to-b from-transparent via-violet-400/15 to-white/30 border border-white/20 pointer-events-none" />
+        <div className="flex items-center gap-3 relative z-10">
           <div className="w-8 h-8 neu-icon"><MapPin className="w-4 h-4 text-white" /></div>
-          <h1 className="text-lg font-bold tracking-tight text-slate-700">SecureTrace — Device Tracker</h1>
+          <div>
+            <div className="inline-flex items-center gap-2 px-2 py-0.5 bg-red-500/10 border border-red-300/40 rounded-full text-red-700 text-[10px] font-bold uppercase tracking-wider mb-1">
+              <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
+              Tracker
+            </div>
+            <h1 className="text-lg font-black bg-gradient-to-r from-slate-800 via-purple-800 to-red-700 bg-clip-text text-transparent tracking-tight">SecureTrace — Device Tracker</h1>
+          </div>
           <span className="text-xs text-slate-400 font-mono">{devices.length} devices</span>
         </div>
-        <div className="flex items-center gap-4 text-xs font-mono">
+        <div className="flex items-center gap-4 text-xs font-mono relative z-10">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
             <span className="text-green-600">{activeCount} online</span>
@@ -318,7 +326,7 @@ export default function TrackingAdminPage() {
           </button>
           <button
             onClick={() => { setLoading(true); loadDevices(); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/60 hover:border-blue-300 rounded text-slate-500 border border-white/80 transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/50 hover:border-purple-300 rounded text-slate-500 border border-white/60 transition-all"
           >
             <RefreshCw className="w-3 h-3" />
             Refresh

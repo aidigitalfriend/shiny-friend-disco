@@ -16,7 +16,7 @@ export default function AdminAnalyticsPage() {
   }, [router])
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0a0a0c]">
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
       <div className="w-5 h-5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
     </div>
   )

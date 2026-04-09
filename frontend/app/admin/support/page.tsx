@@ -270,25 +270,32 @@ export default function AdminSupportPage() {
   };
 
   return (
-    <div className="min-h-screen text-slate-900">
+    <div className="min-h-screen text-slate-900" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
       {/* Header */}
-      <div className="border-b border-slate-100 bg-white/60 backdrop-blur-2xl sticky top-0 z-40">
-        <div className="max-w-screen-2xl mx-auto px-6 py-4">
+      <div className="border-b border-white/40 bg-white/30 backdrop-blur-2xl sticky top-0 z-40 shadow-[0_4px_20px_rgba(139,92,246,0.08)] relative overflow-hidden">
+        <div className="absolute -top-10 -right-5 w-[100px] h-[300px] rotate-[-25deg] rounded-[60px] bg-gradient-to-b from-white/40 via-indigo-300/20 to-transparent border border-white/30 pointer-events-none" />
+        <div className="absolute -top-16 left-[15%] w-[80px] h-[350px] rotate-[20deg] rounded-[60px] bg-gradient-to-b from-transparent via-violet-400/15 to-white/30 border border-white/20 pointer-events-none" />
+        <div className="absolute -bottom-10 right-[40%] w-[90px] h-[250px] rotate-[-30deg] rounded-[60px] bg-gradient-to-t from-white/30 via-purple-300/15 to-transparent border border-white/20 pointer-events-none" />
+        <div className="max-w-screen-2xl mx-auto px-6 py-4 relative z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="p-3 neu-icon">
                 <TicketIcon className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold">Support Admin</h1>
-                <p className="text-slate-400 text-sm">Manage customer support tickets</p>
+                <div className="inline-flex items-center gap-2 px-2 py-0.5 bg-rose-500/10 border border-rose-300/40 rounded-full text-rose-700 text-[10px] font-bold uppercase tracking-wider mb-1">
+                  <span className="w-1.5 h-1.5 bg-rose-500 rounded-full animate-pulse" />
+                  Support
+                </div>
+                <h1 className="text-2xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-rose-700 bg-clip-text text-transparent">Support Admin</h1>
+                <p className="text-sm text-slate-500">Manage customer support tickets</p>
               </div>
             </div>
             
             <button
               onClick={() => fetchTickets(true)}
               disabled={isRefreshing}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/60 hover:bg-white/80 border border-white/80 text-slate-500 hover:text-slate-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/50 hover:bg-white/70 border border-white/60 text-slate-500 hover:text-slate-700 hover:border-purple-300 transition-colors"
             >
               <ArrowPathIcon className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
               Refresh
@@ -298,7 +305,7 @@ export default function AdminSupportPage() {
       </div>
 
       {/* Stats Bar */}
-      <div className="border-b border-slate-100 bg-slate-50/30">
+      <div className="border-b border-white/30 bg-white/20 backdrop-blur-sm">
         <div className="max-w-screen-2xl mx-auto px-6 py-4">
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
             <div className="text-center">

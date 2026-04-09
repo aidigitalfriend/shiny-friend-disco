@@ -393,46 +393,63 @@ export default function AdminDashboardOverview() {
   }, [autoRefresh, fetchOverview]);
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-white min-h-full">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-700">Dashboard Overview</h1>
-          <p className="text-sm text-slate-400 mt-0.5">
-            Real-time platform analytics & monitoring
-          </p>
+    <div className="min-h-full" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      {/* Hero Header - Glass Pillar Glassmorphism */}
+      <section className="relative py-10 overflow-hidden rounded-b-[2rem]">
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="max-w-[1600px] mx-auto px-6 relative z-10">
+          <div className="bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-6 md:p-8 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-500/10 border border-purple-300/40 rounded-full text-purple-700 text-xs font-bold uppercase tracking-wider mb-3">
+                  <span className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
+                  Admin Panel
+                </div>
+                <h1 className="text-2xl md:text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Dashboard Overview</h1>
+                <p className="text-sm text-slate-500 mt-1">
+                  Real-time platform analytics & monitoring
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setAutoRefresh(!autoRefresh)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    autoRefresh
+                      ? 'bg-green-50 text-green-600 border border-green-200'
+                      : 'bg-slate-100 text-slate-500 border border-slate-200'
+                  }`}
+                >
+                  {autoRefresh ? (
+                    <Wifi className="w-3.5 h-3.5" />
+                  ) : (
+                    <WifiOff className="w-3.5 h-3.5" />
+                  )}
+                  {autoRefresh ? 'Live' : 'Paused'}
+                </button>
+                <button
+                  onClick={refreshAll}
+                  disabled={loading}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/50 text-slate-500 hover:text-slate-800 border border-white/60 hover:border-purple-300 hover:shadow transition-all"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
+                  />
+                  Refresh
+                </button>
+                <span className="text-[10px] text-slate-400">
+                  Updated {lastRefresh.toLocaleTimeString()}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              autoRefresh
-                ? 'bg-green-50 text-green-600 border border-green-200'
-                : 'bg-slate-100 text-slate-500 border border-slate-200'
-            }`}
-          >
-            {autoRefresh ? (
-              <Wifi className="w-3.5 h-3.5" />
-            ) : (
-              <WifiOff className="w-3.5 h-3.5" />
-            )}
-            {autoRefresh ? 'Live' : 'Paused'}
-          </button>
-          <button
-            onClick={refreshAll}
-            disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/60 text-slate-500 hover:text-slate-800 border border-white/80 hover:border-blue-300 hover:shadow transition-all"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
-            />
-            Refresh
-          </button>
-          <span className="text-[10px] text-slate-400">
-            Updated {lastRefresh.toLocaleTimeString()}
-          </span>
-        </div>
-      </div>
+      </section>
+
+      <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
 
       {/* Loading */}
       {loading && !overview && (
@@ -527,6 +544,7 @@ export default function AdminDashboardOverview() {
           </span>
         </h2>
         <RealtimeFeed data={realtime} historyRef={historyRef} />
+      </div>
       </div>
     </div>
   );

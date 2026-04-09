@@ -244,27 +244,44 @@ export default function EmailTrackingPage() {
   }
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px] mx-auto bg-white min-h-full">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-700 flex items-center gap-3">
-            <div className="w-8 h-8 neu-icon"><Mail className="w-4 h-4 text-white" /></div>
-            Email Tracking
-          </h1>
-          <p className="text-slate-400 mt-1 text-sm">
-            Monitor email delivery, opens, and engagement across all transactional emails
-          </p>
+    <div className="min-h-full" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      {/* Hero Header */}
+      <section className="relative py-10 overflow-hidden rounded-b-[2rem]">
+        <div className="absolute -top-20 -right-10 w-[200px] h-[600px] rotate-[-25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-indigo-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 left-[10%] w-[180px] h-[700px] rotate-[20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 right-[30%] w-[160px] h-[500px] rotate-[-35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-blue-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -left-10 w-[220px] h-[550px] rotate-[30deg] rounded-[100px] bg-gradient-to-t from-transparent via-purple-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="max-w-[1600px] mx-auto px-6 relative z-10">
+          <div className="bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-6 md:p-8 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-pink-500/10 border border-pink-300/40 rounded-full text-pink-700 text-xs font-bold uppercase tracking-wider mb-3">
+                  <span className="w-2 h-2 bg-pink-500 rounded-full animate-pulse" />
+                  Emails
+                </div>
+                <h1 className="text-2xl md:text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-pink-700 bg-clip-text text-transparent flex items-center gap-3">
+                  <div className="w-8 h-8 neu-icon"><Mail className="w-4 h-4 text-white" /></div>
+                  Email Tracking
+                </h1>
+                <p className="text-sm text-slate-500 mt-1">
+                  Monitor email delivery, opens, and engagement across all transactional emails
+                </p>
+              </div>
+              <button
+                onClick={handleRefresh}
+                disabled={refreshing}
+                className="flex items-center gap-2 px-4 py-2 bg-white/50 hover:border-purple-300 text-slate-500 rounded-lg border border-white/60 transition-all text-sm"
+              >
+                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+                Refresh
+              </button>
+            </div>
+          </div>
         </div>
-        <button
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="flex items-center gap-2 px-4 py-2 bg-white/60 hover:border-blue-300 text-slate-500 rounded-lg border border-white/80 transition-all text-sm"
-        >
-          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-          Refresh
-        </button>
-      </div>
+      </section>
+
+      <div className="p-6 space-y-6 max-w-[1600px] mx-auto">
 
       {/* Stats Cards */}
       {overview && (
@@ -583,6 +600,7 @@ export default function EmailTrackingPage() {
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );
