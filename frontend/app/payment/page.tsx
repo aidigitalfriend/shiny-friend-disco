@@ -168,23 +168,35 @@ function PaymentContent() {
 
   return (
     <div className="min-h-screen">
-      <div className="container-custom section-padding-lg">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
+      {/* Hero Header */}
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute top-0 left-[10%] w-40 h-full bg-white/10 -skew-x-12 blur-2xl pointer-events-none" />
+        <div className="absolute top-0 left-[30%] w-24 h-full bg-white/15 -skew-x-12 blur-2xl pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-32 h-full bg-white/10 skew-x-12 blur-2xl pointer-events-none" />
+        <div className="absolute top-0 right-[5%] w-20 h-full bg-white/15 skew-x-12 blur-2xl pointer-events-none" />
+        <div className="absolute top-0 left-[55%] w-28 h-full bg-white/8 -skew-x-6 blur-3xl pointer-events-none" />
+        {/* Chrome Shine */}
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+        <div className="relative z-10 text-center max-w-3xl mx-auto px-4">
           <div className="text-6xl mb-6">💳</div>
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-700 bg-clip-text text-transparent mb-6">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-6">
             Complete Your Purchase
           </h1>
-          <p className="text-xl text-slate-500">
+          <p className="text-xl text-slate-600">
             You're about to purchase access to{' '}
-            <span className="font-semibold text-blue-600">{agentName}</span>
+            <span className="font-semibold text-purple-700">{agentName}</span>
           </p>
         </div>
+      </section>
+
+      <div className="container-custom section-padding-lg">
 
         <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Payment Form */}
-          <div className="glass-card p-8">
-            <h2 className="text-2xl font-bold mb-6">Payment Details</h2>
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
+            <h2 className="text-2xl font-bold text-slate-800 mb-6">Payment Details</h2>
 
             {/* Payment Method Selection */}
             <div className="mb-6">
@@ -192,26 +204,26 @@ function PaymentContent() {
                 Payment Method
               </label>
               <div className="space-y-3">
-                <label className="flex items-center space-x-3 p-3 border-2 rounded-lg hover:bg-gray-50 cursor-pointer border-blue-600">
+                <label className="flex items-center space-x-3 p-3 border-2 rounded-lg hover:bg-white/60 cursor-pointer border-purple-500">
                   <input
                     type="radio"
                     name="payment"
                     value="card"
                     checked={paymentMethod === 'card'}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="text-blue-600"
+                    className="text-purple-600"
                   />
                   <span className="text-2xl">💳</span>
                   <span className="font-medium">Credit/Debit Card</span>
                 </label>
-                <label className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer opacity-50">
+                <label className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-white/60 cursor-pointer opacity-50">
                   <input
                     type="radio"
                     name="payment"
                     value="paypal"
                     checked={paymentMethod === 'paypal'}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="text-blue-600"
+                    className="text-purple-600"
                     disabled
                   />
                   <span className="text-2xl">🅿️</span>
@@ -224,29 +236,29 @@ function PaymentContent() {
             {paymentMethod === 'card' && (
               <div className="space-y-6">
                 {/* Account Information - Read Only */}
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-sm text-blue-900 mb-3">
+                <div className="bg-white/30 backdrop-blur-sm border border-white/50 rounded-xl p-4">
+                  <h3 className="font-semibold text-sm text-slate-800 mb-3">
                     Account Information
                   </h3>
                   <div className="space-y-2">
                     <div>
-                      <label className="block text-xs font-medium text-blue-800 mb-1">
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
                         Full Name
                       </label>
-                      <div className="bg-white px-3 py-2 rounded border border-blue-200 text-sm font-semibold text-blue-600">
+                      <div className="bg-white/60 px-3 py-2 rounded border border-white/60 text-sm font-semibold text-purple-700">
                         {userInfo?.name || 'Loading...'}
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-blue-800 mb-1">
+                      <label className="block text-xs font-medium text-slate-700 mb-1">
                         Email Address
                       </label>
-                      <div className="bg-white px-3 py-2 rounded border border-blue-200 text-sm font-semibold text-blue-600">
+                      <div className="bg-white/60 px-3 py-2 rounded border border-white/60 text-sm font-semibold text-purple-700">
                         {userInfo?.email || 'Loading...'}
                       </div>
                     </div>
                   </div>
-                  <p className="text-xs text-blue-700 mt-2">
+                  <p className="text-xs text-slate-600 mt-2">
                     ℹ️ Your account details are pre-filled and cannot be changed
                     during checkout
                   </p>
@@ -254,7 +266,7 @@ function PaymentContent() {
 
                 {/* Card Details */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-slate-700 mb-2">
                     Card Number
                   </label>
                   <input
@@ -263,12 +275,12 @@ function PaymentContent() {
                     placeholder="1234 5678 9012 3456"
                     maxLength={19}
                     onChange={handleCardNumberChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg font-mono"
+                    className="w-full px-4 py-3 border border-white/60 bg-white/50 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400 text-lg font-mono"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Expiry Date
                     </label>
                     <input
@@ -277,11 +289,11 @@ function PaymentContent() {
                       placeholder="MM/YY"
                       maxLength={5}
                       onChange={handleExpiryChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg font-mono"
+                      className="w-full px-4 py-3 border border-white/60 bg-white/50 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400 text-lg font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       CVV
                     </label>
                     <input
@@ -290,86 +302,86 @@ function PaymentContent() {
                       placeholder="123"
                       maxLength={3}
                       onChange={handleCVVChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg font-mono"
+                      className="w-full px-4 py-3 border border-white/60 bg-white/50 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400 text-lg font-mono"
                     />
                   </div>
                 </div>
 
                 {/* Billing Address */}
-                <div className="border-t pt-6">
-                  <h3 className="font-semibold text-sm text-gray-900 mb-4">
+                <div className="border-t border-white/40 pt-6">
+                  <h3 className="font-semibold text-sm text-slate-800 mb-4">
                     Billing Address
                   </h3>
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
                         Name on Card
                       </label>
                       <input
                         ref={billingNameRef}
                         type="text"
                         placeholder="John Doe"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-4 py-3 border border-white/60 bg-white/50 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
                         Address Line 1
                       </label>
                       <input
                         type="text"
                         placeholder="123 Main Street"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-4 py-3 border border-white/60 bg-white/50 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
                         Address Line 2 (Optional)
                       </label>
                       <input
                         type="text"
                         placeholder="Apartment, suite, etc."
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-4 py-3 border border-white/60 bg-white/50 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-slate-700 mb-2">
                           City
                         </label>
                         <input
                           type="text"
                           placeholder="New York"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="w-full px-4 py-3 border border-white/60 bg-white/50 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-slate-700 mb-2">
                           State/Province
                         </label>
                         <input
                           type="text"
                           placeholder="NY"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="w-full px-4 py-3 border border-white/60 bg-white/50 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400"
                         />
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-slate-700 mb-2">
                           ZIP/Postal Code
                         </label>
                         <input
                           type="text"
                           placeholder="10001"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="w-full px-4 py-3 border border-white/60 bg-white/50 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-slate-700 mb-2">
                           Country
                         </label>
-                        <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <select className="w-full px-4 py-3 border border-white/60 bg-white/50 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400">
                           <option value="US">United States</option>
                           <option value="CA">Canada</option>
                           <option value="GB">United Kingdom</option>
@@ -387,9 +399,9 @@ function PaymentContent() {
                 </div>
 
                 {/* Security Badge */}
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex items-center space-x-3">
+                <div className="bg-white/30 backdrop-blur-sm border border-white/50 rounded-xl p-3 flex items-center space-x-3">
                   <span className="text-2xl">🔒</span>
-                  <div className="text-sm text-green-800">
+                  <div className="text-sm text-slate-700">
                     <p className="font-semibold">Secure Payment</p>
                     <p className="text-xs">
                       Your payment information is encrypted and secure
@@ -401,8 +413,8 @@ function PaymentContent() {
 
             {/* PayPal Notice */}
             {paymentMethod === 'paypal' && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-blue-800">
+              <div className="bg-white/30 backdrop-blur-sm border border-white/50 rounded-xl p-4">
+                <p className="text-slate-700">
                   You'll be redirected to PayPal to complete your payment
                   securely.
                 </p>
@@ -411,8 +423,8 @@ function PaymentContent() {
           </div>
 
           {/* Order Summary */}
-          <div className="glass-card p-8">
-            <h2 className="text-2xl font-bold mb-6">Order Summary</h2>
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
+            <h2 className="text-2xl font-bold text-slate-800 mb-6">Order Summary</h2>
 
             <div className="space-y-4 mb-6">
               <div className="flex justify-between items-center">
@@ -436,12 +448,12 @@ function PaymentContent() {
               <div className="border-t pt-4">
                 <div className="flex justify-between items-center text-lg font-bold">
                   <span>Total:</span>
-                  <span className="text-blue-600">${billing.amount} USD</span>
+                  <span className="text-purple-700">${billing.amount} USD</span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-4 mb-6">
+            <div className="bg-white/30 backdrop-blur-sm rounded-xl p-4 mb-6 border border-white/50">
               <h3 className="font-semibold mb-2">What's Included:</h3>
               <ul className="space-y-2 text-sm text-gray-600">
                 <li className="flex items-center">
@@ -463,8 +475,8 @@ function PaymentContent() {
               </ul>
             </div>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-              <p className="text-blue-800 text-sm">
+            <div className="bg-white/30 backdrop-blur-sm border border-white/50 rounded-xl p-4 mb-6">
+              <p className="text-slate-700 text-sm">
                 <strong>Access expires:</strong> In {billing.nextBilling} from
                 today (NO auto-renewal)
               </p>
@@ -473,10 +485,10 @@ function PaymentContent() {
             <button
               onClick={handlePayment}
               disabled={loading}
-              className={`w-full py-4 px-6 rounded-lg font-semibold text-white transition-colors ${
+              className={`w-full py-4 px-6 rounded-xl font-semibold text-white transition-all ${
                 loading
                   ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-blue-600 hover:bg-blue-700'
+                  : 'bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-lg hover:shadow-xl'
               }`}
             >
               {loading ? (
@@ -497,11 +509,11 @@ function PaymentContent() {
 
             {/* Legal & Policy Information */}
             <div className="mt-6 space-y-4">
-              <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                <h4 className="text-sm font-semibold text-gray-800 mb-2 flex items-center">
+              <div className="bg-white/30 backdrop-blur-sm rounded-xl p-4 border border-white/50">
+                <h4 className="text-sm font-semibold text-slate-800 mb-2 flex items-center">
                   <span className="mr-2">📋</span> Terms & Conditions
                 </h4>
-                <p className="text-xs text-gray-600 leading-relaxed mb-2">
+                <p className="text-xs text-slate-600 leading-relaxed mb-2">
                   By purchasing, you agree to our Terms of Service. This is a
                   one-time purchase with NO auto-renewal. You'll need to
                   purchase again when your access expires if you want to
@@ -509,13 +521,13 @@ function PaymentContent() {
                 </p>
                 <Link
                   href="/legal/terms-of-service"
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors inline-flex items-center"
+                  className="text-xs font-semibold text-purple-700 hover:text-purple-800 transition-colors inline-flex items-center"
                 >
                   Read More →
                 </Link>
               </div>
 
-              <div className="bg-green-50 rounded-lg p-4 border border-green-200">
+              <div className="bg-white/30 backdrop-blur-sm rounded-xl p-4 border border-white/50">
                 <h4 className="text-sm font-semibold text-green-800 mb-2 flex items-center">
                   <span className="mr-2">🔄</span> Refund Policy
                 </h4>
@@ -532,24 +544,24 @@ function PaymentContent() {
                 </Link>
               </div>
 
-              <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
-                <h4 className="text-sm font-semibold text-blue-800 mb-2 flex items-center">
+              <div className="bg-white/30 backdrop-blur-sm rounded-xl p-4 border border-white/50">
+                <h4 className="text-sm font-semibold text-slate-800 mb-2 flex items-center">
                   <span className="mr-2">🔒</span> Privacy Policy
                 </h4>
-                <p className="text-xs text-blue-700 leading-relaxed mb-2">
+                <p className="text-xs text-slate-600 leading-relaxed mb-2">
                   Your privacy is our priority. We never share your personal
                   information with third parties. All data is encrypted and
                   stored securely in compliance with GDPR and CCPA.
                 </p>
                 <Link
                   href="/privacy-policy"
-                  className="text-xs font-semibold text-blue-700 hover:text-blue-800 transition-colors inline-flex items-center"
+                  className="text-xs font-semibold text-purple-700 hover:text-purple-800 transition-colors inline-flex items-center"
                 >
                   Read More →
                 </Link>
               </div>
 
-              <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
+              <div className="bg-white/30 backdrop-blur-sm rounded-xl p-4 border border-white/50">
                 <h4 className="text-sm font-semibold text-purple-800 mb-2 flex items-center">
                   <span className="mr-2">✨</span> Satisfaction Guarantee
                 </h4>
@@ -568,9 +580,9 @@ function PaymentContent() {
               </div>
             </div>
 
-            <p className="text-xs text-gray-500 text-center mt-6">
+            <p className="text-xs text-slate-500 text-center mt-6">
               Questions? Contact us at{' '}
-              <span className="font-semibold text-blue-600">
+              <span className="font-semibold text-purple-700">
                 support@onelastai.co
               </span>
             </p>
@@ -583,14 +595,14 @@ function PaymentContent() {
             href={`/subscribe?agent=${encodeURIComponent(
               agentName
             )}&slug=${agentSlug}`}
-            className="text-blue-600 hover:text-blue-700 transition-colors"
+            className="text-purple-700 hover:text-purple-800 transition-colors"
           >
             ← Back to Plan Selection
           </Link>
-          <span className="text-gray-400">|</span>
+          <span className="text-slate-400">|</span>
           <Link
             href="https://onelastai.co/agents"
-            className="text-blue-600 hover:text-blue-700 transition-colors"
+            className="text-purple-700 hover:text-purple-800 transition-colors"
           >
             Back to All Agents →
           </Link>
@@ -606,7 +618,7 @@ export default function PaymentPage() {
       fallback={
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
             <p>Loading payment details...</p>
           </div>
         </div>
