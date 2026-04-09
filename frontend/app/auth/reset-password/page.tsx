@@ -51,15 +51,30 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Hero Banner – compact */}
-      <section className="neu-hero py-6">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/20 mb-2">
-            <KeyRound className="w-5 h-5 text-white" />
+    <div className="min-h-screen flex flex-col" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      {/* Hero Banner - Glass Pillar Glassmorphism */}
+      <section className="relative py-10 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass pillar/ribbon decorations */}
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        {/* Chrome shine sweep */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <div className="max-w-xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-6 md:p-8 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-purple-500/10 border border-purple-300/40 rounded-full text-purple-700 text-xs font-bold uppercase tracking-wider mb-4">
+              <span className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
+              Password Reset
+            </div>
+            <div className="flex justify-center mb-3">
+              <div className="p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg">
+                <KeyRound className="w-6 h-6 text-purple-600" />
+              </div>
+            </div>
+            <h1 className="text-2xl md:text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-1">Reset Password</h1>
+            <p className="text-sm text-slate-600">Enter your email and we&apos;ll send you a reset link</p>
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold mb-1">Reset Password</h1>
-          <p className="text-sm opacity-90">Enter your email and we&apos;ll send you a reset link</p>
         </div>
       </section>
 
