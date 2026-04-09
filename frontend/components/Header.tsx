@@ -79,19 +79,19 @@ export default function Header() {
 
   const MenuLink = ({ item }: { item: typeof navigation[0] }) => {
     const isActive = pathname === item.href || pathname?.startsWith(item.href + '/');
-    const className = `group relative flex items-center gap-3 px-5 py-3.5 rounded-xl transition-all duration-300 active:scale-[0.97] overflow-hidden ${
+    const className = `group relative flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 active:scale-[0.97] overflow-hidden backdrop-blur-lg ${
       isActive
-        ? 'border-2 border-blue-500 text-blue-700 bg-white shadow-[0_2px_12px_rgba(0,0,0,0.1)]'
-        : 'border border-white/60 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 hover:shadow-[0_2px_12px_rgba(0,0,0,0.1)]'
+        ? 'border-2 border-sky-300/70 text-sky-700 bg-white/70 shadow-[0_4px_20px_rgba(56,189,248,0.15),inset_0_2px_4px_rgba(255,255,255,0.9)]'
+        : 'border-2 border-white/70 bg-white/40 text-slate-600 hover:bg-white/70 hover:text-slate-800 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(56,189,248,0.1),inset_0_2px_4px_rgba(255,255,255,0.8)]'
     }`;
 
     const content = (
       <>
-        {isActive && <div className="absolute inset-0 bg-blue-50 rounded-xl" />}
-        <span className="text-sm opacity-40">{item.icon}</span>
+        {isActive && <div className="absolute inset-0 bg-gradient-to-r from-sky-50/60 to-indigo-50/40 rounded-2xl" />}
+        <span className={`text-sm ${isActive ? 'opacity-70' : 'opacity-35'}`}>{item.icon}</span>
         <span className="text-sm font-semibold tracking-wide relative">{item.name}</span>
         {item.external && (
-          <svg className="w-3 h-3 ml-auto opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-3 h-3 ml-auto opacity-25" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
           </svg>
         )}
@@ -114,13 +114,21 @@ export default function Header() {
 
   return (
     <>
-      {/* ━━━ LOGO BUTTON — Fixed top-left ━━━ */}
+      {/* ━━━ Backdrop overlay ━━━ */}
+      <div
+        className={`fixed inset-0 z-[185] bg-black/30 backdrop-blur-sm transition-opacity duration-500 ${
+          menuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setMenuOpen(false)}
+      />
+
+      {/* ━━━ LOGO BUTTON — Fixed top-left, glass style ━━━ */}
       <button
         onClick={() => setMenuOpen(!menuOpen)}
-        className={`fixed top-4 left-4 z-[200] w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group overflow-hidden ${
+        className={`fixed top-4 left-4 z-[200] w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group overflow-hidden backdrop-blur-xl ${
           menuOpen
-            ? 'bg-[#0284c7] border-2 border-white/40 shadow-[0_4px_20px_rgba(0,0,0,0.3)] scale-110'
-            : 'bg-[#1e2a3a] border border-slate-300 shadow-lg hover:border-white/20 hover:scale-105'
+            ? 'bg-white/70 border-2 border-sky-400/60 shadow-[0_4px_24px_rgba(56,189,248,0.3)] scale-110'
+            : 'bg-white/50 border-2 border-white/80 shadow-[0_8px_32px_rgba(0,0,0,0.08),inset_0_2px_4px_rgba(255,255,255,0.8)] hover:bg-white/70 hover:scale-105 hover:shadow-[0_8px_32px_rgba(56,189,248,0.15)]'
         }`}
         aria-label="Toggle menu"
       >
@@ -133,91 +141,94 @@ export default function Header() {
             menuOpen ? 'rotate-180 scale-90' : 'group-hover:scale-110'
           }`}
         />
-        {!menuOpen && (
-          <span className="absolute inset-0 rounded-2xl border border-white/20 animate-[ping_3s_ease-in-out_infinite]" />
-        )}
       </button>
 
-      {/* ━━━ FULL-SCREEN MENU ━━━ */}
+      {/* ━━━ SLIDER MENU — slides from left, glass panel ━━━ */}
       <div
-        className={`fixed inset-0 z-[190] flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.7,0,0.3,1)] will-change-transform bg-gradient-to-r from-blue-600 to-indigo-600 ${
+        className={`fixed top-0 left-0 bottom-0 z-[190] w-full max-w-md flex flex-col transition-transform duration-600 ease-[cubic-bezier(0.4,0,0.2,1)] will-change-transform ${
           menuOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'
         }`}
       >
+        {/* Glass panel background */}
+        <div className="absolute inset-0 bg-white/60 backdrop-blur-[28px] backdrop-saturate-150 border-r-2 border-white/80 shadow-[8px_0_40px_rgba(0,0,0,0.08)]" />
+
+        {/* Decorative gradient orbs inside slider */}
+        <div className="absolute top-20 -left-10 w-48 h-48 rounded-full bg-gradient-to-br from-sky-400/20 to-cyan-300/10 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-32 -right-8 w-40 h-40 rounded-full bg-gradient-to-br from-indigo-400/15 to-purple-300/10 blur-3xl pointer-events-none" />
 
         {/* Close button */}
         <button
           onClick={() => setMenuOpen(false)}
-          className="absolute top-5 right-5 z-[200] w-11 h-11 rounded-xl bg-white text-gray-600 flex items-center justify-center hover:bg-gray-100 hover:text-gray-900 hover:rotate-90 transition-all duration-500 shadow-sm"
+          className="absolute top-5 right-5 z-[200] w-10 h-10 rounded-xl bg-white/50 backdrop-blur-lg border-2 border-white/80 text-slate-500 flex items-center justify-center hover:bg-white/80 hover:text-slate-800 hover:rotate-90 hover:shadow-[0_4px_20px_rgba(56,189,248,0.12)] transition-all duration-500 shadow-[0_2px_12px_rgba(0,0,0,0.06),inset_0_1px_2px_rgba(255,255,255,0.8)]"
           aria-label="Close menu"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
 
         {/* Menu content */}
-        <div className="flex flex-col items-center justify-center flex-1 relative z-10 px-6">
+        <div className="flex flex-col flex-1 relative z-10 px-6 pt-6 pb-4 overflow-y-auto">
 
-          {/* Logo + Title — same style as page hero */}
-          <div className="flex items-center gap-4 mb-2">
-            <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.1)]">
-              <Image src="/images/logos/company-logo.png" alt="Logo" width={40} height={40} className="w-10 h-10 object-contain rounded-lg" />
+          {/* Logo + Title */}
+          <div className="flex items-center gap-3.5 mb-1 mt-1">
+            <div className="w-12 h-12 rounded-2xl bg-white/70 backdrop-blur-lg border-2 border-white/90 flex items-center justify-center shadow-[0_4px_16px_rgba(0,0,0,0.06),inset_0_2px_4px_rgba(255,255,255,0.9)]">
+              <Image src="/images/logos/company-logo.png" alt="Logo" width={32} height={32} className="w-8 h-8 object-contain rounded-lg" />
             </div>
             <div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              <h2 className="text-2xl font-bold text-slate-800 tracking-tight">
                 One Last AI
               </h2>
-              <p className="text-white/70 text-[11px] font-medium tracking-[0.2em] uppercase mt-0.5">Intelligence Platform</p>
+              <p className="text-slate-400 text-[10px] font-semibold tracking-[0.2em] uppercase mt-0.5">Intelligence Platform</p>
             </div>
           </div>
 
           {/* Divider */}
-          <div className="w-full max-w-lg h-px bg-white/30 my-8" />
+          <div className="w-full h-px bg-gradient-to-r from-transparent via-slate-200/80 to-transparent my-6" />
 
-          {/* Nav Grid — charcoal buttons like "Surprise Me" */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full max-w-lg">
+          {/* Nav Grid — glass buttons */}
+          <div className="grid grid-cols-2 gap-2.5 w-full">
             {navigation.map((item) => (
               <MenuLink key={item.name} item={item} />
             ))}
           </div>
 
           {/* Auth Section */}
-          <div className="mt-8 flex flex-col items-center gap-4 w-full max-w-lg">
-            <div className="w-full h-px bg-white/30" />
+          <div className="mt-6 flex flex-col gap-3 w-full">
+            <div className="w-full h-px bg-gradient-to-r from-transparent via-slate-200/80 to-transparent" />
 
             {!state.isLoading && (
               state.isAuthenticated ? (
-                <div className="flex gap-3 w-full">
+                <div className="flex gap-2.5 w-full mt-2">
                   <Link
                     href="/dashboard/overview"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white text-blue-600 text-sm font-semibold hover:bg-gray-50 transition-all duration-300 active:scale-95 shadow-sm"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-semibold hover:from-sky-600 hover:to-indigo-600 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 shadow-[0_4px_16px_rgba(56,189,248,0.3)]"
                   >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z" /><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25z" /><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6z" /><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
                     Dashboard
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white text-gray-600 text-sm font-semibold hover:text-red-500 hover:bg-red-50 transition-all duration-300 active:scale-95 shadow-sm"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white/50 backdrop-blur-lg border-2 border-white/80 text-slate-600 text-sm font-semibold hover:bg-red-50/60 hover:text-red-500 hover:border-red-200/60 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 shadow-[0_2px_12px_rgba(0,0,0,0.04),inset_0_1px_2px_rgba(255,255,255,0.8)]"
                   >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" /></svg>
                     Logout
                   </button>
                 </div>
               ) : (
-                <div className="flex gap-3 w-full max-w-xs">
-                  {/* "Surprise Me" style — dark charcoal */}
+                <div className="flex gap-2.5 w-full mt-2">
                   <Link
                     href="/auth/login"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 hover:text-gray-900 transition-all duration-300 active:scale-95 shadow-sm"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-white/50 backdrop-blur-lg border-2 border-white/80 text-slate-700 text-sm font-semibold hover:bg-white/80 hover:text-slate-900 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 shadow-[0_2px_12px_rgba(0,0,0,0.04),inset_0_1px_2px_rgba(255,255,255,0.8)]"
                   >
                     Sign In
                   </Link>
-                  {/* "How It Works" style — white outlined */}
                   <Link
                     href="/auth/signup"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center px-5 py-3.5 rounded-xl bg-white text-blue-600 text-sm font-semibold hover:bg-gray-50 transition-all duration-300 active:scale-95 shadow-sm"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-semibold hover:from-sky-600 hover:to-indigo-600 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 shadow-[0_4px_16px_rgba(56,189,248,0.3)]"
                   >
                     Get Started
                   </Link>
@@ -226,10 +237,12 @@ export default function Header() {
             )}
           </div>
 
-          {/* Theme toggle */}
+          <div className="flex-1" />
+
+          {/* Theme toggle — glass pill */}
           <button
             onClick={toggleTheme}
-            className="mt-6 flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#1e2a3a] text-slate-900 text-xs font-medium tracking-wide hover:bg-[#243044] hover:text-slate-900 transition-all duration-300"
+            className="self-center mt-4 flex items-center gap-2 px-4 py-2 rounded-full bg-white/40 backdrop-blur-lg border border-white/70 text-slate-500 text-xs font-medium tracking-wide hover:bg-white/60 hover:text-slate-700 transition-all duration-300 shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
           >
             {mounted && (
               <>
@@ -240,32 +253,27 @@ export default function Header() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
                   )}
                 </svg>
-                {isDark ? 'Dark Mode' : 'Light Mode'}
+                {isDark ? 'Dark' : 'Light'}
               </>
             )}
           </button>
         </div>
 
-        {/* Bottom status bar */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 border-t border-slate-300 py-3 flex justify-center relative z-10">
-          <div className="flex items-center gap-6 text-[10px] text-slate-900 font-medium tracking-widest uppercase">
+        {/* Bottom status bar — glass */}
+        <div className="relative z-10 border-t border-white/40 bg-white/30 backdrop-blur-lg py-3 flex justify-center">
+          <div className="flex items-center gap-5 text-[10px] text-slate-400 font-semibold tracking-widest uppercase">
             <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.5)]" />
               Online
             </div>
-            <span className="w-px h-3 bg-slate-300" />
+            <span className="w-px h-3 bg-slate-200/60" />
             <div className="flex items-center gap-1.5">
-              <svg className="w-3 h-3 text-slate-900" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
-              Cloudflare Protected
+              <svg className="w-3 h-3 text-sky-400" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
+              Protected
             </div>
-            <span className="w-px h-3 bg-slate-300" />
+            <span className="w-px h-3 bg-slate-200/60" />
             <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
-              Secure
-            </div>
-            <span className="w-px h-3 bg-slate-300" />
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
+              <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.5)]" />
               v2.0
             </div>
           </div>
