@@ -145,33 +145,41 @@ export default function OverviewPage() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="py-20 neu-hero relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-30" />
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute left-[8%] top-0 w-40 h-full bg-gradient-to-b from-white/30 via-white/10 to-white/25 rounded-full blur-2xl transform -skew-x-12" />
+        <div className="absolute right-[12%] top-0 w-32 h-full bg-gradient-to-b from-white/25 via-white/5 to-white/20 rounded-full blur-2xl transform skew-x-12" />
+        <div className="absolute left-[25%] top-0 w-24 h-full bg-gradient-to-b from-purple-200/20 via-transparent to-purple-200/15 rounded-full blur-2xl" />
+        <div className="absolute right-[30%] top-0 w-36 h-full bg-gradient-to-b from-indigo-200/15 via-transparent to-indigo-200/20 rounded-full blur-2xl transform -skew-x-6" />
+        <div className="absolute left-[50%] top-0 w-28 h-full bg-gradient-to-b from-white/20 via-white/5 to-white/15 rounded-full blur-2xl transform skew-x-6" />
+        {/* Chrome Shine */}
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 rounded-full text-sm font-medium mb-6 backdrop-blur-sm border border-white/20">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/60 backdrop-blur-sm rounded-full text-sm font-medium mb-6 border border-white/40 text-slate-700">
               <Sparkles className="w-4 h-4" />
               Plans &amp; Pricing Overview
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
+            <h1 className="text-4xl md:text-6xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-6">
               Simple, Transparent Pricing
             </h1>
-            <p className="text-xl text-slate-500 max-w-3xl mx-auto mb-8">
+            <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-8">
               From AI agents to full-stack code generation — choose the plan
               that fits your workflow. No hidden fees, no auto-renewal, no
               lock-in.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-6 text-sm">
-              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-full px-4 py-2 border border-white/40 text-slate-700">
                 <Shield className="w-4 h-4" /> Secure Stripe Payments
               </span>
-              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-full px-4 py-2 border border-white/40 text-slate-700">
                 <CreditCard className="w-4 h-4" /> No Auto-Renewal
               </span>
-              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-full px-4 py-2 border border-white/40 text-slate-700">
                 <Zap className="w-4 h-4" /> Instant Access
               </span>
             </div>
@@ -203,7 +211,7 @@ export default function OverviewPage() {
                   className="group"
                 >
                   <Link href={card.href} className="block h-full">
-                    <div className="h-full glass-card hover:border-indigo-200 hover:shadow-xl transition-all duration-300 overflow-hidden">
+                    <div className="h-full bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg hover:border-indigo-200 hover:shadow-xl transition-all duration-300 overflow-hidden">
                       {/* Card Header */}
                       <div
                         className={`bg-gradient-to-br ${card.gradient} p-6 text-white`}
@@ -445,11 +453,11 @@ export default function OverviewPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="glass-card overflow-hidden"
+                className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg overflow-hidden"
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors"
+                  className="w-full flex items-center justify-between p-5 text-left hover:bg-white/60 transition-colors"
                 >
                   <span className="font-semibold text-gray-900 pr-4">
                     {faq.q}
@@ -476,23 +484,29 @@ export default function OverviewPage() {
       {/* CTA */}
       <section className="py-16 px-4">
         <div className="max-w-4xl mx-auto">
-          <div className="neu-cta rounded-2xl p-10 text-center shadow-2xl">
-            <h2 className="text-3xl font-bold mb-4">Ready to get started?</h2>
-            <p className="text-slate-500 text-lg mb-8 max-w-xl mx-auto">
+          <div className="relative overflow-hidden rounded-2xl p-10 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            {/* Glass Pillars */}
+            <div className="absolute left-[10%] top-0 w-32 h-full bg-gradient-to-b from-white/30 via-white/10 to-white/25 rounded-full blur-2xl transform -skew-x-12" />
+            <div className="absolute right-[15%] top-0 w-24 h-full bg-gradient-to-b from-white/25 via-white/5 to-white/20 rounded-full blur-2xl transform skew-x-12" />
+            {/* Chrome Shine */}
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+            <h2 className="relative z-10 text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Ready to get started?</h2>
+            <p className="relative z-10 text-slate-600 text-lg mb-8 max-w-xl mx-auto">
               Choose a product above, or explore our AI agents and tools to find
               the perfect fit for your workflow.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="relative z-10 flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="https://onelastai.co/agents"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-indigo-600 font-semibold rounded-xl hover:bg-gray-100 transition shadow-lg"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-indigo-700 transition shadow-lg"
               >
                 <Bot className="w-5 h-5" />
                 Browse Agents
               </Link>
               <Link
                 href="/support/contact-us"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-200 text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white/60 hover:bg-white/80 text-slate-800 font-semibold rounded-xl transition border border-white/60"
               >
                 Contact Sales
                 <ArrowRight className="w-5 h-5" />

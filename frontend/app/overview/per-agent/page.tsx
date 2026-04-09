@@ -90,22 +90,31 @@ export default function PerAgentPricingPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="py-16 neu-hero">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute left-[8%] top-0 w-40 h-full bg-gradient-to-b from-white/30 via-white/10 to-white/25 rounded-full blur-2xl transform -skew-x-12" />
+        <div className="absolute right-[12%] top-0 w-32 h-full bg-gradient-to-b from-white/25 via-white/5 to-white/20 rounded-full blur-2xl transform skew-x-12" />
+        <div className="absolute left-[25%] top-0 w-24 h-full bg-gradient-to-b from-purple-200/20 via-transparent to-purple-200/15 rounded-full blur-2xl" />
+        <div className="absolute right-[30%] top-0 w-36 h-full bg-gradient-to-b from-indigo-200/15 via-transparent to-indigo-200/20 rounded-full blur-2xl transform -skew-x-6" />
+        <div className="absolute left-[50%] top-0 w-28 h-full bg-gradient-to-b from-white/20 via-white/5 to-white/15 rounded-full blur-2xl transform skew-x-6" />
+        {/* Chrome Shine */}
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 rounded-full text-sm font-medium mb-6 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/60 backdrop-blur-sm rounded-full text-sm font-medium mb-6 border border-white/40 text-slate-700">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               Transparent Pricing
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
+            <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">
               Simple Per-Agent Pricing
             </h1>
-            <p className="text-xl text-slate-500 max-w-2xl mx-auto">
+            <p className="text-xl text-slate-600 max-w-2xl mx-auto">
               All agents use the same transparent pricing. No hidden fees. Choose your billing cycle.
             </p>
           </motion.div>
@@ -222,9 +231,9 @@ export default function PerAgentPricingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="glass-card overflow-hidden"
+            className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg overflow-hidden"
           >
-            <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+            <div className="p-6 border-b border-white/60 bg-gradient-to-r from-slate-50 to-white">
               <h2 className="text-2xl font-bold text-gray-900">Feature Comparison</h2>
               <p className="text-gray-600 mt-1">Every plan includes all features — you only choose your billing cycle</p>
             </div>
@@ -388,7 +397,7 @@ export default function PerAgentPricingPage() {
               ].map((faq, i) => (
                 <div
                   key={i}
-                  className="p-6 glass-card hover:shadow-md transition"
+                  className="p-6 bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg hover:shadow-md transition"
                 >
                   <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -407,16 +416,22 @@ export default function PerAgentPricingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="mt-16 p-10 neu-cta rounded-2xl text-center shadow-2xl"
+            className="mt-16 relative overflow-hidden rounded-2xl p-10 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}
           >
-            <h2 className="text-3xl font-bold mb-4">Ready to get started?</h2>
-            <p className="mb-8 text-slate-500 text-lg max-w-xl mx-auto">
+            {/* Glass Pillars */}
+            <div className="absolute left-[10%] top-0 w-32 h-full bg-gradient-to-b from-white/30 via-white/10 to-white/25 rounded-full blur-2xl transform -skew-x-12" />
+            <div className="absolute right-[15%] top-0 w-24 h-full bg-gradient-to-b from-white/25 via-white/5 to-white/20 rounded-full blur-2xl transform skew-x-12" />
+            {/* Chrome Shine */}
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+            <h2 className="relative z-10 text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Ready to get started?</h2>
+            <p className="relative z-10 mb-8 text-slate-600 text-lg max-w-xl mx-auto">
               Choose your plan and start building amazing AI experiences today. Browse our collection of specialized AI agents.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="relative z-10 flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="https://onelastai.co/agents"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-indigo-600 font-semibold rounded-xl hover:bg-gray-100 transition shadow-lg"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-indigo-700 transition shadow-lg"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -425,7 +440,7 @@ export default function PerAgentPricingPage() {
               </Link>
               <Link
                 href="/support/contact-us"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-200 text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white/60 hover:bg-white/80 text-slate-800 font-semibold rounded-xl transition border border-white/60"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />

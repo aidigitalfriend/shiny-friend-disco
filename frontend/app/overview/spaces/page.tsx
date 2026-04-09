@@ -267,21 +267,29 @@ export default function SpacesPage() {
   return (
     <div className="min-h-screen bg-transparent">
       {/* Hero */}
-      <section className="py-20 neu-hero relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-30" />
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute left-[8%] top-0 w-40 h-full bg-gradient-to-b from-white/30 via-white/10 to-white/25 rounded-full blur-2xl transform -skew-x-12" />
+        <div className="absolute right-[12%] top-0 w-32 h-full bg-gradient-to-b from-white/25 via-white/5 to-white/20 rounded-full blur-2xl transform skew-x-12" />
+        <div className="absolute left-[25%] top-0 w-24 h-full bg-gradient-to-b from-purple-200/20 via-transparent to-purple-200/15 rounded-full blur-2xl" />
+        <div className="absolute right-[30%] top-0 w-36 h-full bg-gradient-to-b from-indigo-200/15 via-transparent to-indigo-200/20 rounded-full blur-2xl transform -skew-x-6" />
+        <div className="absolute left-[50%] top-0 w-28 h-full bg-gradient-to-b from-white/20 via-white/5 to-white/15 rounded-full blur-2xl transform skew-x-6" />
+        {/* Chrome Shine */}
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 rounded-full text-sm font-medium mb-6 backdrop-blur-sm border border-white/20">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/60 backdrop-blur-sm rounded-full text-sm font-medium mb-6 border border-white/40 text-slate-700">
               <Globe className="w-4 h-4" />
               4 AI Apps &mdash; maula.onelastai.co
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
+            <h1 className="text-4xl md:text-6xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-6">
               AI Apps &amp; Spaces
             </h1>
-            <p className="text-xl text-emerald-100 max-w-3xl mx-auto mb-8">
+            <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-8">
               4 powerful AI applications at{' '}
               <a
                 href="https://maula.onelastai.co"
@@ -295,16 +303,16 @@ export default function SpacesPage() {
               has its own credit balance.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-full px-4 py-2 border border-white/40 text-slate-700">
                 <Layers className="w-4 h-4" /> 4 Apps
               </span>
-              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-full px-4 py-2 border border-white/40 text-slate-700">
                 <Wrench className="w-4 h-4" /> 268 AI Tools
               </span>
-              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-full px-4 py-2 border border-white/40 text-slate-700">
                 <CreditCard className="w-4 h-4" /> Credit System
               </span>
-              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-full px-4 py-2 border border-white/40 text-slate-700">
                 <Shield className="w-4 h-4" /> No Subscriptions
               </span>
             </div>
@@ -338,7 +346,7 @@ export default function SpacesPage() {
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className={`relative glass-card border ${app.borderColor} hover:shadow-lg transition-all duration-300 overflow-hidden`}
+                  className={`relative bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg ${app.borderColor} hover:shadow-lg transition-all duration-300 overflow-hidden`}
                 >
                   <div className="p-8">
                     <div className="flex items-center gap-4 mb-4">
@@ -476,7 +484,7 @@ export default function SpacesPage() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
-                className={`relative glass-card ${
+                className={`relative bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg ${
                   pack.popular
                     ? 'border-emerald-500'
                     : ''
@@ -553,7 +561,7 @@ export default function SpacesPage() {
           </div>
 
           <div className="max-w-5xl mx-auto mt-8">
-            <div className="neu-info p-5 text-center">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 text-center border border-white/60 shadow-lg">
               <p className="text-slate-600 font-medium text-sm">
                 Credits are purchased inside each app. Minimum $5, maximum $500
                 per transaction. Each app maintains its own separate balance.
@@ -575,10 +583,10 @@ export default function SpacesPage() {
               complexity and length.
             </p>
           </div>
-          <div className="glass-card overflow-hidden">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-transparent border-b border-white/80">
+                <thead className="bg-transparent border-b border-white/60">
                   <tr>
                     <th className="px-6 py-4 text-left font-semibold text-slate-700">
                       Action
@@ -628,10 +636,10 @@ export default function SpacesPage() {
               See which features each app includes
             </p>
           </div>
-          <div className="glass-card overflow-hidden">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-transparent border-b-2 border-white/80">
+                <thead className="bg-transparent border-b-2 border-white/60">
                   <tr>
                     <th className="px-5 py-4 text-left font-semibold text-slate-700">
                       Feature
@@ -772,7 +780,7 @@ export default function SpacesPage() {
               return (
                 <div
                   key={i}
-                  className="flex items-start gap-4 p-5 glass-card"
+                  className="flex items-start gap-4 p-5 bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg"
                 >
                   <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
                     <ItemIcon className="w-5 h-5 text-emerald-600" />
@@ -810,7 +818,7 @@ export default function SpacesPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="bg-transparent rounded-xl border border-white/80 overflow-hidden"
+                className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg overflow-hidden"
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
@@ -841,20 +849,26 @@ export default function SpacesPage() {
       {/* CTA */}
       <section className="py-16 px-4">
         <div className="max-w-4xl mx-auto">
-          <div className="neu-cta rounded-2xl p-10 text-center shadow-2xl">
-            <h2 className="text-3xl font-bold mb-4">
+          <div className="relative overflow-hidden rounded-2xl p-10 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            {/* Glass Pillars */}
+            <div className="absolute left-[10%] top-0 w-32 h-full bg-gradient-to-b from-white/30 via-white/10 to-white/25 rounded-full blur-2xl transform -skew-x-12" />
+            <div className="absolute right-[15%] top-0 w-24 h-full bg-gradient-to-b from-white/25 via-white/5 to-white/20 rounded-full blur-2xl transform skew-x-12" />
+            {/* Chrome Shine */}
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+            <h2 className="relative z-10 text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">
               Start Using AI Apps Today
             </h2>
-            <p className="text-emerald-100 text-lg mb-8 max-w-xl mx-auto">
+            <p className="relative z-10 text-slate-600 text-lg mb-8 max-w-xl mx-auto">
               4 powerful apps, 268 AI tools, credit-based pricing. No
               subscriptions — pay only for what you use.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="relative z-10 flex flex-col sm:flex-row gap-4 justify-center">
               <a
                 href="https://maula.onelastai.co"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-emerald-600 font-semibold rounded-xl hover:bg-transparent transition shadow-lg"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-indigo-700 transition shadow-lg"
               >
                 <Globe className="w-5 h-5" />
                 Visit maula.onelastai.co
@@ -862,7 +876,7 @@ export default function SpacesPage() {
               </a>
               <Link
                 href="/overview"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-200 text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white/60 hover:bg-white/80 text-slate-800 font-semibold rounded-xl transition border border-white/60"
               >
                 All Plans
                 <ArrowRight className="w-5 h-5" />

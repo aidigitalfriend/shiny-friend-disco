@@ -246,15 +246,24 @@ function PricingContent() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
-            <Paintbrush className="w-8 h-8 text-white" />
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute left-[8%] top-0 w-40 h-full bg-gradient-to-b from-white/30 via-white/10 to-white/25 rounded-full blur-2xl transform -skew-x-12" />
+        <div className="absolute right-[12%] top-0 w-32 h-full bg-gradient-to-b from-white/25 via-white/5 to-white/20 rounded-full blur-2xl transform skew-x-12" />
+        <div className="absolute left-[25%] top-0 w-24 h-full bg-gradient-to-b from-purple-200/20 via-transparent to-purple-200/15 rounded-full blur-2xl" />
+        <div className="absolute right-[30%] top-0 w-36 h-full bg-gradient-to-b from-indigo-200/15 via-transparent to-indigo-200/20 rounded-full blur-2xl transform -skew-x-6" />
+        <div className="absolute left-[50%] top-0 w-28 h-full bg-gradient-to-b from-white/20 via-white/5 to-white/15 rounded-full blur-2xl transform skew-x-6" />
+        {/* Chrome Shine */}
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/40 backdrop-blur-sm border border-white/60 mb-6">
+            <Paintbrush className="w-8 h-8 text-purple-700" />
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">
             GenCraft Pro
           </h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto mb-6">
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-6">
             AI-powered full-stack app builder. Describe any app in natural
             language and get working code with live preview. Advanced AI models,
             40+ languages, deploy to 5 platforms.
@@ -263,7 +272,7 @@ function PricingContent() {
           {/* Agent Pricing Badge */}
           <Link
             href="/overview"
-            className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 rounded-full px-5 py-2.5 transition-all duration-300 group"
+            className="inline-flex items-center gap-2 bg-white/60 hover:bg-white/80 border border-white/60 rounded-full px-5 py-2.5 transition-all duration-300 group text-slate-700"
           >
             <Bot className="w-4 h-4" />
             <span className="text-sm font-medium">
@@ -277,7 +286,7 @@ function PricingContent() {
       <div className="container-custom section-padding">
         {/* Quick Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="glass-card p-6">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <div className="text-2xl font-bold text-blue-600">3</div>
@@ -313,7 +322,7 @@ function PricingContent() {
           {GENCRAFT_PLANS.map((plan) => (
             <div
               key={plan.id}
-              className={`relative group glass-card border transition-all duration-300 hover:shadow-lg ${
+              className={`relative group bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg transition-all duration-300 hover:shadow-xl ${
                 plan.highlight
                   ? 'border-blue-300 shadow-md ring-2 ring-blue-100'
                   : 'border-white/80 hover:border-blue-200'
@@ -459,7 +468,7 @@ function PricingContent() {
 
         {/* All Plans Include Banner */}
         <div className="max-w-5xl mx-auto mb-16">
-          <div className="neu-info p-6 text-center">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 text-center border border-white/60 shadow-lg">
             <p className="text-blue-700 font-semibold text-lg mb-1">
               All plans include identical features
             </p>
@@ -487,7 +496,7 @@ function PricingContent() {
               return (
                 <div
                   key={i}
-                  className="glass-card p-6 hover:shadow-md transition-shadow"
+                  className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg hover:shadow-md transition-shadow"
                 >
                   <div className="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center mb-4">
                     <Icon className="w-5 h-5 text-blue-600" />
@@ -506,8 +515,8 @@ function PricingContent() {
 
         {/* Feature Comparison Table */}
         <div className="max-w-5xl mx-auto mb-16">
-          <div className="glass-card overflow-hidden">
-            <div className="p-6 border-b border-white/80 bg-gradient-to-r from-slate-50 to-white">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg overflow-hidden">
+            <div className="p-6 border-b border-white/60 bg-gradient-to-r from-slate-50 to-white">
               <h2 className="text-2xl font-bold text-slate-700">
                 Plan Comparison
               </h2>
@@ -606,7 +615,7 @@ function PricingContent() {
 
         {/* Trust Badges */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="glass-card p-6">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg">
             <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-slate-400">
               <span className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
@@ -679,25 +688,31 @@ function PricingContent() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="neu-hero rounded-2xl p-8 md:p-12 text-center">
-            <h2 className="text-3xl font-bold mb-4">
+          <div className="relative overflow-hidden rounded-2xl p-8 md:p-12 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            {/* Glass Pillars */}
+            <div className="absolute left-[10%] top-0 w-32 h-full bg-gradient-to-b from-white/30 via-white/10 to-white/25 rounded-full blur-2xl transform -skew-x-12" />
+            <div className="absolute right-[15%] top-0 w-24 h-full bg-gradient-to-b from-white/25 via-white/5 to-white/20 rounded-full blur-2xl transform skew-x-12" />
+            {/* Chrome Shine */}
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+            <h2 className="relative z-10 text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">
               Want AI Agent Subscriptions?
             </h2>
-            <p className="text-lg opacity-90 mb-8">
+            <p className="relative z-10 text-lg text-slate-600 mb-8">
               Explore pricing for all 18 AI agents with unique personalities,
               voice capabilities, and specialized skills.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="relative z-10 flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/overview"
-                className="btn-primary bg-white text-blue-600 hover:bg-transparent inline-flex items-center gap-2"
+                className="inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-indigo-700 transition shadow-lg"
               >
                 View Agent Pricing
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="https://onelastai.co/agents"
-                className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-blue-600 inline-flex items-center gap-2"
+                className="inline-flex items-center gap-2 px-8 py-3.5 bg-white/60 hover:bg-white/80 text-slate-800 font-semibold rounded-xl transition border border-white/60"
               >
                 Explore AI Agents
                 <ArrowRight className="w-4 h-4" />
@@ -713,10 +728,10 @@ function PricingContent() {
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="glass-card overflow-hidden">
+    <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between p-5 text-left hover:bg-transparent transition-colors"
+        className="w-full flex items-center justify-between p-5 text-left hover:bg-white/60 transition-colors"
       >
         <span className="font-semibold text-slate-700 pr-4">{q}</span>
         <ChevronDown
