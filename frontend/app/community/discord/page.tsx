@@ -5,27 +5,30 @@ import { MessageCircle, Users, Zap, Award, TrendingUp, Share2, Heart, Flame, Sta
 
 export default function DiscordPage() {
   return (
-    <div className="min-h-screen">
-      {/* Header */}
-      <section className="py-20 md:py-28 neu-hero relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="discord-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                <circle cx="20" cy="20" r="1.5" fill="currentColor"/>
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#discord-pattern)" />
-          </svg>
-        </div>
+    <div className="min-h-full" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      {/* Header - Glass Pillar Glassmorphism */}
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass pillar/ribbon decorations */}
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute top-[10%] left-[45%] w-[120px] h-[400px] rotate-[15deg] rounded-[80px] bg-gradient-to-b from-white/40 via-purple-200/20 to-white/30 backdrop-blur-sm border border-white/25" />
+        {/* Chrome shine sweep */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 neu-hero-icon mb-6">
-            <MessageCircle className="w-8 h-8" />
+          <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-purple-500/10 border border-purple-300/40 rounded-full text-purple-700 text-xs font-bold uppercase tracking-wider mb-5">
+              <span className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
+              Discord Community
+            </div>
+            <div className="inline-flex items-center justify-center p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg mb-4">
+              <MessageCircle className="w-8 h-8 text-purple-600" />
+            </div>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent leading-tight">Join Our Discord</h1>
+            <p className="text-base md:text-lg text-slate-600 mb-2">Connect with the One Last AI community</p>
+            <p className="text-sm text-slate-500">10,000+ members sharing knowledge and building together</p>
           </div>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">Join Our Discord</h1>
-          <p className="text-xl text-white/90 mb-2">Connect with the One Last AI community</p>
-          <p className="text-lg text-white/75">10,000+ members sharing knowledge and building together</p>
         </div>
       </section>
 
@@ -34,7 +37,7 @@ export default function DiscordPage() {
         <div className="container-custom max-w-4xl">
           <div className="glass-card p-10 md:p-12 text-center mb-12">
             <div className="text-7xl mb-6 animate-bounce">💜</div>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">Our Active Discord Community</h2>
+            <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Our Active Discord Community</h2>
             <p className="text-lg text-slate-500 mb-8 max-w-2xl mx-auto">
               Join thousands of AI enthusiasts, developers, and innovators sharing tips, asking questions, and connecting with fellow One Last AI users worldwide.
             </p>
@@ -77,10 +80,10 @@ export default function DiscordPage() {
       <section className="py-16 md:py-20">
         <div className="container-custom max-w-4xl">
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl mb-3">
-              <Star className="w-6 h-6 text-white" />
+            <div className="inline-flex items-center justify-center p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg mb-3">
+              <Star className="w-6 h-6 text-purple-600" />
             </div>
-            <h2 className="text-3xl font-bold text-slate-800">Why Join Our Discord?</h2>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Why Join Our Discord?</h2>
           </div>
 
           <div className="space-y-4">
@@ -138,10 +141,10 @@ export default function DiscordPage() {
       </section>
 
       {/* Community Stats */}
-      <section className="py-16 md:py-20 bg-white/50">
+      <section className="py-16 md:py-20">
         <div className="container-custom max-w-4xl">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-800">Community Stats</h2>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Community Stats</h2>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -172,7 +175,7 @@ export default function DiscordPage() {
       <section className="py-16 md:py-20">
         <div className="container-custom max-w-4xl">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-800">Community Guidelines</h2>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Community Guidelines</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
@@ -228,10 +231,10 @@ export default function DiscordPage() {
       </section>
 
       {/* Discord Channels Preview */}
-      <section className="py-16 md:py-20 bg-white/50">
+      <section className="py-16 md:py-20">
         <div className="container-custom max-w-4xl">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-800">Popular Channels</h2>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Popular Channels</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
@@ -268,40 +271,38 @@ export default function DiscordPage() {
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="py-20 md:py-28 neu-hero relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="cta-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                <circle cx="20" cy="20" r="1.5" fill="currentColor"/>
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#cta-pattern)" />
-          </svg>
-        </div>
+      {/* Final CTA - Glass Pillar */}
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-t-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass pillar/ribbon decorations */}
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        {/* Chrome shine sweep */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom max-w-3xl text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 neu-hero-icon mb-6">
-            <MessageCircle className="w-8 h-8" />
+          <div className="max-w-2xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center justify-center p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg mb-4">
+              <MessageCircle className="w-8 h-8 text-purple-600" />
+            </div>
+            <h2 className="text-2xl md:text-3xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Ready to Join the Community?</h2>
+            <p className="text-slate-600 mb-8 text-base max-w-xl mx-auto">
+              Don&apos;t miss out! Join our Discord server now and connect with thousands of AI enthusiasts and developers.
+            </p>
+            <a
+              href="https://discord.gg/EXH6w9CH"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-10 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold rounded-xl transition-all transform hover:scale-105 shadow-lg hover:shadow-[0_0_25px_rgba(139,92,246,0.35)]"
+            >
+              <MessageCircle className="w-5 h-5" />
+              Join Discord Server
+              <span className="text-lg">→</span>
+            </a>
+            <p className="text-slate-400 mt-6 text-sm">
+              By joining, you agree to follow our community guidelines and Discord&apos;s terms of service.
+            </p>
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Join the Community?</h2>
-          <p className="text-white/90 mb-8 text-lg max-w-xl mx-auto">
-            Don't miss out! Join our Discord server now and connect with thousands of AI enthusiasts and developers.
-          </p>
-          <a
-            href="https://discord.gg/EXH6w9CH"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-10 py-4 bg-white text-indigo-600 font-bold rounded-xl transition-all transform hover:scale-105 shadow-xl hover:shadow-2xl"
-          >
-            <MessageCircle className="w-5 h-5" />
-            Join Discord Server
-            <span className="text-lg">→</span>
-          </a>
-          <p className="text-white/60 mt-6 text-sm">
-            By joining, you agree to follow our community guidelines and Discord's terms of service.
-          </p>
         </div>
       </section>
     </div>

@@ -329,31 +329,34 @@ export default function CommunityPage() {
   ];
 
   return (
-    <div className="min-h-screen">
-      {/* Header Section */}
-      <section className="py-20 md:py-28 neu-hero relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="community-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                <circle cx="20" cy="20" r="1.5" fill="currentColor"/>
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#community-pattern)" />
-          </svg>
-        </div>
+    <div className="min-h-full" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      {/* Hero Section - Glass Pillar Glassmorphism */}
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass pillar/ribbon decorations */}
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute top-[10%] left-[45%] w-[120px] h-[400px] rotate-[15deg] rounded-[80px] bg-gradient-to-b from-white/40 via-purple-200/20 to-white/30 backdrop-blur-sm border border-white/25" />
+        {/* Chrome shine sweep */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 neu-hero-icon mb-6">
-            <Users className="w-8 h-8" />
+          <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-purple-500/10 border border-purple-300/40 rounded-full text-purple-700 text-xs font-bold uppercase tracking-wider mb-5">
+              <span className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
+              Community Hub
+            </div>
+            <div className="inline-flex items-center justify-center p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg mb-4">
+              <Users className="w-8 h-8 text-purple-600" />
+            </div>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent leading-tight">
+              One Last AI Community
+            </h1>
+            <p className="text-base md:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+              Join real-time discussions with thousands of developers, AI
+              enthusiasts, and innovators
+            </p>
           </div>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">
-            One Last AI Community
-          </h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto">
-            Join real-time discussions with thousands of developers, AI
-            enthusiasts, and innovators
-          </p>
         </div>
       </section>
 
@@ -367,7 +370,7 @@ export default function CommunityPage() {
                 className="text-center p-6 glass-card hover:border-blue-300 hover:shadow-xl transition-all"
               >
                 <div className="text-4xl mb-3">{stat.icon}</div>
-                <div className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-1">
+                <div className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-1">
                   {stat.number}
                 </div>
                 <div className="text-slate-500 text-sm">{stat.label}</div>
@@ -385,9 +388,9 @@ export default function CommunityPage() {
             <div className="lg:col-span-1 space-y-8">
               {/* Category Navigation */}
               <div className="glass-card p-6">
-                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <div className="w-8 h-8 neu-icon">
-                    <Filter size={16} className="text-white" />
+                <h3 className="text-lg font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4 flex items-center gap-2">
+                  <div className="w-8 h-8 bg-white/40 border border-white/60 rounded-xl shadow-lg flex items-center justify-center">
+                    <Filter size={16} className="text-purple-600" />
                   </div>
                   Categories
                 </h3>
@@ -411,9 +414,9 @@ export default function CommunityPage() {
 
               {/* Top Members */}
               <div className="glass-card p-6">
-                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <div className="w-8 h-8 neu-icon">
-                    <Users size={16} className="text-white" />
+                <h3 className="text-lg font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4 flex items-center gap-2">
+                  <div className="w-8 h-8 bg-white/40 border border-white/60 rounded-xl shadow-lg flex items-center justify-center">
+                    <Users size={16} className="text-purple-600" />
                   </div>
                   Top Members
                 </h3>
@@ -593,7 +596,7 @@ export default function CommunityPage() {
                   />
                   <button
                     type="submit"
-                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl font-medium transition-all flex items-center gap-2 whitespace-nowrap text-white shadow-lg shadow-blue-500/25"
+                    className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-xl font-medium transition-all flex items-center gap-2 whitespace-nowrap text-white shadow-lg hover:shadow-[0_0_25px_rgba(139,92,246,0.35)]"
                   >
                     <Send size={18} /> Post
                   </button>
@@ -605,10 +608,10 @@ export default function CommunityPage() {
       </section>
 
       {/* Community Guidelines Section */}
-      <section className="py-16 md:py-20 bg-white/50">
+      <section className="py-16 md:py-20">
         <div className="container-custom">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-800">
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">
               Community Guidelines
             </h2>
           </div>
@@ -654,18 +657,18 @@ export default function CommunityPage() {
       <section className="py-16 md:py-20">
         <div className="container-custom">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-800">
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">
               Community Activity
             </h2>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             <div className="text-center p-8 glass-card">
-              <div className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+              <div className="text-5xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-2">
                 {metrics?.postsThisWeek ?? '—'}
               </div>
               <p className="text-slate-500">Posts This Week</p>
               <div className="mt-4 h-2 bg-white/40 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 w-3/4 rounded-full"></div>
+                <div className="h-full bg-gradient-to-r from-purple-600 to-indigo-600 w-3/4 rounded-full"></div>
               </div>
             </div>
             <div className="text-center p-8 glass-card">

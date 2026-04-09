@@ -99,27 +99,30 @@ export default function ContributingPage() {
   ]
 
   return (
-    <div className="min-h-screen">
-      {/* Header Section */}
-      <section className="py-20 md:py-28 neu-hero relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="contrib-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                <circle cx="20" cy="20" r="1.5" fill="currentColor"/>
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#contrib-pattern)" />
-          </svg>
-        </div>
+    <div className="min-h-full" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      {/* Header Section - Glass Pillar Glassmorphism */}
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass pillar/ribbon decorations */}
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute top-[10%] left-[45%] w-[120px] h-[400px] rotate-[15deg] rounded-[80px] bg-gradient-to-b from-white/40 via-purple-200/20 to-white/30 backdrop-blur-sm border border-white/25" />
+        {/* Chrome shine sweep */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 neu-hero-icon mb-6">
-            <Heart className="w-8 h-8" />
+          <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-purple-500/10 border border-purple-300/40 rounded-full text-purple-700 text-xs font-bold uppercase tracking-wider mb-5">
+              <span className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
+              Get Involved
+            </div>
+            <div className="inline-flex items-center justify-center p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg mb-4">
+              <Heart className="w-8 h-8 text-purple-600" />
+            </div>
+            <h1 className="text-3xl md:text-4xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent leading-tight">Contributing to One Last AI</h1>
+            <p className="text-base md:text-lg text-slate-600 max-w-2xl mx-auto mb-2 leading-relaxed">Help us build a thriving community of AI enthusiasts and innovators</p>
+            <p className="text-sm text-slate-500">Every contribution matters. Help shape the future of One Last AI.</p>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Contributing to One Last AI</h1>
-          <p className="text-xl text-white/90 mb-4">Help us build a thriving community of AI enthusiasts and innovators</p>
-          <p className="text-lg text-white/75">Every contribution matters. Help shape the future of One Last AI.</p>
         </div>
       </section>
 
@@ -151,10 +154,10 @@ export default function ContributingPage() {
       <section className="py-16 md:py-20">
         <div className="container-custom max-w-5xl">
           <div className="mb-10">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl mb-3">
-              <Star className="w-6 h-6 text-white" />
+            <div className="inline-flex items-center justify-center p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg mb-3">
+              <Star className="w-6 h-6 text-purple-600" />
             </div>
-            <h2 className="text-3xl font-bold text-slate-800 mb-2">Ways to Contribute</h2>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-2">Ways to Contribute</h2>
             <p className="text-slate-500">Choose how you'd like to contribute to One Last AI</p>
           </div>
 
@@ -162,7 +165,7 @@ export default function ContributingPage() {
             {contributionTypes.map((contribution) => (
               <div
                 key={contribution.id}
-                className="glass-card p-6 hover:border-blue-300 hover:shadow-xl transition-all group"
+                className="glass-card p-6 hover:border-purple-300 hover:shadow-[0_12px_50px_rgba(139,92,246,0.15)] transition-all group"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div>
@@ -211,7 +214,7 @@ export default function ContributingPage() {
       <section className="py-16 md:py-20">
         <div className="container-custom max-w-4xl">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-800">Community Contribution Guidelines</h2>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Community Contribution Guidelines</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -289,14 +292,14 @@ export default function ContributingPage() {
       </section>
 
       {/* Contributor Recognition */}
-      <section className="py-16 md:py-20 bg-white/50">
+      <section className="py-16 md:py-20">
         <div className="container-custom max-w-4xl">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-800">Contributor Recognition</h2>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Contributor Recognition</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="glass-card p-8 text-center hover:shadow-xl hover:border-amber-300 transition-all">
+            <div className="glass-card p-8 text-center hover:shadow-[0_12px_50px_rgba(139,92,246,0.15)] hover:border-amber-300 transition-all">
               <div className="text-5xl mb-3">🌟</div>
               <h3 className="text-xl font-bold text-slate-800 mb-2">Featured Contributor</h3>
               <p className="text-slate-500 text-sm mb-4">
@@ -305,7 +308,7 @@ export default function ContributingPage() {
               <div className="text-xs text-slate-400 bg-amber-50 rounded-full px-3 py-1 inline-block">Awarded after 10+ impactful contributions</div>
             </div>
 
-            <div className="glass-card p-8 text-center hover:shadow-xl hover:border-purple-300 transition-all">
+            <div className="glass-card p-8 text-center hover:shadow-[0_12px_50px_rgba(139,92,246,0.15)] hover:border-purple-300 transition-all">
               <div className="text-5xl mb-3">🎖️</div>
               <h3 className="text-xl font-bold text-slate-800 mb-2">Community Badge</h3>
               <p className="text-slate-500 text-sm mb-4">
@@ -330,7 +333,7 @@ export default function ContributingPage() {
       <section className="py-16 md:py-20">
         <div className="container-custom max-w-4xl">
           <div className="mb-10">
-            <h2 className="text-3xl font-bold text-slate-800">Where to Contribute</h2>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Where to Contribute</h2>
           </div>
 
           <div className="space-y-4">
@@ -401,35 +404,33 @@ export default function ContributingPage() {
         </div>
       </section>
 
-      {/* Getting Started */}
-      <section className="py-20 md:py-28 neu-hero relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="start-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                <circle cx="20" cy="20" r="1.5" fill="currentColor"/>
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#start-pattern)" />
-          </svg>
-        </div>
+      {/* Getting Started - Glass Pillar CTA */}
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-t-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass pillar/ribbon decorations */}
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        {/* Chrome shine sweep */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom max-w-4xl text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 neu-hero-icon mb-6">
-            <Users className="w-8 h-8" />
+          <div className="max-w-2xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center justify-center p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg mb-4">
+              <Users className="w-8 h-8 text-purple-600" />
+            </div>
+            <h2 className="text-2xl md:text-3xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Ready to Get Started?</h2>
+            <p className="text-slate-600 mb-8 text-base max-w-xl mx-auto">
+              Join our community and start making an impact today. Your contributions help everyone in the One Last AI ecosystem.
+            </p>
+            <Link
+              href="/community"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold rounded-xl transition-all transform hover:scale-105 shadow-lg hover:shadow-[0_0_25px_rgba(139,92,246,0.35)]"
+            >
+              <Users className="w-5 h-5" />
+              Visit Community Page
+              <ArrowRight className="w-5 h-5" />
+            </Link>
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Get Started?</h2>
-          <p className="text-white/90 mb-8 text-lg max-w-xl mx-auto">
-            Join our community and start making an impact today. Your contributions help everyone in the One Last AI ecosystem.
-          </p>
-          <Link
-            href="/community"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white text-indigo-600 font-bold rounded-xl transition-all transform hover:scale-105 shadow-xl hover:shadow-2xl"
-          >
-            <Users className="w-5 h-5" />
-            Visit Community Page
-            <ArrowRight className="w-5 h-5" />
-          </Link>
         </div>
       </section>
 
@@ -437,7 +438,7 @@ export default function ContributingPage() {
       <section className="py-16 md:py-20">
         <div className="container-custom max-w-3xl">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-800">Frequently Asked Questions</h2>
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Frequently Asked Questions</h2>
           </div>
 
           <div className="space-y-4">
