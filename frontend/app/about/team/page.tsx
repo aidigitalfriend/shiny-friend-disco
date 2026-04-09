@@ -22,23 +22,33 @@ export default function TeamPage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Meet Our Team
-          </h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto mb-8">
-            The people behind One Last AI — united by a shared mission to build human-centric AI.
-            {' '}{leadership.length + team.length} team members across 3 countries.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/resources/careers" className="bg-white text-blue-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
-              Join Our Team
-            </Link>
-            <Link href="/about" className="border-2 border-white text-white hover:bg-slate-200 font-semibold py-3 px-6 rounded-lg transition-colors">
-              About Us
-            </Link>
+      {/* Hero Section - Dark Glassmorphism */}
+      <section className="relative py-24 md:py-32 overflow-hidden bg-[#0a0a1a] rounded-b-[2rem]">
+        <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-violet-600/20 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-purple-600/15 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '1s' }} />
+        <div className="absolute top-[30%] right-[20%] w-[300px] h-[300px] bg-fuchsia-500/10 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '2s' }} />
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+        <div className="container-custom relative z-10 text-center">
+          <div className="max-w-3xl mx-auto bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] rounded-3xl p-10 md:p-14 shadow-[0_8px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/[0.08] border border-white/[0.15] rounded-full text-violet-300 text-xs font-bold uppercase tracking-wider mb-6">
+              <span className="w-2 h-2 bg-violet-400 rounded-full animate-pulse" />
+              Our People
+            </div>
+            <h1 className="text-4xl md:text-6xl font-black mb-5 bg-gradient-to-r from-white via-violet-100 to-purple-200 bg-clip-text text-transparent leading-tight">
+              Meet Our Team
+            </h1>
+            <p className="text-lg md:text-xl text-white/60 max-w-2xl mx-auto mb-10 leading-relaxed">
+              The people behind One Last AI — united by a shared mission to build human-centric AI.
+              {' '}{leadership.length + team.length} team members across 3 countries.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link href="/resources/careers" className="px-8 py-3.5 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_30px_rgba(139,92,246,0.4)] transition-all duration-300 hover:scale-105">
+                Join Our Team
+              </Link>
+              <Link href="/about" className="px-8 py-3.5 bg-white/[0.08] border border-white/[0.2] text-white font-bold rounded-xl hover:bg-white/[0.15] hover:border-white/[0.3] transition-all duration-300 backdrop-blur-sm">
+                About Us
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -118,19 +128,24 @@ export default function TeamPage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-16 neu-hero">
-        <div className="container-custom max-w-3xl text-center text-white">
-          <h2 className="text-3xl font-bold mb-4">We&apos;re Growing</h2>
-          <p className="text-lg text-white/90 mb-8">
-            We&apos;re actively hiring talented people to join our mission. Check out our open positions.
-          </p>
-          <Link
-            href="/resources/careers"
-            className="inline-flex items-center px-8 py-3 bg-white text-blue-600 font-bold rounded-xl hover:shadow-lg transition-all transform hover:scale-105"
-          >
-            View Open Positions
-          </Link>
+      {/* CTA - Dark Glassmorphism */}
+      <section className="relative py-20 overflow-hidden bg-[#0a0a1a] rounded-[2rem] mx-4 mb-8">
+        <div className="absolute top-[-30%] left-[10%] w-[400px] h-[400px] bg-violet-600/20 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-30%] right-[10%] w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[120px]" />
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+        <div className="container-custom max-w-3xl text-center relative z-10">
+          <div className="bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] rounded-3xl p-10 md:p-14 shadow-[0_8px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
+            <h2 className="text-3xl md:text-4xl font-black mb-4 bg-gradient-to-r from-white via-violet-100 to-purple-200 bg-clip-text text-transparent">We&apos;re Growing</h2>
+            <p className="text-lg text-white/60 mb-8 max-w-xl mx-auto">
+              We&apos;re actively hiring talented people to join our mission. Check out our open positions.
+            </p>
+            <Link
+              href="/resources/careers"
+              className="inline-flex items-center px-8 py-3.5 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_30px_rgba(139,92,246,0.4)] transition-all duration-300 hover:scale-105"
+            >
+              View Open Positions
+            </Link>
+          </div>
         </div>
       </section>
     </div>

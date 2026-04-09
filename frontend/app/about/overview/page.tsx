@@ -5,20 +5,32 @@ import Link from 'next/link'
 export default function AboutOverviewPage() {
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">About One Last AI</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto mb-8">
-            Transforming businesses with emotionally intelligent, human-centric AI agents
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/about/team" className="bg-white text-blue-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
-              Meet the Team
-            </Link>
-            <Link href="/about/partnerships" className="border-2 border-white text-white hover:bg-slate-200 font-semibold py-3 px-6 rounded-lg transition-colors">
-              Our Partners
-            </Link>
+      {/* Hero Section - Dark Glassmorphism */}
+      <section className="relative py-24 md:py-32 overflow-hidden bg-[#0a0a1a] rounded-b-[2rem]">
+        <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-indigo-600/20 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-blue-600/15 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '1s' }} />
+        <div className="absolute top-[40%] right-[15%] w-[300px] h-[300px] bg-violet-500/10 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '2s' }} />
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+        <div className="container-custom relative z-10 text-center">
+          <div className="max-w-3xl mx-auto bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] rounded-3xl p-10 md:p-14 shadow-[0_8px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/[0.08] border border-white/[0.15] rounded-full text-indigo-300 text-xs font-bold uppercase tracking-wider mb-6">
+              <span className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse" />
+              Our Story
+            </div>
+            <h1 className="text-4xl md:text-6xl font-black mb-5 bg-gradient-to-r from-white via-indigo-100 to-blue-200 bg-clip-text text-transparent leading-tight">
+              About One Last AI
+            </h1>
+            <p className="text-lg md:text-xl text-white/60 max-w-2xl mx-auto mb-10 leading-relaxed">
+              Transforming businesses with emotionally intelligent, human-centric AI agents
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link href="/about/team" className="px-8 py-3.5 bg-gradient-to-r from-indigo-500 to-blue-500 text-white font-bold rounded-xl hover:shadow-[0_0_30px_rgba(99,102,241,0.4)] transition-all duration-300 hover:scale-105">
+                Meet the Team
+              </Link>
+              <Link href="/about/partnerships" className="px-8 py-3.5 bg-white/[0.08] border border-white/[0.2] text-white font-bold rounded-xl hover:bg-white/[0.15] hover:border-white/[0.3] transition-all duration-300 backdrop-blur-sm">
+                Our Partners
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -300,28 +312,30 @@ export default function AboutOverviewPage() {
         </div>
       </section>
 
-      {/* Core Values */}
-      <section className="py-16 neu-hero">
+      {/* Core Values - Dark Glassmorphism */}
+      <section className="relative py-20 overflow-hidden bg-[#0a0a1a] rounded-[2rem] mx-4 mb-8">
+        <div className="absolute top-[-30%] left-[10%] w-[400px] h-[400px] bg-rose-600/15 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-30%] right-[10%] w-[400px] h-[400px] bg-indigo-500/15 rounded-full blur-[120px]" />
+        <div className="absolute top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-amber-500/10 rounded-full blur-[100px]" />
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
         <div className="container-custom relative z-10">
-          <div className="text-center mb-12 text-white">
-            <h2 className="text-3xl md:text-4xl font-bold">Our Core Values</h2>
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-white via-rose-100 to-amber-200 bg-clip-text text-transparent">Our Core Values</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            <div className="text-center bg-white/15 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
-              <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">❤️</div>
-              <h3 className="text-xl font-bold text-white mb-3">Innovation</h3>
-              <p className="text-white/90">Continuously pushing the boundaries of what&apos;s possible with AI technology.</p>
-            </div>
-            <div className="text-center bg-white/15 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
-              <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">🛡️</div>
-              <h3 className="text-xl font-bold text-white mb-3">Trust</h3>
-              <p className="text-white/90">Building secure, reliable, and transparent AI solutions you can depend on.</p>
-            </div>
-            <div className="text-center bg-white/15 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
-              <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">⚡</div>
-              <h3 className="text-xl font-bold text-white mb-3">Excellence</h3>
-              <p className="text-white/90">Delivering exceptional experiences that exceed expectations every time.</p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            {[
+              { icon: "❤️", title: "Innovation", desc: "Continuously pushing the boundaries of what's possible with AI technology.", color: "from-rose-500 to-pink-500" },
+              { icon: "🛡️", title: "Trust", desc: "Building secure, reliable, and transparent AI solutions you can depend on.", color: "from-indigo-500 to-blue-500" },
+              { icon: "⚡", title: "Excellence", desc: "Delivering exceptional experiences that exceed expectations every time.", color: "from-amber-500 to-orange-500" }
+            ].map((v, i) => (
+              <div key={i} className="group bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] rounded-2xl p-8 text-center hover:bg-white/[0.1] hover:border-white/[0.2] hover:-translate-y-2 transition-all duration-500 shadow-[0_4px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                <div className={`w-16 h-16 mx-auto mb-5 bg-gradient-to-br ${v.color} rounded-2xl flex items-center justify-center text-3xl shadow-[0_4px_20px_rgba(0,0,0,0.3)] group-hover:shadow-[0_4px_30px_rgba(99,102,241,0.3)] transition-shadow duration-500`}>
+                  {v.icon}
+                </div>
+                <h3 className="text-xl font-bold text-white mb-3">{v.title}</h3>
+                <p className="text-white/60 leading-relaxed">{v.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
