@@ -22,30 +22,31 @@ export default function TeamPage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section - Dark Glassmorphism */}
-      <section className="relative py-24 md:py-32 overflow-hidden bg-[#0a0a1a] rounded-b-[2rem]">
-        <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-violet-600/20 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-purple-600/15 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '1s' }} />
-        <div className="absolute top-[30%] right-[20%] w-[300px] h-[300px] bg-fuchsia-500/10 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '2s' }} />
-        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+      {/* Hero Section - Silver/Purple Glassmorphism */}
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute top-[-30%] left-[-5%] w-[400px] h-[400px] bg-violet-500/25 rounded-full blur-[100px]" />
+        <div className="absolute bottom-[-30%] right-[-5%] w-[450px] h-[450px] bg-purple-400/20 rounded-full blur-[100px]" />
+        <div className="absolute top-[20%] right-[15%] w-[250px] h-[250px] bg-fuchsia-400/20 rounded-full blur-[80px]" />
+        <div className="absolute bottom-[10%] left-[20%] w-[200px] h-[200px] bg-indigo-400/15 rounded-full blur-[80px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom relative z-10 text-center">
-          <div className="max-w-3xl mx-auto bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] rounded-3xl p-10 md:p-14 shadow-[0_8px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/[0.08] border border-white/[0.15] rounded-full text-violet-300 text-xs font-bold uppercase tracking-wider mb-6">
-              <span className="w-2 h-2 bg-violet-400 rounded-full animate-pulse" />
+          <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-violet-500/10 border border-violet-300/40 rounded-full text-violet-700 text-xs font-bold uppercase tracking-wider mb-5">
+              <span className="w-2 h-2 bg-violet-500 rounded-full animate-pulse" />
               Our People
             </div>
-            <h1 className="text-4xl md:text-6xl font-black mb-5 bg-gradient-to-r from-white via-violet-100 to-purple-200 bg-clip-text text-transparent leading-tight">
+            <h1 className="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-r from-slate-800 via-violet-800 to-purple-700 bg-clip-text text-transparent leading-tight">
               Meet Our Team
             </h1>
-            <p className="text-lg md:text-xl text-white/60 max-w-2xl mx-auto mb-10 leading-relaxed">
+            <p className="text-base md:text-lg text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed">
               The people behind One Last AI — united by a shared mission to build human-centric AI.
               {' '}{leadership.length + team.length} team members across 3 countries.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/resources/careers" className="px-8 py-3.5 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_30px_rgba(139,92,246,0.4)] transition-all duration-300 hover:scale-105">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link href="/resources/careers" className="px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105">
                 Join Our Team
               </Link>
-              <Link href="/about" className="px-8 py-3.5 bg-white/[0.08] border border-white/[0.2] text-white font-bold rounded-xl hover:bg-white/[0.15] hover:border-white/[0.3] transition-all duration-300 backdrop-blur-sm">
+              <Link href="/about" className="px-7 py-3 bg-white/50 border border-white/60 text-slate-700 font-bold rounded-xl hover:bg-white/70 transition-all duration-300 backdrop-blur-sm">
                 About Us
               </Link>
             </div>
@@ -128,20 +129,20 @@ export default function TeamPage() {
         </div>
       </section>
 
-      {/* CTA - Dark Glassmorphism */}
-      <section className="relative py-20 overflow-hidden bg-[#0a0a1a] rounded-[2rem] mx-4 mb-8">
-        <div className="absolute top-[-30%] left-[10%] w-[400px] h-[400px] bg-violet-600/20 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-30%] right-[10%] w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[120px]" />
-        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+      {/* CTA - Silver/Purple Glassmorphism */}
+      <section className="relative py-14 overflow-hidden rounded-[2rem] mx-4 mb-8" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute top-[-30%] left-[5%] w-[350px] h-[350px] bg-violet-500/25 rounded-full blur-[100px]" />
+        <div className="absolute bottom-[-30%] right-[5%] w-[350px] h-[350px] bg-purple-400/20 rounded-full blur-[100px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom max-w-3xl text-center relative z-10">
-          <div className="bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] rounded-3xl p-10 md:p-14 shadow-[0_8px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
-            <h2 className="text-3xl md:text-4xl font-black mb-4 bg-gradient-to-r from-white via-violet-100 to-purple-200 bg-clip-text text-transparent">We&apos;re Growing</h2>
-            <p className="text-lg text-white/60 mb-8 max-w-xl mx-auto">
+          <div className="bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <h2 className="text-3xl md:text-4xl font-black mb-4 bg-gradient-to-r from-slate-800 via-violet-800 to-purple-700 bg-clip-text text-transparent">We&apos;re Growing</h2>
+            <p className="text-base text-slate-600 mb-7 max-w-xl mx-auto">
               We&apos;re actively hiring talented people to join our mission. Check out our open positions.
             </p>
             <Link
               href="/resources/careers"
-              className="inline-flex items-center px-8 py-3.5 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_30px_rgba(139,92,246,0.4)] transition-all duration-300 hover:scale-105"
+              className="inline-flex items-center px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105"
             >
               View Open Positions
             </Link>
